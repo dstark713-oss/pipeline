@@ -892,3 +892,34 @@ The default workflow is:
 7. Actual outcomes and model versions are logged to update the evidence record and future model preferences.
 
 The priority is to spend time on substantive research and model quality, not on maintaining a slow conversational agent chain.
+
+
+# Architecture governance update — 2026-11-29
+
+This user-approved update supersedes the 2026-11-27 two-sleeve/Investment Agent governance model and any conflicting references in this specification's legacy text. The original 17 research stages remain intact.
+
+## Portfolio and discretionary architecture
+
+- The separate fundamental Investment Agent and investment sleeve are retired. All references to a strategic 50/50 capital split between investment and model portfolios are superseded.
+- Portfolio is considered as a whole, with discretionary market analysis and validated research-model evidence potentially informing allocations as their evidence/readiness permits. No forced exposure; cash is valid.
+- The Discretionary Layer begins with ChatGPT scanning narrative, information flow, macro/events and cross-market context across a Master Universe, selecting up to five candidates.
+- Claude (LLM1) and Gemini (LLM2) initially analyze the same candidate packet independently. This is a working model assignment, not a claim of superiority. DeepSeek and Qwen remain challengers.
+- ChatGPT adjudicates the two reasoning packages, identifies factual errors, weak causal claims, disagreement, uncertainty and falsification conditions, then drafts allocation. User reviews and critiques. ChatGPT compiles the final allocation after review.
+- Meta-Agent observes progress, decision patterns, model quality, candidate selection, thesis validity, outcomes and recurring errors. It does not take scientific ownership of Research Agent work.
+- Real positions are never changed without explicit user approval. No broker execution is authorized.
+
+## Initial futures Master Universe
+
+Underlying assets, not contract tickers: IMOEX, RTS, RGBI; CNY/RUB, USD/RUB, EUR/RUB; S&P 500, Nasdaq-100; gold, silver; Brent, natural gas; coffee, cocoa; BTC, ETH, SOL. WTI is excluded by user decision due to liquidity/order-book and contract-cost concerns. Before allocation, verify current contract, expiry, liquidity, spread/depth, margin, trading session, roll risk and costs. Universe inclusion is not a guarantee of tradeability.
+
+## Evidence and allocation discipline
+
+- A shortlist is not a mandate to open positions. Cash/abstention remains valid.
+- LLM consensus is not proof or confidence; adjudicate arguments, provenance and uncertainty. Preserve disagreement.
+- Track analysis inputs, model versions, timestamp, thesis, scenario, catalysts, counterarguments, invalidation and subsequent outcome.
+- Research-model outputs remain governed by reproducible validation and conditional model-evidence policy.
+- Risk limits are user-defined and cannot be invented or silently changed.
+
+## Governance boundary
+
+Research Agent owns research questions, hypotheses, methodology, implementation, statistical analysis, experiments and scientific conclusions. Meta-Agent oversees process, provenance, validation and handoff quality; may correct agent instructions when process errors occur but must not silently rewrite scientific work.
