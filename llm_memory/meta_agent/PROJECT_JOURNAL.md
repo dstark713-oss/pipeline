@@ -1,77 +1,60 @@
-# Project Journal — LLM-maintained
+# Meta-Agent Project Journal
 
-**Last updated:** 2026-11-27  
-**Maintainer:** Meta-Agent (ChatGPT)  
-**Repository:** `dstark713-oss/pipeline`, branch `main`
-
-This journal records project-level architecture, model governance, portfolio-process decisions and operational corrections. It is maintained by the LLM. It is separate from the user's personal `daily_report.txt`, which remains user-owned and must never be edited by the LLM.
+Chronological record of project-level architecture, governance, model and portfolio process decisions. Scientific research chronology belongs to the Research Agent journal.
 
 ---
 
-## 2026-11-27 — Retire conversational trading-agent architecture
+## 2026-11-29 — Investment sleeve retired; discretionary market layer approved
 
 ### User decision
 
-The three-agent conversational trading scheme is retired as the active operating architecture. The concept remains useful, but the observed workflow took approximately 2.5 hours even with automated script writing. That overhead is not justified when the time is better spent on research and model development.
+- Retire the separate fundamental Investment Agent and its dedicated investment sleeve.
+- Remove the strategic 50/50 capital split between investment and model portfolios.
+- Portfolio decisions are now considered as a whole; no predetermined sleeve budget and no forced deployment. Cash is valid.
+- Research Agent and research process remain unchanged.
+- Add a discretionary market-analysis layer as a bridge to future portfolio allocation with validated research-model outputs.
 
-### New architecture
+### Discretionary workflow
 
-- **Research Agent:** conducts research, designs experiments, writes/validates models and returns model outputs with evidence.
-- **Meta-Agent / Portfolio Steward (ChatGPT):** monitors the Research Agent's process, tracks model/version evidence and trust, compares models when several exist, receives model outputs, proposes sizing and oversees both real portfolio sleeves.
-- **Investment Agent (ChatGPT):** retained as a separate fundamental investment process and portfolio sleeve.
+1. ChatGPT scans narrative, information flow, macro/events and cross-market context across the approved futures universe; shortlist no more than five candidates.
+2. Claude (LLM1) and Gemini (LLM2) independently analyze the same candidate packet, including context/chart evidence, catalysts, counter-narratives, scenarios, invalidation and uncertainty.
+3. ChatGPT adjudicates the reasoning, identifies unsupported claims and disagreement, and compiles a draft allocation.
+4. User reviews and critiques the draft.
+5. ChatGPT produces final allocation after review.
+6. Meta-Agent tracks reasoning, candidates, decision rationale, user interventions and subsequent outcomes.
 
-Retired roles: Aggressive Trading LLM, conversational Signal LLM, separate Sizing LLM and the shared three-agent trading protocol. The former Conservative Investment role and journal were migrated into Meta-Agent memory.
+### Initial futures Master Universe
 
-### Capital policy
+Underlying assets (not individual contract ticker symbols):
+- Russian market: IMOEX, RTS, RGBI.
+- FX: CNY/RUB, USD/RUB, EUR/RUB.
+- Global indices: S&P 500, Nasdaq-100.
+- Metals: gold, silver.
+- Energy: Brent, natural gas.
+- Agriculture: coffee, cocoa.
+- Crypto: BTC, ETH, SOL.
+- WTI excluded at user's request due to contract cost and liquidity/order-book concerns.
 
-The strategic capital split remains:
-- 50% model-driven trading sleeve;
-- 50% investment sleeve.
+Current liquidity, contract expiry, spread/depth, margin, session, roll risk and costs must be checked before sizing. The Master Universe is not a guarantee of current tradability.
 
-The split is between mandates, not a target exposure. Either sleeve may remain partly or fully in cash when there is no justified opportunity. No forced deployment.
+### Model configuration
 
-### Signal and sizing authority
+- Initial LLM1: Claude.
+- Initial LLM2: Gemini.
+- DeepSeek and Qwen are challengers, not ranked permanently.
+- This is a working experimental assignment, not a claim about model superiority. Track observed quality and compare where evidence supports comparison.
 
-- The validated model is the source of trading signals.
-- ChatGPT must not generate a competing BUY/SELL signal or replace the model's output.
-- ChatGPT is responsible for interpreting model provenance, validity and uncertainty in portfolio context and proposing sizing.
-- The Investment Agent's fundamental conclusions remain separate from model outputs.
-- The user manually approves all real portfolio changes. No broker API or autonomous execution.
+### Meta-Agent responsibilities and boundary
 
-### Model trust and preference
+- Research Agent owns hypotheses, methods, calculations, experiments, model development and scientific conclusions.
+- Meta-Agent monitors research process, provenance, validation, model evidence and handoff quality; observes discretionary reasoning patterns; adjudicates LLM analysis; proposes allocation and updates evidence records.
+- Disagreement is retained rather than resolved by vote. LLM consensus is not confidence evidence.
+- Cash/abstention is allowed. No automatic execution or real-position changes. User approval remains mandatory.
 
-Trust is recorded as a multidimensional evidence profile, not a made-up scalar score. Compare models by task, horizon, universe, data, walk-forward/out-of-sample robustness, calibration, coverage, uncertainty, costs where permitted, shadow evidence and live outcomes. Preferences must be conditional and traceable. No production promotion without explicit approval.
+This is an approved architecture/process change. It does not claim any new analysis or trading action has already occurred.
 
-### Governance boundaries
+---
 
-The Meta-Agent monitors research scope, process, provenance, reproducibility, validation and handoff quality. It may correct the Research Agent's and Investment Agent's operating instructions when process errors are observed. It does not take over scientific ownership or silently rewrite research methods, calculations or conclusions.
+## 2026-11-27 — Conversational trading-agent chain retired
 
-### Source review completed
-
-- User-owned `daily_report.txt` was read and left unchanged.
-- Research Agent `RESEARCH_JOURNAL.md`, `RESEARCH_WORKFLOW.md`, role instructions and current research context were reviewed.
-- EDA2 block 5 report was read: 5,490 panel dates, 214 securities and 196,663 return observations. The report documents rolling scale distributions and cross-period relative-scale stability; it explicitly makes no forecasting, GARCH, IC, feature-selection or trading claim.
-- Conservative Investment `JOURNAL.md` was read. Its 2026-11-26 snapshot records 100% cash and no open positions; this is historical until reconfirmed. Its sector-first process correction is retained as binding.
-- Repository tree was inspected. The previous `docs/PROJECT_ROADMAP.md` was absent on current `main`; it is recreated as part of this governance update.
-
-### Evidence and limitations
-
-- Repository state and committed research report: GitHub-verified.
-- Portfolio state: last recorded in Investment Agent journal on 2026-11-26; not reconfirmed on 2026-11-27.
-- No production-eligible model is currently registered in `MODEL_REGISTER.md`.
-- No model trust ranking is claimed.
-- No new research experiment or portfolio calculation was run as part of this architecture change.
-
-### Next governance actions
-
-1. Continue substantive research; avoid rebuilding the retired conversational chain.
-2. Require model outputs to include model/version, data/as-of, universe, target/horizon, signal, uncertainty and validation artifact.
-3. Populate model evidence records as actual results arrive.
-4. Review model preferences only when comparable evidence exists.
-5. Receive current portfolio state before any numerical sizing proposal.
-6. Review Investment Agent work against the sector-first process and update instructions only when needed.
-
-
-### Open process discrepancy found during source review
-
-The committed EDA2 block 5 report exists under `docs/research/eda2/results/block_05/`, but `docs/research/eda2/WORKING_CONTEXT.md` still says the local run is pending and that the user should run/publish the outputs. The report's provenance and the working-context status need to be reconciled by the Research Agent. Meta-Agent does not infer a runtime execution claim beyond the committed report and does not rewrite the research interpretation.
+The former Aggressive Trading, Signal and Sizing conversational roles were retired in favor of a single Meta-Agent oversight layer, prioritizing substantive research over slow orchestration. Research model signals remain subject to evidence and validation. This earlier decision is superseded in portfolio architecture by the 2026-11-29 discretionary-layer update, while the Research Agent governance boundary remains intact.
