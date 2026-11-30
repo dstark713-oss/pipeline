@@ -1,59 +1,56 @@
 # Next Steps and Open Research
 
-Last updated: 2026-11-27
+Last updated: 2026-11-30
 
-## Current stage: STAGE 05 — Hypothesis Research
+## Current stage: STAGE 06 — Research Design & Method Selection
 
-**Status:** architecture and initial hypothesis pool approved; research plan documented; no hypothesis experiments implemented or run.
+**Current focus:** DM-001 — relative-return persistence across MOEX PIT TOP50 instruments.
+
+- Research design approved by the user: `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`.
+- Implementation published: `scripts/experiments/dm001/01_relative_return_persistence.py`.
+- Run instructions: `scripts/experiments/dm001/README.md`.
+- Local execution and empirical results are pending. Do not claim the experiment has run.
+- User runs the script locally and publishes the compact result files under `docs/research/hypothesis_research/results/dm001/`.
+- Research Agent then reviews sample coverage, all 12 combinations, Rank IC, quintile profile, min-20 sensitivity, temporal subperiods, Pearson diagnostics, and staged control regressions.
+- Do not change DM-001 status to supported/rejected before reviewing actual outputs. Statistical evidence is not economic validation or model approval.
+
+## Approved hypothesis pool
 
 Stage 05 has exactly two categories:
 - **Risk Control:** preserve capital and improve capital-use efficiency.
 - **Direct Monetization:** identify reproducible sources of additional net return.
 
-Approved initial pool:
-- RC-001 — volatility-state forecasting for exposure adaptation.
-- RC-002 — changing asset dependence and systemic portfolio risk.
-- RC-003 — unusual trading activity as a possible risk warning.
+Approved initial pool (approved for research, not empirically validated):
+- RC-001 — volatility-state forecasting.
+- RC-002 — changing asset dependence and systemic risk.
+- RC-003 — activity as a possible risk warning.
 - DM-001 — relative-return persistence.
-- DM-002 — trading activity and future relative returns.
+- DM-002 — activity and future relative returns.
 - DM-003 — heterogeneity and asset-selection opportunity.
 - DM-004 — compensation for bearing risk.
 
-Canonical documents:
-- Hypothesis passports: `docs/research/research_hypothesis/`
-- Stage plan and experiment results: `docs/research/hypothesis_research/`
-- Stage 05 specification: `docs/architecture/MASTER_SPECIFICATION.md`
+## After DM-001 review
 
-## Research sequence
-
-1. Refine the economic mechanism and falsifiable statement for the selected hypothesis.
-2. Define its estimand, target/outcome, timestamp, horizon, PIT universe, and data availability.
-3. Identify confounders and competing explanations.
-4. Freeze candidate variables, controls, test families, statistical methods, uncertainty estimates, multiplicity correction, and rejection criteria.
-5. Define temporal validation and robustness checks before inspecting experiment results.
-6. For Direct Monetization, specify realistic costs, liquidity, slippage, turnover, capacity, and net-value benchmark.
-7. For Risk Control, specify an economically meaningful baseline and ensure the result is not merely caused by reducing exposure/capital deployment.
-8. Obtain user approval of the research design before implementation.
-9. Implement only the approved experiment, report execution provenance, and publish compact aggregate results under `docs/research/hypothesis_research/results/`.
-10. Update hypothesis status only from the evidence; distinguish supported, rejected, and inconclusive outcomes.
-
-Recommended first research design: DM-001 (relative-return persistence). RC-001 is the parallel foundational risk-control candidate. This is a priority recommendation, not authorization to start coding.
+1. Record the evidence and limitations in the DM-001 passport and research journal.
+2. Decide whether the result is supportive, opposite-direction, negative, or inconclusive under the predeclared criteria.
+3. Preserve the Stage 05 priority order unless evidence provides a documented reason to revise it.
+4. Proceed to the next approved hypothesis design or the next master-specification stage only after an explicit scope decision.
 
 ## Closed stage
 
-EDA2 blocks 1–7 are complete and interpreted. Consolidated descriptive findings:
+EDA2 blocks 1–7 are complete and interpreted. Consolidated report:
 `docs/research/eda2/results/compilation/EDA2_RESULTS_COMPILATION.md`
 
 Do not reopen EDA2 blocks without explicit request or concrete material error. EDA2 findings are descriptive and do not establish predictive effects.
 
 ## Standing constraints
 
-- Approval-gated workflow: plan → user approval → implementation → evidence → analysis → agreed checks → stage decision.
+- Approval-gated workflow: design → user approval → implementation → user-run evidence → analysis → agreed checks → stage decision.
 - Distinguish descriptive structure, association, predictive generalization, causal claims, and economic utility.
 - Preserve PIT membership, instrument identity, temporal availability, missingness, and provenance.
 - No lookahead, leakage, survivorship/selection bias, random temporal shuffling, or uncorrected multiple-testing fishing.
 - No hypothesis is accepted solely on historical profitability or statistical significance.
 - Risk Control and Direct Monetization must not be conflated.
-- No BUY/SELL, trading strategy, portfolio allocation, or live execution is produced by Stage 05.
+- No BUY/SELL, trading strategy, portfolio allocation, or live execution is produced by the Research Agent.
 - Never claim local execution based on GitHub inspection.
 - Keep raw datasets, SQLite, Parquet, and bulky intermediate outputs out of GitHub.
