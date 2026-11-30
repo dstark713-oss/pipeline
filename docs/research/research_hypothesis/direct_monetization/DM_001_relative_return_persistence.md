@@ -36,7 +36,7 @@ The predeclared joint full-sample criterion (positive Rank IC and positive Q5–
 
 The 240-session formation window is the strongest region: all three horizons have positive estimates in each of the three diagnostic periods (2005–2012, 2013–2019, 2020–2026). The spread magnitude declines across periods. The 120-session family weakens in 2020–2026; the 60-session family does not pass the full-sample joint gate. The 20-session family is mixed.
 
-Available controls (60-session beta proxy, realized volatility, log trailing VALUE) leave positive signal coefficients in all twelve combinations, but historical PIT sector and capitalization controls are absent. Mean future-outcome coverage is approximately 92.8%–99.5%; group-specific attrition has not yet been assessed.
+Available controls (60-session beta proxy, realized volatility, log trailing VALUE) leave positive signal coefficients in all twelve combinations, but historical PIT sector and capitalization controls are absent. Mean future-outcome coverage is approximately 92.8%–99.5%; group-specific attrition remains untested until F1 is run.
 
 These results support a limited in-sample statistical association, not out-of-sample predictive generalization, causal explanation, alpha, or economic profitability. The hypothesis remains in research pending falsification/applicability checks.
 
@@ -52,12 +52,16 @@ These results support a limited in-sample statistical association, not out-of-sa
 ## Confirmation boundary
 Statistical support within the defined PIT TOP50 sample requires the predeclared joint Rank IC / Q5–Q1 criterion. It does not confer predictive or economic validation.
 
-Further promotion requires:
-- robustness to group-specific future-price attrition and survivorship/delisting sensitivity;
-- adequate controls for common factors and historical sector/size exposures where reliable PIT data exist;
-- transparent temporal stability analysis without post-hoc break selection;
-- independent walk-forward predictive validation;
-- later, a separate economic implementation study with realistic costs, liquidity, turnover, capacity, and benchmarks.
+Current approved applicability pass:
+- F1: group-specific future-price attrition, source-row absence versus invalid closes, price resumption, and PIT membership state.
+- F2: dependence on PIT trailing-VALUE rank bands (1–10, 11–25, 26–50).
+- F5: inference sensitivity to longer HAC bandwidths and circular bootstrap blocks.
+
+Conditional/deferred:
+- F3: sector/size/common-factor extensions only if a reliable historical PIT source becomes available or F1/F2/F5 leaves a material unresolved question. Manual classification of historical tickers is explicitly excluded.
+- F4: rolling temporal analysis only if the current pass raises a specific temporal question. The three broad-period comparisons are already recorded.
+
+Further promotion still requires independent walk-forward predictive validation and, later, a separate economic implementation study with realistic costs, liquidity, turnover, capacity, and benchmarks.
 
 ## Rejection / narrowing criteria
 - The apparent spread is materially explained by differential future-outcome missingness, PIT selection, or common-factor/sector/size exposure.
