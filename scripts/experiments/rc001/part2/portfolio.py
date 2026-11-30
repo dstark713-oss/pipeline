@@ -4,10 +4,14 @@ import numpy as np
 import pandas as pd
 
 
+CASH_ASSET = "__CASH__"
+
+
 def make_weights(signal, excluded_fraction, capital_mode):
-    """Return fixed weights; high-RV names are excluded by percentile."""
+    """Return fixed security weights after removing the highest-RV names."""
     ranked = signal.sort_values(
-        ["rv_percentile", "secid"], ascending=[True, True]
+        ["rv_percentile", "secid"],
+        ascending=[True, True],
     )
     count = len(ranked)
     excluded_count = int(np.ceil(count * excluded_fraction))
@@ -25,6 +29,21 @@ def make_weights(signal, excluded_fraction, capital_mode):
 
     weight = invested_fraction / len(selected)
     return pd.Series(weight, index=selected["secid"], dtype=float)
+
+
+def calculate_turnover(previous, current):
+    """One-way turnover includes changes in the cash allocation."""
+    previous_full = previous.copy()
+    current_full = current.copy()
+    previous_full.loc[CASH_ASSET] = max(0.0, 1.0 - previous.sum())
+    current_full.loc[CASH_ASSET] = max(0.0, 1.0 - current.sum())
+
+    union = previous_full.index.union(current_full.index)
+    changes = (
+        current_full.reindex(union, fill_value=0)
+        - previous_full.reindex(union, fill_value=0)
+    )
+    return float(changes.abs().sum() / 2)
 
 
 def simulate_one_path(
@@ -59,36 +78,37 @@ def simulate_one_path(
 
         if capital_mode == "baseline":
             weights = pd.Series(
-                1.0 / len(signal), index=signal["secid"], dtype=float
+                1.0 / len(signal),
+                index=signal["secid"],
+                dtype=float,
             )
         else:
             weights = make_weights(
-                signal, excluded_fraction, capital_mode
+                signal,
+                excluded_fraction,
+                capital_mode,
             )
 
         if previous_weights is None:
             turnover = float(weights.abs().sum())
         else:
-            union = previous_weights.index.union(weights.index)
-            turnover = float(
-                (weights.reindex(union, fill_value=0)
-                 - previous_weights.reindex(union, fill_value=0)).abs().sum()
-                / 2
-            )
+            turnover = calculate_turnover(previous_weights, weights)
+
         turnover_values.append(turnover)
         previous_weights = weights
 
         for offset in range(1, horizon + 1):
             position = start + offset
             date = dates[position]
-            asset_returns = returns.loc[date, weights.index]
-            complete = asset_returns.notna().all()
+            log_returns = returns.loc[date, weights.index]
+            complete = log_returns.notna().all()
 
             if not complete:
                 portfolio_return = np.nan
             else:
+                simple_returns = np.expm1(log_returns.to_numpy(dtype=float))
                 portfolio_return = float(
-                    np.dot(weights.to_numpy(), asset_returns.to_numpy())
+                    np.dot(weights.to_numpy(), simple_returns)
                 )
                 cash_weight = max(0.0, 1.0 - float(weights.sum()))
                 portfolio_return += cash_weight * cash_daily_return
@@ -107,14 +127,16 @@ def simulate_one_path(
 
     daily = pd.DataFrame(daily_records)
     if daily.empty:
-        return daily, {
+        turnover_summary = {
             "rebalance_count": 0,
             "mean_turnover": np.nan,
             "total_turnover": np.nan,
         }
+    else:
+        turnover_summary = {
+            "rebalance_count": len(turnover_values),
+            "mean_turnover": float(np.mean(turnover_values)),
+            "total_turnover": float(np.sum(turnover_values)),
+        }
 
-    return daily, {
-        "rebalance_count": len(turnover_values),
-        "mean_turnover": float(np.mean(turnover_values)),
-        "total_turnover": float(np.sum(turnover_values)),
-    }
+    return daily, turnover_summary
