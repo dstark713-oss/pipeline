@@ -102,7 +102,7 @@ The beta is a proxy-relative beta, not beta to an official market index. Histori
 ## 7. Interpretation gates
 
 Possible conclusions:
-- **Statistical evidence in the expected direction:** positive effect with adjusted q-value below 0.05, supported by the group contrast and not wholly erased by available controls.
+- **Statistical evidence in the expected direction:** both the mean Rank IC and mean Q5–Q1 spread are positive, and each has an adjusted q-value below 0.05 in its predeclared test family. The controlled signal coefficient should remain positive; its uncertainty and q-value are reported as a robustness result, not silently folded into the primary family.
 - **Evidence in the opposite direction:** statistically supported negative association.
 - **No detected association:** no reproducible statistical evidence in the expected direction.
 - **Inconclusive:** insufficient coverage, unstable estimates, or uncertainty too wide for a defensible conclusion.
