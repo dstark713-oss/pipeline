@@ -142,3 +142,8 @@ Code is published, not locally executed. Machine data stay under `data/interim/d
 - The compact human report is committed; `data/interim/dm001/falsifications/` machine outputs were not found on GitHub. No independent local run was performed.
 - Do not reopen F1/F2/F5 or initiate F3/F4 without explicit user request or materially new evidence.
 - Next active hypothesis: RC-001 volatility-state forecasting. After its stage decision, proceed to DM-002 activity and future relative returns. No RC-001 code is authorized until its research design is approved.
+
+
+## RC-001 Part 1 — implementation (2026-12-01)
+
+Approved and implemented statistical-association stage. Cross-sectional daily Spearman between log past RV (20/60/120 sessions) and log future RV (5/20/60), with PIT formation-date constituents, full adjacent-return windows, descriptive past-RV quintile outcomes, period summaries, BH family of nine, HAC lag-19 date-series inference, and circular-block-bootstrap 95% intervals (2,000 reps, 20-session blocks). This is only a regularity test, not predictive-model validation, drawdown/exposure or economic value. Code/design published; local execution and empirical results remain pending.
