@@ -302,9 +302,14 @@ def date_cross_section(
     coverage = n_matched / n_signal
 
     ic = np.nan
+    pearson_ic = np.nan
     if n_signal >= MIN_IC_COHORT and n_matched >= MIN_IC_COHORT:
-        value = spearmanr(scores[matched.to_numpy()], future_values[matched].to_numpy()).statistic
+        matched_scores = scores[matched.to_numpy()]
+        matched_future = future_values[matched].to_numpy()
+        value = spearmanr(matched_scores, matched_future).statistic
         ic = float(value) if np.isfinite(value) else np.nan
+        if np.std(matched_scores) > 0 and np.std(matched_future) > 0:
+            pearson_ic = float(np.corrcoef(matched_scores, matched_future)[0, 1])
 
     qrows: list[dict] = []
     spread = np.nan
@@ -331,7 +336,7 @@ def date_cross_section(
     daily = {
         "tradedate": date, "formation_window": window, "future_horizon": horizon,
         "n_signal": n_signal, "n_matched": n_matched,
-        "future_coverage": coverage, "rank_ic": ic,
+        "future_coverage": coverage, "rank_ic": ic, "pearson_ic": pearson_ic,
         "quintile_q5_q1_spread": spread,
     }
 
@@ -377,9 +382,14 @@ def summarize_metric(
     lag = max(window, horizon) - 1
     stats = hac_mean(values, lag)
     ci = block_bootstrap_ci(values, lag + 1, bootstrap_reps, rng)
+    finite = values[np.isfinite(values)]
     return {
         "formation_window": window, "future_horizon": horizon, "metric": metric,
-        **stats, "hac_lag": lag, "bootstrap_block_length": lag + 1,
+        **stats,
+        "median": float(np.median(finite)) if len(finite) else np.nan,
+        "std": float(np.std(finite, ddof=1)) if len(finite) > 1 else np.nan,
+        "positive_share": float(np.mean(finite > 0)) if len(finite) else np.nan,
+        "hac_lag": lag, "bootstrap_block_length": lag + 1,
         "bootstrap_ci_95_low": ci[0], "bootstrap_ci_95_high": ci[1],
     }
 
@@ -422,7 +432,7 @@ def main() -> None:
                     daily = {
                         "tradedate": date, "formation_window": window,
                         "future_horizon": horizon, "n_signal": 0, "n_matched": 0,
-                        "future_coverage": np.nan, "rank_ic": np.nan,
+                        "future_coverage": np.nan, "rank_ic": np.nan, "pearson_ic": np.nan,
                         "quintile_q5_q1_spread": np.nan,
                     }
                 daily_rows.append(daily)
@@ -474,6 +484,64 @@ def main() -> None:
                 })
     period_summary = pd.DataFrame(period_rows)
 
+    # Descriptive quintile summaries and monotonicity diagnostics; not additional confirmatory tests.
+    if not quintile_frame.empty:
+        quintile_summary = (
+            quintile_frame.groupby(
+                ["formation_window", "future_horizon", "quintile"], as_index=False
+            )["mean_future_relative_return"]
+            .agg(
+                n_dates="count", mean="mean", median="median", std="std",
+                positive_share=lambda x: float((x > 0).mean()),
+            )
+        )
+        trend_rows = []
+        for (window, horizon), sample in quintile_frame.groupby(
+            ["formation_window", "future_horizon"], sort=True
+        ):
+            wide = sample.pivot(
+                index="tradedate", columns="quintile", values="mean_future_relative_return"
+            ).reindex(columns=["Q1", "Q2", "Q3", "Q4", "Q5"])
+            for date, row in wide.iterrows():
+                values = row.to_numpy(dtype=np.float64)
+                valid = np.isfinite(values)
+                rho = np.nan
+                if int(valid.sum()) >= 3:
+                    candidate = spearmanr(np.arange(1, 6)[valid], values[valid]).statistic
+                    rho = float(candidate) if np.isfinite(candidate) else np.nan
+                trend_rows.append({
+                    "tradedate": date, "formation_window": int(window),
+                    "future_horizon": int(horizon), "quintile_monotonicity_spearman": rho,
+                })
+        trend_daily = pd.DataFrame(trend_rows)
+        monotonicity_summary = (
+            trend_daily.groupby(["formation_window", "future_horizon"], as_index=False)
+            ["quintile_monotonicity_spearman"]
+            .agg(
+                n_dates="count", mean="mean", median="median", std="std",
+                positive_share=lambda x: float((x > 0).mean()),
+            )
+        )
+    else:
+        quintile_summary = pd.DataFrame()
+        monotonicity_summary = pd.DataFrame()
+
+    pearson_rows = []
+    for (window, horizon), sample in daily_frame.groupby(
+        ["formation_window", "future_horizon"], sort=True
+    ):
+        values = sample["pearson_ic"].to_numpy(dtype=np.float64)
+        finite = values[np.isfinite(values)]
+        pearson_rows.append({
+            "formation_window": int(window), "future_horizon": int(horizon),
+            "n_dates": int(len(finite)),
+            "mean_pearson_ic": float(np.mean(finite)) if len(finite) else np.nan,
+            "median_pearson_ic": float(np.median(finite)) if len(finite) else np.nan,
+            "std_pearson_ic": float(np.std(finite, ddof=1)) if len(finite) > 1 else np.nan,
+            "positive_share": float(np.mean(finite > 0)) if len(finite) else np.nan,
+        })
+    pearson_summary = pd.DataFrame(pearson_rows)
+
     # Predeclared sensitivity: retain only dates with at least 20 signal and outcome observations.
     strict_rows = []
     for (window, horizon), sample in daily_frame.groupby(
@@ -519,6 +587,7 @@ def main() -> None:
             mean_matched=("n_matched", "mean"),
             mean_future_coverage=("future_coverage", "mean"),
             valid_ic_dates=("rank_ic", "count"),
+            valid_pearson_dates=("pearson_ic", "count"),
             valid_quintile_spread_dates=("quintile_q5_q1_spread", "count"),
         )
     )
@@ -528,6 +597,9 @@ def main() -> None:
     control_frame.to_csv(args.output_dir / "daily_controlled_regressions.csv", index=False)
     summary.to_csv(args.docs_dir / "full_sample_summary.csv", index=False)
     period_summary.to_csv(args.docs_dir / "period_summary.csv", index=False)
+    quintile_summary.to_csv(args.docs_dir / "quintile_summary.csv", index=False)
+    monotonicity_summary.to_csv(args.docs_dir / "quintile_monotonicity_summary.csv", index=False)
+    pearson_summary.to_csv(args.docs_dir / "pearson_diagnostic_summary.csv", index=False)
     strict_summary.to_csv(args.docs_dir / "min20_sensitivity_summary.csv", index=False)
     control_summary.to_csv(args.docs_dir / "controlled_regression_summary.csv", index=False)
     coverage.to_csv(args.docs_dir / "coverage_summary.csv", index=False)
@@ -584,7 +656,8 @@ def main() -> None:
             "research": [
                 "full_sample_summary.csv", "period_summary.csv",
                 "controlled_regression_summary.csv", "coverage_summary.csv",
-                "min20_sensitivity_summary.csv",
+                "min20_sensitivity_summary.csv", "quintile_summary.csv",
+                "quintile_monotonicity_summary.csv", "pearson_diagnostic_summary.csv",
                 "DM001_RESEARCH_REPORT.md",
             ],
         },
@@ -611,6 +684,9 @@ def main() -> None:
         "## Результаты",
         "Полная выборка: full_sample_summary.csv.",
         "Временные периоды: period_summary.csv.",
+        "Средние будущие относительные результаты по квинтилям: quintile_summary.csv.",
+        "Монотонность квинтильного профиля: quintile_monotonicity_summary.csv.",
+        "Pearson IC приведён как диагностическая, не подтверждающая метрика: pearson_diagnostic_summary.csv.",
         "Чувствительность при размере когорты не менее 20: min20_sensitivity_summary.csv.",
         "Контроль факторов: controlled_regression_summary.csv.",
         "Покрытие: coverage_summary.csv.",
