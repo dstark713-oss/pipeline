@@ -32,6 +32,9 @@ def build_security_date_panel(
     membership_index = pd.MultiIndex.from_frame(
         membership[["tradedate", "secid"]]
     )
+    membership_snapshot_dates = pd.DatetimeIndex(
+        membership["tradedate"].unique()
+    ).to_numpy()
     frames = []
 
     for window in WINDOWS:
@@ -123,7 +126,8 @@ def build_security_date_panel(
             at_end = end_index.isin(membership_index)
             membership_state = np.empty(len(frame), dtype=object)
             membership_state[:] = np.nan
-            membership_state[end_known] = at_end[end_known]
+            snapshot_known = end_known & np.isin(end_dates, membership_snapshot_dates)
+            membership_state[snapshot_known] = at_end[snapshot_known]
             frame["member_at_horizon_end"] = membership_state
 
             years = frame["tradedate"].dt.year.to_numpy()
