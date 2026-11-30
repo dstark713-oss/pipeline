@@ -363,3 +363,28 @@ The evidence supports a limited in-sample statistical association in the specifi
 Created `docs/research/hypothesis_research/results/dm001/DM001_FALSIFICATION_REVIEW_01.md` and updated the DM-001 report/passport/registry/Stage 06 handoff. Highest-priority unresolved question is informative future-price attrition: missing outcomes by signal quintile, horizon, and period, including delisting/terminal-return effects. Further checks cover PIT TOP50/trailing-VALUE selection, sector/size/common-factor exposures, temporal decay, and predeclared inference sensitivity.
 
 DM-001 remains `in_research`. The next hypothesis is paused until applicability boundaries are mapped. This is not a kill-at-all-costs exercise: outcomes may narrow the usable scope rather than reject the entire concept.
+
+
+## 2026-12-01 | DM-001 falsification scope narrowed and modular implementation published
+
+### User decision
+The user approved only F1, F2, and F5 for the current falsification pass:
+- F1: future-outcome attrition and its relationship to signal quintile/decile, period, source-row absence, invalid closes, price resumption, and PIT membership at horizon end.
+- F2: PIT TOP50 selection dependence using existing trailing VALUE rank bands only. No sector labels, no manual classification of historical tickers.
+- F5: inference sensitivity to longer HAC bandwidths and circular block-bootstrap lengths.
+
+F3 is conditional/deferred because no reliable historical PIT sector/capitalization source is specified. Manual classification of hundreds of tickers is explicitly excluded. F4 is conditional/deferred because broad-period temporal comparisons already exist; rolling analysis is required only if F1/F2/F5 leaves a concrete unresolved question. F6 is not in this pass.
+
+### Implementation architecture
+Published modular scripts under `scripts/experiments/dm001/falsifications/`:
+- `common.py`: shared source and PIT loading.
+- `f1_future_attrition.py`: security/date outcome-availability panel and missingness diagnostics.
+- `f2_pit_selection.py`: association by PIT trailing-VALUE rank band.
+- `f5_inference_sensitivity.py`: HAC and block-bootstrap sensitivity.
+- `run_falsifications.py`: one entry point; orchestration only.
+
+Design: `docs/research/hypothesis_research/designs/DM001_FALSIFICATION_DESIGN_01.md`.
+Machine outputs: `data/interim/dm001/falsifications/`.
+Human report: `docs/research/hypothesis_research/results/dm001/falsifications/DM001_FALSIFICATION_REPORT.md`.
+
+The code is published but has not been executed against the user's local SQLite/Parquet data. No runtime or empirical result is claimed. Next step: user runs the primary DM-001 output prerequisite and the falsification runner, then publishes the compact Markdown report for review.
