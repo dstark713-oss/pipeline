@@ -173,8 +173,10 @@ def run(panel_path: Path, db_path: Path, output_dir: Path, reports_dir: Path):
         db_path, tickers, calendar.min() - pd.Timedelta(days=10), calendar.max()
     )
     source_lookup = {
-        (r.secid, r.tradedate): r.source_close
-        for r in source.itertuples(index=False) if pd.notna(r.source_close)
+        (r.secid, r.tradedate): (
+            float(r.source_close) if pd.notna(r.source_close) else np.nan
+        )
+        for r in source.itertuples(index=False)
     }
     panel_lookup = {
         (r.secid, r.tradedate): bool(r.panel_bar_valid)
