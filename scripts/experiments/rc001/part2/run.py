@@ -5,7 +5,13 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import DEFAULT_OUTPUT, DEFAULT_PANEL, DEFAULT_REPORTS, FORMATION_WINDOW, ROOT
+from .config import (
+    DEFAULT_OUTPUT,
+    DEFAULT_PANEL,
+    DEFAULT_REPORTS,
+    FORMATION_WINDOW,
+    ROOT,
+)
 from .data import build_signal_table, load_panel
 from .reporting import run_grid
 
@@ -54,7 +60,10 @@ def main():
         "The experiment compares exclusion of the highest-RV 20/40/60/80%",
         "of the PIT TOP50 cross-section. Excluded capital is either left in",
         "zero-yield cash or redistributed equally among retained securities.",
-        "Formation RV window: 60 sessions. Holding/rebalance horizons: 5/20/60.",
+        "Formation RV window: 60 sessions from full adjusted history, including warm-up. ",
+        "Holding/rebalance horizons: 5/20/60.",
+        "PIT membership gates formation eligibility only; full adjusted history ",
+        "supplies RV and holding-period returns after PIT exit.",
         "Signal is formed after close t; holdings earn returns from t+1 to t+H.",
         "Weights remain fixed within each holding period.",
         "",
