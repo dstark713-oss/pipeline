@@ -56,14 +56,9 @@ The data support a limited in-sample statistical association, concentrated in lo
 
 ## Falsification and applicability
 
-See `DM001_FALSIFICATION_REVIEW_01.md`. The next review must address:
-1. future-price attrition by signal quintile, horizon, and period, including unresolved delisting/terminal-return effects;
-2. dependence on PIT TOP50 membership and trailing VALUE selection;
-3. missing historical sector/capitalization and common-factor exposures;
-4. temporal effect-size decay;
-5. predeclared inference sensitivity.
+See `DM001_FALSIFICATION_REVIEW_01.md` and `../designs/DM001_FALSIFICATION_DESIGN_01.md`. The user approved F1, F2, and F5 for the current pass. F3 (sector/size/common-factor controls) and F4 (rolling temporal dynamics) are conditional/deferred, not required. Manual classification of historical tickers is explicitly excluded. The modular runner is `scripts/experiments/dm001/falsifications/run_falsifications.py`; local execution remains pending.
 
-Do not proceed to the next hypothesis until the applicability questions are reviewed and the next experiment scope is approved.
+Do not proceed to the next hypothesis until F1/F2/F5 have been run and reviewed.
 
 ## Result files
 
