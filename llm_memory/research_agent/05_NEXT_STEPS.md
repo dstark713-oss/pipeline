@@ -58,4 +58,4 @@ User approved the narrow statistical-regularity test. Design and code are publis
 ```bash
 python scripts/experiments/rc001/01_volatility_persistence.py
 ```
-Review `docs/research/hypothesis_research/results/rc001/RC001_PART1_REPORT.md`, `primary_summary.csv`, `period_summary.csv`, and `quintile_summary.csv`. Machine output in `data/interim/rc001_part1/`. The experiment has not been run locally by the agent; results are pending. Do not proceed to the drawdown/exposure question until this regularity test is reviewed and RC-001 receives a stage decision.
+Review `docs/research/hypothesis_research/results/rc001/RC001_PART1_REPORT.md`, `primary_summary.csv`, `period_summary.csv`, and `quintile_summary.csv`. Machine output in `data/interim/rc001_part1/`. Initial user-run output revealed a calendar-compression issue in inference. The script is corrected: HAC and circular bootstrap now preserve daily IC calendar positions and missing-date gaps. Re-run the same script and review regenerated inferential results before the RC-001 Part 1 stage decision. Do not proceed to the drawdown/exposure question until corrected results are reviewed.
