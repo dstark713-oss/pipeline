@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .common import (
+from common import (
     HORIZONS, WINDOWS, assign_quintiles, future_rolling_count,
     future_rolling_sum, load_inputs, period_name,
 )
