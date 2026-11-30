@@ -147,3 +147,7 @@ Code is published, not locally executed. Machine data stay under `data/interim/d
 ## RC-001 Part 1 — implementation (2026-12-01)
 
 Approved and implemented statistical-association stage. Cross-sectional daily Spearman between log past RV (20/60/120 sessions) and log future RV (5/20/60), with PIT formation-date constituents, full adjacent-return windows, descriptive past-RV quintile outcomes, period summaries, BH family of nine, HAC lag-19 date-series inference, and circular-block-bootstrap 95% intervals (2,000 reps, 20-session blocks). This is only a regularity test, not predictive-model validation, drawdown/exposure or economic value. Code/design published; local execution and empirical results remain pending.
+
+
+### RC-001 Part 1 calendar-preserving inference fix (2026-12-01)
+The first run revealed compression of missing daily IC dates before inference. Script corrected: HAC lag covariance uses calendar spacing with missing-date positions retained, and circular block bootstrap resamples 20-session calendar blocks preserving missing observations. Descriptive point estimates/quintile tables are unchanged, but CI/p-values/BH require rerun. Scope unchanged. Agent has not locally run the panel.
