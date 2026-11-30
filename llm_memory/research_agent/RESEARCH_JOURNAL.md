@@ -414,3 +414,13 @@ The user explicitly instructed that DM-001 should receive no further rounds of c
 Proceed to RC-001 — volatility-state forecasting for exposure adaptation. After RC-001, the next hypothesis from the first-priority group is DM-002 — trading activity and future relative returns. The order follows the approved priority document once DM-001 is parked. DM-002 must not begin before RC-001 reaches a stage decision.
 
 No new experiment code was written or run in this review. GitHub inspection is not local runtime validation.
+
+
+## 2026-12-01 | RC-001 Part 1 implementation
+
+- User approved the first-stage test for the existence of statistical association between past and future realized volatility.
+- Published design: `docs/research/hypothesis_research/designs/RC001_PART1_DESIGN.md`.
+- Published script: `scripts/experiments/rc001/01_volatility_persistence.py`; README/run instructions included.
+- Scope: cross-sectional daily Spearman association between log past RV and log future RV; L=20/60/120, H=5/20/60; PIT TOP50 at formation; complete adjacent return windows only; quintile conditional summaries; broad-period diagnostics; BH across nine tests; Newey-West/HAC inference on daily IC with lag 19 and circular block-bootstrap intervals.
+- This tests a statistical regularity in relative risk ranking only. It does not test within-instrument forecast deployment, drawdown reduction, exposure rules or economic utility.
+- Code published; it has not been run on the user's local panel. Empirical conclusions await user execution and results.
