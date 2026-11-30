@@ -89,3 +89,10 @@
 - Updated next steps, cumulative knowledge, README navigation, and the Research Agent journal.
 - No hypothesis experiments, model code, backtests, or runtime checks were executed. The initial pool is approved for research, not empirically validated.
 - Sprint closed for 2026-11-27.
+
+
+## 2026-11-30
+
+- Advanced active research context to Stage 06 for DM-001 after user approval of the statistical design.
+- Added DM-001 design, implementation, and run instructions; recorded that local execution and empirical results remain pending.
+- Updated current-stage and next-step memory; preserved the distinction between statistical evidence, predictive validation, and economic value.
