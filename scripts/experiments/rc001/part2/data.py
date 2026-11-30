@@ -148,24 +148,28 @@ def load_panel(
     )
     returns = np.log(prices / prices.shift(1)).where(valid_pair)
 
-    # Keep the complete market calendar from the first PIT panel date onward.
-    returns = returns.loc[returns.index >= panel_start]
-    available = prices.notna().loc[prices.index >= panel_start]
-    return returns, available, membership
+    # Compute formation RV before slicing so the 2004 warm-up contributes
+    # to the first eligible 2005 signal dates.
+    past_rv = np.sqrt(
+        returns.pow(2).rolling(
+            FORMATION_WINDOW, min_periods=FORMATION_WINDOW
+        ).sum()
+    )
+    simulation_mask = returns.index >= panel_start
+    returns = returns.loc[simulation_mask]
+    available = prices.notna().loc[simulation_mask]
+    past_rv = past_rv.loc[simulation_mask]
+    return returns, available, membership, past_rv
 
 
 def build_signal_table(
     returns: pd.DataFrame,
     available: pd.DataFrame,
     membership: pd.DataFrame,
-    formation_window: int = FORMATION_WINDOW,
+    past_rv: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Calculate full-history RV, then restrict each date's cross-section to PIT names."""
-    past_rv = np.sqrt(
-        returns.pow(2).rolling(
-            formation_window, min_periods=formation_window
-        ).sum()
-    )
+    """Use precomputed full-history RV, then restrict each date to PIT names."""
+
     membership_by_date = {
         date: group["secid"].tolist()
         for date, group in membership.groupby("tradedate", sort=True)
