@@ -60,3 +60,20 @@ The new diagnostic compares missing held-security returns with the full `adjuste
 - Human report: `docs/research/hypothesis_research/results/rc001/RC001_PART2_DIAGNOSTIC_REPORT.md`
 
 The agent inspected source and implemented the diagnostic but did not run it against the user's local SQLite database. Empirical cause counts remain pending user execution.
+
+
+## 2026-12-01 | RC-001 Part 2 source-contract correction
+
+The pre-fix Part 2 used the PIT-membership-limited panel to calculate both formation RV and holding-period returns. This caused two forms of truncation: securities did not have their full pre-membership history available for the 60-session RV lookback, and held securities became unavailable after exiting TOP50 even when they continued trading.
+
+Corrected implementation:
+- `data.py` now reads PIT eligibility from `top50_panel.parquet`, but reads adjusted prices from the full `adjusted_daily_bars` SQLite table.
+- Price selection mirrors the TOP50 builder: prefer a fully valid adjusted OHLC row, then TQBR, then EQBR.
+- The 2004 warm-up history is used to calculate the 60-session RV before the first eligible 2005 signal.
+- At each signal date, only PIT TOP50 members with a valid current price and full-history 60-session RV enter the cross-section.
+- Holding-period returns use full adjusted history regardless of subsequent PIT membership.
+- The portfolio simulation remains on the panel-period market calendar; no forward fill, gap bridging, or ex-post weight redistribution is introduced.
+- `run.py` now requires the source SQLite database and records the source/eligibility policies in run metadata.
+- `diagnose.py` is now a deprecated alias to the corrected Part 2 runner; the old Part 2.1 diagnostic report is explicitly historical/pre-fix.
+
+The previous Part 2 portfolio metrics and missingness report are not current evidence and must not be interpreted as corrected results. The actual full-data run has not been executed in this environment because the local adjusted SQLite database is not available here. Next action is user execution of the corrected run, followed by review of pushed report, summary, daily returns, and metadata.
