@@ -342,3 +342,24 @@ The Stage 05 architecture, initial hypothesis pool, documentation structure, and
 - Published implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`; run instructions in the adjacent README.
 - Implementation uses full adjusted price history for PIT constituents after membership exit, adjacent-session returns without filling or gap bridging, Rank IC, Q5–Q1, multiple-testing correction, HAC, block-bootstrap intervals, period summaries, min-20 sensitivity, and available past-only controls.
 - No local execution or empirical result is claimed. Next action: user runs the script and publishes compact outputs; Research Agent reviews evidence before any hypothesis-status change.
+
+
+## 2026-12-01 | DM-001 first run reviewed; applicability review opened
+
+### Evidence provenance
+The user ran `scripts/experiments/dm001/01_relative_return_persistence.py` locally and pushed compact outputs in commit `c7939c73927591a7184b9ced2b0a3310daf80a67`. I inspected the committed result CSVs and source code on GitHub. I did not independently execute the local SQLite/Parquet pipeline. The compact result files do not include the local run metadata or raw daily intermediates, so exact data snapshot provenance cannot be independently reconstructed from GitHub alone.
+
+### Main result
+The approved full-sample gate requires both positive daily Spearman Rank IC and positive Q5–Q1 future relative-return spread, each BH q < 0.05 across the combined 24-test primary family. Seven of twelve combinations pass: 20/20; all 120-session horizons; and all 240-session horizons.
+
+The strongest and most consistent region is a 240-session formation window. All three horizons have positive estimates across the three diagnostic periods, although the Q5–Q1 magnitude declines across eras. The 120-session family weakens in 2020–2026. The 60-session formation family does not pass the joint full-sample gate. The 20-session family is mixed. The min-20 sensitivity makes 20/5 pass its separate family, indicating sensitivity to smaller cohorts; it does not replace the primary result.
+
+The daily cross-sectional controls for beta60 proxy, realized volatility60, and log trailing VALUE retain positive signal coefficients in all twelve combinations. This is not exhaustive control: historical PIT sector and capitalization data are absent. Mean future outcome coverage ranges roughly 92.8%–99.5%, but group-specific missingness is unmeasured.
+
+### Interpretation boundary
+The evidence supports a limited in-sample statistical association in the specified PIT TOP50 universe, concentrated in long formation windows. It does not establish a validated alpha factor, OOS predictor, causal mechanism, investability, or net economic value. Broad period summaries are diagnostic, not independent walk-forward validation. Q5–Q1 is not a portfolio backtest.
+
+### Falsification/applicability review
+Created `docs/research/hypothesis_research/results/dm001/DM001_FALSIFICATION_REVIEW_01.md` and updated the DM-001 report/passport/registry/Stage 06 handoff. Highest-priority unresolved question is informative future-price attrition: missing outcomes by signal quintile, horizon, and period, including delisting/terminal-return effects. Further checks cover PIT TOP50/trailing-VALUE selection, sector/size/common-factor exposures, temporal decay, and predeclared inference sensitivity.
+
+DM-001 remains `in_research`. The next hypothesis is paused until applicability boundaries are mapped. This is not a kill-at-all-costs exercise: outcomes may narrow the usable scope rather than reject the entire concept.
