@@ -2,7 +2,7 @@
 
 This directory stores compact, decision-relevant results from approved Stage 05 hypothesis investigations.
 
-**No local experiment results have been published as of 2026-11-30.** DM-001 code is committed, but execution is pending; this directory contains no fabricated result files.
+DM-001's first user-run statistical results and falsification design are documented below. The F1/F2/F5 falsification implementation is published but has not yet been run locally.
 
 DM-001 result destination after the user's local run: `dm001/`. Approved design: `../designs/DM001_RESEARCH_DESIGN_01.md`.
 
@@ -25,4 +25,6 @@ Keep raw datasets, row-level exports, SQLite, Parquet, and bulky intermediates o
 
 - Initial statistical results: [DM001_RESEARCH_REPORT.md](dm001/DM001_RESEARCH_REPORT.md)
 - Falsification and applicability review: [DM001_FALSIFICATION_REVIEW_01.md](dm001/DM001_FALSIFICATION_REVIEW_01.md)
-- Status: preliminary in-sample statistical support, concentrated in 240-session formation; applicability review pending. No OOS or economic validation.
+- Approved falsification design: [DM001_FALSIFICATION_DESIGN_01.md](../designs/DM001_FALSIFICATION_DESIGN_01.md)
+- Falsification report destination after local run: [falsifications/DM001_FALSIFICATION_REPORT.md](dm001/falsifications/DM001_FALSIFICATION_REPORT.md)
+- Status: preliminary in-sample statistical support, concentrated in 240-session formation; F1/F2/F5 pending local execution. No OOS or economic validation.
