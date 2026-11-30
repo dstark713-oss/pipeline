@@ -36,7 +36,7 @@ The predeclared joint full-sample criterion (positive Rank IC and positive Q5–
 
 The 240-session formation window is the strongest region: all three horizons have positive estimates in each of the three diagnostic periods (2005–2012, 2013–2019, 2020–2026). The spread magnitude declines across periods. The 120-session family weakens in 2020–2026; the 60-session family does not pass the full-sample joint gate. The 20-session family is mixed.
 
-Available controls (60-session beta proxy, realized volatility, log trailing VALUE) leave positive signal coefficients in all twelve combinations, but historical PIT sector and capitalization controls are absent. Mean future-outcome coverage is approximately 92.8%–99.5%; group-specific attrition remains untested until F1 is run.
+Available controls (60-session beta proxy, realized volatility, log trailing VALUE) leave positive signal coefficients in all twelve combinations, but historical PIT sector and capitalization controls are absent. Mean future-outcome coverage is approximately 92.8%–99.5%. The later report-level F1 review found modest Q1/Q5 coverage differences; it does not rule out informative missingness or terminal-return bias.
 
 These results support a limited in-sample statistical association, not out-of-sample predictive generalization, causal explanation, alpha, or economic profitability. The user subsequently instructed that no further DM-001 checks be performed for now. The hypothesis is paused, not accepted or rejected.
 
@@ -47,7 +47,7 @@ These results support a limited in-sample statistical association, not out-of-sa
 - Missing future prices: aggregate coverage is high but may be informative; delisting and terminal-return handling is unresolved.
 - PIT TOP50 selection: membership is linked to trailing VALUE; conclusions do not automatically generalize beyond this selected universe.
 - Regime dependence: long-window effects remain positive in broad periods, but magnitude declines and period tests are diagnostic, not independent OOS validation.
-- Overlapping outcomes and serial dependence are handled with HAC/block bootstrap, but inference sensitivity to alternative predeclared bandwidths remains to be checked.
+- Overlapping outcomes and serial dependence are handled with HAC/block bootstrap. The report-level F5 summary shows 16/24 significant tests by count across three HAC bandwidths, but detailed test identities and bootstrap intervals were not available in GitHub.
 
 ## Confirmation boundary
 Statistical support within the defined PIT TOP50 sample requires the predeclared joint Rank IC / Q5–Q1 criterion. It does not confer predictive or economic validation.
