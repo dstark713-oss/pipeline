@@ -1,6 +1,6 @@
 # Research Agent Memory
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 Persistent working context for the Research Agent in `dstark713-oss/pipeline`. This is operational context, not a transcript. Validated analytical capabilities are delivered downstream; trading decisions, portfolio sizing, and real execution remain outside the Research Agent's authority.
 
