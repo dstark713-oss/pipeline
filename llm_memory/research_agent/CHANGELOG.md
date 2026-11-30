@@ -127,3 +127,10 @@
 - User instructed to stop further DM-001 checks. Marked DM-001 paused rather than validated/rejected; F3/F4 remain deferred.
 - Advanced the active research handoff to RC-001 design. Recorded DM-002 as the next hypothesis after RC-001.
 - No experiment code was written or run.
+
+
+## 2026-12-01 | RC-001 Part 1
+
+- User-approved regularity test implemented and published: design, Python script, README/run instructions.
+- Daily cross-sectional Spearman past/future RV test across nine combinations, descriptive quintiles and periods, BH adjustment, HAC inference and block-bootstrap intervals.
+- Updated research journal, cumulative context and next-step handoff. No local execution or results claimed.
