@@ -43,6 +43,7 @@ def _bh(values: pd.Series) -> pd.Series:
 
 def run(panel: pd.DataFrame, docs_dir, machine_dir) -> pd.DataFrame:
     rows = []
+    daily_rows = []
     strata = ("top_10", "11_25", "26_50")
     for (window, horizon), combo in panel.groupby(
         ["formation_window", "future_horizon"], sort=True
@@ -67,14 +68,19 @@ def run(panel: pd.DataFrame, docs_dir, machine_dir) -> pd.DataFrame:
                     y = matched["future_relative_return"].to_numpy(dtype=float)
                     if np.var(x) > 0:
                         slope = float(np.cov(x, y, ddof=0)[0, 1] / np.var(x))
-                daily.append({
+                daily_row = {
                     "tradedate": pd.Timestamp(date),
+                    "formation_window": int(window),
+                    "future_horizon": int(horizon),
+                    "pit_rank_band": band,
                     "rank_ic": ic,
                     "signal_slope": slope,
                     "n_signal": int(len(sample)),
                     "n_matched": int(len(matched)),
                     "coverage": float(len(matched) / len(sample)) if len(sample) else np.nan,
-                })
+                }
+                daily.append(daily_row)
+                daily_rows.append(daily_row)
             daily_frame = pd.DataFrame(daily)
             for metric in ("rank_ic", "signal_slope"):
                 values = (
@@ -104,4 +110,5 @@ def run(panel: pd.DataFrame, docs_dir, machine_dir) -> pd.DataFrame:
     summary["q_value"] = _bh(summary["p_value"])
     machine_dir.mkdir(parents=True, exist_ok=True)
     summary.to_csv(machine_dir / "f2_pit_selection_summary.csv", index=False)
+    pd.DataFrame(daily_rows).to_csv(machine_dir / "f2_pit_selection_daily.csv", index=False)
     return summary
