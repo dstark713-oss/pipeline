@@ -44,3 +44,19 @@ Design: `docs/research/hypothesis_research/designs/RC001_PART2_DESIGN.md`.
 
 ### Execution status
 Code and design are published. The agent has not executed the experiment against the user's local Parquet panel. User execution and result review are pending. No empirical Part 2 result or strategy conclusion is claimed.
+
+
+## 2026-12-01 | RC-001 Part 2.1 diagnostic implementation
+
+The Part 2 output showed incomplete return paths in every variant and fewer actual rebalances than scheduled. The user approved a bounded missingness diagnostic.
+
+Source inspection of `scripts/dataset/05_build_top50_panel.py` found that `top50_panel.parquet` is built by joining PIT membership to daily bars. Rows for securities outside TOP50 are absent. Part 2 currently derives returns from this membership-limited panel, so a held security can disappear from the return matrix after exiting TOP50 despite continuing to trade. This is a plausible panel-boundary artifact, not yet a quantified explanation.
+
+The new diagnostic compares missing held-security returns with the full `adjusted_daily_bars` SQLite source, using the same TQBR/EQBR filtering and adjusted-price selection priority as the panel builder. It also reconciles scheduled signal dates, panel member counts, available bars, valid RV names, and security-level causes.
+
+- Design: `docs/research/hypothesis_research/designs/RC001_PART2_DIAGNOSTIC_DESIGN.md`
+- Code: `scripts/experiments/rc001/part2/diagnostics.py`, `diagnose.py`
+- User-run outputs: `data/interim/rc001_part2/diagnostics/`
+- Human report: `docs/research/hypothesis_research/results/rc001/RC001_PART2_DIAGNOSTIC_REPORT.md`
+
+The agent inspected source and implemented the diagnostic but did not run it against the user's local SQLite database. Empirical cause counts remain pending user execution.
