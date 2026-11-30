@@ -129,8 +129,8 @@ def _load_full_adjusted_prices(
 def load_panel(
     panel_path: Path,
     source_database_path: Path,
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Return full-history log returns, source availability, and PIT membership.
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Return full-history log returns, source availability, PIT membership, and RV.
 
     PIT membership controls which names may enter the cross-section on date t.
     It does not truncate price history used for formation RV or holding returns.
