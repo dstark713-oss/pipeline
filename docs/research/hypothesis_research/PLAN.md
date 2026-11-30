@@ -1,7 +1,7 @@
 # Stage 05 — Hypothesis Research Plan
 
-Last updated: 2026-11-27  
-Status: approved research program; DM-001 design and implementation published; local execution pending
+Last updated: 2026-12-01  
+Status: approved research program; DM-001 first statistical run reviewed; applicability checks pending
 
 ## 1. Purpose
 Build and maintain a falsifiable research program for two kinds of economic value:
@@ -12,12 +12,15 @@ Stage 05 forms and prioritizes hypotheses. Formal experiment methodology belongs
 
 ## DM-001 — current Stage 06 handoff
 
-- User-approved design: `designs/DM001_RESEARCH_DESIGN_01.md`.
+- User-approved initial design: `designs/DM001_RESEARCH_DESIGN_01.md`.
 - Implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`.
-- Run instructions: `scripts/experiments/dm001/README.md`.
-- Scope: statistical evidence only; no predictive model or economic backtest.
-- Code is published, but no local execution or empirical result is claimed yet.
-- After the user runs the script, review coverage, full-sample tests, min-20 sensitivity, temporal subperiods, and staged control results before updating the DM-001 passport or registry.
+- User-run compact results: `results/dm001/`, pushed in commit `c7939c73927591a7184b9ced2b0a3310daf80a67`.
+- Interpretation/falsification review: `results/dm001/DM001_FALSIFICATION_REVIEW_01.md`.
+- First-run conclusion: preliminary in-sample statistical support, concentrated in 240-session formation. Seven of twelve predeclared combinations pass the full-sample joint gate. No OOS predictive or economic validation.
+- Current status: `in_research`. Do not proceed to the next hypothesis until the applicability questions in the falsification review have been addressed and the user has approved the next experiment scope.
+- Highest-priority unresolved issue: future-outcome attrition by signal quintile and period. Overall coverage alone does not establish missing-at-random outcomes.
+- Other unresolved issues: TOP50/trailing-VALUE selection, sector/size exposures, temporal decay, and inference sensitivity.
+- No predictive ML, portfolio backtest, transaction-cost simulation, or trading rule is authorized by the initial DM-001 result.
 
 ## 2. Inputs
 - EDA2 consolidated results: `../eda2/results/compilation/EDA2_RESULTS_COMPILATION.md`.
@@ -83,10 +86,10 @@ Classify results as supported within a stated scope, rejected under predeclared 
 3. DM-002 — activity and future relative returns.
 4. DM-004 — compensation for bearing risk.
 5. RC-002 — systemic dependence.
-6. DM-003 — heterogeneity and selection opportunity.
+6. DM-003 — heterogeneity and selection.
 7. RC-003 — activity as a risk warning.
 
-This is a research-priority order, not a claim about profitability.
+This is a research-priority order, not a claim about profitability. The sequence is paused at DM-001 while applicability is unresolved.
 
 ## 7. Out of scope
 Trading strategies, BUY/SELL recommendations, portfolio allocation, live execution, assuming hypotheses are true, implementing models before Stage 06 design approval, treating minute OHLCV as complete order-flow data, or reopening closed EDA2 blocks without material reason.
