@@ -40,7 +40,10 @@ def main():
     panel, source_meta = build_security_date_panel(
         args.db, args.membership, args.machine_dir
     )
-    f2 = run_f2(panel, args.docs_dir, args.machine_dir)
+    primary_daily = __import__("pandas").read_csv(
+        args.primary_daily, parse_dates=["tradedate"]
+    )
+    f2 = run_f2(panel, args.docs_dir, args.machine_dir, primary_daily)
     f5 = run_f5(
         args.primary_daily, args.docs_dir, args.machine_dir,
         bootstrap_reps=args.bootstrap_reps,
