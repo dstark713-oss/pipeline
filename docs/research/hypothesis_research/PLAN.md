@@ -17,9 +17,11 @@ Stage 05 forms and prioritizes hypotheses. Formal experiment methodology belongs
 - User-run compact results: `results/dm001/`, pushed in commit `c7939c73927591a7184b9ced2b0a3310daf80a67`.
 - Interpretation/falsification review: `results/dm001/DM001_FALSIFICATION_REVIEW_01.md`.
 - First-run conclusion: preliminary in-sample statistical support, concentrated in 240-session formation. Seven of twelve predeclared combinations pass the full-sample joint gate. No OOS predictive or economic validation.
-- Current status: `in_research`. Do not proceed to the next hypothesis until the applicability questions in the falsification review have been addressed and the user has approved the next experiment scope.
-- Highest-priority unresolved issue: future-outcome attrition by signal quintile and period. Overall coverage alone does not establish missing-at-random outcomes.
-- Other unresolved issues: TOP50/trailing-VALUE selection, sector/size exposures, temporal decay, and inference sensitivity.
+- Current status: `in_research`. F1/F2/F5 scope has been approved and modular implementation published; local execution and review remain pending. Do not proceed to the next hypothesis until these results are interpreted.
+- Highest-priority unresolved issue: future-outcome attrition by signal quintile, signal decile, period, and subsequent price resumption. Overall coverage alone does not establish missing-at-random outcomes.
+- Approved next checks: F1 future-outcome attrition, F2 PIT trailing-VALUE selection strata, and F5 inference sensitivity.
+- F3 sector/size/common-factor analysis is deferred: no reliable historical PIT source is specified, and manual ticker classification is explicitly excluded.
+- F4 rolling temporal analysis is deferred: broad-period comparisons are already recorded; revisit only if F1/F2/F5 raises a concrete question.
 - No predictive ML, portfolio backtest, transaction-cost simulation, or trading rule is authorized by the initial DM-001 result.
 
 ## 2. Inputs
