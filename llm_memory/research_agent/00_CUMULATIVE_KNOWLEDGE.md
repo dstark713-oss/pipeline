@@ -112,3 +112,22 @@ Canonical documents:
 - Canonical review: `docs/research/hypothesis_research/results/dm001/DM001_FALSIFICATION_REVIEW_01.md`.
 - Do not proceed to the next hypothesis until applicability checks are reviewed. Priority checks: future-price attrition by quintile/period; dependence on PIT TOP50/trailing VALUE selection; historical sector/size/common-factor exposures where reliable; temporal effect-size decay; predeclared inference sensitivity.
 - Statistical result spreads are cross-sectional future relative-return differences, not portfolio returns. Never promote them to net profitability.
+
+
+## DM-001 falsification scope and implementation (2026-12-01)
+
+Current approved pass: F1, F2, F5 only.
+- F1 examines outcome coverage by signal quintile/decile, formation/horizon, and broad period; distinguishes missing source rows from selected rows with invalid adjusted Close; checks price resumption in the next 20 source-calendar sessions; cross-tabulates observed outcomes with PIT membership at horizon end. No imputation or invented terminal returns.
+- F2 stratifies the PIT TOP50 cohort by trailing VALUE rank bands 1–10, 11–25, and 26–50. It does not use sectors or manual ticker labels. Daily within-band Spearman IC and signal-percentile slope are summarized with HAC; BH applies jointly across 72 secondary tests.
+- F5 reruns inference on the original daily metric series only: HAC bandwidths and circular block-bootstrap lengths at 1.0x, 1.5x, and 2.0x base; 2,000 bootstrap repetitions by default; calendar NaNs retained; BH recalculated across 24 primary tests separately for each HAC bandwidth.
+
+F3 is deferred: no reliable historical PIT sector/capitalization source; manual classification of hundreds of historical tickers is prohibited. F4 is deferred: three broad periods have already been reviewed; rolling temporal estimates are conditional on a concrete unresolved question from F1/F2/F5. F6 is not in this pass.
+
+Implementation:
+- `scripts/experiments/dm001/falsifications/common.py`
+- `f1_future_attrition.py`
+- `f2_pit_selection.py`
+- `f5_inference_sensitivity.py`
+- `run_falsifications.py` is the single entry point.
+
+Code is published, not locally executed. Machine data stay under `data/interim/dm001/falsifications/`; human interpretation under `docs/research/hypothesis_research/results/dm001/falsifications/`.
