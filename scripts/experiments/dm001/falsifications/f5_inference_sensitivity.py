@@ -10,11 +10,13 @@ def _hac(values: np.ndarray, bandwidth: int) -> dict:
     valid = np.isfinite(x)
     n = int(valid.sum())
     if n < 30:
-        return {"n_dates": n, "mean": float(np.nanmean(x)) if n else np.nan,
+        return {"n_dates": n, "effective_n": np.nan,
+                "mean": float(np.nanmean(x)) if n else np.nan,
                 "se": np.nan, "t_stat": np.nan, "p_value": np.nan}
     mean = float(np.nanmean(x))
     residual = x - mean
-    long_run = float(np.mean(residual[valid] ** 2))
+    variance = float(np.mean(residual[valid] ** 2))
+    long_run = variance
     lag_limit = min(int(bandwidth), len(x) - 1)
     for lag in range(1, lag_limit + 1):
         pair = np.isfinite(residual[lag:]) & np.isfinite(residual[:-lag])
@@ -23,8 +25,10 @@ def _hac(values: np.ndarray, bandwidth: int) -> dict:
             long_run += 2 * (1 - lag / (lag_limit + 1)) * covariance
     se = float(np.sqrt(max(long_run, 0) / n))
     statistic = mean / se if se > 0 else np.nan
+    effective_n = n * variance / long_run if long_run > 0 else np.nan
     return {
-        "n_dates": n, "mean": mean, "se": se, "t_stat": statistic,
+        "n_dates": n, "effective_n": effective_n,
+        "mean": mean, "se": se, "t_stat": statistic,
         "p_value": float(2 * norm.sf(abs(statistic))) if np.isfinite(statistic) else np.nan,
     }
 
@@ -121,6 +125,7 @@ def run(daily_path, docs_dir, machine_dir, bootstrap_reps=2000):
                     "bandwidth_or_block_length": block,
                     "bootstrap_reps": int(bootstrap_reps),
                     "n_dates": int(np.isfinite(values).sum()),
+                    "effective_n": np.nan,
                     "mean": float(np.nanmean(values)) if np.isfinite(values).any() else np.nan,
                     "se": np.nan, "t_stat": np.nan, "p_value": np.nan,
                     "ci_95_low": low, "ci_95_high": high,
