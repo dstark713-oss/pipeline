@@ -1,9 +1,9 @@
 # DM-001 — Relative-Return Persistence Across Instruments
 
 **Category:** Direct Monetization  
-**Status:** in_research  
+**Status:** paused  
 **Priority:** 1  
-**Evidence state:** preliminary in-sample statistical support; applicability not established
+**Evidence state:** preliminary in-sample statistical support; limited applicability review completed at report level; not validated or rejected
 
 ## Hypothesis
 Relative performance of an instrument versus the contemporaneous eligible universe over a past formation window contains information about its future relative return over a subsequent horizon.
@@ -38,7 +38,7 @@ The 240-session formation window is the strongest region: all three horizons hav
 
 Available controls (60-session beta proxy, realized volatility, log trailing VALUE) leave positive signal coefficients in all twelve combinations, but historical PIT sector and capitalization controls are absent. Mean future-outcome coverage is approximately 92.8%–99.5%; group-specific attrition remains untested until F1 is run.
 
-These results support a limited in-sample statistical association, not out-of-sample predictive generalization, causal explanation, alpha, or economic profitability. The hypothesis remains in research pending falsification/applicability checks.
+These results support a limited in-sample statistical association, not out-of-sample predictive generalization, causal explanation, alpha, or economic profitability. The user subsequently instructed that no further DM-001 checks be performed for now. The hypothesis is paused, not accepted or rejected.
 
 ## Confounders and unresolved limitations
 - Market beta and common factors: only a beta proxy is currently controlled.
@@ -52,10 +52,12 @@ These results support a limited in-sample statistical association, not out-of-sa
 ## Confirmation boundary
 Statistical support within the defined PIT TOP50 sample requires the predeclared joint Rank IC / Q5–Q1 criterion. It does not confer predictive or economic validation.
 
-Current approved applicability pass:
-- F1: group-specific future-price attrition, source-row absence versus invalid closes, price resumption, and PIT membership state.
-- F2: dependence on PIT trailing-VALUE rank bands (1–10, 11–25, 26–50).
-- F5: inference sensitivity to longer HAC bandwidths and circular bootstrap blocks.
+Completed limited applicability review (human-readable report only):
+- F1: Q1/Q5 coverage differences are modest; for 240/60, Q5 coverage is 93.464% versus 94.081% for Q1. This does not rule out informative missingness or terminal-return bias.
+- F2: only 240/60 is summarized. Association is positive and BH-significant in VALUE ranks 1–10 and 11–25; positive but non-significant in ranks 26–50.
+- F5: 16/24 tests have q<0.05 at each of 1x/1.5x/2x HAC bandwidths. Equal counts do not prove stable test identities; bootstrap interval details are unavailable in the human report.
+- Machine outputs under local `data/interim/dm001/falsifications/` were not found in the GitHub tree. No local execution was performed by the Research Agent.
+- User decision: stop further DM-001 checks for now.
 
 Conditional/deferred:
 - F3: sector/size/common-factor extensions only if a reliable historical PIT source becomes available or F1/F2/F5 leaves a material unresolved question. Manual classification of historical tickers is explicitly excluded.
