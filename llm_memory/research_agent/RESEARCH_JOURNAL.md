@@ -333,3 +333,12 @@ Before any experiment, freeze the target/outcome, horizon, available information
 The Stage 05 architecture, initial hypothesis pool, documentation structure, and research plan are complete and approved. No hypothesis experiment, model, feature implementation, or backtest was run. No runtime or economic-performance claim is made.
 
 **Sprint closed for 2026-11-27.** The next activity is to select and refine the first hypothesis research design, then obtain explicit approval before implementation. Recommended starting point: DM-001, with RC-001 as the parallel risk-control foundation.
+
+
+## 2026-11-30 | DM-001 design approved and implementation published
+
+- User approved the complete DM-001 statistical design: all 12 formation/horizon combinations, PIT TOP50 eligibility, quintile analysis, staged factor controls; economic backtest and predictive models remain out of scope.
+- Published design: `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`.
+- Published implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`; run instructions in the adjacent README.
+- Implementation uses full adjusted price history for PIT constituents after membership exit, adjacent-session returns without filling or gap bridging, Rank IC, Q5–Q1, multiple-testing correction, HAC, block-bootstrap intervals, period summaries, min-20 sensitivity, and available past-only controls.
+- No local execution or empirical result is claimed. Next action: user runs the script and publishes compact outputs; Research Agent reviews evidence before any hypothesis-status change.
