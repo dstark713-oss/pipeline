@@ -547,12 +547,15 @@ def main() -> None:
     for (window, horizon), sample in daily_frame.groupby(
         ["formation_window", "future_horizon"], sort=True
     ):
-        strict = sample.loc[
-            (sample["n_signal"] >= 20) & (sample["n_matched"] >= 20)
-        ]
+        strict = sample.copy()
+        eligible_dates = (
+            (strict["n_signal"] >= 20) & (strict["n_matched"] >= 20)
+        )
         for metric in ("rank_ic", "quintile_q5_q1_spread"):
+            strict_metric = strict.copy()
+            strict_metric.loc[~eligible_dates, metric] = np.nan
             strict_rows.append(summarize_metric(
-                strict, metric, int(window), int(horizon), args.bootstrap_reps, rng
+                strict_metric, metric, int(window), int(horizon), args.bootstrap_reps, rng
             ))
     strict_summary = pd.DataFrame(strict_rows)
     strict_summary["q_value"] = np.nan
