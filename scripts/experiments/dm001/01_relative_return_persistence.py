@@ -470,6 +470,25 @@ def main() -> None:
                 })
     period_summary = pd.DataFrame(period_rows)
 
+    # Predeclared sensitivity: retain only dates with at least 20 signal and outcome observations.
+    strict_rows = []
+    for (window, horizon), sample in daily_frame.groupby(
+        ["formation_window", "future_horizon"], sort=True
+    ):
+        strict = sample.loc[
+            (sample["n_signal"] >= 20) & (sample["n_matched"] >= 20)
+        ]
+        for metric in ("rank_ic", "quintile_q5_q1_spread"):
+            strict_rows.append(summarize_metric(
+                strict, metric, int(window), int(horizon), args.bootstrap_reps, rng
+            ))
+    strict_summary = pd.DataFrame(strict_rows)
+    strict_summary["q_value"] = np.nan
+    for _, indices in strict_summary.groupby("metric").groups.items():
+        strict_summary.loc[indices, "q_value"] = benjamini_hochberg(
+            strict_summary.loc[indices, "p_value"]
+        ).to_numpy()
+
     control_summary_rows = []
     for (window, horizon), sample in control_frame.groupby(
         ["formation_window", "future_horizon"], sort=True
@@ -505,6 +524,7 @@ def main() -> None:
     control_frame.to_csv(args.output_dir / "daily_controlled_regressions.csv", index=False)
     summary.to_csv(args.docs_dir / "full_sample_summary.csv", index=False)
     period_summary.to_csv(args.docs_dir / "period_summary.csv", index=False)
+    strict_summary.to_csv(args.docs_dir / "min20_sensitivity_summary.csv", index=False)
     control_summary.to_csv(args.docs_dir / "controlled_regression_summary.csv", index=False)
     coverage.to_csv(args.docs_dir / "coverage_summary.csv", index=False)
 
@@ -560,6 +580,7 @@ def main() -> None:
             "research": [
                 "full_sample_summary.csv", "period_summary.csv",
                 "controlled_regression_summary.csv", "coverage_summary.csv",
+                "min20_sensitivity_summary.csv",
                 "DM001_RESEARCH_REPORT.md",
             ],
         },
@@ -586,6 +607,7 @@ def main() -> None:
         "## Результаты",
         "Полная выборка: full_sample_summary.csv.",
         "Временные периоды: period_summary.csv.",
+        "Чувствительность при размере когорты не менее 20: min20_sensitivity_summary.csv.",
         "Контроль факторов: controlled_regression_summary.csv.",
         "Покрытие: coverage_summary.csv.",
         "",
