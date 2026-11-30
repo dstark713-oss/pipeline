@@ -26,7 +26,7 @@ Persistent working context for the Research Agent in `dstark713-oss/pipeline`. T
 
 ## Current project
 
-**Current stage:** STAGE 06 — Research Design & Method Selection. The seven-hypothesis pool remains approved. DM-001's statistical design is user-approved and its implementation is published; local execution and empirical results are pending.
+**Current stage:** STAGE 06 — Research Design & Method Selection. The seven-hypothesis pool remains approved. DM-001's first user-run statistical results are reviewed; its applicability/falsification stage is active. The next hypothesis is paused until DM-001 boundaries are mapped.
 
 - Hypothesis passports: `docs/research/research_hypothesis/`
 - Plan, Stage 06 designs and results: `docs/research/hypothesis_research/`
@@ -35,7 +35,7 @@ Persistent working context for the Research Agent in `dstark713-oss/pipeline`. T
 - Stage specification: `docs/architecture/MASTER_SPECIFICATION.md`
 - EDA2 synthesis: `docs/research/eda2/results/compilation/EDA2_RESULTS_COMPILATION.md`
 
-The two categories are Risk Control and Direct Monetization. Hypothesis approval means approval to investigate, not empirical support. The next step is the user's local execution of DM-001, followed by coverage and statistical-result review. Code publication is not execution evidence.
+The two categories are Risk Control and Direct Monetization. Hypothesis approval means approval to investigate, not empirical support. DM-001 passes the predeclared joint full-sample criterion in 7/12 combinations, with the strongest evidence at a 240-session formation window. This is preliminary in-sample statistical association only, not OOS prediction, alpha, or economic value. See `docs/research/hypothesis_research/results/dm001/DM001_FALSIFICATION_REVIEW_01.md`. The next task is to test applicability, especially future-price attrition by signal quintile, PIT selection, missing sector/size controls, and temporal decay.
 
 ## Mandatory operating protocol
 
