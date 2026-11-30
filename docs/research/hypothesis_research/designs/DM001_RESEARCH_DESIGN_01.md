@@ -68,11 +68,11 @@ For each date and quintile, calculate the mean and median future relative return
 
 ### 4.3 Multiple testing
 
-Two predeclared test families:
-1. 12 Rank IC tests.
-2. 12 Q5–Q1 spread tests.
+One predeclared primary family of 24 tests:
+- 12 Rank IC tests.
+- 12 Q5–Q1 spread tests.
 
-Apply Benjamini–Hochberg separately within each family at FDR 5%. Report raw p-values and adjusted q-values.
+Apply Benjamini–Hochberg across all 24 primary tests at FDR 5%. Report raw p-values and adjusted q-values. The min-20 sensitivity is a secondary robustness family and is corrected separately across its 24 tests. Controlled-regression coefficients form a separate 12-test robustness family.
 
 ### 4.4 Temporal dependence
 
