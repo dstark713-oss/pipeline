@@ -176,7 +176,7 @@ def build_security_date_panel(
             ),
             share_not_member_at_horizon_end=(
                 "member_at_horizon_end",
-                lambda x: float(x.eq(False).mean()) if x.notna().any() else np.nan,
+                lambda x: float(x.loc[x.notna()].eq(False).mean()) if x.notna().any() else np.nan,
             ),
         )
     )
