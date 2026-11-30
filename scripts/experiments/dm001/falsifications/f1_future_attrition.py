@@ -38,6 +38,12 @@ def build_security_date_panel(
             future = future_rolling_sum(returns, horizon)
             missing_absent = future_rolling_count(absent_rows, horizon)
             missing_invalid = future_rolling_count(invalid_close, horizon)
+            post_horizon_valid_20 = future_rolling_count(
+                valid_close.astype("int8").shift(-horizon), 20
+            )
+            post_horizon_source_20 = future_rolling_count(
+                present.astype("int8").shift(-horizon), 20
+            )
 
             for date, cohort in cohorts.items():
                 if date not in past.index:
@@ -75,6 +81,8 @@ def build_security_date_panel(
                 membership_status_known = pd.notna(end_date) and end_date in member_sets
                 absent_count = missing_absent.loc[date, names].to_numpy(dtype=float)
                 invalid_count = missing_invalid.loc[date, names].to_numpy(dtype=float)
+                post_valid_count = post_horizon_valid_20.loc[date, names].to_numpy(dtype=float)
+                post_source_count = post_horizon_source_20.loc[date, names].to_numpy(dtype=float)
 
                 for i, secid in enumerate(names):
                     is_observed = bool(observed[i])
@@ -101,6 +109,12 @@ def build_security_date_panel(
                         "future_coverage": float(observed.mean()),
                         "missing_source_rows": int(absent_count[i]) if np.isfinite(absent_count[i]) else np.nan,
                         "present_invalid_close_rows": int(invalid_count[i]) if np.isfinite(invalid_count[i]) else np.nan,
+                        "post_horizon_valid_closes_next_20": int(post_valid_count[i]) if np.isfinite(post_valid_count[i]) else np.nan,
+                        "post_horizon_source_rows_next_20": int(post_source_count[i]) if np.isfinite(post_source_count[i]) else np.nan,
+                        "missing_outcome_no_valid_close_next_20": (
+                            bool(post_valid_count[i] == 0)
+                            if (not is_observed and np.isfinite(post_valid_count[i])) else np.nan
+                        ),
                         "member_at_horizon_end": at_end if pd.notna(end_date) else np.nan,
                         "period": period_name(date),
                     })
@@ -123,6 +137,7 @@ def build_security_date_panel(
             coverage=("future_observed", "mean"),
             mean_missing_source_rows=("missing_source_rows", "mean"),
             mean_invalid_close_rows=("present_invalid_close_rows", "mean"),
+            share_missing_with_no_valid_close_next_20=("missing_outcome_no_valid_close_next_20", "mean"),
             share_not_member_at_horizon_end=("member_at_horizon_end", lambda x: float(x.eq(False).mean()) if x.notna().any() else np.nan),
         )
     )
