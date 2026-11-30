@@ -56,7 +56,7 @@ Minimum cohort:
 - At least 10 signal-valid instruments.
 - At least 10 instruments with valid future outcomes.
 
-For each of 12 combinations, summarize the daily IC time series: mean, median, standard deviation, positive-date share, number of valid dates, HAC standard error, test statistic, p-value, and 95% circular moving-block bootstrap confidence interval.
+For each of 12 combinations, summarize the daily IC time series: mean, median, standard deviation, positive-date share, number of valid dates, HAC standard error, test statistic, p-value, and 95% circular moving-block bootstrap confidence interval. Pearson correlation is retained as a descriptive linear-association diagnostic, not as an additional confirmatory test.
 
 ### 4.2 Daily quintile analysis
 
@@ -64,7 +64,7 @@ Assign Q1–Q5 using the full signal-valid PIT cohort before checking future out
 
 Minimum cohort: 15 signal-valid instruments.
 
-For each date and quintile, calculate the mean and median future relative return. Primary group contrast is Q5 minus Q1. This is a cross-sectional statistical comparison, not a portfolio backtest.
+For each date and quintile, calculate the mean and median future relative return. Primary group contrast is Q5 minus Q1. Also report the daily rank correlation between quintile number (1–5) and the quintile mean as a descriptive monotonicity diagnostic. This diagnostic is not an additional confirmatory test. This is a cross-sectional statistical comparison, not a portfolio backtest.
 
 ### 4.3 Multiple testing
 
@@ -132,6 +132,9 @@ Research outputs:
 - `full_sample_summary.csv`
 - `period_summary.csv`
 - `min20_sensitivity_summary.csv`
+- `quintile_summary.csv`
+- `quintile_monotonicity_summary.csv`
+- `pearson_diagnostic_summary.csv`
 - `controlled_regression_summary.csv`
 - `coverage_summary.csv`
 
