@@ -134,3 +134,10 @@
 - User-approved regularity test implemented and published: design, Python script, README/run instructions.
 - Daily cross-sectional Spearman past/future RV test across nine combinations, descriptive quintiles and periods, BH adjustment, HAC inference and block-bootstrap intervals.
 - Updated research journal, cumulative context and next-step handoff. No local execution or results claimed.
+
+
+## 2026-12-01 | RC-001 inference calendar bug fix
+
+- Fixed RC-001 Part 1 inference to preserve calendar positions and NaN gaps for HAC and circular block bootstrap.
+- Bootstrap now samples 20-session calendar blocks, not compressed valid IC observations.
+- Updated README and research handoff/memory. Inferential outputs must be regenerated; no local execution performed.
