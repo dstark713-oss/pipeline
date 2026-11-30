@@ -43,32 +43,6 @@ This experiment does not validate forecast skill, optimize a strategy, establish
 
 ## Historical Part 2.1 diagnostic (pre-fix)
 
-The earlier diagnostic compared the membership-limited panel with the full source and identified PIT-boundary missingness. Its report describes the old return-construction implementation; do not treat its incomplete-path metrics as current Part 2 results.
+The earlier Part 2.1 diagnostic and its CSVs describe the membership-limited implementation. They are retained for audit history only. Their coverage and missingness counts are not current results.
 
-## Corrected run
-
-Run from repository root:
-
-```bash
-python -m scripts.experiments.rc001.part2.run
-```
-
-The legacy `diagnose` command is retained only as a deprecated alias to this corrected runner.
-
-Optional paths:
-
-```bash
-python -m scripts.experiments.rc001.part2.diagnose --panel data/processed/top50/top50_panel.parquet --source-db data/processed/moex_daily_adjusted.sqlite
-```
-
-The diagnostic reconciles scheduled signal dates, reports PIT panel members/available bars/valid RV names, and compares each missing held-security return with the full `adjusted_daily_bars` SQLite source. It separates valid source returns hidden by PIT membership boundaries from missing current/previous source bars, invalid prices, and panel/source inconsistencies.
-
-Outputs:
-- `data/interim/rc001_part2/diagnostics/signal_date_diagnostics.csv`
-- `data/interim/rc001_part2/diagnostics/scheduled_rebalance_diagnostics.csv`
-- `data/interim/rc001_part2/diagnostics/missing_held_security_returns.csv`
-- `data/interim/rc001_part2/diagnostics/missingness_reason_summary.csv`
-- `data/interim/rc001_part2/diagnostics/missingness_by_security.csv`
-- `docs/research/hypothesis_research/results/rc001/RC001_PART2_DIAGNOSTIC_REPORT.md`
-
-The full source database is required. The historical diagnostic CSVs/report describe the pre-fix implementation only; rerun Part 2 for current coverage and performance results.
+The old `diagnose` command is deprecated and now aliases the corrected Part 2 runner. Use `python -m scripts.experiments.rc001.part2.run` for the current experiment.
