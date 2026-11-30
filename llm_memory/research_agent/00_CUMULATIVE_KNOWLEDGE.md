@@ -151,3 +151,12 @@ Approved and implemented statistical-association stage. Cross-sectional daily Sp
 
 ### RC-001 Part 1 calendar-preserving inference fix (2026-12-01)
 The first run revealed compression of missing daily IC dates before inference. Script corrected: HAC lag covariance uses calendar spacing with missing-date positions retained, and circular block bootstrap resamples 20-session calendar blocks preserving missing observations. Descriptive point estimates/quintile tables are unchanged, but CI/p-values/BH require rerun. Scope unchanged. Agent has not locally run the panel.
+
+
+## RC-001 Part 2.1 — missingness diagnostic (2026-12-01)
+
+- Part 2 outputs are incomplete in every variant and have fewer realized than scheduled rebalance dates. A bounded diagnostic was approved before performance interpretation.
+- Source inspection found that `top50_panel.parquet` is PIT-membership-limited: it is built by joining PIT membership with daily bars. Securities outside TOP50 have no panel row even if they continue trading. Part 2 currently derives holding-period returns from this panel, so post-exit returns can be incorrectly marked missing.
+- New diagnostic compares invalid held-security returns with the full `adjusted_daily_bars` SQLite source using the panel builder's TQBR/EQBR and adjusted-price selection rules.
+- It reports scheduled signal dates, panel members/available bars/valid RV counts, missing current/previous source bars, valid source returns hidden by PIT panel boundaries, panel/source inconsistencies, and security-level contributors.
+- It does not impute returns, repair portfolio paths, or calculate alternative performance metrics. User execution and empirical cause counts are pending.
