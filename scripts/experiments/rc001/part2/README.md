@@ -16,21 +16,21 @@ python -m scripts.experiments.rc001.part2.run --panel data/processed/top50/top50
 
 ## Experiment grid
 
-- Past realized volatility: 60 adjacent panel sessions ending at signal close.
-- Universe: securities with an available PIT TOP50 panel bar at the signal date.
+- Past realized volatility: 60 adjacent market sessions ending at signal close, calculated from full adjusted history including 2004 warm-up.
+- Universe: PIT TOP50 members at the signal date with a valid current adjusted close and valid 60-session RV from full adjusted history.
 - Exclude the highest-RV 20%, 40%, 60%, or 80% of the cross-section.
 - Holding/rebalance horizons: 5, 20, and 60 sessions.
 - Baseline: equal-weight PIT TOP50 without filtering.
 - Capital modes:
   - `cash`: retained securities keep their proportional share of original capital; excluded capital stays in zero-yield cash.
   - `redistribute`: retained securities are equal-weighted to 100% invested.
-- Signal after close t; returns from t+1 through t+H; weights fixed within each holding period.
+- Signal after close t; returns from t+1 through t+H are read from full adjusted history even if a holding exits TOP50; weights fixed within each holding period.
 - Non-overlapping holding periods; signal and rank recomputed at each rebalance.
 - Gross returns only: no commissions, slippage, or cash yield.
 
 ## Missingness and outputs
 
-No forward fill or gap bridging. If any held security lacks an adjacent-session return on a portfolio day, that day's portfolio return is invalid. Path metrics are reported only when the full simulated daily path is available; coverage remains visible otherwise.
+PIT membership is used only to define the formation-date cross-section. Full adjusted daily history supplies both the formation RV lookback and all holding-period returns, including dates after a security exits TOP50. No forward fill or gap bridging. If any held security lacks an adjacent-session return in the full source on a portfolio day, that day's portfolio return is invalid. Path metrics are reported only when the full simulated daily path is available; coverage remains visible otherwise.
 
 Outputs:
 - `data/interim/rc001_part2/portfolio_summary.csv`
@@ -41,7 +41,11 @@ Outputs:
 This experiment does not validate forecast skill, optimize a strategy, establish causal risk reduction, or produce a trading/allocation rule.
 
 
-## Part 2.1 — missingness diagnostic
+## Historical Part 2.1 diagnostic (pre-fix)
+
+The earlier diagnostic compared the membership-limited panel with the full source and identified PIT-boundary missingness. Its report describes the old return-construction implementation; do not treat its incomplete-path metrics as current Part 2 results.
+
+## Historical Part 2.1 diagnostic runner (pre-fix)
 
 Run from repository root:
 
