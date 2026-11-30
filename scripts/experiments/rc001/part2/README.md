@@ -45,13 +45,15 @@ This experiment does not validate forecast skill, optimize a strategy, establish
 
 The earlier diagnostic compared the membership-limited panel with the full source and identified PIT-boundary missingness. Its report describes the old return-construction implementation; do not treat its incomplete-path metrics as current Part 2 results.
 
-## Historical Part 2.1 diagnostic runner (pre-fix)
+## Corrected run
 
 Run from repository root:
 
 ```bash
-python -m scripts.experiments.rc001.part2.diagnose
+python -m scripts.experiments.rc001.part2.run
 ```
+
+The legacy `diagnose` command is retained only as a deprecated alias to this corrected runner.
 
 Optional paths:
 
@@ -69,4 +71,4 @@ Outputs:
 - `data/interim/rc001_part2/diagnostics/missingness_by_security.csv`
 - `docs/research/hypothesis_research/results/rc001/RC001_PART2_DIAGNOSTIC_REPORT.md`
 
-The full source database is required. This is classification only: it does not impute returns, repair Part 2 paths, or calculate alternative performance metrics.
+The full source database is required. The historical diagnostic CSVs/report describe the pre-fix implementation only; rerun Part 2 for current coverage and performance results.
