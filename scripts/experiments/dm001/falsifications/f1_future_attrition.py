@@ -72,12 +72,13 @@ def build_security_date_panel(
                 end_pos = pos + horizon
                 end_date = calendar[end_pos] if end_pos < len(calendar) else pd.NaT
                 end_members = member_sets.get(end_date, set()) if pd.notna(end_date) else set()
+                membership_status_known = pd.notna(end_date) and end_date in member_sets
                 absent_count = missing_absent.loc[date, names].to_numpy(dtype=float)
                 invalid_count = missing_invalid.loc[date, names].to_numpy(dtype=float)
 
                 for i, secid in enumerate(names):
                     is_observed = bool(observed[i])
-                    at_end = bool(secid in end_members) if pd.notna(end_date) else False
+                    at_end = bool(secid in end_members) if membership_status_known else np.nan
                     rows.append({
                         "tradedate": date,
                         "formation_window": window,
@@ -122,7 +123,7 @@ def build_security_date_panel(
             coverage=("future_observed", "mean"),
             mean_missing_source_rows=("missing_source_rows", "mean"),
             mean_invalid_close_rows=("present_invalid_close_rows", "mean"),
-            share_not_member_at_horizon_end=("member_at_horizon_end", lambda x: float((~x.fillna(False)).mean())),
+            share_not_member_at_horizon_end=("member_at_horizon_end", lambda x: float(x.eq(False).mean()) if x.notna().any() else np.nan),
         )
     )
     by_decile = (
