@@ -41,14 +41,18 @@ def _bh(values: pd.Series) -> pd.Series:
     return out
 
 
-def run(panel: pd.DataFrame, docs_dir, machine_dir) -> pd.DataFrame:
+def run(panel: pd.DataFrame, docs_dir, machine_dir, primary_daily: pd.DataFrame) -> pd.DataFrame:
     rows = []
     daily_rows = []
     strata = ("top_10", "11_25", "26_50")
     for (window, horizon), combo in panel.groupby(
         ["formation_window", "future_horizon"], sort=True
     ):
-        dates = sorted(combo["tradedate"].unique())
+        dates = sorted(primary_daily.loc[
+            (primary_daily["formation_window"] == window)
+            & (primary_daily["future_horizon"] == horizon),
+            "tradedate",
+        ].dropna().unique())
         for band in strata:
             band_data = combo.loc[combo["pit_rank_band"] == band]
             daily = []
