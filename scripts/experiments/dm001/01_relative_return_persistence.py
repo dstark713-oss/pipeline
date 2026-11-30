@@ -459,11 +459,7 @@ def main() -> None:
                 sample, metric, int(window), int(horizon), args.bootstrap_reps, rng
             ))
     summary = pd.DataFrame(summary_rows)
-    summary["q_value"] = np.nan
-    for _, indices in summary.groupby("metric").groups.items():
-        summary.loc[indices, "q_value"] = benjamini_hochberg(
-            summary.loc[indices, "p_value"]
-        ).to_numpy()
+    summary["q_value"] = benjamini_hochberg(summary["p_value"]).to_numpy()
 
     period_rows = []
     for period, start, end in PERIODS:
@@ -558,11 +554,9 @@ def main() -> None:
                 strict_metric, metric, int(window), int(horizon), args.bootstrap_reps, rng
             ))
     strict_summary = pd.DataFrame(strict_rows)
-    strict_summary["q_value"] = np.nan
-    for _, indices in strict_summary.groupby("metric").groups.items():
-        strict_summary.loc[indices, "q_value"] = benjamini_hochberg(
-            strict_summary.loc[indices, "p_value"]
-        ).to_numpy()
+    strict_summary["q_value"] = benjamini_hochberg(
+        strict_summary["p_value"]
+    ).to_numpy()
 
     control_summary_rows = []
     for (window, horizon), sample in control_frame.groupby(
@@ -616,7 +610,7 @@ def main() -> None:
         "formation_windows": list(WINDOWS),
         "future_horizons": list(HORIZONS),
         "primary_tests": "12 daily Rank IC series and 12 daily Q5-Q1 spread series",
-        "multiple_testing": "Benjamini-Hochberg FDR 5%, separately within the two families of 12 tests",
+        "multiple_testing": "Benjamini-Hochberg FDR 5% across one primary family of 24 tests: 12 Rank IC and 12 Q5-Q1 spread tests",
         "minimum_cohort": {
             "rank_ic": MIN_IC_COHORT,
             "quintiles": MIN_QUINTILE_COHORT,
@@ -680,7 +674,7 @@ def main() -> None:
         "- Для будущих результатов используется полная история инструмента, включая период после выхода из TOP50.",
         "- Прошлые и будущие доходности требуют непрерывных последовательностей соседних торговых сессий; пропуски не заполняются.",
         "- Основные показатели: ежедневный Spearman Rank IC и разница будущей относительной доходности Q5–Q1.",
-        "- Множественные проверки: Benjamini–Hochberg FDR 5% отдельно для двух семейств из 12 комбинаций.",
+        "- Множественные проверки: Benjamini–Hochberg FDR 5% в едином семействе из 24 основных тестов (12 Rank IC + 12 Q5–Q1).",
         "- Временная зависимость учитывается HAC/Newey–West с лагом max(L,H)-1 и круговым блочным bootstrap.",
         "- Контрольные регрессии используют доступные на дату формирования beta60, volatility60 и trailing VALUE.",
         "",
