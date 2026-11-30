@@ -45,6 +45,79 @@ def main():
         args.primary_daily, args.docs_dir, args.machine_dir,
         bootstrap_reps=args.bootstrap_reps,
     )
+    # Compact human-readable report; all detailed tables remain machine outputs in data/.
+    coverage = (
+        panel.groupby(["formation_window", "future_horizon", "signal_quintile"])["future_observed"]
+        .mean().unstack("signal_quintile")
+    )
+    coverage_rows = []
+    for (window, horizon), row in coverage.groupby(level=[0, 1]):
+        q1 = row.iloc[0].get(1, float("nan"))
+        q5 = row.iloc[0].get(5, float("nan"))
+        coverage_rows.append(
+            f"| {int(window)} | {int(horizon)} | {q1:.3%} | {q5:.3%} | {(q5-q1):+.3%} |"
+        )
+
+    f2_focus = f2.loc[
+        (f2["formation_window"] == 240) & (f2["future_horizon"] == 60)
+    ]
+    f5_hac = f5.loc[f5["method"] == "HAC"]
+    f5_counts = (
+        f5_hac.groupby("multiplier")
+        .agg(tests=("p_value", "count"), significant=("q_value", lambda x: int((x < 0.05).sum())))
+        .reset_index()
+    )
+    f5_lines = [
+        f"| {row.multiplier:g}x | {int(row.tests)} | {int(row.significant)} |"
+        for row in f5_counts.itertuples(index=False)
+    ]
+    report = [
+        "# DM-001 — Falsification review run",
+        "",
+        f"Run timestamp (UTC): {datetime.now(timezone.utc).isoformat()}",
+        "",
+        "## Scope",
+        "- F1: future-price/outcome attrition by signal quintile and decile, period, and membership status at horizon end.",
+        "- F2: dependence on PIT TOP50 value-rank bands (top 10, ranks 11–25, ranks 26–50). No sector labeling or manual ticker classification.",
+        "- F5: inference sensitivity to longer HAC bandwidths and circular block-bootstrap lengths.",
+        "- F3 and F4 are deferred and are not part of this run.",
+        "",
+        "## F1 — outcome coverage by signal quintile",
+        "",
+        "| Formation | Horizon | Q1 coverage | Q5 coverage | Q5 − Q1 |",
+        "|---:|---:|---:|---:|---:|",
+        *coverage_rows,
+        "",
+        "The table is descriptive. Detailed period, signal-decile, source-row absence, invalid-close, and membership cross-tabs are in the machine outputs. Missing future outcomes are not imputed. Membership exit is not treated as proof of delisting or as the cause of missing prices.",
+        "",
+        "## F2 — PIT selection strata (240-session formation / 60-session horizon)",
+        "",
+        "| PIT VALUE rank band | Metric | Mean | q-value | Valid dates | Mean coverage |",
+        "|---|---|---:|---:|---:|---:|",
+        *[
+            f"| {r.pit_rank_band} | {r.metric} | {r.mean:.6g} | {r.q_value:.4g} | {int(r.n_dates)} | {r.mean_daily_coverage:.2%} |"
+            for r in f2_focus.itertuples(index=False)
+        ],
+        "",
+        "PIT rank bands are based only on trailing VALUE available in the membership snapshot. F2's 72-test secondary family is BH-adjusted jointly. Small/early cohorts and coverage differences remain relevant to interpretation.",
+        "",
+        "## F5 — inference sensitivity",
+        "",
+        "| HAC bandwidth | Tests | q < 0.05 |",
+        "|---:|---:|---:|",
+        *f5_lines,
+        "",
+        "F5 bootstrap confidence intervals use the same calendar-date series with missing dates retained, 2,000 repetitions by default, and three predeclared block lengths (1.0x, 1.5x, 2.0x the base length). Detailed estimates and intervals are stored in the machine output. q-values are recalculated within each HAC bandwidth's 24-test family.",
+        "",
+        "## Interpretation boundary",
+        "",
+        "This run tests applicability and statistical inference only. It does not validate out-of-sample prediction, an alpha factor, a trading strategy, or net profitability. F3 remains deferred because no reliable historical PIT sector/capitalization source is specified; manual classification of historical tickers is explicitly excluded. F4 remains deferred because broad-period diagnostics have already been reviewed; rolling temporal analysis is conditional on a concrete unresolved question from F1/F2/F5.",
+        "",
+    ]
+    (args.docs_dir / "DM001_FALSIFICATION_REPORT.md").write_text(
+        "\n".join(report), encoding="utf-8"
+    )
+
     metadata = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "hypothesis": "DM-001",
@@ -54,6 +127,7 @@ def main():
         "F2_summary_rows": int(len(f2)),
         "F5_sensitivity_rows": int(len(f5)),
         "F5_bootstrap_repetitions": int(args.bootstrap_reps),
+        "report": "DM001_FALSIFICATION_REPORT.md",
         "F3_status": "deferred; no historical PIT sector/capitalization data source; no manual ticker classification",
         "F4_status": "deferred; broad-period temporal diagnostics already reviewed; rolling analysis only if later evidence requires it",
     }
