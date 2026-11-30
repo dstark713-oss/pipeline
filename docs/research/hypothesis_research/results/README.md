@@ -20,3 +20,9 @@ Each report must include:
 - registry/passport update reference.
 
 Keep raw datasets, row-level exports, SQLite, Parquet, and bulky intermediates outside GitHub.
+
+## DM-001 — Relative-return persistence
+
+- Initial statistical results: [DM001_RESEARCH_REPORT.md](dm001/DM001_RESEARCH_REPORT.md)
+- Falsification and applicability review: [DM001_FALSIFICATION_REVIEW_01.md](dm001/DM001_FALSIFICATION_REVIEW_01.md)
+- Status: preliminary in-sample statistical support, concentrated in 240-session formation; applicability review pending. No OOS or economic validation.
