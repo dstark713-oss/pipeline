@@ -1,75 +1,200 @@
-"""Load PIT TOP50 prices and construct adjacent-session returns and past RV."""
+"""Load full adjusted price history and PIT membership for RC-001 Part 2."""
+
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from .config import FORMATION_WINDOW
 
-def load_panel(path):
-    data = pd.read_parquet(
-        path,
-        columns=["tradedate", "secid", "adjusted_close", "bar_available"],
-    )
-    data["tradedate"] = pd.to_datetime(data["tradedate"], errors="coerce")
-    data["secid"] = data["secid"].astype(str).str.upper()
-    data["adjusted_close"] = pd.to_numeric(
-        data["adjusted_close"], errors="coerce"
-    )
-    data["bar_available"] = pd.to_numeric(
-        data["bar_available"], errors="coerce"
-    )
-    data = data.dropna(subset=["tradedate", "secid"])
-    data = data.sort_values(["tradedate", "secid"])
+APPROVED_BOARDS = ("TQBR", "EQBR")
+BOARD_PRIORITY = {"TQBR": 0, "EQBR": 1}
+EXCLUDED_TICKERS = ("GAZC", "GAZS", "GAZT")
+SUSPENSION_START = pd.Timestamp("2022-02-28")
+SUSPENSION_END = pd.Timestamp("2022-03-23")
+SOURCE_WARMUP_START = "2004-01-01"
 
-    if data.duplicated(["tradedate", "secid"]).any():
-        raise ValueError("Duplicate security/date rows in the input panel.")
 
-    dates = pd.DatetimeIndex(sorted(data["tradedate"].unique()))
-    prices = data.pivot(
+def _read_pit_membership(panel_path: Path) -> tuple[pd.DataFrame, pd.Timestamp]:
+    panel = pd.read_parquet(
+        panel_path, columns=["tradedate", "secid", "bar_available"]
+    )
+    panel["tradedate"] = pd.to_datetime(panel["tradedate"], errors="coerce")
+    panel["secid"] = panel["secid"].astype(str).str.upper()
+    panel["bar_available"] = pd.to_numeric(panel["bar_available"], errors="coerce")
+    panel = panel.dropna(subset=["tradedate", "secid"]).copy()
+
+    if panel.duplicated(["tradedate", "secid"]).any():
+        raise ValueError("Duplicate security/date rows in PIT membership panel.")
+
+    membership = panel.loc[
+        panel["bar_available"].eq(1), ["tradedate", "secid"]
+    ].drop_duplicates()
+    if membership.empty:
+        raise ValueError("PIT panel contains no rows with bar_available=1.")
+
+    return membership, pd.Timestamp(panel["tradedate"].min())
+
+
+def _load_full_adjusted_prices(
+    database_path: Path,
+    end_date: pd.Timestamp,
+) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
+    if not database_path.exists():
+        raise FileNotFoundError(f"Adjusted source database not found: {database_path}")
+
+    query = """
+        SELECT secid, tradedate, boardid,
+               adjusted_open, adjusted_high, adjusted_low, adjusted_close
+        FROM adjusted_daily_bars
+        WHERE tradedate >= ?
+          AND tradedate <= ?
+          AND boardid IN (?, ?)
+          AND secid NOT IN (?, ?, ?)
+        ORDER BY tradedate, secid, boardid
+    """
+    params = [
+        SOURCE_WARMUP_START, end_date.strftime("%Y-%m-%d"),
+        *APPROVED_BOARDS, *EXCLUDED_TICKERS,
+    ]
+    with sqlite3.connect(database_path.resolve().as_uri() + "?mode=ro", uri=True) as conn:
+        source = pd.read_sql_query(query, conn, params=params)
+
+    if source.empty:
+        raise ValueError("No adjusted_daily_bars rows found for the requested period.")
+
+    source["secid"] = source["secid"].astype(str).str.upper()
+    source["boardid"] = source["boardid"].astype(str).str.upper()
+    source["tradedate"] = pd.to_datetime(source["tradedate"], errors="coerce")
+    price_columns = ["adjusted_open", "adjusted_high", "adjusted_low", "adjusted_close"]
+    for column in price_columns:
+        source[column] = pd.to_numeric(source[column], errors="coerce")
+    source = source.dropna(subset=["secid", "tradedate", "boardid"]).copy()
+    source = source.loc[
+        ~source["tradedate"].between(SUSPENSION_START, SUSPENSION_END)
+    ].copy()
+
+    duplicate_keys = ["secid", "tradedate", "boardid"]
+    if source.duplicated(duplicate_keys).any():
+        raise ValueError("Duplicate SECID/date/board rows in adjusted_daily_bars.")
+
+    source["_valid_ohlc"] = source[price_columns].notna().all(axis=1)
+    source["_board_priority"] = source["boardid"].map(BOARD_PRIORITY)
+    source = source.sort_values(
+        ["secid", "tradedate", "_valid_ohlc", "_board_priority", "boardid"],
+        ascending=[True, True, False, True, True],
+        kind="mergesort",
+    )
+    source = source.drop_duplicates(["secid", "tradedate"], keep="first")
+
+    # Preserve invalid source rows as unavailable observations; never fill prices.
+    source["price_available"] = (
+        source["adjusted_close"].notna() & source["adjusted_close"].gt(0)
+    )
+    prices = source.pivot(
         index="tradedate", columns="secid", values="adjusted_close"
-    ).reindex(dates)
-    available = data.pivot(
-        index="tradedate", columns="secid", values="bar_available"
-    ).reindex(dates).fillna(0).eq(1)
+    )
+    available = source.pivot(
+        index="tradedate", columns="secid", values="price_available"
+    ).fillna(False).astype(bool)
+
+    calendar_query = """
+        SELECT DISTINCT tradedate
+        FROM adjusted_daily_bars
+        WHERE tradedate >= ? AND tradedate <= ?
+          AND boardid IN (?, ?)
+        ORDER BY tradedate
+    """
+    with sqlite3.connect(database_path.resolve().as_uri() + "?mode=ro", uri=True) as conn:
+        calendar_frame = pd.read_sql_query(
+            calendar_query, conn,
+            params=[SOURCE_WARMUP_START, end_date.strftime("%Y-%m-%d"), *APPROVED_BOARDS],
+        )
+    calendar = pd.DatetimeIndex(
+        pd.to_datetime(calendar_frame["tradedate"], errors="coerce").dropna().unique()
+    ).sort_values()
+    calendar = calendar[
+        (calendar < SUSPENSION_START) | (calendar > SUSPENSION_END)
+    ]
+
+    prices = prices.reindex(calendar)
+    available = available.reindex(index=calendar, columns=prices.columns).fillna(False)
+    prices = prices.where(available)
+    return prices, calendar
+
+
+def load_panel(
+    panel_path: Path,
+    source_database_path: Path,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Return full-history log returns, source availability, and PIT membership.
+
+    PIT membership controls which names may enter the cross-section on date t.
+    It does not truncate price history used for formation RV or holding returns.
+    """
+    membership, panel_start = _read_pit_membership(panel_path)
+    prices, calendar = _load_full_adjusted_prices(
+        source_database_path, membership["tradedate"].max()
+    )
 
     valid_pair = (
-        available
-        & available.shift(1, fill_value=False)
-        & prices.gt(0)
+        prices.gt(0)
         & prices.shift(1).gt(0)
+        & prices.notna()
+        & prices.shift(1).notna()
     )
     returns = np.log(prices / prices.shift(1)).where(valid_pair)
-    returns = returns.iloc[1:]
-    available = available.reindex(returns.index)
 
-    return returns, available
+    # Keep the complete market calendar from the first PIT panel date onward.
+    returns = returns.loc[returns.index >= panel_start]
+    available = prices.notna().loc[prices.index >= panel_start]
+    return returns, available, membership
 
 
-def build_signal_table(returns, available, formation_window):
-    """Past RV ends at t; all ranks are cross-sectional and PIT at t."""
-    squared = returns.pow(2)
-    past_rv = np.sqrt(squared.rolling(formation_window).sum())
+def build_signal_table(
+    returns: pd.DataFrame,
+    available: pd.DataFrame,
+    membership: pd.DataFrame,
+    formation_window: int = FORMATION_WINDOW,
+) -> pd.DataFrame:
+    """Calculate full-history RV, then restrict each date's cross-section to PIT names."""
+    past_rv = np.sqrt(
+        returns.pow(2).rolling(
+            formation_window, min_periods=formation_window
+        ).sum()
+    )
+    membership_by_date = {
+        date: group["secid"].tolist()
+        for date, group in membership.groupby("tradedate", sort=True)
+    }
 
     records = []
-    for date in returns.index:
-        valid = (
-            available.loc[date]
-            & past_rv.loc[date].notna()
-            & past_rv.loc[date].gt(0)
-        )
-        values = past_rv.loc[date, valid]
-        if len(values) < 10:
+    for date, tickers in membership_by_date.items():
+        if date not in returns.index:
+            continue
+        eligible = [
+            ticker for ticker in tickers
+            if ticker in past_rv.columns
+            and bool(available.at[date, ticker])
+            and pd.notna(past_rv.at[date, ticker])
+            and past_rv.at[date, ticker] > 0
+        ]
+        if len(eligible) < 10:
             continue
 
-        # Average ranks avoid arbitrary ticker-order tie breaking.
+        values = past_rv.loc[date, eligible]
         ranks = values.rank(method="average", pct=True)
-        for ticker, rv in values.items():
-            records.append(
-                {
-                    "date": date,
-                    "secid": ticker,
-                    "past_rv": float(rv),
-                    "rv_percentile": float(ranks.loc[ticker]),
-                }
-            )
+        for ticker in eligible:
+            records.append({
+                "date": date,
+                "secid": ticker,
+                "past_rv": float(values.loc[ticker]),
+                "rv_percentile": float(ranks.loc[ticker]),
+            })
 
-    return pd.DataFrame.from_records(records)
+    return pd.DataFrame.from_records(
+        records, columns=["date", "secid", "past_rv", "rv_percentile"]
+    )
