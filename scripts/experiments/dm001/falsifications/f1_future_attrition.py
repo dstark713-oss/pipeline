@@ -98,7 +98,6 @@ def build_security_date_panel(
 
             signal_rank = np.empty(len(frame), dtype=np.int32)
             signal_quintile = np.empty(len(frame), dtype=np.int8)
-            pit_rank = np.empty(len(frame), dtype=np.int32)
             secids = frame["secid"].to_numpy(dtype=str)
             pit_rank = frame["pit_value_rank"].to_numpy(dtype=np.int32)
 
@@ -118,7 +117,7 @@ def build_security_date_panel(
                  / frame.groupby("tradedate")["secid"].transform("size").to_numpy()).astype(int) + 1,
             )
             frame["signal_quintile"] = signal_quintile
-            frame["pit_rank_band"] = np.select([
+            frame["pit_rank_band"] = np.select(
                 [pit_rank <= 10, pit_rank <= 25],
                 ["top_10", "11_25"],
                 default="26_50",
