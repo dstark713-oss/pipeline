@@ -18,7 +18,7 @@ Stage 05 forms and prioritizes hypotheses. Formal experiment methodology belongs
 - Interpretation/falsification review: `results/dm001/DM001_FALSIFICATION_REVIEW_01.md`.
 - First-run conclusion: preliminary in-sample statistical support, concentrated in 240-session formation. Seven of twelve predeclared combinations pass the full-sample joint gate. No OOS predictive or economic validation.
 - Current status: `paused` by explicit user decision after review of the committed human-readable F1/F2/F5 report. This is an operational pause, not statistical acceptance or rejection.
-- Highest-priority unresolved issue: future-outcome attrition by signal quintile, signal decile, period, and subsequent price resumption. Overall coverage alone does not establish missing-at-random outcomes.
+- Residual limitations remain (informative missingness, terminal returns, incomplete F2 coverage across all combinations, and unavailable detailed F5 intervals), but the user has chosen not to pursue them further at this time.
 - F1 report: modest Q1/Q5 coverage differences; 240/60 Q5 coverage is 0.617 percentage points below Q1.
 - F2 report: only 240/60 is shown; results are positive and BH-significant in VALUE ranks 1–10 and 11–25, weaker/non-significant in ranks 26–50.
 - F5 report: 16/24 tests remain significant by count across HAC bandwidths, but test identity and bootstrap interval stability cannot be verified from the human report.
