@@ -1,47 +1,72 @@
 # DM-001 — Relative-Return Persistence Across Instruments
 
 **Category:** Direct Monetization  
-**Status:** approved for research; not empirically validated  
-**Priority:** 1
+**Status:** in_research  
+**Priority:** 1  
+**Evidence state:** preliminary in-sample statistical support; applicability not established
 
 ## Hypothesis
-Relative performance of an instrument versus the contemporaneous eligible universe over a past formation window contains information about its future relative return over a subsequent holding horizon.
+Relative performance of an instrument versus the contemporaneous eligible universe over a past formation window contains information about its future relative return over a subsequent horizon.
 
 ## Economic mechanism
-Information about businesses, sectors, and market conditions may be incorporated into prices at different speeds. Investor attention, heterogeneous expectations, and gradual portfolio adjustment can produce delayed relative repricing. This is a candidate explanation, not an established fact.
+Information about businesses, sectors, and market conditions may be incorporated into prices at different speeds. Investor attention, heterogeneous expectations, and gradual portfolio adjustment can produce delayed relative repricing. This is a candidate explanation, not an established fact. Risk exposures, universe selection, liquidity, and survivorship/attrition are competing explanations.
 
 ## Expected behavior and direction
-The initial hypothesis is positive persistence: instruments with higher past relative returns are expected to have higher subsequent relative returns. The effect may decay with horizon and vary by regime. Reversal is a competing alternative that must be reported, not hidden.
+The initial hypothesis is positive persistence: instruments with higher past relative returns are expected to have higher subsequent relative returns. The effect may decay with horizon and vary by regime. Reversal is a competing alternative and must be reported, not hidden.
 
 ## Economic-value mechanism
-Rank eligible instruments using information available at formation time and allocate capital toward instruments with higher estimated future relative returns. Monetization requires positive net performance after costs and constraints.
+Rank eligible instruments using information available at formation time and allocate capital toward instruments with higher estimated future relative returns. Monetization requires positive net performance after costs and constraints. No economic value has yet been demonstrated.
 
 ## Instruments and horizons
-Initial scope: MOEX TOP50 PIT constituents. Candidate formation windows: 20/60/120/240 sessions. Candidate future horizons: 5/20/60 sessions. Stage 06 must predeclare primary comparisons and multiple-testing families.
+Initial scope: MOEX TOP50 PIT constituents. Approved formation windows: 20/60/120/240 sessions. Future horizons: 5/20/60 sessions.
 
-## Required data
-Adjusted daily prices/returns; PIT universe membership and ranks; trading calendar and bar availability; historically valid sector classifications if available; transaction costs, liquidity, and execution assumptions for later economic validation.
+## First statistical test — completed by user
 
-## Candidate variables
-Past cumulative log return relative to the universe; cross-sectional percentile/rank of past return; relative-return differences across formation windows; historical rank persistence and changes; sector-relative return only if reliable PIT sector data exists.
+Design: `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`  
+Implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`  
+Results: `docs/research/hypothesis_research/results/dm001/`  
+Interpretation and falsification review: `DM001_FALSIFICATION_REVIEW_01.md`
 
-## Confounders
-Market beta, sector composition, size, liquidity, volatility, price limits, corporate events, survivorship/selection bias, membership exits, and overlapping formation/holding periods.
+The user ran the script locally and pushed the compact result summaries in commit `c7939c73927591a7184b9ced2b0a3310daf80a67`. Repository inspection is not an independent rerun.
 
-## Applicability
-All ranks and returns must use the point-in-time eligible universe. Future membership must not determine historical eligibility. Define treatment of exits, new entrants, and unavailable future prices before testing.
+The predeclared joint full-sample criterion (positive Rank IC and positive Q5–Q1 spread, each BH q < 0.05 across the combined 24-test family) passes for 7/12 combinations:
+- 20/20;
+- 120/5, 120/20, 120/60;
+- 240/5, 240/20, 240/60.
 
-## Confirmation
-- Positive future relative-return association survives temporal out-of-sample validation.
-- Effect is not explained by market/sector exposure or simple risk differences.
-- Results persist across subperiods and reasonable predeclared horizons.
-- An implementable ranking portfolio has positive net value versus predeclared benchmarks after costs, liquidity limits, and turnover.
+The 240-session formation window is the strongest region: all three horizons have positive estimates in each of the three diagnostic periods (2005–2012, 2013–2019, 2020–2026). The spread magnitude declines across periods. The 120-session family weakens in 2020–2026; the 60-session family does not pass the full-sample joint gate. The 20-session family is mixed.
 
-## Rejection
-- No reproducible future relative-return information.
-- Apparent effect is driven by survivorship, PIT membership errors, or one market regime.
-- Net value disappears after realistic costs or capacity constraints.
-- Results require post-hoc window selection.
+Available controls (60-session beta proxy, realized volatility, log trailing VALUE) leave positive signal coefficients in all twelve combinations, but historical PIT sector and capitalization controls are absent. Mean future-outcome coverage is approximately 92.8%–99.5%; group-specific attrition has not yet been assessed.
+
+These results support a limited in-sample statistical association, not out-of-sample predictive generalization, causal explanation, alpha, or economic profitability. The hypothesis remains in research pending falsification/applicability checks.
+
+## Confounders and unresolved limitations
+- Market beta and common factors: only a beta proxy is currently controlled.
+- Sector composition: historical PIT sectors are unavailable in the current data contract.
+- Size/liquidity: trailing VALUE is included, but historical market capitalization and richer liquidity controls are not.
+- Missing future prices: aggregate coverage is high but may be informative; delisting and terminal-return handling is unresolved.
+- PIT TOP50 selection: membership is linked to trailing VALUE; conclusions do not automatically generalize beyond this selected universe.
+- Regime dependence: long-window effects remain positive in broad periods, but magnitude declines and period tests are diagnostic, not independent OOS validation.
+- Overlapping outcomes and serial dependence are handled with HAC/block bootstrap, but inference sensitivity to alternative predeclared bandwidths remains to be checked.
+
+## Confirmation boundary
+Statistical support within the defined PIT TOP50 sample requires the predeclared joint Rank IC / Q5–Q1 criterion. It does not confer predictive or economic validation.
+
+Further promotion requires:
+- robustness to group-specific future-price attrition and survivorship/delisting sensitivity;
+- adequate controls for common factors and historical sector/size exposures where reliable PIT data exist;
+- transparent temporal stability analysis without post-hoc break selection;
+- independent walk-forward predictive validation;
+- later, a separate economic implementation study with realistic costs, liquidity, turnover, capacity, and benchmarks.
+
+## Rejection / narrowing criteria
+- The apparent spread is materially explained by differential future-outcome missingness, PIT selection, or common-factor/sector/size exposure.
+- The effect is concentrated in a narrow historical interval and fails the predeclared stability checks.
+- It disappears under reasonable predeclared inference or signal-definition sensitivities.
+- A later walk-forward study fails to generalize.
+- A later implementation study shows no net economic value after costs and constraints.
+
+A failed applicability check may narrow the hypothesis to a particular window, horizon, or universe rather than automatically rejecting every form of relative-return persistence.
 
 ## EDA basis and origin
-EDA2 provides descriptive context on return heterogeneity, dependence, rolling scale, and PIT membership. It did not test cross-sectional future relative-return persistence. This is a mechanism-driven hypothesis and a new predictive claim.
+EDA2 provides descriptive context on return heterogeneity, dependence, rolling scale, and PIT membership. It did not test cross-sectional future relative-return persistence. DM-001 is a mechanism-driven hypothesis and a new predictive claim.
