@@ -31,11 +31,14 @@ Persistent working context for the Research Agent in `dstark713-oss/pipeline`. T
 - Hypothesis passports: `docs/research/research_hypothesis/`
 - Plan, Stage 06 designs and results: `docs/research/hypothesis_research/`
 - DM-001 design: `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`
+- DM-001 falsification design: `docs/research/hypothesis_research/designs/DM001_FALSIFICATION_DESIGN_01.md`
+- DM-001 falsification runner: `scripts/experiments/dm001/falsifications/run_falsifications.py`
+- Current falsification scope: F1/F2/F5 approved; F3/F4 deferred.
 - DM-001 implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`
 - Stage specification: `docs/architecture/MASTER_SPECIFICATION.md`
 - EDA2 synthesis: `docs/research/eda2/results/compilation/EDA2_RESULTS_COMPILATION.md`
 
-The two categories are Risk Control and Direct Monetization. Hypothesis approval means approval to investigate, not empirical support. DM-001 passes the predeclared joint full-sample criterion in 7/12 combinations, with the strongest evidence at a 240-session formation window. This is preliminary in-sample statistical association only, not OOS prediction, alpha, or economic value. See `docs/research/hypothesis_research/results/dm001/DM001_FALSIFICATION_REVIEW_01.md`. The next task is to test applicability, especially future-price attrition by signal quintile, PIT selection, missing sector/size controls, and temporal decay.
+The two categories are Risk Control and Direct Monetization. Hypothesis approval means approval to investigate, not empirical support. DM-001 passes the predeclared joint full-sample criterion in 7/12 combinations, with the strongest evidence at a 240-session formation window. This is preliminary in-sample statistical association only, not OOS prediction, alpha, or economic value. See `docs/research/hypothesis_research/results/dm001/DM001_FALSIFICATION_REVIEW_01.md`. The next task is to run F1/F2/F5. No manual sector classification is permitted; F3 and F4 are conditional/deferred.
 
 ## Mandatory operating protocol
 
