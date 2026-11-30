@@ -24,3 +24,12 @@ Machine outputs are written to `data/interim/dm001/`; compact summaries and the 
 The first full run may take some time because it loads full adjusted price history for the union of PIT TOP50 constituents and calculates all 12 formation/horizon combinations.
 
 Do not interpret the code being present as evidence that calculations have run. Review the generated metadata, coverage, summary tables, and report after local execution.
+
+
+## Falsification stage
+
+After the primary run, execute the separate falsification runner:
+
+    python scripts/experiments/dm001/falsifications/run_falsifications.py
+
+See scripts/experiments/dm001/falsifications/README.md and the approved scope in docs/research/hypothesis_research/designs/DM001_FALSIFICATION_DESIGN_01.md.
