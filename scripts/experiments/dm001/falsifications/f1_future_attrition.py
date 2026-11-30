@@ -22,110 +22,133 @@ def build_security_date_panel(
     adjacent_valid = valid_close & valid_close.shift(1, fill_value=False)
     returns = returns.where(adjacent_valid)
 
-    # Counts of missing future sessions distinguish absent source rows from invalid closes.
     absent_rows = (~present).astype("int8")
     invalid_close = (present & ~valid_close).astype("int8")
-    cohorts = {d: g.copy() for d, g in membership.groupby("tradedate", sort=True)}
-    member_sets = {
-        d: set(g["secid"].astype(str)) for d, g in cohorts.items()
-    }
-    date_positions = {d: i for i, d in enumerate(calendar)}
-    rows: list[dict] = []
+    date_codes = calendar.get_indexer(membership["tradedate"])
+    ticker_codes = close.columns.get_indexer(membership["secid"])
+    if (date_codes < 0).any() or (ticker_codes < 0).any():
+        raise RuntimeError("Could not map PIT membership rows to the source panel.")
+
+    membership_index = pd.MultiIndex.from_frame(
+        membership[["tradedate", "secid"]]
+    )
+    frames = []
 
     for window in WINDOWS:
-        past = returns.rolling(window, min_periods=window).sum()
+        past = returns.rolling(window, min_periods=window).sum().to_numpy()
         for horizon in HORIZONS:
-            future = future_rolling_sum(returns, horizon)
-            missing_absent = future_rolling_count(absent_rows, horizon)
-            missing_invalid = future_rolling_count(invalid_close, horizon)
-            post_horizon_valid_20 = future_rolling_count(
+            future = future_rolling_sum(returns, horizon).to_numpy()
+            missing_absent = future_rolling_count(absent_rows, horizon).to_numpy()
+            missing_invalid = future_rolling_count(invalid_close, horizon).to_numpy()
+            post_valid = future_rolling_count(
                 valid_close.astype("int8").shift(-horizon), 20
-            )
-            post_horizon_source_20 = future_rolling_count(
+            ).to_numpy()
+            post_source = future_rolling_count(
                 present.astype("int8").shift(-horizon), 20
+            ).to_numpy()
+
+            signal_all = past[date_codes, ticker_codes]
+            signal_valid = np.isfinite(signal_all)
+            if not signal_valid.any():
+                continue
+
+            frame = membership.loc[signal_valid].copy().reset_index(drop=True)
+            row_dates = date_codes[signal_valid]
+            col_names = ticker_codes[signal_valid]
+            scores = signal_all[signal_valid]
+            future_values = future[row_dates, col_names]
+            observed = np.isfinite(future_values)
+            absent_count = missing_absent[row_dates, col_names]
+            invalid_count = missing_invalid[row_dates, col_names]
+            post_valid_count = post_valid[row_dates, col_names]
+            post_source_count = post_source[row_dates, col_names]
+
+            frame["signal"] = scores
+            frame["future_return"] = future_values
+            frame["future_observed"] = observed
+            frame["missing_source_rows"] = absent_count
+            frame["present_invalid_close_rows"] = invalid_count
+            frame["post_horizon_valid_closes_next_20"] = post_valid_count
+            frame["post_horizon_source_rows_next_20"] = post_source_count
+            frame["future_relative_return"] = (
+                frame["future_return"]
+                - frame.groupby("tradedate")["future_return"].transform("median")
+            )
+            frame["future_coverage"] = frame.groupby("tradedate")[
+                "future_observed"
+            ].transform("mean")
+
+            signal_rank = np.empty(len(frame), dtype=np.int32)
+            signal_quintile = np.empty(len(frame), dtype=np.int8)
+            pit_rank = np.empty(len(frame), dtype=np.int32)
+            secids = frame["secid"].to_numpy(dtype=str)
+            value = pd.to_numeric(frame["value_60d"], errors="coerce").to_numpy(dtype=float)
+
+            for indices in frame.groupby("tradedate", sort=False).indices.values():
+                indices = np.asarray(indices, dtype=np.int64)
+                n = len(indices)
+                signal_order = np.lexsort((secids[indices], scores[indices]))
+                signal_rank[indices[signal_order]] = np.arange(1, n + 1)
+                signal_quintile[indices] = assign_quintiles(
+                    scores[indices], secids[indices]
+                )
+                value_order = np.lexsort((
+                    secids[indices],
+                    -np.nan_to_num(value[indices], nan=-np.inf),
+                ))
+                pit_rank[indices[value_order]] = np.arange(1, n + 1)
+
+            frame["signal_rank"] = signal_rank
+            frame["signal_rank_pct"] = signal_rank / frame.groupby("tradedate")["secid"].transform("size").to_numpy()
+            frame["signal_decile"] = np.minimum(
+                10,
+                ((signal_rank - 1) * 10
+                 / frame.groupby("tradedate")["secid"].transform("size").to_numpy()).astype(int) + 1,
+            )
+            frame["signal_quintile"] = signal_quintile
+            frame["pit_value_rank"] = pit_rank
+            frame["pit_rank_band"] = np.select(
+                [pit_rank <= 10, pit_rank <= 25],
+                ["top_10", "11_25"],
+                default="26_50",
             )
 
-            for date, cohort in cohorts.items():
-                if date not in past.index:
-                    continue
-                names = cohort["secid"].astype(str).tolist()
-                signal = past.loc[date, names].replace([np.inf, -np.inf], np.nan)
-                signal = signal.dropna()
-                if signal.empty:
-                    continue
-                names = signal.index.to_numpy(dtype=str)
-                scores = signal.to_numpy(dtype=np.float64)
-                future_values = future.loc[date, names].to_numpy(dtype=np.float64)
-                observed = np.isfinite(future_values)
-                median_future = (
-                    float(np.median(future_values[observed])) if observed.any() else np.nan
-                )
-                relative_future = future_values - median_future
-                quintiles = assign_quintiles(scores, names)
-                signal_order = np.lexsort((names, scores))
-                signal_rank = np.empty(len(names), dtype=np.int32)
-                signal_rank[signal_order] = np.arange(1, len(names) + 1)
+            end_positions = row_dates + horizon
+            end_known = end_positions < len(calendar)
+            end_dates = np.full(len(frame), np.datetime64("NaT"), dtype="datetime64[ns]")
+            end_dates[end_known] = calendar.to_numpy()[end_positions[end_known]]
+            end_index = pd.MultiIndex.from_arrays([
+                pd.to_datetime(end_dates), frame["secid"].to_numpy(dtype=str)
+            ])
+            at_end = end_index.isin(membership_index)
+            membership_state = np.empty(len(frame), dtype=object)
+            membership_state[:] = np.nan
+            membership_state[end_known] = at_end[end_known]
+            frame["member_at_horizon_end"] = membership_state
 
-                cohort_indexed = cohort.set_index("secid").reindex(names)
-                values = pd.to_numeric(
-                    cohort_indexed["value_60d"], errors="coerce"
-                ).to_numpy(dtype=np.float64)
-                value_order = np.lexsort((names, -np.nan_to_num(values, nan=-np.inf)))
-                pit_rank = np.empty(len(names), dtype=np.int32)
-                pit_rank[value_order] = np.arange(1, len(names) + 1)
+            years = frame["tradedate"].dt.year.to_numpy()
+            frame["period"] = np.select(
+                [(years >= 2005) & (years <= 2012),
+                 (years >= 2013) & (years <= 2019),
+                 (years >= 2020) & (years <= 2026)],
+                ["2005_2012", "2013_2019", "2020_2026"],
+                default="outside_defined_periods",
+            )
+            frame["missing_outcome_no_valid_close_next_20"] = np.where(
+                (~observed) & np.isfinite(post_valid_count),
+                post_valid_count == 0,
+                np.nan,
+            )
+            frame["formation_window"] = window
+            frame["future_horizon"] = horizon
+            frames.append(frame)
 
-                pos = date_positions[date]
-                end_pos = pos + horizon
-                end_date = calendar[end_pos] if end_pos < len(calendar) else pd.NaT
-                end_members = member_sets.get(end_date, set()) if pd.notna(end_date) else set()
-                membership_status_known = pd.notna(end_date) and end_date in member_sets
-                absent_count = missing_absent.loc[date, names].to_numpy(dtype=float)
-                invalid_count = missing_invalid.loc[date, names].to_numpy(dtype=float)
-                post_valid_count = post_horizon_valid_20.loc[date, names].to_numpy(dtype=float)
-                post_source_count = post_horizon_source_20.loc[date, names].to_numpy(dtype=float)
-
-                for i, secid in enumerate(names):
-                    is_observed = bool(observed[i])
-                    at_end = bool(secid in end_members) if membership_status_known else np.nan
-                    rows.append({
-                        "tradedate": date,
-                        "formation_window": window,
-                        "future_horizon": horizon,
-                        "secid": secid,
-                        "signal": float(scores[i]),
-                        "signal_rank": int(signal_rank[i]),
-                        "signal_rank_pct": float(signal_rank[i] / len(names)),
-                        "signal_decile": min(10, int((signal_rank[i] - 1) * 10 / len(names)) + 1),
-                        "signal_quintile": int(quintiles[i]),
-                        "pit_value_60d": float(values[i]) if np.isfinite(values[i]) else np.nan,
-                        "pit_value_rank": int(pit_rank[i]),
-                        "pit_rank_band": (
-                            "top_10" if pit_rank[i] <= 10 else
-                            "11_25" if pit_rank[i] <= 25 else "26_50"
-                        ),
-                        "future_return": float(future_values[i]) if is_observed else np.nan,
-                        "future_relative_return": float(relative_future[i]) if is_observed else np.nan,
-                        "future_observed": is_observed,
-                        "future_coverage": float(observed.mean()),
-                        "missing_source_rows": int(absent_count[i]) if np.isfinite(absent_count[i]) else np.nan,
-                        "present_invalid_close_rows": int(invalid_count[i]) if np.isfinite(invalid_count[i]) else np.nan,
-                        "post_horizon_valid_closes_next_20": int(post_valid_count[i]) if np.isfinite(post_valid_count[i]) else np.nan,
-                        "post_horizon_source_rows_next_20": int(post_source_count[i]) if np.isfinite(post_source_count[i]) else np.nan,
-                        "missing_outcome_no_valid_close_next_20": (
-                            bool(post_valid_count[i] == 0)
-                            if (not is_observed and np.isfinite(post_valid_count[i])) else np.nan
-                        ),
-                        "member_at_horizon_end": at_end if pd.notna(end_date) else np.nan,
-                        "period": period_name(date),
-                    })
-
-    panel = pd.DataFrame(rows)
-    if panel.empty:
+    if not frames:
         raise RuntimeError("F1 generated no signal-valid instrument/date observations.")
+    panel = pd.concat(frames, ignore_index=True)
     machine_dir.mkdir(parents=True, exist_ok=True)
     panel.to_parquet(machine_dir / "f1_instrument_date_panel.parquet", index=False)
 
-    # Aggregates retain denominators; missing outcomes are never imputed.
     by_quintile = (
         panel.groupby(
             ["formation_window", "future_horizon", "period", "signal_quintile"],
@@ -137,8 +160,13 @@ def build_security_date_panel(
             coverage=("future_observed", "mean"),
             mean_missing_source_rows=("missing_source_rows", "mean"),
             mean_invalid_close_rows=("present_invalid_close_rows", "mean"),
-            share_missing_with_no_valid_close_next_20=("missing_outcome_no_valid_close_next_20", "mean"),
-            share_not_member_at_horizon_end=("member_at_horizon_end", lambda x: float(x.eq(False).mean()) if x.notna().any() else np.nan),
+            share_missing_with_no_valid_close_next_20=(
+                "missing_outcome_no_valid_close_next_20", "mean"
+            ),
+            share_not_member_at_horizon_end=(
+                "member_at_horizon_end",
+                lambda x: float(x.eq(False).mean()) if x.notna().any() else np.nan,
+            ),
         )
     )
     by_decile = (
@@ -160,12 +188,9 @@ def build_security_date_panel(
         )
         .size()
     )
-    for name, frame in (
-        ("f1_coverage_by_signal_quintile.csv", by_quintile),
-        ("f1_coverage_by_signal_decile.csv", by_decile),
-        ("f1_missingness_membership_cross_tab.csv", missingness),
-    ):
-        frame.to_csv(machine_dir / name, index=False)
+    by_quintile.to_csv(machine_dir / "f1_coverage_by_signal_quintile.csv", index=False)
+    by_decile.to_csv(machine_dir / "f1_coverage_by_signal_decile.csv", index=False)
+    missingness.to_csv(machine_dir / "f1_missingness_membership_cross_tab.csv", index=False)
 
     metadata = {
         **source_meta,
@@ -173,6 +198,7 @@ def build_security_date_panel(
         "panel_rows": int(len(panel)),
         "missing_outcomes": int((~panel["future_observed"]).sum()),
         "missingness_policy": "No imputation; future outcomes require all H adjacent future returns.",
+        "price_resumption": "For missing outcomes, count valid Close observations in the 20 source-calendar sessions after the target horizon.",
         "membership_exit_interpretation": "Membership at horizon end is a descriptive state, not assumed to cause missing prices.",
     }
     return panel, metadata
