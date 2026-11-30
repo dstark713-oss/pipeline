@@ -11,15 +11,11 @@ Last updated: 2026-12-01
 2. Push the generated `RC001_PART2_DIAGNOSTIC_REPORT.md` and compact diagnostic CSVs for review.
 3. Decide whether Part 2 return construction must be corrected to use full adjusted history. Do not interpret current incomplete paths as economic evidence.
 
-### Previously planned Part 2 evidence review
-1. Run the modular Part 2 experiment from the repository root:
-   ```bash
-   python -m scripts.experiments.rc001.part2.run
-   ```
-2. Review `docs/research/hypothesis_research/results/rc001/RC001_PART2_REPORT.md` and `portfolio_summary.csv`.
-3. Check valid-day coverage first. If the daily path is incomplete, path-dependent metrics are intentionally withheld; investigate the missingness pattern before interpreting anything.
-4. Compare the exclusion dose-response separately for cash and redistribution variants, against the horizon-matched unfiltered baseline.
-5. Discuss whether a separate, predeclared robustness check is needed. Do not select or promote a threshold from this exploratory grid.
+### After the diagnostic
+- If a material share of missing returns is explained by valid source prices hidden by PIT membership boundaries, design and approve a narrow correction to Part 2 return construction using full adjusted source history while retaining PIT membership only for formation-date eligibility.
+- If missingness is genuinely caused by source gaps, retain the frozen invalid-day policy and assess whether complete-path metrics are feasible without introducing selection bias.
+- Only after the data-contract decision, rerun Part 2 and review its coverage and portfolio-path metrics.
+- Do not interpret current Part 2 incomplete-path outputs as economic evidence.
 
 ### Frozen Part 2 grid
 - Past RV window: 60 sessions.
