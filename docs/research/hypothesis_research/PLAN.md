@@ -1,7 +1,7 @@
 # Stage 05 — Hypothesis Research Plan
 
 Last updated: 2026-11-27  
-Status: approved plan; no experiments started
+Status: approved research program; DM-001 design and implementation published; local execution pending
 
 ## 1. Purpose
 Build and maintain a falsifiable research program for two kinds of economic value:
@@ -9,6 +9,15 @@ Build and maintain a falsifiable research program for two kinds of economic valu
 2. **Direct Monetization:** identify reproducible sources of additional net return.
 
 Stage 05 forms and prioritizes hypotheses. Formal experiment methodology belongs to Stage 06 — Research Design & Method Selection. Approval of this plan does not authorize implementation of experiments.
+
+## DM-001 — current Stage 06 handoff
+
+- User-approved design: `designs/DM001_RESEARCH_DESIGN_01.md`.
+- Implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`.
+- Run instructions: `scripts/experiments/dm001/README.md`.
+- Scope: statistical evidence only; no predictive model or economic backtest.
+- Code is published, but no local execution or empirical result is claimed yet.
+- After the user runs the script, review coverage, full-sample tests, min-20 sensitivity, temporal subperiods, and staged control results before updating the DM-001 passport or registry.
 
 ## 2. Inputs
 - EDA2 consolidated results: `../eda2/results/compilation/EDA2_RESULTS_COMPILATION.md`.
