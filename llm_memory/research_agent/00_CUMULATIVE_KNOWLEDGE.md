@@ -99,3 +99,16 @@ Canonical documents:
 - Preserve PIT membership, missingness, provenance, and temporal validation.
 - No live trading, automatic execution, or portfolio allocation decisions are produced by the Research Agent.
 - Raw datasets, SQLite, Parquet, caches, and bulky row-level outputs remain outside GitHub.
+
+
+## STAGE 06 — DM-001 first run and applicability review (2026-12-01)
+
+- User-run DM-001 outputs were pushed in commit `c7939c73927591a7184b9ced2b0a3310daf80a67`; Research Agent inspected the code and compact outputs but did not independently rerun the local database.
+- The predeclared joint full-sample criterion (positive Rank IC and positive Q5–Q1 spread, each BH q < 0.05 across the combined 24-test family) passes 7/12 combinations: 20/20; 120/5, 120/20, 120/60; 240/5, 240/20, 240/60.
+- The strongest region is 240-session formation across horizons 5/20/60. It is positive in all three broad diagnostic periods, but the Q5–Q1 magnitude declines over time. 120-session results weaken in 2020–2026; 60-session formation is unsupported by the joint full-sample gate; 20-session results are mixed.
+- Available daily controls (beta60 proxy, realized volatility60, log trailing VALUE) retain positive signal coefficients in all twelve combinations. Historical PIT sector and capitalization controls are absent.
+- Mean future-outcome coverage is 92.8%–99.5%, but coverage by signal quintile has not been measured. Missing future prices may be informative, including through delisting/terminal events.
+- Current classification: preliminary in-sample statistical association, concentrated in long formation windows; DM-001 remains `in_research`. No OOS predictive validation, causal mechanism, alpha, or economic value has been established.
+- Canonical review: `docs/research/hypothesis_research/results/dm001/DM001_FALSIFICATION_REVIEW_01.md`.
+- Do not proceed to the next hypothesis until applicability checks are reviewed. Priority checks: future-price attrition by quintile/period; dependence on PIT TOP50/trailing VALUE selection; historical sector/size/common-factor exposures where reliable; temporal effect-size decay; predeclared inference sensitivity.
+- Statistical result spreads are cross-sectional future relative-return differences, not portfolio returns. Never promote them to net profitability.
