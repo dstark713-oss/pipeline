@@ -39,3 +39,30 @@ Outputs:
 - `docs/research/hypothesis_research/results/rc001/RC001_PART2_REPORT.md`
 
 This experiment does not validate forecast skill, optimize a strategy, establish causal risk reduction, or produce a trading/allocation rule.
+
+
+## Part 2.1 — missingness diagnostic
+
+Run from repository root:
+
+```bash
+python -m scripts.experiments.rc001.part2.diagnose
+```
+
+Optional paths:
+
+```bash
+python -m scripts.experiments.rc001.part2.diagnose --panel data/processed/top50/top50_panel.parquet --source-db data/processed/moex_daily_adjusted.sqlite
+```
+
+The diagnostic reconciles scheduled signal dates, reports PIT panel members/available bars/valid RV names, and compares each missing held-security return with the full `adjusted_daily_bars` SQLite source. It separates valid source returns hidden by PIT membership boundaries from missing current/previous source bars, invalid prices, and panel/source inconsistencies.
+
+Outputs:
+- `data/interim/rc001_part2/diagnostics/signal_date_diagnostics.csv`
+- `data/interim/rc001_part2/diagnostics/scheduled_rebalance_diagnostics.csv`
+- `data/interim/rc001_part2/diagnostics/missing_held_security_returns.csv`
+- `data/interim/rc001_part2/diagnostics/missingness_reason_summary.csv`
+- `data/interim/rc001_part2/diagnostics/missingness_by_security.csv`
+- `docs/research/hypothesis_research/results/rc001/RC001_PART2_DIAGNOSTIC_REPORT.md`
+
+The full source database is required. This is classification only: it does not impute returns, repair Part 2 paths, or calculate alternative performance metrics.
