@@ -50,3 +50,12 @@ Direct Monetization:
 - Never claim local execution based on GitHub inspection.
 - Keep raw datasets, SQLite, Parquet, and bulky intermediate outputs out of GitHub.
 - For RC-001, do not jump directly to an exposure rule or portfolio simulation. Establish whether volatility forecasts add information over simple baselines first.
+
+
+## RC-001 Part 1 — implemented (2026-12-01)
+
+User approved the narrow statistical-regularity test. Design and code are published. Run:
+```bash
+python scripts/experiments/rc001/01_volatility_persistence.py
+```
+Review `docs/research/hypothesis_research/results/rc001/RC001_PART1_REPORT.md`, `primary_summary.csv`, `period_summary.csv`, and `quintile_summary.csv`. Machine output in `data/interim/rc001_part1/`. The experiment has not been run locally by the agent; results are pending. Do not proceed to the drawdown/exposure question until this regularity test is reviewed and RC-001 receives a stage decision.
