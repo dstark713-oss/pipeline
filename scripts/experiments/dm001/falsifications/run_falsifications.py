@@ -51,9 +51,9 @@ def main():
         .mean().unstack("signal_quintile")
     )
     coverage_rows = []
-    for (window, horizon), row in coverage.groupby(level=[0, 1]):
-        q1 = row.iloc[0].get(1, float("nan"))
-        q5 = row.iloc[0].get(5, float("nan"))
+    for (window, horizon), row in coverage.iterrows():
+        q1 = row.get(1, float("nan"))
+        q5 = row.get(5, float("nan"))
         coverage_rows.append(
             f"| {int(window)} | {int(horizon)} | {q1:.3%} | {q5:.3%} | {(q5-q1):+.3%} |"
         )
