@@ -54,23 +54,22 @@ def run(panel: pd.DataFrame, docs_dir, machine_dir) -> pd.DataFrame:
             for date in dates:
                 sample = band_data.loc[band_data["tradedate"] == date]
                 matched = sample.loc[sample["future_observed"]]
-                if len(matched) < 6 or matched["signal"].nunique() < 3:
-                    continue
-                ic = spearmanr(
-                    matched["signal"].to_numpy(),
-                    matched["future_relative_return"].to_numpy(),
-                ).statistic
-                # Descriptive within-band signal slope, in relative-return units per
-                # one full signal-percentile range. This is not a portfolio return.
-                x = matched["signal_rank_pct"].to_numpy(dtype=float)
-                y = matched["future_relative_return"].to_numpy(dtype=float)
-                slope = (
-                    float(np.cov(x, y, ddof=0)[0, 1] / np.var(x))
-                    if np.var(x) > 0 else np.nan
-                )
+                ic = np.nan
+                slope = np.nan
+                if len(matched) >= 6 and matched["signal"].nunique() >= 3:
+                    candidate = spearmanr(
+                        matched["signal"].to_numpy(),
+                        matched["future_relative_return"].to_numpy(),
+                    ).statistic
+                    ic = float(candidate) if np.isfinite(candidate) else np.nan
+                    # Relative-return units per one full signal-percentile range.
+                    x = matched["signal_rank_pct"].to_numpy(dtype=float)
+                    y = matched["future_relative_return"].to_numpy(dtype=float)
+                    if np.var(x) > 0:
+                        slope = float(np.cov(x, y, ddof=0)[0, 1] / np.var(x))
                 daily.append({
                     "tradedate": pd.Timestamp(date),
-                    "rank_ic": float(ic) if np.isfinite(ic) else np.nan,
+                    "rank_ic": ic,
                     "signal_slope": slope,
                     "n_signal": int(len(sample)),
                     "n_matched": int(len(matched)),
@@ -105,5 +104,4 @@ def run(panel: pd.DataFrame, docs_dir, machine_dir) -> pd.DataFrame:
     summary["q_value"] = _bh(summary["p_value"])
     machine_dir.mkdir(parents=True, exist_ok=True)
     summary.to_csv(machine_dir / "f2_pit_selection_summary.csv", index=False)
-    summary.to_csv(docs_dir / "F2_PIT_SELECTION_SUMMARY.csv", index=False)
     return summary
