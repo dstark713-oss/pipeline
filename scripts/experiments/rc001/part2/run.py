@@ -1,0 +1,91 @@
+"""Entry point for the RC-001 Part 2 portfolio-application experiment."""
+
+import argparse
+import json
+from datetime import datetime, timezone
+
+from .config import DEFAULT_OUTPUT, DEFAULT_PANEL, DEFAULT_REPORTS
+from .data import build_signal_table, load_panel
+from .reporting import run_grid
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Run RC-001 Part 2: volatility-filter application test."
+    )
+    parser.add_argument("--panel", default=DEFAULT_PANEL, type=str)
+    parser.add_argument("--output-dir", default=DEFAULT_OUTPUT, type=str)
+    parser.add_argument("--reports-dir", default=DEFAULT_REPORTS, type=str)
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    output_dir = args.output_dir
+    reports_dir = args.reports_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
+    reports_dir.mkdir(parents=True, exist_ok=True)
+
+    returns, available = load_panel(args.panel)
+    signals = build_signal_table(
+        returns, available, formation_window=60
+    )
+    summary, daily = run_grid(returns, signals)
+
+    summary.to_csv(output_dir / "portfolio_summary.csv", index=False)
+    daily.to_csv(output_dir / "daily_portfolio_returns.csv", index=False)
+    summary.to_csv(reports_dir / "portfolio_summary.csv", index=False)
+
+    report = [
+        "# RC-001 Part 2: Portfolio application",
+        "",
+        "Gross historical application diagnostic. This is not a forecast",
+        "validation, optimized strategy, or live allocation recommendation.",
+        "",
+        "The experiment compares exclusion of the highest-RV 20/40/60/80%",
+        "of the PIT TOP50 cross-section. Excluded capital is either left in",
+        "zero-yield cash or redistributed equally among retained securities.",
+        "Formation RV window: 60 sessions. Holding/rebalance horizons: 5/20/60.",
+        "Signal is formed after close t; holdings earn returns from t+1 to t+H.",
+        "Weights remain fixed within each holding period.",
+        "",
+        "Cash yield, transaction costs, and slippage are set to zero/excluded.",
+        "Turnover is reported but not charged. A missing return for any held",
+        "security invalidates that portfolio day; no filling or ex-post",
+        "redistribution is performed. Path metrics are withheld if coverage",
+        "is incomplete.",
+        "",
+        "## Results",
+        "",
+        summary.to_markdown(index=False),
+        "",
+        "## Interpretation boundary",
+        "",
+        "Historical CAGR, Sharpe, and drawdown are descriptive application",
+        "outcomes. They do not establish forecasting skill, causal risk",
+        "reduction, or deployable economic value. Compare cash and redistribution",
+        "variants separately: they answer different questions about exposure",
+        "reduction versus cross-sectional composition.",
+    ]
+    report_path = reports_dir / "RC001_PART2_REPORT.md"
+    report_path.write_text("\n".join(report) + "\n", encoding="utf-8")
+
+    metadata = {
+        "run_utc": datetime.now(timezone.utc).isoformat(),
+        "panel": str(args.panel),
+        "formation_window": 60,
+        "holding_horizons": [5, 20, 60],
+        "excluded_top_fractions": [0.2, 0.4, 0.6, 0.8],
+        "capital_modes": ["cash", "redistribute"],
+        "cash_daily_return": 0.0,
+        "transaction_cost_bps": 0.0,
+        "daily_missing_return_policy": "invalidate_portfolio_day",
+    }
+    (output_dir / "run_metadata.json").write_text(
+        json.dumps(metadata, indent=2), encoding="utf-8"
+    )
+    print(f"RC-001 Part 2 finished. Report: {report_path}")
+
+
+if __name__ == "__main__":
+    main()
