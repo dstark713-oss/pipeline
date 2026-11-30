@@ -84,73 +84,44 @@ Not established:
 
 The repository does not contain the machine run metadata or raw daily intermediate outputs from the local run. The review therefore relies on the committed compact summaries and inspected code; the exact local database snapshot and runtime provenance cannot be independently reconstructed from the committed documentation alone.
 
-## 4. Falsification questions, not a kill-at-all-costs exercise
+## 4. Agreed falsification scope (2026-12-01)
 
-The next stage must distinguish genuine conditional information from plausible alternative explanations. A test may narrow applicability rather than reject the entire concept.
+The user approved three checks for the next run: F1, F2, and F5. F3 and F4 are conditional and are not part of the current implementation.
 
-### F1. Informative future-price attrition — highest priority
+### F1. Informative future-outcome attrition — approved
 
-The current Rank IC uses only instruments with observed future outcomes. Quintile means also use only observed outcomes within each assigned group. Overall coverage is high, but aggregate coverage cannot show whether missing outcomes are concentrated in Q1, Q5, specific periods, or specific instruments.
+- Measure observed full-horizon outcomes by formation window, horizon, broad period, signal quintile, and signal decile.
+- Preserve signal-cohort denominators; do not impute missing future outcomes.
+- Separate future sessions with no selected source row from sessions with a source row but invalid/non-positive adjusted Close.
+- Measure whether a missing outcome is followed by any valid Close in the next 20 source-calendar sessions, as a simple price-resumption/persistence diagnostic.
+- Cross-tabulate outcome availability with PIT membership at horizon end where a membership snapshot exists.
+- Membership exit is not treated as a cause of missing prices. If historical terminal/delisting returns are unavailable, that limitation remains explicit.
 
-Required diagnostics:
-- Future-outcome availability by signal quintile, formation window, horizon, and period.
-- Entry/exit/missingness rates by quintile and signal rank.
-- Persistence of missingness and whether missingness follows membership exit or disappearance from the price source.
-- Compare complete-case estimates with transparent bounds/sensitivity analyses. Do not silently impute delisting returns or treat missing as zero.
-- If historical delisting/terminal returns are unavailable, explicitly quantify the unresolved bias rather than claiming it is solved.
+F1 is descriptive and adds no new significance tests. A coverage gap between Q1 and Q5 can bias the observed complete-case spread; similar coverage does not prove missing-at-random outcomes.
 
-Interpretation: materially higher missingness among Q1 could bias the observed Q5–Q1 spread upward. Similar coverage across groups would reduce, but not eliminate, this concern.
+### F2. Dependence on PIT TOP50 selection — approved
 
-### F2. Dependence on the PIT TOP50 selection mechanism
+No sector tagging, hand-built industry classification, or manual labeling of historical tickers.
 
-TOP50 membership is linked to trailing VALUE. The current result is conditional on that selected universe.
+Within each formation date, rank PIT constituents by trailing VALUE, descending, with SECID as deterministic tie-breaker. Use three bands: ranks 1–10, 11–25, and 26–50. For each of the 12 original formation/horizon combinations, estimate daily within-band Spearman association and the slope of future relative return on signal percentile. Require at least six matched observations and three distinct signal values per date. Preserve dates with insufficient observations as missing. Apply BH across one secondary family of 72 tests (12 combinations × 3 rank bands × 2 metrics).
 
-Required diagnostics:
-- Report results by PIT membership rank bands or trailing VALUE strata, without changing the primary universe.
-- Check whether the effect is concentrated in the least liquid or smallest-value part of the cohort.
-- Keep conclusions limited to PIT TOP50 unless a separately approved broader-universe design is run.
+The bands are PIT trailing-VALUE selection/liquidity strata, not industry or market-cap classifications. Conclusions remain conditional on PIT TOP50.
 
-### F3. Risk and common-factor explanations
+### F3. Sector/size/common-factor explanations — conditional, deferred
 
-Current controls cover a beta proxy, realized volatility, and trailing VALUE, but not all plausible exposures.
+The user explicitly rejected manual classification of roughly 400 historical tickers. No manual industry labeling will be performed. Revisit only if a reliable historical PIT classification/capitalization source becomes available or F1/F2/F5 leaves a material unresolved issue. It is not required for the current run.
 
-Required next extension, only where reliable historical data exist:
-- Historical PIT sector-neutral signal and outcome comparisons.
-- Additional market/common-factor exposure controls.
-- Point-in-time capitalization or a defensible size proxy.
-- Compare signal coefficients and coverage before and after each control, with declared multiplicity.
+### F4. Temporal concentration — conditional, deferred
 
-Do not fabricate historical sectors or capitalization from present-day classifications.
+Three broad periods have already been compared; the declining magnitude is recorded in the first review. No rolling-window analysis is required now. Revisit only if a concrete unresolved temporal question emerges from F1/F2/F5 and the answer could change the applicability conclusion.
 
-### F4. Temporal concentration and changing effect size
+### F5. Inference sensitivity — approved
 
-The 240-session signal remains positive across all three broad periods, but the spread magnitude declines. The period boundaries are coarse and period tests are not multiplicity-corrected.
-
-Required diagnostics:
-- Rolling estimates with a fixed, predeclared window and uncertainty bands.
-- No searching over break dates to find the most favorable result.
-- Distinguish gradual decay from abrupt regime dependence.
-- Preserve the 2020–2026 period as a partial and heterogeneous interval.
-
-### F5. Inference sensitivity
-
-The current analysis uses HAC lag max(L,H)-1 and circular block bootstrap with block length max(L,H), 500 repetitions.
-
-Required sensitivity:
-- Report the stability of inference under a small, predeclared set of longer dependence bandwidths/block lengths.
-- Increase bootstrap repetitions for final reported intervals.
-- Verify missing-date handling and effective sample sizes.
-- Do not choose the bandwidth that produces the smallest p-value.
+Use the primary daily Rank IC and Q5−Q1 series without recomputing the estimates. Compare HAC bandwidths at 1.0×, 1.5×, and 2.0× the original max(L,H)-1 lag. Compare circular moving-block bootstrap lengths at 1.0×, 1.5×, and 2.0× the original max(L,H) block length. Use 2,000 repetitions by default, fixed seed, and preserve the original calendar-date rows including NaNs. Recalculate BH across the same 24 primary tests separately for each HAC bandwidth. No bandwidth or block length may be selected because it gives a preferred p-value.
 
 ### F6. Signal definition and rank robustness
 
-The main signal is cumulative log return relative to the PIT cohort median. Rank IC and quintile spreads agree most clearly at L=240.
-
-Potential follow-up:
-- Compare the primary cumulative-return score with its cross-sectional percentile representation; this should preserve ordering except for ties.
-- Test mean-centering versus median-centering only as a predeclared sensitivity, not a new search across many transformations.
-- Report whether a few extreme instruments or dates dominate the spread using robust descriptive summaries.
-- Do not introduce new windows or thresholds after seeing the current winner.
+Not included in this implementation. Revisit only if F1/F2/F5 leaves a concrete reason to test it; do not add a broad search over alternative signal definitions.
 
 ## 5. Decision boundary
 
@@ -179,3 +150,19 @@ Do not proceed to the next hypothesis until the agreed DM-001 applicability chec
 - `quintile_monotonicity_summary.csv`
 - `pearson_diagnostic_summary.csv`
 
+
+## 7. Implementation handoff
+
+Approved design: `docs/research/hypothesis_research/designs/DM001_FALSIFICATION_DESIGN_01.md`.
+
+Modular implementation:
+- `scripts/experiments/dm001/falsifications/common.py`
+- `scripts/experiments/dm001/falsifications/f1_future_attrition.py`
+- `scripts/experiments/dm001/falsifications/f2_pit_selection.py`
+- `scripts/experiments/dm001/falsifications/f5_inference_sensitivity.py`
+- Single entry point: `scripts/experiments/dm001/falsifications/run_falsifications.py`
+
+Machine outputs: `data/interim/dm001/falsifications/`.  
+Human-readable report: `docs/research/hypothesis_research/results/dm001/falsifications/DM001_FALSIFICATION_REPORT.md`.
+
+The code is published but has not been run locally by the Research Agent. Runtime validation and empirical conclusions are pending the user's local execution.
