@@ -1,6 +1,6 @@
 # Cumulative Research Knowledge
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 This is the concise, current cross-cycle knowledge base, not a transcript. Replace superseded conclusions instead of accumulating versions.
 
