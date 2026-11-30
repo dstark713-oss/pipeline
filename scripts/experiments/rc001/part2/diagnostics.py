@@ -63,7 +63,7 @@ def load_source_prices(
         *sorted(tickers), start.strftime("%Y-%m-%d"),
         end.strftime("%Y-%m-%d"), *BOARDS,
     ]
-    with sqlite3.connect(f"file:{db_path.resolve()}?mode=ro", uri=True) as conn:
+    with sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True) as conn:
         source = pd.read_sql_query(query, conn, params=params)
 
     if source.empty:
