@@ -1,18 +1,20 @@
 # Next Steps and Open Research
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
-## Current stage: STAGE 06 — Research Design & Method Selection
+## Current stage: STAGE 06 — DM-001 applicability and falsification
 
-**Current focus:** DM-001 — relative-return persistence across MOEX PIT TOP50 instruments.
+**Current focus:** establish where relative-return persistence holds, weakens, or becomes unidentifiable before moving to another hypothesis.
 
-- Research design approved by the user: `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`.
-- Implementation published: `scripts/experiments/dm001/01_relative_return_persistence.py`.
-- Run instructions: `scripts/experiments/dm001/README.md`.
-- Local execution and empirical results are pending. Do not claim the experiment has run.
-- User runs the script locally and publishes the compact result files under `docs/research/hypothesis_research/results/dm001/`.
-- Research Agent then reviews sample coverage, all 12 combinations, Rank IC, quintile profile, min-20 sensitivity, temporal subperiods, Pearson diagnostics, and staged control regressions.
-- Do not change DM-001 status to supported/rejected before reviewing actual outputs. Statistical evidence is not economic validation or model approval.
+- Initial design: `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`.
+- Implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`.
+- User-run compact results: `docs/research/hypothesis_research/results/dm001/`, pushed in commit `c7939c73927591a7184b9ced2b0a3310daf80a67`.
+- Main interpretation and applicability questions: `docs/research/hypothesis_research/results/dm001/DM001_FALSIFICATION_REVIEW_01.md`.
+- DM-001 remains `in_research`: seven of twelve predeclared full-sample combinations pass the joint Rank IC / Q5–Q1 criterion; evidence is concentrated in 240-session formation. No OOS predictive or economic validation.
+- Highest priority: measure future-outcome availability by signal quintile, formation window, horizon, and period; investigate missing/delisted instruments and terminal returns. Overall coverage is not enough to rule out informative attrition.
+- Then assess PIT TOP50/trailing-VALUE selection, available historical sector/size/common-factor exposures, temporal effect-size decay, and predeclared inference sensitivity.
+- Do not start DM-002 or another hypothesis until the applicability review is complete and the next scope is explicitly approved.
+- Do not describe DM-001 as an alpha factor, main alpha candidate, OOS predictor, or profitable strategy.
 
 ## Approved hypothesis pool
 
@@ -29,13 +31,6 @@ Approved initial pool (approved for research, not empirically validated):
 - DM-003 — heterogeneity and asset-selection opportunity.
 - DM-004 — compensation for bearing risk.
 
-## After DM-001 review
-
-1. Record the evidence and limitations in the DM-001 passport and research journal.
-2. Decide whether the result is supportive, opposite-direction, negative, or inconclusive under the predeclared criteria.
-3. Preserve the Stage 05 priority order unless evidence provides a documented reason to revise it.
-4. Proceed to the next approved hypothesis design or the next master-specification stage only after an explicit scope decision.
-
 ## Closed stage
 
 EDA2 blocks 1–7 are complete and interpreted. Consolidated report:
@@ -45,7 +40,7 @@ Do not reopen EDA2 blocks without explicit request or concrete material error. E
 
 ## Standing constraints
 
-- Approval-gated workflow: design → user approval → implementation → user-run evidence → analysis → agreed checks → stage decision.
+- Approval-gated workflow: design → user approval → implementation → user-run evidence → analysis → agreed checks → code/results → stage decision.
 - Distinguish descriptive structure, association, predictive generalization, causal claims, and economic utility.
 - Preserve PIT membership, instrument identity, temporal availability, missingness, and provenance.
 - No lookahead, leakage, survivorship/selection bias, random temporal shuffling, or uncorrected multiple-testing fishing.
