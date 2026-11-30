@@ -52,7 +52,12 @@ def main():
      if sel.any(): qrec.append({"date":date,"formation":L,"horizon":H,"quintile":qi+1,"future_rv_median":float(np.median(y[sel])),"future_rv_mean":float(np.mean(y[sel])),"top_future_q_frequency":float(np.mean(y[sel]>=np.quantile(y,.8)))})
    df=pd.DataFrame(rec); df["date"]=pd.to_datetime(df.date); df["formation"]=L; df["horizon"]=H; dailyframes.append(df)
    if qrec:qframes.append(pd.DataFrame(qrec))
-   x=df.ic.dropna().to_numpy(); lo,hi=boot(x,seed=1337+L*10+H); se=x.std(ddof=1)/np.sqrt(len(x)) if len(x)>1 else np.nan; pval=float(2*norm.sf(abs(x.mean()/se))) if se and np.isfinite(se) else 1.
+   x=df.ic.dropna().to_numpy(); lo,hi=boot(x,seed=1337+L*10+H); nobs=len(x); mean=float(x.mean()) if nobs else np.nan
+   # Newey-West/HAC variance of the date-series mean, lag 19 (20-session kernel).
+   centered=x-mean; gamma0=float(np.dot(centered,centered)/nobs) if nobs else np.nan; varmean=gamma0/nobs if nobs else np.nan
+   for lag in range(1,min(20,nobs)):
+    gamma=float(np.dot(centered[lag:],centered[:-lag])/nobs); weight=1-lag/20; varmean+=2*weight*gamma/nobs
+   se=np.sqrt(max(varmean,0)) if np.isfinite(varmean) else np.nan; pval=float(2*norm.sf(abs(mean/se))) if se and np.isfinite(se) else 1.
    rows.append({"formation":L,"horizon":H,"mean_ic":float(x.mean()) if len(x) else np.nan,"median_ic":float(np.median(x)) if len(x) else np.nan,"valid_dates":len(x),"mean_cross_section_n":float(df.n.mean()),"bootstrap_ci_low":lo,"bootstrap_ci_high":hi,"p_approx":pval})
  summary=pd.DataFrame(rows); summary["bh_q"]=bh(summary.p_approx); allIC=pd.concat(dailyframes,ignore_index=True); periods=[]
  for _,z in summary.iterrows():
@@ -63,7 +68,7 @@ def main():
  qagg=qdf.groupby(["formation","horizon","quintile"],as_index=False).agg(future_rv_median=("future_rv_median","median"),future_rv_mean=("future_rv_mean","mean"),top_future_q_frequency=("top_future_q_frequency","mean")) if not qdf.empty else qdf
  for name,dfout in [("primary_summary.csv",summary),("daily_ic.csv",allIC),("period_summary.csv",pd.DataFrame(periods)),("quintile_summary_by_date.csv",qdf)]:dfout.to_csv(a.output_dir/name,index=False)
  summary.to_csv(a.docs_dir/"primary_summary.csv",index=False); pd.DataFrame(periods).to_csv(a.docs_dir/"period_summary.csv",index=False); qagg.to_csv(a.docs_dir/"quintile_summary.csv",index=False)
- report="# RC-001 Part 1\n\nStatistical association test only. Approximate date-series p-values (BH family of nine); circular block bootstrap 95% intervals (2,000 replicates, block 20).\n\n"+summary.to_string(index=False)+"\n"
+ report="# RC-001 Part 1\n\nStatistical association test only. Newey-West/HAC date-series p-values (lag 19; BH family of nine); circular block bootstrap 95% intervals (2,000 replicates, block 20).\n\n"+summary.to_string(index=False)+"\n"
  (a.docs_dir/"RC001_PART1_REPORT.md").write_text(report,encoding="utf-8")
  meta={"run_utc":datetime.now(timezone.utc).isoformat(),"panel":str(a.panel),"formation_windows":Ls,"horizons":Hs,"bootstrap_reps":B,"block_sessions":BL,"panel_rows":len(d),"calendar_dates":len(dates),"ticker_count":d.secid.nunique(),"return_definition":"adjacent panel-session log returns; no filling or gap bridging"}
  (a.output_dir/"run_metadata.json").write_text(json.dumps(meta,indent=2),encoding="utf-8")
