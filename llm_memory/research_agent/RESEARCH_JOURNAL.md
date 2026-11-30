@@ -424,3 +424,8 @@ No new experiment code was written or run in this review. GitHub inspection is n
 - Scope: cross-sectional daily Spearman association between log past RV and log future RV; L=20/60/120, H=5/20/60; PIT TOP50 at formation; complete adjacent return windows only; quintile conditional summaries; broad-period diagnostics; BH across nine tests; Newey-West/HAC inference on daily IC with lag 19 and circular block-bootstrap intervals.
 - This tests a statistical regularity in relative risk ranking only. It does not test within-instrument forecast deployment, drawdown reduction, exposure rules or economic utility.
 - Code published; it has not been run on the user's local panel. Empirical conclusions await user execution and results.
+
+
+## 2026-12-01 | RC-001 Part 1 inference correction
+
+Initial results exposed a calendar-compression bug: NaNs were dropped before inference, treating separated sessions as adjacent. The script now retains the complete daily IC calendar for both inference procedures. HAC uses calendar lag positions and normalizes by the valid-date count; circular bootstrap samples 20-session calendar blocks with missing IC observations retained. Point estimates and descriptive quintile analysis are unaffected, but CI/p-values/BH must be regenerated and reviewed. Narrow correction only. Code published; no local panel execution by the agent.
