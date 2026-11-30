@@ -74,6 +74,18 @@ def simulate_one_path(
         signal_date = dates[start]
         signal = signals_by_date.get(signal_date)
         if signal is None or signal.empty:
+            for offset in range(1, horizon + 1):
+                daily_records.append(
+                    {
+                        "date": dates[start + offset],
+                        "signal_date": signal_date,
+                        "portfolio_return": np.nan,
+                        "valid": False,
+                        "n_holdings": 0,
+                        "invested_weight": 0.0,
+                        "cash_weight": 1.0,
+                    }
+                )
             continue
 
         if capital_mode == "baseline":
