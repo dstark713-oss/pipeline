@@ -5,7 +5,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import DEFAULT_OUTPUT, DEFAULT_PANEL, DEFAULT_REPORTS
+from .config import DEFAULT_OUTPUT, DEFAULT_PANEL, DEFAULT_REPORTS, FORMATION_WINDOW, ROOT
 from .data import build_signal_table, load_panel
 from .reporting import run_grid
 
@@ -15,6 +15,11 @@ def parse_args():
         description="Run RC-001 Part 2: volatility-filter application test."
     )
     parser.add_argument("--panel", default=DEFAULT_PANEL, type=Path)
+    parser.add_argument(
+        "--source-db",
+        default=ROOT / "data/processed/moex_daily_adjusted.sqlite",
+        type=Path,
+    )
     parser.add_argument("--output-dir", default=DEFAULT_OUTPUT, type=Path)
     parser.add_argument("--reports-dir", default=DEFAULT_REPORTS, type=Path)
     return parser.parse_args()
@@ -25,11 +30,14 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     args.reports_dir.mkdir(parents=True, exist_ok=True)
 
-    returns, available = load_panel(args.panel)
+    returns, available, membership, past_rv = load_panel(
+        args.panel, args.source_db
+    )
     signals = build_signal_table(
         returns,
         available,
-        formation_window=60,
+        membership,
+        past_rv,
     )
     summary, daily = run_grid(returns, signals)
 
@@ -74,13 +82,17 @@ def main():
     metadata = {
         "run_utc": datetime.now(timezone.utc).isoformat(),
         "panel": str(args.panel),
-        "formation_window": 60,
+        "source_database": str(args.source_db),
+        "price_history_policy": "full_adjusted_daily_bars; PIT membership gates formation cross-section only",
+        "formation_window": FORMATION_WINDOW,
         "holding_horizons": [5, 20, 60],
         "excluded_top_fractions": [0.2, 0.4, 0.6, 0.8],
         "capital_modes": ["cash", "redistribute"],
         "cash_daily_return": 0.0,
         "transaction_cost_bps": 0.0,
         "daily_missing_return_policy": "invalidate_portfolio_day",
+        "formation_universe_policy": "PIT panel membership with full adjusted price history for RV",
+        "holding_return_policy": "full adjusted price history regardless of subsequent PIT membership",
     }
     (args.output_dir / "run_metadata.json").write_text(
         json.dumps(metadata, indent=2),
