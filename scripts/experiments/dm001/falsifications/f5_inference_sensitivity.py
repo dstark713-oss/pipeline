@@ -90,9 +90,7 @@ def run(daily_path, docs_dir, machine_dir, bootstrap_reps=2000):
         ["formation_window", "future_horizon"], sort=True
     ):
         sample = sample.sort_values("tradedate")
-        expected = pd.date_range(sample["tradedate"].min(), sample["tradedate"].max(), freq="B")
-        # Do not compress observed dates: retain the source rows and their NaNs.
-        # The primary file already contains every source-calendar date per combination.
+        # Do not drop rows with NaNs: the primary file retains the source-calendar grid.
         for metric in ("rank_ic", "quintile_q5_q1_spread"):
             values = sample[metric].to_numpy(dtype=float)
             base = max(int(window), int(horizon)) - 1
@@ -140,5 +138,4 @@ def run(daily_path, docs_dir, machine_dir, bootstrap_reps=2000):
     )
     machine_dir.mkdir(parents=True, exist_ok=True)
     result.to_csv(machine_dir / "f5_inference_sensitivity.csv", index=False)
-    result.to_csv(docs_dir / "F5_INFERENCE_SENSITIVITY.csv", index=False)
     return result
