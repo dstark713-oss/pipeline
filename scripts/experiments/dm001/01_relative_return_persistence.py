@@ -409,9 +409,10 @@ def main() -> None:
     quintile_rows: list[dict] = []
     control_rows: list[dict] = []
 
+    analysis_calendar = calendar[calendar >= membership["tradedate"].min()]
     for window in WINDOWS:
         for horizon in HORIZONS:
-            for date in calendar:
+            for date in analysis_calendar:
                 cohort = cohorts.get(date, membership.iloc[0:0].copy())
                 daily, qrows, control = date_cross_section(
                     date, cohort, window, horizon, past_sums[window],
@@ -428,7 +429,10 @@ def main() -> None:
                 quintile_rows.extend(qrows)
                 control_rows.append({
                     "tradedate": date, "formation_window": window,
-                    "future_horizon": horizon, **control,
+                    "future_horizon": horizon,
+                    "controlled_signal_coefficient": control.get("controlled_signal_coefficient", np.nan),
+                    "controlled_r2": control.get("controlled_r2", np.nan),
+                    "controlled_n": control.get("controlled_n", np.nan),
                 })
 
     daily_frame = pd.DataFrame(daily_rows)
