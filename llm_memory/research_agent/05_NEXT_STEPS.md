@@ -2,11 +2,16 @@
 
 Last updated: 2026-12-01
 
-## Current stage: RC-001 Part 2 — user execution and evidence review
+## Current stage: RC-001 Part 2.1 — user execution of missingness diagnostic
 
 **Current focus:** Part 1 established a strong historical cross-sectional association between past and future realized-volatility ranks. The user approved a narrowly scoped Part 2 application diagnostic to test how portfolio-path outcomes vary as progressively larger portions of the highest-RV PIT TOP50 names are excluded.
 
 ### Immediate next work
+1. Run the new diagnostic: `python -m scripts.experiments.rc001.part2.diagnose`.
+2. Push the generated `RC001_PART2_DIAGNOSTIC_REPORT.md` and compact diagnostic CSVs for review.
+3. Decide whether Part 2 return construction must be corrected to use full adjusted history. Do not interpret current incomplete paths as economic evidence.
+
+### Previously planned Part 2 evidence review
 1. Run the modular Part 2 experiment from the repository root:
    ```bash
    python -m scripts.experiments.rc001.part2.run
