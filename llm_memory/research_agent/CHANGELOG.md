@@ -105,3 +105,15 @@
 - Recorded positive available beta/volatility/VALUE controlled coefficients, while explicitly retaining missing sector/capitalization controls and untested group-specific future-price attrition.
 - Added `DM001_FALSIFICATION_REVIEW_01.md`, replaced the generated placeholder report with actual results and interpretation, updated the DM-001 passport and registry, and paused the next-hypothesis handoff pending applicability checks.
 - DM-001 remains `in_research`: preliminary in-sample statistical association only; no OOS prediction, alpha, causal claim, or economic value established.
+
+
+## 2026-12-01 | DM-001 falsification implementation
+
+- Narrowed the approved pass to F1, F2, and F5. F3 (historical sector/size/common factors) and F4 (rolling temporal dynamics) are conditional/deferred; F6 is excluded from this pass.
+- Explicitly prohibited manual sector classification of historical tickers.
+- Added a separate falsification design and modular implementation with one runner.
+- F1 records coverage by signal quintile/decile, source-row absence, invalid closes, price resumption, and PIT membership state.
+- F2 tests association within PIT trailing-VALUE rank bands; no hand-labeled sectors or market-cap claims.
+- F5 varies HAC bandwidth and bootstrap block length at predeclared 1.0x/1.5x/2.0x values with 2,000 bootstrap repetitions by default.
+- Machine outputs are directed to local data/interim; human-readable interpretation to docs/results.
+- Code publication only; local execution and empirical results remain pending.
