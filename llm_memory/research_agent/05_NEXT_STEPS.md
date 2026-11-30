@@ -4,17 +4,23 @@ Last updated: 2026-12-01
 
 ## Current stage: STAGE 06 — DM-001 applicability and falsification
 
-**Current focus:** establish where relative-return persistence holds, weakens, or becomes unidentifiable before moving to another hypothesis.
+**Current focus:** run and interpret the three approved checks F1, F2, and F5. F3 and F4 are conditional/deferred, not required for this pass.
 
 - Initial design: `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`.
-- Implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`.
-- User-run compact results: `docs/research/hypothesis_research/results/dm001/`, pushed in commit `c7939c73927591a7184b9ced2b0a3310daf80a67`.
-- Main interpretation and applicability questions: `docs/research/hypothesis_research/results/dm001/DM001_FALSIFICATION_REVIEW_01.md`.
-- DM-001 remains `in_research`: seven of twelve predeclared full-sample combinations pass the joint Rank IC / Q5–Q1 criterion; evidence is concentrated in 240-session formation. No OOS predictive or economic validation.
-- Highest priority: measure future-outcome availability by signal quintile, formation window, horizon, and period; investigate missing/delisted instruments and terminal returns. Overall coverage is not enough to rule out informative attrition.
-- Then assess PIT TOP50/trailing-VALUE selection, available historical sector/size/common-factor exposures, temporal effect-size decay, and predeclared inference sensitivity.
-- Do not start DM-002 or another hypothesis until the applicability review is complete and the next scope is explicitly approved.
-- Do not describe DM-001 as an alpha factor, main alpha candidate, OOS predictor, or profitable strategy.
+- Falsification design: `docs/research/hypothesis_research/designs/DM001_FALSIFICATION_DESIGN_01.md`.
+- Primary implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`.
+- Falsification runner: `scripts/experiments/dm001/falsifications/run_falsifications.py`.
+- Modular checks: F1 future-outcome attrition; F2 PIT trailing-VALUE rank strata; F5 HAC/bootstrap inference sensitivity.
+- Human-readable result destination: `docs/research/hypothesis_research/results/dm001/falsifications/DM001_FALSIFICATION_REPORT.md`.
+- Machine outputs: local `data/interim/dm001/falsifications/`, not committed to GitHub.
+- DM-001 remains `in_research`: first-run statistical association is concentrated in 240-session formation; no OOS prediction or economic validation.
+- Do not start DM-002 or another hypothesis until F1/F2/F5 are run and reviewed.
+
+### Explicit exclusions for this pass
+
+- F3 sector/size/common-factor work is deferred. No manual classification of historical tickers; only revisit if a reliable historical PIT data source becomes available or current results leave a material question.
+- F4 rolling temporal analysis is deferred. Broad-period comparison is already recorded; revisit only if current falsifications create a concrete temporal question.
+- F6 is not part of the current pass.
 
 ## Approved hypothesis pool
 
