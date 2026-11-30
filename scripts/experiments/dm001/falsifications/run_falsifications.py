@@ -5,6 +5,8 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pandas as pd
+
 from f1_future_attrition import build_security_date_panel
 from f2_pit_selection import run as run_f2
 from f5_inference_sensitivity import run as run_f5
@@ -40,7 +42,7 @@ def main():
     panel, source_meta = build_security_date_panel(
         args.db, args.membership, args.machine_dir
     )
-    primary_daily = __import__("pandas").read_csv(
+    primary_daily = pd.read_csv(
         args.primary_daily, parse_dates=["tradedate"]
     )
     f2 = run_f2(panel, args.docs_dir, args.machine_dir, primary_daily)
