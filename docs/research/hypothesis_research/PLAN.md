@@ -1,7 +1,7 @@
 # Stage 05 — Hypothesis Research Plan
 
 Last updated: 2026-12-01  
-Status: approved research program; DM-001 first statistical run reviewed; applicability checks pending
+Status: approved research program; DM-001 paused by user decision; RC-001 is the next active hypothesis
 
 ## 1. Purpose
 Build and maintain a falsifiable research program for two kinds of economic value:
@@ -10,16 +10,20 @@ Build and maintain a falsifiable research program for two kinds of economic valu
 
 Stage 05 forms and prioritizes hypotheses. Formal experiment methodology belongs to Stage 06 — Research Design & Method Selection. Approval of this plan does not authorize implementation of experiments.
 
-## DM-001 — current Stage 06 handoff
+## DM-001 — paused Stage 06 record
 
 - User-approved initial design: `designs/DM001_RESEARCH_DESIGN_01.md`.
 - Implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`.
 - User-run compact results: `results/dm001/`, pushed in commit `c7939c73927591a7184b9ced2b0a3310daf80a67`.
 - Interpretation/falsification review: `results/dm001/DM001_FALSIFICATION_REVIEW_01.md`.
 - First-run conclusion: preliminary in-sample statistical support, concentrated in 240-session formation. Seven of twelve predeclared combinations pass the full-sample joint gate. No OOS predictive or economic validation.
-- Current status: `in_research`. F1/F2/F5 scope has been approved and modular implementation published; local execution and review remain pending. Do not proceed to the next hypothesis until these results are interpreted.
+- Current status: `paused` by explicit user decision after review of the committed human-readable F1/F2/F5 report. This is an operational pause, not statistical acceptance or rejection.
 - Highest-priority unresolved issue: future-outcome attrition by signal quintile, signal decile, period, and subsequent price resumption. Overall coverage alone does not establish missing-at-random outcomes.
-- Approved next checks: F1 future-outcome attrition, F2 PIT trailing-VALUE selection strata, and F5 inference sensitivity.
+- F1 report: modest Q1/Q5 coverage differences; 240/60 Q5 coverage is 0.617 percentage points below Q1.
+- F2 report: only 240/60 is shown; results are positive and BH-significant in VALUE ranks 1–10 and 11–25, weaker/non-significant in ranks 26–50.
+- F5 report: 16/24 tests remain significant by count across HAC bandwidths, but test identity and bootstrap interval stability cannot be verified from the human report.
+- Detailed machine outputs were not found in the GitHub tree. No local execution was performed by the Research Agent.
+- User instructed no further DM-001 checks for now. Do not reopen F1/F2/F5 or start F3/F4 without explicit user request or materially new evidence.
 - F3 sector/size/common-factor analysis is deferred: no reliable historical PIT source is specified, and manual ticker classification is explicitly excluded.
 - F4 rolling temporal analysis is deferred: broad-period comparisons are already recorded; revisit only if F1/F2/F5 raises a concrete question.
 - No predictive ML, portfolio backtest, transaction-cost simulation, or trading rule is authorized by the initial DM-001 result.
@@ -91,10 +95,14 @@ Classify results as supported within a stated scope, rejected under predeclared 
 6. DM-003 — heterogeneity and selection.
 7. RC-003 — activity as a risk warning.
 
-This is a research-priority order, not a claim about profitability. The sequence is paused at DM-001 while applicability is unresolved.
+This is a research-priority order, not a claim about profitability. DM-001 is paused by user decision. The next active hypothesis is RC-001; after its stage decision, proceed to DM-002.
 
-## 7. Out of scope
+## 7. Current handoff
+
+Proceed to RC-001 — volatility-state forecasting for exposure adaptation. First formalize future realized-volatility outcomes at 5/20/60 sessions, information timestamps, PIT eligibility, baselines, metrics, uncertainty, and the separation between forecast validation and any later exposure/economic simulation. Publish a design and obtain user approval before implementation. DM-002 (activity and future relative returns) follows RC-001; do not run it in parallel.
+
+## 8. Out of scope
 Trading strategies, BUY/SELL recommendations, portfolio allocation, live execution, assuming hypotheses are true, implementing models before Stage 06 design approval, treating minute OHLCV as complete order-flow data, or reopening closed EDA2 blocks without material reason.
 
-## 8. Expected outputs
+## 9. Expected outputs
 Versioned hypothesis passports; central registry; research-priority record; approved Stage 06 research designs; compact experiment reports under `results/`; updated evidence status and limitations.
