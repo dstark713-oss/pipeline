@@ -16,9 +16,11 @@ Seven hypotheses remain approved for research. DM-001 has preliminary in-sample 
 
 ## DM-001 evidence note
 
-The first user-run statistical test passed the predeclared joint full-sample criterion in 7/12 window/horizon combinations. Evidence is concentrated in 240-session formation; 60-session formation is unsupported, and 120-session results weaken in the latest diagnostic period. Available beta/volatility/VALUE controls remain positive, but sector/capitalization controls and group-specific missing-future-outcome analysis are outstanding.
+The first user-run statistical test passed the predeclared joint full-sample criterion in 7/12 window/horizon combinations. Evidence is concentrated in 240-session formation; 60-session formation is unsupported, and 120-session results weaken in the latest diagnostic period. Available beta/volatility/VALUE controls remain positive, while group-specific future-outcome attrition and PIT trailing-VALUE selection remain to be tested.
 
-This is not a validated alpha factor, OOS predictor, or economically profitable strategy. DM-001 remains `in_research` until the applicability/falsification review is completed.
+The user approved F1, F2, and F5 for the current applicability pass. F3 (historical sector/size/common-factor extensions) and F4 (rolling temporal dynamics) are conditional/deferred, not required. Manual classification of historical tickers is explicitly excluded.
+
+This is not a validated alpha factor, OOS predictor, or economically profitable strategy. DM-001 remains `in_research` until the approved applicability checks are run and reviewed.
 
 ## Status vocabulary
 - `proposed`: drafted but not yet approved for research.
