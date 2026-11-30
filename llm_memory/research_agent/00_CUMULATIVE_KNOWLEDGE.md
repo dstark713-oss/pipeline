@@ -84,7 +84,7 @@ Canonical documents:
 - User-approved study: all 12 combinations of formation windows 20/60/120/240 and future horizons 5/20/60, using PIT TOP50 eligibility at formation date.
 - Signal is past cumulative log return relative to the same-date PIT cohort median. Future outcome begins at t+1 and spans H consecutive valid source-calendar sessions.
 - Full adjusted history is loaded for the union of PIT constituents, including after TOP50 exit. No forward fill or gap bridging.
-- Primary evidence: daily Spearman Rank IC and Q5–Q1 future relative-return spread. BH FDR 5% is applied separately to the two 12-test families; HAC lag is max(L,H)-1; circular moving-block bootstrap supplies percentile confidence intervals.
+- Primary evidence: daily Spearman Rank IC and Q5–Q1 future relative-return spread. BH FDR 5% is applied across the combined 24-test primary family (12 Rank IC + 12 Q5–Q1); min-20 sensitivity and 12 controlled regressions are corrected as separate secondary families; HAC lag is max(L,H)-1; circular moving-block bootstrap supplies percentile confidence intervals.
 - Quintiles are assigned using the full signal-valid cohort before checking future outcome availability. Coverage and a min-20 cohort sensitivity are reported.
 - Staged controls currently available: 60-session beta to an equal-weight PIT TOP50 return proxy, 60-session realized volatility, and log trailing 60-session VALUE. Historical PIT sector and market capitalization are not currently in the data contract.
 - Pearson IC and quintile monotonicity are diagnostics, not additional confirmatory tests.
