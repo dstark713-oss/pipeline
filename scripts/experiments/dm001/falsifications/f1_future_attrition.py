@@ -35,6 +35,21 @@ def build_security_date_panel(
     membership_snapshot_dates = pd.DatetimeIndex(
         membership["tradedate"].unique()
     ).to_numpy()
+
+    # PIT VALUE ranks are assigned on the full membership cohort, before
+    # filtering rows with unavailable historical signal returns.
+    pit_value_rank = np.empty(len(membership), dtype=np.int32)
+    membership_secids = membership["secid"].to_numpy(dtype=str)
+    membership_values = membership["value_60d"].to_numpy(dtype=float)
+    for indices in membership.groupby("tradedate", sort=False).indices.values():
+        indices = np.asarray(indices, dtype=np.int64)
+        order = np.lexsort((
+            membership_secids[indices],
+            -np.nan_to_num(membership_values[indices], nan=-np.inf),
+        ))
+        pit_value_rank[indices[order]] = np.arange(1, len(indices) + 1)
+    membership["pit_value_rank"] = pit_value_rank
+
     frames = []
 
     for window in WINDOWS:
@@ -85,7 +100,7 @@ def build_security_date_panel(
             signal_quintile = np.empty(len(frame), dtype=np.int8)
             pit_rank = np.empty(len(frame), dtype=np.int32)
             secids = frame["secid"].to_numpy(dtype=str)
-            value = pd.to_numeric(frame["value_60d"], errors="coerce").to_numpy(dtype=float)
+            pit_rank = frame["pit_value_rank"].to_numpy(dtype=np.int32)
 
             for indices in frame.groupby("tradedate", sort=False).indices.values():
                 indices = np.asarray(indices, dtype=np.int64)
@@ -95,12 +110,6 @@ def build_security_date_panel(
                 signal_quintile[indices] = assign_quintiles(
                     scores[indices], secids[indices]
                 )
-                value_order = np.lexsort((
-                    secids[indices],
-                    -np.nan_to_num(value[indices], nan=-np.inf),
-                ))
-                pit_rank[indices[value_order]] = np.arange(1, n + 1)
-
             frame["signal_rank"] = signal_rank
             frame["signal_rank_pct"] = signal_rank / frame.groupby("tradedate")["secid"].transform("size").to_numpy()
             frame["signal_decile"] = np.minimum(
@@ -109,8 +118,7 @@ def build_security_date_panel(
                  / frame.groupby("tradedate")["secid"].transform("size").to_numpy()).astype(int) + 1,
             )
             frame["signal_quintile"] = signal_quintile
-            frame["pit_value_rank"] = pit_rank
-            frame["pit_rank_band"] = np.select(
+            frame["pit_rank_band"] = np.select([
                 [pit_rank <= 10, pit_rank <= 25],
                 ["top_10", "11_25"],
                 default="26_50",
