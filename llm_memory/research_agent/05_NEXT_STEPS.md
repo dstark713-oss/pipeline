@@ -2,29 +2,51 @@
 
 Last updated: 2026-12-01
 
-## Current stage: STAGE 06 — RC-001 research design
+## Current stage: RC-001 Part 2 — user execution and evidence review
 
-**Current focus:** move to RC-001, volatility-state forecasting for exposure adaptation. DM-001 is paused by user decision after its first statistical run and one limited F1/F2/F5 applicability pass. Do not continue investigating DM-001 for now.
+**Current focus:** Part 1 established a strong historical cross-sectional association between past and future realized-volatility ranks. The user approved a narrowly scoped Part 2 application diagnostic to test how portfolio-path outcomes vary as progressively larger portions of the highest-RV PIT TOP50 names are excluded.
 
 ### Immediate next work
-1. Review the RC-001 passport and EDA2 evidence already recorded.
-2. Formulate the forecasting estimand and baselines before selecting a model: future realized-volatility definition, horizons (5/20/60 sessions), information timestamp, PIT eligibility, minimum observations, missingness, aggregation, and uncertainty.
-3. Distinguish instrument-specific volatility forecasting from market-wide risk-state forecasting. Decide whether both belong in the first design or whether the first pass should be narrower.
-4. Define meaningful forecast baselines and evaluation metrics. Forecast accuracy/calibration is the first gate; any exposure adaptation and economic-value simulation is a later, separately approved gate.
-5. Publish the RC-001 research design and obtain explicit user approval before coding or running anything.
+1. Run the modular Part 2 experiment from the repository root:
+   ```bash
+   python -m scripts.experiments.rc001.part2.run
+   ```
+2. Review `docs/research/hypothesis_research/results/rc001/RC001_PART2_REPORT.md` and `portfolio_summary.csv`.
+3. Check valid-day coverage first. If the daily path is incomplete, path-dependent metrics are intentionally withheld; investigate the missingness pattern before interpreting anything.
+4. Compare the exclusion dose-response separately for cash and redistribution variants, against the horizon-matched unfiltered baseline.
+5. Discuss whether a separate, predeclared robustness check is needed. Do not select or promote a threshold from this exploratory grid.
 
-No code or experiment is currently authorized for RC-001. Do not begin implementation until the design is approved.
+### Frozen Part 2 grid
+- Past RV window: 60 sessions.
+- Exclude highest-RV 20%, 40%, 60%, or 80%.
+- Holding/rebalance horizons: 5, 20, 60 sessions.
+- Baseline: equal-weight PIT TOP50.
+- Capital treatment: excluded capital held in zero-yield cash, or redistributed among retained securities.
+- Signal after close t; returns from t+1 through t+H; fixed weights inside each non-overlapping holding period.
+- Gross diagnostic only: no cash yield, costs, or slippage. Turnover is measured, not charged.
+- No stop losses, ML, parameter tuning, threshold optimization, or live allocation output.
+
+Implementation is published under `scripts/experiments/rc001/part2/`; design is `docs/research/hypothesis_research/designs/RC001_PART2_DESIGN.md`. The agent has not executed the code against the user's local panel. Empirical results are pending user execution.
+
+## RC-001 Part 1 — completed statistical association run
+
+User-run corrected output is recorded in `docs/research/hypothesis_research/results/rc001/RC001_PART1_REPORT.md`. All nine formation/horizon combinations showed positive daily cross-sectional Rank IC, with bootstrap intervals above zero and extremely small HAC/BH p-values. The strongest mean IC was approximately 0.496 for L=60/H=60. Quintile summaries showed a pronounced ordering.
+
+Interpretation boundary: this supports a historical cross-sectional relative-volatility persistence regularity. It is not evidence of within-instrument forecast deployment, causal risk reduction, or economic value. Period trends are diagnostics, not independent OOS tests.
+
+## RC-001 forecasting track remains distinct
+
+The Part 2 application experiment was explicitly approved as a bounded diagnostic. It does not replace the separate forecasting-validation requirement. Any future forecast model must still define the estimand, baselines, PIT information set, missingness, uncertainty, and temporal evaluation before implementation. Do not treat Part 2 portfolio metrics as forecast validation or use this exploratory grid to construct an allocation rule.
 
 ## Next after RC-001
-DM-002 — trading activity and future relative returns. This is the next hypothesis in the first-priority sequence after RC-001. Do not start it in parallel; first complete the RC-001 design, execution, evidence review, and stage decision.
+DM-002 — trading activity and future relative returns. Do not start it before the RC-001 Part 2 evidence review and stage decision.
 
 ## DM-001 parked state
 - Primary statistical result: 7/12 predeclared combinations passed the joint full-sample gate; evidence concentrated in the 240-session formation window.
 - F1 report: Q1/Q5 outcome coverage differences are modest; strongest 240/60 gap is -0.617 percentage points (Q5 minus Q1).
 - F2 report: only 240/60 is summarized. Association is positive and BH-significant in trailing-VALUE ranks 1–10 and 11–25; weaker and non-significant in ranks 26–50.
 - F5 report: 16/24 tests are significant at each of three HAC bandwidths, but equal counts do not establish stable test identities; detailed HAC/bootstrap tables are not in GitHub.
-- Human-readable report is committed. Machine outputs under local `data/interim/dm001/falsifications/` are not in the GitHub tree.
-- User has instructed to stop further DM-001 checks. F3/F4 remain deferred; no more F1/F2/F5 work is planned. DM-001 is paused, not validated or rejected.
+- User instructed to stop further DM-001 checks. F3/F4 remain deferred. DM-001 is paused, not validated or rejected.
 
 ## Approved hypothesis pool
 
@@ -49,13 +71,3 @@ Direct Monetization:
 - No BUY/SELL, trading strategy, portfolio allocation, or live execution is produced by the Research Agent.
 - Never claim local execution based on GitHub inspection.
 - Keep raw datasets, SQLite, Parquet, and bulky intermediate outputs out of GitHub.
-- For RC-001, do not jump directly to an exposure rule or portfolio simulation. Establish whether volatility forecasts add information over simple baselines first.
-
-
-## RC-001 Part 1 — implemented (2026-12-01)
-
-User approved the narrow statistical-regularity test. Design and code are published. Run:
-```bash
-python scripts/experiments/rc001/01_volatility_persistence.py
-```
-Review `docs/research/hypothesis_research/results/rc001/RC001_PART1_REPORT.md`, `primary_summary.csv`, `period_summary.csv`, and `quintile_summary.csv`. Machine output in `data/interim/rc001_part1/`. Initial user-run output revealed a calendar-compression issue in inference. The script is corrected: HAC and circular bootstrap now preserve daily IC calendar positions and missing-date gaps. Re-run the same script and review regenerated inferential results before the RC-001 Part 1 stage decision. Do not proceed to the drawdown/exposure question until corrected results are reviewed.
