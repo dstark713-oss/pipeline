@@ -96,3 +96,12 @@
 - Advanced active research context to Stage 06 for DM-001 after user approval of the statistical design.
 - Added DM-001 design, implementation, and run instructions; recorded that local execution and empirical results remain pending.
 - Updated current-stage and next-step memory; preserved the distinction between statistical evidence, predictive validation, and economic value.
+
+
+## 2026-12-01 | DM-001 first run and falsification review
+
+- Reviewed user-run DM-001 result summaries and source code from GitHub commit `c7939c73927591a7184b9ced2b0a3310daf80a67`; did not independently rerun local SQLite/Parquet data.
+- Recorded the full-sample joint gate result: 7/12 combinations pass, with evidence concentrated in the 240-session formation window; 120-session results weaken in 2020–2026 and 60-session formation is unsupported.
+- Recorded positive available beta/volatility/VALUE controlled coefficients, while explicitly retaining missing sector/capitalization controls and untested group-specific future-price attrition.
+- Added `DM001_FALSIFICATION_REVIEW_01.md`, replaced the generated placeholder report with actual results and interpretation, updated the DM-001 passport and registry, and paused the next-hypothesis handoff pending applicability checks.
+- DM-001 remains `in_research`: preliminary in-sample statistical association only; no OOS prediction, alpha, causal claim, or economic value established.
