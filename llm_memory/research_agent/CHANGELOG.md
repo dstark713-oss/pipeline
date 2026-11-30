@@ -117,3 +117,13 @@
 - F5 varies HAC bandwidth and bootstrap block length at predeclared 1.0x/1.5x/2.0x values with 2,000 bootstrap repetitions by default.
 - Machine outputs are directed to local data/interim; human-readable interpretation to docs/results.
 - Code publication only; local execution and empirical results remain pending.
+
+
+## 2026-12-01 | DM-001 paused; RC-001 handoff
+
+- Inspected latest GitHub commit `72bfd7eb2546004f0237aee59dfd99f8a1ae0706` and read the committed DM-001 F1/F2/F5 human report.
+- Recorded F1's modest Q1/Q5 coverage differences, F2's limited 240/60-only VALUE-strata result, and F5's unchanged 16/24 significance count across HAC bandwidths.
+- Explicitly recorded that detailed F2/HAC/bootstrap machine outputs are not present in the GitHub tree; no local runtime was performed.
+- User instructed to stop further DM-001 checks. Marked DM-001 paused rather than validated/rejected; F3/F4 remain deferred.
+- Advanced the active research handoff to RC-001 design. Recorded DM-002 as the next hypothesis after RC-001.
+- No experiment code was written or run.
