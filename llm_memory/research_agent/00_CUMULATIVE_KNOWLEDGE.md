@@ -131,3 +131,14 @@ Implementation:
 - `run_falsifications.py` is the single entry point.
 
 Code is published, not locally executed. Machine data stay under `data/interim/dm001/falsifications/`; human interpretation under `docs/research/hypothesis_research/results/dm001/falsifications/`.
+
+
+## STAGE 06 — DM-001 paused; RC-001 next (2026-12-01)
+
+- The user chose to stop further DM-001 investigation after the primary result and the limited F1/F2/F5 applicability pass. This is an operational pause, not a statistical acceptance or rejection.
+- F1 human report: Q1/Q5 coverage gaps are modest; for 240/60 Q5 coverage is 93.464% versus Q1 94.081% (-0.617 percentage points). Differential attrition is not an obvious trivial explanation, but missing-at-random and terminal-return bias are not ruled out.
+- F2 human report covers only 240/60: positive BH-significant association in PIT trailing-VALUE ranks 1–10 and 11–25; lower ranks 26–50 are positive but not significant at 5%. No conclusion across all 12 combinations is warranted.
+- F5 human report shows 16/24 significant tests at each HAC bandwidth (1x/1.5x/2x). The same test identities and bootstrap interval stability cannot be verified because detailed machine outputs are not in the GitHub tree.
+- The compact human report is committed; `data/interim/dm001/falsifications/` machine outputs were not found on GitHub. No independent local run was performed.
+- Do not reopen F1/F2/F5 or initiate F3/F4 without explicit user request or materially new evidence.
+- Next active hypothesis: RC-001 volatility-state forecasting. After its stage decision, proceed to DM-002 activity and future relative returns. No RC-001 code is authorized until its research design is approved.
