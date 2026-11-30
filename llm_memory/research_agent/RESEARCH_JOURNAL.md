@@ -388,3 +388,29 @@ Machine outputs: `data/interim/dm001/falsifications/`.
 Human report: `docs/research/hypothesis_research/results/dm001/falsifications/DM001_FALSIFICATION_REPORT.md`.
 
 The code is published but has not been executed against the user's local SQLite/Parquet data. No runtime or empirical result is claimed. Next step: user runs the primary DM-001 output prerequisite and the falsification runner, then publishes the compact Markdown report for review.
+
+
+## 2026-12-01 | DM-001 falsification review closed for now; handoff to RC-001
+
+### Repository evidence reviewed
+- Latest relevant commit: `72bfd7eb2546004f0237aee59dfd99f8a1ae0706` (`H1_F`, 2026-11-30 UTC).
+- Human-readable report: `docs/research/hypothesis_research/results/dm001/falsifications/DM001_FALSIFICATION_REPORT.md`.
+- The report is present on GitHub and was read. The local machine-output directory `data/interim/dm001/falsifications/` is not present in the GitHub tree; detailed per-combination F2 tables, HAC estimates and bootstrap intervals therefore were not independently inspected from GitHub.
+- No local SQLite/Parquet execution was performed by the Research Agent.
+
+### F1 — future-outcome attrition
+Q1/Q5 coverage differences are modest across the 12 formation/horizon combinations. For the strongest 240/60 combination, Q5 coverage is 93.464% versus 94.081% for Q1 (difference -0.617 percentage points); 240/20 differs by -0.239 pp and 240/5 by -0.094 pp. No obvious extreme-quintile coverage imbalance trivially explains the positive spread. This does not establish missing-at-random outcomes or resolve terminal/delisting-return bias; detailed period/decile/source-row cross-tabs were not inspected.
+
+### F2 — PIT trailing-VALUE strata
+The report provides only the 240-session formation / 60-session horizon combination. Rank IC and signal slope are positive and BH-significant in VALUE ranks 1–10 and 11–25. In ranks 26–50 estimates remain positive but are not significant at 5% (Rank IC q=0.0586; slope q=0.09919). This suggests the strongest observed association is not confined to the top 10 by trailing VALUE, but is weaker in the lower half. It does not establish the pattern across all 12 combinations or identify a causal liquidity/size mechanism.
+
+### F5 — inference sensitivity
+The human report shows 16/24 tests with q<0.05 at each HAC bandwidth (1x, 1.5x, 2x). Equal counts do not prove that the same tests remain significant. Detailed test identities/effect sizes and bootstrap confidence intervals are not included in the report and the machine outputs are not in GitHub, so full robustness cannot be confirmed.
+
+### Decision and interpretation boundary
+The user explicitly instructed that DM-001 should receive no further rounds of checks for now. The current applicability pass is therefore closed operationally, not declared statistically conclusive. DM-001 is **paused**: retain the preliminary in-sample association and the limitations above; do not call it validated, rejected, OOS-predictive, causal, alpha, or economically useful. Do not reopen F1/F2/F5, start F3/F4, or request more DM-001 diagnostics unless the user explicitly reopens the hypothesis or materially new evidence appears.
+
+### Next research sequence
+Proceed to RC-001 — volatility-state forecasting for exposure adaptation. After RC-001, the next hypothesis from the first-priority group is DM-002 — trading activity and future relative returns. The order follows the approved priority document once DM-001 is parked. DM-002 must not begin before RC-001 reaches a stage decision.
+
+No new experiment code was written or run in this review. GitHub inspection is not local runtime validation.
