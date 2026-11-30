@@ -160,3 +160,13 @@ The first run revealed compression of missing daily IC dates before inference. S
 - New diagnostic compares invalid held-security returns with the full `adjusted_daily_bars` SQLite source using the panel builder's TQBR/EQBR and adjusted-price selection rules.
 - It reports scheduled signal dates, panel members/available bars/valid RV counts, missing current/previous source bars, valid source returns hidden by PIT panel boundaries, panel/source inconsistencies, and security-level contributors.
 - It does not impute returns, repair portfolio paths, or calculate alternative performance metrics. User execution and empirical cause counts are pending.
+
+
+## RC-001 Part 2 source-contract correction (2026-12-01)
+
+- PIT TOP50 controls only formation-date eligibility.
+- Full `adjusted_daily_bars` history supplies the 60-session formation RV and all holding-period returns, including after a held security exits TOP50.
+- Source board/price priority mirrors the TOP50 builder: valid adjusted OHLC first, then TQBR, then EQBR.
+- 2004 warm-up is retained for first 2005 formation windows; simulation begins on the PIT panel's first date.
+- Genuine missing adjacent source prices remain invalid; no forward fill, gap bridging, or ex-post renormalization.
+- Previous Part 2 performance results and Part 2.1 missingness report are pre-fix diagnostics only. Corrected full-data run and interpretation are pending.
