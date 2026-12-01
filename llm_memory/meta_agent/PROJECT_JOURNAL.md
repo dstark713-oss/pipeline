@@ -114,3 +114,11 @@ This supersedes the earlier discretionary-trading workflow and associated LLM ro
 - Security-level Buy/Hold/Avoid/Sell assessment is kept separate from portfolio-level allocation decisions.
 - The research module is maintained under `docs/global_macro_research/`, within the Portfolio Management Agent workflow rather than as a separate autonomous agent.
 - Stage 1 — Global Context — was approved by the user and committed on 2026-12-01.
+
+
+## 2026-12-02 — Claude audit of Stages 4–10: adjustments
+
+- Reviewed the audit as a critique, not accepted as fact. Agreed that initial valuation envelopes/rating confidence exceeded demonstrated margin-of-safety evidence and that the shortlist was not a market-wide rating screen.
+- Revised Stage 10: T and YDEX to Hold/conditional candidate; LKOH to Hold/Watch pending normalized cash-flow and asset treatment; SBER retained as conditional Buy candidate; TATN/OZPH/BAZA remain Hold/Watch.
+- Stage 5 now records missing required-return anchor, incomplete T earnings bridge, YDEX FCF limitations, LKOH CAPEX/netback/overseas-asset reconstruction and TATN input reconciliation. Sensitivity envelopes are not evidence of MOS.
+- Added audit-adjustment file with accepted recommendations and deferred/disputed points. README status corrected.
