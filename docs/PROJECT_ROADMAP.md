@@ -1,83 +1,98 @@
 # Project Roadmap
 
-**Last updated:** 2026-11-29  
-**Architecture source:** [Master Specification](architecture/MASTER_SPECIFICATION.md)  
-**Governance memory:** [Meta-Agent](../llm_memory/meta_agent/README.md)
+**Last updated:** 2026-12-01  
+**Strategic authority:** [biz repository](https://github.com/dstark713-oss/biz)  
+**Technical architecture:** [Master Specification](architecture/MASTER_SPECIFICATION.md)  
+**Portfolio governance:** [Meta-Agent](../llm_memory/meta_agent/README.md)
 
 ## North star
 
-Build a reproducible research pipeline and a human-reviewed allocation process that combines validated research-model evidence with a discretionary market/narrative layer. ChatGPT serves as Meta-Agent and Portfolio Steward.
+Build the research capability and infrastructure to turn a client question into a rigorous, reproducible, cost-controlled investigation and deliver a useful answer within an agreed budget.
 
-The original 17 pipeline research stages remain unchanged.
+The longer-term research universe is global macroeconomics and global financial markets. The central interest is transmission of macroeconomic and market impulses across rates, FX, equities, commodities, volatility, regions, sectors, and individual instruments. Russia is one regional segment, not the center of the research universe.
+
+The current repository remains a concrete technical foundation with MOEX Russian-equity data. It does not yet contain a complete global macro or multi-asset research infrastructure.
+
+## Strategic priorities
+
+1. Build deep research expertise in mathematics, statistics, data science, macroeconomics, and market structure.
+2. Develop research workflows and agentic systems with explicit quality and API/compute cost controls.
+3. Identify paying customer problems and commercialize research expertise, outputs, or tools.
+4. Apply accumulated research capability to personal capital management.
+5. Productize repeatable components only when demand is demonstrated.
+
+See the central strategy in the `biz` repository. This roadmap records the technical state of `pipeline`, not the complete business strategy.
 
 ## Current foundation
 
-- MOEX ISS data acquisition and refresh, historical universe, adjusted datasets and PIT TOP50 panel.
+- MOEX ISS data acquisition and refresh.
+- Historical Russian-equity universe, adjusted datasets, and PIT TOP50 panel.
 - Reproducible research experiments and EDA2 results through block 5.
 - Research Agent workflow and persistent memory.
-- Meta-Agent governance, model evidence tracking and discretionary analysis workflow (defined, not yet operationalized).
-
-The repository is a research/data foundation, not a completed production trading platform.
+- Portfolio-management governance and persistent mandate.
+- No ML tools are currently available to the Portfolio Management Agent.
 
 ## Active operating model
 
 | Responsibility | Owner | Current status |
 |---|---|---|
-| Research, experiments, model development and scientific conclusions | Research Agent; underlying LLM may vary | Active |
-| Research process governance and model/version evidence | Meta-Agent (ChatGPT) | Active |
-| Conditional model preference | Meta-Agent (ChatGPT) | Evidence accumulation pending |
-| Discretionary candidate scan and shortlist (up to 5) | ChatGPT | Process approved; operational record pending |
-| Independent candidate analysis | LLM1 Claude; LLM2 Gemini (initial experiment) | Selection hypothesis, not quality ranking |
-| Reasoning adjudication and allocation draft/final compilation | ChatGPT | Process approved; operational record pending |
-| Human review and real trade approval | User | Mandatory |
+| Research questions, methods, experiments, model development, scientific conclusions | Research Agent; underlying LLM may vary | Active within approved research scope |
+| Portfolio management and portfolio-level reasoning | ChatGPT Portfolio Management Agent in current chat | Active |
+| Persistent technical and portfolio context | GitHub memory under `llm_memory/` | Active |
+| Final approval of portfolio changes | User | Mandatory |
+| Order placement | User | Manual only; no autonomous execution |
+| Research strategy and cross-repository priorities | Strategic controller in `biz` | Active |
 
-## Portfolio architecture
+## Portfolio mandate
 
-No strategic capital split between separate investment and model sleeves. The portfolio is managed as a whole; discretionary market ideas and validated model outputs may inform portfolio allocation as evidence and readiness allow. Cash is a valid allocation. No forced deployment.
+- **Investing:** Russian-market spot instruments only — stocks, bonds, and ETFs.
+- **Trading:** futures only; the underlying market may be global.
+- **Options:** secondary research interest, not a current requirement.
+- **Holding horizon:** several days to several months.
+- No fixed allocation split between investment and trading.
+- Futures trading is quantitative by default; narrative-driven futures trades are exceptional.
+- No ML tools are currently available to the Portfolio Management Agent.
+- Cash is a valid allocation.
+- The user approves changes and manually places orders.
+- No stop orders under the current user policy; do not silently introduce them.
+- Do not revive the retired LLM discretionary-trading ensemble or its candidate-scan / multi-model adjudication workflow.
 
-## Discretionary workflow
+## Research / engineering state
 
-1. ChatGPT scans macro narrative, events, cross-market context and information flow across an approved futures Master Universe; proposes up to five candidates.
-2. Claude and Gemini independently analyze the same candidates, chart/context evidence, narrative, scenarios, catalysts, counterarguments and invalidation conditions.
-3. ChatGPT adjudicates their reasoning, identifies agreement/disagreement and unsupported claims, and drafts portfolio allocation.
-4. User reviews and critiques.
-5. ChatGPT compiles the final allocation after review.
-6. Track outcomes, rationale and model behavior longitudinally at the Meta level.
+The MOEX equity research foundation and existing ML Direction Prediction track are documented in `llm_memory/research_agent/` and `docs/research/`.
 
-### Initial futures Master Universe (underlying assets, not specific contract tickers)
-
-- Russian market: IMOEX, RTS, RGBI.
-- FX: CNY/RUB, USD/RUB, EUR/RUB.
-- Global indices: S&P 500, Nasdaq-100.
-- Metals: gold, silver.
-- Energy: Brent, natural gas.
-- Agriculture: coffee, cocoa.
-- Crypto: BTC, ETH, SOL.
-- WTI excluded due to liquidity/order-book concerns.
-
-Universe membership does not guarantee current tradability. Contract liquidity, spread/depth, expiration, roll, margin and execution constraints must be checked before sizing.
-
-## Research/model integration
-
-- Research Agent retains scientific ownership and its workflow.
-- Meta-Agent tracks provenance, validation status, evidence and model trust profiles without taking over research methodology.
-- Future portfolio allocation may integrate research-model outputs and discretionary analysis; neither is presumed superior or allowed to bypass risk and human approval.
-- No production promotion based solely on in-sample performance or one backtest.
+The longer-term shift toward global macro and cross-asset research is a strategic direction, not an implemented capability. Before expanding the technical scope:
+- define the exact research question and decision context;
+- identify data sources, historical depth, frequency, licensing, and cost;
+- specify methods and validation before examining results;
+- estimate API and compute budgets;
+- choose a bounded pilot rather than building a broad platform.
 
 ## Hard constraints
 
 - No automatic broker execution or order submission.
 - No autonomous real-position changes.
-- No invented Risk Profile limits.
-- No conflation of research, validation, shadow/paper and live evidence.
-- No benchmark-outperformance mandate.
-- No Meta-Agent takeover of research methodology or scientific conclusions.
+- No invented holdings, risk limits, account values, or contract specifications.
+- No conflation of research, validation, paper/shadow, and live evidence.
+- No claim that a statistical association proves a causal transmission mechanism.
+- No Meta-Agent takeover of Research Agent methodology or scientific conclusions.
+- No claim of code execution from repository inspection alone.
 - User's personal journal remains user-owned and unmodified.
 
-## Later automation
+## Research workflow and cost discipline
 
-Do not build an expensive agent orchestration layer before repeated workflow value is demonstrated. Any future execution automation requires separate explicit authorization and deterministic risk controls.
+Do not build an expensive agent orchestration layer before repeated workflow value is demonstrated.
+
+For each research task:
+1. Specify the question, hypotheses, scope, data, method, acceptance criteria, and budget.
+2. Use deterministic computation and data operations where they are more reliable and cheaper than LLM calls.
+3. Route model calls by task fit and demonstrated quality; do not invoke every model by default.
+4. Cache and reuse stable outputs.
+5. Record estimated and actual data, compute, API, and human-review costs.
+6. Stop or escalate only when the expected value of additional work justifies its cost.
+
+A failed hypothesis should lead to a bounded set of economically ranked next hypotheses. Do not run diagnostics that cannot change the next research decision.
 
 ## Roadmap maintenance
 
-Update when architecture changes or a capability is implemented, validated, promoted, blocked or retired. Status claims must be grounded in repository evidence or explicit user decisions.
+Update this file when capabilities or governance materially change. Distinguish implemented capabilities, approved plans, proposals, and open hypotheses. All status claims must be grounded in repository evidence or explicit user decisions.
