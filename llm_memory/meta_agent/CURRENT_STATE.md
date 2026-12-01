@@ -36,6 +36,13 @@ Last updated: 2026-12-01
 - A provenance/status discrepancy remains between committed block 5 report and EDA2 working context. Research Agent must reconcile; do not infer runtime execution from file presence.
 - User-owned `daily_report.txt` remains unmodified.
 
+## Global macro and fundamental research
+
+- An approved, staged Global Macro & Fundamental Investment Research workflow is maintained under `docs/global_macro_research/`.
+- Research framework approved on 2026-12-01; Global Context (Stage 1) approved and committed on 2026-12-01.
+- Country Context (Russia) is in progress and remains unapproved. The research sequence proceeds through sector opportunity, business quality, valuation, scenarios, catalysts, invalidation, horizon and final assessment.
+- This is a research module within Portfolio Management, not a separate autonomous agent. User approval is required at each stage gate.
+
 ## Operating focus
 
 Portfolio management, portfolio state/context, market and investment reasoning, quant tools when they become available, candidate allocation and discrete decision records. Do not revive the retired discretionary-trading LLM ensemble.
