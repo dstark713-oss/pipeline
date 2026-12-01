@@ -353,3 +353,113 @@ The first pass is sufficient to move to valuation. If a company remains attracti
 The user confirmed that the first-pass depth for banks and pharmaceuticals was sufficient and agreed with the proposed prioritisation. After the oil and gas first pass, the user instructed: “Коммить и идем дальше”. Stage 4 is therefore closed at first-pass depth. Deep-dive diligence is deferred until valuation identifies companies worth further work.
 
 Next stage: Stage 5 — Equity Valuation. Valuation must be performed at current market prices, with quote timestamp, share class, capital structure and comparable accounting periods made explicit. Do not infer a Buy rating from business quality alone.
+
+
+---
+
+## Focused diligence addendum — selected seven (2026-12-02)
+
+Scope: T, SBER, YDEX, BAZA, OZPH, LKOH and TATN. This addendum completes the targeted Stage 4 work requested after the first-pass screen. It does not convert the shortlist into a Buy list.
+
+### T-Technologies (T)
+
+**Updated facts — 9M 2026 IFRS, 30 September 2026**
+- Net revenue RUB 648.3bn (+26%); operating net profit attributable to shareholders, excluding Yandex investment effects, RUB 162.2bn (+35%); IFRS net profit attributable to shareholders RUB 145.2bn (+25%).
+- Q3 cost of risk 4.9%; 9M cost of risk 5.0%. NPL share 7.0%; reserves cover 1.3x NPL.
+- Net loan portfolio RUB 3.759tn (+28% y/y). Customer funds RUB 4.111tn (-2% y/y); total client funds plus assets under management RUB 6.5tn (+8%).
+- Capital ratio disclosed by the company: 13.3% at 30 September; down 0.7pp y/y, up 0.4pp q/q.
+- Acquisition of Tochka was expected to require new shares equivalent to about 3.2% of current capital; the company described this as an estimate.
+
+**Interpretation**
+The platform has genuine scale, cross-selling and a growing fee/insurance/B2B contribution. More than half of net revenue after reserves is outside retail lending. But the credit book is growing rapidly while customer funds declined year on year; the funding mix and marginal cost of deposits deserve close monitoring. A 5% cost of risk and 7% NPL ratio are not low-risk banking metrics. Coverage of 1.3x NPL is useful but not a guarantee against a correlated deterioration in unsecured borrowers. The 30% ROE is high-quality only if credit costs remain contained through the cycle. Acquisition dilution is modest in the stated estimate, but integration and capital allocation still matter.
+
+**Focused Stage 4 conclusion:** high business quality and strong profitability, but materially more credit-cycle sensitivity than a superficial fintech/platform narrative suggests. Core diligence variables for scenarios: CoR, NPL migration, deposit growth/cost, capital ratio and post-acquisition EPS.
+
+### Sber (SBER)
+
+**Updated facts — 9M 2026 IFRS**
+- Group net profit RUB 1.5299tn (+17%); ROE 24.0%.
+- Q3 net profit RUB 510.8bn (+13.9%); Q3 ROE 23.5%.
+- Total loan portfolio grew 4% in Q3; corporate loans grew 5%; customer funds grew 4.7% in Q3 to RUB 51.7tn.
+- H20.0 capital adequacy was 13.7% at 30 September, after a RUB 850.2bn dividend distribution during Q3.
+
+**Interpretation**
+Sber combines the strongest scale, funding franchise, diversification and demonstrated earnings power among the two selected banks. The Q3 loan and deposit growth looks more balanced than T's reported year-on-year funding dynamics. ROE of 24% is strong, but the valuation discount is partly rational: macro/credit-cycle exposure, state influence, large distributions and capital headroom after dividends. The H20.0 ratio is not an immediate solvency warning, but 13.7% leaves less room for another very large distribution if risk-weighted assets or provisions rise.
+
+**Focused Stage 4 conclusion:** high business quality; more diversified and funding-resilient than T, with state ownership and capital allocation as structural minority-shareholder discounts.
+
+### Yandex (YDEX)
+
+**Updated facts — Q3 / 9M 2026**
+- 9M revenue RUB 1,169.6bn (+16%); adjusted EBITDA RUB 250bn (+30%); adjusted net profit RUB 128.1bn (+46%); ROIC 32%.
+- Q3 revenue and adjusted EBITDA both grew 12%, slower than the 9M rates. Advertising turnover grew 9% in Q3.
+- 9M capital expenditure was RUB 115bn. Management withdrew its previous full-year revenue and adjusted EBITDA guidance after October attacks on data-centre infrastructure, citing additional uncertainty. It said it did not plan to increase full-year CAPEX.
+- 11m shares, approximately 2.8% of the 30 June share capital, were approved for employee long-term incentives; buybacks and share transfers partly offset but do not erase dilution.
+
+**Interpretation**
+The business is diversified and cash-generative at group level, but not every segment has equal quality. Search/advertising is mature and currently growing more slowly; urban services and B2B Tech are faster but have different margin and capital profiles. The October infrastructure attacks create a real operational resilience issue, not just a headline risk. Reported 9M net profit includes a RUB 25.7bn gain from the sale of Auto.ru; adjusted net profit is a better recurring earnings reference. Employee share issuance is a recurring economic cost and should be included in per-share valuation.
+
+**Focused Stage 4 conclusion:** high business quality and diversification; earnings quality is strong but growth is decelerating in the core advertising engine, infrastructure resilience and equity compensation require explicit treatment.
+
+### Basis Group (BAZA)
+
+**Updated facts — 9M 2026 IFRS**
+- Revenue RUB 4.461bn (+29%); OIBDA RUB 2.455bn (+32%), 55.0% margin; net profit RUB 1.303bn (+28%); NIC RUB 1.345bn (+52%).
+- FCF was negative RUB 380m for 9M, versus positive RUB 131m a year earlier. Q3 FCF was positive RUB 771m.
+- Cash declined to RUB 120m from RUB 1.627bn at year-end 2025; net debt was RUB 39m at 30 September, versus net cash RUB 1.478bn at year-end.
+- The company paid RUB 1.188bn of dividends in Q3. Trade receivables were approximately RUB 4.26bn at 30 September.
+- Management reaffirmed 2026 guidance: revenue growth 30–40%, OIBDA margin around 60%. This is guidance, not achieved full-year performance.
+
+**Interpretation**
+The operating economics are attractive: high margins, growth and a specialised infrastructure-software position. However, the cash balance was almost entirely distributed/used while receivables remain large relative to the company's scale. Negative 9M FCF is not a cosmetic accounting detail. The strong Q3 FCF shows intra-year timing matters, but it does not yet prove normalized annual cash conversion. The business should be judged on collections, receivable ageing, customer concentration and the recurring share of maintenance/support, not OIBDA margin alone. The parent/control structure and related-party exposures should be monitored in governance review.
+
+**Focused Stage 4 conclusion:** high product and operating quality, but cash conversion is the central weakness. A high OIBDA margin is not enough to call this a high-quality compounder until receivables convert to cash.
+
+### Ozon Pharmaceuticals (OZPH)
+
+**Updated facts — 9M 2026**
+- Revenue RUB 22.818bn (+6%); gross profit RUB 11.614bn (+20%), gross margin 50.9%; adjusted EBITDA RUB 9.176bn (+19%), margin 40.2%; operating profit RUB 7.548bn (+10%); net profit RUB 5.228bn (+52%).
+- Sell-out value +13%, but packs sold -4%. Average price per pack +11%; retail revenue was flat, while public-procurement revenue rose 19%.
+- Reported FCF RUB 3.635bn included a positive RUB 2.479bn working-capital movement. Excluding that working-capital contribution, a simple normalized-period FCF proxy is approximately RUB 1.16bn before any further normalization.
+- Net debt RUB 6.771bn; net debt / 12M EBITDA 0.53x, or 0.83x including non-recourse factoring. 74% of debt (82% including factoring) was floating-rate; average borrowing cost 15.6%.
+- Net financial expenses fell 68%, while operating profit grew only 10%; this explains a substantial part of the 52% net-profit increase.
+
+**Interpretation**
+The manufacturer has strong gross and EBITDA margins, a broadening product portfolio and improving procurement/production economics. But growth is mostly price/mix and public procurement, not unit volume. Retail revenue was flat and pack volumes fell. The headline net-profit growth overstates the improvement in core operations because financing expenses fell sharply. The reported FCF is materially supported by working-capital release; the normalized proxy is much lower. Floating-rate debt creates sensitivity to the domestic rate cycle, while imported APIs and production inputs create FX and supply-chain exposure. Biotech products are an option on future mix, not yet a proven earnings stream.
+
+**Focused Stage 4 conclusion:** strong operating margins and manageable leverage, but earnings growth and FCF quality are weaker than headline figures imply. This is a quality manufacturer with a meaningful working-capital and rate-sensitivity problem, not a pure defensive-growth asset.
+
+### Lukoil (LKOH)
+
+**Updated facts and limitations**
+- Latest comparable IFRS dataset available in the reviewed materials at the cut-off remains 1H 2026: revenue RUB 2.06tn, EBITDA RUB 815.3bn, attributable net profit RUB 430.9bn, CAPEX RUB 239.1bn, FCF approximately RUB 550.9bn and net cash approximately RUB 342.7bn.
+- The lower 1H CAPEX run rate (down 38.2% y/y) materially supports FCF; it should not automatically be assumed sustainable.
+- A 9M 2026 RAS interim filing exists, but it is not a substitute for consolidated IFRS when comparing group operating economics.
+
+**Interpretation**
+Lukoil remains the strongest all-round integrated oil business in this shortlist: integrated production/refining/marketing, net cash and high reported FCF. But the 1H FCF figure combines commodity conditions with a sharply lower CAPEX period. Normalized sustaining and strategic CAPEX, realized export prices, export discounts, tax burden and logistics are decisive. Sanctions and foreign-asset/payment risks can dominate conventional balance-sheet ratios.
+
+**Focused Stage 4 conclusion:** high business quality and financial flexibility; confidence in the cash-flow run rate is lower than the headline 1H FCF suggests. Scenario analysis must stress both oil-price/discount and CAPEX normalization.
+
+### Tatneft (TATN)
+
+**Updated facts and limitations**
+- Latest comparable consolidated IFRS dataset available in the reviewed materials at the cut-off remains 1H 2026: revenue RUB 881.6bn, EBITDA approximately RUB 263bn, attributable net profit approximately RUB 165.5bn, FCF approximately RUB 145.5bn, CAPEX RUB 62.5bn and net cash approximately RUB 133.4bn.
+- A 9M 2026 interim RAS filing was published in November; the reviewed public disclosure index did not show a 9M consolidated IFRS filing. RAS figures are not mixed into the IFRS trend.
+- The business combines upstream, refining and petrochemicals; regional government influence and golden-share rights are governance considerations.
+
+**Interpretation**
+Tatneft has an integrated business, net cash and positive FCF. The balance sheet is stronger than a leveraged producer's, and the business has a meaningful refining component. However, 1H FCF annualization may overstate a sustainable run rate because CAPEX timing, tax payments and realized oil/product prices vary. Regional control and state influence may affect capital allocation and minority-shareholder outcomes. Compared with Lukoil, the business is less diversified internationally and the current evidence base is less current because the latest comparable IFRS period is 1H.
+
+**Focused Stage 4 conclusion:** high operating quality and a strong balance sheet; medium confidence in normalized cash generation until 9M/FY IFRS is available.
+
+## Focused Stage 4 cross-company conclusion
+
+- **Strongest balance-sheet / franchise resilience:** Sber and Lukoil, for different reasons. Sber's funding and diversification matter; Lukoil's integration and net cash matter, with sanctions risk.
+- **Highest return profile but greater credit sensitivity:** T.
+- **Best diversified technology franchise:** Yandex, with decelerating Q3 growth and infrastructure resilience risk.
+- **Best specialist infrastructure-software economics:** Basis, but cash conversion/receivables are the gating issue.
+- **Strong margins but lower earnings/FCF quality than headline net income suggests:** Ozon Pharmaceuticals.
+- **Integrated oil exposure with good balance sheet but stale comparable IFRS base:** Tatneft.
+
+No company is promoted to a Buy solely by this Stage 4 assessment. Stage 5 valuation and Stages 6–9 remain necessary.
