@@ -35,7 +35,7 @@ Source:
 - IMF October 2026 estimates put global public debt at approximately 94.6% of world GDP and the global fiscal deficit at approximately 5.5% of GDP.
 
 Sources:
-- OECD, Economic Outlook, September 2026: https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_abc12345-en.html
+- OECD, Economic Outlook, September 2026: https://www.oecd.org/en/publications/oecd-economic-outlook_16097408.html
 - ECB, Financial Stability Review, November 2026: https://www.ecb.europa.eu/pub/financial-stability/html/index.en.html
 - IMF, Fiscal Monitor, October 2026: https://www.imf.org/en/Publications/FM
 
