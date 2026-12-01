@@ -1,48 +1,43 @@
 # RC-001 Part 2
 
-Portfolio-application diagnostic for the volatility-ranking regularity found in Part 1.
+Portfolio-application diagnostic for the historical-volatility ranking regularity found in Part 1.
 
 Run from repository root:
 
-```bash
-python -m scripts.experiments.rc001.part2.run
-```
-
-Optional paths:
-
-```bash
-python -m scripts.experiments.rc001.part2.run --panel data/processed/top50/top50_panel.parquet
-```
+    python -m scripts.experiments.rc001.part2.run
 
 ## Experiment grid
 
-- Past realized volatility: 60 adjacent market sessions ending at signal close, calculated from full adjusted history including 2004 warm-up.
-- Universe: PIT TOP50 members at the signal date with a valid current adjusted close and valid 60-session RV from full adjusted history.
+- Formation RV: 60 adjacent-observation log-return sessions ending at signal close, calculated from full adjusted history including 2004 warm-up.
+- Universe: PIT TOP50 members at signal date with a valid current adjusted close and valid 60-session RV.
 - Exclude the highest-RV 20%, 40%, 60%, or 80% of the cross-section.
 - Holding/rebalance horizons: 5, 20, and 60 sessions.
 - Baseline: equal-weight PIT TOP50 without filtering.
-- Capital modes:
-  - `cash`: retained securities keep their proportional share of original capital; excluded capital stays in zero-yield cash.
-  - `redistribute`: retained securities are equal-weighted to 100% invested.
-- Signal after close t; returns from t+1 through t+H are read from full adjusted history even if a holding exits TOP50; weights fixed within each holding period.
-- Non-overlapping holding periods; signal and rank recomputed at each rebalance.
-- Gross returns only: no commissions, slippage, or cash yield.
+- Cash variant: retained securities keep their proportional share of initial capital; excluded capital stays in zero-yield cash.
+- Redistribution variant: retained securities are equal-weighted to 100% invested.
+- Signal after close t; returns from t+1 through t+H.
+- Holdings are quantities, not constant daily weights. Market values and portfolio weights drift with returns; target weights reset only at scheduled rebalances.
+- If no valid signal exists on a scheduled rebalance date, previous holdings remain. Before the first signal, capital stays in cash.
+- Full adjusted history supplies holding returns after PIT exit.
 
-## Missingness and outputs
+## Price marking and terminal events
 
-PIT membership is used only to define the formation-date cross-section. Full adjusted daily history supplies both the formation RV lookback and all holding-period returns, including dates after a security exits TOP50. No forward fill or gap bridging. If any held security lacks an adjacent-session return in the full source on a portfolio day, that day's portfolio return is invalid. Path metrics are reported only when the full simulated daily path is available; coverage remains visible otherwise.
+- On a market session with no valid security bar, mark at the last valid adjusted close; daily marked return is zero.
+- When trading resumes, capture the full price move from the last observed close.
+- If the final valid bar is followed by at least 60 market sessions with no later valid bar before sample end, infer a terminal disappearance and mark the position to zero on the 60th missing session.
+- A later resumed bar means the earlier gap was a trading pause, not a delisting.
+- The 60-session disappearance rule is an explicit proxy because the adjusted price table does not provide an authoritative delisting-event feed. It can misclassify long unresolved suspensions and must be reviewed as a limitation.
+- Stale-price exposure and inferred-delisting exposure are reported separately.
 
-Outputs:
-- `data/interim/rc001_part2/portfolio_summary.csv`
-- `data/interim/rc001_part2/daily_portfolio_returns.csv`
-- `data/interim/rc001_part2/run_metadata.json`
-- `docs/research/hypothesis_research/results/rc001/RC001_PART2_REPORT.md`
+## Outputs
 
-This experiment does not validate forecast skill, optimize a strategy, establish causal risk reduction, or produce a trading/allocation rule.
+- data/interim/rc001_part2/portfolio_summary.csv
+- data/interim/rc001_part2/daily_portfolio_returns.csv
+- data/interim/rc001_part2/run_metadata.json
+- docs/research/hypothesis_research/results/rc001/RC001_PART2_REPORT.md
 
+Cash yield, costs and slippage remain excluded; turnover is diagnostic only. This experiment uses past realized volatility, not a predicted-volatility feature. It does not validate forecast skill or produce a live allocation rule.
 
 ## Historical Part 2.1 diagnostic (pre-fix)
 
-The earlier Part 2.1 diagnostic and its CSVs describe the membership-limited implementation. They are retained for audit history only. Their coverage and missingness counts are not current results.
-
-The old `diagnose` command is deprecated and now aliases the corrected Part 2 runner. Use `python -m scripts.experiments.rc001.part2.run` for the current experiment.
+The earlier Part 2.1 diagnostic and its CSVs describe the membership-limited implementation. They are retained for audit history only. Their coverage and missingness counts are not current evidence.
