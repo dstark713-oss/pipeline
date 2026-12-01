@@ -47,7 +47,9 @@ Last updated: 2026-12-02
 - Stage 5 — Equity Valuation: completed for the selected seven and committed on 2026-12-02. The valuation memo records dated but not fully synchronized market snapshots, provider-multiple discrepancies and older comparable IFRS periods for LKOH/TATN; no false precision or Stage 10 ratings are assigned.
 - Stage 6 — Bull / Base / Bear Scenarios: approved and committed on 2026-12-02 for the selected seven.
 - Stage 7 — Catalysts: approved and committed on 2026-12-02 for the selected seven.
-- Stage 8 — Risks & Invalidation: next.
+- Stage 8 — Risks & Invalidation: completed and committed 2026-12-02.
+- Stage 9 — Investment Horizon: completed and committed 2026-12-02.
+- Stage 10 — Final Assessment: completed and committed 2026-12-02.
 - The user explicitly delegated completion of focused Stages 4 and 5 without intermediate approval; future stage-gate approvals remain the default unless similarly delegated.
 
 ## Operating focus
