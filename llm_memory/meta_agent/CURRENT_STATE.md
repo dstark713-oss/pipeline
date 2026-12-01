@@ -43,9 +43,10 @@ Last updated: 2026-12-02
 - Stage 1 — Global Context: approved and committed on 2026-12-01.
 - Stage 2 — Country Context (Russia): approved and committed on 2026-12-01. Agreed regime classification: **stagnation with elevated recession risk**. Stagnation signals are observed; recession is not treated as an established fact.
 - Stage 3 — Sector Opportunity (Russia): approved and committed on 2026-12-02. Banks and pharmaceuticals are priority sectors. IT and oil/gas are conditional, with company-level monetisation and scenario risks assessed separately. Currency-linked bonds and ETFs remain in the opportunity universe.
-- Stage 4 — Business Quality: first-pass assessment approved for progression and committed on 2026-12-02. The assessment covers banks, pharmaceuticals, IT/software and oil/gas. Deep dives are deferred until valuation identifies candidates worth further work.
-- Stage 5 — Equity Valuation: in progress. Banking and pharmaceutical first-pass assessments have been discussed and approved; IT first-pass valuation was approved and committed on 2026-12-02. Oil/gas valuation and cross-sector synthesis remain outstanding. Use synchronized market prices with explicit quote timestamps; distinguish share classes, capital structure and comparable accounting periods.
-- This is a research module within Portfolio Management, not a separate autonomous agent. User approval is required at each stage gate.
+- Stage 4 — Business Quality: first pass plus focused diligence on the selected seven completed and committed on 2026-12-02. Selected shortlist: T, SBER, YDEX, BAZA, OZPH, LKOH and TATN.
+- Stage 5 — Equity Valuation: completed for the selected seven and committed on 2026-12-02. The valuation memo records dated but not fully synchronized market snapshots, provider-multiple discrepancies and older comparable IFRS periods for LKOH/TATN; no false precision or Stage 10 ratings are assigned.
+- Stage 6 — Bull / Base / Bear Scenarios: next. Use the approved macro regime (global shock-prone expansion; Russia stagnation with elevated recession risk) and company-specific valuation drivers.
+- The user explicitly delegated completion of focused Stages 4 and 5 without intermediate approval; future stage-gate approvals remain the default unless similarly delegated.
 
 ## Operating focus
 
