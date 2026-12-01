@@ -132,7 +132,6 @@ def mark_prices_and_returns(
 
     observed = prices.notna() & prices.gt(0)
     marked = prices.where(observed).ffill()
-    stale = marked.gt(0) & ~observed
     delisted = pd.DataFrame(False, index=prices.index, columns=prices.columns)
 
     final_position = len(prices.index) - 1
@@ -147,6 +146,7 @@ def mark_prices_and_returns(
             marked.iloc[terminal_position:, column_position] = 0.0
             delisted.iloc[terminal_position:, column_position] = True
 
+    stale = marked.gt(0) & ~observed
     simple_returns = marked.pct_change(fill_method=None)
     already_zero = marked.eq(0) & marked.shift(1).eq(0)
     simple_returns = simple_returns.mask(already_zero, 0.0)
