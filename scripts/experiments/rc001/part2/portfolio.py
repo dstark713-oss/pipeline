@@ -1,4 +1,4 @@
-"""Non-overlapping portfolio simulations for RC-001 Part 2."""
+"""Non-overlapping buy-and-hold portfolio simulations for RC-001 Part 2."""
 
 import numpy as np
 import pandas as pd
@@ -8,7 +8,7 @@ CASH_ASSET = "__CASH__"
 
 
 def make_weights(signal, excluded_fraction, capital_mode):
-    """Return fixed security weights after removing the highest-RV names."""
+    """Return target security weights after removing the highest-RV names."""
     ranked = signal.sort_values(
         ["rv_percentile", "secid"], ascending=[True, True]
     )
@@ -44,6 +44,12 @@ def calculate_turnover(previous, current):
     return float(changes.abs().sum() / 2)
 
 
+def _current_weights(position_values, cash_value, nav):
+    if nav <= 0:
+        return pd.Series(dtype=float)
+    return position_values / nav
+
+
 def simulate_one_path(
     returns,
     signal_table,
@@ -54,7 +60,11 @@ def simulate_one_path(
     available=None,
     delisted=None,
 ):
-    """Hold weights through each interval; input returns already include price marking."""
+    """Rebalance at interval starts and hold security quantities between rebalances.
+
+    Position market values drift with each security's return. A missing signal
+    preserves the existing positions; before the first signal, capital stays cash.
+    """
     dates = returns.index
     signals_by_date = {
         date: group for date, group in signal_table.groupby("date", sort=True)
@@ -62,8 +72,10 @@ def simulate_one_path(
     start_positions = range(0, len(dates) - horizon, horizon)
     daily_records = []
     turnover_values = []
-    previous_weights = None
-    empty_weights = pd.Series(dtype=float)
+
+    position_values = pd.Series(dtype=float)
+    cash_value = 1.0
+    nav = 1.0
 
     for start in start_positions:
         signal_date = dates[start]
@@ -71,39 +83,45 @@ def simulate_one_path(
 
         if signal is not None and not signal.empty:
             if capital_mode == "baseline":
-                weights = pd.Series(
+                target_weights = pd.Series(
                     1.0 / len(signal), index=signal["secid"], dtype=float
                 )
             else:
-                weights = make_weights(signal, excluded_fraction, capital_mode)
+                target_weights = make_weights(
+                    signal, excluded_fraction, capital_mode
+                )
 
-            turnover = (
-                float(weights.abs().sum())
-                if previous_weights is None
-                else calculate_turnover(previous_weights, weights)
-            )
-            turnover_values.append(turnover)
-            previous_weights = weights.copy()
-        else:
-            # Missing a new signal is not a liquidation event.
-            weights = (
-                previous_weights.copy()
-                if previous_weights is not None
-                else empty_weights.copy()
-            )
+            current_weights = _current_weights(position_values, cash_value, nav)
+            turnover_values.append(calculate_turnover(current_weights, target_weights))
 
-        invested_weight = float(weights.sum())
-        cash_weight = max(0.0, 1.0 - invested_weight)
+            # Rebalance using current NAV, then keep quantities fixed until next rebalance.
+            position_values = target_weights * nav
+            cash_weight = max(0.0, 1.0 - float(target_weights.sum()))
+            cash_value = cash_weight * nav
 
         for offset in range(1, horizon + 1):
             date = dates[start + offset]
-            security_returns = returns.loc[date, weights.index]
+            previous_nav = nav
+            if previous_nav > 0:
+                exposure_weights = position_values / previous_nav
+                cash_weight = cash_value / previous_nav
+            else:
+                exposure_weights = pd.Series(dtype=float)
+                cash_weight = 0.0
+
+            security_returns = returns.loc[date, position_values.index]
             complete = bool(security_returns.notna().all())
+
             if complete:
-                portfolio_return = float(
-                    np.dot(weights.to_numpy(), security_returns.to_numpy(dtype=float))
+                if len(position_values):
+                    position_values = position_values * (
+                        1.0 + security_returns.astype(float)
+                    )
+                cash_value *= 1.0 + cash_daily_return
+                nav = float(position_values.sum() + cash_value)
+                portfolio_return = (
+                    nav / previous_nav - 1.0 if previous_nav > 0 else 0.0
                 )
-                portfolio_return += cash_weight * cash_daily_return
             else:
                 portfolio_return = np.nan
 
@@ -111,27 +129,28 @@ def simulate_one_path(
             stale_weight = 0.0
             delisted_count = 0
             delisted_weight = 0.0
-            if available is not None and len(weights):
-                stale_names = ~available.loc[date, weights.index]
+            if available is not None and len(exposure_weights):
+                stale_names = ~available.loc[date, exposure_weights.index]
                 stale_count = int(stale_names.sum())
-                stale_weight = float(weights.loc[stale_names].sum())
-            if delisted is not None and len(weights):
-                delisted_names = delisted.loc[date, weights.index]
+                stale_weight = float(exposure_weights.loc[stale_names].sum())
+            if delisted is not None and len(exposure_weights):
+                delisted_names = delisted.loc[date, exposure_weights.index]
                 delisted_count = int(delisted_names.sum())
-                delisted_weight = float(weights.loc[delisted_names].sum())
+                delisted_weight = float(exposure_weights.loc[delisted_names].sum())
 
             daily_records.append({
                 "date": date,
                 "signal_date": signal_date,
                 "portfolio_return": portfolio_return,
                 "valid": complete,
-                "n_holdings": len(weights),
-                "invested_weight": invested_weight,
-                "cash_weight": cash_weight,
+                "n_holdings": int((position_values > 0).sum()),
+                "invested_weight": float(exposure_weights.sum()),
+                "cash_weight": float(cash_weight),
                 "stale_holdings": stale_count,
                 "stale_weight": stale_weight,
                 "delisted_holdings": delisted_count,
                 "delisted_weight": delisted_weight,
+                "ending_nav": nav,
             })
 
     daily = pd.DataFrame(daily_records)
