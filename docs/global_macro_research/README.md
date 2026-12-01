@@ -14,10 +14,10 @@ Build an evidence-based economic and investment context before forming a prelimi
 1. [Global Context](01_global_context.md) — global economic regime and implications for capital allocation.
 2. [Country Context — Russia](02_country_context.md) — domestic macroeconomic regime, demand composition, fiscal and corporate conditions.
 3. [Sector Opportunity — Russia](03_sector_opportunity.md) — comparative sector prospects and eligible instrument opportunity sets.
-4. Business Quality — durable competitive advantages and financial resilience.
+4. [Business Quality](04_business_quality.md) — durable competitive advantages, monetisation, cash conversion, balance-sheet resilience and capital allocation.
 5. Equity Valuation — attractiveness at current market prices.
 6. Bull / Base / Bear Scenarios — conditional scenarios and explicit assumptions.
-7. Catalysts — events and mechanisms that could realize the thesis.
+7. Catalysts — events and mechanisms that could realise the thesis.
 8. Risks & Invalidation — risks and observable conditions that would disconfirm the thesis.
 9. Investment Horizon — time required for the thesis and catalysts.
 10. Final Assessment — Buy / Hold / Avoid / Sell for the security, followed by a separate portfolio-level assessment.
@@ -49,11 +49,11 @@ Build an evidence-based economic and investment context before forming a prelimi
 ## Current status
 
 - Research framework: approved by user on 2026-12-01.
-- Stage 1 — Global Context: interpretation approved by user on 2026-12-01.
-- Stage 2 — Country Context (Russia): interpretation approved by user on 2026-12-01.
-- Stage 3 — Sector Opportunity (Russia): interpretation approved by user on 2026-12-02.
-- Stage 4 — Business Quality: next stage; not started.
-- Stage 5 onward: not started.
+- Stage 1 — Global Context: interpretation approved and committed on 2026-12-01.
+- Stage 2 — Country Context (Russia): interpretation approved and committed on 2026-12-01.
+- Stage 3 — Sector Opportunity (Russia): interpretation approved and committed on 2026-12-02.
+- Stage 4 — Business Quality: first-pass assessment approved for progression and committed on 2026-12-02. Deeper diligence is deferred until valuation narrows the candidate set.
+- Stage 5 — Equity Valuation: next.
 
 ## Scope and ownership
 
