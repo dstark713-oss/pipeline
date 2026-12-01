@@ -53,7 +53,7 @@ Build an evidence-based economic and investment context before forming a prelimi
 - Stage 2 — Country Context (Russia): interpretation approved and committed on 2026-12-01.
 - Stage 3 — Sector Opportunity (Russia): interpretation approved and committed on 2026-12-02.
 - Stage 4 — Business Quality: first-pass assessment approved for progression and committed on 2026-12-02. Deeper diligence is deferred until valuation narrows the candidate set.
-- Stage 5 — Equity Valuation: next.
+- Stage 5 — Equity Valuation: in progress. First-pass banking and pharmaceutical assessments were discussed and approved; first-pass IT valuation was approved for commit on 2026-12-02. Oil/gas valuation remains to be completed before the stage can be closed.
 
 ## Scope and ownership
 
