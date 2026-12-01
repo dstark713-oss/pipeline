@@ -1,3 +1,5 @@
+> **Superseded output.** This report belongs to the previous implementation, which invalidated portfolio days for missing security returns and did not correctly model buy-and-hold quantities. The Part 2 code and design have since been corrected. Do not interpret the figures below as results of the current implementation. Rerun Part 2 and replace this report before drawing conclusions.
+
 # RC-001 Part 2: Portfolio application
 
 Gross historical application diagnostic. This is not a forecast
