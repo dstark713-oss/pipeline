@@ -1,4 +1,4 @@
-"""Load full adjusted price history and PIT membership for RC-001 Part 2."""
+"""Load full adjusted prices, mark stale quotes, and infer terminal delistings."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import FORMATION_WINDOW
+from .config import DELISTING_GRACE_SESSIONS, FORMATION_WINDOW
 
 APPROVED_BOARDS = ("TQBR", "EQBR")
 BOARD_PRIORITY = {"TQBR": 0, "EQBR": 1}
@@ -19,9 +19,7 @@ SOURCE_WARMUP_START = "2004-01-01"
 
 
 def _read_pit_membership(panel_path: Path) -> tuple[pd.DataFrame, pd.Timestamp]:
-    panel = pd.read_parquet(
-        panel_path, columns=["tradedate", "secid", "bar_available"]
-    )
+    panel = pd.read_parquet(panel_path, columns=["tradedate", "secid", "bar_available"])
     panel["tradedate"] = pd.to_datetime(panel["tradedate"], errors="coerce")
     panel["secid"] = panel["secid"].astype(str).str.upper()
     panel["bar_available"] = pd.to_numeric(panel["bar_available"], errors="coerce")
@@ -30,12 +28,10 @@ def _read_pit_membership(panel_path: Path) -> tuple[pd.DataFrame, pd.Timestamp]:
     if panel.duplicated(["tradedate", "secid"]).any():
         raise ValueError("Duplicate security/date rows in PIT membership panel.")
 
-    membership = panel.loc[
-        panel["bar_available"].eq(1), ["tradedate", "secid"]
-    ].drop_duplicates()
+    membership = panel.loc[panel["bar_available"].eq(1), ["tradedate", "secid"]]
+    membership = membership.drop_duplicates()
     if membership.empty:
         raise ValueError("PIT panel contains no rows with bar_available=1.")
-
     return membership, pd.Timestamp(panel["tradedate"].min())
 
 
@@ -50,8 +46,7 @@ def _load_full_adjusted_prices(
         SELECT secid, tradedate, boardid,
                adjusted_open, adjusted_high, adjusted_low, adjusted_close
         FROM adjusted_daily_bars
-        WHERE tradedate >= ?
-          AND tradedate <= ?
+        WHERE tradedate >= ? AND tradedate <= ?
           AND boardid IN (?, ?)
           AND secid NOT IN (?, ?, ?)
         ORDER BY tradedate, secid, boardid
@@ -77,8 +72,7 @@ def _load_full_adjusted_prices(
         ~source["tradedate"].between(SUSPENSION_START, SUSPENSION_END)
     ].copy()
 
-    duplicate_keys = ["secid", "tradedate", "boardid"]
-    if source.duplicated(duplicate_keys).any():
+    if source.duplicated(["secid", "tradedate", "boardid"]).any():
         raise ValueError("Duplicate SECID/date/board rows in adjusted_daily_bars.")
 
     source["_valid_ohlc"] = source[price_columns].notna().all(axis=1)
@@ -89,14 +83,11 @@ def _load_full_adjusted_prices(
         kind="mergesort",
     )
     source = source.drop_duplicates(["secid", "tradedate"], keep="first")
-
-    # Preserve invalid source rows as unavailable observations; never fill prices.
     source["price_available"] = (
         source["adjusted_close"].notna() & source["adjusted_close"].gt(0)
     )
-    prices = source.pivot(
-        index="tradedate", columns="secid", values="adjusted_close"
-    )
+
+    prices = source.pivot(index="tradedate", columns="secid", values="adjusted_close")
     available = source.pivot(
         index="tradedate", columns="secid", values="price_available"
     ).fillna(False).astype(bool)
@@ -104,8 +95,7 @@ def _load_full_adjusted_prices(
     calendar_query = """
         SELECT DISTINCT tradedate
         FROM adjusted_daily_bars
-        WHERE tradedate >= ? AND tradedate <= ?
-          AND boardid IN (?, ?)
+        WHERE tradedate >= ? AND tradedate <= ? AND boardid IN (?, ?)
         ORDER BY tradedate
     """
     with sqlite3.connect(database_path.resolve().as_uri() + "?mode=ro", uri=True) as conn:
@@ -126,40 +116,76 @@ def _load_full_adjusted_prices(
     return prices, calendar
 
 
+def mark_prices_and_returns(
+    prices: pd.DataFrame,
+    delisting_grace_sessions: int = DELISTING_GRACE_SESSIONS,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Carry last close across pauses; infer terminal zero recovery after a long final gap.
+
+    A security is treated as delisted only if its last valid observation is
+    followed by at least the configured number of market sessions without any
+    later valid observation before sample end. The zero is booked on the
+    grace-period boundary. A later resumption means the earlier gap was a pause.
+    """
+    if delisting_grace_sessions < 1:
+        raise ValueError("delisting_grace_sessions must be positive.")
+
+    observed = prices.notna() & prices.gt(0)
+    marked = prices.where(observed).ffill()
+    stale = marked.gt(0) & ~observed
+    delisted = pd.DataFrame(False, index=prices.index, columns=prices.columns)
+
+    final_position = len(prices.index) - 1
+    for ticker in prices.columns:
+        positions = np.flatnonzero(observed[ticker].to_numpy())
+        if positions.size == 0:
+            continue
+        last_observed = int(positions[-1])
+        terminal_position = last_observed + delisting_grace_sessions
+        if terminal_position <= final_position:
+            column_position = marked.columns.get_loc(ticker)
+            marked.iloc[terminal_position:, column_position] = 0.0
+            delisted.iloc[terminal_position:, column_position] = True
+
+    simple_returns = marked.pct_change(fill_method=None)
+    already_zero = marked.eq(0) & marked.shift(1).eq(0)
+    simple_returns = simple_returns.mask(already_zero, 0.0)
+    return marked, simple_returns, stale, delisted
+
+
 def load_panel(
     panel_path: Path,
     source_database_path: Path,
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Return full-history log returns, source availability, PIT membership, and RV.
-
-    PIT membership controls which names may enter the cross-section on date t.
-    It does not truncate price history used for formation RV or holding returns.
-    """
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Return simple returns, raw availability, PIT membership, RV, stale and delisted flags."""
     membership, panel_start = _read_pit_membership(panel_path)
-    prices, calendar = _load_full_adjusted_prices(
+    prices, _ = _load_full_adjusted_prices(
         source_database_path, membership["tradedate"].max()
     )
 
+    # RV keeps the strict adjacent-observation rule; only portfolio marking carries prices.
     valid_pair = (
-        prices.gt(0)
-        & prices.shift(1).gt(0)
-        & prices.notna()
-        & prices.shift(1).notna()
+        prices.gt(0) & prices.shift(1).gt(0)
+        & prices.notna() & prices.shift(1).notna()
     )
-    returns = np.log(prices / prices.shift(1)).where(valid_pair)
-
-    # Compute formation RV before slicing so the 2004 warm-up contributes
-    # to the first eligible 2005 signal dates.
+    adjacent_log_returns = np.log(prices / prices.shift(1)).where(valid_pair)
     past_rv = np.sqrt(
-        returns.pow(2).rolling(
+        adjacent_log_returns.pow(2).rolling(
             FORMATION_WINDOW, min_periods=FORMATION_WINDOW
         ).sum()
     )
-    simulation_mask = returns.index >= panel_start
-    returns = returns.loc[simulation_mask]
-    available = prices.notna().loc[simulation_mask]
-    past_rv = past_rv.loc[simulation_mask]
-    return returns, available, membership, past_rv
+
+    _, simple_returns, stale, delisted = mark_prices_and_returns(prices)
+    available = prices.notna()
+    simulation_mask = simple_returns.index >= panel_start
+    return (
+        simple_returns.loc[simulation_mask],
+        available.loc[simulation_mask],
+        membership,
+        past_rv.loc[simulation_mask],
+        stale.loc[simulation_mask],
+        delisted.loc[simulation_mask],
+    )
 
 
 def build_signal_table(
@@ -168,13 +194,11 @@ def build_signal_table(
     membership: pd.DataFrame,
     past_rv: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Use precomputed full-history RV, then restrict each date to PIT names."""
-
+    """Restrict the formation cross-section to PIT members with current prices and RV."""
     membership_by_date = {
         date: group["secid"].tolist()
         for date, group in membership.groupby("tradedate", sort=True)
     }
-
     records = []
     for date, tickers in membership_by_date.items():
         if date not in returns.index:
@@ -188,7 +212,6 @@ def build_signal_table(
         ]
         if len(eligible) < 10:
             continue
-
         values = past_rv.loc[date, eligible]
         ranks = values.rank(method="average", pct=True)
         for ticker in eligible:
@@ -198,7 +221,6 @@ def build_signal_table(
                 "past_rv": float(values.loc[ticker]),
                 "rv_percentile": float(ranks.loc[ticker]),
             })
-
     return pd.DataFrame.from_records(
         records, columns=["date", "secid", "past_rv", "rv_percentile"]
     )
