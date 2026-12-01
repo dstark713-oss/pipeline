@@ -1,3 +1,15 @@
+## 2026-12-02 — Complete focused Business Quality and Equity Valuation for selected seven (Stages 4–5)
+
+- The user explicitly delegated completion of focused Stage 4 and Stage 5 work without intermediate approval, with immediate GitHub recording and Stage 6 to follow.
+- Extended `docs/global_macro_research/04_business_quality.md` with targeted diligence on T, SBER, YDEX, BAZA, OZPH, LKOH and TATN. Key qualifications: T's 5% cost of risk and 7% NPL ratio; Sber's 13.7% H20.0 after large dividends; Yandex's Q3 growth slowdown, data-centre attacks and equity compensation; Basis's negative 9M FCF and large receivables; Ozon Pharma's price/mix-led growth, working-capital-supported FCF and floating-rate debt; Lukoil's lower CAPEX-supported 1H FCF and sanctions exposure; Tatneft's strong balance sheet but older comparable IFRS base and governance risks.
+- Added `docs/global_macro_research/05_equity_valuation_selected_seven.md` with company-level valuation references, normalized multiple envelopes, relative attractiveness and source/quote provenance.
+- Relative valuation read-through: Sber has the strongest bank risk-adjusted valuation case; Yandex and T show attractive apparent discounts with distinct execution/credit risks; Lukoil is conventionally cheap but carries exceptional geopolitical and cash-flow normalization risk; Basis and Ozon Pharma require proof of normalized cash conversion; Tatneft is less compelling on FCF than on forward EV/EBITDA.
+- Market data are not perfectly synchronized across the seven names, provider multiples differ, and latest comparable IFRS data for Lukoil/Tatneft are 1H26. These limitations are explicitly retained rather than hidden.
+- Stage 4 and Stage 5 are now complete for the selected seven. No Stage 10 ratings or portfolio actions were assigned. Stage 6 — Bull / Base / Bear Scenarios — is next.
+- README and CURRENT_STATE updated to reflect the delegated workflow. Default stage-gate approval remains in force unless the user explicitly delegates another sequence.
+
+---
+
 ## 2026-12-02 — First-pass IT equity valuation (Stage 5)
 
 - User approved the first-pass IT valuation for commitment and requested continuation to oil/gas and an overall cross-sector picture.
