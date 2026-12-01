@@ -224,3 +224,34 @@ def build_signal_table(
     return pd.DataFrame.from_records(
         records, columns=["date", "secid", "past_rv", "rv_percentile"]
     )
+
+
+def build_delisting_event_table(
+    available: pd.DataFrame,
+    delisted: pd.DataFrame,
+) -> pd.DataFrame:
+    """Return one auditable row per inferred terminal disappearance."""
+    records = []
+    for ticker in delisted.columns:
+        event_dates = delisted.index[delisted[ticker]]
+        if event_dates.empty:
+            continue
+        event_date = event_dates[0]
+        prior_observations = available.index[
+            available[ticker] & (available.index < event_date)
+        ]
+        last_valid_date = prior_observations[-1] if len(prior_observations) else pd.NaT
+        records.append({
+            "secid": ticker,
+            "last_valid_date": last_valid_date,
+            "inferred_delisting_date": event_date,
+            "grace_market_sessions": DELISTING_GRACE_SESSIONS,
+            "recovery_value": 0.0,
+        })
+    return pd.DataFrame.from_records(
+        records,
+        columns=[
+            "secid", "last_valid_date", "inferred_delisting_date",
+            "grace_market_sessions", "recovery_value",
+        ],
+    )
