@@ -10,7 +10,7 @@ from .config import (
     DELISTING_GRACE_SESSIONS, EXCLUDED_TOP_FRACTIONS,
     FORMATION_WINDOW, HOLDING_HORIZONS, ROOT,
 )
-from .data import build_signal_table, load_panel
+from .data import build_delisting_event_table, build_signal_table, load_panel
 from .reporting import run_grid
 
 
@@ -38,6 +38,7 @@ def main():
         args.panel, args.source_db
     )
     signals = build_signal_table(returns, available, membership, past_rv)
+    delisting_events = build_delisting_event_table(available, delisted)
     summary, daily = run_grid(
         returns, signals, available=available, delisted=delisted
     )
@@ -45,6 +46,7 @@ def main():
     summary.to_csv(args.output_dir / "portfolio_summary.csv", index=False)
     daily.to_csv(args.output_dir / "daily_portfolio_returns.csv", index=False)
     summary.to_csv(args.reports_dir / "portfolio_summary.csv", index=False)
+    delisting_events.to_csv(args.output_dir / "delisting_events.csv", index=False)
 
     report = [
         "# RC-001 Part 2: Portfolio application",
@@ -68,7 +70,8 @@ def main():
         "- Before the first valid signal, the portfolio remains in cash.",
         "",
         "Cash yield, transaction costs and slippage are excluded. Stale-price and",
-        "inferred-delisting exposures are reported separately. Delisting is a",
+        f"Inferred terminal events: {len(delisting_events)}. Event rows are saved in delisting_events.csv.",
+        "Stale-price and inferred-delisting exposures are reported separately. Delisting is a",
         "reproducible proxy, not an official corporate-event classification.",
         "",
         "## Results",
@@ -101,6 +104,7 @@ def main():
             "event_timing": "grace boundary after last valid bar, if no later valid bar exists in sample",
         },
         "missing_signal_policy": "retain_previous_weights; remain_in_cash_before_first_signal",
+        "inferred_delisting_event_count": int(len(delisting_events)),
         "formation_universe_policy": "PIT membership with full adjusted price history",
         "holding_return_policy": "full adjusted history regardless of subsequent PIT membership",
     }
