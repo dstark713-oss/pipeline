@@ -2,7 +2,7 @@
 
 Status: active research project  
 Owner: Portfolio Management Agent  
-As of: 2026-12-01  
+As of: 2026-12-02  
 Scope: Russian listed spot equities, bonds and ETFs initially; methodology designed to extend to the United States later.
 
 ## Purpose
@@ -13,7 +13,7 @@ Build an evidence-based economic and investment context before forming a prelimi
 
 1. [Global Context](01_global_context.md) — global economic regime and implications for capital allocation.
 2. [Country Context — Russia](02_country_context.md) — domestic macroeconomic regime, demand composition, fiscal and corporate conditions.
-3. Sector Opportunity — comparative sector prospects.
+3. [Sector Opportunity — Russia](03_sector_opportunity.md) — comparative sector prospects and eligible instrument opportunity sets.
 4. Business Quality — durable competitive advantages and financial resilience.
 5. Equity Valuation — attractiveness at current market prices.
 6. Bull / Base / Bear Scenarios — conditional scenarios and explicit assumptions.
@@ -51,8 +51,9 @@ Build an evidence-based economic and investment context before forming a prelimi
 - Research framework: approved by user on 2026-12-01.
 - Stage 1 — Global Context: interpretation approved by user on 2026-12-01.
 - Stage 2 — Country Context (Russia): interpretation approved by user on 2026-12-01.
-- Stage 3 — Sector Opportunity: not started.
-- Stage 4 onward: not started.
+- Stage 3 — Sector Opportunity (Russia): interpretation approved by user on 2026-12-02.
+- Stage 4 — Business Quality: next stage; not started.
+- Stage 5 onward: not started.
 
 ## Scope and ownership
 
