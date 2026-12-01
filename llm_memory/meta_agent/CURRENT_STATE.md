@@ -31,6 +31,7 @@ User-reported on 2026-12-02:
 - No open futures positions.
 - This is the entire working capital pool for both investing and futures trading; no fixed sleeve split exists.
 - SBMM is a temporary liquid base, not a permanent strategic allocation or a claim that cash is always optimal.
+- User confirmed on 2026-12-02 that SBMM is accepted as futures collateral at 100%. This is user-reported broker information; actual margin occupancy still reduces freely deployable collateral.
 
 Initial construction approved in principle on 2026-12-02:
 
@@ -41,8 +42,8 @@ Initial construction approved in principle on 2026-12-02:
 The 90% SBMM is not a permanent target. It may decline as adequately researched opportunities emerge. No routine staged entry to time the market is intended. The user permits an optional 2.5% micro-entry as an exception; any increase to 5% must be supported by thesis, valuation and whole-portfolio risk conditions. No transactions have been executed or authorized by this decision.
 
 First entry is not yet cleared. Before entry:
-- Verify SBMM collateral eligibility, haircut, availability and stressed futures margin reserve with the broker.
-- Select the exact long-OFZ ETF and verify composition, duration, costs, liquidity, spreads and tax treatment.
+- SBMM collateral eligibility at 100% has been confirmed by the user; monitor actual/stressed margin occupancy and operational availability.
+- Likely OFZ ETF is SBLB (Первая — Фонд Долгосрочные гособлигации, ISIN RU000A108355), pending confirmation of the ticker; verify current composition, duration, costs, liquidity, spreads and tax treatment. SBGB is a broad government-bond index fund, not the intended long-duration exposure.
 
 A portfolio decision and review plan is recorded in `docs/portfolio_management/2026-12-02_initial_allocation_and_review_plan.md`. It defines add/reduce reviews, whole-portfolio/futures interaction and global/Russia macro regime reassessment triggers.
 
