@@ -92,7 +92,11 @@ def simulate_one_path(
                 )
 
             current_weights = _current_weights(position_values, cash_value, nav)
-            turnover_values.append(calculate_turnover(current_weights, target_weights))
+            turnover = (
+                calculate_turnover(current_weights, target_weights)
+                if nav > 0 else 0.0
+            )
+            turnover_values.append(turnover)
 
             # Rebalance using current NAV, then keep quantities fixed until next rebalance.
             position_values = target_weights * nav
