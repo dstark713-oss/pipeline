@@ -214,3 +214,16 @@ No Stage 10 Buy/Hold/Avoid/Sell rating is assigned here. Proceed to Stage 6 — 
 - Ozon Pharmaceuticals market capitalization and multiples (1 Dec 2026): https://www.investfunds.ru/stocks/Ozon-Pharmaceuticals/
 
 **Data-quality note:** provider multiples are not fully comparable. Financial period, adjusted-vs-reported earnings and enterprise-value definitions can differ. The analysis retains discrepancies where they are material; it does not treat aggregator output as audited company data.
+
+
+## Independent audit revision (2026-12-02)
+
+The initial valuation envelopes and Stage 10 ratings were challenged in a Claude audit. They are sensitivity ranges, not proven fair values or margin-of-safety tests. A required-return anchor is not yet consistently calculated across securities. The audit addendum supersedes any reading of the initial upside envelopes as demonstrated undervaluation.
+
+- Equity hurdle rate: policy rate is a reference opportunity cost, not a direct equity CoE. A valuation conclusion must compare normalized earnings/FCF yield and growth/returns with an explicit risk-adjusted required return. No defensible universal premium was established here; numerical MOS claims remain provisional.
+- YDEX: EBITDA less CAPEX is not FCF; its value as a proxy is limited before taxes, leases, working capital and SBC. FCF yield has not been robustly demonstrated.
+- T: the difference between operating net profit excluding investment effects (RUB 162.2bn 9M) and IFRS attributable profit (RUB 145.2bn 9M) needs a reconciliation; the earlier 4–5x operating earnings envelope should not be used as evidence of upside without that bridge.
+- LKOH: the normalized EV/EBITDA and P/FCF ranges remain provisional pending reconstruction of sustaining CAPEX, realized netback and overseas-asset value/access. They implicitly require some discount normalization and are not strictly conservative absent that work.
+- TATN: no reconciliation of provider P/E/EV/EBITDA inputs against shares, capitalization, IFRS earnings and net cash was completed. Relative valuation ranking versus LKOH is low confidence.
+- Banks: P/B sensitivities remain incomplete without an explicit ROE–CoE–growth relation; policy rate is not itself CoE.
+- Quotes, provider definitions and reporting dates are not synchronized. Primary-source recalculation is outstanding.
