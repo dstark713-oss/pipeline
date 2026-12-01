@@ -16,8 +16,8 @@ Build an evidence-based economic and investment context before forming a prelimi
 3. [Sector Opportunity — Russia](03_sector_opportunity.md) — comparative sector prospects and eligible instrument opportunity sets.
 4. [Business Quality](04_business_quality.md) — durable competitive advantages, monetisation, cash conversion, balance-sheet resilience and capital allocation.
 5. [Equity Valuation — selected seven](05_equity_valuation_selected_seven.md) — attractiveness at current market prices.
-6. Bull / Base / Bear Scenarios — conditional scenarios and explicit assumptions.
-7. Catalysts — events and mechanisms that could realise the thesis.
+6. [Bull / Base / Bear Scenarios — selected seven](06_scenarios_selected_seven.md) — conditional scenarios and assumptions.
+7. [Catalysts — selected seven](07_catalysts_selected_seven.md) — events and mechanisms that could realise the thesis.
 8. Risks & Invalidation — risks and observable conditions that would disconfirm the thesis.
 9. Investment Horizon — time required for the thesis and catalysts.
 10. Final Assessment — Buy / Hold / Avoid / Sell for the security, followed by a separate portfolio-level assessment.
@@ -54,7 +54,9 @@ Build an evidence-based economic and investment context before forming a prelimi
 - Stage 3 — Sector Opportunity (Russia): interpretation approved and committed on 2026-12-02.
 - Stage 4 — Business Quality: first pass plus focused diligence on the selected seven (T, SBER, YDEX, BAZA, OZPH, LKOH, TATN) completed and committed on 2026-12-02.
 - Stage 5 — Equity Valuation: completed for the selected seven and committed on 2026-12-02. Valuation conclusions retain explicit limitations where quote snapshots or comparable reporting periods are not synchronized.
-- Stage 6 — Bull / Base / Bear Scenarios: next.
+- Stage 6 — Bull / Base / Bear Scenarios: approved and committed on 2026-12-02.
+- Stage 7 — Catalysts: approved and committed on 2026-12-02.
+- Stage 8 — Risks & Invalidation: next.
 
 ## Scope and ownership
 
