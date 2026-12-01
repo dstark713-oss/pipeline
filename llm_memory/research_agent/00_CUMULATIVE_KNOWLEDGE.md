@@ -183,3 +183,36 @@ The first run revealed compression of missing daily IC dates before inference. S
 - Daily output records stale-price and inferred-delisting exposure.
 - Synthetic tests added for price pauses/resumption, zero-recovery terminal disappearance, buy-and-hold drift, and missing-signal retention.
 - Code is published; no run on local SQLite/Parquet data has been performed. Corrected user run remains pending.
+
+
+## STAGE 06 — RC-001 Parts 1 and 2 reviewed; DM-002 handoff (2026-12-02)
+
+### RC-001 Part 1
+- Corrected calendar-preserving run: all nine past-RV/future-RV window combinations have positive mean daily cross-sectional Spearman ICs (~0.337–0.496), bootstrap confidence intervals above zero, and significant BH-adjusted p-values.
+- Strong monotonic descriptive quintile ordering. For 60/60, top-future-RV-quintile frequency increases from 6.54% in past-RV Q1 to 47.57% in Q5.
+- Evidence supports a strong cross-sectional relative-volatility ranking regularity. It does not yet establish a calibrated absolute forecast or model performance.
+
+### RC-001 Part 2
+- Corrected user-run report: all 27 portfolio variants have complete paths and 100% valid-day coverage.
+- At H=20, baseline: CAGR 3.34%, vol 25.85%, MDD -79.91%; exclude highest-RV 20%, released capital in zero-yield cash: CAGR 4.68%, vol 18.81%, MDD -68.30%; exclude 40% into cash: CAGR 3.62%, vol 13.02%, MDD -52.07%.
+- At H=60, baseline CAGR 2.02%, MDD -78.00%; exclude 20% into cash: CAGR 3.72%, MDD -66.50%.
+- At H=5, 20% exclusion into cash reduces risk but also lowers CAGR. Redistribution does not show comparable drawdown improvement.
+- Historical comparative support for risk filtering exists, strongest at H=20/60 with cash treatment. The metrics are not statistically compared, are gross of costs, use zero-yield cash, and do not validate a live allocation rule.
+- The report's 171 inferred delistings rely on a 60-session no-later-quote proxy, not an official delisting source.
+
+### Research-cycle decision
+The user chose to complete DM-002, third in the first-priority sequence, before transitioning to model research. Do not automatically expand into the other approved hypotheses after DM-002.
+
+DM-002 question: does unusual activity relative to an instrument's own history contain incremental information about future cross-sectional relative returns, beyond past relative returns and relevant volatility/size-liquidity controls?
+
+Design proposal to prepare (not yet approved):
+- PIT TOP50 formation universe.
+- Value primary activity measure; raw Volume secondary diagnostic.
+- Within-instrument historical normalization, likely robust median/MAD.
+- Candidate horizons 5/20/60; two-sided primary test.
+- Daily cross-sectional Spearman Rank IC and Q5-Q1 future relative-return spread.
+- Incremental tests conditional on DM-001 past-relative-return signal and relevant volatility/size-liquidity controls.
+- Calendar-aware HAC/block bootstrap and predeclared BH correction.
+- No ML, portfolio simulation, parameter/threshold optimization, or trading rules.
+
+Current state: waiting for formal DM-002 design proposal and user approval. Only after approval may implementation begin.
