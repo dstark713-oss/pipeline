@@ -463,3 +463,16 @@ Tatneft has an integrated business, net cash and positive FCF. The balance sheet
 - **Integrated oil exposure with good balance sheet but stale comparable IFRS base:** Tatneft.
 
 No company is promoted to a Buy solely by this Stage 4 assessment. Stage 5 valuation and Stages 6–9 remain necessary.
+
+
+## Primary sources and market-data references for the focused addendum
+
+- T-Technologies, Q3/9M 2026 IFRS press release (10 Nov 2026): https://cdn.tbank-online.com/static/documents/532639b6-fc26-4c1e-8f90-900da828211e.pdf
+- Sber, Q3/9M 2026 IFRS results: https://www.sberbank.com/investor-relations/groupresults/msfo/msfo_2026_results_of_work_q3
+- Yandex, Q3/9M 2026 results (29 Oct 2026): https://yandex.ru/company/news/29-10-2026-01
+- Basis, Q3/9M 2026 IFRS press release (10 Nov 2026): https://ai.finam.ru/report/download/p/MOEX%3ABAZA/
+- Basis, interim IFRS report / balance-sheet and debt disclosures: https://ai.finam.ru/profile/MOEX%3ABAZA/fundamental-indicators/report
+- Ozon Pharmaceuticals, Q3/9M 2026 financial and operating results (25 Nov 2026): https://ozonpharm.ru/news/press-releases/ozon-farmacevtika-obyavlyaet-finansovye-i-operacionnye-rezultaty-za-9-mesyacev-2026-goda/
+- Lukoil, consolidated interim IFRS filing index (latest reviewed comparable period: 1H 2026): https://e-disclosure.ru/portal/files.aspx?attempt=2&id=17&type=4
+- Tatneft, consolidated interim IFRS filing index (latest reviewed comparable period: 1H 2026): https://e-disclosure.ru/portal/files.aspx?id=118&type=4
+- Tatneft, 9M 2026 RAS interim filing index (not comparable to consolidated IFRS): https://e-disclosure.ru/portal/files.aspx?attempt=1&id=118&type=3
