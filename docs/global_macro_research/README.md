@@ -12,7 +12,7 @@ Build an evidence-based economic and investment context before forming a prelimi
 ## Research sequence
 
 1. [Global Context](01_global_context.md) — global economic regime and implications for capital allocation.
-2. Country Context — Russia initially; later add the United States.
+2. [Country Context — Russia](02_country_context.md) — domestic macroeconomic regime, demand composition, fiscal and corporate conditions.
 3. Sector Opportunity — comparative sector prospects.
 4. Business Quality — durable competitive advantages and financial resilience.
 5. Equity Valuation — attractiveness at current market prices.
@@ -50,8 +50,9 @@ Build an evidence-based economic and investment context before forming a prelimi
 
 - Research framework: approved by user on 2026-12-01.
 - Stage 1 — Global Context: interpretation approved by user on 2026-12-01.
-- Stage 2 — Country Context (Russia): in progress; not approved.
-- Stage 3 onward: not started.
+- Stage 2 — Country Context (Russia): interpretation approved by user on 2026-12-01.
+- Stage 3 — Sector Opportunity: not started.
+- Stage 4 onward: not started.
 
 ## Scope and ownership
 
