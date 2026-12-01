@@ -94,3 +94,30 @@ Corrected implementation:
 - Added synthetic tests for pause/resumption, zero-recovery terminal disappearance, buy-and-hold weight drift, and missing-signal position retention.
 
 The assistant inspected and changed repository code but did not run the experiment against the user's local SQLite/Parquet data. The user must run the updated Part 2 and push the generated report, summary, daily returns, and metadata before empirical interpretation.
+
+
+## 2026-12-02 | RC-001 reviewed; DM-002 selected as next hypothesis
+
+The user reviewed the corrected RC-001 Parts 1 and 2 results and decided that the first research cycle should proceed to DM-002, the third hypothesis in the initial priority sequence, before moving to model development. This is a scope decision; it does not imply that the remaining hypotheses are rejected or that any hypothesis is proven.
+
+**RC-001 Part 1 — statistical regularity**
+- Corrected calendar-preserving inference output: all nine combinations (past-RV windows 20/60/120; future horizons 5/20/60) have positive mean cross-sectional Spearman IC, approximately 0.337–0.496; all nine bootstrap intervals are above zero and BH-adjusted p-values are significant.
+- For 60/60, the within-date frequency of entering the top future-RV quintile rises from 6.54% for past-RV Q1 to 47.57% for Q5.
+- Interpretation: strong cross-sectional relative-volatility ranking regularity. It is not yet a calibrated absolute single-security forecast or a validated forecasting model.
+
+**RC-001 Part 2 — historical application**
+- The corrected user report shows complete paths and 100% valid-day coverage for all 27 variants.
+- H=20: baseline CAGR 3.34%, volatility 25.85%, MDD -79.91%; exclude highest-RV 20%, hold released capital in zero-yield cash: CAGR 4.68%, volatility 18.81%, MDD -68.30%; exclude 40% into cash: CAGR 3.62%, volatility 13.02%, MDD -52.07%.
+- H=60: baseline CAGR 2.02%, MDD -78.00%; exclude 20% into cash: CAGR 3.72%, MDD -66.50%.
+- H=5 shows a risk reduction but lower CAGR for the 20%-exclusion cash variant. Redistribution variants do not show the same convincing drawdown improvement.
+- Interpretation: historical rationale exists for using past realized volatility as a cross-sectional exposure-risk filter, especially at H=20/60 with released capital held in cash. This is not a statistical test of differences in portfolio metrics, not net of costs, and not a validated allocation rule. Experiment cash yield is zero.
+- Report records 171 inferred terminal-disappearance events using the 60-session no-later-quote proxy. This is not an authoritative MOEX delisting feed. The user accepted the report as sufficient for the present-stage conclusion; no additional audit is currently requested.
+
+**Next decision**
+- DM-002 is selected as the next and final hypothesis in the first research cycle before the model transition.
+- Prepare a formal design only; no implementation until explicit approval.
+- Core question: whether activity unusual relative to an instrument's own history contains incremental information about future relative returns, conditional on past relative returns and relevant volatility/size-liquidity controls.
+- Candidate design direction: Value as primary activity measure; raw Volume secondary diagnostic; robust within-instrument normalization; PIT TOP50; two-sided test; horizons 5/20/60; daily cross-sectional Rank IC and Q5-Q1 spread; incremental-control analysis; calendar-aware HAC/block bootstrap and predeclared BH family.
+- Do not assume a directional effect: unusual activity could reflect either information incorporation or overextension/liquidation.
+- No ML, portfolio simulation, optimization, or trading rule in DM-002.
+- After DM-002 interpretation, transition to model research unless a concrete methodological gap emerges. Do not automatically continue to DM-004/RC-002/DM-003/RC-003.
