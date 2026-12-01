@@ -44,7 +44,7 @@ Last updated: 2026-12-02
 - Stage 2 — Country Context (Russia): approved and committed on 2026-12-01. Agreed regime classification: **stagnation with elevated recession risk**. Stagnation signals are observed; recession is not treated as an established fact.
 - Stage 3 — Sector Opportunity (Russia): approved and committed on 2026-12-02. Banks and pharmaceuticals are priority sectors. IT and oil/gas are conditional, with company-level monetisation and scenario risks assessed separately. Currency-linked bonds and ETFs remain in the opportunity universe.
 - Stage 4 — Business Quality: first-pass assessment approved for progression and committed on 2026-12-02. The assessment covers banks, pharmaceuticals, IT/software and oil/gas. Deep dives are deferred until valuation identifies candidates worth further work.
-- Stage 5 — Equity Valuation: next stage. Use current market prices and explicit quote timestamps; distinguish share classes, capital structure and comparable accounting periods.
+- Stage 5 — Equity Valuation: in progress. Banking and pharmaceutical first-pass assessments have been discussed and approved; IT first-pass valuation was approved and committed on 2026-12-02. Oil/gas valuation and cross-sector synthesis remain outstanding. Use synchronized market prices with explicit quote timestamps; distinguish share classes, capital structure and comparable accounting periods.
 - This is a research module within Portfolio Management, not a separate autonomous agent. User approval is required at each stage gate.
 
 ## Operating focus
