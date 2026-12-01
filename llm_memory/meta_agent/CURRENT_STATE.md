@@ -1,6 +1,6 @@
 # Portfolio Management Agent — Current State
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Working mode
 
@@ -42,7 +42,8 @@ Last updated: 2026-12-01
 - Research framework approved on 2026-12-01.
 - Stage 1 — Global Context: approved and committed on 2026-12-01.
 - Stage 2 — Country Context (Russia): approved and committed on 2026-12-01. Agreed regime classification: **stagnation with elevated recession risk**. Stagnation signals are observed; recession is not treated as an established fact.
-- Stage 3 — Sector Opportunity: next stage; not started.
+- Stage 3 — Sector Opportunity (Russia): approved and committed on 2026-12-02. Priority areas: banks and pharmaceuticals. Oil and gas extraction and IT remain conditional, scenario- and monetisation-sensitive. Currency-linked bonds and ETFs are included in the opportunity universe; metallurgy is not dismissed on output data alone.
+- Stage 4 — Business Quality: next stage; not started.
 - This is a research module within Portfolio Management, not a separate autonomous agent. User approval is required at each stage gate.
 
 ## Operating focus
