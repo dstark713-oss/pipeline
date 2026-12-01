@@ -1,3 +1,10 @@
+## 2026-12-02 — Approve Stages 6–7: scenarios and catalysts for selected seven
+
+- User approved the Bull/Base/Bear scenarios and requested the catalyst/trigger map. Stage 6 was committed to `docs/global_macro_research/06_scenarios_selected_seven.md` and Stage 7 to `docs/global_macro_research/07_catalysts_selected_seven.md`.
+- Stage 6 defines conditional company scenarios under the approved macro anchors without probability weights, price targets or portfolio instructions.
+- Stage 7 records positive, negative and confirmation triggers, plus key metrics and mechanisms for T, SBER, YDEX, BAZA, OZPH, LKOH and TATN. Trigger observations are not automatic trading actions.
+- README and CURRENT_STATE reflect the updated stage sequence. Stage 8 — Risks & Invalidation — is next.
+
 ## 2026-12-02 — Complete focused Business Quality and Equity Valuation for selected seven (Stages 4–5)
 
 - The user explicitly delegated completion of focused Stage 4 and Stage 5 work without intermediate approval, with immediate GitHub recording and Stage 6 to follow.
