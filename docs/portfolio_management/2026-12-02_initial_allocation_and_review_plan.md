@@ -172,6 +172,21 @@ A regime change should be recorded only when several independent indicators conf
 - A thesis review must state: what changed, whether the change is temporary or structural, what is now priced, how expected return compares with SBMM, and what it does to whole-portfolio risk.
 - No stop orders are introduced. Review levels are not automatic exits.
 
+## 8.1. Rule for reducing SBMM and deploying capital
+
+SBMM is the opportunity-cost benchmark and liquidity reserve, not a strategic destination. Its share should decline when a sufficiently researched investment or a futures opportunity is available and the whole-portfolio risk budget permits it.
+
+For a new spot investment, capital may be redeployed from SBMM only when:
+- The candidate has a clear economic thesis and a valuation basis, not merely a positive narrative or a falling price.
+- Expected total return after fees and taxes offers an adequate premium over the forward return expected from SBMM, given the candidate's volatility, drawdown, liquidity and tail risks.
+- The thesis has explicit confirmation and invalidation conditions.
+- The position improves or acceptably changes the whole-portfolio exposure rather than duplicating an existing risk factor.
+- The remaining liquid reserve is sufficient for known and stressed futures margin needs and plausible near-term opportunities.
+
+Do not force a target percentage for invested capital. The share of SBMM is an output of the opportunity set and capital-risk requirements. Conversely, do not preserve 90% SBMM simply because it was the initial residual weight.
+
+A numerical hurdle rate or required excess-return threshold has not yet been approved. Do not invent one. Establish it as a separate decision after synchronizing the relevant market inputs and clarifying the user's capital/margin requirements.
+
 ## 8. Current unresolved work
 
 1. Verify SBMM collateral eligibility, haircut and stressed margin reserve.
