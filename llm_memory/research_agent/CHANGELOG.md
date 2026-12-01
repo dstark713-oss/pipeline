@@ -151,3 +151,13 @@
 - Corrected portfolio mechanics from constant target weights each day to buy-and-hold quantities with drifting weights between rebalances.
 - Added stale-price/delisting exposure fields and synthetic unit tests.
 - Updated design, README, journal, cumulative knowledge, and next-step instructions. Local full-data execution remains pending.
+
+
+## 2026-12-02 | RC-001 interpretation and DM-002 handoff
+
+- Recorded the corrected RC-001 Part 1 evidence: nine positive and BH-significant cross-sectional past/future realized-volatility Rank IC combinations, with bootstrap intervals above zero.
+- Recorded the corrected RC-001 Part 2 historical portfolio comparison: strongest risk/return rationale for excluding the highest-RV 20% and holding released capital in zero-yield cash at 20/60-session horizons; no claim of statistical significance for portfolio-metric differences or a validated allocation rule.
+- Preserved the 60-session terminal-disappearance proxy caveat and the report's 171 inferred events.
+- User selected DM-002, third in the first-priority sequence, as the final hypothesis to examine before the model transition.
+- Next action is a formal DM-002 design proposal for approval. No code implementation is authorized yet.
+- Do not automatically continue to the remaining hypotheses after DM-002; move to model research unless a concrete gap is identified.
