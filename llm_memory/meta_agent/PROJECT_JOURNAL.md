@@ -1,3 +1,11 @@
+## 2026-12-02 — Complete Stages 8–10: invalidation, horizon and final assessment
+
+- User directed committing Stage 8 and completing Stages 9 and 10 in one pass.
+- Stage 8 risks/invalidation recorded for seven companies. Invalidation prompts re-underwriting, not an automatic trade.
+- Stage 9 assigned analytical horizon ranges and review checkpoints for each thesis; horizons are not forecasts or mandatory holding periods.
+- Stage 10 recorded qualitative assessments: SBER Buy (strongest relative risk-adjusted among banks); LKOH Buy (conditional); YDEX Buy (conditional on cash return); T Buy (credit-sensitive); TATN Hold; OZPH Hold/Watch; BAZA Hold/Watch. These are research conclusions, not portfolio actions.
+- Files: `08_risks_invalidation_selected_seven.md`, `09_investment_horizon_selected_seven.md`, `10_final_assessment_selected_seven.md`. README and CURRENT_STATE updated. Research stages 1–10 now complete for the selected seven; no portfolio weights or transactions instructed.
+
 ## 2026-12-02 — Approve Stages 6–7: scenarios and catalysts for selected seven
 
 - User approved the Bull/Base/Bear scenarios and requested the catalyst/trigger map. Stage 6 was committed to `docs/global_macro_research/06_scenarios_selected_seven.md` and Stage 7 to `docs/global_macro_research/07_catalysts_selected_seven.md`.
