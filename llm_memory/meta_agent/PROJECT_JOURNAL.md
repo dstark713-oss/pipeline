@@ -28,3 +28,16 @@ This supersedes the earlier discretionary-trading workflow and associated LLM ro
 - Portfolio considered as a whole, without a forced allocation between investing and trading.
 - Cash remains valid.
 - Research Agent scope remains unchanged.
+
+
+---
+
+## 2026-12-01 — Establish staged Global Macro & Fundamental Investment Research
+
+- User approved a ten-stage research sequence: Global Context; Country Context; Sector Opportunity; Business Quality; Equity Valuation; Bull/Base/Bear Scenarios; Catalysts; Risks & Invalidation; Investment Horizon; Final Assessment.
+- Research is conducted stage by stage. Each stage separates sourced facts from interpretation and requires explicit user approval before advancing.
+- Disagreements are handled through evidence-based debate; neither user nor agent is presumed correct.
+- Research initially focuses on Russia, with methodology designed to extend to the United States later.
+- Security-level Buy/Hold/Avoid/Sell assessment is kept separate from portfolio-level allocation decisions.
+- The research module is maintained under `docs/global_macro_research/`, within the Portfolio Management Agent workflow rather than as a separate autonomous agent.
+- Stage 1 — Global Context — was approved by the user and committed on 2026-12-01.
