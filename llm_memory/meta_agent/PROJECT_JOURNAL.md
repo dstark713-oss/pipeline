@@ -4,6 +4,19 @@ Chronological record of material changes to portfolio-agent role, mandate and wo
 
 ---
 
+## 2026-12-02 — Approve Russia Sector Opportunity (Stage 3)
+
+- The user approved the sector-stage interpretation after challenging the initial treatment of IT monetisation, oil and gas geopolitical sensitivity, ruble dynamics and the opportunity set for currency-linked fixed income.
+- Banks remain a priority, subject to deeper analysis of asset quality, provisions and earnings durability.
+- Pharmaceuticals move to priority status because of comparatively defensive demand, import-substitution potential and possible opportunities in complex/specialised products; product economics and margins remain to be tested.
+- Oil and gas extraction remain conditional: realised export price, Urals discount, volumes, USD/RUB, sanctions, logistics and geopolitical risk premium require scenario analysis. Extraction and refining are treated separately.
+- IT remains conditional because demand is derived substantially from corporate and government budgets; vendor-level recurring revenue, customer concentration, pricing power, receivables and free cash flow must be demonstrated.
+- Currency-linked bonds and ETFs are explicitly included in the investment opportunity universe. They are not a predetermined currency bet; carry, issuer risk, duration, liquidity, fees and ruble-strengthening scenarios must be compared.
+- Metallurgy is not dismissed based on physical output: Rosstat data showed Jan–Sep 2026 output growth, while financial performance requires separate analysis.
+- The approved result is committed in `docs/global_macro_research/03_sector_opportunity.md`. Stage 4 — Business Quality — is next.
+
+---
+
 ## 2026-12-01 — Approve Russia Country Context (Stage 2)
 
 - The user approved the revised country-level interpretation: **stagnation with elevated recession risk**.
