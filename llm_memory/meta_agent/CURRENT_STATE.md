@@ -21,6 +21,33 @@ Last updated: 2026-12-02
 - User approves portfolio changes and manually places orders. No autonomous execution.
 - The user's policy is no stop orders; do not silently introduce stop orders or treat review levels as guaranteed exits. Risk is assessed through exposure, sizing, drawdown, tail/gap risk, liquidity, leverage and margin resilience.
 
+
+## Current portfolio state and approved initial allocation
+
+User-reported on 2026-12-02:
+
+- 100% SBMM (Sberbank money-market fund).
+- No open investment positions.
+- No open futures positions.
+- This is the entire working capital pool for both investing and futures trading; no fixed sleeve split exists.
+- SBMM is a temporary liquid base, not a permanent strategic allocation or a claim that cash is always optimal.
+
+Initial construction approved in principle on 2026-12-02:
+
+- 5% ETF on long-dated OFZ.
+- 5% SBER common shares.
+- 90% SBMM as the initial residual liquidity base.
+
+The 90% SBMM is not a permanent target. It may decline as adequately researched opportunities emerge. No routine staged entry to time the market is intended. The user permits an optional 2.5% micro-entry as an exception; any increase to 5% must be supported by thesis, valuation and whole-portfolio risk conditions. No transactions have been executed or authorized by this decision.
+
+First entry is not yet cleared. Before entry:
+- Verify SBMM collateral eligibility, haircut, availability and stressed futures margin reserve with the broker.
+- Select the exact long-OFZ ETF and verify composition, duration, costs, liquidity, spreads and tax treatment.
+
+A portfolio decision and review plan is recorded in `docs/portfolio_management/2026-12-02_initial_allocation_and_review_plan.md`. It defines add/reduce reviews, whole-portfolio/futures interaction and global/Russia macro regime reassessment triggers.
+
+The status of any historical futures limit order must not be inferred from the current no-open-position report; verify outstanding orders separately before new futures activity.
+
 ## Previous decision, status not reconfirmed
 
 - On 2026-11-30, a tactical IMOEX futures Buy Limit at 2320, 1 contract, was approved and the user reported placing the limit order.
