@@ -15,7 +15,7 @@ Build an evidence-based economic and investment context before forming a prelimi
 2. [Country Context — Russia](02_country_context.md) — domestic macroeconomic regime, demand composition, fiscal and corporate conditions.
 3. [Sector Opportunity — Russia](03_sector_opportunity.md) — comparative sector prospects and eligible instrument opportunity sets.
 4. [Business Quality](04_business_quality.md) — durable competitive advantages, monetisation, cash conversion, balance-sheet resilience and capital allocation.
-5. Equity Valuation — attractiveness at current market prices.
+5. [Equity Valuation — selected seven](05_equity_valuation_selected_seven.md) — attractiveness at current market prices.
 6. Bull / Base / Bear Scenarios — conditional scenarios and explicit assumptions.
 7. Catalysts — events and mechanisms that could realise the thesis.
 8. Risks & Invalidation — risks and observable conditions that would disconfirm the thesis.
@@ -28,9 +28,9 @@ Build an evidence-based economic and investment context before forming a prelimi
 - For each stage, publish **Facts** and **Interpretation** separately in the working chat.
 - Facts require a source, publication date and data period where available. Distinguish official statistics, central-bank material, company disclosures, ratings/research providers and media reporting.
 - Interpretation must state causal reasoning, assumptions, uncertainty and counterarguments.
-- The user may approve the interpretation or challenge it. Disagreements are debated; neither participant is presumed correct.
-- Do not advance to the next stage until the current stage is explicitly approved.
-- After approval, commit the agreed result and update the project status.
+- The user may approve the interpretation, challenge it or explicitly delegate autonomous completion of a defined sequence. Disagreements are debated; neither participant is presumed correct.
+- Without delegation, do not advance to the next stage until the current stage is explicitly approved. When the user explicitly delegates a sequence, complete the defined stages and commit results without intermediate approval, while preserving evidence labels and uncertainty.
+- Commit each completed stage and update the project status.
 - New material evidence may reopen an approved stage, with the reason and revision recorded.
 
 ## Analytical rules
@@ -52,8 +52,9 @@ Build an evidence-based economic and investment context before forming a prelimi
 - Stage 1 — Global Context: interpretation approved and committed on 2026-12-01.
 - Stage 2 — Country Context (Russia): interpretation approved and committed on 2026-12-01.
 - Stage 3 — Sector Opportunity (Russia): interpretation approved and committed on 2026-12-02.
-- Stage 4 — Business Quality: first-pass assessment approved for progression and committed on 2026-12-02. Deeper diligence is deferred until valuation narrows the candidate set.
-- Stage 5 — Equity Valuation: in progress. First-pass banking and pharmaceutical assessments were discussed and approved; first-pass IT valuation was approved for commit on 2026-12-02. Oil/gas valuation remains to be completed before the stage can be closed.
+- Stage 4 — Business Quality: first pass plus focused diligence on the selected seven (T, SBER, YDEX, BAZA, OZPH, LKOH, TATN) completed and committed on 2026-12-02.
+- Stage 5 — Equity Valuation: completed for the selected seven and committed on 2026-12-02. Valuation conclusions retain explicit limitations where quote snapshots or comparable reporting periods are not synchronized.
+- Stage 6 — Bull / Base / Bear Scenarios: next.
 
 ## Scope and ownership
 
