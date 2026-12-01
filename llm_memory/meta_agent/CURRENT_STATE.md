@@ -39,8 +39,10 @@ Last updated: 2026-12-01
 ## Global macro and fundamental research
 
 - An approved, staged Global Macro & Fundamental Investment Research workflow is maintained under `docs/global_macro_research/`.
-- Research framework approved on 2026-12-01; Global Context (Stage 1) approved and committed on 2026-12-01.
-- Country Context (Russia) is in progress and remains unapproved. The research sequence proceeds through sector opportunity, business quality, valuation, scenarios, catalysts, invalidation, horizon and final assessment.
+- Research framework approved on 2026-12-01.
+- Stage 1 — Global Context: approved and committed on 2026-12-01.
+- Stage 2 — Country Context (Russia): approved and committed on 2026-12-01. Agreed regime classification: **stagnation with elevated recession risk**. Stagnation signals are observed; recession is not treated as an established fact.
+- Stage 3 — Sector Opportunity: next stage; not started.
 - This is a research module within Portfolio Management, not a separate autonomous agent. User approval is required at each stage gate.
 
 ## Operating focus
