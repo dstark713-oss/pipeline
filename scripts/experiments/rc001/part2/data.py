@@ -240,7 +240,9 @@ def build_delisting_event_table(
         prior_observations = available.index[
             available[ticker] & (available.index < event_date)
         ]
-        last_valid_date = prior_observations[-1] if len(prior_observations) else pd.NaT
+        if len(prior_observations) == 0:
+            continue
+        last_valid_date = prior_observations[-1]
         records.append({
             "secid": ticker,
             "last_valid_date": last_valid_date,
