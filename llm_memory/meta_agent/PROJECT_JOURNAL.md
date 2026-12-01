@@ -1,3 +1,13 @@
+## 2026-12-02 — Approve initial portfolio construction and review plan
+
+- User accepted the initial instrument construction: 5% long-OFZ ETF, 5% SBER and 90% SBMM.
+- This is a first-pass risk budget, not an optimized or permanent allocation. The 90% SBMM is a temporary liquid base and may decline as researched opportunities emerge.
+- User does not intend routine split entries to time the market, but permits an optional 2.5% micro-entry as an exception. Any increase to 5% must be justified by thesis, valuation and whole-portfolio risk conditions; a price decline alone is not an add trigger.
+- No transaction was executed or authorized by this decision.
+- Entry gates: verify SBMM collateral eligibility, haircut, availability and stressed futures margin needs; select and diligence the exact long-OFZ ETF, including duration, composition, costs, liquidity and taxes.
+- Recorded position add/reduce conditions, macro regime reassessment triggers and whole-capital/futures interaction in `docs/portfolio_management/2026-12-02_initial_allocation_and_review_plan.md`.
+- Current user-reported portfolio on 2026-12-02: 100% SBMM, no open investment positions and no open futures positions. Outstanding order status is not inferred and must be checked separately.
+
 ## 2026-12-02 — Complete Stages 8–10: invalidation, horizon and final assessment
 
 - User directed committing Stage 8 and completing Stages 9 and 10 in one pass.
