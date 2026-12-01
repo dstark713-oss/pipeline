@@ -77,3 +77,20 @@ Corrected implementation:
 - `diagnose.py` is now a deprecated alias to the corrected Part 2 runner; the old Part 2.1 diagnostic report is explicitly historical/pre-fix.
 
 The previous Part 2 portfolio metrics and missingness report are not current evidence and must not be interpreted as corrected results. The actual full-data run has not been executed in this environment because the local adjusted SQLite database is not available here. Next action is user execution of the corrected run, followed by review of pushed report, summary, daily returns, and metadata.
+
+
+## 2026-12-02 | RC-001 Part 2 price marking and portfolio-path correction
+
+The user directed that Part 2 be fixed before moving to forecast research. Source review identified that the strict missing-return rule discarded portfolio days for ordinary trading pauses. The prior simulator also treated target weights as constant every day, despite the design saying holdings were fixed inside each holding period.
+
+Corrected implementation:
+- No valid daily bar: carry the last valid adjusted close for valuation; marked return is zero.
+- Resumed trading: calculate the full price change from the last observed close.
+- Terminal disappearance proxy: if the final valid bar is followed by at least 60 market sessions with no later valid bar before sample end, mark the position to zero on the 60th missing session. This is not an authoritative MOEX delisting feed and can misclassify long unresolved suspensions.
+- Missing rebalance signal: retain existing positions; remain in cash before the first valid signal.
+- Portfolio simulation now tracks position market values/quantities. Weights drift with returns inside a holding period and reset only at scheduled rebalances.
+- Turnover is calculated against actual pre-rebalance weights, including cash.
+- Daily output records stale-price and inferred-delisting exposure.
+- Added synthetic tests for pause/resumption, zero-recovery terminal disappearance, buy-and-hold weight drift, and missing-signal position retention.
+
+The assistant inspected and changed repository code but did not run the experiment against the user's local SQLite/Parquet data. The user must run the updated Part 2 and push the generated report, summary, daily returns, and metadata before empirical interpretation.
