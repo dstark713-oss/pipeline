@@ -45,7 +45,9 @@ Last updated: 2026-12-02
 - Stage 3 — Sector Opportunity (Russia): approved and committed on 2026-12-02. Banks and pharmaceuticals are priority sectors. IT and oil/gas are conditional, with company-level monetisation and scenario risks assessed separately. Currency-linked bonds and ETFs remain in the opportunity universe.
 - Stage 4 — Business Quality: first pass plus focused diligence on the selected seven completed and committed on 2026-12-02. Selected shortlist: T, SBER, YDEX, BAZA, OZPH, LKOH and TATN.
 - Stage 5 — Equity Valuation: completed for the selected seven and committed on 2026-12-02. The valuation memo records dated but not fully synchronized market snapshots, provider-multiple discrepancies and older comparable IFRS periods for LKOH/TATN; no false precision or Stage 10 ratings are assigned.
-- Stage 6 — Bull / Base / Bear Scenarios: next. Use the approved macro regime (global shock-prone expansion; Russia stagnation with elevated recession risk) and company-specific valuation drivers.
+- Stage 6 — Bull / Base / Bear Scenarios: approved and committed on 2026-12-02 for the selected seven.
+- Stage 7 — Catalysts: approved and committed on 2026-12-02 for the selected seven.
+- Stage 8 — Risks & Invalidation: next.
 - The user explicitly delegated completion of focused Stages 4 and 5 without intermediate approval; future stage-gate approvals remain the default unless similarly delegated.
 
 ## Operating focus
