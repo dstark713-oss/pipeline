@@ -6,6 +6,10 @@ Run from repository root:
 
     python -m scripts.experiments.rc001.part2.run
 
+Run synthetic regression tests:
+
+    python -m unittest discover -s scripts/experiments/rc001/part2/tests -v
+
 ## Experiment grid
 
 - Formation RV: 60 adjacent-observation log-return sessions ending at signal close, calculated from full adjusted history including 2004 warm-up.
