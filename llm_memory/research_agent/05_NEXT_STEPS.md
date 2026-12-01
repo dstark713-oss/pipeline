@@ -23,6 +23,7 @@ After execution, push:
 - docs/research/hypothesis_research/results/rc001/portfolio_summary.csv
 - data/interim/rc001_part2/daily_portfolio_returns.csv
 - data/interim/rc001_part2/run_metadata.json
+- data/interim/rc001_part2/delisting_events.csv
 
 Review sequence:
 1. Confirm all 27 variants produce complete daily paths and path metrics, or inspect every remaining invalid row.
