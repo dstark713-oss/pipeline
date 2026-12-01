@@ -141,3 +141,13 @@
 - Fixed RC-001 Part 1 inference to preserve calendar positions and NaN gaps for HAC and circular block bootstrap.
 - Bootstrap now samples 20-session calendar blocks, not compressed valid IC observations.
 - Updated README and research handoff/memory. Inferential outputs must be regenerated; no local execution performed.
+
+
+## 2026-12-02 | RC-001 Part 2 valuation and simulation correction
+
+- Replaced strict whole-day invalidation for ordinary no-trade observations with last-close marking and cumulative return recognition on resumption.
+- Added a documented 60-session terminal-disappearance zero-recovery proxy.
+- Preserved prior holdings when a scheduled rebalance has no valid signal.
+- Corrected portfolio mechanics from constant target weights each day to buy-and-hold quantities with drifting weights between rebalances.
+- Added stale-price/delisting exposure fields and synthetic unit tests.
+- Updated design, README, journal, cumulative knowledge, and next-step instructions. Local full-data execution remains pending.
