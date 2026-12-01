@@ -4,6 +4,16 @@ Chronological record of material changes to portfolio-agent role, mandate and wo
 
 ---
 
+## 2026-12-01 — Approve Russia Country Context (Stage 2)
+
+- The user approved the revised country-level interpretation: **stagnation with elevated recession risk**.
+- The assessment distinguishes observed weak growth and stagnation signals from a recession, which is not yet established by the available evidence.
+- The analysis records uneven demand composition, concentrated and slowing fiscal support, weaker corporate profitability and investment capacity, financing constraints beyond the policy rate, and uneven rather than systemic corporate stress.
+- The approved stage is committed in `docs/global_macro_research/02_country_context.md`; project status and Portfolio Management Agent current state were updated.
+- Stage 3 — Sector Opportunity — is the next stage and has not started.
+
+---
+
 ## 2026-12-01 — Retire discretionary-trading workflow; portfolio management replaces it
 
 - Retire the LLM discretionary-trading ensemble and workflow using Claude, Gemini, DeepSeek and Qwen to identify short-term futures setups.
@@ -27,8 +37,6 @@ This supersedes the earlier discretionary-trading workflow and associated LLM ro
 - Separate Investment Agent/sleeve and predetermined capital split retired.
 - Portfolio considered as a whole, without a forced allocation between investing and trading.
 - Cash remains valid.
-- Research Agent scope remains unchanged.
-
 
 ---
 
