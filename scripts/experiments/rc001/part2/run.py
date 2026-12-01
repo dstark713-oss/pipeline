@@ -6,11 +6,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .config import (
-    DEFAULT_OUTPUT,
-    DEFAULT_PANEL,
-    DEFAULT_REPORTS,
-    FORMATION_WINDOW,
-    ROOT,
+    DEFAULT_OUTPUT, DEFAULT_PANEL, DEFAULT_REPORTS,
+    DELISTING_GRACE_SESSIONS, EXCLUDED_TOP_FRACTIONS,
+    FORMATION_WINDOW, HOLDING_HORIZONS, ROOT,
 )
 from .data import build_signal_table, load_panel
 from .reporting import run_grid
@@ -36,16 +34,13 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     args.reports_dir.mkdir(parents=True, exist_ok=True)
 
-    returns, available, membership, past_rv = load_panel(
+    returns, available, membership, past_rv, stale, delisted = load_panel(
         args.panel, args.source_db
     )
-    signals = build_signal_table(
-        returns,
-        available,
-        membership,
-        past_rv,
+    signals = build_signal_table(returns, available, membership, past_rv)
+    summary, daily = run_grid(
+        returns, signals, available=available, delisted=delisted
     )
-    summary, daily = run_grid(returns, signals)
 
     summary.to_csv(args.output_dir / "portfolio_summary.csv", index=False)
     daily.to_csv(args.output_dir / "daily_portfolio_returns.csv", index=False)
@@ -54,24 +49,27 @@ def main():
     report = [
         "# RC-001 Part 2: Portfolio application",
         "",
-        "Gross historical application diagnostic. This is not a forecast",
-        "validation, optimized strategy, or live allocation recommendation.",
+        "Gross historical application diagnostic. This is not forecast validation,",
+        "an optimized strategy, or a live allocation recommendation.",
         "",
-        "The experiment compares exclusion of the highest-RV 20/40/60/80%",
-        "of the PIT TOP50 cross-section. Excluded capital is either left in",
-        "zero-yield cash or redistributed equally among retained securities.",
-        "Formation RV window: 60 sessions from full adjusted history, including warm-up. ",
-        "Holding/rebalance horizons: 5/20/60.",
-        "PIT membership gates formation eligibility only; full adjusted history ",
-        "supplies RV and holding-period returns after PIT exit.",
-        "Signal is formed after close t; holdings earn returns from t+1 to t+H.",
-        "Weights remain fixed within each holding period.",
+        "Past-RV filter: exclude the highest 20/40/60/80% of PIT TOP50 names.",
+        f"Formation RV window: {FORMATION_WINDOW} sessions.",
+        f"Holding/rebalance horizons: {', '.join(map(str, HOLDING_HORIZONS))}.",
+        "Signal after close t; returns accrue t+1 through t+H; weights stay fixed.",
+        "PIT membership gates formation eligibility only; full adjusted history",
+        "supplies RV and holding-period prices after PIT exit.",
         "",
-        "Cash yield, transaction costs, and slippage are excluded.",
-        "Turnover is reported but not charged. A missing return for any held",
-        "security invalidates that portfolio day; no filling or ex-post",
-        "redistribution is performed. Path metrics are withheld if coverage",
-        "is incomplete.",
+        "Price and event assumptions:",
+        "- No valid bar: mark at the last available adjusted close (daily return 0).",
+        "- Resumption: capture the full move from the last observed close.",
+        f"- No later valid bar for at least {DELISTING_GRACE_SESSIONS} market sessions:",
+        "  infer terminal delisting and mark the position to zero on the grace boundary.",
+        "- A rebalance date without a new signal retains previous holdings.",
+        "- Before the first valid signal, the portfolio remains in cash.",
+        "",
+        "Cash yield, transaction costs and slippage are excluded. Stale-price and",
+        "inferred-delisting exposures are reported separately. Delisting is a",
+        "reproducible proxy, not an official corporate-event classification.",
         "",
         "## Results",
         "",
@@ -79,11 +77,9 @@ def main():
         "",
         "## Interpretation boundary",
         "",
-        "Historical CAGR, Sharpe, and drawdown are descriptive application",
-        "outcomes. They do not establish forecasting skill, causal risk",
-        "reduction, or deployable economic value. Compare cash and redistribution",
-        "variants separately: they answer different questions about exposure",
-        "reduction versus cross-sectional composition.",
+        "These are descriptive outcomes of a historical past-RV filter. They do",
+        "not establish forecasting skill, causal risk reduction or deployable",
+        "economic value. Predicted volatility is not used in this experiment.",
     ]
     report_path = args.reports_dir / "RC001_PART2_REPORT.md"
     report_path.write_text("\n".join(report) + "\n", encoding="utf-8")
@@ -92,20 +88,24 @@ def main():
         "run_utc": datetime.now(timezone.utc).isoformat(),
         "panel": str(args.panel),
         "source_database": str(args.source_db),
-        "price_history_policy": "full_adjusted_daily_bars; PIT membership gates formation cross-section only",
         "formation_window": FORMATION_WINDOW,
-        "holding_horizons": [5, 20, 60],
-        "excluded_top_fractions": [0.2, 0.4, 0.6, 0.8],
+        "holding_horizons": list(HOLDING_HORIZONS),
+        "excluded_top_fractions": list(EXCLUDED_TOP_FRACTIONS),
         "capital_modes": ["cash", "redistribute"],
         "cash_daily_return": 0.0,
         "transaction_cost_bps": 0.0,
-        "daily_missing_return_policy": "invalidate_portfolio_day",
-        "formation_universe_policy": "PIT panel membership with full adjusted price history for RV",
-        "holding_return_policy": "full adjusted price history regardless of subsequent PIT membership",
+        "daily_missing_price_policy": "carry_last_valid_adjusted_close; resumed bar captures cumulative price move",
+        "delisting_policy": {
+            "type": "inferred_terminal_disappearance_zero_recovery",
+            "grace_market_sessions": DELISTING_GRACE_SESSIONS,
+            "event_timing": "grace boundary after last valid bar, if no later valid bar exists in sample",
+        },
+        "missing_signal_policy": "retain_previous_weights; remain_in_cash_before_first_signal",
+        "formation_universe_policy": "PIT membership with full adjusted price history",
+        "holding_return_policy": "full adjusted history regardless of subsequent PIT membership",
     }
     (args.output_dir / "run_metadata.json").write_text(
-        json.dumps(metadata, indent=2),
-        encoding="utf-8",
+        json.dumps(metadata, indent=2), encoding="utf-8"
     )
     print(f"RC-001 Part 2 finished. Report: {report_path}")
 
