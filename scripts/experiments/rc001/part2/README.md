@@ -38,6 +38,7 @@ Run synthetic regression tests:
 - data/interim/rc001_part2/portfolio_summary.csv
 - data/interim/rc001_part2/daily_portfolio_returns.csv
 - data/interim/rc001_part2/run_metadata.json
+- data/interim/rc001_part2/delisting_events.csv
 - docs/research/hypothesis_research/results/rc001/RC001_PART2_REPORT.md
 
 Cash yield, costs and slippage remain excluded; turnover is diagnostic only. This experiment uses past realized volatility, not a predicted-volatility feature. It does not validate forecast skill or produce a live allocation rule.
