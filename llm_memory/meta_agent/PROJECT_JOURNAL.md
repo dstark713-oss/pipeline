@@ -1,3 +1,14 @@
+## 2026-12-02 — First-pass IT equity valuation (Stage 5)
+
+- User approved the first-pass IT valuation for commitment and requested continuation to oil/gas and an overall cross-sector picture.
+- Added `docs/global_macro_research/05_equity_valuation_it.md`.
+- The analysis explicitly carries forward the approved Russia macro regime: stagnation with elevated recession risk. IT demand is separated into mandatory support/security, replacement/modernisation and discretionary projects; structural import substitution is not treated as guaranteed near-term revenue growth.
+- First-pass priorities: Yandex as the diversified platform; Basis and Astra as infrastructure candidates; Positive Technologies and Diasoft as specialised candidates; Softline requires leverage/cash-earnings diligence; Arenadata requires proof of profitability; IVA remains low priority due to declining revenue and delayed projects.
+- Several multiples are rough run-rate checks using a non-synchronized market snapshot and are not final fair values. A synchronized quote/capitalization/net-debt snapshot and cash-flow stress tests remain required.
+- Stage 5 remains open until oil/gas valuation and cross-sector synthesis are completed.
+
+---
+
 # Portfolio Management Agent — Project Journal
 
 Chronological record of material changes to portfolio-agent role, mandate and workflow. Scientific research chronology belongs to the Research Agent journal.
