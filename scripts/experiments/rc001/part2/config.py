@@ -14,7 +14,8 @@ MIN_CROSS_SECTION = 10
 TRADING_DAYS_PER_YEAR = 252
 INITIAL_CAPITAL = 1.0
 
-# Part 2 is a gross, zero-cash-yield diagnostic. Costs and cash remuneration
-# are deliberately excluded and must not be inferred from these results.
+# No later valid bar for this many market sessions implies terminal disappearance.
+DELISTING_GRACE_SESSIONS = 60
+
 CASH_DAILY_RETURN = 0.0
 TRANSACTION_COST_BPS = 0.0
