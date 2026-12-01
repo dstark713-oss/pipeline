@@ -20,7 +20,7 @@ Build an evidence-based economic and investment context before forming a prelimi
 7. [Catalysts — selected seven](07_catalysts_selected_seven.md) — events and mechanisms that could realise the thesis.
 8. Risks & Invalidation — risks and observable conditions that would disconfirm the thesis.
 9. Investment Horizon — time required for the thesis and catalysts.
-10. Final Assessment — Buy / Hold / Avoid / Sell for the security, followed by a separate portfolio-level assessment.
+10. Final Assessment — Buy / Hold / Avoid / Sell for the security, followed by a separate portfolio-level assessment. Audited revisions and open valuation gaps are recorded in [Audit Addendum](11_claude_audit_adjustments.md).
 
 ## Stage-gate workflow
 
@@ -56,7 +56,9 @@ Build an evidence-based economic and investment context before forming a prelimi
 - Stage 5 — Equity Valuation: completed for the selected seven and committed on 2026-12-02. Valuation conclusions retain explicit limitations where quote snapshots or comparable reporting periods are not synchronized.
 - Stage 6 — Bull / Base / Bear Scenarios: approved and committed on 2026-12-02.
 - Stage 7 — Catalysts: approved and committed on 2026-12-02.
-- Stage 8 — Risks & Invalidation: next.
+- Stage 8 — Risks & Invalidation: completed and committed on 2026-12-02.
+- Stage 9 — Investment Horizon: completed and committed on 2026-12-02.
+- Stage 10 — Final Assessment: completed and committed on 2026-12-02; subsequent independent audit identified overstatement and comparability gaps, now revised with an audit addendum.
 
 ## Scope and ownership
 
