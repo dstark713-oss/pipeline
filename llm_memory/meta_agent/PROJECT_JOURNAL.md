@@ -4,6 +4,20 @@ Chronological record of material changes to portfolio-agent role, mandate and wo
 
 ---
 
+## 2026-12-02 — Approve first-pass Business Quality (Stage 4)
+
+- The user agreed that the first-pass assessment is sufficient for banks and pharmaceuticals and accepted the proposed prioritisation; deeper diligence is deferred.
+- The assessment was extended to the approved IT/software and oil/gas company universe and then committed in `docs/global_macro_research/04_business_quality.md`.
+- Bank priorities: Sber and T-Technologies; Bank Saint Petersburg retained as a lower-priority control candidate.
+- Pharmaceutical priorities: Ozon Pharmaceuticals has the stronger current operating profile, while Promomed has higher growth but less proven cash conversion and product concentration risk.
+- IT/software: Yandex is the leading diversified platform; Astra and Basis are strong infrastructure-software candidates; Positive Technologies, Diasoft and Arenadata remain important specialised candidates; Softline is a mixed integration/distribution/product model; IVA's product-model transition remains unproven.
+- Oil/gas: Lukoil and Tatneft are the leading integrated businesses; Gazprom Neft has strong operations but a governance qualification; Rosneft has scale but greater capex/execution complexity; NOVATEK is a distinct LNG case with sanctions/technology risk; Surgutneftegas is a special financial-reserve case requiring separate share-class analysis.
+- The stage is a qualitative business-quality assessment, not a valuation or recommendation. Liquidity is kept separate from business quality.
+- Deep diligence on credit quality, normalized cash flow, product economics, IT recurring revenue and oil/gas sensitivity is deferred until valuation narrows the candidate set.
+- Stage 5 — Equity Valuation — is next. Valuation must use current market prices with quote timestamps and explicit share-class/capital-structure treatment.
+
+---
+
 ## 2026-12-02 — Approve Russia Sector Opportunity (Stage 3)
 
 - The user approved the sector-stage interpretation after challenging the initial treatment of IT monetisation, oil and gas geopolitical sensitivity, ruble dynamics and the opportunity set for currency-linked fixed income.
