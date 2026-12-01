@@ -1,3 +1,9 @@
+## 2026-12-02 — Confirm SBMM collateral and identify likely long-OFZ ETF
+
+- User confirmed SBMM is accepted as futures collateral at 100%. This closes the collateral eligibility/haircut gate for the current broker setup, subject to tracking actual margin occupancy and stressed margin needs.
+- The intended long-OFZ fund is likely SBLB (Первая — Фонд Долгосрочные гособлигации, ISIN RU000A108355), pending confirmation of the ticker. Its current benchmark is RUGBITR5+ (OFZ with remaining maturity over 5 years); do not characterize it as a strict 7Y+ fund. SBGB tracks the broad RGBITR government-bond index and is not the intended long-duration instrument.
+- Updated the initial allocation and review plan and current state accordingly. First-entry diligence remains open for SBLB duration, composition, fees, liquidity and tax treatment.
+
 ## 2026-12-02 — Approve initial portfolio construction and review plan
 
 - User accepted the initial instrument construction: 5% long-OFZ ETF, 5% SBER and 90% SBMM.
