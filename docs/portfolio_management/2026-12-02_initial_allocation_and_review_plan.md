@@ -57,16 +57,18 @@ The entire SBMM position must not be assumed to be free liquidity until this is 
 
 ### Gate B — exact OFZ ETF
 
-Select the actual fund and verify:
+Likely candidate identified as **SBLB — Первая, Фонд Долгосрочные гособлигации** (ISIN RU000A108355), subject to user confirmation of the ticker. Its current benchmark is RUGBITR5+ and the fund invests in long-dated OFZ with remaining maturity over 5 years. Do not describe the current mandate as strictly 7 years and longer. The older 7Y+ index association is historical; the benchmark was changed to RUGBITR5+ in January 2025.
 
-- Portfolio composition and effective duration.
-- Yield/return methodology and distribution or reinvestment policy.
+Before entry, verify from the current factsheet and holdings:
+
+- Actual portfolio composition and effective duration / modified duration.
+- Yield to maturity and yield-to-worst where applicable, plus return methodology.
 - Management and other recurring fees.
-- Tracking error and index methodology.
+- Tracking error and current index methodology.
 - Trading liquidity, bid/ask spread and stress-market behaviour.
 - Tax treatment relative to SBMM and direct bonds.
 
-Until the fund is identified, duration sensitivity and the appropriate risk budget remain approximate.
+**SBGB is not the intended fund:** it tracks the broad RGBITR government-bond index rather than the long-duration OFZ segment.
 
 ## 4. Position thesis and add/reduce rules
 
@@ -189,8 +191,8 @@ A numerical hurdle rate or required excess-return threshold has not yet been app
 
 ## 8. Current unresolved work
 
-1. Verify SBMM collateral eligibility, haircut and stressed margin reserve.
-2. Select and diligence the exact long-OFZ ETF.
+1. Track actual and stressed futures margin occupancy despite SBMM being accepted as collateral at 100%.
+2. Confirm that the intended long-OFZ ETF is SBLB and diligence its current duration, composition, yield, fees, liquidity and tax treatment.
 3. Complete the SBER ROE–CoE–growth and valuation bridge before increasing beyond a 2.5% starter, if one is used.
 4. Establish a market-implied policy-rate path and compare it with the CBR baseline before sizing the OFZ ETF beyond a starter.
 5. Expand the investment opportunity set beyond the selected seven; the current shortlist is not a representative market-wide screen.
