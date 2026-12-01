@@ -170,3 +170,16 @@ The first run revealed compression of missing daily IC dates before inference. S
 - 2004 warm-up is retained for first 2005 formation windows; simulation begins on the PIT panel's first date.
 - Genuine missing adjacent source prices remain invalid; no forward fill, gap bridging, or ex-post renormalization.
 - Previous Part 2 performance results and Part 2.1 missingness report are pre-fix diagnostics only. Corrected full-data run and interpretation are pending.
+
+
+## RC-001 Part 2 price marking and buy-and-hold correction (2026-12-02)
+
+- Portfolio valuation carries the last valid adjusted close through sessions without a valid bar; marked return is zero on those sessions.
+- When a bar resumes, the return captures the full move from the last observed close.
+- Terminal disappearance proxy: last valid bar followed by at least 60 market sessions without a later valid bar before sample end; position marked to zero on the 60th missing session. This is not an authoritative delisting feed and may misclassify long unresolved suspensions.
+- Missing rebalance signal preserves existing positions; before the first valid signal the portfolio remains in cash.
+- Simulation tracks position market values/quantities, so weights drift within holding periods and reset only at rebalances.
+- Turnover uses actual pre-rebalance weights including cash.
+- Daily output records stale-price and inferred-delisting exposure.
+- Synthetic tests added for price pauses/resumption, zero-recovery terminal disappearance, buy-and-hold drift, and missing-signal retention.
+- Code is published; no run on local SQLite/Parquet data has been performed. Corrected user run remains pending.
