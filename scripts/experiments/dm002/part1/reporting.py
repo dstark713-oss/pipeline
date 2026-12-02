@@ -26,7 +26,8 @@ def build_summaries(daily: pd.DataFrame, regressions: pd.DataFrame):
                 "mean": float(np.nanmean(values)) if np.isfinite(values).any() else np.nan,
                 "median": float(np.nanmedian(values)) if np.isfinite(values).any() else np.nan,
                 "valid_dates": int(np.isfinite(values).sum()),
-                "mean_cross_section_n": float(subset[count_column].mean()),
+                "mean_cross_section_n": float(subset.loc[subset[count_column].gt(0), count_column].mean()) if subset[count_column].gt(0).any() else np.nan,
+                "mean_outcome_coverage": float(daily.loc[daily["future_horizon"].eq(horizon), "coverage"].mean()),
                 "hac_se": inference["se"], "hac_t": inference["t_stat"],
                 "p_value": inference["p_value"],
             })
