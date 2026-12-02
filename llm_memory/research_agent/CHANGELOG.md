@@ -161,3 +161,15 @@
 - User selected DM-002, third in the first-priority sequence, as the final hypothesis to examine before the model transition.
 - Next action is a formal DM-002 design proposal for approval. No code implementation is authorized yet.
 - Do not automatically continue to the remaining hypotheses after DM-002; move to model research unless a concrete gap is identified.
+
+
+## 2026-12-02 | DM-002 Part 1 design and implementation
+
+- User approved the DM-002 concept without changes and authorized the design commit plus Part 1 implementation.
+- Added formal design at docs/research/hypothesis_research/designs/DM002_PART1_DESIGN.md.
+- Added modular package scripts/experiments/dm002/part1/ for source loading, feature construction, conditional cross-sectional OLS, Rank IC/quintile analysis, calendar-aware HAC, BH correction, and reporting.
+- Primary activity measure is daily log(VALUE) robust surprise versus prior 60 sessions, using median/MAD and a 40-valid-observation minimum.
+- Primary conditional test controls for past relative returns 20/60/120/240, RV60, and trailing log mean VALUE60; outcomes are 5/20/60-session future relative returns.
+- Added synthetic tests for timing, missing outcomes, activity normalization, zero MAD, quintile assignment, calendar HAC, cohort separation, and regression.
+- Raw VOLUME, 120-session normalization, portfolio simulation, ML, and trading rules remain deferred/out of scope.
+- Code and design publication do not imply tests or empirical analysis were executed. User-side test and experiment runs are pending.
