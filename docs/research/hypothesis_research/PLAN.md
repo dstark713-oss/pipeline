@@ -1,7 +1,7 @@
 # Stage 05 — Hypothesis Research Plan
 
-Last updated: 2026-12-01  
-Status: approved research program; DM-001 paused by user decision; RC-001 is the next active hypothesis
+Last updated: 2026-12-02  
+Status: approved research program; DM-001 paused; RC-001 reviewed; DM-002 Part 1 design approved and implementation published; user execution pending
 
 ## 1. Purpose
 Build and maintain a falsifiable research program for two kinds of economic value:
@@ -95,11 +95,17 @@ Classify results as supported within a stated scope, rejected under predeclared 
 6. DM-003 — heterogeneity and selection.
 7. RC-003 — activity as a risk warning.
 
-This is a research-priority order, not a claim about profitability. DM-001 is paused by user decision. The next active hypothesis is RC-001; after its stage decision, proceed to DM-002.
+This is a research-priority order, not a claim about profitability. DM-001 is paused by user decision. RC-001 Parts 1 and 2 have been reviewed. DM-002 is now the active Stage 06 experiment.
 
 ## 7. Current handoff
 
-Proceed to RC-001 — volatility-state forecasting for exposure adaptation. First formalize future realized-volatility outcomes at 5/20/60 sessions, information timestamps, PIT eligibility, baselines, metrics, uncertainty, and the separation between forecast validation and any later exposure/economic simulation. Publish a design and obtain user approval before implementation. DM-002 (activity and future relative returns) follows RC-001; do not run it in parallel.
+DM-002 Part 1 design is approved and implementation is published:
+- Design: `designs/DM002_PART1_DESIGN.md`.
+- Code: `scripts/experiments/dm002/part1/`.
+- Run synthetic tests: `python -m unittest discover -s scripts/experiments/dm002/part1/tests -v`.
+- Run experiment: `python -m scripts.experiments.dm002.part1.run`.
+
+Next action is user-side test and full-data execution, followed by pushing the generated report and summaries for review. The assistant has not executed the test suite or the experiment against local data. After DM-002 is reviewed, the current user decision is to transition to model research; do not automatically begin DM-004, RC-002, DM-003, or RC-003.
 
 ## 8. Out of scope
 Trading strategies, BUY/SELL recommendations, portfolio allocation, live execution, assuming hypotheses are true, implementing models before Stage 06 design approval, treating minute OHLCV as complete order-flow data, or reopening closed EDA2 blocks without material reason.
