@@ -12,11 +12,11 @@ from .statistics import benjamini_hochberg, hac_mean
 def build_summaries(daily: pd.DataFrame, regressions: pd.DataFrame):
     rows = []
     metric_specs = [
-        ("conditional_activity_beta", regressions, "activity_surprise"),
-        ("rank_ic", daily, "rank_ic"),
-        ("q5_q1", daily, "q5_q1"),
+        ("conditional_activity_beta", regressions, "activity_surprise", "n_regression"),
+        ("rank_ic", daily, "rank_ic", "n_future"),
+        ("q5_q1", daily, "q5_q1", "n_signal"),
     ]
-    for metric, frame, column in metric_specs:
+    for metric, frame, column, count_column in metric_specs:
         for horizon in FUTURE_HORIZONS:
             subset = frame.loc[frame["future_horizon"].eq(horizon)]
             values = subset[column].to_numpy(dtype=float)
@@ -26,6 +26,7 @@ def build_summaries(daily: pd.DataFrame, regressions: pd.DataFrame):
                 "mean": float(np.nanmean(values)) if np.isfinite(values).any() else np.nan,
                 "median": float(np.nanmedian(values)) if np.isfinite(values).any() else np.nan,
                 "valid_dates": int(np.isfinite(values).sum()),
+                "mean_cross_section_n": float(subset[count_column].mean()),
                 "hac_se": inference["se"], "hac_t": inference["t_stat"],
                 "p_value": inference["p_value"],
             })
@@ -35,7 +36,7 @@ def build_summaries(daily: pd.DataFrame, regressions: pd.DataFrame):
         summary.loc[indices, "bh_q"] = benjamini_hochberg(summary.loc[indices, "p_value"])
 
     period_rows = []
-    for metric, frame, column in metric_specs:
+    for metric, frame, column, count_column in metric_specs:
         for horizon in FUTURE_HORIZONS:
             subset = frame.loc[frame["future_horizon"].eq(horizon)]
             for label, start, end in PERIODS:
@@ -67,6 +68,8 @@ def write_report(path: Path, summary: pd.DataFrame, periods: pd.DataFrame, metad
         "", "## Period diagnostics", "", periods.to_markdown(index=False),
         "", "## Interpretation boundary", "",
         "The primary result is the mean daily conditional activity coefficient from cross-sectional OLS, with predictors standardized within each date and controls for past relative returns (20/60/120/240), RV60, and log trailing mean VALUE60. HAC lags are horizon minus one; BH correction is applied separately to the three-horizon family for each reported metric.",
+        "",
+        "The activity cohort is defined by signal availability. Univariate statistics use this cohort; the conditional regression uses its complete-case subset for all predeclared controls. Future relative returns are centered on the median among matched outcomes in the activity cohort.",
         "",
         "These are in-sample historical associations in a PIT TOP50 universe. Statistical significance does not establish out-of-sample predictive validity, causality, alpha, or net economic value.",
         "",
