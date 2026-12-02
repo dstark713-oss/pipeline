@@ -216,3 +216,30 @@ Design proposal to prepare (not yet approved):
 - No ML, portfolio simulation, parameter/threshold optimization, or trading rules.
 
 Current state: waiting for formal DM-002 design proposal and user approval. Only after approval may implementation begin.
+
+
+## DM-002 Part 1 — approved design and implementation (2026-12-02)
+
+The user approved the DM-002 concept without modifications and authorized implementation of Part 1.
+
+### Frozen statistical scope
+- Formation universe is PIT TOP50 membership at date t. Future membership is not used.
+- Load full adjusted history for the union of PIT constituents, including post-exit prices.
+- Daily VALUE is aggregated additively across TQBR/EQBR. Adjusted close follows complete adjusted OHLC, then TQBR, then EQBR priority.
+- Primary activity surprise is log(VALUE) relative to the preceding 60-session median and 1.4826 × MAD. Require at least 40 valid positive historical observations; exclude current date. Current non-positive VALUE, insufficient history, and zero/non-finite MAD produce missing signal.
+- Future horizons 5/20/60; forward outcomes require adjacent log returns for every session t+1...t+H.
+- Future relative return subtracts the matched outcome median in the activity-signal cohort.
+- Controls: relative past returns 20/60/120/240, RV60, log mean VALUE60 using only dates before t.
+- Daily cross-sectional OLS estimates activity's incremental coefficient. Predictors are standardized within date. Common complete-case feature cohort for regression; univariate IC/quintile analysis uses the wider activity-signal cohort.
+- Primary mean coefficient inference: calendar-aware HAC lag H−1, no compression of missing dates, at least 30 valid daily estimates, BH across three horizons.
+- Supporting Rank IC and Q5−Q1 have separate three-horizon BH families. Three broad periods are descriptive diagnostics.
+- Raw VOLUME and 120-session activity normalization are deferred. No ML, portfolio simulation, threshold search, or trading rules.
+
+### Code paths
+- Design: docs/research/hypothesis_research/designs/DM002_PART1_DESIGN.md
+- Package: scripts/experiments/dm002/part1/
+- User run: python -m scripts.experiments.dm002.part1.run
+- Synthetic tests: python -m unittest discover -s scripts/experiments/dm002/part1/tests -v
+
+### Execution boundary
+The implementation is published, but tests and the full-data experiment have not been executed by the assistant. User-side execution and pushed outputs are required before empirical interpretation. No claim of test success or empirical support is recorded.
