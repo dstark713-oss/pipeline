@@ -1,20 +1,18 @@
 # Initial Portfolio Allocation and Review Plan
 
-Status: approved in principle by user on 2026-12-02; pre-entry conditions remain open.
-Decision date: 2026-12-02.
+Status: initial allocation executed per user report on 2026-12-02; ongoing review framework.
+Decision date: 2026-12-02; execution confirmation: 2026-12-02.
 
 ## 1. Current portfolio state
 
-User-reported on 2026-12-02:
+User-reported execution update on 2026-12-02:
 
-- 100% SBMM, the Sberbank money-market fund.
-- No open investment positions.
-- No open futures positions.
-- This is the entire working capital pool for both investing and futures trading.
-- There is no fixed capital sleeve reserved for either activity.
-- SBMM is a temporary liquid base, not a permanent strategic allocation or a claim that cash is always optimal.
-
-Do not infer that the full SBMM position is unencumbered or eligible as futures collateral. This must be checked with the broker, including haircuts, eligibility, operational constraints and stress margin requirements.
+- 5% SBER common shares.
+- 5% SBLB long-duration OFZ ETF.
+- Approximately 90% SBMM residual liquidity, assuming no subsequent flows, trades or margin reservations changed the balance.
+- The full working capital pool is shared between investing and futures trading; no fixed sleeve split exists.
+- SBMM is accepted as futures collateral at 100% per the user's broker information. Actual margin occupancy and stressed margin requirements still reduce freely deployable capital.
+- SBMM is a temporary liquid base, not a permanent strategic allocation.
 
 ## 2. Approved initial construction
 
@@ -37,7 +35,7 @@ The 90% SBMM weight is a starting liquidity reserve. It may decline as adequatel
 - The user does not want routine staged entries purely to time the market.
 - The user is nevertheless open to an optional 2.5% micro-entry as an initial toe-in. This is an exception, not a mandatory schedule or dollar-cost-averaging rule.
 - If a 2.5% micro-entry is used, the remaining 2.5% is added only after the relevant thesis, valuation and portfolio-risk conditions are met. A price decline alone is not an add trigger.
-- No order has been placed or authorized by this decision. The user manually approves and submits all orders.
+- User subsequently reported that the 5% SBER and 5% SBLB purchases were completed on 2026-12-02. This execution update supersedes the earlier pre-entry status. The user manually approves and submits all orders.
 
 ## 3. Conditions before the first entry
 
@@ -203,5 +201,19 @@ A numerical hurdle rate or required excess-return threshold has not yet been app
 - 90% SBMM as a permanent allocation: **not approved**; it is a temporary starting liquidity base.
 - Routine split entries to time the market: **not intended**.
 - Optional 2.5% micro-entry: **permitted as an exception**, with a thesis-based rule for any later increase.
-- First entry: **not yet cleared**, pending Gate A and Gate B.
+- Initial 5% SBER and 5% SBLB entries: **reported executed by user on 2026-12-02**.
 - No transaction has been executed or authorized by this record.
+
+
+## 10. Performance monitoring and adaptive learning (approved 2026-12-03)
+
+Daily PnL observations begin 2026-12-04. The initial loading day is excluded.
+
+- User supplies daily PnL for the whole portfolio, SBMM and SBMX.
+- The PM Agent maintains a compact cumulative record in `docs/portfolio_management/performance_learning_log.md`; no oversized CSV is required.
+- SBMM is the cash/opportunity-cost reference and SBMX the Russian equity-market reference.
+- Long-run ambition: approximately 1.5 times the stronger benchmark return. This is a contextual aspiration, not a rigid pass/fail formula. Underperformance in a strong bull market is a missed-opportunity signal to investigate, not an instruction to chase the index at any cost.
+- Drawdown guide: -15% reduce working risk/sizing; -25% reduce further and reassess; -30% stop opening/trading risk pending explicit review and authorization to resume. These are not automatic liquidation instructions.
+- Futures are assessed at trade/trade-series frequency. Investment theses are assessed more slowly, based on events and thesis evidence; daily PnL is monitored but does not mechanically grade long-horizon investments.
+- Keep outcome and decision quality separate. Avoid a rigid scalar reward function or hard-coded coefficients; use contextual judgment, state reasons, and do not rationalize outcomes after the fact.
+- Adjust portfolio PnL for external cash flows. Measure drawdown from peak portfolio equity/NAV. Align dates and return bases for benchmark comparisons; flag incomparable or missing data.
