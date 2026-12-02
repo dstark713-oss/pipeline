@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm, spearmanr
 
-from .config import MIN_IC_COHORT, MIN_QUINTILE_COHORT, MIN_REGRESSION_COHORT
+from .config import MIN_HAC_VALID_DATES, MIN_IC_COHORT, MIN_QUINTILE_COHORT, MIN_REGRESSION_COHORT
 
 
 PREDICTORS = [
@@ -19,7 +19,7 @@ def hac_mean(values: np.ndarray, max_lag: int) -> dict:
     x = np.asarray(values, dtype=np.float64)
     valid = np.isfinite(x)
     n_valid = int(valid.sum())
-    if n_valid < 30:
+    if n_valid < MIN_HAC_VALID_DATES:
         return {"n": n_valid, "mean": float(np.nanmean(x)) if n_valid else np.nan,
                 "se": np.nan, "t_stat": np.nan, "p_value": np.nan}
 
