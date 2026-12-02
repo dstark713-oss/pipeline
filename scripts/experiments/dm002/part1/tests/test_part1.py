@@ -69,12 +69,12 @@ class DM002Part1Tests(unittest.TestCase):
                 [rng.normal(size=25)], index=index, columns=names
             )
         # Three securities retain a valid activity signal but lack one control.
-        features["rv60"].loc[date, names[-3:]] = np.nan
+        features["rv60"].loc[date, names[-6:]] = np.nan
         future = pd.DataFrame([rng.normal(size=25)], index=index, columns=names)
         metrics, regression = daily_cross_section(date, names, features, future)
         self.assertEqual(metrics["n_signal"], 25)
         self.assertEqual(metrics["n_future"], 25)
-        self.assertEqual(regression["n_regression"], 22)
+        self.assertEqual(regression["n_regression"], 19)
         self.assertFalse(regression["regression_valid"])
 
     def test_conditional_regression_recovers_activity_direction(self):
