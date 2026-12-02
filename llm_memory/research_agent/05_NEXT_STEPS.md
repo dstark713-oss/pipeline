@@ -67,3 +67,31 @@ Implementation is published, but neither the synthetic test suite nor the experi
 ## Operating gate
 
 The design is approved. The code is published. Next is user-side execution and result review; no local-data run is claimed.
+
+
+## Current stage: three-version model architecture brainstorm
+
+DM-002 Part 1 has been reviewed. Its primary activity-surprise specification is unsupported: conditional coefficients, Rank IC and Q5-Q1 spreads are insignificant across H=5/20/60 after the predeclared analysis. Do not include DM-002 activity surprise in the initial core feature set. Period sign reversal is descriptive only. Raw VOLUME and 120-session normalization were omitted from Part 1 and must not be used as post-hoc rescue tests.
+
+The user approved the assistant's independent model architecture proposal, preserved at:
+`docs/research/models/MODEL_RESEARCH_ASSISTANT_PROPOSAL_V1.md`
+
+This is only version 1 of a three-version brainstorm. It is not the default architecture and must not be shown to Claude before Claude produces its independent version.
+
+### Immediate sequence
+1. Provide Claude with the standalone research journal/context and an independence prompt. Do not reveal or summarize the assistant's architecture in that prompt.
+2. User develops their own independent version.
+3. Compare all three versions only after they exist. Challenge assumptions, decompose ideas, identify omissions and contradictions, and either rebuild a consolidated architecture or retain the versions with explicit priorities.
+4. After the architecture is agreed, prepare a formal model research design for approval. Do not code before that approval.
+
+### Evidence available
+- DM-001: preliminary in-sample relative-return association, concentrated in long formation windows; paused, not validated OOS.
+- RC-001 Part 1: strong and significant cross-sectional past/future relative-volatility ranking association; not yet calibrated absolute forecast.
+- RC-001 Part 2: historical risk-filtering rationale in selected cash variants; gross, zero-yield cash, no costs, no statistical test of metric differences, not a live allocation rule.
+- DM-002: primary activity surprise specification unsupported; exclude from initial core features.
+
+### Guardrails
+- No automatic continuation into DM-004, RC-002, DM-003 or RC-003. The user chose to transition after the first three hypotheses.
+- No monolithic model by default, no model choice based on fashion, no random time-series splits, no leakage across overlapping horizons.
+- No portfolio optimization, live position sizing or trading rules in the first model-research phase.
+- Preserve the distinction between candidate information, predictive validity, calibration and economic value.
