@@ -64,7 +64,7 @@ For each date and horizon, estimate a cross-sectional OLS regression:
 
 `FutureRelativeReturn = intercept + beta_activity × ActivitySurprise + beta_20 × PastRR20 + beta_60 × PastRR60 + beta_120 × PastRR120 + beta_240 × PastRR240 + beta_RV × RV60 + beta_liquidity × LogMeanVALUE60 + error`
 
-The primary estimand is the time-series mean of the daily activity coefficient. Test it two-sided using calendar-aware Newey–West/HAC inference with lag H−1 (4, 19, and 59 sessions). Missing calendar dates remain in the series and are never compressed. Require at least 20 complete cross-sectional observations and a full-rank regression design on a date.
+The primary estimand is the time-series mean of the daily activity coefficient. Test it two-sided using calendar-aware Newey–West/HAC inference with lag H−1 (4, 19, and 59 sessions). Missing calendar dates remain in the series and are never compressed. Require at least 20 complete cross-sectional observations and a full-rank regression design on a date. HAC p-values are reported only when the calendar series contains at least 30 valid daily estimates.
 
 The primary multiple-testing family contains exactly three activity-coefficient tests, one for each horizon (5/20/60). Apply Benjamini–Hochberg at FDR 5%.
 
