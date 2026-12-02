@@ -1,7 +1,7 @@
 # Stage 05 — Hypothesis Research Plan
 
 Last updated: 2026-12-02  
-Status: approved research program; DM-001 paused; RC-001 reviewed; DM-002 Part 1 design approved and implementation published; user execution pending
+Status: first research cycle reviewed; DM-001 paused; RC-001 reviewed; DM-002 Part 1 reviewed and unsupported under its primary specification; transition to model-research brainstorming approved
 
 ## 1. Purpose
 Build and maintain a falsifiable research program for two kinds of economic value:
@@ -95,7 +95,7 @@ Classify results as supported within a stated scope, rejected under predeclared 
 6. DM-003 — heterogeneity and selection.
 7. RC-003 — activity as a risk warning.
 
-This is a research-priority order, not a claim about profitability. DM-001 is paused by user decision. RC-001 Parts 1 and 2 have been reviewed. DM-002 is now the active Stage 06 experiment.
+This is a research-priority order, not a claim about profitability. DM-001 is paused by user decision. RC-001 Parts 1 and 2 have been reviewed. DM-002 Part 1 has now been reviewed. Its primary activity-surprise specification is unsupported: conditional coefficients, Rank IC and Q5-Q1 spreads are insignificant across H=5/20/60 after the predeclared analysis. Do not include activity surprise in the initial model feature set. Raw VOLUME and 120-session normalization were omitted from Part 1 and must not be used post hoc to rescue the null result.
 
 ## 7. Current handoff
 
@@ -105,7 +105,9 @@ DM-002 Part 1 design is approved and implementation is published:
 - Run synthetic tests: `python -m unittest discover -s scripts/experiments/dm002/part1/tests -v`.
 - Run experiment: `python -m scripts.experiments.dm002.part1.run`.
 
-Next action is user-side test and full-data execution, followed by pushing the generated report and summaries for review. The assistant has not executed the test suite or the experiment against local data. After DM-002 is reviewed, the current user decision is to transition to model research; do not automatically begin DM-004, RC-002, DM-003, or RC-003.
+DM-002 has been reviewed from the user-pushed report and summary outputs (commit `390510c80a95e1b4b90258aa7de31527c141810b`). The assistant did not independently execute the experiment or test suite. The user decision is to transition to model research after this first three-hypothesis cycle; do not automatically begin DM-004, RC-002, DM-003, or RC-003.
+
+The next activity is a three-version model architecture brainstorm: assistant proposal (preserved in `docs/research/models/MODEL_RESEARCH_ASSISTANT_PROPOSAL_V1.md`), independent Claude proposal, and independent user proposal. Compare only after all three exist. No model design is final and no implementation is authorized until a consolidated research design is explicitly approved.
 
 ## 8. Out of scope
 Trading strategies, BUY/SELL recommendations, portfolio allocation, live execution, assuming hypotheses are true, implementing models before Stage 06 design approval, treating minute OHLCV as complete order-flow data, or reopening closed EDA2 blocks without material reason.
