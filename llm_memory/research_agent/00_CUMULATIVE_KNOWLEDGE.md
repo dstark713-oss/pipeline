@@ -270,3 +270,19 @@ The assistant proposal separates:
 Proposed sequence: baseline A/B capabilities; incremental C/D context; combine only validated components and then perform separate economic validation. Candidate model ladder: simple baselines, OLS/Ridge/Elastic Net, then Gradient Boosting/Random Forest challengers. Validation requires chronological walk-forward, purge/embargo for overlapping outcomes, training-only transformations, PIT integrity, calendar-aware inference, baseline comparisons, coverage and temporal stability.
 
 These are proposal elements, not final decisions. Target definitions, horizons, model count, split schedule, and integration strategy remain open until the three-version comparison and formal design approval.
+
+
+## First-generation model architecture and RS selector test (2026-12-03)
+
+The user-approved architecture is preserved in `docs/research/models/MODEL_RESEARCH_ARCHITECTURE_V1.md`. It is selector-first and staged:
+
+1. Simple RS 240/60 selects TOP10; it only needs to be modestly better than random, not a standalone alpha source.
+2. If RS survives, realized-volatility quintile controls sizing from 10% (Q1) to 0% (Q5), intermediate schedule monotonic, remainder cash.
+3. If the first two layers survive, linear and nonlinear models forecast only the direction of change in each instrument's own realized volatility; sizing quintile shifts by one.
+4. Last, Gradient Boosting with Decision Tree control provides a binary pass/veto; veto sets allocation to zero.
+
+No dependent layer is built if its upstream prerequisite fails. Macro, cross-market, regime, GARCH, drawdown forecasts, and portfolio optimization are not first-pass requirements.
+
+The proposed RS falsification design is `docs/research/models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md` (awaiting user approval). It reuses DM-001's 240-session relative-return signal and 60-session forward relative-return target, selecting TOP10. Primary comparison is repeated equal-weight random TOP10 portfolios from the exact same date-specific PIT eligible cohort. Use calendar-aware dependence correction/block bootstrap for overlapping 60-session outcomes (block length at least 60 sessions). Diagnostics include equal-weight eligible cohort, bottom-10 and shuffled-score placebos, chronological stability, name concentration, and coverage asymmetry.
+
+The success bar is deliberately modest: a small but credible positive selection advantage over random, not exceptional absolute returns or alpha. A positive but imprecise result is inconclusive; absence of credible positive advantage stops the RS branch. Historical evaluation is not fully independent because 240/60 was selected after inspecting prior results. Dividend/total-return coverage and terminal missing-outcome policy must be documented before implementation. No implementation is authorized until the user approves the design.
