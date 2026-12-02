@@ -42,7 +42,7 @@ def load_source_matrices(database_path: Path, membership: pd.DataFrame):
     excluded_marks = ",".join("?" for _ in EXCLUDED_TICKERS)
     query = f"""
         SELECT secid, tradedate, boardid, adjusted_open, adjusted_high,
-               adjusted_low, adjusted_close, adjusted_volume, value
+               adjusted_low, adjusted_close, value
         FROM "{TABLE}"
         WHERE tradedate >= ? AND boardid IN ({board_marks})
           AND secid IN ({ticker_marks}) AND secid NOT IN ({excluded_marks})
@@ -55,7 +55,7 @@ def load_source_matrices(database_path: Path, membership: pd.DataFrame):
     """
     with _readonly_connection(database_path) as connection:
         columns = {row[1].lower() for row in connection.execute(f'PRAGMA table_info("{TABLE}")')}
-        required = {"secid", "tradedate", "boardid", "adjusted_open", "adjusted_high", "adjusted_low", "adjusted_close", "adjusted_volume", "value"}
+        required = {"secid", "tradedate", "boardid", "adjusted_open", "adjusted_high", "adjusted_low", "adjusted_close", "value"}
         missing = required - columns
         if missing:
             raise RuntimeError(f"Missing columns in {TABLE}: {sorted(missing)}")
@@ -74,13 +74,13 @@ def load_source_matrices(database_path: Path, membership: pd.DataFrame):
     source = source.loc[~source["tradedate"].between(SUSPENSION_START, SUSPENSION_END)].copy()
     if source.duplicated(["secid", "tradedate", "boardid"]).any():
         raise RuntimeError("Duplicate SECID/date/board source rows; refusing aggregation.")
-    if source["value"].isna().any() or source["adjusted_volume"].isna().any():
-        raise RuntimeError("NULL VALUE or adjusted_volume in source activity rows.")
-    if (source["value"] < 0).any() or (source["adjusted_volume"] < 0).any():
-        raise RuntimeError("Negative VALUE or adjusted_volume in source activity rows.")
+    if source["value"].isna().any():
+        raise RuntimeError("NULL VALUE in source activity rows.")
+    if (source["value"] < 0).any():
+        raise RuntimeError("Negative VALUE in source activity rows.")
 
     activity = source.groupby(["tradedate", "secid"], as_index=False).agg(
-        value=("value", "sum"), volume=("adjusted_volume", "sum")
+        value=("value", "sum")
     )
     value = activity.pivot(index="tradedate", columns="secid", values="value").reindex(columns=tickers)
     # Missing rows after first observation mean zero recorded activity, as in the TOP50 builder.
@@ -109,7 +109,7 @@ def load_source_matrices(database_path: Path, membership: pd.DataFrame):
         "pit_tickers": len(tickers), "source_rows": int(len(source)),
         "calendar_sessions": int(len(calendar)),
         "calendar_start": str(calendar.min().date()), "calendar_end": str(calendar.max().date()),
-        "activity_board_policy": "sum VALUE and adjusted_volume across TQBR/EQBR",
+        "activity_board_policy": "sum VALUE across TQBR/EQBR",
         "price_board_policy": "complete adjusted OHLC preferred; then TQBR; then EQBR",
         "missing_activity_policy": "zero after first source observation; unknown before first observation",
     }
