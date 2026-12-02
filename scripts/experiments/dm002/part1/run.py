@@ -83,6 +83,7 @@ def main():
         "controls": ["past relative returns 20/60/120/240", "RV60", "log mean VALUE60 prior to t"],
         "regression": "daily cross-sectional OLS; predictors standardized within date; intercept included",
         "hac_lags": {str(h): h - 1 for h in FUTURE_HORIZONS},
+        "hac_min_valid_dates": 30,
         "multiple_testing": "BH separately across three horizons for each metric family",
         "no_model_or_portfolio": True,
     }
