@@ -103,6 +103,11 @@ def load_source_matrices(database_path: Path, membership: pd.DataFrame):
     calendar = pd.DatetimeIndex(pd.to_datetime(calendar_frame["tradedate"], errors="coerce").dropna().unique()).sort_values()
     calendar = calendar[(calendar < pd.Timestamp(SUSPENSION_START)) | (calendar > pd.Timestamp(SUSPENSION_END))]
     value = value.reindex(index=calendar, columns=tickers).sort_index()
+    # Reindexing introduces calendar rows; preserve the builder rule on the full calendar.
+    for ticker in tickers:
+        first_observation = value[ticker].first_valid_index()
+        if first_observation is not None:
+            value.loc[first_observation:, ticker] = value.loc[first_observation:, ticker].fillna(0.0)
     close = close.reindex(index=calendar, columns=tickers).sort_index()
     metadata = {
         "database_path": str(database_path), "source_table": TABLE,
