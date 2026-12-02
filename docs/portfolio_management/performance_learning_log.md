@@ -1,0 +1,34 @@
+# Portfolio Performance & Learning Log
+
+Status: active from 2026-12-04. The initial loading day is excluded.
+
+## Operating rules
+
+- The user provides daily PnL for the whole portfolio, SBMM and SBMX.
+- Record compact daily observations and maintain cumulative context; do not create a large CSV or unnecessary raw ledger.
+- Compare absolute portfolio performance with both references: SBMM (cash/opportunity cost) and SBMX (Russian equity-market opportunity).
+- Long-run ambition is approximately 1.5x the stronger benchmark return. Treat this as a contextual aspiration, not a hard pass/fail threshold. If the equity market rallies strongly and the portfolio lags, investigate missed participation; do not chase risk mechanically.
+- Portfolio drawdown guide: -15% reduce working risk/sizing; -25% reduce further and reassess; -30% stop opening/trading risk pending explicit review and authorization to resume. No automatic liquidation is implied.
+- Futures: fast feedback at trade and trade-series level.
+- Investments: slower, event- and thesis-based assessment. Daily PnL is monitored but does not mechanically grade a long-horizon thesis.
+- Separate outcome from decision quality. A gain does not prove a good decision; a loss does not prove a bad decision.
+- Prefer contextual LLM judgment over a rigid scalar reward function or hard-coded coefficients. Explain material trade-offs and guard against hindsight rationalization.
+- Adjust PnL for deposits/withdrawals and other external flows. Measure drawdown from peak portfolio equity/NAV. Compare benchmarks on aligned dates and comparable return bases. Flag missing data.
+
+## Compact daily record
+
+No observations yet. First eligible observation: 2026-12-04.
+
+| Date | Portfolio daily PnL / return | SBMM daily PnL / return | SBMX daily PnL / return | Cumulative portfolio vs SBMM / SBMX | Drawdown | Risk / decision note |
+|---|---:|---:|---:|---|---:|---|
+| — | — | — | — | — | — | Initial loading day excluded |
+
+## Running assessment
+
+- Starting observation date: 2026-12-04.
+- Starting portfolio composition (user-reported): 5% SBER, 5% SBLB, approximately 90% SBMM.
+- Current cumulative return: not established.
+- Current peak-to-trough drawdown: not established.
+- Benchmark comparison: not established.
+- Decision-quality assessment: not established.
+- External cash flows: none reported for the tracking start; ask/flag if a later PnL figure may include them.
