@@ -173,3 +173,13 @@
 - Added synthetic tests for timing, missing outcomes, activity normalization, zero MAD, quintile assignment, calendar HAC, cohort separation, and regression.
 - Raw VOLUME, 120-session normalization, portfolio simulation, ML, and trading rules remain deferred/out of scope.
 - Code and design publication do not imply tests or empirical analysis were executed. User-side test and experiment runs are pending.
+
+
+## 2026-12-03 | Model research transition and independent brainstorm
+
+- Reviewed user-run DM-002 Part 1 report from commit `390510c`; primary conditional activity coefficients, Rank IC and Q5-Q1 spreads were insignificant across horizons.
+- Recorded DM-002 as unsupported under the primary specification; activity surprise is excluded from the initial core model feature set. Period sign reversal remains descriptive only.
+- Preserved the scope discrepancy: raw VOLUME and 120-session normalization were part of the broad approved concept but not included in the executed Part 1; they must not be used post hoc to rescue the null result.
+- Added `docs/research/models/MODEL_RESEARCH_ASSISTANT_PROPOSAL_V1.md` as the assistant's user-approved independent proposal, explicitly not the final architecture.
+- Recorded the three-version process: assistant, independent Claude proposal, user proposal; compare only after all exist, without first-version anchoring.
+- No model design has been finalized and no model code has been authorized or implemented.
