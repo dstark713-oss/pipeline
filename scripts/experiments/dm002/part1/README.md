@@ -18,7 +18,7 @@ The SQLite database is opened read-only. The runner loads full adjusted history 
 
 The primary activity surprise is log(VALUE) standardized by the preceding 60-session median and 1.4826 × MAD. At least 40 valid positive historical observations are required. The current date is excluded. Zero/non-finite MAD and non-positive current VALUE produce unavailable signals.
 
-The primary inference is the mean daily activity coefficient from cross-sectional OLS with past relative returns (20/60/120/240), RV60 and trailing log mean VALUE60 as controls. Predictors are standardized within each date. HAC inference preserves calendar gaps and uses lag H−1; BH correction is applied across the three horizons. Rank IC and Q5−Q1 are supporting univariate analyses.
+The primary inference is the mean daily activity coefficient from cross-sectional OLS with past relative returns (20/60/120/240), RV60 and trailing log mean VALUE60 as controls. Predictors are standardized within each date. HAC inference preserves calendar gaps and uses lag H−1; p-values require at least 30 valid daily estimates. BH correction is applied across the three horizons. Rank IC and Q5−Q1 are supporting univariate analyses.
 
 Run the synthetic unit tests with:
 
