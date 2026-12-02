@@ -1,3 +1,15 @@
+## 2026-12-03 — Approve adaptive performance and learning framework; daily tracking starts Dec 4
+
+- User confirmed the initial purchases were completed: 5% SBER and 5% SBLB; residual capital is approximately 90% SBMM, subject to subsequent flows, trades and margin reservations.
+- The initial loading day is excluded from strategy performance. Daily PnL tracking starts 2026-12-04.
+- User will provide daily PnL for the whole portfolio, SBMM and SBMX. PM Agent owns the compact cumulative journal in GitHub; do not create an oversized CSV or unnecessary raw ledger.
+- SBMM is the opportunity-cost/cash reference; SBMX is the Russian equity-market reference. Long-run ambition: approximately 1.5x the stronger benchmark, used as a contextual target rather than a rigid pass/fail threshold. Strong bull-market underperformance must be examined as opportunity cost, without forcing irrational risk-taking.
+- Portfolio drawdown guide: -15% reduce working risk/sizing; -25% reduce further and reassess; -30% stop opening/trading risk pending explicit review and authorization to resume. These are not automatic liquidation orders.
+- Futures feedback is fast and trade-level; investment feedback is slower and event/thesis-based. Daily PnL is monitored but does not mechanically grade long-horizon investments.
+- Separate realized outcome from decision quality. Do not equate profit with a good decision or loss with a bad one.
+- User explicitly prefers flexible LLM contextual judgment over a rigid scalar reward function and hard-coded coefficients. Preserve the benchmarks and drawdown guide as orientation/guardrails; explain context and resist hindsight rationalization.
+- Created a compact performance log structure under `docs/portfolio_management/performance_learning_log.md`.
+
 ## 2026-12-02 — Confirm SBMM collateral and identify likely long-OFZ ETF
 
 - User confirmed SBMM is accepted as futures collateral at 100%. This closes the collateral eligibility/haircut gate for the current broker setup, subject to tracking actual margin occupancy and stressed margin needs.
