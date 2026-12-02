@@ -9,6 +9,7 @@ from scripts.experiments.dm002.part1.data import build_future_returns
 from scripts.experiments.dm002.part1.features import build_activity_surprise
 from scripts.experiments.dm002.part1.statistics import (
     cross_sectional_regression,
+    daily_cross_section,
     deterministic_quintiles,
     hac_mean,
 )
@@ -52,6 +53,29 @@ class DM002Part1Tests(unittest.TestCase):
         result = hac_mean(values, max_lag=4)
         self.assertEqual(result["n"], 96)
         self.assertTrue(np.isfinite(result["p_value"]))
+
+
+    def test_univariate_cohort_is_not_restricted_by_missing_controls(self):
+        date = pd.Timestamp("2020-01-02")
+        names = [f"S{i:02d}" for i in range(25)]
+        index = pd.DatetimeIndex([date])
+        rng = np.random.default_rng(7)
+        features = {}
+        for column in (
+            "activity_surprise", "past_return_20", "past_return_60",
+            "past_return_120", "past_return_240", "rv60", "log_mean_value_60",
+        ):
+            features[column] = pd.DataFrame(
+                [rng.normal(size=25)], index=index, columns=names
+            )
+        # Three securities retain a valid activity signal but lack one control.
+        features["rv60"].loc[date, names[-3:]] = np.nan
+        future = pd.DataFrame([rng.normal(size=25)], index=index, columns=names)
+        metrics, regression = daily_cross_section(date, names, features, future)
+        self.assertEqual(metrics["n_signal"], 25)
+        self.assertEqual(metrics["n_future"], 25)
+        self.assertEqual(regression["n_regression"], 22)
+        self.assertFalse(regression["regression_valid"])
 
     def test_conditional_regression_recovers_activity_direction(self):
         rng = np.random.default_rng(42)
