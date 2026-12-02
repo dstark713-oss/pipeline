@@ -48,3 +48,18 @@ Use Value as the primary economic activity measure; raw Volume is not comparable
 
 ## EDA basis
 EDA2 block 7 established activity concentration and same-day conditional return differences only. It did not test future returns. This is a mechanism-driven extension, not an EDA-proven effect.
+
+
+## Stage 06 — Part 1 design approved (2026-12-02)
+
+The user approved the initial statistical design without modification.
+
+- Design: `docs/research/hypothesis_research/designs/DM002_PART1_DESIGN.md`
+- Implementation: `scripts/experiments/dm002/part1/`
+- Primary activity feature: daily log(VALUE) surprise versus the preceding 60-session median and 1.4826 × MAD, requiring at least 40 valid positive historical observations.
+- Outcomes: 5/20/60-session future relative returns within the PIT TOP50 formation cohort.
+- Primary incremental-information test: daily cross-sectional OLS controlling for past relative returns (20/60/120/240), RV60, and prior 60-session log mean VALUE; calendar-aware HAC and BH correction.
+- Supporting analyses: daily Rank IC and Q5−Q1; broad-period stability is diagnostic only.
+- Raw VOLUME and 120-session activity normalization are deferred. No ML, portfolio simulation, optimization, or trading rule is included.
+
+Code is published. Synthetic tests and full-data execution remain pending user-side run; no empirical conclusion is available yet.
