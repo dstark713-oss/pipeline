@@ -161,3 +161,33 @@ Expected outputs are directed to `data/interim/dm002_part1/` and `docs/research/
 - The user must run the tests and experiment locally, then push generated reports and summaries.
 - Do not treat code publication as test success or empirical evidence.
 - Do not begin raw VOLUME / 120-session robustness, portfolio simulation, or modeling until Part 1 results are reviewed and scope is explicitly agreed.
+
+
+## 2026-12-03 | DM-002 reviewed; model-research transition approved
+
+### DM-002 Part 1 result
+User-run outputs were pushed in commit `390510c80a95e1b4b90258aa7de31527c141810b`. The assistant inspected the human report, summary and period summary, and reviewed the implementation. It did not execute the experiment or repository test suite locally; detailed daily outputs, metadata and test-run evidence were not available in GitHub.
+
+- Conditional activity coefficients were not significant after BH correction at H=5/20/60: -0.000362 (q=0.2427), +0.000132 (q=0.8395), -0.001785 (q=0.3233).
+- Rank ICs were close to zero (0.0066, 0.0093, 0.0085) and insignificant.
+- Q5-Q1 spreads were small (-2.56, +3.90, +4.02 bp) and insignificant.
+- Descriptive period summaries show sign reversal after 2020, but these are not independent confirmatory tests. Conditional regression coverage in 2005–2012 was low (143 dates); raw per-date diagnostics were not committed, so the cause is unresolved.
+- The primary DM-002 specification is unsupported. Do not include activity surprise in the initial model feature set. Raw VOLUME and 120-session normalization were in the broad approved concept but were omitted from Part 1; do not use them post hoc to rescue the null result.
+
+### User decision
+The user approved transition to model research after the first cycle's three hypotheses (DM-001, RC-001, DM-002). The user approved the assistant's independent model architecture proposal as version 1. This is not the final architecture and must not anchor Claude's or the user's independent versions.
+
+### Three-version brainstorm protocol
+1. Assistant version is preserved in `docs/research/models/MODEL_RESEARCH_ASSISTANT_PROPOSAL_V1.md`.
+2. Claude must produce an independent proposal using a separate prompt that does not disclose the assistant's architecture.
+3. User prepares an independent version.
+4. Only then compare, criticize, decompose and either rebuild a consolidated architecture or retain the three with explicit priorities. No version gets priority by order of appearance or authorship.
+
+### Assistant proposal summary
+- Separate capabilities rather than one monolithic model: Relative Opportunity/Relative Strength (A) and Risk State (B) are first priority; Market Regime (C) and Cross-Market Transmission (D) are second; Capital Allocation (E) is deferred.
+- Model ladder: simple baselines, linear/shrinkage (OLS/Ridge/Elastic Net), then Gradient Boosting and Random Forest as challengers.
+- Sequence: Stage I baseline A/B; Stage II incremental C/D; Stage III combine surviving components and only then run controlled economic/portfolio validation.
+- Validation: chronological walk-forward, purge/embargo for overlapping outcomes, training-only transformations, PIT integrity, calendar-preserving inference, baseline comparisons, coverage/stability, and separation of statistical, predictive, calibration and economic claims.
+- First model-design boundary: define targets, timestamp, horizon, PIT universe, missingness, minimal feature set, baselines, split/embargo, metrics and multiplicity before code. No portfolio optimization or live allocation in this phase.
+
+No model code has been authorized or implemented. The next immediate task is to give the user the Claude prompt for an independent proposal.
