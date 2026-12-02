@@ -16,7 +16,7 @@ The expected sign is deliberately two-sided. Unusual activity may accompany grad
 - Formation universe: MOEX TOP50 point-in-time membership from `data/processed/top50/top50_membership.parquet`.
 - Membership at date t alone determines formation eligibility. Future membership is never used to determine the signal cohort.
 - Daily source: `adjusted_daily_bars` in `data/processed/moex_daily_adjusted.sqlite`.
-- Approved boards: TQBR and EQBR. Daily VALUE and adjusted volume are additive across approved boards, following the TOP50 panel builder. Adjusted close uses a single price row: prefer complete adjusted OHLC, then TQBR, then EQBR.
+- Approved boards: TQBR and EQBR. Daily VALUE is additive across approved boards, following the TOP50 panel builder. Raw VOLUME is deferred to a later robustness part and is not loaded in Part 1. Adjusted close uses a single price row: prefer complete adjusted OHLC, then TQBR, then EQBR.
 - Excluded tickers: GAZC, GAZS, GAZT. Excluded suspension interval: 2022-02-28 through 2022-03-23, consistent with the dataset builder.
 - Source history begins 2004-01-01 to provide warm-up for the first 2005 signal dates.
 - Full adjusted price history is loaded for the union of PIT constituents, including after a constituent exits TOP50. Future outcomes therefore do not stop merely because PIT membership ends.
