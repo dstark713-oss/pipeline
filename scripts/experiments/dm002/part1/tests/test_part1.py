@@ -68,7 +68,7 @@ class DM002Part1Tests(unittest.TestCase):
             features[column] = pd.DataFrame(
                 [rng.normal(size=25)], index=index, columns=names
             )
-        # Three securities retain a valid activity signal but lack one control.
+        # Six securities retain a valid activity signal but lack one control.
         features["rv60"].loc[date, names[-6:]] = np.nan
         future = pd.DataFrame([rng.normal(size=25)], index=index, columns=names)
         metrics, regression = daily_cross_section(date, names, features, future)
