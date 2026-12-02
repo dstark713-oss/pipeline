@@ -24,30 +24,30 @@ Last updated: 2026-12-02
 
 ## Current portfolio state and approved initial allocation
 
-User-reported on 2026-12-02:
+User-reported execution update on 2026-12-02:
 
-- 100% SBMM (Sberbank money-market fund).
-- No open investment positions.
-- No open futures positions.
-- This is the entire working capital pool for both investing and futures trading; no fixed sleeve split exists.
-- SBMM is a temporary liquid base, not a permanent strategic allocation or a claim that cash is always optimal.
-- User confirmed on 2026-12-02 that SBMM is accepted as futures collateral at 100%. This is user-reported broker information; actual margin occupancy still reduces freely deployable collateral.
+- Initial purchases completed: **5% SBER common shares and 5% SBLB**.
+- Remaining working capital is approximately **90% SBMM**, assuming no subsequent trades, flows or margin reservations have changed the balance.
+- SBLB is the First AM long-duration OFZ fund, ISIN RU000A108355. Its current benchmark is RUGBITR5+ and it invests in OFZ with remaining maturity over 5 years; do not describe its current mandate as strictly 7Y+.
+- SBMM is accepted as futures collateral at 100%, per user-reported broker information. Actual margin occupancy, operational availability and stressed margin needs still reduce freely deployable capital.
+- The full working capital pool is shared between spot investments and futures trading. No fixed sleeve split exists.
+- SBMM is a temporary liquid allocation, not a permanent strategic target. Its share may decline as adequately researched opportunities emerge.
+- User manually approves and places all orders. No autonomous execution.
+- No stop orders. Risk is controlled through sizing, exposure, liquidity, margin resilience and portfolio-level drawdown rules.
 
-Initial construction approved in principle on 2026-12-02:
+The initial construction was approved at 5% SBLB / 5% SBER / residual SBMM and is now user-reported as executed. The initial allocation and review plan is recorded in `docs/portfolio_management/2026-12-02_initial_allocation_and_review_plan.md`.
 
-- 5% ETF on long-dated OFZ.
-- 5% SBER common shares.
-- 90% SBMM as the initial residual liquidity base.
+### Performance and learning framework (approved 2026-12-03)
 
-The 90% SBMM is not a permanent target. It may decline as adequately researched opportunities emerge. No routine staged entry to time the market is intended. The user permits an optional 2.5% micro-entry as an exception; any increase to 5% must be supported by thesis, valuation and whole-portfolio risk conditions. No transactions have been executed or authorized by this decision.
-
-First entry is not yet cleared. Before entry:
-- SBMM collateral eligibility at 100% has been confirmed by the user; monitor actual/stressed margin occupancy and operational availability.
-- Likely OFZ ETF is SBLB (Первая — Фонд Долгосрочные гособлигации, ISIN RU000A108355), pending confirmation of the ticker; verify current composition, duration, costs, liquidity, spreads and tax treatment. SBGB is a broad government-bond index fund, not the intended long-duration exposure.
-
-A portfolio decision and review plan is recorded in `docs/portfolio_management/2026-12-02_initial_allocation_and_review_plan.md`. It defines add/reduce reviews, whole-portfolio/futures interaction and global/Russia macro regime reassessment triggers.
-
-The status of any historical futures limit order must not be inferred from the current no-open-position report; verify outstanding orders separately before new futures activity.
+- Daily performance observations begin **2026-12-04**. The initial loading day is excluded and is not treated as strategy performance.
+- User will provide daily PnL for the portfolio, SBMM and SBMX. The agent maintains a compact cumulative journal in GitHub; no oversized CSV or raw tick-level ledger.
+- Compare absolute portfolio performance with both SBMM (cash/opportunity-cost reference) and SBMX (Russian equity-market reference).
+- A long-run ambition is approximately 1.5 times the stronger benchmark return, interpreted contextually rather than as a hard pass/fail formula. Underperformance during a strong bull market is a legitimate missed-opportunity signal, but not a mandate to chase risk irrationally.
+- Portfolio drawdown guide: at -15%, reduce working risk/sizing; at -25%, reduce it further and reassess the construction; at -30%, stop opening/trading risk pending explicit review and authorization to resume. These are portfolio-level risk controls, not automatic liquidation instructions.
+- Futures feedback is evaluated quickly at trade and trade-series level. Investment decisions are assessed on a slower, event- and thesis-based horizon; daily PnL is monitored but does not mechanically grade long-term theses.
+- Separate outcome from decision quality. A profitable outcome does not validate a poor decision; a loss does not automatically invalidate a sound decision made with available information.
+- The framework deliberately avoids a rigid scalar reward function or hard-coded coefficient optimization. The agent must use contextual judgment, explain trade-offs and resist post-hoc rationalization.
+- Adjust PnL for external cash flows when present. Drawdown is measured from the peak of portfolio equity/NAV, not from a single day's PnL. Keep benchmark comparisons on aligned dates and comparable return bases; flag missing or non-comparable data rather than fabricate precision.
 
 ## Previous decision, status not reconfirmed
 
