@@ -67,7 +67,7 @@ def load_source_matrices(database_path: Path, membership: pd.DataFrame):
     source["secid"] = source["secid"].astype(str).str.upper()
     source["boardid"] = source["boardid"].astype(str).str.upper()
     source["tradedate"] = pd.to_datetime(source["tradedate"], errors="coerce")
-    numeric = ["adjusted_open", "adjusted_high", "adjusted_low", "adjusted_close", "adjusted_volume", "value"]
+    numeric = ["adjusted_open", "adjusted_high", "adjusted_low", "adjusted_close", "value"]
     for column in numeric:
         source[column] = pd.to_numeric(source[column], errors="coerce")
     source = source.dropna(subset=["secid", "boardid", "tradedate"]).copy()
