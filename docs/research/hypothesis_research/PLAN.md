@@ -114,3 +114,18 @@ Trading strategies, BUY/SELL recommendations, portfolio allocation, live executi
 
 ## 9. Expected outputs
 Versioned hypothesis passports; central registry; research-priority record; approved Stage 06 research designs; compact experiment reports under `results/`; updated evidence status and limitations.
+
+
+## 10. Model research handoff — 2026-12-03
+
+The three independent architecture proposals have been compared. The user-approved first-generation architecture is preserved in `../models/MODEL_RESEARCH_ARCHITECTURE_V1.md`.
+
+The architecture is selector-first and staged:
+1. RS 240/60 selects TOP10; first test is modest superiority to matched random TOP10, not alpha maximization.
+2. Conditional on RS surviving, realized-volatility quintiles regulate sizing from 10% at Q1 to 0% at Q5, with residual capital in cash.
+3. Conditional on the first two layers, linear and nonlinear models forecast only the direction of change in an instrument's own realized volatility and shift its sizing quintile by one.
+4. Last, Gradient Boosting with Decision Tree control supplies a binary pass/veto.
+
+The proposed RS falsification design is `../models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md`. It reuses DM-001's 240-session relative-return signal and 60-session forward relative-return target, selects TOP10, and compares against repeated random TOP10 portfolios from the same date-specific PIT cohort. It includes calendar-aware inference for overlapping 60-session outcomes, placebo controls, chronological stability, name concentration, and coverage diagnostics.
+
+**Current status:** RS falsification design awaits explicit user approval. No implementation is authorized. The intended success bar is a small, credible, stable advantage over random selection; no exceptional CAGR, Sharpe, or alpha is required. If the result is positive but imprecise, classify it as inconclusive. If no credible positive advantage exists, stop the RS branch and do not build dependent layers.
