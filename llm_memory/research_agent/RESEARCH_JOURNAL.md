@@ -191,3 +191,28 @@ The user approved transition to model research after the first cycle's three hyp
 - First model-design boundary: define targets, timestamp, horizon, PIT universe, missingness, minimal feature set, baselines, split/embargo, metrics and multiplicity before code. No portfolio optimization or live allocation in this phase.
 
 No model code has been authorized or implemented. The next immediate task is to give the user the Claude prompt for an independent proposal.
+
+
+## 2026-12-03 | First-generation architecture agreed; RS falsification proposed
+
+### Architecture decision
+After comparing the independent assistant, Claude, and user proposals, the user-approved first-generation architecture is staged and selector-first. Canonical document: `docs/research/models/MODEL_RESEARCH_ARCHITECTURE_V1.md`.
+
+1. RS selector: simple deterministic 240/60 rule; select TOP10. It is not expected to produce exceptional returns or prove alpha. The first question is whether selection is modestly but reproducibly better than matched random TOP10.
+2. Realized-volatility sizing, only if RS survives: base ten positions at 10%; Q1 volatility retains 10%, Q5 receives 0%, intermediate quintiles follow a monotonic schedule; unused capital remains cash.
+3. Volatility-direction forecast, only after the first two layers: linear vs nonlinear model, predicting only whether the instrument's own volatility rises or falls; shift the sizing quintile by one.
+4. Nonlinear veto, last: Gradient Boosting with Decision Tree control; binary pass/veto only.
+
+Do not add macro, cross-market, regime, GARCH, covariance optimization, drawdown forecasting, or portfolio optimization to the first pass by default. Each layer must demonstrate incremental usefulness before the next is built. If RS fails, do not build dependent layers; return to the remaining selector hypotheses.
+
+### RS falsification proposal
+Proposal document: `docs/research/models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md`. It is proposed for user approval and does not authorize implementation.
+
+- Reuse the DM-001 signal/target definitions: 240-session relative cumulative return, TOP10 selection, 60-session forward relative return.
+- Primary benchmark: many random TOP10 selections from the exact same date-specific PIT eligible cohort, with equal weights and identical outcome rules.
+- Compare date-level RS advantage with random selection; account for heavily overlapping 60-session outcomes using calendar-aware HAC/block bootstrap, with blocks at least 60 sessions.
+- Diagnostics: equal-weight eligible cohort, bottom-10 reverse-ranking placebo, within-date shuffled-score placebo, chronological stability, name concentration, and coverage asymmetry.
+- Success is a modest positive, dependence-aware, temporally non-fragile advantage over random. No minimum CAGR/Sharpe/absolute alpha is required. Positive but imprecise results are inconclusive; no credible positive advantage stops the RS branch.
+- Explicit caveats: 240/60 was selected after historical inspection; historical walk-forward is not fully independent confirmation. Dividend/total-return coverage and terminal missing-outcome policy must be documented before implementation.
+
+No RS implementation has been authorized or performed. Next action: user review/approval of the falsification design.
