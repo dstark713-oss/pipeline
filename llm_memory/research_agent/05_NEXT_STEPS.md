@@ -95,3 +95,33 @@ This is only version 1 of a three-version brainstorm. It is not the default arch
 - No monolithic model by default, no model choice based on fashion, no random time-series splits, no leakage across overlapping horizons.
 - No portfolio optimization, live position sizing or trading rules in the first model-research phase.
 - Preserve the distinction between candidate information, predictive validity, calibration and economic value.
+
+
+## Current stage: first-generation model architecture agreed; RS design awaiting approval
+
+Canonical architecture:
+`docs/research/models/MODEL_RESEARCH_ARCHITECTURE_V1.md`
+
+Proposed first experiment:
+`docs/research/models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md`
+
+### Immediate next step
+User reviews the RS falsification design. Do not implement until explicit approval.
+
+### Agreed sequence
+1. RS 240/60 simple deterministic selector chooses TOP10. Test whether it is modestly but credibly better than matched random TOP10 from the same date-specific PIT cohort. No requirement for exceptional returns or alpha.
+2. Only if RS survives: add realized-volatility quintile sizing from 10% at Q1 to 0% at Q5, with a predeclared monotonic intermediate schedule and residual cash.
+3. Only after the first two layers: compare linear and nonlinear forecasts of the direction of change in each instrument's own realized volatility; move the sizing quintile by one step.
+4. Last: Gradient Boosting binary veto, with Decision Tree control; pass or set position to zero.
+
+### RS evaluation guardrails
+- Random portfolios must use the exact same date-specific PIT signal-valid cohort, same count (10), equal weights, same forward 60-session outcome and missing-outcome policy.
+- Use repeated random draws, not a single lucky/unlucky sample.
+- Account for overlapping 60-session outcomes with calendar-aware inference and block resampling of at least 60 sessions.
+- Report chronological stability, name concentration, selection/outcome coverage, and placebo controls.
+- No minimum absolute return, CAGR or Sharpe threshold. The target is a small positive selection advantage over random.
+- If the result is positive but uncertain, call it inconclusive. If no credible positive advantage, stop RS and do not build downstream layers.
+- The 240/60 choice was made after historical inspection; describe historical walk-forward as not fully independent confirmation.
+- Resolve/document dividend adjustment and terminal missing-outcome handling before execution.
+
+No model code or RS experiment implementation is authorized yet.
