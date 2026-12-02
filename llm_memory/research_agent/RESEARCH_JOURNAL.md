@@ -121,3 +121,43 @@ The user reviewed the corrected RC-001 Parts 1 and 2 results and decided that th
 - Do not assume a directional effect: unusual activity could reflect either information incorporation or overextension/liquidation.
 - No ML, portfolio simulation, optimization, or trading rule in DM-002.
 - After DM-002 interpretation, transition to model research unless a concrete methodological gap emerges. Do not automatically continue to DM-004/RC-002/DM-003/RC-003.
+
+
+## STAGE 06 — DM-002 Part 1 approved and implementation published (2026-12-02)
+
+### User decision
+The user approved the DM-002 concept in full, without changes, and authorized committing the design and implementing Part 1. The approved scope remains the primary VALUE-surprise statistical test; raw VOLUME and 120-session normalization are deferred.
+
+### Frozen Part 1 design
+- PIT TOP50 membership at formation date only; full adjusted price history for the union of PIT constituents, including after TOP50 exit.
+- Daily VALUE is summed across TQBR/EQBR; adjusted close uses complete adjusted OHLC first, then TQBR, then EQBR.
+- Primary activity signal: log(VALUE) standardized by median and 1.4826 × MAD of the preceding 60 market sessions. Require at least 40 valid positive historical observations; exclude current date from baseline. Non-positive current VALUE, insufficient history, or zero/non-finite MAD yields an unavailable signal.
+- Future horizons 5/20/60; outcomes are full sums of adjacent log returns t+1 through t+H.
+- Future relative return subtracts the median outcome among matched instruments in the same activity-signal PIT cohort.
+- Controls: past relative returns 20/60/120/240, RV60, and log mean VALUE60 from the preceding 60 sessions.
+- Conditional daily cross-sectional OLS uses a common complete-case feature cohort; predictors are standardized within date. The primary estimand is the mean daily activity coefficient.
+- Calendar-aware HAC uses lag H−1 and retains missing calendar positions. HAC p-values require at least 30 valid daily estimates. BH correction is applied across the three horizons for the primary coefficient family.
+- Supporting Rank IC and Q5−Q1 analyses use the activity-signal cohort and separate three-horizon BH families. Broad-period estimates are diagnostics only.
+- No ML, portfolio simulation, threshold optimization, or trading/allocation rules.
+
+### Implementation published
+Design: `docs/research/hypothesis_research/designs/DM002_PART1_DESIGN.md`
+
+Modular code:
+- `scripts/experiments/dm002/part1/config.py`
+- `data.py`: read-only SQLite source loading, PIT membership, board aggregation and adjacent returns.
+- `features.py`: activity surprise, past-return controls, RV60 and trailing VALUE liquidity.
+- `statistics.py`: cross-sectional quintiles, conditional OLS, calendar-aware HAC and BH.
+- `reporting.py`: summary, period diagnostics and report generation.
+- `run.py`: CLI/orchestration.
+- `tests/test_part1.py`: synthetic tests for forward-return timing/gaps, activity baseline, zero MAD, quintile determinism, calendar HAC, signal-vs-regression cohorts, and conditional regression.
+- `README.md`: execution contract and commands.
+
+Expected outputs are directed to `data/interim/dm002_part1/` and `docs/research/hypothesis_research/results/dm002/`.
+
+### Execution status and limitations
+- Code and design have been published to main.
+- The assistant did not execute the repository test suite or run the experiment against the user's local SQLite/Parquet data.
+- The user must run the tests and experiment locally, then push generated reports and summaries.
+- Do not treat code publication as test success or empirical evidence.
+- Do not begin raw VOLUME / 120-session robustness, portfolio simulation, or modeling until Part 1 results are reviewed and scope is explicitly agreed.
