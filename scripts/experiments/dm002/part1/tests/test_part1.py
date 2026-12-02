@@ -24,6 +24,14 @@ class DM002Part1Tests(unittest.TestCase):
         self.assertAlmostEqual(future.iloc[1, 0], 0.03 + 0.04)
         self.assertTrue(np.isnan(future.iloc[-1, 0]))
 
+
+    def test_future_returns_do_not_bridge_missing_sessions(self):
+        index = pd.date_range("2020-01-01", periods=5, freq="B")
+        returns = pd.DataFrame({"AAA": [0.01, 0.02, np.nan, 0.04, 0.05]}, index=index)
+        future = build_future_returns(returns, horizon=2)
+        self.assertTrue(np.isnan(future.iloc[0, 0]))
+        self.assertTrue(np.isnan(future.iloc[1, 0]))
+
     def test_activity_surprise_excludes_current_observation_from_baseline(self):
         history = np.arange(1, 61, dtype=float)
         values = pd.DataFrame({"AAA": np.append(history, 1000.0)})
