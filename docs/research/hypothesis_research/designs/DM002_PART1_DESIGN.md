@@ -2,7 +2,7 @@
 ## Daily VALUE surprise and future relative returns
 
 **Stage:** 06 — Research Design & Method Selection  
-**Status:** approved by user; implementation in progress  
+**Status:** approved by user; implementation published; local execution pending  
 **Scope:** primary statistical test of the registered DM-002 hypothesis. No predictive ML model, portfolio simulation, trading signal, or economic backtest.
 
 ## 1. Research question
