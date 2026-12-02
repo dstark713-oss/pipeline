@@ -183,3 +183,15 @@
 - Added `docs/research/models/MODEL_RESEARCH_ASSISTANT_PROPOSAL_V1.md` as the assistant's user-approved independent proposal, explicitly not the final architecture.
 - Recorded the three-version process: assistant, independent Claude proposal, user proposal; compare only after all exist, without first-version anchoring.
 - No model design has been finalized and no model code has been authorized or implemented.
+
+
+## 2026-12-03 | First-generation architecture and RS falsification plan
+
+- Compared the independent assistant, Claude, and user architecture proposals.
+- Added the user-approved staged architecture at `docs/research/models/MODEL_RESEARCH_ARCHITECTURE_V1.md`: RS TOP10 selector; conditional realized-volatility sizing; conditional volatility-direction forecast; final binary nonlinear ML veto.
+- Recorded the key objective: RS need only be modestly and credibly better than random selection; no exceptional alpha or absolute-return target is required at this stage.
+- Added `docs/research/models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md` as a proposed, not-yet-approved design.
+- The RS test uses the DM-001 240/60 definitions, TOP10 selection, and repeated matched random TOP10 benchmarks from the same PIT cohort; inference accounts for overlapping 60-session outcomes.
+- Added reverse-ranking and shuffled-score placebos, temporal/name concentration checks, and outcome-coverage diagnostics.
+- Recorded that 240/60 was selected after historical inspection, so historical walk-forward is not fully independent confirmation.
+- No RS code or model implementation was authorized or executed. Awaiting user approval of the falsification design.
