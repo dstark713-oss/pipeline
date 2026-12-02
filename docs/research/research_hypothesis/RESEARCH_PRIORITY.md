@@ -1,6 +1,6 @@
 # Research Priority
 
-Last updated: 2026-11-27
+Last updated: 2026-12-02
 
 This is an order of research readiness and strategic value, not a ranking of proven profitability. Priority does not imply empirical support.
 
@@ -30,4 +30,4 @@ This is an order of research readiness and strategic value, not a ranking of pro
 6. Risk of confounding, selection bias, and multiple-testing false positives.
 7. Implementation feasibility and likely net value after costs.
 
-The order can change only with explicit reasoning and recorded evidence. Do not prioritize merely because a hypothesis is easy to calculate.
+The order can change only with explicit reasoning and recorded evidence. Do not prioritize merely because a hypothesis is easy to calculate. DM-001 is paused and RC-001 Parts 1 and 2 have been reviewed; DM-002 is the active Stage 06 experiment. The user intends to transition to model research after DM-002 is reviewed, without automatically running the second-cycle hypotheses.
