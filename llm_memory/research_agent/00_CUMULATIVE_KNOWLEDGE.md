@@ -243,3 +243,30 @@ The user approved the DM-002 concept without modifications and authorized implem
 
 ### Execution boundary
 The implementation is published, but tests and the full-data experiment have not been executed by the assistant. User-side execution and pushed outputs are required before empirical interpretation. No claim of test success or empirical support is recorded.
+
+
+## Model research transition — 2026-12-03
+
+The first research cycle has been reviewed and the user approved transition to model research.
+
+### Evidence status
+- **DM-001:** preliminary in-sample cross-sectional relative-return association, concentrated in long formation windows. Paused by user decision; not validated out of sample, causal, alpha or economic value.
+- **RC-001:** Part 1 shows strong cross-sectional past/future realized-volatility ranking association (nine positive BH-significant combinations; mean IC ~0.337–0.496). This is not yet a calibrated absolute forecast. Part 2 offers historical comparative support for excluding high-RV names and retaining released capital in zero-yield cash at selected horizons, but results are gross, not statistically compared, and not a live rule.
+- **DM-002:** primary VALUE-surprise specification shows no convincing incremental activity information. Conditional beta, Rank IC and Q5-Q1 are insignificant for H=5/20/60. Exclude activity surprise from the initial core model features. Period sign reversal is descriptive only.
+
+### Three-version model architecture process
+The user approved the assistant's independent proposal as one of three independent versions. Canonical file:
+`docs/research/models/MODEL_RESEARCH_ASSISTANT_PROPOSAL_V1.md`
+
+Do not treat it as the default foundation. Claude must receive an independent task prompt that does not reveal this proposal; the user also prepares a separate version. Compare only after all three are ready. Either rebuild a consolidated architecture from the strongest elements or retain the three proposals with explicit priorities and reasons.
+
+The assistant proposal separates:
+- Relative Opportunity / Relative Strength (first priority).
+- Risk State (first priority).
+- Market Regime (second priority).
+- Cross-Market Transmission (second priority).
+- Capital Allocation (deferred downstream).
+
+Proposed sequence: baseline A/B capabilities; incremental C/D context; combine only validated components and then perform separate economic validation. Candidate model ladder: simple baselines, OLS/Ridge/Elastic Net, then Gradient Boosting/Random Forest challengers. Validation requires chronological walk-forward, purge/embargo for overlapping outcomes, training-only transformations, PIT integrity, calendar-aware inference, baseline comparisons, coverage and temporal stability.
+
+These are proposal elements, not final decisions. Target definitions, horizons, model count, split schedule, and integration strategy remain open until the three-version comparison and formal design approval.
