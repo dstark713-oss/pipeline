@@ -28,6 +28,7 @@ def build_summaries(daily: pd.DataFrame, regressions: pd.DataFrame):
                 "valid_dates": int(np.isfinite(values).sum()),
                 "mean_cross_section_n": float(subset.loc[subset[count_column].gt(0), count_column].mean()) if subset[count_column].gt(0).any() else np.nan,
                 "mean_outcome_coverage": float(daily.loc[daily["future_horizon"].eq(horizon), "coverage"].mean()),
+                **{f"mean_future_{q.lower()}": float(daily.loc[daily["future_horizon"].eq(horizon), f"mean_future_{q.lower()}"].mean()) if f"mean_future_{q.lower()}" in daily and daily.loc[daily["future_horizon"].eq(horizon), f"mean_future_{q.lower()}"].notna().any() else np.nan for q in ("Q1", "Q2", "Q3", "Q4", "Q5")},
                 "hac_se": inference["se"], "hac_t": inference["t_stat"],
                 "p_value": inference["p_value"],
             })
