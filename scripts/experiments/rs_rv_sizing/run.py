@@ -63,7 +63,9 @@ def main():
 
     membership = load_membership(args.membership)
     tickers = sorted(membership["secid"].unique().tolist())
-    prices, calendar = load_adjusted_prices(args.db, tickers)
+    prices, calendar = load_adjusted_prices(
+        args.db, tickers, end_date=membership["tradedate"].max()
+    )
     adjacent_returns = build_adjacent_log_returns(prices)
     portfolio_returns, stale, terminal = mark_portfolio_returns(prices)
 
