@@ -23,7 +23,9 @@ def load_membership(path: Path) -> pd.DataFrame:
     return frame
 
 
-def load_adjusted_prices(database: Path, tickers: list[str]) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
+def load_adjusted_prices(
+    database: Path, tickers: list[str], end_date: pd.Timestamp
+) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
     if not database.exists():
         raise FileNotFoundError(f"Adjusted-price database not found: {database}")
     if not tickers:
@@ -43,17 +45,17 @@ def load_adjusted_prices(database: Path, tickers: list[str]) -> tuple[pd.DataFra
         select = ", ".join(f'"{columns[name]}" AS "{name}"' for name in fields)
         bars = pd.read_sql_query(
             f'SELECT {select} FROM "adjusted_daily_bars" '
-            f'WHERE tradedate >= ? AND boardid IN ({board_marks}) '
+            f'WHERE tradedate >= ? AND tradedate <= ? AND boardid IN ({board_marks}) '
             f'AND secid IN ({ticker_marks}) AND secid NOT IN ({excluded_marks}) '
             "ORDER BY tradedate, secid, boardid",
             conn,
-            params=["2004-01-01", *BOARDS, *tickers, *EXCLUDED_TICKERS],
+            params=["2004-01-01", pd.Timestamp(end_date).strftime("%Y-%m-%d"), *BOARDS, *tickers, *EXCLUDED_TICKERS],
         )
         calendar_frame = pd.read_sql_query(
             f'SELECT DISTINCT tradedate FROM "adjusted_daily_bars" '
-            f'WHERE tradedate >= ? AND boardid IN ({board_marks}) ORDER BY tradedate',
+            f'WHERE tradedate >= ? AND tradedate <= ? AND boardid IN ({board_marks}) ORDER BY tradedate',
             conn,
-            params=["2004-01-01", *BOARDS],
+            params=["2004-01-01", pd.Timestamp(end_date).strftime("%Y-%m-%d"), *BOARDS],
         )
 
     if bars.empty or calendar_frame.empty:
