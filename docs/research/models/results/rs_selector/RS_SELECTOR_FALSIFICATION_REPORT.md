@@ -1,3 +1,5 @@
+> **SUPERSEDED FOR INFERENCE (2026-12-04):** This report records the initial run with HAC lag 59 and 60-session bootstrap blocks. Those settings do not cover dependence from the rolling 240-session formation history. Keep the point estimate as descriptive history only; do not use the reported p-values, confidence interval, non-overlapping p-value, or period p-values as confirmatory evidence. The corrected runner now uses HAC lag 299 and bootstrap blocks of 300, with predeclared sensitivities. Corrected local rerun is pending.
+
 # RS selector 240/60 — falsification report
 
 ## Primary result
