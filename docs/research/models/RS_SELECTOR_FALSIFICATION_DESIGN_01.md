@@ -1,6 +1,6 @@
 # RS Selector — Falsification Design Proposal 01
 
-**Status:** proposed research design for user review; not yet approved for implementation.
+**Status:** user-approved and implemented; local execution pending.
 **Date:** 2026-12-03
 **Architecture parent:** `MODEL_RESEARCH_ARCHITECTURE_V1.md`
 **Existing statistical specification:** `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`
@@ -39,7 +39,7 @@ For every formation date:
 5. Apply the same formation date, 60-session outcome window, price/outcome availability rules, and missing-outcome treatment.
 6. Compare the RS TOP10's mean future relative return with the distribution of random TOP10 mean future relative returns.
 
-The random draw must never use future outcomes, future PIT membership, or any information unavailable at t. Use a fixed, recorded random seed and enough draws to make Monte Carlo error negligible relative to date-to-date uncertainty. The final draw count is to be fixed in the implementation design, not tuned after seeing the result.
+Random portfolios are uniform samples without replacement from the signal-valid formation-date PIT cohort. To accelerate without weakening the benchmark, the expected mean of a random TOP10 is calculated exactly as the cohort mean whenever all future outcomes are observed; its finite-population standard error is also exact. Only dates with incomplete future outcomes use vectorized Monte Carlo (10,000 draws, fixed seed), because the observed-name denominator then varies by draw. Future outcomes and future membership never enter signal formation or selection.
 
 The primary date-level effect is:
 
@@ -122,4 +122,4 @@ Do not add post-hoc controls or alternative features to rescue a failed result. 
 
 This document proposes the first falsification experiment only. It does not authorize implementation.
 
-After user approval, implementation should be modular, with one launcher, synthetic tests for timing/PIT/randomization/coverage, machine-readable outputs separated from the human-readable report, and no portfolio optimization. The report should answer one question: is this simple RS TOP10 selector modestly but credibly better than random selection?
+Implementation: scripts/experiments/rs_selector/01_rs_selector_falsification.py; synthetic tests: scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py. The runner uses vectorized calculations, bounded-memory bootstrap batches, and separate machine-readable and human-readable outputs. Local execution remains pending.
