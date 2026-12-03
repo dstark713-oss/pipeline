@@ -169,26 +169,26 @@ Review the design with the user and resolve only the explicit approval gates: (1
 
 ML is not the next step. Layer 3 own-volatility direction forecast (linear vs nonlinear) is deferred until Layer 2 has been tested. Layer 4 Gradient Boosting veto with Decision Tree control is later still. If Layer 2 fails, do not build dependent ML layers.
 
-## Current authoritative stage (updated 2026-12-04): Layer 2 report-generation bug fixed; rerun required
+## Current authoritative stage (updated 2026-12-04): Layer 2 reviewed; prepare Layer 3 design
 
-RS 240/60 TOP10 is frozen. Layer 2 RV60 sizing package is implemented; the user's full local run reached stage [7/7] but crashed during report aggregation, not during A/B/C portfolio simulation.
+RS 240/60 TOP10 remains frozen. The Layer 2 full-history run is now pushed and reviewed. Canonical interpretation:
+`docs/research/models/results/rs_rv_sizing/LAYER2_REVIEW_01.md`.
 
-### Diagnosed crash
-In run.py, random_metrics includes the boolean metric path_complete. The generic .agg() applied 5th/95th quantiles to every column. Pandas/NumPy quantile interpolation attempts subtraction between boolean values and raises:
-TypeError: numpy boolean subtract, the '-' operator is not supported.
+### Layer 2 verdict
+- B RV60 sizing vs A equal-weight RS TOP10: annualized volatility 10.70% vs 27.43% (-16.73 pp); MDD -46.57% vs -74.56% (28.0 pp shallower); CAGR 1.39% vs 3.76%; Sharpe 0.183 vs 0.275; Calmar 0.0299 vs 0.0505.
+- Mean invested weight only 40.88%, cash 59.12%. This is substantial de-risking, not a risk-adjusted return improvement.
+- Paired mean-return HAC p=.201; block60/120 mean-difference intervals include zero. Do not call the CAGR difference statistically established.
+- B's annualized volatility was below all 250 randomized permutations of the exact date-specific weight multiset across the same RS names (reported percentile 0.0%). This is evidence that the RV-to-weight assignment specifically suppresses realized volatility beyond cash/weight multiset alone.
+- Yet B CAGR percentile vs random=50.0%, Sharpe percentile=52.8%, MDD raw percentile=34.8%; B does not show superior return, Sharpe or drawdown versus random assignment. The C daily mean-path HAC comparison is p=.934. Randomization percentiles are finite-simulation diagnostics, not confirmatory p-values.
+- Periods show lower volatility/MDD under B throughout, but no stable CAGR uplift. Full coverage is marked-price coverage; both A/B report 18 missed-signal rebalance dates.
+- Layer 2 status: **retain as static volatility-suppression baseline, not a validated or generally superior allocation strategy**.
 
-### Patch committed
-Commit: 9c8a3b2693d02800e3b1abf9ff06200d7f403b68
-- Quantile summary now includes only numeric, non-boolean metric columns.
-- Boolean fields are summarized separately as true_count, n, true_share in random_control_boolean_summary.csv.
-- No boolean-to-float coercion for percentile summaries.
+### Next action: Layer 3 design proposal only
+Prepare a falsification design for predicting the direction of change in each selected instrument's own realized volatility and moving the current sizing quintile one notch up/down. Compare:
+1. frozen static Layer 2 B;
+2. proposed forecast-adjusted sizing;
+3. a no-skill/random direction or equivalent matched control preserving the adjustment frequency and exposure distribution.
 
-The traceback places the failure after random-control simulations, at stage 7 report writing. Still rerun the corrected command to regenerate consistent artifacts; do not assume all output files from the failed run are complete.
+The design must measure whether forecast information improves risk/return efficiency (Sharpe/Calmar, drawdown and return retained), not merely lowers volatility or increases cash. Define the own-RV-change target, information timing, chronological validation with overlap purging/embargo, training-only transformations, baseline/control, coverage, inference and stop criteria before implementation. Keep the experiment modular and budget-aware. No code until user approves the design. Layer 4 remains deferred.
 
-### User action
-1. git pull
-2. python -m unittest discover -s scripts/experiments/rs_rv_sizing/tests -v
-3. python -m scripts.experiments.rs_rv_sizing.run
-4. Push generated report and outputs for review.
-
-The assistant inspected the exact runner, portfolio metrics schema and traceback; patched and committed the bug. It has not run the user's full SQLite/Parquet experiment or tests. No Layer 3/4 modeling until Layer 2 results are reviewed.
+Assistant reviewed the pushed compact artifacts and source code; did not rerun local SQLite/Parquet.
