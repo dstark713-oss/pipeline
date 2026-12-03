@@ -1,6 +1,6 @@
 # RS Selector — Falsification Design Proposal 01
 
-**Status:** user-approved and implemented; local execution pending.
+**Status:** user-approved; initial run reviewed; long-dependence inference correction implemented; corrected local rerun pending.
 **Date:** 2026-12-03
 **Architecture parent:** `MODEL_RESEARCH_ARCHITECTURE_V1.md`
 **Existing statistical specification:** `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`
@@ -63,7 +63,11 @@ Do not add a large battery of alternative selectors in this first experiment. If
 The signal may be calculated on each eligible formation date, but adjacent 60-session outcomes overlap heavily. The analysis must not treat daily formation dates as independent observations.
 
 - Preserve the full market-session calendar, including dates with missing cross-sectional results.
-- Use calendar-aware HAC and/or moving-block bootstrap over contiguous calendar dates. Block length must be at least the 60-session outcome horizon; a longer predeclared sensitivity may be included.
+- Preserve the full market calendar for inference. The date-level effect at t uses both a 240-session formation history and a 60-session forward outcome, so its full information window spans 300 sessions. Daily observations can therefore remain dependent through lag 299, not merely lag 59.
+- Primary HAC/Newey–West bandwidth: 299 calendar sessions. Predeclared sensitivity: 59/119/239/299.
+- Primary circular moving-block bootstrap length: 300 calendar sessions. Predeclared sensitivity: 60/120/240/300. Keep missing calendar positions in the resampling series.
+- Report period-level HAC estimates at the same four bandwidths; period estimates are descriptive stability diagnostics, not separate pass/fail tests.
+- The fixed-offset non-overlapping diagnostic samples every 60th calendar date. This removes overlap in the 60-session outcome only partially: the 240-session formation windows still overlap across up to four sampled lags. Use HAC lag 4 for this diagnostic, not lag 59.
 - Also report a non-overlapping 60-session-origin diagnostic, with the origin offset fixed before execution. It is a low-frequency stability check, not a second primary test.
 - Report the number of dates, eligible cohort size, selected names, matched outcomes, and coverage at each stage.
 - Report effect size in basis points of 60-session relative log return, confidence interval, median date-level advantage, share of dates with positive advantage, and fold-level results.
@@ -86,7 +90,7 @@ The pass criterion is deliberately modest and selector-specific.
 
 RS survives only if:
 1. The average out-of-sample RS advantage over matched random TOP10 is positive.
-2. Dependence-aware uncertainty supports a positive advantage, rather than a result driven by overlapping observations treated as independent.
+2. Both primary dependence-aware checks support a positive advantage: HAC lag 299 has p<0.05 and the 300-session block-bootstrap 95% interval has a positive lower bound. Sensitivity bandwidths must be shown alongside the primary estimate.
 3. The direction is not entirely explained by one short subperiod or one/few selected instruments.
 4. Coverage and missing-outcome patterns do not materially favor RS over the random portfolios.
 
@@ -120,6 +124,6 @@ Do not add post-hoc controls or alternative features to rescue a failed result. 
 
 ## 10. Decision boundary
 
-This document proposes the first falsification experiment only. It does not authorize implementation.
+The original implementation and first user-run are complete. The initial run used HAC lag 59 and bootstrap blocks of 60; those settings were insufficient for the 240+60-session information span and must not be used as confirmatory inference. The corrected runner implements the dependence specification above. Its corrected local rerun is pending.
 
-Implementation: scripts/experiments/rs_selector/01_rs_selector_falsification.py; synthetic tests: scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py. The runner uses vectorized calculations, bounded-memory bootstrap batches, and separate machine-readable and human-readable outputs. Local execution remains pending.
+Implementation: scripts/experiments/rs_selector/01_rs_selector_falsification.py; synthetic tests: scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py. The runner uses vectorized calculations, bounded-memory bootstrap batches, and separate machine-readable and human-readable outputs. The corrected local execution remains pending.
