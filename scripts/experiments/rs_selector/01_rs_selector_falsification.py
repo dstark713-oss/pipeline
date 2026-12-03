@@ -110,7 +110,7 @@ def hac(x,lag=H-1):
  m=float(np.nanmean(x)); e=x-m; lr=float(np.nanmean(e[ok]**2)); q=min(lag,len(x)-1)
  for j in range(1,q+1):
   pair=np.isfinite(e[j:])&np.isfinite(e[:-j])
-  if pair.any(): lr+=2*(1-j/(q+1))*float(np.mean(e[j:][pair]*e[:-j][pair]))
+  if pair.any(): lr+=2*(1-j/(q+1))*float(np.sum(e[j:][pair]*e[:-j][pair])/n)
  se=float(np.sqrt(max(lr,0)/n))
  if not np.isfinite(se) or se<=0: return {"n":n,"mean":m,"se":se,"t_stat":np.nan,"p_value":np.nan}
  t=m/se
