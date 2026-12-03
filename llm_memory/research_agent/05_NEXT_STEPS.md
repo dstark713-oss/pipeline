@@ -1,6 +1,6 @@
 # Research Agent — Next Steps
 
-## Current stage: Stage 06 — DM-002 Part 1 implementation published; user run pending
+## Current stage: RS 240/60 selector falsification — final HAC correction rerun pending
 
 The user approved the DM-002 concept without revisions. The formal Part 1 design and modular implementation are now published in the pipeline repository. The next action is for the user to run the synthetic tests and the experiment locally, then push the generated report and summaries for review.
 
@@ -135,7 +135,7 @@ The code is published, but neither tests nor the full-data experiment have been 
 
 ## Current authoritative stage: RS 240/60 dependence correction (2026-12-04)
 
-The initial user-run RS result had a positive point estimate (+135.74 bp per 60-session relative outcome), but inference used HAC lag 59 and 60-session bootstrap blocks. This did not account for dependence from the rolling 240-session formation history. Treat the original p-value/CI as non-confirmatory; preserve the point estimate as descriptive only.
+The initial user-run RS result had a positive point estimate (+135.74 bp per 60-session relative outcome), but inference first used HAC lag 59 and 60-session bootstrap blocks. The subsequent long-dependence rerun used lag 299/block 300 and retained a positive bootstrap interval. However, a second code review found that HAC lag covariances with missing calendar observations were normalized by the number of available lagged pairs instead of the valid sample size. The latest HAC standard error and p-values are provisional; do not accept RS yet.
 
 The approved correction is implemented in the existing RS runner:
 - Primary HAC lag 299; sensitivity 59/119/239/299.
@@ -144,4 +144,4 @@ The approved correction is implemented in the existing RS runner:
 - Fixed-offset 60-session sampled-origin diagnostic uses HAC lag 4 because formation histories still overlap.
 - Pass requires both primary HAC p<0.05 and positive lower bound of the 300-session bootstrap interval.
 
-Next action: pull latest main, run the RS synthetic tests, rerun the experiment, then push updated report/CSVs/metadata. The new output docs/research/models/results/rs_selector/inference_sensitivity.csv is required. No Layer 2 volatility sizing until corrected results are reviewed. The assistant has not executed the tests or full-data rerun.
+Next action: pull latest main, run the RS synthetic tests, rerun the experiment, then push updated report/CSVs/metadata. A new synthetic test explicitly checks HAC normalization with missing calendar dates. Bootstrap code is unchanged by this second correction, but all summary files should be regenerated from one consistent run. No Layer 2 volatility sizing until the corrected HAC and bootstrap outputs are reviewed. The assistant has not executed the tests or full-data rerun.
