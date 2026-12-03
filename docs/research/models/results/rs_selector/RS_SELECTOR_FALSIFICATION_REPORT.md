@@ -1,3 +1,5 @@
+> **PROVISIONAL, NOT ACCEPTED (2026-12-04):** This run used HAC lag 299 and 300-session bootstrap blocks, but subsequent code review found that the HAC lag-covariance terms were normalized by the number of available lagged pairs rather than by the number of valid observations in the sample mean. The HAC standard error and p-values below are therefore provisional and must be recalculated with the corrected runner. The bootstrap is unaffected by this specific defect; its 300-session 95% interval remains positive. Do not advance to Layer 2 until the corrected report is pushed and reviewed.
+
 # RS selector 240/60 — falsification report
 
 ## Primary result
