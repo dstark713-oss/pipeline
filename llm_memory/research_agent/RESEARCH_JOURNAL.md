@@ -289,3 +289,32 @@ Core experiment: same frozen RS TOP10 and same dates; compare equal 10% weights 
 The proposal uses existing RV60 construction, no lookback/schedule search, and no ML. Report CAGR, realized volatility, MDD, Sharpe/Calmar, cash/invested exposure, turnover, coverage and terminal-event exposure. The remaining decision before approval is the exact pass criterion for the return/risk trade-off, plus confirmation of the proposed missing-RV treatment and fixed rebalance offset.
 
 ML remains downstream: only after Layer 2 evaluation, Layer 3 forecasts direction of change in each instrument's own RV; Layer 4 is a later binary veto. Do not start ML now.
+
+## 2026-12-04 | Layer 2 RV60 sizing approved and implemented
+
+### User decision
+The user approved implementation of the Layer 2 experiment with two explicit changes to the proposal:
+- Do not predefine a numeric compromise between risk reduction and return sacrifice. Inspect the realized risk-profile changes and decide from the evidence after the run. This is exploratory decision-making, not confirmatory testing against a predeclared numeric success threshold.
+- If a selected RS name has missing RV60, retain its baseline 10% weight and flag it. Missing volatility data is not a sell signal.
+
+Rebalance timing is mechanically anchored at the first valid RS TOP10 date, then every 60 source-calendar sessions. The signal is formed after close t; positions earn returns from t+1.
+
+### Frozen implementation
+Published modular package: `scripts/experiments/rs_rv_sizing/`
+- `config.py`: 240-session RS, RV60, 60-session rebalance, TOP10, weights 10/7.5/5/2.5/0, 250 randomized assignments, fixed seed.
+- `data.py`: read-only SQLite adjusted-price loading, PIT membership, strict adjacent log returns, established RC-001 pause/terminal marking.
+- `signals.py`: frozen RS TOP10 selection and balanced RV60 rank quintiles across the full signal-valid PIT TOP50 cohort; SECID resolves ties.
+- `portfolio.py`: equal-weight A, RV-sized B, randomized weight-assignment C; fixed quantities between rebalances, cash accounting, turnover and path metrics.
+- `inference.py`: calendar-preserving HAC and circular block bootstrap (60 primary / 120 sensitivity).
+- `run.py`: experiment orchestration and report generation.
+- `tests/test_layer2.py`: six synthetic tests.
+- `README.md`: run instructions and experiment contract.
+
+A/B use the same frozen RS TOP10 names and dates. C permutes the exact date-specific B weight multiset across those same ten names, preserving invested capital and cash share. The random control uses 250 fixed-seed full-path permutations.
+
+The 240-session warm-up history is retained when calculating the first RS signal; portfolio return paths begin at PIT membership start. Signal RV uses strict adjacent adjusted-close log returns. Portfolio marking follows RC-001: carry the last valid close through pauses, recognize the cumulative move on resumption, and infer zero recovery after 60 source sessions without a later valid quote. The latter remains a proxy, not an official delisting feed.
+
+### Validation and execution boundary
+Six synthetic tests passed in the assistant's scratch environment. Syntax compilation also passed. These checks do not use the user's local SQLite/Parquet history. The assistant has not run the full experiment against the user's data. Next action is user-side pull, test execution and full experiment run, then push outputs for review.
+
+No Layer 3 volatility-direction model is authorized before Layer 2 results are reviewed.
