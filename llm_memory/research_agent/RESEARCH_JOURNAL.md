@@ -260,3 +260,10 @@ The user approved implementing the correction. The RS signal and target, PIT coh
 - A positive primary verdict requires both HAC p<0.05 at lag 299 and a positive lower bound of the 300-session block-bootstrap 95% interval.
 
 New machine output: inference_sensitivity.csv. The design, README, runner and synthetic tests were updated. The corrected full-data run has not yet been executed by the assistant or the user. User must pull, run tests and rerun the experiment, then push updated outputs. Do not start volatility sizing / Layer 2 before reviewing the corrected inference. No new selector, feature, horizon, or parameter search was introduced.
+
+
+## 2026-12-04 | Second RS inference review: HAC missing-date normalization
+
+After the user pushed the 299-lag / 300-block rerun, code review found a second issue in the HAC implementation. The lag-j term averaged products only over available lagged pairs, then divided the long-run variance by the number of valid observations. With missing calendar dates this does not use a consistent denominator. The corrected estimator uses the sum of valid centered lagged products divided by the valid sample size, so the final variance of the sample mean has the appropriate normalization. The circular block-bootstrap code is unchanged by this defect.
+
+Committed correction: HAC pair-product sum / n_valid; added a synthetic unit test with an explicit hand-calculated expected standard error. Updated README and design. The pushed report is marked provisional: its HAC SE/p-values must be recalculated; its 300-session bootstrap interval is unaffected by this specific code correction but the joint pass gate remains open. Latest user action: pull main, run the RS tests and full experiment, then push regenerated report and CSVs. No Layer 2 until review. Assistant has not run the local test suite or user's full data.
