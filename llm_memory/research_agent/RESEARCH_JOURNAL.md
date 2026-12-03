@@ -318,3 +318,19 @@ The 240-session warm-up history is retained when calculating the first RS signal
 Six synthetic tests passed in the assistant's scratch environment. Syntax compilation also passed. These checks do not use the user's local SQLite/Parquet history. The assistant has not run the full experiment against the user's data. Next action is user-side pull, test execution and full experiment run, then push outputs for review.
 
 No Layer 3 volatility-direction model is authorized before Layer 2 results are reviewed.
+
+
+## 2026-12-04 | Layer 2 report-writer crash: boolean quantile aggregation
+
+User executed the full Layer 2 run through stage 7/7. The simulation completed; report generation crashed while summarizing the 250 randomized-control metric rows. calculate_metrics() includes the boolean field path_complete. Generic DataFrame aggregation with quantile interpolation attempted arithmetic on booleans and raised NumPy TypeError: boolean subtract.
+
+Fix committed to scripts/experiments/rs_rv_sizing/run.py:
+- Restrict mean/median/p05/p95 aggregation to numeric non-boolean columns.
+- Write boolean diagnostics separately as true count, n, and true share to random_control_boolean_summary.csv.
+- Do not silently cast boolean status to 0/1 and interpolate it as a metric distribution.
+
+The crash occurred after A/B/C simulation, at report aggregation. The traceback does not prove that every prior output was fully written or internally complete; rerun the corrected command to regenerate a consistent artifact set.
+
+Commit: 9c8a3b2693d02800e3b1abf9ff06200d7f403b68.
+
+Assistant inspected the runner and metric schema from GitHub and patched the exact failing stage. It did not execute the full local dataset run or the user's test suite. User should pull, run synthetic tests, then rerun the full Layer 2 experiment and push outputs for review.
