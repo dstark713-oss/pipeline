@@ -169,27 +169,26 @@ Review the design with the user and resolve only the explicit approval gates: (1
 
 ML is not the next step. Layer 3 own-volatility direction forecast (linear vs nonlinear) is deferred until Layer 2 has been tested. Layer 4 Gradient Boosting veto with Decision Tree control is later still. If Layer 2 fails, do not build dependent ML layers.
 
-## Current authoritative stage (updated 2026-12-04): Layer 2 RV60 sizing implementation published
+## Current authoritative stage (updated 2026-12-04): Layer 2 report-generation bug fixed; rerun required
 
-**Layer 1 RS 240/60 TOP10 is frozen.** No further RS tests or parameter mining.
+RS 240/60 TOP10 is frozen. Layer 2 RV60 sizing package is implemented; the user's full local run reached stage [7/7] but crashed during report aggregation, not during A/B/C portfolio simulation.
 
-Layer 2 design is approved and implementation is published:
-- Design: `docs/research/models/LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md`
-- Package: `scripts/experiments/rs_rv_sizing/`
-- Run tests: `python -m unittest discover -s scripts/experiments/rs_rv_sizing/tests -v`
-- Run experiment: `python -m scripts.experiments.rs_rv_sizing.run`
+### Diagnosed crash
+In run.py, random_metrics includes the boolean metric path_complete. The generic .agg() applied 5th/95th quantiles to every column. Pandas/NumPy quantile interpolation attempts subtraction between boolean values and raises:
+TypeError: numpy boolean subtract, the '-' operator is not supported.
 
-Frozen setup:
-- A: equal-weight 10% across the frozen RS TOP10.
-- B: RV60 quintiles from full signal-valid PIT TOP50; Q1/Q2/Q3/Q4/Q5 weights 10/7.5/5/2.5/0%; unused capital stays in zero-yield cash.
-- Missing RV60 for a selected name: retain 10% baseline weight and flag it.
-- C: 250 fixed-seed permutations of B's exact date-specific weight multiset across the same RS TOP10 names.
-- First rebalance is the first valid RS TOP10 date; next rebalance every 60 source-calendar sessions. Signal after close; earn returns from next session.
-- Keep the 2004 warm-up history for the 240-session formation calculation; portfolio path starts at PIT membership start.
-- Quantities remain fixed between rebalances; weights drift.
+### Patch committed
+Commit: 9c8a3b2693d02800e3b1abf9ff06200d7f403b68
+- Quantile summary now includes only numeric, non-boolean metric columns.
+- Boolean fields are summarized separately as true_count, n, true_share in random_control_boolean_summary.csv.
+- No boolean-to-float coercion for percentile summaries.
 
-User explicitly does not want a numeric return/risk compromise pre-fixed. After seeing A/B/C results, review volatility, MDD, CAGR, Sharpe/Calmar, cash share, turnover, temporal stability and randomized control, then decide whether the trade-off is useful. Treat this as exploratory decision-making, not confirmatory evidence from a predeclared success threshold.
+The traceback places the failure after random-control simulations, at stage 7 report writing. Still rerun the corrected command to regenerate consistent artifacts; do not assume all output files from the failed run are complete.
 
-Six synthetic tests and syntax compilation passed in the assistant's scratch environment. No full local SQLite/Parquet experiment has been run by the assistant. The user must pull main, run tests and the experiment, then push the report, summaries, metadata and machine outputs for review.
+### User action
+1. git pull
+2. python -m unittest discover -s scripts/experiments/rs_rv_sizing/tests -v
+3. python -m scripts.experiments.rs_rv_sizing.run
+4. Push generated report and outputs for review.
 
-Do not start Layer 3 own-volatility direction forecasting or Layer 4 ML veto until Layer 2 results have been reviewed.
+The assistant inspected the exact runner, portfolio metrics schema and traceback; patched and committed the bug. It has not run the user's full SQLite/Parquet experiment or tests. No Layer 3/4 modeling until Layer 2 results are reviewed.
