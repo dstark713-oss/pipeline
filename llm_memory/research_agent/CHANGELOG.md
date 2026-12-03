@@ -260,3 +260,13 @@ Committed correction: HAC pair-product sum / n_valid; added a synthetic unit tes
 - Updated runner to calculate mean/median/p05/p95 only for numeric non-boolean columns and emit separate boolean count/share summary.
 - Commit: 9c8a3b2693d02800e3b1abf9ff06200d7f403b68.
 - Updated research journal, next steps and cumulative knowledge. Full rerun and user-side tests are still required; no empirical result was reviewed.
+
+
+## 2026-12-04 | Layer 2 RV60 sizing results reviewed
+
+- Reviewed user-pushed full-history report, paired inference, period summaries, random-control metrics and runner source.
+- Added `docs/research/models/results/rs_rv_sizing/LAYER2_REVIEW_01.md` with return/risk trade-off and control interpretation.
+- Corrected generated report's stale note implying no local run; now identifies it as user-run full-history results with local source DB excluded.
+- Recorded Layer 2 as a static volatility-suppression baseline: B annualized vol 10.70% vs A 27.43%, MDD -46.57% vs -74.56%, but CAGR 1.39% vs 3.76%, Sharpe 0.183 vs 0.275, and ~59.1% mean cash. Mean-return inference not significant.
+- Against 250 matched random weight assignments, B volatility was lower than all draws, but CAGR/Sharpe percentiles were near median and MDD was not better. No claim of broad risk-adjusted superiority.
+- Updated research journal, next steps, cumulative knowledge and architecture handoff. Next authorized activity is Layer 3 design proposal only; no model code until approval. Layer 4 remains deferred.
