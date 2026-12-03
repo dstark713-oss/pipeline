@@ -230,3 +230,13 @@ New machine output: inference_sensitivity.csv. The design, README, runner and sy
 After the user pushed the 299-lag / 300-block rerun, code review found a second issue in the HAC implementation. The lag-j term averaged products only over available lagged pairs, then divided the long-run variance by the number of valid observations. With missing calendar dates this does not use a consistent denominator. The corrected estimator uses the sum of valid centered lagged products divided by the valid sample size, so the final variance of the sample mean has the appropriate normalization. The circular block-bootstrap code is unchanged by this defect.
 
 Committed correction: HAC pair-product sum / n_valid; added a synthetic unit test with an explicit hand-calculated expected standard error. Updated README and design. The pushed report is marked provisional: its HAC SE/p-values must be recalculated; its 300-session bootstrap interval is unaffected by this specific code correction but the joint pass gate remains open. Latest user action: pull main, run the RS tests and full experiment, then push regenerated report and CSVs. No Layer 2 until review. Assistant has not run the local test suite or user's full data.
+
+
+## 2026-12-04 | RS frozen; Layer 2 RV sizing design proposed
+
+- Recorded user decision to freeze the RS 240/60 TOP10 selector and stop further RS tests/parameter searches.
+- Added `docs/research/models/LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md` as a proposal, not implementation authorization.
+- Proposed matched comparison: equal-weight RS TOP10 vs RV60-quintile sizing (10/7.5/5/2.5/0%) plus a within-date randomized weight-assignment control preserving cash share.
+- Updated research journal, next steps, cumulative knowledge and model architecture handoff. ML remains downstream of Layer 2.
+- Corrected repository boundary: Research Agent context belongs in pipeline; do not modify biz or other agents' context.
+- No experiment code was written or run.
