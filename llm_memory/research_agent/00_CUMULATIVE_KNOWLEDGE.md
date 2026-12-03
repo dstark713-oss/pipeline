@@ -286,3 +286,28 @@ No dependent layer is built if its upstream prerequisite fails. Macro, cross-mar
 The proposed RS falsification design is `docs/research/models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md` (awaiting user approval). It reuses DM-001's 240-session relative-return signal and 60-session forward relative-return target, selecting TOP10. Primary comparison is repeated equal-weight random TOP10 portfolios from the exact same date-specific PIT eligible cohort. Use calendar-aware dependence correction/block bootstrap for overlapping 60-session outcomes (block length at least 60 sessions). Diagnostics include equal-weight eligible cohort, bottom-10 and shuffled-score placebos, chronological stability, name concentration, and coverage asymmetry.
 
 The success bar is deliberately modest: a small but credible positive selection advantage over random, not exceptional absolute returns or alpha. A positive but imprecise result is inconclusive; absence of credible positive advantage stops the RS branch. Historical evaluation is not fully independent because 240/60 was selected after inspecting prior results. Dividend/total-return coverage and terminal missing-outcome policy must be documented before implementation. No implementation is authorized until the user approves the design.
+
+
+## RS selector falsification implementation (2026-12-03)
+
+The user approved the RS 240/60 TOP10 falsification construction and explicitly authorized implementation, with a priority on runtime speed without sacrificing validity.
+
+Canonical implementation:
+- scripts/experiments/rs_selector/01_rs_selector_falsification.py
+- scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py
+- scripts/experiments/rs_selector/README.md
+- Design: docs/research/models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md
+
+Implementation uses a single adjusted-price load, vectorized 240/60 rolling calculations, pre-indexed date-specific PIT cohorts, exact finite-population random-TOP10 expectation and standard error when all future outcomes exist, and vectorized Monte Carlo only for dates with incomplete outcomes. HAC and 60-session circular block bootstrap preserve the source calendar; bootstrap batches bound memory. Diagnostics include bottom-10, equal-weight cohort/random baseline, shuffled-score equivalence to random selection, period stability, coverage asymmetry, name contribution and leave-one-name-out.
+
+The adjusted dataset builder applies specified corporate-action price-scale adjustments but does not reinvest cash dividends. The output is not total return. Missing terminal/future outcomes remain missing and are not assigned zero.
+
+Commits:
+- Initial implementation: 00032492121f6866c83786cca80e97b5e19d5c2b
+- Tie-break correction: f248cc5e411025e03fe71b038ff03d41fc5f86ff
+- Report formatting/dependency correction: 2a81ccd5887f57df4ab56eb4e919f0a4ecc8e0c6
+- Synthetic test sample-size correction: 896136b8696146c1f198e760a89a057af23990ce
+- Leave-one-name-out diagnostic: 96e4573498b9c87bc5cbe7ff322cc3b99ec16521
+- Leave-one-name-out summary hardening: db889441e42d055ba8ad404bb98f05e176dbe293
+
+Execution remains pending. The assistant has not run tests or the experiment on the user's local datasets. Next step is user-side test + experiment execution, then push and review outputs. No downstream layer is authorized until RS evidence is reviewed.

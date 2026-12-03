@@ -195,3 +195,16 @@
 - Added reverse-ranking and shuffled-score placebos, temporal/name concentration checks, and outcome-coverage diagnostics.
 - Recorded that 240/60 was selected after historical inspection, so historical walk-forward is not fully independent confirmation.
 - No RS code or model implementation was authorized or executed. Awaiting user approval of the falsification design.
+
+
+## 2026-12-03 | RS selector 240/60 implementation
+
+- User approved the RS falsification construction and explicitly authorized implementation, emphasizing maximum runtime speed without quality loss.
+- Added the 240/60 TOP10 runner, synthetic tests and execution README under scripts/experiments/rs_selector/.
+- Updated RS falsification design status to approved/implemented; local execution remains pending.
+- Optimized matched random benchmark: exact finite-population expectation and standard error when all outcomes are observed; vectorized Monte Carlo only for dates with incomplete outcomes.
+- Vectorized rolling calculations, pre-indexed PIT cohorts, bounded-memory batched block bootstrap.
+- Added deterministic SECID tie-breaking, bottom-10 placebo, calendar-aware inference, non-overlapping diagnostic, period summaries, coverage asymmetry, name contribution and leave-one-out diagnostic.
+- Confirmed source adjustment limitation from dataset builder: corporate-action price-scale adjustments are present; cash-dividend reinvestment is not. Do not label outputs total returns.
+- Missing forward outcomes remain missing and are not zero-imputed.
+- Published to main; no local tests or full-data experiment have been executed by the assistant. User-side execution and pushed outputs are pending.

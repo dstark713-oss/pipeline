@@ -216,3 +216,32 @@ Proposal document: `docs/research/models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md`
 - Explicit caveats: 240/60 was selected after historical inspection; historical walk-forward is not fully independent confirmation. Dividend/total-return coverage and terminal missing-outcome policy must be documented before implementation.
 
 No RS implementation has been authorized or performed. Next action: user review/approval of the falsification design.
+
+
+## 2026-12-03 | RS 240/60 selector implementation published
+
+### User decision
+The user explicitly approved the RS falsification construction and authorized implementation, with a direct performance requirement: make the run as fast as possible without reducing result quality.
+
+### Implementation
+- Script: scripts/experiments/rs_selector/01_rs_selector_falsification.py
+- Synthetic tests: scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py
+- Run instructions: scripts/experiments/rs_selector/README.md
+- Design status updated to user-approved/implemented: docs/research/models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md
+- Main implementation commit: 00032492121f6866c83786cca80e97b5e19d5c2b
+- Subsequent fixes: f248cc5e411025e03fe71b038ff03d41fc5f86ff, 2a81ccd5887f57df4ab56eb4e919f0a4ecc8e0c6, 896136b8696146c1f198e760a89a057af23990ce, 96e4573498b9c87bc5cbe7ff322cc3b99ec16521, db889441e42d055ba8ad404bb98f05e176dbe293.
+
+### Performance choices
+- One SQLite read for the union of PIT tickers plus one calendar read; no data rebuild.
+- Wide return matrix and vectorized rolling calculations for 240-session formation and 60-session forward outcomes.
+- Pre-indexed PIT cohorts and one pass over formation dates.
+- Exact finite-population expectation and standard error for random TOP10 whenever all future outcomes are observed. This equals the expectation of arbitrarily many uniform random TOP10 draws, eliminating Monte Carlo noise and almost all random computation.
+- Vectorized Monte Carlo is used only on dates with missing future outcomes, where the observed-name denominator differs by random draw.
+- Calendar-aware HAC and batched 60-session circular block bootstrap.
+- Diagnostics include bottom-10, random/equal-weight cohort baseline, shuffled-score equivalence to random selection, chronological periods, coverage asymmetry, name contribution and leave-one-selected-name-out estimates.
+
+### Important source clarification
+The adjusted dataset builder applies specified corporate-action price-scale adjustments. It does not reinvest cash dividends. The experiment therefore uses corporate-action-adjusted price returns, not total returns. Missing terminal/future outcomes remain missing and are never imputed as zero; coverage is reported.
+
+### Execution boundary
+Code is committed to main. The assistant has not run the script or synthetic test suite against the user's environment or local SQLite/Parquet data. The user must run tests and the experiment locally and push outputs before empirical interpretation. No downstream risk-sizing layer is authorized by an RS code commit.

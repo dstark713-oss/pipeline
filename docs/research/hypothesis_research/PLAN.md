@@ -118,7 +118,7 @@ Versioned hypothesis passports; central registry; research-priority record; appr
 
 ## 10. Model research handoff — 2026-12-03
 
-The three independent architecture proposals have been compared. The user-approved first-generation architecture is preserved in `../models/MODEL_RESEARCH_ARCHITECTURE_V1.md`.
+The three independent architecture proposals have been compared. The user-approved first-generation architecture is preserved in ../models/MODEL_RESEARCH_ARCHITECTURE_V1.md.
 
 The architecture is selector-first and staged:
 1. RS 240/60 selects TOP10; first test is modest superiority to matched random TOP10, not alpha maximization.
@@ -126,6 +126,16 @@ The architecture is selector-first and staged:
 3. Conditional on the first two layers, linear and nonlinear models forecast only the direction of change in an instrument's own realized volatility and shift its sizing quintile by one.
 4. Last, Gradient Boosting with Decision Tree control supplies a binary pass/veto.
 
-The proposed RS falsification design is `../models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md`. It reuses DM-001's 240-session relative-return signal and 60-session forward relative-return target, selects TOP10, and compares against repeated random TOP10 portfolios from the same date-specific PIT cohort. It includes calendar-aware inference for overlapping 60-session outcomes, placebo controls, chronological stability, name concentration, and coverage diagnostics.
+### RS design and implementation status
+The user explicitly approved the RS falsification construction and authorized implementation. Design: ../models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md.
 
-**Current status:** RS falsification design awaits explicit user approval. No implementation is authorized. The intended success bar is a small, credible, stable advantage over random selection; no exceptional CAGR, Sharpe, or alpha is required. If the result is positive but imprecise, classify it as inconclusive. If no credible positive advantage exists, stop the RS branch and do not build dependent layers.
+Implementation:
+- Runner: ../../../../scripts/experiments/rs_selector/01_rs_selector_falsification.py
+- Synthetic tests: ../../../../scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py
+- README: ../../../../scripts/experiments/rs_selector/README.md
+
+The implementation uses vectorized 240/60 rolling calculations, pre-indexed PIT cohorts, exact finite-population random-TOP10 expectation/standard error when outcomes are complete, and vectorized Monte Carlo only for incomplete-outcome dates. HAC and 60-session circular block bootstrap preserve calendar gaps. It includes bottom-10, random/equal-weight cohort baseline, shuffled-score equivalence to random selection, chronological periods, coverage asymmetry, name contribution and leave-one-name-out diagnostics.
+
+Source clarification: the adjusted dataset applies specified corporate-action price-scale adjustments but does not reinvest cash dividends. Returns are not total returns. Missing terminal/future outcomes remain missing and are not zero-imputed.
+
+**Current status:** code committed; local tests and full-data execution are pending. The assistant has not executed either against the user's local SQLite/Parquet data. User-side run outputs must be pushed and reviewed before any empirical conclusion or downstream risk layer.

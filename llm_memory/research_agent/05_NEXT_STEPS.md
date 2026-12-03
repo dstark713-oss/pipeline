@@ -97,31 +97,37 @@ This is only version 1 of a three-version brainstorm. It is not the default arch
 - Preserve the distinction between candidate information, predictive validity, calibration and economic value.
 
 
-## Current stage: first-generation model architecture agreed; RS design awaiting approval
+## Current stage: RS 240/60 selector falsification implementation
 
-Canonical architecture:
-`docs/research/models/MODEL_RESEARCH_ARCHITECTURE_V1.md`
+Architecture: docs/research/models/MODEL_RESEARCH_ARCHITECTURE_V1.md
 
-Proposed first experiment:
-`docs/research/models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md`
+Approved design: docs/research/models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md
 
-### Immediate next step
-User reviews the RS falsification design. Do not implement until explicit approval.
+Implementation:
+- Script: scripts/experiments/rs_selector/01_rs_selector_falsification.py
+- Tests: scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py
+- README: scripts/experiments/rs_selector/README.md
 
-### Agreed sequence
-1. RS 240/60 simple deterministic selector chooses TOP10. Test whether it is modestly but credibly better than matched random TOP10 from the same date-specific PIT cohort. No requirement for exceptional returns or alpha.
-2. Only if RS survives: add realized-volatility quintile sizing from 10% at Q1 to 0% at Q5, with a predeclared monotonic intermediate schedule and residual cash.
-3. Only after the first two layers: compare linear and nonlinear forecasts of the direction of change in each instrument's own realized volatility; move the sizing quintile by one step.
-4. Last: Gradient Boosting binary veto, with Decision Tree control; pass or set position to zero.
+### User-approved sequence
+1. RS 240/60 selects TOP10; first test is modest superiority to matched random TOP10, not alpha maximization.
+2. Only if RS survives, develop realized-volatility quintile sizing from 10% at Q1 to 0% at Q5, with a predeclared monotonic intermediate schedule and residual cash.
+3. Only after the first two layers, compare linear and nonlinear forecasts of the direction of change in each instrument's own realized volatility; shift sizing quintile by one.
+4. Last, Gradient Boosting with Decision Tree control supplies binary pass/veto.
 
-### RS evaluation guardrails
-- Random portfolios must use the exact same date-specific PIT signal-valid cohort, same count (10), equal weights, same forward 60-session outcome and missing-outcome policy.
-- Use repeated random draws, not a single lucky/unlucky sample.
-- Account for overlapping 60-session outcomes with calendar-aware inference and block resampling of at least 60 sessions.
-- Report chronological stability, name concentration, selection/outcome coverage, and placebo controls.
-- No minimum absolute return, CAGR or Sharpe threshold. The target is a small positive selection advantage over random.
-- If the result is positive but uncertain, call it inconclusive. If no credible positive advantage, stop RS and do not build downstream layers.
-- The 240/60 choice was made after historical inspection; describe historical walk-forward as not fully independent confirmation.
-- Resolve/document dividend adjustment and terminal missing-outcome handling before execution.
+### Execution now required
+1. Run synthetic tests:
+   python -m unittest discover -s scripts/experiments/rs_selector/tests -v
+2. Run the experiment:
+   python scripts/experiments/rs_selector/01_rs_selector_falsification.py
+3. Push generated outputs under data/interim/rs_selector/ and docs/research/models/results/rs_selector/.
+4. Review the report, daily coverage, period stability, name contribution and leave-one-name-out diagnostics.
 
-No model code or RS experiment implementation is authorized yet.
+The code is published, but neither tests nor the full-data experiment have been executed by the assistant. Do not claim a result until user-run outputs are pushed and inspected.
+
+### Interpretation rules
+- The target is a small, credible advantage over random, not standalone alpha.
+- Positive point estimate with uncertain inference is inconclusive.
+- 240/60 was selected after historical DM-001 inspection; this is not untouched confirmation.
+- Adjusted returns do not include cash-dividend reinvestment.
+- Missing forward outcomes remain missing, not zero-imputed.
+- If RS does not show credible positive advantage, stop this branch and do not implement dependent risk layers.
