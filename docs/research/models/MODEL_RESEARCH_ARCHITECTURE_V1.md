@@ -93,4 +93,4 @@ The binary target must be defined before model training. The target event must b
 
 ## 8. Immediate next action
 
-Prepare and approve a dedicated falsification design for Layer 1 (RS 240/60 TOP10 versus matched random TOP10). No model or portfolio-layer code is authorized by this architecture document.
+Layer 1 RS 240/60 TOP10 has passed its agreed historical falsification gate and is frozen by user decision (2026-12-04). The next step is review and approval of the Layer 2 design proposal at `LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md`. No Layer 2 implementation is authorized until that design is approved. ML remains downstream of Layer 2.
