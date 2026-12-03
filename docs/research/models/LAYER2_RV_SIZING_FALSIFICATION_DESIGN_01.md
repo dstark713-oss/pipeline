@@ -91,7 +91,7 @@ Add one random-assignment control:
 **C. Randomized quintile-to-weight assignment**
 - On each rebalance date, keep the same ten RS names.
 - Randomly permute the five volatility-quintile weight labels across the ten selected names while preserving the exact multiset of weights assigned by variant B on that date.
-- Use a predeclared fixed seed and a large, fixed number of permutations.
+- Use 250 permutations with fixed seed 20261204, recorded in the run metadata.
 - Compare the actual volatility-based assignment with this within-date random assignment distribution.
 
 This control preserves the same total invested capital, same number of zero-weight positions, same weight concentration and same cash share. It tests whether assigning smaller weights specifically to higher-RV names matters, rather than merely holding less exposure.
@@ -136,7 +136,7 @@ Do not declare success from a lower volatility number alone if it is obtained by
 - A missing future price/outcome is handled by the established source/terminal-event policy and reported by portfolio variant.
 - Missing RV60 at formation is reported separately. A selected name with missing RV60 retains the baseline 10% weight in B; it is not treated as a sell signal. The name is flagged and the missing count is reported. The same selected names remain in A at 10%.
 - Synthetic tests should cover quintile assignment, weight mapping, rebalance timing, drifting holdings, missing RV, cash accounting, and identical-path matching between variants.
-- No full experiment code should be written before the user approves this design.
+- Implementation was authorized by the user after this design review; the published package and validation boundary are recorded in Section 13.
 
 ## 11. Decision rule
 
