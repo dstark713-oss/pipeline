@@ -344,3 +344,15 @@ Committed correction: HAC pair-product sum / n_valid; added a synthetic unit tes
 - Proposal document: `docs/research/models/LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md`. It is not approved for implementation. Resolve rebalance offset, missing-RV handling and return/risk pass criterion before coding.
 - ML remains deferred: first test simple RV sizing; only then consider own-volatility direction forecasting, followed later by a binary ML veto.
 - Research Agent context is maintained in `pipeline`, not `biz`. Do not modify other agents' context or instructions.
+
+## Layer 2 RV60 sizing — implementation checkpoint (2026-12-04)
+
+RS 240/60 TOP10 is frozen. The approved next experiment tests incremental RV60 sizing without changing selector membership.
+
+A: same RS TOP10 at 10% each. B: full-PIT TOP50 RV60 quintile weights Q1–Q5 = 10/7.5/5/2.5/0%, with residual cash. C: random permutations of B's exact date-specific weight multiset across the same ten names. Rebalance after the first valid RS TOP10 date and every 60 source sessions thereafter; hold quantities between rebalances. RV60 uses strict adjacent returns through the signal close. Missing RV60 retains 10% baseline weight and is flagged.
+
+User decision: do not pre-fix a numeric risk/return compromise. Review actual risk-profile changes after the run and decide from evidence; this is exploratory, not confirmatory.
+
+Implementation: `scripts/experiments/rs_rv_sizing/`. Six synthetic tests passed in the assistant's scratch environment. Full local-data execution remains pending. Portfolio marking reuses RC-001 pause/resumption and 60-session terminal-disappearance proxy. Adjusted prices do not reinvest cash dividends; costs/slippage/capacity are excluded.
+
+No Layer 3/4 ML until Layer 2 results are reviewed.
