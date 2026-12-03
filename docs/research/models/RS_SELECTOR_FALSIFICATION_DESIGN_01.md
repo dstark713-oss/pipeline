@@ -1,6 +1,6 @@
 # RS Selector — Falsification Design Proposal 01
 
-**Status:** user-approved; initial run reviewed; long-dependence inference correction implemented; corrected local rerun pending.
+**Status:** user-approved; initial long-dependence rerun reviewed; a second HAC missing-calendar normalization defect was found and corrected; final local rerun pending.
 **Date:** 2026-12-03
 **Architecture parent:** `MODEL_RESEARCH_ARCHITECTURE_V1.md`
 **Existing statistical specification:** `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`
@@ -65,6 +65,7 @@ The signal may be calculated on each eligible formation date, but adjacent 60-se
 - Preserve the full market-session calendar, including dates with missing cross-sectional results.
 - Preserve the full market calendar for inference. The date-level effect at t uses both a 240-session formation history and a 60-session forward outcome, so its full information window spans 300 sessions. Daily observations can therefore remain dependent through lag 299, not merely lag 59.
 - Primary HAC/Newey–West bandwidth: 299 calendar sessions. Predeclared sensitivity: 59/119/239/299.
+- For a series with missing calendar observations, estimate each lag covariance as the sum of valid centered lagged products divided by the number of valid observations used in the sample mean. Do not divide by the count of available lagged pairs; that changes the scale of the covariance terms as missingness varies.
 - Primary circular moving-block bootstrap length: 300 calendar sessions. Predeclared sensitivity: 60/120/240/300. Keep missing calendar positions in the resampling series.
 - Report period-level HAC estimates at the same four bandwidths; period estimates are descriptive stability diagnostics, not separate pass/fail tests.
 - The fixed-offset non-overlapping diagnostic samples every 60th calendar date. This removes overlap in the 60-session outcome only partially: the 240-session formation windows still overlap across up to four sampled lags. Use HAC lag 4 for this diagnostic, not lag 59.
@@ -124,6 +125,6 @@ Do not add post-hoc controls or alternative features to rescue a failed result. 
 
 ## 10. Decision boundary
 
-The original implementation and first user-run are complete. The initial run used HAC lag 59 and bootstrap blocks of 60; those settings were insufficient for the 240+60-session information span and must not be used as confirmatory inference. The corrected runner implements the dependence specification above. Its corrected local rerun is pending.
+The original implementation and initial long-dependence rerun are complete. The latter used the intended HAC lag 299 and bootstrap block 300, but a code review found that HAC lag covariances were normalized by the number of available lagged pairs rather than by the valid sample size. The runner and synthetic tests have now been corrected. The latest pushed HAC p-values are provisional and must not be used for acceptance until the corrected local rerun is reviewed. The bootstrap calculation is unchanged by this HAC correction; its reported 300-session interval remains positive, but the joint pass criterion is not yet met.
 
-Implementation: scripts/experiments/rs_selector/01_rs_selector_falsification.py; synthetic tests: scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py. The runner uses vectorized calculations, bounded-memory bootstrap batches, and separate machine-readable and human-readable outputs. The corrected local execution remains pending.
+Implementation: scripts/experiments/rs_selector/01_rs_selector_falsification.py; synthetic tests: scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py. The runner uses vectorized calculations, bounded-memory bootstrap batches, and separate machine-readable and human-readable outputs. The final local execution after the HAC normalization correction remains pending.
