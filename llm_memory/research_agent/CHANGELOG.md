@@ -252,3 +252,11 @@ Committed correction: HAC pair-product sum / n_valid; added a synthetic unit tes
 - Investigated apparent hang in Layer 2 runner. No unbounded loops found; the dominant bottleneck was 250 randomized full-history simulations using repeated Pandas row-level `.loc` indexing.
 - Reworked portfolio simulation to use preloaded NumPy arrays and added stage/permutation progress messages.
 - Synthetic parity check matched old and optimized paths/turnover for equal, RV and randomized modes to floating-point tolerance. Synthetic benchmark: 10 simulations over 2,000 sessions/50 names improved from 28.7s to 1.7s (~16.5x) in assistant scratch environment. This is not a benchmark on the user's machine or full dataset.
+
+
+## 2026-12-04 | Layer 2 boolean aggregation fix
+
+- Diagnosed stage-7 report crash: randomized metric table includes boolean path_complete; generic quantile interpolation fails with NumPy boolean subtraction TypeError.
+- Updated runner to calculate mean/median/p05/p95 only for numeric non-boolean columns and emit separate boolean count/share summary.
+- Commit: 9c8a3b2693d02800e3b1abf9ff06200d7f403b68.
+- Updated research journal, next steps and cumulative knowledge. Full rerun and user-side tests are still required; no empirical result was reviewed.
