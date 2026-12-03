@@ -130,9 +130,9 @@ The architecture is selector-first and staged:
 The user explicitly approved the RS falsification construction and authorized implementation. Design: ../models/RS_SELECTOR_FALSIFICATION_DESIGN_01.md.
 
 Implementation:
-- Runner: ../../../../scripts/experiments/rs_selector/01_rs_selector_falsification.py
-- Synthetic tests: ../../../../scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py
-- README: ../../../../scripts/experiments/rs_selector/README.md
+- Runner: ../../../scripts/experiments/rs_selector/01_rs_selector_falsification.py
+- Synthetic tests: ../../../scripts/experiments/rs_selector/tests/test_rs_selector_falsification.py
+- README: ../../../scripts/experiments/rs_selector/README.md
 
 The implementation uses vectorized 240/60 rolling calculations, pre-indexed PIT cohorts, exact finite-population random-TOP10 expectation/standard error when outcomes are complete, and vectorized Monte Carlo only for incomplete-outcome dates. HAC and 60-session circular block bootstrap preserve calendar gaps. It includes bottom-10, random/equal-weight cohort baseline, shuffled-score equivalence to random selection, chronological periods, coverage asymmetry, name contribution and leave-one-name-out diagnostics.
 
