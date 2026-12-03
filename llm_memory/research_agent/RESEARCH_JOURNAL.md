@@ -267,3 +267,25 @@ New machine output: inference_sensitivity.csv. The design, README, runner and sy
 After the user pushed the 299-lag / 300-block rerun, code review found a second issue in the HAC implementation. The lag-j term averaged products only over available lagged pairs, then divided the long-run variance by the number of valid observations. With missing calendar dates this does not use a consistent denominator. The corrected estimator uses the sum of valid centered lagged products divided by the valid sample size, so the final variance of the sample mean has the appropriate normalization. The circular block-bootstrap code is unchanged by this defect.
 
 Committed correction: HAC pair-product sum / n_valid; added a synthetic unit test with an explicit hand-calculated expected standard error. Updated README and design. The pushed report is marked provisional: its HAC SE/p-values must be recalculated; its 300-session bootstrap interval is unaffected by this specific code correction but the joint pass gate remains open. Latest user action: pull main, run the RS tests and full experiment, then push regenerated report and CSVs. No Layer 2 until review. Assistant has not run the local test suite or user's full data.
+
+
+## 2026-12-04 | RS selector frozen; Layer 2 RV sizing design proposed
+
+### User decision
+The user confirmed that the RS 240/60 TOP10 selector is accepted and frozen. No further RS tests or parameter exploration are requested. The Research Agent's persistent context belongs in `dstark713-oss/pipeline`; do not write Research Agent context into `biz` or modify other agents' instructions/memory.
+
+### RS checkpoint
+- Mean advantage over matched random: +135.7 bp per 60-session forward relative outcome.
+- HAC lag 299: n=4,010, p=0.000501; 300-session block-bootstrap 95% CI +53.4 to +207.4 bp.
+- Sensitivity settings remained positive. Coverage did not favor RS.
+- 2020–2026 estimate was weaker and not significant; name-concentration diagnostics are preliminary.
+- This is a historical selector result in PIT TOP50, not proof of tradable alpha. Adjusted returns do not reinvest cash dividends; costs/slippage/capacity/live execution are excluded. The 240/60 choice was selected after historical inspection.
+
+### Next design
+Created `docs/research/models/LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md` as a proposal only. No code is authorized yet.
+
+Core experiment: same frozen RS TOP10 and same dates; compare equal 10% weights against RV60-based sizing using full PIT TOP50 quintiles and fixed weights Q1–Q5 = 10%, 7.5%, 5%, 2.5%, 0%, with residual cash. Add a within-date random permutation control preserving the exact weight multiset/cash share to separate information in the volatility assignment from simply reducing exposure. Use non-overlapping 60-session rebalance periods and matched paths.
+
+The proposal uses existing RV60 construction, no lookback/schedule search, and no ML. Report CAGR, realized volatility, MDD, Sharpe/Calmar, cash/invested exposure, turnover, coverage and terminal-event exposure. The remaining decision before approval is the exact pass criterion for the return/risk trade-off, plus confirmation of the proposed missing-RV treatment and fixed rebalance offset.
+
+ML remains downstream: only after Layer 2 evaluation, Layer 3 forecasts direction of change in each instrument's own RV; Layer 4 is a later binary veto. Do not start ML now.
