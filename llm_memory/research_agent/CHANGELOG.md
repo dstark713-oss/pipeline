@@ -247,3 +247,8 @@ Committed correction: HAC pair-product sum / n_valid; added a synthetic unit tes
 - Updated Layer 2 design, model architecture handoff, research journal and next steps.
 - Six synthetic tests and syntax compilation passed in assistant scratch environment; full local-data run remains pending.
 - User elected to judge the return/risk trade-off after inspecting results. Do not frame the post-result judgment as confirmatory testing.
+
+## 2026-12-04 (Layer 2 performance fix)
+- Investigated apparent hang in Layer 2 runner. No unbounded loops found; the dominant bottleneck was 250 randomized full-history simulations using repeated Pandas row-level `.loc` indexing.
+- Reworked portfolio simulation to use preloaded NumPy arrays and added stage/permutation progress messages.
+- Synthetic parity check matched old and optimized paths/turnover for equal, RV and randomized modes to floating-point tolerance. Synthetic benchmark: 10 simulations over 2,000 sessions/50 names improved from 28.7s to 1.7s (~16.5x) in assistant scratch environment. This is not a benchmark on the user's machine or full dataset.
