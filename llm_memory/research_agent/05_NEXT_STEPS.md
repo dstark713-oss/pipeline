@@ -145,3 +145,26 @@ The approved correction is implemented in the existing RS runner:
 - Pass requires both primary HAC p<0.05 and positive lower bound of the 300-session bootstrap interval.
 
 Next action: pull latest main, run the RS synthetic tests, rerun the experiment, then push updated report/CSVs/metadata. A new synthetic test explicitly checks HAC normalization with missing calendar dates. Bootstrap code is unchanged by this second correction, but all summary files should be regenerated from one consistent run. No Layer 2 volatility sizing until the corrected HAC and bootstrap outputs are reviewed. The assistant has not executed the tests or full-data rerun.
+
+
+---
+
+## Current stage (updated 2026-12-04): Layer 2 RV sizing design review
+
+**RS 240/60 TOP10 is accepted and frozen.** Do not run further RS diagnostics, parameter searches, or code changes unless a concrete material defect is discovered.
+
+Current design proposal:
+`docs/research/models/LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md`
+
+### Proposed experiment
+- Same frozen RS TOP10, same dates and same 60-session holding periods.
+- Baseline A: equal 10% per selected name.
+- RV-sized B: assign weights from each selected name's current RV60 quintile in the full PIT TOP50 cohort: Q1 10%, Q2 7.5%, Q3 5%, Q4 2.5%, Q5 0%; residual capital stays in zero-yield cash.
+- Control C: randomly permute the same date-specific weight multiset across the same ten names, preserving invested capital and cash share. This tests whether the *assignment* of smaller weights to higher-volatility names matters.
+- Fixed non-overlapping 60-session rebalance schedule; weights drift between rebalances.
+- Compare return/risk, drawdown, cash, turnover, coverage and temporal stability. Gross of costs.
+
+### Immediate action
+Review the design with the user and resolve only the explicit approval gates: (1) rebalance offset, (2) treatment of missing RV60 for a selected name, and (3) pass criterion for risk reduction versus return sacrifice. **Do not code until the user approves the design.**
+
+ML is not the next step. Layer 3 own-volatility direction forecast (linear vs nonlinear) is deferred until Layer 2 has been tested. Layer 4 Gradient Boosting veto with Decision Tree control is later still. If Layer 2 fails, do not build dependent ML layers.
