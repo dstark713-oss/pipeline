@@ -94,3 +94,13 @@ The binary target must be defined before model training. The target event must b
 ## 8. Immediate next action
 
 Layer 1 RS 240/60 TOP10 has passed its agreed historical falsification gate and is frozen by user decision (2026-12-04). The Layer 2 design at `LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md` is approved and its modular implementation is published at `scripts/experiments/rs_rv_sizing/`. User decision: do not pre-fix a numeric risk/return compromise; inspect the observed risk-profile changes and decide from the data. Treat that decision as exploratory, not confirmatory. Next action is user-side synthetic test and full-data execution, followed by output review. ML remains downstream of Layer 2.
+
+
+## 9. Empirical checkpoint — Layer 2 reviewed (2026-12-04)
+
+The full-history RV60 sizing experiment is reviewed in `docs/research/models/results/rs_rv_sizing/LAYER2_REVIEW_01.md`.
+
+Layer 2 is retained as a **static volatility-suppression baseline**, not a demonstrated risk-adjusted return enhancer: actual RV assignment drove annualized volatility well below all 250 randomized weight assignments, while CAGR/Sharpe were typical of random assignment and MDD was not better than the random control. Relative to equal-weight RS TOP10 it materially lowered volatility and drawdown, but carried about 59% average cash and reduced CAGR and Sharpe.
+
+### Immediate next step
+Prepare Layer 3 research design only: forecast direction of change in each selected instrument's own RV and shift the current sizing quintile by one notch. Falsification must compare with static Layer 2 B and a no-skill/random direction control matched on adjustment frequency/exposure. The target is incremental risk/return efficiency, not simply lower volatility or more cash. Use chronological evaluation, purge/embargo overlapping forward outcomes, training-only transforms, and clear coverage/inference/stop rules. No code until the design is explicitly approved. Layer 4 remains deferred.
