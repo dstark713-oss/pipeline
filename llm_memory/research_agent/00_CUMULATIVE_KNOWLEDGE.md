@@ -356,3 +356,10 @@ User decision: do not pre-fix a numeric risk/return compromise. Review actual ri
 Implementation: `scripts/experiments/rs_rv_sizing/`. Six synthetic tests passed in the assistant's scratch environment. Full local-data execution remains pending. Portfolio marking reuses RC-001 pause/resumption and 60-session terminal-disappearance proxy. Adjusted prices do not reinvest cash dividends; costs/slippage/capacity are excluded.
 
 No Layer 3/4 ML until Layer 2 results are reviewed.
+
+
+## Layer 2 RV60 sizing — report aggregation defect (2026-12-04)
+
+The user's full Layer 2 run reached stage 7/7 and failed while aggregating randomized-control metric summaries. Root cause: path_complete is boolean, but generic .agg() applied interpolated 5th/95th quantiles; NumPy cannot subtract booleans. This is a report-writer/type-selection defect, not evidence of failed portfolio simulation.
+
+Fixed in run.py commit 9c8a3b2693d02800e3b1abf9ff06200d7f403b68: percentile summaries filter to numeric non-boolean columns; boolean metrics are written separately as true_count/n/true_share. Rerun the corrected package to regenerate a consistent artifact set. Assistant has not run the local test suite or full SQLite/Parquet experiment.
