@@ -149,9 +149,14 @@ def run(membership,returns,calendar,draws):
   adv=rs-rm if np.isfinite(rs) and np.isfinite(rm) else np.nan
   row.update({"n_selected_matched":len(chosen),"selected_coverage":len(chosen)/K,"random_expected_coverage":rcov,"rs_mean_relative_return":rs,"random_mean_relative_return":rm,"rs_advantage":adv,"bottom10_advantage":bmean-rm if np.isfinite(bmean) and np.isfinite(rm) else np.nan,"random_se":rse,"random_ci95_low":rlo,"random_ci95_high":rhi,"random_method":method})
   if np.isfinite(adv) and len(chosen):
-   for name,val in zip(ids[top][np.isfinite(rel[top])],(chosen-rm)/len(chosen)):
-    z=contributions.setdefault(name,{"selection_days":0,"contribution_sum":0.})
-    z["selection_days"]+=1; z["contribution_sum"]+=float(val)
+   valid_positions=np.flatnonzero(np.isfinite(rel[top]))
+   for j,name in enumerate(ids[top][valid_positions]):
+    z=contributions.setdefault(name,{"selection_days":0,"contribution_sum":0.,"loo_advantage_sum":0.,"loo_dates":0})
+    z["selection_days"]+=1
+    z["contribution_sum"]+=float((chosen[j]-rm)/len(chosen))
+    if len(chosen)>1:
+     loo=(float(chosen.sum())-float(chosen[j]))/(len(chosen)-1)-rm
+     z["loo_advantage_sum"]+=loo; z["loo_dates"]+=1
   rows.append(row)
  daily=pd.DataFrame(rows).sort_values("tradedate").reset_index(drop=True)
  attr=pd.DataFrame([{"secid":s,**v} for s,v in contributions.items()])
@@ -170,6 +175,7 @@ def summarize(daily,reps):
  if not attr.empty:
   attr=attr.sort_values("contribution_sum",ascending=False)
   total=attr.contribution_sum.sum(); attr["share_net_contribution"]=attr.contribution_sum/total if total else np.nan
+  attr["leave_one_out_mean_advantage"]=np.divide(attr.loo_advantage_sum,attr.loo_dates,out=np.full(len(attr),np.nan),where=attr.loo_dates.to_numpy()>0)
  return pd.DataFrame([primary]),pd.DataFrame([nonoverlap]),pd.DataFrame(periods),cov,attr
 
 def markdown_table(frame):
