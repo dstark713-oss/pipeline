@@ -93,4 +93,4 @@ The binary target must be defined before model training. The target event must b
 
 ## 8. Immediate next action
 
-Layer 1 RS 240/60 TOP10 has passed its agreed historical falsification gate and is frozen by user decision (2026-12-04). The next step is review and approval of the Layer 2 design proposal at `LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md`. No Layer 2 implementation is authorized until that design is approved. ML remains downstream of Layer 2.
+Layer 1 RS 240/60 TOP10 has passed its agreed historical falsification gate and is frozen by user decision (2026-12-04). The Layer 2 design at `LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md` is approved and its modular implementation is published at `scripts/experiments/rs_rv_sizing/`. User decision: do not pre-fix a numeric risk/return compromise; inspect the observed risk-profile changes and decide from the data. Treat that decision as exploratory, not confirmatory. Next action is user-side synthetic test and full-data execution, followed by output review. ML remains downstream of Layer 2.
