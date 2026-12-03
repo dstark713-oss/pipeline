@@ -363,3 +363,14 @@ No Layer 3/4 ML until Layer 2 results are reviewed.
 The user's full Layer 2 run reached stage 7/7 and failed while aggregating randomized-control metric summaries. Root cause: path_complete is boolean, but generic .agg() applied interpolated 5th/95th quantiles; NumPy cannot subtract booleans. This is a report-writer/type-selection defect, not evidence of failed portfolio simulation.
 
 Fixed in run.py commit 9c8a3b2693d02800e3b1abf9ff06200d7f403b68: percentile summaries filter to numeric non-boolean columns; boolean metrics are written separately as true_count/n/true_share. Rerun the corrected package to regenerate a consistent artifact set. Assistant has not run the local test suite or full SQLite/Parquet experiment.
+
+
+## Layer 2 RV60 sizing — empirical review (2026-12-04)
+
+Full-history user-run outputs are pushed and reviewed. Canonical interpretation: `docs/research/models/results/rs_rv_sizing/LAYER2_REVIEW_01.md`.
+
+A equal-weight frozen RS TOP10: CAGR 3.76%, annual vol 27.43%, MDD -74.56%, Sharpe 0.275, Calmar 0.0505. B RV60 sizing: CAGR 1.39%, annual vol 10.70%, MDD -46.57%, Sharpe 0.183, Calmar 0.0299; mean invested 40.88%, mean cash 59.12%. B suppresses volatility materially (-16.73 pp; bootstrap intervals B−A about -20.1 to -13.2 pp) and MDD magnitude (-28.0 pp vs A), but lowers realized CAGR and risk-adjusted ratios. Mean return difference inference is not significant (A−B HAC p=.201; block60/120 CIs include zero), so do not claim a statistically proven return penalty.
+
+Matched random control C permutes the same date-specific B weight multiset across the same RS TOP10 names in 250 full-path draws. B realized vol is below all 250 controls (reported percentile 0.0%), supporting that the actual RV-to-weight mapping specifically reduces variance beyond cash-share/weight-multiset effects. However B CAGR percentile is 50.0%, Sharpe percentile 52.8%, and raw MDD percentile 34.8%; no demonstrated superiority in return, Sharpe or drawdown versus random assignment. B−mean-C daily-return HAC p=.934. These are exploratory finite-draw diagnostics, not confirmatory randomization p-values.
+
+Layer 2 verdict: preserve as a static volatility-suppression baseline, not a validated or generally superior allocation strategy. Proceed to Layer 3 design proposal only: own-RV direction forecasting with one-quintile adjustment, evaluated against static B and no-skill/random direction controls, with emphasis on incremental risk/return efficiency rather than lower vol/cash alone. No implementation until approval; Layer 4 deferred. Gross adjusted prices omit cash dividend reinvestment, costs/slippage/financing/capacity; terminal zero-recovery after 60 source sessions without a later quote is a proxy. Assistant reviewed pushed outputs/code, not local rerun.
