@@ -333,3 +333,14 @@ New machine output: inference_sensitivity.csv. The design, README, runner and sy
 After the user pushed the 299-lag / 300-block rerun, code review found a second issue in the HAC implementation. The lag-j term averaged products only over available lagged pairs, then divided the long-run variance by the number of valid observations. With missing calendar dates this does not use a consistent denominator. The corrected estimator uses the sum of valid centered lagged products divided by the valid sample size, so the final variance of the sample mean has the appropriate normalization. The circular block-bootstrap code is unchanged by this defect.
 
 Committed correction: HAC pair-product sum / n_valid; added a synthetic unit test with an explicit hand-calculated expected standard error. Updated README and design. The pushed report is marked provisional: its HAC SE/p-values must be recalculated; its 300-session bootstrap interval is unaffected by this specific code correction but the joint pass gate remains open. Latest user action: pull main, run the RS tests and full experiment, then push regenerated report and CSVs. No Layer 2 until review. Assistant has not run the local test suite or user's full data.
+
+
+## 2026-12-04 — RS selector frozen; Layer 2 design proposed
+
+- RS 240/60 TOP10 passed the agreed historical matched-random statistical gate and is now frozen by user decision. No further RS parameter mining or routine diagnostics.
+- Main estimate: +135.7 bp mean 60-session forward relative-return advantage; HAC lag 299 p=0.000501; 300-session block-bootstrap 95% CI +53.4 to +207.4 bp. Coverage did not favor RS. Latest period weakened; name concentration is not fully ruled out.
+- Interpret only as historical selector evidence in the liquidity-selected PIT TOP50 universe. Not a tradable alpha claim. No cash-dividend reinvestment, costs, slippage, capacity or live execution included; 240/60 selected after prior inspection.
+- Layer 2 proposal: hold same RS TOP10; compare equal 10% weights with RV60 quintile weights Q1–Q5 = 10/7.5/5/2.5/0%, residual cash; add a randomized within-date weight-assignment control preserving cash share and weight multiset.
+- Proposal document: `docs/research/models/LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md`. It is not approved for implementation. Resolve rebalance offset, missing-RV handling and return/risk pass criterion before coding.
+- ML remains deferred: first test simple RV sizing; only then consider own-volatility direction forecasting, followed later by a binary ML veto.
+- Research Agent context is maintained in `pipeline`, not `biz`. Do not modify other agents' context or instructions.
