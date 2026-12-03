@@ -1,6 +1,6 @@
 # Layer 2 — RS TOP10 Realized-Volatility Sizing Falsification Design 01
 
-**Status:** proposal for user review; not approved for implementation  
+**Status:** user-approved and implemented; local full-data execution pending  
 **Date:** 2026-12-04  
 **Parent:** `docs/research/models/MODEL_RESEARCH_ARCHITECTURE_V1.md`  
 **Previous layer:** frozen RS 240/60 TOP10 selector
@@ -28,15 +28,16 @@ The RS selector's historical evidence and limitations remain in the research che
 - Signal is formed after the close of rebalance date t.
 - Positions earn returns from t+1 onward.
 - Rebalance on a fixed, non-overlapping 60-source-session schedule, consistent with the RS evaluation horizon.
-- Fix the first rebalance offset before execution and keep it unchanged.
+- Anchor the schedule at the first date with a valid RS TOP10 signal; subsequent scheduled dates are every 60 source-calendar sessions. The anchor is determined mechanically by data availability, not selected by inspecting portfolio outcomes.
 - Hold quantities between rebalances; weights drift naturally with realized returns. Do not reset weights daily.
 - Use the full adjusted-price history for PIT constituents, including after they leave TOP50.
 - Reuse the established adjusted-price and adjacent-return construction. Corporate-action price-scale adjustments are included; cash dividends are not reinvested.
-- No forward fill or gap bridging. Apply the established pause/resumption and terminal-disappearance policy consistently across every portfolio variant. Report terminal-event exposure and coverage.
+- Signal returns use strict adjacent valid adjusted closes; no forward fill or gap bridging is used to construct RS or RV60.
+- Portfolio valuation reuses the established RC-001 marking policy consistently across all variants: carry the last valid close through a pause, recognize the cumulative move when trading resumes, and infer zero recovery after 60 source sessions with no later valid quote. This is a proxy, not an official delisting feed. Report stale-price and terminal-event exposure.
 - Cash earns zero in this gross comparison.
 - Report turnover, but do not claim net-of-cost performance. No fees, slippage, financing or capacity model is included in this pass.
 
-The exact rebalance offset must be selected and recorded before the full run. Do not choose it after inspecting results.
+The rebalance anchor is the first mechanically available valid RS TOP10 date. The code records it in run metadata.
 
 ## 4. Volatility signal and quintile assignment
 
@@ -133,7 +134,7 @@ Do not declare success from a lower volatility number alone if it is obtained by
 - RV60 uses only returns available through t.
 - No selected name is removed retrospectively because it later exits TOP50.
 - A missing future price/outcome is handled by the established source/terminal-event policy and reported by portfolio variant.
-- Missing RV60 at formation is reported separately. Proposed conservative treatment for the primary run: assign zero weight to that name and leave the capital in cash, while applying the same rule to the corresponding name in the baseline comparison only if the baseline's price eligibility also fails. This creates a potential asymmetry, so report the count and run a sensitivity in which missing-RV names retain the baseline 10% weight. Do not silently drop such dates.
+- Missing RV60 at formation is reported separately. A selected name with missing RV60 retains the baseline 10% weight in B; it is not treated as a sell signal. The name is flagged and the missing count is reported. The same selected names remain in A at 10%.
 - Synthetic tests should cover quintile assignment, weight mapping, rebalance timing, drifting holdings, missing RV, cash accounting, and identical-path matching between variants.
 - No full experiment code should be written before the user approves this design.
 
@@ -148,7 +149,7 @@ Layer 2 is useful only if:
 
 If B only reduces risk because it holds more cash and does not beat C's random assignment control, conclude that the tested RV ranking does not add useful sizing information. If B fails, do not proceed to Layer 3 ML sizing forecasts.
 
-No minimum Sharpe or CAGR target is invented here. Before execution, the user and Research Agent should agree whether the decision criterion is a statistically supported improvement in a predeclared risk-adjusted metric or a simpler robust risk reduction with acceptable return retention. This is the one remaining decision gate.
+No minimum Sharpe or CAGR target is invented here. The user explicitly rejected fixing a numeric risk/return compromise before seeing the experiment. After the run, review the observed changes in volatility, drawdown, CAGR, Sharpe/Calmar, cash share and the randomized assignment control, then decide from the evidence whether the trade-off is worthwhile. This is an exploratory research decision, not a confirmatory test with a predeclared numeric success threshold. Do not describe a post-result judgment as independent statistical confirmation.
 
 ## 12. Explicit non-goals
 
@@ -160,9 +161,14 @@ No minimum Sharpe or CAGR target is invented here. Before execution, the user an
 
 ## 13. Implementation boundary
 
-After approval:
-- implement a modular experiment reusing existing RS selection and RC-001 RV/portfolio primitives where their contracts match;
-- keep data loading, feature/quintile construction, portfolio simulation, statistics and reporting separate;
-- add focused synthetic tests;
-- provide one runner and clear run instructions;
-- do not refactor working RS code or unrelated research packages.
+Implementation published in `scripts/experiments/rs_rv_sizing/`:
+- `config.py`: frozen experiment settings;
+- `data.py`: read-only SQLite/PIT loading, strict adjacent returns, established portfolio marking;
+- `signals.py`: frozen RS TOP10 and full-PIT RV60 quintiles;
+- `portfolio.py`: A/B/C portfolio paths, drifting holdings, turnover and path metrics;
+- `inference.py`: calendar-preserving HAC and circular block bootstrap;
+- `run.py`: orchestration and report generation;
+- `tests/test_layer2.py`: focused synthetic tests;
+- `README.md`: execution instructions and output contract.
+
+Six synthetic tests passed in the assistant's scratch environment. This is not a run against the user's local SQLite/Parquet history. The user must pull main, run the tests and full experiment, then push outputs for review. The assistant has not executed the full-data experiment. Working RS code and unrelated packages were not modified.
