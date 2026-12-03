@@ -131,3 +131,17 @@ The code is published, but neither tests nor the full-data experiment have been 
 - Adjusted returns do not include cash-dividend reinvestment.
 - Missing forward outcomes remain missing, not zero-imputed.
 - If RS does not show credible positive advantage, stop this branch and do not implement dependent risk layers.
+
+
+## Current authoritative stage: RS 240/60 dependence correction (2026-12-04)
+
+The initial user-run RS result had a positive point estimate (+135.74 bp per 60-session relative outcome), but inference used HAC lag 59 and 60-session bootstrap blocks. This did not account for dependence from the rolling 240-session formation history. Treat the original p-value/CI as non-confirmatory; preserve the point estimate as descriptive only.
+
+The approved correction is implemented in the existing RS runner:
+- Primary HAC lag 299; sensitivity 59/119/239/299.
+- Primary circular block bootstrap 300; sensitivity 60/120/240/300.
+- Period estimates use the same HAC sensitivity set.
+- Fixed-offset 60-session sampled-origin diagnostic uses HAC lag 4 because formation histories still overlap.
+- Pass requires both primary HAC p<0.05 and positive lower bound of the 300-session bootstrap interval.
+
+Next action: pull latest main, run the RS synthetic tests, rerun the experiment, then push updated report/CSVs/metadata. The new output docs/research/models/results/rs_selector/inference_sensitivity.csv is required. No Layer 2 volatility sizing until corrected results are reviewed. The assistant has not executed the tests or full-data rerun.
