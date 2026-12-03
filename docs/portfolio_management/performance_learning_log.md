@@ -1,6 +1,6 @@
 # Portfolio Performance & Learning Log
 
-Status: active from 2026-12-04. The initial loading day is excluded.
+Status: active from 2026-12-03. Initial portfolio loading was excluded; first valid observation received for 2026-12-03.
 
 ## Operating rules
 
@@ -17,7 +17,7 @@ Status: active from 2026-12-04. The initial loading day is excluded.
 
 ## Compact daily record
 
-No observations yet. First eligible observation: 2026-12-04.
+| 2026-12-03 | +0.03% | +0.04% | +0.29% | Portfolio −0.01 pp vs SBMM; −0.26 pp vs SBMX (daily) | Not established | First reported daily result; portfolio lagged both benchmarks, especially SBMX. No trade trigger from one day. |
 
 | Date | Portfolio daily PnL / return | SBMM daily PnL / return | SBMX daily PnL / return | Cumulative portfolio vs SBMM / SBMX | Drawdown | Risk / decision note |
 |---|---:|---:|---:|---|---:|---|
@@ -25,10 +25,10 @@ No observations yet. First eligible observation: 2026-12-04.
 
 ## Running assessment
 
-- Starting observation date: 2026-12-04.
+- Starting observation date: 2026-12-03 (first reported daily observation).
 - Starting portfolio composition (user-reported): 5% SBER, 5% SBLB, approximately 90% SBMM.
-- Current cumulative return: not established.
-- Current peak-to-trough drawdown: not established.
-- Benchmark comparison: not established.
-- Decision-quality assessment: not established.
+- Cumulative portfolio return since start: +0.03% (one observation, not a meaningful performance sample).
+- Peak-to-trough drawdown: 0% on the one-observation reported series, not a meaningful drawdown estimate.
+- Benchmark comparison: portfolio +0.03%; SBMM +0.04%; SBMX +0.29%. Daily relative gaps: −0.01 pp vs SBMM and −0.26 pp vs SBMX.
+- Decision-quality assessment: insufficient evidence; one day is noise, not strategy feedback.
 - External cash flows: none reported for the tracking start; ask/flag if a later PnL figure may include them.
