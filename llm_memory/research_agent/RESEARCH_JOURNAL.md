@@ -334,3 +334,35 @@ The crash occurred after A/B/C simulation, at report aggregation. The traceback 
 Commit: 9c8a3b2693d02800e3b1abf9ff06200d7f403b68.
 
 Assistant inspected the runner and metric schema from GitHub and patched the exact failing stage. It did not execute the full local dataset run or the user's test suite. User should pull, run synthetic tests, then rerun the full Layer 2 experiment and push outputs for review.
+
+
+## 2026-12-04 | Layer 2 RV60 sizing results reviewed
+
+User pushed the successful full-history run and compact artifacts under `docs/research/models/results/rs_rv_sizing/`. Reviewed report, portfolio metrics, paired inference, period table, random-control distribution and runner logic. No independent local DB rerun.
+
+### Observed A/B trade-off
+- A equal-weight frozen RS TOP10: CAGR 3.7618%, annualized vol 27.4298%, MDD -74.5632%, Sharpe 0.2749, Calmar 0.05045, ending wealth 2.1599.
+- B RV60 sizing: CAGR 1.3921%, vol 10.7042%, MDD -46.5700%, Sharpe 0.1830, Calmar 0.02989, ending wealth 1.3341; mean invested 40.884%, mean cash 59.116%.
+- B reduced realized volatility by 16.73 pp (~60.9%) and made full-period MDD 27.99 pp less deep, but surrendered 2.37 pp CAGR and lowered Sharpe/Calmar. This is substantial de-risking/exposure reduction, not better return per unit risk.
+- Both A/B have 5255/5255 marked valid days; 70 recorded rebalances and 18 missed-signal rebalance dates. Complete marked path should not be mistaken for every scheduled rebalance having executed.
+
+### Paired inference
+- A−B mean daily return difference 0.00022146; HAC lag59 p=.2013; block-bootstrap mean-difference intervals include zero at both block60 and block120. The observed CAGR gap is descriptive, not a statistically established return penalty.
+- Annualized volatility difference B−A bootstrap 95% CI is [-20.06,-13.45] pp at block60 and [-20.66,-13.15] pp at block120; large risk reduction is stable across reported sensitivities.
+
+### Randomized assignment control C
+C randomly permutes B's exact per-date weight multiset across the same RS TOP10 names, retaining each rebalance's total invested/cash share. Across 250 fixed-seed full-path permutations:
+- B CAGR percentile 50.0%; C mean CAGR 1.374% vs B 1.392%.
+- B volatility percentile 0.0%, below all 250 randomized assignments; C mean vol 11.573% vs B 10.704%.
+- B raw MDD percentile 34.8%; C mean MDD -44.84% vs B -46.57%, so B does not show a drawdown advantage over the random assignment distribution.
+- B Sharpe percentile 52.8%; C mean 0.1757 vs B 0.1830, essentially typical.
+- B−mean-C daily return HAC p=.934.
+Percentiles are finite 250-draw diagnostics, not a predeclared confirmatory p-value. Interpretation: assigning lower weights to higher-RV names specifically suppresses realized variance beyond the matched weight/cash multiset; it does not demonstrate improved CAGR, Sharpe or drawdown versus random assignment.
+
+### Period summaries
+B reduces volatility and MDD magnitude in each broad period. CAGR B/A: 2005–12 +0.93%/-2.85%; 2013–19 +6.37%/+17.99%; 2020–26 -2.96%/-2.63%. The risk-control effect is directionally persistent; return advantage is not. Periods are descriptive, not independent OOS tests.
+
+### Decision / handoff
+Layer 2 is retained as a **static realized-volatility suppression baseline**, not accepted as a generally superior allocation rule or validated strategy. Proceed to Layer 3 **design proposal only**: predict direction of change in each selected instrument's own RV and shift sizing one quintile up/down, with static B and random/no-skill direction controls. The design must test risk/return efficiency and not count simply increased cash or lower volatility as sufficient success. No code before design approval. Layer 4 remains deferred.
+
+Canonical review: `docs/research/models/results/rs_rv_sizing/LAYER2_REVIEW_01.md`.
