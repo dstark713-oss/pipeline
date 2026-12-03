@@ -37,7 +37,17 @@ class TestRSSelector(unittest.TestCase):
   lo,hi=m.bootstrap_ci(x,100,7)
   self.assertTrue(np.isfinite(lo)); self.assertLessEqual(lo,hi)
 
- def test_hac_bandwidth_changes_with_dependence_window(self):
+
+ def test_hac_missing_pairs_use_valid_sample_normalization(self):
+  x=np.array([1.0,np.nan,2.0,3.0,np.nan,4.0])
+  result=m.hac(x,lag=1)
+  # Mean=2.5; centered observed values are -1.5,-0.5,0.5,1.5.
+  # Sum of lag-1 valid adjacent products is -0.25. Bartlett weight=1/2.
+  # LRV = 5/4 + 2*(1/2)*(-0.25/4) = 1.1875; Var(mean)=LRV/4.
+  expected=np.sqrt(1.1875/4.0)
+  self.assertAlmostEqual(result["mean"],2.5)
+  self.assertAlmostEqual(result["se"],expected,places=12)
+\n def test_hac_bandwidth_changes_with_dependence_window(self):
   rng=np.random.default_rng(42)
   innovations=rng.normal(size=1200)
   x=np.zeros(1200)
