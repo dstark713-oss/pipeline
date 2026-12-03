@@ -175,7 +175,7 @@ def summarize(daily,reps):
  if not attr.empty:
   attr=attr.sort_values("contribution_sum",ascending=False)
   total=attr.contribution_sum.sum(); attr["share_net_contribution"]=attr.contribution_sum/total if total else np.nan
-  attr["leave_one_out_mean_advantage"]=np.divide(attr.loo_advantage_sum,attr.loo_dates,out=np.full(len(attr),np.nan),where=attr.loo_dates.to_numpy()>0)
+  attr["leave_one_out_mean_advantage"]=attr["loo_advantage_sum"]/attr["loo_dates"].replace(0,np.nan)
  return pd.DataFrame([primary]),pd.DataFrame([nonoverlap]),pd.DataFrame(periods),cov,attr
 
 def markdown_table(frame):
