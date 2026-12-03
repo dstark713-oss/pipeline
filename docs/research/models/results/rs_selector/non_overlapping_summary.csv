@@ -1,2 +1,2 @@
-metric,fixed_calendar_offset,n,mean,se,t_stat,p_value
-rs_advantage_nonoverlap,0,68,0.013304689855481677,0.0009633411646963054,13.810984460189655,2.188205642987107e-43
+metric,fixed_calendar_offset,hac_lag,n,mean,se,t_stat,p_value
+rs_advantage_nonoverlap,0,4,68,0.013304689855481677,0.004885778140002765,2.723146543750787,0.006466336772535285
