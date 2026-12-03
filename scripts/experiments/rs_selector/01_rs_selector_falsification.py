@@ -162,7 +162,7 @@ def run(membership,returns,calendar,draws):
  attr=pd.DataFrame([{"secid":s,**v} for s,v in contributions.items()])
  return daily,attr
 
-def summarize(daily,reps):
+def summarize(daily,attr,reps):
  x=daily.sort_values("tradedate")["rs_advantage"].to_numpy(float)
  full=hac(x); ci=bootstrap_ci(x,reps,SEED)
  primary={"metric":"rs_advantage","hac_lag":H-1,"bootstrap_block_length":H,**full,"bootstrap_ci95_low":ci[0],"bootstrap_ci95_high":ci[1],"median":float(np.nanmedian(x)) if np.isfinite(x).any() else np.nan,"positive_share":float(np.mean(x[np.isfinite(x)]>0)) if np.isfinite(x).any() else np.nan}
@@ -195,7 +195,7 @@ def main():
  missing=pd.DatetimeIndex(mem.tradedate.unique()).difference(calendar)
  if len(missing): raise RuntimeError("PIT membership dates missing from source calendar.")
  ret=returns_from_close(close,calendar); daily,attr=run(mem,ret,calendar,a.random_draws)
- primary,nonoverlap,periods,cov,attr=summarize(daily,a.bootstrap_reps)
+ primary,nonoverlap,periods,cov,attr=summarize(daily,attr,a.bootstrap_reps)
  daily.to_csv(a.output_dir/"daily_rs_selector.csv",index=False)
  (a.output_dir/"run_metadata.json").write_text(json.dumps({"created_at_utc":datetime.now(timezone.utc).isoformat(),"experiment":"RS_SELECTOR_FALSIFICATION_01","formation_sessions":L,"future_sessions":H,"top_n":K,"random_draws_for_incomplete_dates":a.random_draws,"random_seed":SEED,"bootstrap_reps":a.bootstrap_reps,"bootstrap_block":H,"source":source,"coverage":cov,"return_definition":"Adjacent source-calendar-session log adjusted-close returns; both endpoints valid; no fill or gap bridging.","adjustment_scope":"Dataset builder applies specified corporate-action price-scale adjustments; no cash-dividend reinvestment.","missing_outcomes":"Remain missing; no zero imputation.","pit":"Formation-date PIT TOP50 only; post-exit price history retained.","random_benchmark":"Exact finite-population expectation when all outcomes observed; vectorized Monte Carlo only when outcomes are missing."},ensure_ascii=False,indent=2,default=str),encoding="utf-8")
  primary.to_csv(a.report_dir/"rs_selector_summary.csv",index=False); nonoverlap.to_csv(a.report_dir/"non_overlapping_summary.csv",index=False); periods.to_csv(a.report_dir/"period_summary.csv",index=False); attr.to_csv(a.report_dir/"name_contribution.csv",index=False)
