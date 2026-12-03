@@ -20,12 +20,12 @@ class TestRSSelector(unittest.TestCase):
   self.assertEqual(names[top].tolist(),["AAA","BBB"])
   self.assertEqual(names[bottom].tolist(),["CCC","AAA"])
  def test_exact_random_expectation(self):
-  y=np.arange(1.,6.)
+  y=np.arange(1.,21.)
   mean,se,lo,hi,cov,method=m.random_benchmark(y,1000,np.random.default_rng(1))
-  self.assertEqual(mean,3.); self.assertGreater(se,0.); self.assertEqual(cov,1.)
+  self.assertEqual(mean,10.5); self.assertGreater(se,0.); self.assertEqual(cov,1.)
   self.assertEqual(method,"exact_finite_population")
  def test_missing_values_stay_missing(self):
-  y=np.array([1.,np.nan,3.,4.,5.])
+  y=np.r_[np.arange(1.,20.),np.nan]
   mean,se,lo,hi,cov,method=m.random_benchmark(y,1000,np.random.default_rng(2))
   self.assertTrue(np.isfinite(mean)); self.assertLess(cov,1.); self.assertIn("monte_carlo",method)
  def test_bootstrap_retains_calendar_gaps(self):
