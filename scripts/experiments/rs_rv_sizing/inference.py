@@ -60,9 +60,9 @@ def paired_risk_bootstrap(
     a = np.asarray(baseline, dtype=float)
     b = np.asarray(candidate, dtype=float)
     valid = np.isfinite(a) & np.isfinite(b)
-    a, b = a[valid], b[valid]
-    if len(a) < 100:
+    if int(valid.sum()) < 100:
         return np.nan, np.nan
+    # Keep original calendar positions; missing paired dates are not compressed away.
     n = len(a)
     block_length = min(block_length, n)
     blocks_needed = int(np.ceil(n / block_length))
@@ -75,5 +75,7 @@ def paired_risk_bootstrap(
         starts = rng.integers(0, n, size=(batch, blocks_needed))
         indices = ((starts[:, :, None] + offsets[None, None, :]) % n).reshape(batch, -1)[:, :n]
         sample_a, sample_b = a[indices], b[indices]
-        differences[start:start + batch] = sample_b.std(axis=1, ddof=1) - sample_a.std(axis=1, ddof=1)
-    return float(np.quantile(differences, 0.025)), float(np.quantile(differences, 0.975))
+        differences[start:start + batch] = (
+            np.nanstd(sample_b, axis=1, ddof=1) - np.nanstd(sample_a, axis=1, ddof=1)
+        )
+    return float(np.nanquantile(differences, 0.025)), float(np.nanquantile(differences, 0.975))
