@@ -16,11 +16,9 @@ class TestRSSelector(unittest.TestCase):
   self.assertTrue(np.isnan(y.iloc[0,0])); self.assertEqual(y.iloc[1,0],7.); self.assertTrue(np.isnan(y.iloc[-1,0]))
  def test_ties_use_secid(self):
   names=np.array(["ZZZ","AAA","BBB","CCC"]); scores=np.array([1.,1.,1.,0.])
-  top,bottom=m.select_top_bottom(scores,names)
-  self.assertEqual(names[top].tolist(),["AAA","BBB","ZZZ","CCC"][:m.K] if len(names)>=m.K else names[top].tolist()) if False else None
-  order=np.lexsort((names,scores))
-  self.assertEqual(names[order[-1]],"ZZZ")
-  self.assertEqual(names[order[0]],"CCC")
+  top,bottom=m.select_top_bottom(scores,names,k=2)
+  self.assertEqual(names[top].tolist(),["AAA","BBB"])
+  self.assertEqual(names[bottom].tolist(),["CCC","AAA"])
  def test_exact_random_expectation(self):
   y=np.arange(1.,6.)
   mean,se,lo,hi,cov,method=m.random_benchmark(y,1000,np.random.default_rng(1))

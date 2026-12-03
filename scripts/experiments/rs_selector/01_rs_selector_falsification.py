@@ -77,9 +77,11 @@ def returns_from_close(close,calendar):
 def future_sum(r,h):
  return r.shift(-1).iloc[::-1].rolling(h,min_periods=h).sum().iloc[::-1]
 
-def select_top_bottom(scores,names):
- order=np.lexsort((names.astype(str),scores))
- return order[-K:][::-1],order[:K]
+def select_top_bottom(scores,names,k=K):
+ names=names.astype(str)
+ top=np.lexsort((names,-scores))[:k]
+ bottom=np.lexsort((names,scores))[:k]
+ return top,bottom
 
 def random_benchmark(y,draws,rng):
  n=len(y)
