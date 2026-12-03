@@ -37,4 +37,29 @@ class TestRSSelector(unittest.TestCase):
   lo,hi=m.bootstrap_ci(x,100,7)
   self.assertTrue(np.isfinite(lo)); self.assertLessEqual(lo,hi)
 
+ def test_hac_bandwidth_changes_with_dependence_window(self):
+  rng=np.random.default_rng(42)
+  innovations=rng.normal(size=1200)
+  x=np.zeros(1200)
+  for i in range(1,len(x)):
+   x[i]=0.7*x[i-1]+innovations[i]
+  short=m.hac(x,lag=5)
+  long=m.hac(x,lag=299)
+  self.assertEqual(short["n"],len(x))
+  self.assertEqual(long["n"],len(x))
+  self.assertNotAlmostEqual(short["se"],long["se"],places=5)
+
+ def test_rs_summary_uses_300_session_primary_and_nonoverlap_lag4(self):
+  dates=pd.bdate_range("2005-01-03",periods=1200)
+  values=np.sin(np.arange(len(dates))/17.0)*0.01+0.002
+  daily=pd.DataFrame({"tradedate":dates,"rs_advantage":values,"n_signal":30,
+                      "selected_coverage":1.0,"random_expected_coverage":1.0})
+  daily.loc[::13,"rs_advantage"]=np.nan
+  primary,nonoverlap,periods,cov,attr,inference=m.summarize(daily,pd.DataFrame(),100)
+  self.assertEqual(primary.iloc[0]["hac_lag"],300-1)
+  self.assertEqual(primary.iloc[0]["bootstrap_block_length"],300)
+  self.assertEqual(nonoverlap.iloc[0]["hac_lag"],4)
+  self.assertIn(299,inference.loc[inference.series=="full_daily","hac_lag"].dropna().astype(int).tolist())
+  self.assertIn(300,inference.loc[inference.series=="full_daily_bootstrap","block_length"].dropna().astype(int).tolist())
+
 if __name__=="__main__": unittest.main()
