@@ -240,3 +240,10 @@ Committed correction: HAC pair-product sum / n_valid; added a synthetic unit tes
 - Updated research journal, next steps, cumulative knowledge and model architecture handoff. ML remains downstream of Layer 2.
 - Corrected repository boundary: Research Agent context belongs in pipeline; do not modify biz or other agents' context.
 - No experiment code was written or run.
+
+## 2026-12-04
+- Approved and implemented Layer 2 RV60 sizing on frozen RS TOP10 in `scripts/experiments/rs_rv_sizing/`.
+- Added A equal-weight, B RV60 sizing and C randomized exact-weight-multiset control; fixed 60-session rebalance schedule; missing RV60 retains 10%.
+- Updated Layer 2 design, model architecture handoff, research journal and next steps.
+- Six synthetic tests and syntax compilation passed in assistant scratch environment; full local-data run remains pending.
+- User elected to judge the return/risk trade-off after inspecting results. Do not frame the post-result judgment as confirmatory testing.
