@@ -109,10 +109,24 @@ def main():
         {"variant": "A_equal_weight_RS", **calculate_metrics(a_daily), **a_turnover},
         {"variant": "B_RV60_sized_RS", **calculate_metrics(b_daily), **b_turnover},
     ])
-    random_metric_summary = random_metrics.drop(columns=["permutation"]).agg([
+    # Pandas quantile interpolates numeric values; boolean metrics such as
+    # path_complete cannot be interpolated (NumPy boolean subtraction fails).
+    # Summarize only numeric, non-boolean columns; preserve booleans as counts.
+    random_summary_source = random_metrics.drop(columns=["permutation"])
+    numeric_columns = random_summary_source.select_dtypes(include=["number"]).columns
+    numeric_columns = [
+        column for column in numeric_columns
+        if not pd.api.types.is_bool_dtype(random_summary_source[column].dtype)
+    ]
+    random_metric_summary = random_summary_source[numeric_columns].agg([
         "mean", "median", lambda x: x.quantile(0.05), lambda x: x.quantile(0.95)
     ]).T
     random_metric_summary.columns = ["mean", "median", "p05", "p95"]
+    boolean_summary = random_summary_source.select_dtypes(include=["bool"]).agg(["sum", "count"]).T
+    if not boolean_summary.empty:
+        boolean_summary.columns = ["true_count", "n"]
+        boolean_summary["true_share"] = boolean_summary["true_count"] / boolean_summary["n"]
+        boolean_summary.to_csv(args.report_dir / "random_control_boolean_summary.csv")
     random_metric_summary.to_csv(args.report_dir / "random_control_distribution.csv")
     random_metrics.to_csv(args.output_dir / "random_control_paths_summary.csv", index=False)
 
