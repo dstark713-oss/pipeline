@@ -168,3 +168,28 @@ Current design proposal:
 Review the design with the user and resolve only the explicit approval gates: (1) rebalance offset, (2) treatment of missing RV60 for a selected name, and (3) pass criterion for risk reduction versus return sacrifice. **Do not code until the user approves the design.**
 
 ML is not the next step. Layer 3 own-volatility direction forecast (linear vs nonlinear) is deferred until Layer 2 has been tested. Layer 4 Gradient Boosting veto with Decision Tree control is later still. If Layer 2 fails, do not build dependent ML layers.
+
+## Current authoritative stage (updated 2026-12-04): Layer 2 RV60 sizing implementation published
+
+**Layer 1 RS 240/60 TOP10 is frozen.** No further RS tests or parameter mining.
+
+Layer 2 design is approved and implementation is published:
+- Design: `docs/research/models/LAYER2_RV_SIZING_FALSIFICATION_DESIGN_01.md`
+- Package: `scripts/experiments/rs_rv_sizing/`
+- Run tests: `python -m unittest discover -s scripts/experiments/rs_rv_sizing/tests -v`
+- Run experiment: `python -m scripts.experiments.rs_rv_sizing.run`
+
+Frozen setup:
+- A: equal-weight 10% across the frozen RS TOP10.
+- B: RV60 quintiles from full signal-valid PIT TOP50; Q1/Q2/Q3/Q4/Q5 weights 10/7.5/5/2.5/0%; unused capital stays in zero-yield cash.
+- Missing RV60 for a selected name: retain 10% baseline weight and flag it.
+- C: 250 fixed-seed permutations of B's exact date-specific weight multiset across the same RS TOP10 names.
+- First rebalance is the first valid RS TOP10 date; next rebalance every 60 source-calendar sessions. Signal after close; earn returns from next session.
+- Keep the 2004 warm-up history for the 240-session formation calculation; portfolio path starts at PIT membership start.
+- Quantities remain fixed between rebalances; weights drift.
+
+User explicitly does not want a numeric return/risk compromise pre-fixed. After seeing A/B/C results, review volatility, MDD, CAGR, Sharpe/Calmar, cash share, turnover, temporal stability and randomized control, then decide whether the trade-off is useful. Treat this as exploratory decision-making, not confirmatory evidence from a predeclared success threshold.
+
+Six synthetic tests and syntax compilation passed in the assistant's scratch environment. No full local SQLite/Parquet experiment has been run by the assistant. The user must pull main, run tests and the experiment, then push the report, summaries, metadata and machine outputs for review.
+
+Do not start Layer 3 own-volatility direction forecasting or Layer 4 ML veto until Layer 2 results have been reviewed.
