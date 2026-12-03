@@ -1,3 +1,11 @@
+## 2026-12-03 — First daily performance observation and daily review
+
+- User supplied daily PnL/returns: portfolio +0.03%, SBMM +0.04%, SBMX +0.29%.
+- Daily relative gaps: portfolio -0.01 percentage points vs SBMM and -0.26 pp vs SBMX.
+- This is a single-day observation and too small a sample to infer strategy quality, risk-taking adequacy or an action trigger. Record the equity-market opportunity gap for cumulative review; do not chase SBMX on one session.
+- Corrected the tracking start: the previously stated 2026-12-04 was a planning error. The first valid observation is 2026-12-03; initial loading day remains excluded.
+- Completed the daily external-context check. No actionable trigger identified; maintain positions and risk posture. See current daily report in chat.
+
 ## 2026-12-03 — Approve adaptive performance and learning framework; daily tracking starts Dec 4
 
 - User confirmed the initial purchases were completed: 5% SBER and 5% SBLB; residual capital is approximately 90% SBMM, subject to subsequent flows, trades and margin reservations.
