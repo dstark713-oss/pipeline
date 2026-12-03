@@ -92,6 +92,7 @@ def main():
         portfolio_returns, stale, terminal, signals, rebalance_dates,
         permutations=args.random_permutations, seed=args.seed,
     )
+    random_daily.index = pd.to_datetime(b_daily["date"])
 
     metrics = pd.DataFrame([
         {"variant": "A_equal_weight_RS", **calculate_metrics(a_daily), **a_turnover},
@@ -133,7 +134,7 @@ def main():
     signals.to_csv(args.output_dir / "rebalance_signals.csv", index=False)
     a_daily.to_csv(args.output_dir / "daily_A_equal_weight.csv", index=False)
     b_daily.to_csv(args.output_dir / "daily_B_rv_sized.csv", index=False)
-    random_daily.to_csv(args.output_dir / "daily_C_random_mean_paths.csv", index=False)
+    random_daily.to_csv(args.output_dir / "daily_C_random_mean_paths.csv", index_label="date")
 
     periods = []
     for label, start, end in [
