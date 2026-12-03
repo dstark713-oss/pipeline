@@ -245,3 +245,18 @@ The adjusted dataset builder applies specified corporate-action price-scale adju
 
 ### Execution boundary
 Code is committed to main. The assistant has not run the script or synthetic test suite against the user's environment or local SQLite/Parquet data. The user must run tests and the experiment locally and push outputs before empirical interpretation. No downstream risk-sizing layer is authorized by an RS code commit.
+
+
+## 2026-12-04 | RS selector long-dependence inference correction
+
+The first user-run RS result was positive (+135.74 bp mean 60-session relative-return advantage), but its inference used HAC lag 59 and 60-session bootstrap blocks. That only covered the forward-outcome overlap and ignored the shared 240-session rolling formation history. The first run is therefore descriptive evidence only; its p-value and confidence interval are not accepted as confirmatory inference.
+
+The user approved implementing the correction. The RS signal and target, PIT cohort, TOP10 selection, random benchmark, and raw daily observations are unchanged. The runner now uses:
+- Primary HAC/Newey–West lag 299, corresponding to the 240-session formation plus 60-session forward-outcome information span.
+- HAC sensitivity lags 59/119/239/299.
+- Primary circular moving-block bootstrap length 300; sensitivity blocks 60/120/240/300.
+- Chronological-period HAC summaries at all four lags.
+- Fixed-offset 60-session sampled-origin diagnostic with HAC lag 4, because its 240-session formation windows still overlap across four sampled lags.
+- A positive primary verdict requires both HAC p<0.05 at lag 299 and a positive lower bound of the 300-session block-bootstrap 95% interval.
+
+New machine output: inference_sensitivity.csv. The design, README, runner and synthetic tests were updated. The corrected full-data run has not yet been executed by the assistant or the user. User must pull, run tests and rerun the experiment, then push updated outputs. Do not start volatility sizing / Layer 2 before reviewing the corrected inference. No new selector, feature, horizon, or parameter search was introduced.
