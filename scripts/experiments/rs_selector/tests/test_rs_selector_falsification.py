@@ -13,7 +13,11 @@ class TestRSSelector(unittest.TestCase):
   ix=pd.date_range("2020-01-01",periods=5,freq="B")
   x=pd.DataFrame({"A":[1.,2.,3.,4.,5.]},index=ix)
   y=m.future_sum(x,2)
-  self.assertTrue(np.isnan(y.iloc[0,0])); self.assertEqual(y.iloc[1,0],7.); self.assertTrue(np.isnan(y.iloc[-1,0]))
+  self.assertEqual(y.iloc[0,0],5.)
+  self.assertEqual(y.iloc[1,0],7.)
+  self.assertEqual(y.iloc[2,0],9.)
+  self.assertTrue(np.isnan(y.iloc[-2,0]))
+  self.assertTrue(np.isnan(y.iloc[-1,0]))
  def test_ties_use_secid(self):
   names=np.array(["ZZZ","AAA","BBB","CCC"]); scores=np.array([1.,1.,1.,0.])
   top,bottom=m.select_top_bottom(scores,names,k=2)
