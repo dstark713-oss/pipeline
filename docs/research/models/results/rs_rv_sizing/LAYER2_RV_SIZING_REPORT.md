@@ -16,4 +16,4 @@ A_equal_weight_RS        5255           5255                 1.0           True 
 - Return/risk trade-off is reviewed after seeing the results. This is exploratory decision-making, not a confirmatory pass/fail test.
 - Gross adjusted-price returns exclude cash-dividend reinvestment, costs, slippage, financing and capacity effects.
 - The 60-session zero-recovery terminal rule is an inferred proxy, not an official delisting feed.
-- No local database run is implied by publishing this code.
+- This is a user-run full-history experiment; the local source database remains outside GitHub. Interpretation is recorded in `LAYER2_REVIEW_01.md`.
