@@ -3,6 +3,8 @@ from __future__ import annotations
 import numpy as np
 from scipy.stats import norm
 
+from .config import TRADING_DAYS_PER_YEAR
+
 
 def hac_mean(values: np.ndarray, lag: int = 59) -> dict:
     series = np.asarray(values, dtype=float)
@@ -76,6 +78,7 @@ def paired_risk_bootstrap(
         indices = ((starts[:, :, None] + offsets[None, None, :]) % n).reshape(batch, -1)[:, :n]
         sample_a, sample_b = a[indices], b[indices]
         differences[start:start + batch] = (
-            np.nanstd(sample_b, axis=1, ddof=1) - np.nanstd(sample_a, axis=1, ddof=1)
+            (np.nanstd(sample_b, axis=1, ddof=1) - np.nanstd(sample_a, axis=1, ddof=1))
+            * np.sqrt(TRADING_DAYS_PER_YEAR)
         )
     return float(np.nanquantile(differences, 0.025)), float(np.nanquantile(differences, 0.975))
