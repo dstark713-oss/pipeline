@@ -18,6 +18,11 @@ SUSP_START=pd.Timestamp("2022-02-28")
 SUSP_END=pd.Timestamp("2022-03-23")
 L,H,K=240,60,10
 DRAWS,SEED,BOOT=10000,20261203,2000
+HAC_LAGS=(59,119,239,299)
+BOOT_BLOCKS=(60,120,240,300)
+PRIMARY_HAC_LAG=299
+PRIMARY_BOOT_BLOCK=300
+NONOVERLAP_HAC_LAG=4
 PERIODS=(("2005_2012","2005-01-01","2012-12-31"),("2013_2019","2013-01-01","2019-12-31"),("2020_2026","2020-01-01","2026-12-31"))
 
 def args():
@@ -111,10 +116,10 @@ def hac(x,lag=H-1):
  t=m/se
  return {"n":n,"mean":m,"se":se,"t_stat":t,"p_value":float(2*norm.sf(abs(t)))}
 
-def bootstrap_ci(x,reps,seed):
+def bootstrap_ci(x,reps,seed,block=PRIMARY_BOOT_BLOCK):
  x=np.asarray(x,float); n=len(x); valid=np.isfinite(x).sum()
  if reps<=0 or n<100 or valid<100: return np.nan,np.nan
- block=min(H,n); nb=int(np.ceil(n/block)); offsets=np.arange(block); rng=np.random.default_rng(seed)
+ block=min(block,n); nb=int(np.ceil(n/block)); offsets=np.arange(block); rng=np.random.default_rng(seed)
  out=np.empty(reps); batch=128
  for start in range(0,reps,batch):
   b=min(batch,reps-start); starts=rng.integers(0,n,size=(b,nb))
@@ -164,19 +169,32 @@ def run(membership,returns,calendar,draws):
 
 def summarize(daily,attr,reps):
  x=daily.sort_values("tradedate")["rs_advantage"].to_numpy(float)
- full=hac(x); ci=bootstrap_ci(x,reps,SEED)
- primary={"metric":"rs_advantage","hac_lag":H-1,"bootstrap_block_length":H,**full,"bootstrap_ci95_low":ci[0],"bootstrap_ci95_high":ci[1],"median":float(np.nanmedian(x)) if np.isfinite(x).any() else np.nan,"positive_share":float(np.mean(x[np.isfinite(x)]>0)) if np.isfinite(x).any() else np.nan}
- sub=daily.iloc[::H]; xn=sub.rs_advantage.to_numpy(float); nonoverlap={"metric":"rs_advantage_nonoverlap","fixed_calendar_offset":0,**hac(xn)}
+ primary_hac=hac(x,PRIMARY_HAC_LAG)
+ primary_ci=bootstrap_ci(x,reps,SEED,PRIMARY_BOOT_BLOCK)
+ primary={"metric":"rs_advantage","hac_lag":PRIMARY_HAC_LAG,"bootstrap_block_length":PRIMARY_BOOT_BLOCK,**primary_hac,"bootstrap_ci95_low":primary_ci[0],"bootstrap_ci95_high":primary_ci[1],"median":float(np.nanmedian(x)) if np.isfinite(x).any() else np.nan,"positive_share":float(np.mean(x[np.isfinite(x)]>0)) if np.isfinite(x).any() else np.nan}
+ infer=[]
+ for lag in HAC_LAGS:
+  z=hac(x,lag)
+  infer.append({"series":"full_daily","hac_lag":lag,**z})
+ for block in BOOT_BLOCKS:
+  lo,hi=bootstrap_ci(x,reps,SEED,block)
+  infer.append({"series":"full_daily_bootstrap","block_length":block,"n":int(np.isfinite(x).sum()),"mean":float(np.nanmean(x)),"ci95_low":lo,"ci95_high":hi})
+ sub=daily.iloc[::H]; xn=sub.rs_advantage.to_numpy(float)
+ nonoverlap={"metric":"rs_advantage_nonoverlap","fixed_calendar_offset":0,"hac_lag":NONOVERLAP_HAC_LAG,**hac(xn,NONOVERLAP_HAC_LAG)}
  periods=[]
  for label,start,end in PERIODS:
   z=daily.loc[daily.tradedate.between(pd.Timestamp(start),pd.Timestamp(end)),"rs_advantage"].to_numpy(float)
-  periods.append({"period":label,**hac(z)})
+  row={"period":label}
+  for lag in HAC_LAGS:
+   stats=hac(z,lag)
+   row.update({str(k)+"_lag"+str(lag):v for k,v in stats.items()})
+  periods.append(row)
  cov={"calendar_dates":len(daily),"valid_dates":int(daily.rs_advantage.notna().sum()),"mean_signal_cohort":float(daily.n_signal.mean()),"mean_selected_coverage":float(daily.selected_coverage.mean()),"mean_random_coverage":float(daily.random_expected_coverage.mean()),"mean_coverage_gap":float((daily.selected_coverage-daily.random_expected_coverage).mean())}
  if not attr.empty:
   attr=attr.sort_values("contribution_sum",ascending=False)
   total=attr.contribution_sum.sum(); attr["share_net_contribution"]=attr.contribution_sum/total if total else np.nan
   attr["leave_one_out_mean_advantage"]=attr["loo_advantage_sum"]/attr["loo_dates"].replace(0,np.nan)
- return pd.DataFrame([primary]),pd.DataFrame([nonoverlap]),pd.DataFrame(periods),cov,attr
+ return pd.DataFrame([primary]),pd.DataFrame([nonoverlap]),pd.DataFrame(periods),cov,attr,pd.DataFrame(infer)
 
 def markdown_table(frame):
  cols=list(frame.columns)
@@ -195,15 +213,15 @@ def main():
  missing=pd.DatetimeIndex(mem.tradedate.unique()).difference(calendar)
  if len(missing): raise RuntimeError("PIT membership dates missing from source calendar.")
  ret=returns_from_close(close,calendar); daily,attr=run(mem,ret,calendar,a.random_draws)
- primary,nonoverlap,periods,cov,attr=summarize(daily,attr,a.bootstrap_reps)
+ primary,nonoverlap,periods,cov,attr,inference=summarize(daily,attr,a.bootstrap_reps)
  daily.to_csv(a.output_dir/"daily_rs_selector.csv",index=False)
- (a.output_dir/"run_metadata.json").write_text(json.dumps({"created_at_utc":datetime.now(timezone.utc).isoformat(),"experiment":"RS_SELECTOR_FALSIFICATION_01","formation_sessions":L,"future_sessions":H,"top_n":K,"random_draws_for_incomplete_dates":a.random_draws,"random_seed":SEED,"bootstrap_reps":a.bootstrap_reps,"bootstrap_block":H,"source":source,"coverage":cov,"return_definition":"Adjacent source-calendar-session log adjusted-close returns; both endpoints valid; no fill or gap bridging.","adjustment_scope":"Dataset builder applies specified corporate-action price-scale adjustments; no cash-dividend reinvestment.","missing_outcomes":"Remain missing; no zero imputation.","pit":"Formation-date PIT TOP50 only; post-exit price history retained.","random_benchmark":"Exact finite-population expectation when all outcomes observed; vectorized Monte Carlo only when outcomes are missing."},ensure_ascii=False,indent=2,default=str),encoding="utf-8")
- primary.to_csv(a.report_dir/"rs_selector_summary.csv",index=False); nonoverlap.to_csv(a.report_dir/"non_overlapping_summary.csv",index=False); periods.to_csv(a.report_dir/"period_summary.csv",index=False); attr.to_csv(a.report_dir/"name_contribution.csv",index=False)
+ (a.output_dir/"run_metadata.json").write_text(json.dumps({"created_at_utc":datetime.now(timezone.utc).isoformat(),"experiment":"RS_SELECTOR_FALSIFICATION_01","formation_sessions":L,"future_sessions":H,"top_n":K,"random_draws_for_incomplete_dates":a.random_draws,"random_seed":SEED,"bootstrap_reps":a.bootstrap_reps,"bootstrap_block":PRIMARY_BOOT_BLOCK,"hac_lags_sensitivity":HAC_LAGS,"bootstrap_blocks_sensitivity":BOOT_BLOCKS,"source":source,"coverage":cov,"return_definition":"Adjacent source-calendar-session log adjusted-close returns; both endpoints valid; no fill or gap bridging.","adjustment_scope":"Dataset builder applies specified corporate-action price-scale adjustments; no cash-dividend reinvestment.","missing_outcomes":"Remain missing; no zero imputation.","pit":"Formation-date PIT TOP50 only; post-exit price history retained.","random_benchmark":"Exact finite-population expectation when all outcomes observed; vectorized Monte Carlo only when outcomes are missing."},ensure_ascii=False,indent=2,default=str),encoding="utf-8")
+ primary.to_csv(a.report_dir/"rs_selector_summary.csv",index=False); nonoverlap.to_csv(a.report_dir/"non_overlapping_summary.csv",index=False); periods.to_csv(a.report_dir/"period_summary.csv",index=False); attr.to_csv(a.report_dir/"name_contribution.csv",index=False); inference.to_csv(a.report_dir/"inference_sensitivity.csv",index=False)
  r=primary.iloc[0]; lo,hi=r.bootstrap_ci95_low,r.bootstrap_ci95_high
  if np.isfinite(r["mean"]) and r["mean"]>0 and np.isfinite(lo) and lo>0: verdict="Positive historical evidence for a modest selector advantage over random."
  elif np.isfinite(r["mean"]) and r["mean"]>0: verdict="Positive point estimate, but uncertainty does not establish a positive advantage."
  else: verdict="No positive RS advantage established."
- lines=["# RS selector 240/60 — falsification report","","## Primary result",f"- Mean RS advantage: {r['mean']:.6f} log-return units ({r['mean']*10000:.2f} bp per 60-session outcome).",f"- HAC/Newey–West: n={r['n']}, lag={H-1}, SE={r['se']:.6f}, p={r['p_value']:.6g}.",f"- Circular block-bootstrap 95% CI: [{lo:.6f}, {hi:.6f}].",f"- Median date advantage: {r['median']:.6f}; positive-date share: {r['positive_share']:.3f}.",f"- Verdict: {verdict}","","## Non-overlapping diagnostic",markdown_table(nonoverlap),"","## Chronological periods",markdown_table(periods),"","## Coverage",*[f"- {k}: {v}" for k,v in cov.items()],"","## Method","- PIT TOP50 membership at formation date only; select ten highest 240-session cumulative log-return scores relative to the same-date PIT cohort median; SECID ascending breaks ties.","- Target: cumulative log adjusted-close return over the next 60 source-calendar sessions, minus the median available outcome from the same formation-date cohort.","- Random TOP10 is uniform without replacement from the signal-valid cohort. With complete outcomes, its expected mean equals the cohort mean exactly; finite-population standard error is exact. Vectorized Monte Carlo is used only when future outcomes are missing.","- HAC retains missing calendar dates; circular moving-block bootstrap uses 60-session blocks. The non-overlap diagnostic uses every 60th calendar date, fixed offset zero.","- Bottom-10 is a direction placebo. Name contribution and leave-one-selected-name-out estimates are concentration diagnostics. A shuffled-score TOP10 has the same distribution as uniform random TOP10 and is covered by the matched-random benchmark.","","## Limits","- 240/60 was chosen after prior DM-001 inspection; this is historical walk-forward evidence, not untouched confirmation.","- Universe inference is limited to liquidity-selected PIT TOP50.","- Adjusted prices apply specified corporate-action scale adjustments, not cash-dividend reinvestment; returns are not total returns.","- Terminal disappearances and other missing outcomes remain missing, never zero-imputed; coverage asymmetry is shown.","- No costs, slippage, capacity, optimization, or live execution.","- A positive result is selector evidence, not standalone alpha or a ready-to-trade strategy.",""]
+ lines=["# RS selector 240/60 — falsification report","","## Primary result",f"- Mean RS advantage: {r['mean']:.6f} log-return units ({r['mean']*10000:.2f} bp per 60-session outcome).",f"- HAC/Newey–West: n={r['n']}, lag={PRIMARY_HAC_LAG}, SE={r['se']:.6f}, p={r['p_value']:.6g}.",f"- Circular block-bootstrap 95% CI (block=300): [{lo:.6f}, {hi:.6f}].",f"- Median date advantage: {r['median']:.6f}; positive-date share: {r['positive_share']:.3f}.",f"- Verdict: {verdict}","","## Non-overlapping diagnostic",markdown_table(nonoverlap),"- The 60-session sampled origins still share the 240-session formation history; HAC lag 4 is used for this diagnostic.","","## Dependence sensitivity",markdown_table(inference),"","## Chronological periods",markdown_table(periods),"","## Coverage",*[f"- {k}: {v}" for k,v in cov.items()],"","## Method","- PIT TOP50 membership at formation date only; select ten highest 240-session cumulative log-return scores relative to the same-date PIT cohort median; SECID ascending breaks ties.","- Target: cumulative log adjusted-close return over the next 60 source-calendar sessions, minus the median available outcome from the same formation-date cohort.","- Random TOP10 is uniform without replacement from the signal-valid cohort. With complete outcomes, its expected mean equals the cohort mean exactly; finite-population standard error is exact. Vectorized Monte Carlo is used only when future outcomes are missing.","- HAC retains missing calendar dates; primary lag is 299 sessions, matching the 240-session formation plus 60-session outcome information span; sensitivity lags are 59/119/239/299. primary circular moving-block bootstrap uses 300-session blocks; sensitivity blocks are 60/120/240/300. The non-overlap diagnostic uses every 60th calendar date, fixed offset zero.","- Bottom-10 is a direction placebo. Name contribution and leave-one-selected-name-out estimates are concentration diagnostics. A shuffled-score TOP10 has the same distribution as uniform random TOP10 and is covered by the matched-random benchmark.","","## Limits","- 240/60 was chosen after prior DM-001 inspection; this is historical walk-forward evidence, not untouched confirmation.","- Universe inference is limited to liquidity-selected PIT TOP50.","- Adjusted prices apply specified corporate-action scale adjustments, not cash-dividend reinvestment; returns are not total returns.","- Terminal disappearances and other missing outcomes remain missing, never zero-imputed; coverage asymmetry is shown.","- No costs, slippage, capacity, optimization, or live execution.","- A positive result is selector evidence, not standalone alpha or a ready-to-trade strategy.",""]
  (a.report_dir/"RS_SELECTOR_FALSIFICATION_REPORT.md").write_text("\n".join(lines),encoding="utf-8")
  print("RS selector falsification completed."); print(f"Calendar dates: {len(daily):,}; valid dates: {daily.rs_advantage.notna().sum():,}"); print(f"Mean advantage: {r['mean']*10000:.2f} bp"); print(f"Outputs: {a.output_dir} and {a.report_dir}")
 
