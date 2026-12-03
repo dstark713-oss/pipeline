@@ -67,16 +67,17 @@ def main():
     adjacent_returns = build_adjacent_log_returns(prices)
     portfolio_returns, stale, terminal = mark_portfolio_returns(prices)
 
-    simulation_start = membership["tradedate"].min()
-    mask = calendar >= simulation_start
-    calendar = calendar[mask]
-    adjacent_returns = adjacent_returns.loc[calendar]
-    portfolio_returns = portfolio_returns.loc[calendar]
-    stale = stale.loc[calendar]
-    terminal = terminal.loc[calendar]
+    # Keep the pre-membership warm-up history for the 240-session RS formation window.
+    source_calendar = calendar
+    signals = build_rebalance_signals(membership, adjacent_returns, source_calendar)
+    rebalance_dates = fixed_rebalance_dates(signals, source_calendar, REBALANCE_INTERVAL)
 
-    signals = build_rebalance_signals(membership, adjacent_returns, calendar)
-    rebalance_dates = fixed_rebalance_dates(signals, calendar, REBALANCE_INTERVAL)
+    # Portfolio paths begin at PIT membership start; formation signals still use full warm-up history.
+    simulation_start = membership["tradedate"].min()
+    simulation_calendar = source_calendar[source_calendar >= simulation_start]
+    portfolio_returns = portfolio_returns.loc[simulation_calendar]
+    stale = stale.loc[simulation_calendar]
+    terminal = terminal.loc[simulation_calendar]
 
     # The rebalance grid is anchored once at the first valid RS TOP10 date.
     a_daily, a_turnover = simulate_portfolio(
@@ -170,9 +171,11 @@ def main():
         "missing_rv_policy": "retain baseline 10% weight; flag and report",
         "decision_rule": "exploratory evidence review; no predeclared numeric return-risk pass threshold; trade-off to be judged from reported outcomes without claiming confirmatory status",
         "source_calendar": {
-            "start": str(calendar.min().date()),
-            "end": str(calendar.max().date()),
-            "sessions": len(calendar),
+            "start": str(source_calendar.min().date()),
+            "end": str(source_calendar.max().date()),
+            "sessions": len(source_calendar),
+            "simulation_start": str(simulation_calendar.min().date()),
+            "simulation_sessions": len(simulation_calendar),
         },
         "signal_dates": int(signals["date"].nunique()),
         "missing_rv_selected_rows": int(signals["missing_rv"].sum()),
