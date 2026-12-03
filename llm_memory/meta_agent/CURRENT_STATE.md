@@ -1,6 +1,6 @@
 # Portfolio Management Agent — Current State
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 
 ## Working mode
 
@@ -39,7 +39,7 @@ The initial construction was approved at 5% SBLB / 5% SBER / residual SBMM and i
 
 ### Performance and learning framework (approved 2026-12-03)
 
-- Daily performance observations begin **2026-12-04**. The initial loading day is excluded and is not treated as strategy performance.
+- Daily PnL tracking began with the user-reported observation for **2026-12-03**. The initial loading day is excluded. The earlier planned start date of 2026-12-04 was superseded by the user's first valid report.
 - User will provide daily PnL for the portfolio, SBMM and SBMX. The agent maintains a compact cumulative journal in GitHub; no oversized CSV or raw tick-level ledger.
 - Compare absolute portfolio performance with both SBMM (cash/opportunity-cost reference) and SBMX (Russian equity-market reference).
 - A long-run ambition is approximately 1.5 times the stronger benchmark return, interpreted contextually rather than as a hard pass/fail formula. Underperformance during a strong bull market is a legitimate missed-opportunity signal, but not a mandate to chase risk irrationally.
