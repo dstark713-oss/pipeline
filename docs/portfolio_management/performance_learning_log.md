@@ -17,11 +17,9 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 
 ## Compact daily record
 
-| 2026-12-03 | +0.03% | +0.04% | +0.29% | Portfolio −0.01 pp vs SBMM; −0.26 pp vs SBMX (daily) | Not established | First reported daily result; portfolio lagged both benchmarks, especially SBMX. No trade trigger from one day. |
-
-| Date | Portfolio daily PnL / return | SBMM daily PnL / return | SBMX daily PnL / return | Cumulative portfolio vs SBMM / SBMX | Drawdown | Risk / decision note |
+| Date | Portfolio | SBMM | SBMX | Daily relative gaps | Drawdown | Note |
 |---|---:|---:|---:|---|---:|---|
-| — | — | — | — | — | — | Initial loading day excluded |
+| 2026-12-03 | +0.03% | +0.04% | +0.29% | −0.01 pp vs SBMM; −0.26 pp vs SBMX | Not established | One observation only. No action trigger. |
 
 ## Running assessment
 
