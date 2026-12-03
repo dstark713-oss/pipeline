@@ -61,18 +61,23 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     args.report_dir.mkdir(parents=True, exist_ok=True)
 
+    print("Layer 2 [1/7]: loading PIT membership...", flush=True)
     membership = load_membership(args.membership)
     tickers = sorted(membership["secid"].unique().tolist())
+    print(f"Layer 2 [2/7]: loading adjusted prices for {len(tickers)} instruments...", flush=True)
     prices, calendar = load_adjusted_prices(
         args.db, tickers, end_date=membership["tradedate"].max()
     )
+    print(f"Loaded {len(calendar)} sessions x {len(prices.columns)} instruments.", flush=True)
     adjacent_returns = build_adjacent_log_returns(prices)
     portfolio_returns, stale, terminal = mark_portfolio_returns(prices)
 
     # Keep the pre-membership warm-up history for the 240-session RS formation window.
     source_calendar = calendar
+    print("Layer 2 [3/7]: constructing RS/RV signals...", flush=True)
     signals = build_rebalance_signals(membership, adjacent_returns, source_calendar)
     rebalance_dates = fixed_rebalance_dates(signals, source_calendar, REBALANCE_INTERVAL)
+    print(f"Built {len(signals):,} selected-name observations across {signals['date'].nunique():,} signal dates.", flush=True)
 
     # Portfolio paths begin at PIT membership start; formation signals still use full warm-up history.
     simulation_start = membership["tradedate"].min()
@@ -82,20 +87,24 @@ def main():
     terminal = terminal.loc[simulation_calendar]
 
     # The rebalance grid is anchored once at the first valid RS TOP10 date.
+    print("Layer 2 [4/7]: simulating equal-weight A...", flush=True)
     a_daily, a_turnover = simulate_portfolio(
         portfolio_returns, stale, terminal, signals, rebalance_dates,
         mode="equal", seed=args.seed,
     )
+    print("Layer 2 [5/7]: simulating RV-sized B...", flush=True)
     b_daily, b_turnover = simulate_portfolio(
         portfolio_returns, stale, terminal, signals, rebalance_dates,
         mode="rv", seed=args.seed,
     )
+    print(f"Layer 2 [6/7]: running {args.random_permutations} randomized controls...", flush=True)
     random_metrics, random_daily = run_random_control(
         portfolio_returns, stale, terminal, signals, rebalance_dates,
         permutations=args.random_permutations, seed=args.seed,
     )
     random_daily.index = pd.to_datetime(b_daily["date"])
 
+    print("Layer 2 [7/7]: calculating inference and writing reports...", flush=True)
     metrics = pd.DataFrame([
         {"variant": "A_equal_weight_RS", **calculate_metrics(a_daily), **a_turnover},
         {"variant": "B_RV60_sized_RS", **calculate_metrics(b_daily), **b_turnover},
