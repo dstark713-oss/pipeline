@@ -47,7 +47,8 @@ class TestRSSelector(unittest.TestCase):
   expected=np.sqrt(1.1875/4.0)
   self.assertAlmostEqual(result["mean"],2.5)
   self.assertAlmostEqual(result["se"],expected,places=12)
-\n def test_hac_bandwidth_changes_with_dependence_window(self):
+
+ def test_hac_bandwidth_changes_with_dependence_window(self):
   rng=np.random.default_rng(42)
   innovations=rng.normal(size=1200)
   x=np.zeros(1200)
