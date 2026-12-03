@@ -28,15 +28,9 @@ def target_weights(signal: pd.DataFrame, mode: str, rng: np.random.Generator | N
     return pd.Series(values, index=names, dtype=float)
 
 
-def _turnover(previous_values: pd.Series, cash_value: float, nav: float, target: pd.Series) -> float:
-    if nav <= 0:
-        return 0.0
-    previous = previous_values / nav
-    previous_cash = cash_value / nav
-    union = previous.index.union(target.index)
-    delta = target.reindex(union, fill_value=0.0) - previous.reindex(union, fill_value=0.0)
-    cash_delta = (1.0 - float(target.sum())) - previous_cash
-    return float((delta.abs().sum() + abs(cash_delta)) / 2.0)
+def _turnover_array(previous_weights: np.ndarray, previous_cash: float, target_weights: np.ndarray) -> float:
+    target_cash = 1.0 - float(target_weights.sum())
+    return float((np.abs(target_weights - previous_weights).sum() + abs(target_cash - previous_cash)) / 2.0)
 
 
 def simulate_portfolio(
@@ -48,42 +42,56 @@ def simulate_portfolio(
     mode: str,
     seed: int = 0,
 ) -> tuple[pd.DataFrame, dict]:
-    """Buy-and-hold quantities between rebalance dates; target weights set after close."""
-    signal_by_date = {date: group.sort_values("rs_rank") for date, group in signals.groupby("date", sort=True)}
+    """Simulate with NumPy arrays; quantities remain fixed between rebalances."""
+    signal_by_date = {
+        date: group.sort_values("rs_rank")
+        for date, group in signals.groupby("date", sort=True)
+    }
     schedule = set(rebalance_dates)
     first_date = rebalance_dates[0]
     first_position = returns.index.get_loc(first_date)
     rng = np.random.default_rng(seed)
-    holdings = pd.Series(dtype=float)
-    cash = 1.0
-    nav = 1.0
-    turnover_values: list[float] = []
-    records: list[dict] = []
-    missing_rebalance_dates = 0
+
+    columns = returns.columns.astype(str)
+    column_positions = {ticker: position for position, ticker in enumerate(columns)}
+    return_values = returns.to_numpy(dtype=float, copy=False)
+    stale_values = stale.to_numpy(dtype=bool, copy=False)
+    terminal_values = terminal.to_numpy(dtype=bool, copy=False)
 
     initial_signal = signal_by_date.get(first_date)
     if initial_signal is None:
         raise ValueError("First scheduled rebalance date has no valid RS TOP10 signal.")
+
+    holdings = np.zeros(len(columns), dtype=float)
     initial_target = target_weights(initial_signal, mode, rng if mode == "random" else None)
-    holdings = initial_target.loc[initial_target.gt(0)].copy()
+    for ticker, weight in initial_target.items():
+        holdings[column_positions[ticker]] = float(weight)
+
     cash = 1.0 - float(initial_target.sum())
-    turnover_values.append(1.0 - cash)
+    nav = 1.0
+    turnover_values = [1.0 - cash]
+    records: list[dict] = []
+    missing_rebalance_dates = 0
 
     for position in range(first_position + 1, len(returns.index)):
         date = returns.index[position]
         previous_nav = nav
-        exposure = holdings / previous_nav if previous_nav > 0 else holdings * 0.0
-        cash_weight = cash / previous_nav if previous_nav > 0 else 0.0
-        daily_returns = returns.loc[date, holdings.index]
-        complete = bool(daily_returns.notna().all())
-        stale_weight = 0.0
-        terminal_weight = 0.0
-        if len(holdings):
-            stale_weight = float(exposure.loc[stale.loc[date, holdings.index].astype(bool)].sum())
-            terminal_weight = float(exposure.loc[terminal.loc[date, holdings.index].astype(bool)].sum())
+        if previous_nav > 0:
+            exposure = holdings / previous_nav
+            cash_weight = cash / previous_nav
+        else:
+            exposure = np.zeros_like(holdings)
+            cash_weight = 0.0
+
+        held_positions = np.flatnonzero(holdings > 0)
+        day_returns = return_values[position, held_positions]
+        complete = bool(np.isfinite(day_returns).all())
+
+        stale_weight = float(exposure[held_positions][stale_values[position, held_positions]].sum())
+        terminal_weight = float(exposure[held_positions][terminal_values[position, held_positions]].sum())
 
         if complete and previous_nav > 0:
-            holdings = holdings * (1.0 + daily_returns.astype(float))
+            holdings[held_positions] *= 1.0 + day_returns
             nav = float(holdings.sum() + cash)
             portfolio_return = nav / previous_nav - 1.0
         else:
@@ -100,17 +108,25 @@ def simulate_portfolio(
             "ending_nav": nav,
         })
 
-        # Rebalance after today's close, so the new target earns returns from tomorrow.
+        # Rebalance after today's close; the new target earns returns from tomorrow.
         if date in schedule:
             signal = signal_by_date.get(date)
             if signal is None:
                 missing_rebalance_dates += 1
                 continue
+
             current_nav = nav
             target = target_weights(signal, mode, rng if mode == "random" else None)
-            turnover_values.append(_turnover(holdings, cash, current_nav, target))
-            holdings = target.loc[target.gt(0)] * current_nav
-            cash = (1.0 - float(target.sum())) * current_nav
+            target_array = np.zeros(len(columns), dtype=float)
+            for ticker, weight in target.items():
+                target_array[column_positions[ticker]] = float(weight)
+
+            previous_weights = holdings / current_nav if current_nav > 0 else np.zeros_like(holdings)
+            previous_cash = cash / current_nav if current_nav > 0 else 0.0
+            turnover_values.append(_turnover_array(previous_weights, previous_cash, target_array))
+
+            holdings = target_array * current_nav
+            cash = (1.0 - float(target_array.sum())) * current_nav
 
     daily = pd.DataFrame.from_records(records)
     turnover = {
@@ -182,4 +198,6 @@ def run_random_control(
         metrics = calculate_metrics(daily)
         metric_rows.append({"permutation": draw, **metrics, **turnover})
         daily_paths.append(daily["portfolio_return"].to_numpy(float))
+        if (draw + 1) % 25 == 0 or draw + 1 == permutations:
+            print(f"Random control: {draw + 1}/{permutations} permutations", flush=True)
     return pd.DataFrame(metric_rows), pd.DataFrame(daily_paths).T
