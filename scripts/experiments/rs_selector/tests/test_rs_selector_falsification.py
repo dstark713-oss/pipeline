@@ -39,12 +39,17 @@ class TestRSSelector(unittest.TestCase):
 
 
  def test_hac_missing_pairs_use_valid_sample_normalization(self):
-  x=np.array([1.0,np.nan,2.0,3.0,np.nan,4.0])
+  # 32 valid observations, so the test reaches the HAC calculation rather
+  # than the function's intentional minimum-sample guard (n < 30).
+  x=np.tile(np.array([1.0,np.nan,2.0,3.0,np.nan,4.0]),8)
   result=m.hac(x,lag=1)
   # Mean=2.5; centered observed values are -1.5,-0.5,0.5,1.5.
-  # Sum of lag-1 valid adjacent products is -0.25. Bartlett weight=1/2.
-  # LRV = 5/4 + 2*(1/2)*(-0.25/4) = 1.1875; Var(mean)=LRV/4.
-  expected=np.sqrt(1.1875/4.0)
+  # Across 8 repeated blocks there are 15 valid adjacent pairs:
+  # 8*(-0.25) within blocks and 7*(-2.25) across block boundaries.
+  # LRV = 1.25 + 2*(1/2)*(-17.75/32); Var(mean)=LRV/32.
+  lrv=1.25-17.75/32.0
+  expected=np.sqrt(lrv/32.0)
+  self.assertEqual(result["n"],32)
   self.assertAlmostEqual(result["mean"],2.5)
   self.assertAlmostEqual(result["se"],expected,places=12)
 
