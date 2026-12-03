@@ -21,6 +21,7 @@ Performance design:
 - The expected mean of a uniform random TOP10 is calculated exactly from the cohort mean when all future outcomes are observed. This is mathematically identical to the expectation over arbitrarily many random TOP10 draws, with no Monte Carlo error.
 - Vectorized Monte Carlo (default 10,000 draws) is used only when future outcomes are missing and the observed-name denominator varies across random portfolios.
 - HAC retains the full market calendar. Primary Newey–West lag is 299 sessions, covering the 240-session formation history plus the 60-session forward outcome; sensitivity lags are 59/119/239/299.
+- Missing-date HAC lag covariances are normalized by the number of valid observations in the mean estimator, not by the smaller number of available lagged pairs. This preserves the calendar-gap structure without inflating each observed pair to a full observation.
 - Primary circular moving-block bootstrap uses 300-session blocks; sensitivity block lengths are 60/120/240/300. Sampling retains calendar gaps and is batched to bound memory.
 - The 60-session sampled-origin diagnostic is not independent: its 240-session formation histories still overlap. It therefore uses HAC lag 4, not lag 59.
 
