@@ -23,3 +23,17 @@ Stage 4 reads the existing Stage 1–3 Parquets only. It does not rebuild the so
 Machine outputs remain local and ignored under data/interim/stock_picking/models/: date-level metrics, fold summaries, full-model OOS predictions, paired incremental comparisons (full vs ablation, pair vs best single-family, combined ML vs frozen RS) and run metadata. The human-readable review is written to docs/research/models/results/stock_picking/LEVEL1_STAGE4_MODEL_REVIEW.md; commit it only after local execution and inspection. Do not commit generated Parquets or ask the user to upload them into chat.
 
 The Stage 3 final block is evaluated after the protocol is frozen, but it is not an untouched confirmation set because baseline outcomes for that period were already inspected. Statistical inference and economic TOP10 portfolio evaluation are separate follow-on stages. Publishing code does not imply local tests or full-data execution.
+
+
+## Stage 5 — selector inference
+
+Run after the Stage 4 daily metrics artifact exists:
+```powershell
+git pull --ff-only origin main
+python -m unittest scripts.experiments.stock_picking.tests.test_inference -v
+python -m scripts.experiments.stock_picking.cli.infer_models
+```
+
+Stage 5 reads only data/interim/stock_picking/models/daily_model_metrics.parquet. It excludes the previously inspected final lockbox, uses formation-date paired deltas, HAC(299), Holm correction over the complete 18- and 72-test families, and moving-block bootstrap sensitivity at 120/240/300 sessions. Machine outputs stay local under data/interim/stock_picking/inference/; commit only the reviewed Markdown report.
+
+The research sequence is selector → market regime → sizing → portfolio evaluation. Stage 5 does not run or authorize a portfolio test. No EDA, panel, adjusted-price database, SQLite, targets, features, or model retraining is part of Stage 5.
