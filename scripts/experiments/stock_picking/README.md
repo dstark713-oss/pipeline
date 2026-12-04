@@ -7,6 +7,7 @@ python -m scripts.experiments.stock_picking.cli.targets --build
 python -m scripts.experiments.stock_picking.cli.features --build
 python -m scripts.experiments.stock_picking.cli.splits
 python -m scripts.experiments.stock_picking.cli.baselines
-python -m unittest scripts.experiments.stock_picking.tests.test_splits scripts.experiments.stock_picking.tests.test_baselines -v
+python -m scripts.experiments.stock_picking.cli.review_baselines
+python -m unittest scripts.experiments.stock_picking.tests.test_splits scripts.experiments.stock_picking.tests.test_baselines scripts.experiments.stock_picking.tests.test_baseline_review -v
 ```
-Outputs remain local under data/interim/stock_picking/{splits,baselines}. Human-readable research conclusions and specs belong in docs; machine-readable outputs in data. Do not ask the user to upload generated datasets into chat.
+Machine-readable outputs remain local under data/interim/stock_picking/{splits,baselines}. The review CLI reads only the required Parquet columns and writes the compact human-readable report to docs/research/models/results/stock_picking/LEVEL1_STAGE3_BASELINE_REVIEW.md. Commit that report for review; do not commit the Parquet artifacts or ask the user to upload generated datasets into chat. The report is descriptive only and does not perform significance tests.
