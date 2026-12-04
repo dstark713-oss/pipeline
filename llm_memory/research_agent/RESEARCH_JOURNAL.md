@@ -385,3 +385,8 @@ Current approved workflow is Level 1 Stock Picking:
 - Stage 2 ten-feature contract implemented; user reports script passed.
 - Stage 3 temporal splits and baselines approved for implementation. Expanding chronological folds; four 10% OOS blocks after initial 50%; final 10% locked; horizon-specific label maturity/purge; no redundant universal embargo. Baselines: frozen RS TOP10, 250 matched random TOP10 draws, equal-weight PIT TOP50 reference.
 - Refine portfolio-vs-ranking metric boundaries and verify canonical RS cadence before coding.
+
+
+## 2026-12-04 — Level 1 Stage 3 implementation
+
+Implemented and committed temporal session manifest, fold windows with horizon-specific label maturity, frozen RS TOP10 and equal-weight PIT cohort outcomes, 250 reproducible matched random TOP10 draws, standalone CLIs and synthetic tests. Commit ca2a04aad521d0209a636fcb029d3c1400dd152c. Implementation does not calculate portfolio CAGR/Sharpe/MDD or infer significance from overlapping outcomes. Awaiting user-local tests and artifact generation. Next design stage is deliberately not assumed; agree the model evaluation protocol after inspecting these artifacts.

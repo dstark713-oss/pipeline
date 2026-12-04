@@ -281,3 +281,8 @@ Committed correction: HAC pair-product sum / n_valid; added a synthetic unit tes
 ## 2026-12-04 — Context ownership and active Stage 3
 
 Centralized research-agent context policy in pipeline/llm_memory/research_agent: this is the only canonical home for technical research state. biz must not receive research checkpoints, experiment summaries, or research plans. Level 1 Stage 3 Temporal Splits & Baselines was approved; next action is implementation with horizon-specific purging and a locked final 10% holdout.
+
+
+## 2026-12-04 — Stage 3 implemented
+
+Added Level1 temporal split/baseline implementation in commit ca2a04aad521d0209a636fcb029d3c1400dd152c. User-local tests and builds pending. Research context remains exclusively in this directory; no checkpoint was written to biz.

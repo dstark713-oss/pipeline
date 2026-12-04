@@ -30,7 +30,7 @@ def build_baselines(panel,features,targets,draws=250,seed=20261204,top_n=10):
                 rel=[float(target.at[s,"target_relative_return"]) for s in valid]
                 return len(valid),float(np.mean(rel)) if rel else np.nan,float(np.mean(raw)) if raw else np.nan
             for name,names in (("frozen_rs_240_60_top10",rs),("equal_weight_pit_top50",cohort)):
-                nv,mr,mraw=summary(names); selectors.append(dict(formation_date=date,horizon=h,baseline=name,candidate_count=len(eligible),selected_count=len(names),selected_secids=json.dumps(names,separators=(",",":")),valid_outcome_count=nv,mean_target_relative_return=mr,mean_forward_log_return=mraw))
+                nv,mr,mraw=summary(names); selectors.append(dict(formation_date=date,horizon=h,baseline=name,candidate_count=(len(eligible) if name=="frozen_rs_240_60_top10" else len(cohort)),selected_count=len(names),selected_secids=json.dumps(names,separators=(",",":")),valid_outcome_count=nv,mean_target_relative_return=mr,mean_forward_log_return=mraw))
             k=min(top_n,len(eligible))
             for draw in range(draws):
                 chosen=sorted(_rng(seed,date,draw).choice(eligible,size=k,replace=False).tolist()) if k else []
