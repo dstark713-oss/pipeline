@@ -274,6 +274,16 @@ def render_inference_report(summary, bootstrap):
             f"{r.hac_p_raw:.6g} | {r.holm_p_adjusted:.6g} | {r.positive_folds}/4 | {r.status} |"
         )
     lines += [
+        "", "## Fold-level and leave-one-fold-out sensitivity", "",
+        "| Family | Target | H | Algorithm | Comparison | Fold means (wf1..wf4) | Leave-one-fold-out pooled means |",
+        "|---|:---:|---:|---|---|---|---|",
+    ]
+    for r in summary.sort_values(["family", "target", "horizon", "algorithm", "comparison"]).itertuples(index=False):
+        lines.append(
+            f"| {r.family} | {r.target} | {r.horizon} | {r.algorithm} | {r.comparison} | "
+            f"{r.fold_means_json} | {r.leave_one_fold_out_json} |"
+        )
+    lines += [
         "", "## Moving-block bootstrap sensitivity", "",
         f"Moving blocks are sampled independently within each OOS fold; blocks never cross fold boundaries. {BOOTSTRAP_REPS} replicates per comparison and block length, deterministic seed rooted at {SEED}. Long blocks leave few effective chunks.", "",
         "| Family | Target | H | Algorithm | Comparison | Block | CI low | CI high | Share means <= 0 | Approx. effective blocks |",
