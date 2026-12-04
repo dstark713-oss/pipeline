@@ -601,3 +601,35 @@ No implementation or new calculation is approved by this review. Do not alter th
 - Claude notes `06_LEVEL2_REGIME_IMPLEMENTATION.md` is stale relative to design 01 and should not be used to reinterpret current Level 2.
 - `RC001_PART2_DIAGNOSTIC_REPORT.md` is superseded due to PIT-limited price-source issue; do not rely on its CAGR/MDD exclusion figures absent corrected run.
 - Annual crisis-year labels are retrospective interpretation, not sourced event annotations.
+
+
+## 2026-12-04 | Level 2 redesign proposal: binary panel-direction ML
+
+### User decision
+The user accepted the proposed research direction for the next work session: replace the current regime-filter framing with a direct binary prediction task. The user asked to commit the proposal now and build tomorrow. This is approval to preserve the design direction, not authorization to implement code or run experiments today.
+
+### Proposed target and decision rule
+- Predict whether the equal-weight PIT TOP50 panel return over a fixed future horizon is positive or non-positive.
+- Define the binary label from the forward equal-weight panel return: 1 if return > 0, otherwise 0.
+- Treat horizons 5, 20 and 60 sessions as separate tasks, not one pooled target.
+- Inputs must be available as of formation date; preserve PIT membership and strict temporal ordering.
+- If predictive skill is demonstrated out of sample, test a deliberately binary exposure rule: predicted up -> 100%; predicted non-up -> 0%.
+- If no robust predictive signal is demonstrated, close this Level 2 direction and record that the current supported research result is the Level 1 RS Ridge selector. Proceed to the already-agreed portfolio evaluation of that selector rather than inventing another regime construct.
+
+### Validation principles to freeze before implementation
+- Compare against constant-prevalence/no-skill and simple statistical baselines before more complex ML.
+- Use chronological walk-forward validation, horizon-specific label maturity and purge/embargo for overlapping forward outcomes; no random row split.
+- Keep all transformations and model fitting within each training fold.
+- Evaluate probability quality (Brier score, log loss, calibration) and directional discrimination/accuracy against baselines; do not rely on accuracy alone.
+- Freeze the probability-to-action threshold before OOS evaluation; initial candidate is P(up) > 0.5 for 100%, otherwise 0%.
+- Any economic test must compare with constant 100% exposure and account for cash yield/opportunity cost, trading costs and execution timing.
+- The 100%/0% rule is a research test, not a live allocation instruction.
+- Do not use the target's future return, future volatility or future panel composition as features.
+- Define equal-weight panel return construction, PIT cohort, missingness, delisting/terminal-price treatment and rebalance timing explicitly before coding.
+
+### Scope boundary
+- No Market Risk State / MAD regime classifier implementation for now.
+- No multi-state labels, continuous allocation, threshold tuning, or portfolio optimization.
+- No coding, calculations, or experiment execution was performed as part of this design discussion.
+- After tomorrow's design freeze, implementation requires explicit user go-ahead.
+
