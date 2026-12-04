@@ -319,3 +319,13 @@ Added a proposed Stage 5 inference design covering date-level dependence-aware u
 - Added focused CLI, synthetic tests, execution instructions and report generation. User-side test and full-data run remain pending; code publication is not evidence that tests passed.
 - Frozen research order by user: Level 1 selector → Level 2 market regime → Level 3 sizing → portfolio evaluation. Portfolio work is prohibited until the first three levels are researched and frozen.
 - No new features/models, no lockbox tuning, no portfolio simulation, and no rebuild of EDA/PIT/adjusted-price DB/SQLite.
+
+
+## 2026-12-04 | Stage 5 empirical result reviewed
+
+- User pushed the Stage 5 inference report. Target B + Ridge H=20 passes the predeclared Level 1 selector gate: mean paired Top-10-lift delta +0.016532, HAC(299) 95% CI [+0.007933, +0.025130], Holm p=0.00301871 over 18 primary comparisons, positive in all four OOS folds and all leave-one-fold-out estimates.
+- Target B + Ridge H=60 is inconclusive after Holm correction (adjusted p=0.500416), despite positive raw estimate, HAC interval, fold means and block-bootstrap sensitivity.
+- No feature family clears the 72-test ablation correction; do not attribute the selector edge to PIT liquidity or another family.
+- Carry Target B + Ridge H=20 into Level 2 regime research as a frozen selector candidate. It is not a return forecast or proof of a profitable strategy.
+- User sequence unchanged: selector → regime → sizing → portfolio. Portfolio test remains deferred.
+- Test-suite output was not present in the pushed report; do not claim unittest success based on the inference report.
