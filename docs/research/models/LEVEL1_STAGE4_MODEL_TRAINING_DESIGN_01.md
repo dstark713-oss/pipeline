@@ -87,7 +87,7 @@ This stage produces descriptive predictive evidence. Dependence-aware uncertaint
 Local, ignored artifacts under data/interim/stock_picking/models/:
 - daily_model_metrics.parquet: date-level metrics for all feature specifications.
 - model_summary.parquet: fold-level means/medians, including constant and external RS baselines.
-- incremental_comparisons.parquet: paired date-level full-vs-ablation and pair-vs-best-single deltas; positive values always favor the richer specification.
+- incremental_comparisons.parquet: paired date-level combined-ML-vs-frozen-RS, full-vs-ablation, and pair-vs-best-single deltas; positive values always favor the richer specification.
 - combined_model_predictions.parquet: security-level predictions from the full combined model only, for downstream model review and economic evaluation.
 - run_metadata.json: source revisions/shape/counts and protocol notes.
 
