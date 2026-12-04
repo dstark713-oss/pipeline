@@ -1,8 +1,8 @@
 # Three-Level Model Research Architecture — Design 01
 
-**Status:** approved design  
+**Status:** approved implementation specification  
 **Approved:** 2026-12-04  
-**Scope:** research architecture and first-level stock-picking task map. No implementation is authorized by this document.
+**Scope:** research architecture and Level 1 stock-picking experiment. Implementation is authorized in staged, independently runnable modules after this specification.
 
 ## 1. Research foundation
 
@@ -67,8 +67,11 @@ Use EDA2 and prior research outputs to define candidate families. These are rese
 3. **Cross-security structure:** a security's behavior relative to common panel movement and relevant co-movement structure.
 4. **Cross-sectional context:** panel dispersion and other EDA-supported state variables, used only where there is a plausible interaction with individual selection.
 5. **PIT membership and rank dynamics:** membership history, time in cohort, rank displacement, and changes in cohort position, without using future membership.
+6. **Price movement magnitude and directional composition:** historical absolute movement scale, cumulative/average movement magnitude, positive-versus-negative movement composition, directional return relative to total movement magnitude, and changes in these properties across historical windows.
 
-Do not automatically add every EDA statistic as a feature. Each family must have a plausible information mechanism and a falsifiable incremental-value test. Volatility is not a default picking factor and must not be reintroduced as a generic risk/selection signal.
+The sixth family tests whether movement scale contains useful information when interpreted jointly with direction and other security characteristics. Example hypothesis: a security with wide price movements and positive directional composition may have a different future relative-return distribution from a security with similarly wide movements but negative or balanced directional composition. This is an interaction hypothesis for the models, especially gradient boosting; it is not a presumption that volatility predicts returns.
+
+Do not automatically add every EDA statistic as a feature. Each family must have a plausible information mechanism and a falsifiable incremental-value test. Do not use volatility as a standalone selection score, exposure veto, or sizing rule. The movement-magnitude family must be evaluated for incremental information and interactions with direction, not promoted merely because its features are statistically variable.
 
 #### 2.4 Baselines
 
@@ -76,11 +79,20 @@ Compare candidate models against:
 
 - Frozen RS 240/60 TOP10 as a historical research benchmark, not a mandatory portfolio component.
 - Random TOP10 selection from the same PIT cohort.
-- Equal-weight exposure to the full eligible PIT cohort.
+- Equal-weight exposure to the full eligible PIT cohort (PIT TOP50).
 
 The RS benchmark remains frozen. Do not reopen its parameter search as part of this design.
 
 #### 2.5 Evaluation
+
+For the economic portfolio comparison, use **TOP10 and TOP50 only**:
+
+- **Model TOP10:** the ten highest-ranked securities from the formation-date PIT TOP50, equal-weighted.
+- **Model TOP50:** the full formation-date PIT TOP50, equal-weighted. This is the broad-universe reference, not a second model-selected portfolio with invented weighting rules.
+- Do not add TOP20 to the initial experiment.
+- Compare against frozen RS 240/60 TOP10 and random TOP10 from the same PIT cohort, using matched formation dates and holding/rebalance conventions.
+
+The purpose is to test whether model ranking creates useful concentration in TOP10 and whether the full eligible panel remains the relevant broad reference. No extra portfolio weighting scheme is introduced at this stage.
 
 Separate evidence into three gates:
 
@@ -137,7 +149,7 @@ The portfolio agent owns the economic decision about cash versus risky exposure.
 ## 3. Shared point-in-time and validation rules
 
 1. At each formation date, freeze the eligible PIT cohort used to define cross-sectional targets.
-2. Evaluate future outcomes for that formation cohort. Do not silently remove securities because they later leave TOP50; define and document a consistent treatment of delistings, suspensions, corporate actions, and unavailable terminal outcomes.
+2. Evaluate future outcomes for that formation cohort. Do not silently remove securities because they later leave TOP50. Use the existing adjusted-price series and compare relative outcomes within the same formation cohort. Do not build a separate dividend-reconstruction or total-return project for this experiment. Document the limitation that adjusted prices do not represent fully reinvested dividend total returns, and handle genuinely unavailable future observations explicitly rather than silently dropping them.
 3. Every feature must use information available at or before the formation timestamp.
 4. Overlapping future horizons require temporal validation that prevents label leakage across train/test boundaries.
 5. Report results by horizon and chronological period. Do not pool incompatible horizons into one headline metric.
@@ -147,11 +159,13 @@ The portfolio agent owns the economic decision about cash versus risky exposure.
 
 ## 4. Work sequence
 
-1. **First:** complete the Level 1 target/horizon/feature-family specification and implement the stock-picking research experiment only after its design is separately approved.
+1. **First:** implement and validate the Level 1 stock-picking experiment in staged modules. Do not build a monolithic all-in-one runner.
 2. **Second:** design and test Level 2 market-regime targets and candidate features, using the completed EDA foundation.
 3. **Third:** design the deterministic Level 3 sizing/orchestration rules after the outputs and limitations of Levels 1 and 2 are known.
 
-No code implementation, model selection, or portfolio rule is authorized merely by approving this architecture document.
+The Level 1 implementation plan must separate data/target construction, feature construction, temporal split generation, baseline evaluation, model training, statistical inference, and economic portfolio evaluation. Each stage must have its own focused entry point or command, persisted intermediate outputs, and validation tests. A small orchestration entry point may run the stages after their individual correctness has been established, but the normal workflow must not require rerunning the full experiment after every change.
+
+The design authorizes staged Level 1 implementation. It does not authorize silently expanding scope into Level 2 or Level 3.
 
 ## 5. Explicit exclusions
 
@@ -161,5 +175,7 @@ No code implementation, model selection, or portfolio rule is authorized merely 
 - Volatility-based portfolio sizing as a default risk mechanism.
 - Cash/money-market excess-return hurdle embedded in the Level 2 ML target.
 - Treating breadth as a mandatory regime target.
+- TOP20 portfolio-size evaluation in the initial Level 1 experiment.
+- Building a dividend-reconstruction / total-return data project for this relative-ranking experiment.
 - Treating RS as a mandatory production picker.
 - Building a third ML model for sizing before deterministic orchestration has been evaluated.
