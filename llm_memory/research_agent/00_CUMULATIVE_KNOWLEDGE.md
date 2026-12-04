@@ -417,3 +417,19 @@ Stage 4 canonical design: docs/research/models/LEVEL1_STAGE4_MODEL_TRAINING_DESI
 - No standalone IC screening, significance claim, portfolio-path simulation or Level2/Level3 work in Stage4.
 - Stage3 final 10% has already been inspected for baseline results. Treat it as a frozen model evaluation block, not untouched confirmation.
 - User-local test/run pending. Commands and exact output paths are in research-agent/05_NEXT_STEPS.md.
+
+
+## 2026-12-04 — EDA2 market-scale review (working research context)
+
+Claude's read-only audit of existing EDA2 and Level2 artifacts found the strongest lead in persistent cross-sectional dispersion / movement scale, not directional breadth:
+- Cross-sectional MAD ACF 0.55/0.47/0.32 at lags 1/5/20; std ACF 0.49/0.32/0.23.
+- Median per-security absolute-return ACF 0.253 at lag 1; 97% reported BH-significant.
+- Daily breadth ACF approximately zero (-0.012 to +0.019 over lags 1–20).
+- Pooled median pairwise correlation ~0.24–0.25 is not evidence of dynamic systemic dependence.
+- Level2 Breadth × Dispersion test of subsequent PIT TOP50 mean returns is null after correction (omnibus Holm p~0.92; pairwise none pass). It did not test future scale, tail risk, dynamic correlation or selector quality.
+
+Interpretation: persistent scale is a credible object for further research, but neither a discrete Stress/Normal regime nor a predictive market-state classifier has been demonstrated. Continuous volatility clustering remains a plausible explanation. MAD dispersion must not be equated automatically with systemic risk. RC-001 Part 1 is cross-sectional instrument ranking, not panel-level stress forecasting.
+
+Working hypothesis: investigate a continuous Market Risk State based on movement scale; treat systemic dependence as a separate dimension. Next research question: does current panel scale predict future panel scale versus simple baselines? Then examine time-varying dependence. Only consider discrete labels if evidence warrants them. No code, new calculations, or implementation approved by this review.
+
+Caveats: Claude's review was read-only; EDA2 blocks 1,2,5–7 were available only through the compilation. Level2 report lacks run metadata, so figures are accepted as written but execution provenance remains unverified. `06_LEVEL2_REGIME_IMPLEMENTATION.md` is stale relative to design 01. RC001 Part 2 diagnostic is superseded due to PIT-limited price source; do not rely on its CAGR/MDD figures absent corrected run.
