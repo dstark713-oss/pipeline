@@ -53,7 +53,7 @@ Tests run in this order:
 3. **Family ablation:** fit the combined model after removing one family at a time. Compare with the full model on identical OOS rows. This estimates the conditional contribution of a family given the others.
 4. **Two-family interaction checks:** fit nonlinear tree models on each of the six possible pairs of families. These are exploratory checks for complementarity that a standalone test could miss.
 
-The model can learn nonlinear interactions within the combined tree model. Pairwise models provide a bounded, predeclared check of whether a pair contains useful joint information. They do not prove a causal interaction.
+The model can learn nonlinear interactions within the combined tree model. Pairwise models provide a bounded, predeclared check of whether a pair contains useful joint information. Because each pair model also contains both families' main effects, this is not an isolated interaction-effect estimate and does not prove a causal interaction.
 
 No feature is rejected because its individual IC is weak. No family is accepted merely because its family-only model performs well. Conditional contribution, repeatability across folds and model class matter.
 

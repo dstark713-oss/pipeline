@@ -25,7 +25,7 @@ class ModelTrainingTests(unittest.TestCase):
         self.assertEqual(sum(x["spec_type"] == "two_family_interaction" for x in specs), 6)
 
     def test_daily_regression_metrics_reward_correct_ranking(self):
-        y = np.array([0.0, 0.1, 0.2, 0.3, 0.4, 0.5])
+        y = np.arange(15, dtype="float64") / 10.0
         good = _daily_metric_record("2024-01-02", y, y, "regression")
         bad = _daily_metric_record("2024-01-02", y, -y, "regression")
         self.assertAlmostEqual(good["spearman"], 1.0)
