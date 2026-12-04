@@ -39,18 +39,28 @@ def build_features(returns: pd.DataFrame, membership: pd.DataFrame, value_panel:
         feature_frames.append(f)
     own = pd.concat(feature_frames).rename_axis("date").reset_index()
 
-    # Cross-sectional features are calculated from returns available at that close.
-    cross = pd.DataFrame(index=returns.index)
-    cross["xs_std"] = returns.std(axis=1)
-    cross["xs_mad"] = returns.apply(lambda x: np.nanmedian(np.abs(x - np.nanmedian(x))), axis=1)
-    cross["xs_iqr"] = returns.quantile(.75, axis=1) - returns.quantile(.25, axis=1)
-    cross["xs_qspread"] = returns.quantile(.95, axis=1) - returns.quantile(.05, axis=1)
-    cross["breadth_positive"] = (returns > 0).mean(axis=1)
-    cross["median_rv60"] = np.sqrt(returns.pow(2).rolling(60, min_periods=60).sum().median(axis=1) * 252)
-    for col in ("xs_std", "xs_mad", "xs_iqr", "xs_qspread", "breadth_positive", "median_rv60"):
-        cross[f"{col}_mean20"] = cross[col].rolling(20, min_periods=20).mean()
-        cross[f"{col}_mean60"] = cross[col].rolling(60, min_periods=60).mean()
-    cross = cross.reset_index().rename(columns={"index":"date"})
+    # PIT cross-sectional aggregates: restrict each date to that date's recorded cohort.
+    membership = membership.copy()
+    membership["tradedate"] = pd.to_datetime(membership["tradedate"])
+    membership["secid"] = membership["secid"].astype(str).str.upper()
+    rv60_all = np.sqrt(returns.pow(2).rolling(60, min_periods=60).sum() * 252)
+    cross_rows=[]
+    for d, cohort in membership.groupby("tradedate",sort=True):
+        names=[x for x in cohort.secid.tolist() if x in returns.columns]
+        row=returns.loc[d,names].dropna() if d in returns.index else pd.Series(dtype=float)
+        rvrow=rv60_all.loc[d,names].dropna() if d in rv60_all.index else pd.Series(dtype=float)
+        if row.empty:
+            vals={k:np.nan for k in ("xs_std","xs_mad","xs_iqr","xs_qspread","breadth_positive","median_rv60")}
+        else:
+            vals={"xs_std":float(row.std()),"xs_mad":float(np.median(np.abs(row-np.median(row)))),
+              "xs_iqr":float(row.quantile(.75)-row.quantile(.25)),"xs_qspread":float(row.quantile(.95)-row.quantile(.05)),
+              "breadth_positive":float((row>0).mean()),"median_rv60":float(rvrow.median()) if not rvrow.empty else np.nan}
+        cross_rows.append({"date":pd.Timestamp(d),**vals})
+    cross=pd.DataFrame(cross_rows).sort_values("date").set_index("date")
+    for col in ("xs_std","xs_mad","xs_iqr","xs_qspread","breadth_positive","median_rv60"):
+        cross[f"{col}_mean20"]=cross[col].rolling(20,min_periods=20).mean()
+        cross[f"{col}_mean60"]=cross[col].rolling(60,min_periods=60).mean()
+    cross = cross.reset_index()
     own = own.merge(cross, on="date", how="left", validate="many_to_one")
 
     m = membership.copy()
