@@ -119,3 +119,15 @@ Current Level 2 Breadth × Dispersion forward-mean-return review is null after m
 New research lead from EDA2: persistent movement scale. Proposed next question (design discussion only): test whether current panel scale predicts future panel scale against simple baselines. Treat time-varying systemic dependence as a separate follow-up. Do not assume two discrete states; compare continuous scale representation with discrete labels only if warranted.
 
 No code, calculations, or new data generation approved. No change to the established selector → regime → sizing → portfolio sequence; no portfolio test. Before designing an experiment, inspect the canonical EDA2 artifacts and reconcile the stale `06_LEVEL2_REGIME_IMPLEMENTATION.md` note against `LEVEL2_REGIME_DESIGN_01.md` and the current report.
+
+
+## 2026-12-04 — Next session: binary panel-direction model (design then build)
+
+User selected a direct binary target as the preferred Level 2 direction:
+- Target: whether the forward equal-weight PIT TOP50 panel return is > 0.
+- Horizons: 5, 20 and 60 sessions, treated separately.
+- Candidate action after predictive validation: 100% exposure if predicted probability of positive return > 0.5; otherwise 0%.
+- First establish whether a genuine OOS signal exists versus constant-prevalence and simple baselines. Use chronological walk-forward, horizon-specific label maturity / overlap purge, PIT controls, train-only transformations, Brier/log loss/calibration and directional metrics.
+- Specify panel return, missingness, delisting, execution timing, cash yield and costs before implementation.
+- If no robust predictive signal: close this Level 2 direction and proceed to portfolio evaluation of the supported Level 1 RS Ridge selector. Do not invent another regime proxy.
+- No implementation or experiment execution authorized today. Tomorrow: finalize design, then proceed only within the user's explicit build authorization.
