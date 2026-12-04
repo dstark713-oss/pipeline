@@ -181,7 +181,7 @@ def render_model_review(summary: pd.DataFrame, comparisons: pd.DataFrame) -> str
 
     lines.extend([
         "", "## Paired incremental comparisons", "",
-        "For full-vs-ablation rows, positive delta means the full model is better than the model with that family removed. For pair-vs-best-single rows, positive delta means the two-family nonlinear model is better than the stronger of its two family-only models on the same date. For log loss, signs are reversed so positive always favors the richer specification.", "",
+        "For full-vs-ablation rows, positive delta means the full model is better than the model with that family removed. For pair-vs-best-single rows, positive delta means the two-family nonlinear model is better than the stronger of its two family-only models on the same date. For combined-vs-frozen-RS rows, positive delta means the combined ML score is better than frozen RS. For log loss, signs are reversed so positive always favors the richer specification.", "",
         "| Fold | H | Target | Algorithm | Comparison | Metric | Paired dates | Mean delta | Median delta | Share positive |",
         "|---|---:|:---:|---|---|---|---:|---:|---:|---:|",
     ])
@@ -198,7 +198,8 @@ def render_model_review(summary: pd.DataFrame, comparisons: pd.DataFrame) -> str
         "", "## Interpretation rules",
         "- Compare specifications only within the same fold, horizon, target, algorithm and evaluation cohort.",
         "- Family-only results show standalone family information; they do not establish conditional incremental value.",
-        "- Combined-vs-frozen-RS deltas compare ML output with the external rank reference on matched dates; RS is not a required hurdle for every feature family.\n        "- Full-vs-ablation paired deltas estimate conditional family contribution in the combined model.",
+        "- Combined-vs-frozen-RS deltas compare ML output with the external rank reference on matched dates; RS is not a required hurdle for every feature family.",
+        "- Full-vs-ablation paired deltas estimate conditional family contribution in the combined model.",
         "- Pair-vs-best-single comparisons test joint family utility. They do not isolate a pure interaction effect because both family main effects remain in the pair model.",
         "- A positive average delta in one fold is not sufficient. Look for repeatability across chronological folds and compare both model classes.",
         "- The 250 Stage 3 random draws are not 250 independent market histories and are not a model-validation sample.",
