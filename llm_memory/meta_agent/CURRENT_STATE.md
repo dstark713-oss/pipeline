@@ -52,7 +52,7 @@ The initial construction was approved at 5% SBLB / 5% SBER / residual SBMM and i
 
 - User-reported daily returns: portfolio +0.06%, SBMM +0.11%, SBMX −0.61%.
 - Daily gaps: −0.05 pp vs SBMM; +0.67 pp vs SBMX.
-- Compounded since the first valid observation on 2026-12-03: portfolio +0.0900%, SBMM +0.1500%, SBMX −0.4218%.
+- Compounded since the first valid observation on 2026-12-03: portfolio +0.0900%, SBMM +0.1500%, SBMX −0.3218%.
 - Only two observations exist. No meaningful conclusion about alpha, drawdown, or strategic quality is possible.
 - Current decision proposal: maintain 5% SBER / 5% SBLB / approximately 90% SBMM; no transactions. Pending user's approval of this review decision.
 
