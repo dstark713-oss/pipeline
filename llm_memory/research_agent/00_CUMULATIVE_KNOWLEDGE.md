@@ -396,3 +396,22 @@ This section supersedes stale next-step statements elsewhere in this cumulative 
 
 ### Current next action
 Implement approved Level 1 Stage 3 temporal split manifest and baseline artifacts, after recording its design. Do not start a new hypothesis or revive rejected volatility/activity sizing.
+
+
+## AUTHORITATIVE HANDOFF — Level 1 Stage 4 (2026-12-04)
+
+This section supersedes prior "next action" text that says to design Stage 4 or prohibits model training. The user approved implementation and it is now committed.
+
+Stage 4 canonical design: docs/research/models/LEVEL1_STAGE4_MODEL_TRAINING_DESIGN_01.md.
+
+- Goal: test whether information families add value inside predictive models. Standalone feature IC is diagnostic only and never a feature admission gate.
+- Tasks: A relative future return, B future cross-sectional percentile, C future TOP20 membership; horizons 5/20/60, all separate.
+- Current Stage2 feature groups: past_returns (five blocks), cross_security (beta120 and two residual blocks), risk_control (sigma60), pit_liquidity (current PIT rank). Frozen RS 240/60 rank is not an ML input.
+- Activity surprise remains excluded after DM-002 primary null. Richer PIT history, explicit panel context and movement-magnitude/directional features are deferred because they are not in the existing Stage2 artifact; do not add them post hoc.
+- Model ladder: Ridge/regularized logistic and shallow histogram gradient boosting; no broad model or hyperparameter tournament.
+- Order: family-only -> combined ten-feature model -> leave-one-family-out ablation -> six two-family nonlinear interaction tests.
+- Same complete-case cohort across specifications, no imputation; fold-specific training only; horizon-specific target maturity from Stage3 windows.
+- Metrics per formation date: A/B Spearman and top-10 target lift; C AP, ROC-AUC, log loss and top-10 precision.
+- No standalone IC screening, significance claim, portfolio-path simulation or Level2/Level3 work in Stage4.
+- Stage3 final 10% has already been inspected for baseline results. Treat it as a frozen model evaluation block, not untouched confirmation.
+- User-local test/run pending. Commands and exact output paths are in research-agent/05_NEXT_STEPS.md.

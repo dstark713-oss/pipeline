@@ -433,3 +433,22 @@ Synthetic tests were authored but have not been executed in the user's local env
 ## 2026-12-04 | Stage 3 baseline review unit correction
 
 User ran the Stage 3 split/baseline builders successfully and executed the review test suite. Seven tests passed; `test_fold_summary_and_random_reference` exposed a units bug: paired RS-minus-random differences were stored in columns named `_bp` while still in decimal-return units. Corrected both relative and raw paired differences by multiplying the date-paired mean difference by 10,000. Added an explicit synthetic assertion for both fields. Commits: 3070aac09dcb5793af883de70c11c3df521dfbca and eca9ed90c2f54c2ad541bf78a5dd68773b9b39bc. User-side rerun remains pending; do not claim tests pass yet. Once tests pass, run `python -m scripts.experiments.stock_picking.cli.review_baselines` and inspect the generated Markdown report. No Stage 4 model design until empirical Stage 3 baselines have been reviewed; keep final lockbox separate.
+
+
+## 2026-12-04 | Level 1 Stage 4 model training implemented
+
+User authorized implementation after reconciling the current approved Three-Level Model Research specification with the earlier Stage 4 suggestion. The agreed question is model-level incremental information, not standalone feature IC or a requirement that each feature beat frozen RS.
+
+Added:
+- docs/research/models/LEVEL1_STAGE4_MODEL_TRAINING_DESIGN_01.md
+- scripts/experiments/stock_picking/model_training.py
+- scripts/experiments/stock_picking/model_review.py
+- scripts/experiments/stock_picking/cli/train_models.py
+- scripts/experiments/stock_picking/cli/review_models.py
+- scripts/experiments/stock_picking/tests/test_model_training.py
+
+Stage 4 evaluates all A/B/C targets at horizons 5/20/60 separately. Current Stage 2 features are grouped into past returns (5), cross-security (3), risk control (1), and PIT liquidity (1). Frozen RS reference rank is excluded from model inputs. Activity remains excluded after DM-002's primary null result; other candidate families absent from the ten-feature Stage 2 artifact are explicitly deferred rather than silently engineered.
+
+Model ladder: Ridge / regularized logistic and shallow histogram gradient boosting. Experiment order: family-only models, combined pool, leave-one-family-out ablations, and six two-family nonlinear interaction checks. All specifications use the same complete-case PIT cohort; no imputation. Existing expanding temporal folds and horizon-specific label maturity are retained. Date-level metrics are stored for all specifications; security-level predictions are stored for combined models only.
+
+No code tests or user-local model run have been executed yet. Do not claim Stage 4 passed. Next action: user pulls, runs the test suite, executes train_models, then review_models; inspect the generated Markdown before deciding on inference and economic evaluation. Stage 3's final 10% was already inspected in the baseline report and is not an untouched independent confirmation sample.

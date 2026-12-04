@@ -4,32 +4,54 @@ Last updated: 2026-12-04
 
 ## Active track: Level 1 Stock Picking
 
+### Stage 1 — Targets
+Implemented and user-run previously. A/B/C targets: future relative return, future cross-sectional percentile, future TOP20 membership; horizons 5/20/60. Outputs remain local/ignored.
+
+### Stage 2 — Features
+Implemented; user reported successful build. Ten PIT-date ranked features are grouped for Stage 4:
+- past_returns: five non-overlapping trailing-return blocks;
+- cross_security: beta120 and residual returns 0–20 / 20–240;
+- risk_control: sigma60;
+- pit_liquidity: current PIT liquidity rank.
+The frozen RS 240/60 reference rank is not an ML input. Activity surprise remains excluded after the DM-002 primary null result. Additional context, richer PIT rank history, and movement-magnitude/directional features are deferred; do not silently add them to this run.
+
 ### Stage 3 — Temporal Splits & Baselines
-**Artifact builders completed locally by user on 2026-12-04.** Splits: 5,496 sessions (2,748 initial history, 2,198 across four OOS folds, 550 final lockbox). Baselines: 32,976 selector rows and 4,122,000 random-draw rows; 250 matched draws/date, seed 20261204. These are build counts, not performance results.
+Implemented; user reported successful local generation:
+- 5,496 sessions; initial 50%, four sequential 10% OOS folds, final 10% evaluation block;
+- horizon-specific label maturity/purge for 5/20/60;
+- frozen RS TOP10, 250 matched random TOP10 draws, equal-weight PIT TOP50.
+Stage 3 report was committed by user at docs/research/models/results/stock_picking/LEVEL1_STAGE3_BASELINE_REVIEW.md.
+Important: Stage 3 final block was already inspected in the baseline report. It is not a pristine untouched confirmation sample.
 
-Implemented modules:
-- `scripts/experiments/stock_picking/splits.py`
-- `baselines.py`
-- `cli/splits.py`
-- `cli/baselines.py`
-- `tests/test_splits.py`, `tests/test_baselines.py`
-- design: `docs/research/models/LEVEL1_STAGE3_TEMPORAL_SPLITS_DESIGN.md`
+### Stage 4 — Model Training & Incremental Feature Value
+**Design and code committed; local validation/run pending.** Canonical design:
+docs/research/models/LEVEL1_STAGE4_MODEL_TRAINING_DESIGN_01.md
 
-Protocol: session-date grouped chronology; 50% initial history, four sequential 10% OOS folds, final 10% lockbox. Train labels mature strictly before each test block, with horizon-specific 5/20/60 purge. Frozen RS reference TOP10, 250 matched random TOP10 draws (seed 20261204), and equal-weight PIT cohort baseline. No portfolio path metrics or significance claims.
+Research question: does a feature family improve the model's out-of-sample ranking / future-leader predictions? Standalone feature IC is diagnostic only, never a gate.
 
-Local run commands:
+Protocol:
+1. Run all A/B/C targets at H=5/20/60 separately.
+2. Family-only models first.
+3. Combined ten-feature pool.
+4. Full-vs-family-ablation comparisons.
+5. Six bounded two-family interaction tests using nonlinear trees.
+6. Compact model ladder: Ridge / regularized logistic and shallow histogram gradient boosting.
+7. Same complete-case PIT cohort for every spec; no imputation.
+8. Existing expanding folds and horizon-specific train-label maturity; fit all scalers inside train.
+9. Metrics by date: A/B Spearman and top-10 target lift; C AP, ROC-AUC, log loss, top-10 precision.
+10. No statistical-significance or economic-portfolio claims at this stage.
+
+Commands from repository root (PowerShell):
 ```powershell
 git pull --ff-only origin main
-python -m unittest scripts.experiments.stock_picking.tests.test_splits scripts.experiments.stock_picking.tests.test_baselines -v
-python -m scripts.experiments.stock_picking.cli.splits
-python -m scripts.experiments.stock_picking.cli.baselines
-python -m scripts.experiments.stock_picking.cli.review_baselines
+python -m unittest scripts.experiments.stock_picking.tests.test_splits scripts.experiments.stock_picking.tests.test_baselines scripts.experiments.stock_picking.tests.test_baseline_review scripts.experiments.stock_picking.tests.test_model_training -v
+python -m scripts.experiments.stock_picking.cli.train_models
+python -m scripts.experiments.stock_picking.cli.review_models
 ```
-Baseline builder consumes existing Stage1 targets and Stage2 features; run their build commands first only if their local Parquets are absent. Baseline implementation was optimized in commits edb1cfef06b5c4e033e286f6079d05971a142825, 1cab94cf19b8d7d00e6dea0acab8f8100a793754 and d6fad6c6f99c550fe099fed31bb90a8934f4177d: each date's deterministic 250 random selections are generated once and reused across H=5/20/60; output is written in bounded 100-date batches to Parquet row groups; progress prints every batch. Outputs stay under data/interim/stock_picking/{splits,baselines} and are not committed. User has confirmed successful local execution of splits and baselines CLIs. Synthetic tests have not yet been confirmed by user. The generated Parquets are local/ignored and no empirical baseline comparison has yet been reviewed.
 
-Next action: run `review_baselines` to generate and commit `docs/research/models/results/stock_picking/LEVEL1_STAGE3_BASELINE_REVIEW.md`; inspect RS vs matched random and equal-weight PIT TOP50 by fold/horizon, with lockbox kept separate. The review is descriptive and must not claim significance. Only after inspecting that report design Stage 4 model evaluation; no model training before the evaluation protocol is agreed. No monolithic run.py.
+Stage 4 reads only existing Stage 1–3 Parquets. It does not rebuild EDA, panel, adjusted DB, or SQLite. Machine outputs stay local under data/interim/stock_picking/models/; commit the generated Markdown review only after inspecting it. Do not upload Parquets into chat.
 
+### After Stage 4
+Review family-level and conditional contributions across all four OOS folds. Do not pick a family based on one fold or a family-only score. Then design the separate dependence-aware statistical inference / multiplicity gate and economic TOP10 portfolio evaluation. Do not jump to Level 2 market regime or Level 3 sizing.
 
-## 2026-12-04 | Stage 3 baseline review unit correction
-
-User ran the Stage 3 split/baseline builders successfully and executed the review test suite. Seven tests passed; `test_fold_summary_and_random_reference` exposed a units bug: paired RS-minus-random differences were stored in columns named `_bp` while still in decimal-return units. Corrected both relative and raw paired differences by multiplying the date-paired mean difference by 10,000. Added an explicit synthetic assertion for both fields. Commits: 3070aac09dcb5793af883de70c11c3df521dfbca and eca9ed90c2f54c2ad541bf78a5dd68773b9b39bc. User-side rerun remains pending; do not claim tests pass yet. Once tests pass, run `python -m scripts.experiments.stock_picking.cli.review_baselines` and inspect the generated Markdown report. No Stage 4 model design until empirical Stage 3 baselines have been reviewed; keep final lockbox separate.
+No monolithic run.py. Research-agent technical memory belongs only in pipeline/llm_memory/research_agent; never put research checkpoints in biz.
