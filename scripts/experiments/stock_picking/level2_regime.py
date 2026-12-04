@@ -182,11 +182,6 @@ def _holm(p_values):
     return result
 
 
-def _fit_cell_means(y: np.ndarray):
-    n = len(y)
-    x = np.eye(4, dtype=float)[np.arange(n) * 0] if False else None
-    raise AssertionError("Internal placeholder must be replaced")
-
 
 def _infer_horizon(frame: pd.DataFrame, horizon: int):
     metric = f"forward_return_{horizon}"
