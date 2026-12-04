@@ -185,10 +185,15 @@ def _holm(p_values):
 
 def _infer_horizon(frame: pd.DataFrame, horizon: int):
     metric = f"forward_return_{horizon}"
-    d = frame[frame.regime.notna() & frame[metric].notna()].copy()
-    d = d.sort_values("formation_date").reset_index(drop=True)
-    if d.formation_date.duplicated().any():
-        raise ValueError("Duplicate formation dates in inference sample.")
+    # Keep the complete chronological regime sequence. Dates rejected for
+    # insufficient forward-price coverage remain as zero-score gaps in HAC,
+    # rather than being compressed into artificial consecutive observations.
+    timeline = frame[frame.regime.notna()].copy()
+    timeline = timeline.sort_values("formation_date").reset_index(drop=True)
+    if timeline.formation_date.duplicated().any():
+        raise ValueError("Duplicate formation dates in inference timeline.")
+    valid = timeline[metric].notna().to_numpy()
+    d = timeline.loc[valid].copy().reset_index(drop=True)
     if not set(d.regime.unique()).issubset(set(REGIMES)) or set(d.regime.unique()) != set(REGIMES):
         raise ValueError(f"All four regimes are required at horizon {horizon}.")
     y = d[metric].to_numpy(dtype=float)
@@ -200,7 +205,10 @@ def _infer_horizon(frame: pd.DataFrame, horizon: int):
     xtx_inv = np.linalg.inv(x.T @ x)
     beta = xtx_inv @ x.T @ y
     residual = y - x @ beta
-    covariance = xtx_inv @ _hac_meat(x * residual[:, None]) @ xtx_inv
+    valid_scores = x * residual[:, None]
+    scores = np.zeros((len(timeline), 4), dtype=float)
+    scores[valid] = valid_scores
+    covariance = xtx_inv @ _hac_meat(scores) @ xtx_inv
 
     # Three independent restrictions test equality of all four cell means.
     c = np.array([[-1, 1, 0, 0], [-1, 0, 1, 0], [-1, 0, 0, 1]], dtype=float)
@@ -211,19 +219,22 @@ def _infer_horizon(frame: pd.DataFrame, horizon: int):
 
     regime_rows = []
     for index, regime in enumerate(REGIMES):
-        mask = d.regime.eq(regime).to_numpy()
-        count = int(mask.sum())
-        mean = float(y[mask].mean())
-        influence = (mask.astype(float) * (y - mean))[:, None]
-        se = float(np.sqrt(max(float(_hac_meat(influence)[0, 0]), 0.0)) / count)
+        mask_valid = d.regime.eq(regime).to_numpy()
+        count = int(mask_valid.sum())
+        mean = float(y[mask_valid].mean())
+        influence = np.zeros(len(timeline), dtype=float)
+        influence[valid] = (
+            (d.regime.eq(regime).to_numpy(dtype=float)) * (y - mean)
+        )
+        se = float(np.sqrt(max(float(_hac_meat(influence[:, None])[0, 0]), 0.0)) / count)
         z = mean / se if se > 0 else np.nan
         regime_rows.append({
             "horizon": horizon, "regime": regime, "n": count,
-            "mean_forward_return": mean, "median_forward_return": float(np.median(y[mask])),
+            "mean_forward_return": mean, "median_forward_return": float(np.median(y[mask_valid])),
             "hac_se": se, "ci95_low": mean - 1.959963984540054 * se,
             "ci95_high": mean + 1.959963984540054 * se,
             "p_vs_zero_raw": float(2 * norm.sf(abs(z))) if np.isfinite(z) else np.nan,
-            "mean_coverage": float(d.loc[mask, f"forward_coverage_{horizon}"].mean()),
+            "mean_coverage": float(d.loc[mask_valid, f"forward_coverage_{horizon}"].mean()),
         })
     regime_frame = pd.DataFrame(regime_rows)
     regime_frame["p_vs_zero_holm_4"] = _holm(regime_frame.p_vs_zero_raw)
@@ -246,7 +257,10 @@ def _infer_horizon(frame: pd.DataFrame, horizon: int):
     pair_frame["p_holm_6"] = _holm(pair_frame.p_raw)
     sample_ok = bool((regime_frame.n >= MIN_REGIME_N).all())
     summary = {
-        "horizon": horizon, "n_dates": int(len(d)), "hac_lag": min(HAC_LAG, len(d) - 1),
+        "horizon": horizon, "n_dates": int(len(d)),
+        "n_timeline_dates": int(len(timeline)),
+        "n_dates_excluded_coverage": int((~valid).sum()),
+        "hac_lag": min(HAC_LAG, len(timeline) - 1),
         "wald_chi2_3": wald, "omnibus_p_raw": omnibus_p, "sample_ok": sample_ok,
         "regime_counts": {r.regime: int(r.n) for r in regime_frame.itertuples(index=False)},
     }
