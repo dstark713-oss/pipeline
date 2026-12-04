@@ -45,7 +45,7 @@ class Level2RegimeTests(unittest.TestCase):
         )
         result = build_forward_outcomes(panel, close, dates)
         row = result[result.formation_date.eq(dates[10])].iloc[0]
-        self.assertAlmostEqual(row.forward_return_5, np.mean([5 / 110, 5 / 220]))
+        self.assertAlmostEqual(row.forward_return_5, np.mean([5 / 110, 10 / 220]))
         self.assertEqual(row.forward_valid_n_5, 2)
 
     def test_regime_inference_tests_four_regime_forward_return_equality(self):
@@ -67,7 +67,7 @@ class Level2RegimeTests(unittest.TestCase):
         self.assertEqual(len(contrasts), 18)
         self.assertTrue(summary.sample_ok.all())
         self.assertTrue((summary.omnibus_p_raw < 0.05).all())
-        self.assertTrue(set(contrasts.p_holm_6.notna()), {True})
+        self.assertTrue(contrasts.p_holm_6.notna().all())
 
     def test_missing_regime_cell_fails_closed(self):
         rows = []
