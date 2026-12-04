@@ -1,16 +1,22 @@
 # scripts/experiments/stock_picking/model_review.py
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
+
+HIGHER_IS_BETTER = (
+    "spearman", "top10_mean_target", "top10_lift_over_cohort",
+    "top10_precision", "average_precision", "roc_auc",
+)
+LOWER_IS_BETTER = ("log_loss",)
+COMPARISON_METRICS = HIGHER_IS_BETTER + LOWER_IS_BETTER
 
 
 def build_model_review(daily_metrics: pd.DataFrame) -> pd.DataFrame:
     required = {
         "fold_id", "fold_type", "block", "horizon", "target", "algorithm",
         "feature_spec", "spec_type", "families", "excluded_family", "feature_count",
-        "formation_date", "n_test", "spearman", "top10_mean_target",
-        "top10_lift_over_cohort", "average_precision", "roc_auc", "log_loss",
-        "top10_precision",
+        "formation_date", "n_test", *COMPARISON_METRICS,
     }
     missing = required - set(daily_metrics.columns)
     if missing:
@@ -19,14 +25,101 @@ def build_model_review(daily_metrics: pd.DataFrame) -> pd.DataFrame:
     return summarize_model_metrics(daily_metrics)
 
 
-def render_model_review(summary: pd.DataFrame) -> str:
+def build_incremental_comparisons(daily_metrics: pd.DataFrame) -> pd.DataFrame:
+    """Paired date-level deltas; positive values always favor the richer specification."""
+    rows = []
+    group_keys = ["fold_id", "fold_type", "block", "horizon", "target", "algorithm"]
+    for key, group in daily_metrics.groupby(group_keys, sort=False, dropna=False):
+        indexed = {
+            name: part.set_index("formation_date")
+            for name, part in group.groupby("feature_spec", sort=False)
+        }
+        full = indexed.get("combined_all")
+        if full is None:
+            continue
+        common_meta = dict(zip(group_keys, key if isinstance(key, tuple) else (key,)))
+
+        for family in ("past_returns", "cross_security", "risk_control", "pit_liquidity"):
+            ablated = indexed.get(f"ablation_without__{family}")
+            if ablated is None:
+                continue
+            matched = full.join(ablated, lsuffix="_full", rsuffix="_ablated", how="inner")
+            for metric in COMPARISON_METRICS:
+                left, right = matched.get(f"{metric}_full"), matched.get(f"{metric}_ablated")
+                if left is None or right is None:
+                    continue
+                valid = left.notna() & right.notna()
+                if not valid.any():
+                    continue
+                delta = (left[valid] - right[valid]) if metric in HIGHER_IS_BETTER else (
+                    right[valid] - left[valid]
+                )
+                rows.append({
+                    **common_meta, "comparison_type": "full_vs_ablation",
+                    "comparison": f"contribution_of__{family}", "metric": metric,
+                    "paired_dates": int(len(delta)), "mean_delta": float(delta.mean()),
+                    "median_delta": float(delta.median()),
+                    "positive_share": float((delta > 0).mean()),
+                })
+
+        for left_family, right_family in (
+            ("past_returns", "cross_security"), ("past_returns", "risk_control"),
+            ("past_returns", "pit_liquidity"), ("cross_security", "risk_control"),
+            ("cross_security", "pit_liquidity"), ("risk_control", "pit_liquidity"),
+        ):
+            pair = indexed.get(f"interaction__{left_family}__{right_family}")
+            left_single = indexed.get(f"family_only__{left_family}")
+            right_single = indexed.get(f"family_only__{right_family}")
+            if pair is None or left_single is None or right_single is None:
+                continue
+            matched = pair[[]].join(
+                left_single[list(COMPARISON_METRICS)].add_suffix("_left"), how="inner"
+            ).join(right_single[list(COMPARISON_METRICS)].add_suffix("_right"), how="inner")
+            matched = matched.join(pair[list(COMPARISON_METRICS)].add_suffix("_pair"), how="inner")
+            for metric in COMPARISON_METRICS:
+                left = matched.get(f"{metric}_left")
+                right = matched.get(f"{metric}_right")
+                pair_score = matched.get(f"{metric}_pair")
+                if left is None or right is None or pair_score is None:
+                    continue
+                valid = left.notna() & right.notna() & pair_score.notna()
+                if not valid.any():
+                    continue
+                best_single = (
+                    pd.concat([left[valid], right[valid]], axis=1).max(axis=1)
+                    if metric in HIGHER_IS_BETTER
+                    else pd.concat([left[valid], right[valid]], axis=1).min(axis=1)
+                )
+                delta = (
+                    pair_score[valid] - best_single
+                    if metric in HIGHER_IS_BETTER
+                    else best_single - pair_score[valid]
+                )
+                rows.append({
+                    **common_meta, "comparison_type": "pair_vs_best_single",
+                    "comparison": f"{left_family}__plus__{right_family}", "metric": metric,
+                    "paired_dates": int(len(delta)), "mean_delta": float(delta.mean()),
+                    "median_delta": float(delta.median()),
+                    "positive_share": float((delta > 0).mean()),
+                })
+    if not rows:
+        return pd.DataFrame(columns=[
+            *group_keys, "comparison_type", "comparison", "metric",
+            "paired_dates", "mean_delta", "median_delta", "positive_share",
+        ])
+    return pd.DataFrame(rows).sort_values(
+        ["fold_id", "horizon", "target", "algorithm", "comparison_type", "comparison", "metric"]
+    ).reset_index(drop=True)
+
+
+def render_model_review(summary: pd.DataFrame, comparisons: pd.DataFrame) -> str:
     lines = [
         "# Level 1 Stage 4 — Model Training & Incremental Feature Value", "",
-        "This report aggregates date-level out-of-sample metrics. Dates are the evaluation unit; securities within a date are not treated as independent time observations.", "",
-        "Family-only models are the first gate. Combined-pool, leave-one-family-out and two-family nonlinear interaction tests follow. A feature family is not accepted or rejected by standalone IC. Its value is assessed through changes in model-level OOS performance on matched dates and cohorts.", "",
-        "The Stage 3 final block is shown as a frozen evaluation block. Because the underlying period was already inspected in the Stage 3 baseline review, it is not described as an untouched independent confirmation sample. No statistical significance or economic portfolio value is claimed here.", "",
-        "Primary metrics: A/B use daily Spearman rank correlation and top-10 mean target/lift; C uses average precision, ROC-AUC, log loss and top-10 precision. Means below are arithmetic averages across formation dates.", "",
-        "| Fold | Block | Horizon | Target | Algorithm | Feature spec | Dates | Spearman | Top10 lift | AP | ROC-AUC | Log loss | Top10 precision |",
+        "Date-level OOS metrics are averaged across formation dates. The date is the evaluation unit; securities within a date are not treated as independent temporal observations.", "",
+        "Family-only models are the first gate. Combined-pool, leave-one-family-out and two-family nonlinear joint-information tests follow. Standalone feature IC is not a feature admission gate.", "",
+        "The Stage 3 final block is a frozen evaluation block. Because its period was already inspected in the Stage 3 baseline review, it is not an untouched independent confirmation sample. No statistical significance or economic portfolio value is claimed here.", "",
+        "## Model performance", "",
+        "| Fold | Block | H | Target | Algorithm | Feature spec | Dates | Spearman | Top10 lift | AP | ROC-AUC | Log loss | Top10 precision |",
         "|---|---|---:|:---:|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     cols = [
@@ -39,17 +132,34 @@ def render_model_review(summary: pd.DataFrame) -> str:
         for value in row:
             if pd.isna(value):
                 vals.append("")
-            elif isinstance(value, (float, int)):
+            elif isinstance(value, (float, int, np.number)):
                 vals.append(f"{value:.5f}" if abs(value) < 1 else f"{value:.3f}")
             else:
                 vals.append(str(value))
         lines.append("| " + " | ".join(vals) + " |")
+
     lines.extend([
-        "", "Interpretation rules:",
+        "", "## Paired incremental comparisons", "",
+        "For full-vs-ablation rows, positive delta means the full model is better than the model with that family removed. For pair-vs-best-single rows, positive delta means the two-family nonlinear model is better than the stronger of its two family-only models on the same date. For log loss, signs are reversed so positive always favors the richer specification.", "",
+        "| Fold | H | Target | Algorithm | Comparison | Metric | Paired dates | Mean delta | Median delta | Share positive |",
+        "|---|---:|:---:|---|---|---|---:|---:|---:|---:|",
+    ])
+    if not comparisons.empty:
+        for row in comparisons.itertuples(index=False):
+            vals = [
+                str(row.fold_id), str(row.horizon), str(row.target), str(row.algorithm),
+                str(row.comparison), str(row.metric), str(row.paired_dates),
+                f"{row.mean_delta:.6f}", f"{row.median_delta:.6f}",
+                f"{row.positive_share:.3f}",
+            ]
+            lines.append("| " + " | ".join(vals) + " |")
+    lines.extend([
+        "", "## Interpretation rules",
         "- Compare specifications only within the same fold, horizon, target, algorithm and evaluation cohort.",
-        "- Family-only results show whether a family carries usable information on its own; they do not establish conditional incremental value.",
-        "- Full-vs-ablation estimates conditional family contribution in the combined model.",
-        "- Two-family tree models are exploratory complementarity checks, not causal interaction proof.",
+        "- Family-only results show standalone family information; they do not establish conditional incremental value.",
+        "- Full-vs-ablation paired deltas estimate conditional family contribution in the combined model.",
+        "- Pair-vs-best-single comparisons test joint family utility. They do not isolate a pure interaction effect because both family main effects remain in the pair model.",
+        "- A positive average delta in one fold is not sufficient. Look for repeatability across chronological folds and compare both model classes.",
         "- The 250 Stage 3 random draws are not 250 independent market histories and are not a model-validation sample.",
         "- Dependence-aware inference, multiplicity correction and economic TOP10 portfolio evaluation are separate follow-on work.", "",
     ])

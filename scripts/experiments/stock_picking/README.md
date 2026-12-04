@@ -18,8 +18,8 @@ python -m scripts.experiments.stock_picking.cli.train_models
 python -m scripts.experiments.stock_picking.cli.review_models
 ```
 
-Stage 4 reads the existing Stage 1–3 Parquets only. It does not rebuild the source panel, rerun EDA, call MOEX ISS, write SQLite, impute missing features, or run portfolio-path optimization. The family-only models are evaluated first; combined-pool, leave-one-family-out and bounded two-family nonlinear interaction tests follow. All model specifications share the same complete-case cohort.
+Stage 4 reads the existing Stage 1–3 Parquets only. It does not rebuild the source panel, rerun EDA, call MOEX ISS, write SQLite, impute missing features, or run portfolio-path optimization. The family-only models are evaluated first; combined-pool, leave-one-family-out and bounded two-family nonlinear joint-information tests follow. All model specifications share the same complete-case cohort.
 
-Machine outputs remain local and ignored under data/interim/stock_picking/models/: date-level metrics, fold summaries, full-model OOS predictions and run metadata. The human-readable review is written to docs/research/models/results/stock_picking/LEVEL1_STAGE4_MODEL_REVIEW.md; commit it only after local execution and inspection. Do not commit generated Parquets or ask the user to upload them into chat.
+Machine outputs remain local and ignored under data/interim/stock_picking/models/: date-level metrics, fold summaries, full-model OOS predictions, paired incremental comparisons and run metadata. The human-readable review is written to docs/research/models/results/stock_picking/LEVEL1_STAGE4_MODEL_REVIEW.md; commit it only after local execution and inspection. Do not commit generated Parquets or ask the user to upload them into chat.
 
 The Stage 3 final block is evaluated after the protocol is frozen, but it is not an untouched confirmation set because baseline outcomes for that period were already inspected. Statistical inference and economic TOP10 portfolio evaluation are separate follow-on stages. Publishing code does not imply local tests or full-data execution.

@@ -39,7 +39,8 @@ Protocol:
 7. Same complete-case PIT cohort for every spec; no imputation.
 8. Existing expanding folds and horizon-specific train-label maturity; fit all scalers inside train.
 9. Metrics by date: A/B Spearman and top-10 target lift; C AP, ROC-AUC, log loss, top-10 precision.
-10. No statistical-significance or economic-portfolio claims at this stage.
+10. Paired date-level deltas are persisted for full-vs-ablation and pair-vs-best-single comparisons; positive values favor the richer specification.
+11. No statistical-significance or economic-portfolio claims at this stage.
 
 Commands from repository root (PowerShell):
 ```powershell
@@ -49,7 +50,7 @@ python -m scripts.experiments.stock_picking.cli.train_models
 python -m scripts.experiments.stock_picking.cli.review_models
 ```
 
-Stage 4 reads only existing Stage 1–3 Parquets. It does not rebuild EDA, panel, adjusted DB, or SQLite. Machine outputs stay local under data/interim/stock_picking/models/; commit the generated Markdown review only after inspecting it. Do not upload Parquets into chat.
+Stage 4 reads only existing Stage 1–3 Parquets. It does not rebuild EDA, panel, adjusted DB, or SQLite. Machine outputs stay local under data/interim/stock_picking/models/ (daily metrics, summary, combined predictions, incremental_comparisons.parquet); commit the generated Markdown review only after inspecting it. Do not upload Parquets into chat.
 
 ### After Stage 4
 Review family-level and conditional contributions across all four OOS folds. Do not pick a family based on one fold or a family-only score. Then design the separate dependence-aware statistical inference / multiplicity gate and economic TOP10 portfolio evaluation. Do not jump to Level 2 market regime or Level 3 sizing.
