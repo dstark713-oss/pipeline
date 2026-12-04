@@ -18,7 +18,7 @@ At rebalance timestamp t:
 - Future RV: realized volatility over the next 60 source-calendar sessions, starting at t+1, with the same return construction and annualization convention.
 - Continuous target: y = log(Future_RV60 / Current_RV60).
 
-Primary directional label is sign(y): rising versus falling RV. A neutral/no-action state is produced by abstention when calibrated forecast probability is insufficiently separated from 0.5; initial threshold 0.55, with 0.60 as a predeclared sensitivity. Abstention leaves Layer 2 weight unchanged. Thresholds must not be tuned on the test period.
+Primary directional label is sign(y): rising versus falling RV. Let p be calibrated probability of rising RV: act upward when p ≥ 0.55, act downward when p ≤ 0.45, and abstain in between. The confidence-margin sensitivity uses 0.60/0.40. Abstention leaves Layer 2 weight unchanged. Thresholds must not be tuned on the test period.
 
 At each portfolio rebalance:
 - Forecast rising RV → move one quintile more conservative (one step up in RV rank, clipped at Q5).
@@ -82,7 +82,7 @@ Rationale: ranks are highly persistent for continuously included names (Spearman
 ### Feature discipline
 - No arbitrary indicators, feature mining, or full-sample feature importance.
 - Features are timestamped strictly at t or earlier; all rolling transformations use trailing data only.
-- Feature families are tested through predeclared block ablations: Core; Core+A; Core+B; Core+C; Core+D; Core+E; then one combined EDA-augmented pool only if individual blocks show stable value. Do not select individual columns by test-period performance.
+- Feature families are tested through predeclared block ablations: Core; Core+A; Core+B; Core+C; Core+D; Core+E; then one combined EDA-augmented pool only if individual blocks show stable value. Use a hierarchical gate: first compare each family against Core on identical OOS folds; apply Holm correction across the five family-ablation comparisons. Only families passing this gate may enter the single combined augmented model. Do not select individual columns by test-period performance.
 - Scaling, imputation, winsorization, thresholds and feature selection are fitted within each training fold only.
 - Correlated features are expected; linear model uses regularization. Nonlinear candidate is capacity-limited (shallow Gradient Boosting, minimum leaf constraints) because effective temporal sample is small.
 
