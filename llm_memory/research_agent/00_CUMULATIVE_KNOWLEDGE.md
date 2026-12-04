@@ -433,3 +433,13 @@ Interpretation: persistent scale is a credible object for further research, but 
 Working hypothesis: investigate a continuous Market Risk State based on movement scale; treat systemic dependence as a separate dimension. Next research question: does current panel scale predict future panel scale versus simple baselines? Then examine time-varying dependence. Only consider discrete labels if evidence warrants them. No code, new calculations, or implementation approved by this review.
 
 Caveats: Claude's review was read-only; EDA2 blocks 1,2,5–7 were available only through the compilation. Level2 report lacks run metadata, so figures are accepted as written but execution provenance remains unverified. `06_LEVEL2_REGIME_IMPLEMENTATION.md` is stale relative to design 01. RC001 Part 2 diagnostic is superseded due to PIT-limited price source; do not rely on its CAGR/MDD figures absent corrected run.
+
+
+## 2026-12-04 — Level 2 direction proposal: binary equal-weight panel direction
+
+The user chose a simpler alternative to the Market Risk State proposal for the next research step: train a model to predict whether the equal-weight PIT TOP50 panel will have a positive or non-positive forward return. Horizons 5/20/60 are separate candidate tasks. If a robust OOS signal exists, test a strict 100% / 0% exposure rule (up / non-up); if not, close the direction-prediction branch and move to portfolio evaluation of the supported Level 1 RS Ridge selector. This is a proposed research path, not evidence that the target is predictable or that binary allocation is economically useful.
+
+Methodological requirements: chronological walk-forward, horizon-specific label maturity and overlap purging, PIT integrity, training-only transformations, constant-prevalence and simple-model baselines, probability metrics/calibration as well as directional metrics, predeclared P(up)>0.5 action threshold, and explicit treatment of cash return, costs, execution timing and panel missingness. No implementation or run authorized today; user plans to build tomorrow after design is frozen.
+
+The previous Market Risk State / MAD persistence idea is superseded as the immediate Level 2 direction, but remains historical research context, not a validated regime model.
+
