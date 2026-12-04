@@ -1,147 +1,94 @@
 # Level 1 Stage 5 — Dependence-Aware Inference & Selection Control
 
-**Status: proposal for discussion; not approved for implementation.**  
-**Date:** 2026-12-04  
-**Depends on:** Stage 4 model review and existing local date-level artifacts.
+**Status:** approved implementation design, 2026-12-04  
+**Scope:** Level 1 selector inference only.
 
-## 1. Why this stage exists
+## Purpose
+Stage 4 produced exploratory evidence that combined Ridge / Target B improves Top-10 lift over frozen RS 240/60 at H=20 and H=60. Stage 5 tests whether this survives serial-dependence-aware uncertainty and correction for the full model-selection search. No features, targets, models, thresholds, or portfolio simulations are added.
 
-Stage 4 found a promising but exploratory ranking result. The combined Ridge model for Target B had positive mean paired Top-10-lift deltas versus frozen RS 240/60 in all four chronological OOS folds at H=20 and H=60. The result has not yet been tested with serial-dependence-aware uncertainty or corrected for the many targets, horizons, model classes and feature-family comparisons examined in Stage 4.
+## Frozen hypotheses
+### Combined model versus frozen RS
+- Endpoint: paired date-level top10_lift_over_cohort delta.
+- Full comparison family: all 18 combinations of targets A/B/C × horizons 5/20/60 × Ridge/HGB.
+- Target B + Ridge H=20/H=60 are the substantive candidates, but are corrected within all 18 tests.
+- Positive delta favors combined ML. Frozen RS remains external, never an ML input.
 
-Stage 5 asks whether the observed ranking advantage and conditional feature-family contributions are statistically robust after accounting for:
-- serial dependence and overlapping forward outcomes;
-- shared rolling feature histories;
-- the broad Stage 4 model/target/horizon search;
-- repeated comparisons across feature families.
+### Conditional feature-family contribution
+- Compare combined model against each family ablation.
+- Four feature families × nine target/horizon tasks × two algorithms = 72 tests.
+- Holm correction is separate from the primary 18-test family.
+- Positive delta favors the full model; this is conditional predictive contribution, not causal importance.
 
-This is an inference stage, not another model tournament.
+## Data and sample
+Read only data/interim/stock_picking/models/daily_model_metrics.parquet.
+- Evaluation unit: formation date, never individual securities.
+- Include exactly wf1–wf4.
+- Exclude final_lockbox, whose period was already inspected in the Stage 3 baseline review.
+- Reconstruct paired date-level deltas from same-fold, same-date rows. Do not treat fold-level averages as observations.
+- Fail closed if any required comparison is missing or lacks one of the four OOS folds.
+- No EDA, PIT panel, adjusted-price DB, SQLite, targets, features, or model rebuild.
 
-## 2. Research questions
+## Inference
+### Newey-West HAC
+- Ordered date-level mean paired delta.
+- Bartlett/Newey-West maximum lag: 299.
+- Report N, mean, HAC standard error, t statistic, two-sided p-value and 95% CI.
 
-### Primary
-Does the combined Ridge model for Target B improve date-level Top-10 lift over frozen RS 240/60 at H=20 and/or H=60, after dependence-aware inference and selection correction?
+### Moving-block bootstrap sensitivity
+- Sample moving blocks independently within each chronological fold; blocks never cross fold boundaries.
+- Block lengths: 120, 240, 300 sessions.
+- 1,000 replicates per comparison and block length, deterministic seed rooted at 20261204.
+- Report percentile 95% intervals, bootstrap mean, share of bootstrap means at or below zero, and approximate effective block count.
+- Long blocks leave few effective chunks; bootstrap is a sensitivity analysis, not a way to manufacture independent histories.
 
-### Secondary
-Which Stage 2 feature families add conditional Top-10-lift value to the combined Ridge model for the same target/horizons, measured by full-vs-ablation comparisons?
+### Multiplicity
+- Holm correction over all 18 combined-vs-RS Top-10-lift tests.
+- Separate Holm correction over all 72 full-vs-ablation Top-10-lift tests.
+- Secondary metrics remain descriptive and do not generate post-hoc confirmatory claims.
 
-### Not in scope
-- New feature engineering or new target definitions.
-- Hyperparameter tuning or expanding the model menu.
-- Reopening the Stage 4 nonlinear interaction tournament.
-- Causal interpretation of coefficients or feature importance.
-- Portfolio CAGR/Sharpe/MDD, execution, transaction costs or capacity.
-- Any tuning based on the final 10% lockbox.
+## Decision rules
+A selector horizon passes only if:
+1. Pooled mean delta is positive.
+2. HAC(299) two-sided 95% CI lower bound is positive.
+3. Holm-adjusted p-value within the 18-test family is below 0.05.
+4. The 300-session bootstrap point estimate is positive; all block-length intervals and non-positive shares are reported as sensitivity.
+5. At least three of four fold means are positive.
+6. Every leave-one-fold-out pooled mean remains positive.
 
-## 3. Frozen hypotheses and comparison sets
+H=20 and H=60 are judged separately. Failure to clear the gate is inconclusive unless the pooled mean itself is non-positive.
 
-### 3.1 Combined model versus frozen RS
+A feature family is supported only if its full-minus-ablation Top-10-lift mean is positive, survives the 72-test Holm correction, at least three fold means are positive, and all leave-one-fold-out pooled means remain positive.
 
-Primary endpoint: date-level Top-10 lift over the same formation-date PIT cohort.
+## Implementation and outputs
+Code:
+- scripts/experiments/stock_picking/inference.py
+- scripts/experiments/stock_picking/cli/infer_models.py
+- scripts/experiments/stock_picking/tests/test_inference.py
 
-Candidate cases of substantive interest:
-- Target B, Ridge, combined ten-feature model, H=20.
-- Target B, Ridge, combined ten-feature model, H=60.
+Local ignored outputs under data/interim/stock_picking/inference/:
+- inference_summary.parquet
+- paired_date_deltas.parquet
+- block_bootstrap_sensitivity.parquet
+- run_metadata.json
 
-Reference: frozen RS 240/60 rank scored on the identical complete-case cohort. RS remains an external comparator, not an ML input.
+Human-readable report:
+docs/research/models/results/stock_picking/LEVEL1_STAGE5_INFERENCE_REVIEW.md
 
-The selection correction must not be applied only to the two apparent winners. Stage 4 explored nine target/horizon tasks (A/B/C × 5/20/60) and two algorithms. Therefore the primary combined-vs-RS Top-10-lift hypothesis family contains all 18 combinations. The Target B H=20/H=60 estimates are reported individually with adjusted inference.
+## Research sequence after selector inference
+1. Level 1 — Selector: establish whether the model ranks future relative winners robustly.
+2. Level 2 — Market regime: determine when selector quality changes across market conditions. No portfolio simulation.
+3. Level 3 — Sizing: determine how risk allocation should respond to selector output and regime. No full portfolio test.
+4. Portfolio evaluation: only after Levels 1–3 are researched and frozen, separately design and approve an economic portfolio test.
 
-### 3.2 Conditional feature-family contribution
+Stage 5 authorizes only Level 1 inference. It does not authorize Level 2/3 implementation or portfolio testing.
 
-For every Stage 4 target/horizon/algorithm combination, retain the paired date-level comparison:
-- full combined model minus model without past_returns;
-- full combined model minus model without cross_security;
-- full combined model minus model without risk_control;
-- full combined model minus model without pit_liquidity.
+## Execution
+Run from repository root in PowerShell:
+\`\`\`powershell
+git pull --ff-only origin main
+python -m unittest scripts.experiments.stock_picking.tests.test_inference -v
+python -m scripts.experiments.stock_picking.cli.infer_models
+\`\`\`
+The command requires the existing Stage 4 daily_model_metrics.parquet. If absent, do not rebuild earlier stages automatically; first verify the Stage 4 run is present locally.
 
-Primary family-value metric: Top-10 lift. The correction family contains all 72 ablation comparisons (4 families × 9 target/horizon tasks × 2 algorithms). The Target B Ridge H=20/H=60 family deltas receive focused reporting, but not a smaller post-hoc correction family.
-
-Pairwise nonlinear family models are not retested. Stage 4 did not show stable evidence that they add value, and reopening them would expand the search without a clear hypothesis.
-
-## 4. Data and evaluation unit
-
-Use existing Stage 4 local artifacts:
-- `incremental_comparisons.parquet` for paired date-level deltas;
-- `daily_model_metrics.parquet` for date-level metric checks and fold summaries;
-- `combined_model_predictions.parquet` only if a later audit of selected names is needed.
-
-No need to rebuild EDA2, the PIT panel, adjusted-price database, Stage 1 targets, Stage 2 features or Stage 3 baselines. Do not commit machine-readable Parquet files.
-
-The evaluation unit is the formation date. Securities within one cross-section are already aggregated into date-level metrics; they must not be treated as independent observations. Use only the four chronological OOS folds (wf1–wf4) for confirmatory inference.
-
-The final 10% block is excluded from confirmatory inference. Although Stage 4 called it a frozen evaluation block, its period had already been inspected in the Stage 3 baseline review. It is not a pristine independent holdout.
-
-## 5. Dependence-aware inference
-
-The forward labels overlap for up to 60 sessions, while the feature set contains rolling history extending to 240 sessions. A naive IID standard error across dates would materially overstate the effective sample size.
-
-Pre-specified primary inference:
-- Estimate the mean paired date-level delta with Newey-West/HAC long-run variance.
-- Use maximum lag 299 sessions, matching the conservative dependence horizon implied by the 240-session feature history plus 60-session forward outcome (minus one).
-- Report the raw mean effect, HAC standard error, confidence interval and p-value.
-
-Robustness:
-- Run a moving/stationary block-bootstrap sensitivity with block lengths 120, 240 and 300 sessions.
-- Preserve chronological ordering within sampled blocks. Do not resample individual securities or individual rows from a cross-section.
-- Show the number of effective long blocks and acknowledge that 240/300-session blocks leave relatively few independent chunks. Bootstrap output is a sensitivity, not a magic cure for limited effective sample size.
-- Report fold-specific mean deltas and leave-one-fold-out pooled estimates. Do not let one strong fold conceal deterioration elsewhere.
-
-No claim should depend on selecting whichever lag or block length produces the smallest p-value. HAC(299) is primary; other lengths are sensitivity checks.
-
-## 6. Multiple-comparison control
-
-Apply Holm family-wise error correction to:
-1. the 18 combined-vs-RS Top-10-lift comparisons;
-2. the 72 full-vs-ablation Top-10-lift comparisons.
-
-Report raw and adjusted p-values. Keep the two hypothesis families separate because they answer different questions. Do not promote secondary metrics (Spearman, AP, ROC-AUC, log loss) into new confirmatory claims after seeing results; report them as supporting diagnostics.
-
-If implementation constraints make the full comparison family impossible to reproduce exactly, stop and revise the design before running inference. Do not silently narrow the family to the two selected horizons.
-
-## 7. Decision rules
-
-A candidate horizon is considered to have passed the predictive-inference gate only if:
-1. Its mean paired Top-10-lift advantage over frozen RS is positive.
-2. Its two-sided 95% HAC confidence interval under lag 299 excludes zero in the positive direction.
-3. Its Holm-adjusted p-value for the 18-test primary family is below 0.05.
-4. The block-bootstrap sensitivity does not reverse the estimated effect; interval width and effective block count are reported.
-5. The mean paired delta is positive in at least three of four OOS folds, and the pooled estimate remains positive when any one fold is omitted.
-
-If H=20 passes and H=60 does not, retain H=20 only; do not treat the two horizons as one combined success. The same applies in reverse.
-
-A feature family is described as having conditional incremental value only if its full-vs-ablation Top-10-lift delta is positive, survives the 72-test Holm correction, and is not driven by one fold. Otherwise retain it as unproven, even if its raw mean is positive.
-
-Failure to reject is not proof of no information. It means the current evidence is insufficient to promote the candidate or family.
-
-## 8. Expected output
-
-A human-readable report:
-`docs/research/models/results/stock_picking/LEVEL1_STAGE5_INFERENCE_REVIEW.md`
-
-It should include:
-- the frozen hypotheses and complete comparison-family counts;
-- raw and adjusted estimates/p-values;
-- HAC and block-bootstrap confidence intervals;
-- fold-level and leave-one-fold-out sensitivity;
-- effective block counts and limitations;
-- explicit pass / inconclusive / fail status for H=20 and H=60;
-- a separate conditional-contribution table for all four feature families;
-- no portfolio-performance or causal claims.
-
-Machine-readable inference outputs remain local under `data/interim/stock_picking/inference/` and are not committed.
-
-## 9. Handoff after Stage 5
-
-Only if at least one Target B Ridge horizon clears the inference gate should a separate economic TOP10 portfolio design be proposed. That next design must freeze:
-- selection and rebalance cadence;
-- portfolio weighting and cash treatment;
-- comparison against frozen RS TOP10 and matched random TOP10 controls;
-- turnover and liquidity constraints;
-- realistic spread, commission, slippage and capacity assumptions;
-- delisting and missing-price handling.
-
-Stage 5 itself does not establish a profitable strategy and does not authorize Level 2 market-regime or Level 3 sizing work.
-
-## 10. Approval boundary
-
-This document is a proposal only. No Stage 5 code, tests, inference run or portfolio simulation is authorized until the user approves the design.
+After execution, inspect and commit only the Markdown report. Do not commit machine-readable Parquets or metadata.
