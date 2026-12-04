@@ -46,14 +46,17 @@ class BaselineReviewTests(unittest.TestCase):
         self.assertIn("final_lockbox", report)
 
     def test_missing_manifest_date_fails(self):
-        selector = pd.DataFrame(columns=[
-            "formation_date", "horizon", "baseline", "selected_count",
-            "valid_outcome_count", "mean_target_relative_return", "mean_forward_log_return",
-        ])
-        randoms = pd.DataFrame(columns=[
-            "formation_date", "horizon", "draw", "selected_count",
-            "valid_outcome_count", "mean_target_relative_return", "mean_forward_log_return",
-        ])
+        selector = pd.DataFrame([{
+            "formation_date": "2020-01-02", "horizon": 5,
+            "baseline": "frozen_rs_240_60_top10", "selected_count": 10,
+            "valid_outcome_count": 10, "mean_target_relative_return": 0.01,
+            "mean_forward_log_return": 0.02,
+        }])
+        randoms = pd.DataFrame([{
+            "formation_date": "2020-01-02", "horizon": 5, "draw": 0,
+            "selected_count": 10, "valid_outcome_count": 10,
+            "mean_target_relative_return": 0.002, "mean_forward_log_return": 0.012,
+        }])
         manifest = pd.DataFrame(columns=["session_date", "block"])
         with self.assertRaises(ValueError):
             build_baseline_review(selector, randoms, manifest)
