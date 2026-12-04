@@ -83,9 +83,14 @@ python -m scripts.experiments.stock_picking.cli.infer_models
 
 Required input: existing `data/interim/stock_picking/models/daily_model_metrics.parquet`. If missing, stop and verify the Stage 4 local run; do not rebuild earlier stages automatically.
 
-### Approved research sequence after Level 1
-1. **Selector:** finish Stage 5 inference and decide whether the Level 1 selector clears its gate.
-2. **Market regime:** only after selector review, design and test when selector quality changes across market conditions. No portfolio simulation.
+### Current Level 1 result and next step
+Stage 5 report reviewed: Target B + Ridge at H=20 clears the selector inference gate against frozen RS 240/60 (mean Top-10-lift delta +0.016532; HAC(299) 95% CI [+0.007933, +0.025130]; Holm p=0.00301871 across 18 tests; positive in all four folds and all leave-one-fold-out estimates). H=60 remains inconclusive after Holm correction (adjusted p=0.500416), despite positive raw mean, HAC interval and block-bootstrap sensitivity. No feature family clears the 72-test ablation correction. See the latest Stage 5 entry in RESEARCH_JOURNAL.md and the full result report.
+
+The supported Level 1 candidate to carry forward is Target B + Ridge, H=20. This is a relative-rank selector, not a return forecast or a validated trading strategy. Feature-family attribution remains unresolved.
+
+### Approved research sequence
+1. **Selector:** Level 1 inference is complete with one supported candidate: Target B + Ridge, H=20. Keep H=60 exploratory/inconclusive.
+2. **Market regime:** next task is to design Level 2 research that tests when the frozen selector's ranking quality changes across market conditions. No portfolio simulation.
 3. **Sizing:** only after regime research, design how selector output and regime should affect risk allocation. No full portfolio test.
 4. **Portfolio:** only after selector, regime and sizing are researched and frozen, separately design and approve portfolio evaluation.
 
