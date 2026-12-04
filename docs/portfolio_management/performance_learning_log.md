@@ -20,13 +20,16 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 | Date | Portfolio | SBMM | SBMX | Daily relative gaps | Drawdown | Note |
 |---|---:|---:|---:|---|---:|---|
 | 2026-12-03 | +0.03% | +0.04% | +0.29% | −0.01 pp vs SBMM; −0.26 pp vs SBMX | Not established | One observation only. No action trigger. |
+| 2026-12-04 | +0.06% | +0.11% | −0.61% | −0.05 pp vs SBMM; +0.67 pp vs SBMX | Not established | Second observation. Portfolio retained liquidity and avoided most equity-market decline; no action trigger. |
 
 ## Running assessment
 
 - Starting observation date: 2026-12-03 (first reported daily observation).
 - Starting portfolio composition (user-reported): 5% SBER, 5% SBLB, approximately 90% SBMM.
-- Cumulative portfolio return since start: +0.03% (one observation, not a meaningful performance sample).
-- Peak-to-trough drawdown: 0% on the one-observation reported series, not a meaningful drawdown estimate.
-- Benchmark comparison: portfolio +0.03%; SBMM +0.04%; SBMX +0.29%. Daily relative gaps: −0.01 pp vs SBMM and −0.26 pp vs SBMX.
-- Decision-quality assessment: insufficient evidence; one day is noise, not strategy feedback.
+- Cumulative portfolio return since start, compounded: **+0.0900%**.
+- Cumulative SBMM return since start, compounded: **+0.1500%**.
+- Cumulative SBMX return since start, compounded: **−0.4218%**.
+- Cumulative relative gap: portfolio −0.0600 pp vs SBMM; portfolio +0.5118 pp vs SBMX.
+- Peak-to-trough drawdown: not meaningfully estimable from two daily return observations without a verified NAV/equity series and aligned valuation cutoffs.
+- Decision-quality assessment: insufficient evidence; two days are not a meaningful strategy sample. The 2026-12-04 relative outperformance vs SBMX is largely explained by the portfolio's low equity beta and should not be mistaken for alpha.
 - External cash flows: none reported for the tracking start; ask/flag if a later PnL figure may include them.
