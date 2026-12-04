@@ -89,9 +89,24 @@ Stage 5 report reviewed: Target B + Ridge at H=20 clears the selector inference 
 The supported Level 1 candidate to carry forward is Target B + Ridge, H=20. This is a relative-rank selector, not a return forecast or a validated trading strategy. Feature-family attribution remains unresolved.
 
 ### Approved research sequence
+
 1. **Selector:** Level 1 inference is complete with one supported candidate: Target B + Ridge, H=20. Keep H=60 exploratory/inconclusive.
-2. **Market regime:** next task is to design Level 2 research that tests when the frozen selector's ranking quality changes across market conditions. No portfolio simulation.
-3. **Sizing:** only after regime research, design how selector output and regime should affect risk allocation. No full portfolio test.
+2. **Market regime:** Level 2 Breadth × Dispersion design is approved and implementation is published. Empirical execution is pending the user's local run. The classifier uses trailing 20-session breadth and MAD dispersion, with a strictly historical 240-session median dispersion threshold. Inference compares paired Target B + Ridge H20 versus frozen RS 240/60 on wf1–wf4 only. See `docs/research/models/LEVEL2_REGIME_DESIGN_01.md` and `llm_memory/research_agent/06_LEVEL2_REGIME_IMPLEMENTATION.md`.
+3. **Sizing:** only after Level 2 results are reviewed, design how selector output and any supported regime information should affect risk allocation. No full portfolio test.
 4. **Portfolio:** only after selector, regime and sizing are researched and frozen, separately design and approve portfolio evaluation.
+
+Level 2 implementation:
+- `scripts/experiments/stock_picking/level2_regime.py`
+- `scripts/experiments/stock_picking/cli/run_level2_regime.py`
+- `scripts/experiments/stock_picking/tests/test_level2_regime.py`
+
+Run from repository root (PowerShell):
+```powershell
+git pull --ff-only origin main
+python -m unittest scripts.experiments.stock_picking.tests.test_level2_regime -v
+python -m scripts.experiments.stock_picking.cli.run_level2_regime
+```
+
+Required existing inputs: PIT TOP50 panel, adjusted-price SQLite database, and Stage 4 `daily_model_metrics.parquet`. The Level 2 runner reads the database in read-only mode and does not rebuild prior stages. Machine outputs stay local under `data/interim/stock_picking/regime/`; commit the human report only after the user-run results are reviewed.
 
 The user explicitly rejected doing the portfolio test now. Do not propose or implement it as the immediate next stage. No Stage 2 feature expansion, HGB tournament, lockbox tuning, EDA/PIT rebuild, adjusted-price DB rebuild, or SQLite writes.
