@@ -6,7 +6,7 @@ from .config import DOWN_THRESHOLD, UP_THRESHOLD, WEIGHTS
 
 
 def quintile_weights(signal: pd.DataFrame, forecasts: pd.DataFrame | None, model: str="logistic",
-                     randomize: bool=False, rng: np.random.Generator | None=None) -> pd.Series:
+                     randomize: bool=False, rng: np.random.Generator | None=None, model: str="logistic") -> pd.Series:
     s=signal.sort_values("rs_rank").copy()
     if len(s)!=10 or s.secid.nunique()!=10: raise ValueError("Expected ten unique RS TOP10 names.")
     q=pd.to_numeric(s.rv_quintile,errors="coerce").fillna(1).astype(int).clip(1,5).to_numpy()
