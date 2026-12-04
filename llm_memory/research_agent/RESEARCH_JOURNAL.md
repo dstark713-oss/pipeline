@@ -404,3 +404,27 @@ Corrected implementation:
 - Added a synthetic parity test confirming batched output equals the in-memory API output.
 
 Commits: edb1cfef06b5c4e033e286f6079d05971a142825, 1cab94cf19b8d7d00e6dea0acab8f8100a793754, d6fad6c6f99c550fe099fed31bb90a8934f4177d. Assistant has not run the local test suite or full-data baseline; user must pull, run tests, then rerun.
+
+
+## 2026-12-04 | Level 1 Stage 3 local artifact generation completed
+
+The user reported successful local execution of both Stage 3 builders.
+
+Temporal split manifest:
+- 5,496 sessions total.
+- 2,748 initial-history sessions (50%).
+- 2,198 OOS sessions across four sequential folds (40%).
+- 550 final lockbox sessions (10%).
+- Horizons 5/20/60.
+
+Baseline artifacts:
+- 32,976 selector rows.
+- 4,122,000 matched random-draw rows.
+- 250 date-wise draws, seed 20261204.
+- Random selections are generated once per date and reused across horizons.
+
+These console outputs establish successful artifact generation and row counts only. They do not expose empirical performance comparisons. The Parquet files remain local and ignored by Git; do not ask the user to upload them.
+
+Added `baseline_review.py` and `cli/review_baselines.py` to generate a compact human-readable fold/horizon report from the local Parquets and temporal manifest. The report compares frozen RS, equal-weight PIT TOP50, and matched random draws; includes outcome coverage and date-paired RS-minus-random descriptive differences; keeps the final lockbox separate; and explicitly avoids significance claims. It writes to `docs/research/models/results/stock_picking/LEVEL1_STAGE3_BASELINE_REVIEW.md`.
+
+Synthetic tests were authored but have not been executed in the user's local environment. Next action: user pulls latest main, runs the test suite and review CLI, then commits/pushes the generated Markdown report. Review empirical baseline behavior before designing Stage 4 model evaluation. Do not start model training yet.
