@@ -308,3 +308,14 @@ Stage 4 review refinement: added no-skill and external frozen-RS score baselines
 User pushed the Stage 4 review report (commit `9cff40b86761844ac481c7f1ef9cd6af4ddfc917`). The most promising descriptive result is Target B + Ridge combined model at H=20/60: mean paired Top-10-lift advantage over frozen RS was +0.01737 and +0.01685, respectively, with positive mean deltas in all four OOS folds. PIT liquidity showed the clearest conditional full-vs-ablation contribution. Spearman results were weaker; no significance, profitability or tradability claim is justified.
 
 Added a proposed Stage 5 inference design covering date-level dependence-aware uncertainty, selection/multiplicity correction across the full Stage 4 comparison families, fold stability and final-lockbox restrictions. Proposal only: no code or execution until user approval.
+
+
+## 2026-12-04 | Level 1 Stage 5 inference implementation
+
+- User approved implementation of the Stage 5 dependence-aware inference design with one explicit scope correction: no portfolio test at this point.
+- Implemented date-level paired comparisons from Stage 4 daily metrics, covering the full 18-test combined-vs-frozen-RS family and separate 72-test full-vs-family-ablation family.
+- Added Newey-West/HAC inference with lag 299, Holm family-wise correction, and moving-block bootstrap sensitivity at 120/240/300 sessions with 1,000 replicates within each OOS fold.
+- Excluded final_lockbox from confirmatory inference because the period was already inspected in Stage 3.
+- Added focused CLI, synthetic tests, execution instructions and report generation. User-side test and full-data run remain pending; code publication is not evidence that tests passed.
+- Frozen research order by user: Level 1 selector → Level 2 market regime → Level 3 sizing → portfolio evaluation. Portfolio work is prohibited until the first three levels are researched and frozen.
+- No new features/models, no lockbox tuning, no portfolio simulation, and no rebuild of EDA/PIT/adjusted-price DB/SQLite.
