@@ -270,3 +270,9 @@ Committed correction: HAC pair-product sum / n_valid; added a synthetic unit tes
 - Recorded Layer 2 as a static volatility-suppression baseline: B annualized vol 10.70% vs A 27.43%, MDD -46.57% vs -74.56%, but CAGR 1.39% vs 3.76%, Sharpe 0.183 vs 0.275, and ~59.1% mean cash. Mean-return inference not significant.
 - Against 250 matched random weight assignments, B volatility was lower than all draws, but CAGR/Sharpe percentiles were near median and MDD was not better. No claim of broad risk-adjusted superiority.
 - Updated research journal, next steps, cumulative knowledge and architecture handoff. Next authorized activity is Layer 3 design proposal only; no model code until approval. Layer 4 remains deferred.
+
+
+## 2026-12-04 | Layer 3 approved and implemented
+- Corrected the primary benchmark from Layer 2 B to frozen equal-weight RS TOP10 per user decision.
+- Committed modular RV60-direction forecast package with EDA-informed PIT features, forward target, walk-forward Logistic/GB, Brier inference, one-quintile action rule, portfolio path and matched exact weight-permutation control.
+- Updated current next steps and cumulative knowledge. Code/test/full-data execution remains pending local validation; no results claimed.
