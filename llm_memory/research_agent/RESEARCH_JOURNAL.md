@@ -557,3 +557,47 @@ The runner reuses the existing PIT TOP50 panel, adjusted-price SQLite loader in 
 
 ### Reasoning quality standard
 The user explicitly asked that the quality of the 2026-12-04 Level 2 design discussion be treated as an example for future research work. Preserve its method: define the question and decision relevance; freeze scope and exclusions; reuse existing evidence; reject elegant but economically/statistically weak constructions; freeze estimand, definitions, thresholds and sample before outcomes; respect time dependence and the actual observational unit; keep engineering proportional; fail closed on data mismatches; separate descriptive, confirmatory and economic claims; do not skip the selector → regime → sizing → portfolio sequence; state execution limitations honestly; and after null/inconclusive results move to the next meaningful hypothesis rather than endless diagnostics.
+
+
+## 2026-12-04 | EDA2 review: market scale persistence and regime hypothesis
+
+### Source and review scope
+Claude performed a read-only review of existing repository artifacts: EDA2_RESULTS_COMPILATION, block 3 and 4 reports, block 4 period/year summaries, Level 2 design/review, RC-001 Part 1, RC-002 systemic dependence, and DM-001 falsification review. Blocks 1, 2, 5–7 were known only through the compilation. No code, calculations, or new data were run. Claude explicitly noted that Level2 report figures were accepted as written because run metadata was absent and the research journal's local-run/review requirement could not be verified from the report.
+
+### Evidence extracted
+- Cross-sectional MAD ACF: 0.55 lag 1, 0.47 lag 5, 0.32 lag 20; cross-sectional std ACF: 0.49 / 0.32 / 0.23. This supports persistent, slowly decaying variation in panel dispersion.
+- Per-security absolute-return ACF median 0.253 at lag 1; BH significance reported for 97% of securities. Supports volatility clustering at instrument level.
+- Annual MAD summaries show elevated scale in selected historically stressful years (including 2008, 2015, 2022), but the historical event mapping is Claude's retrospective interpretation, not metadata in the artifacts.
+- Daily positive/negative breadth shares have near-zero ACF over lags 1–20 (-0.012 to +0.019); average negative share 50.21%, positive 48.24%.
+- Median pairwise correlation around 0.24–0.25, 7.9% of measured pairs negative; only 5,390 of 22,791 pairs estimated. These are pooled historical summaries, not time-varying dependence evidence; spectral output absent.
+- Level 2 Breadth × Dispersion forward-mean-return omnibus Holm p=0.92 across horizons; no pairwise contrast passes Holm. The 60-session negative-breadth/high-dispersion vs negative-breadth/low-dispersion contrast is -4.4 pp, raw p=0.069, Holm p=0.412. Exploratory, not confirmation.
+- The Level 2 outcome is future mean return of the PIT TOP50 cohort. It does not test future volatility, downside tails, correlation/dependence, or selector quality.
+
+### Research interpretation
+The strongest existing EDA lead is persistence in the *scale* of cross-sectional and instrument-level movements. This is a credible research object, but does not establish two discrete states or a predictive Stress/Normal classifier. Continuous volatility clustering may explain the evidence without discrete regime switching.
+
+Risk-On/Risk-Off defined by breadth sign is not supported as a validated regime: daily breadth is not persistent and the existing Level 2 forward-mean-return test does not distinguish its four Breadth × Dispersion states. This is not proof of no effect; the test's estimand and power limit the conclusion.
+
+Do not conflate:
+- cross-sectional dispersion (MAD) with systemic market risk;
+- per-security volatility persistence with predictability of future panel-wide stress;
+- pooled pairwise correlations with time-varying systemic dependence;
+- RC-001 Part 1 cross-sectional ranking of securities by volatility with a panel-level market-state forecast.
+
+### Working hypothesis and next research question
+Working lead: characterize a **Market Risk State** first as a continuous measure of movement scale, with systemic dependence as a separate possible dimension. Do not pre-commit to binary Stress/Normal or Risk-On/Risk-Off labels.
+
+Next meaningful question, subject to a separate design: does the currently observed panel scale contain information about *future panel scale*? A distinct follow-up can examine whether scale expansion co-occurs with increased cross-sectional dependence. Only after establishing these properties should we ask whether discrete states add explanatory or economic value.
+
+Potential sequence:
+1. Test persistence/forecastability of future panel scale against simple baselines.
+2. Examine time-varying cross-sectional dependence and its relationship to scale.
+3. Compare continuous representation against discrete states only if data justify it.
+4. Evaluate relevance to downside risk and the frozen selector only after the risk-state object is validated.
+
+No implementation or new calculation is approved by this review. Do not alter the active selector/sizing sequence or start portfolio testing. The next step is research design discussion, not coding.
+
+### Source caveats
+- Claude notes `06_LEVEL2_REGIME_IMPLEMENTATION.md` is stale relative to design 01 and should not be used to reinterpret current Level 2.
+- `RC001_PART2_DIAGNOSTIC_REPORT.md` is superseded due to PIT-limited price-source issue; do not rely on its CAGR/MDD exclusion figures absent corrected run.
+- Annual crisis-year labels are retrospective interpretation, not sourced event annotations.
