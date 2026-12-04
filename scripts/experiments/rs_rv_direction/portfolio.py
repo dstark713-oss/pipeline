@@ -34,7 +34,7 @@ def simulate(prices_returns: pd.DataFrame, signals: pd.DataFrame, schedule: list
                     "cash":float(cash/nav) if nav else 0,"nav":nav})
         if d in reb and d in sig:
             g=sig[d]
-            w=equal_rs_weights(g) if mode=="rs" else quintile_weights(g,fcast.get(d),randomize=(mode=="random"),rng=rng)
+            w=equal_rs_weights(g) if mode=="rs" else quintile_weights(g,fcast.get(d),randomize=(mode=="random"),rng=rng,model=model)
             qty[:]=0
             for t,v in w.items(): qty[names.index(t)]=float(v)*nav
             cash=(1-float(w.sum()))*nav
