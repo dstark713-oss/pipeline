@@ -185,7 +185,7 @@ def _hac_cell_mean(delta: np.ndarray, indicator: np.ndarray, max_lag: int = HAC_
     n_cell = int(indicator.sum())
     if n_cell == 0:
         return {
-            "n": 0, "mean": np.nan, "se": np.nan, "ci95_low": np.nan,
+            "n": 0, "mean": np.nan, "median": np.nan, "se": np.nan, "ci95_low": np.nan,
             "ci95_high": np.nan, "p_raw": np.nan,
         }
     mean = float(delta[indicator].mean())
@@ -194,7 +194,8 @@ def _hac_cell_mean(delta: np.ndarray, indicator: np.ndarray, max_lag: int = HAC_
     se = float(np.sqrt(max(variance_numerator, 0.0)) / n_cell)
     z = mean / se if se > 0 else np.nan
     return {
-        "n": n_cell, "mean": mean, "se": se,
+        "n": n_cell, "mean": mean, "median": float(np.median(delta[indicator])),
+        "se": se,
         "ci95_low": mean - 1.959963984540054 * se,
         "ci95_high": mean + 1.959963984540054 * se,
         "p_raw": float(2 * norm.sf(abs(z))) if np.isfinite(z) else np.nan,
@@ -386,12 +387,12 @@ def render_report(
         f"- Minimum sample gate: {model['sample_ok']} (n≥{MIN_REGIME_N} per regime; ≥{MIN_REGIME_PER_FOLD} per regime per fold)",
         f"- Interpretation: {model['interpretation_gate']}", "",
         "## Conditional regime estimates", "",
-        "| Regime | N | Mean Δ Top-10 lift | HAC 95% CI | Raw p | Holm p (4) | Fold counts |",
-        "|---|---:|---:|---:|---:|---:|---|",
+        "| Regime | N | Mean Δ | Median Δ | HAC 95% CI | Raw p | Holm p (4) | Fold counts |",
+        "|---|---:|---:|---:|---:|---:|---:|---|",
     ]
     for r in regimes.itertuples(index=False):
         lines.append(
-            f"| {r.regime} | {r.n} | {r.mean:.6f} | "
+            f"| {r.regime} | {r.n} | {r.mean:.6f} | {r.median:.6f} | "
             f"[{r.ci95_low:.6f}, {r.ci95_high:.6f}] | {r.p_raw:.6g} | "
             f"{r.p_holm_4:.6g} | {r.fold_counts} |"
         )
