@@ -5,7 +5,7 @@ Last updated: 2026-12-04
 ## Active track: Level 1 Stock Picking
 
 ### Stage 3 — Temporal Splits & Baselines
-**Implementation committed** in `ca2a04aad521d0209a636fcb029d3c1400dd152c`; awaiting user's local run of synthetic tests and artifact builders.
+**Artifact builders completed locally by user on 2026-12-04.** Splits: 5,496 sessions (2,748 initial history, 2,198 across four OOS folds, 550 final lockbox). Baselines: 32,976 selector rows and 4,122,000 random-draw rows; 250 matched draws/date, seed 20261204. These are build counts, not performance results.
 
 Implemented modules:
 - `scripts/experiments/stock_picking/splits.py`
@@ -23,7 +23,8 @@ git pull --ff-only origin main
 python -m unittest scripts.experiments.stock_picking.tests.test_splits scripts.experiments.stock_picking.tests.test_baselines -v
 python -m scripts.experiments.stock_picking.cli.splits
 python -m scripts.experiments.stock_picking.cli.baselines
+python -m scripts.experiments.stock_picking.cli.review_baselines
 ```
-Baseline builder consumes existing Stage1 targets and Stage2 features; run their build commands first only if their local Parquets are absent. Baseline implementation was optimized in commits edb1cfef06b5c4e033e286f6079d05971a142825, 1cab94cf19b8d7d00e6dea0acab8f8100a793754 and d6fad6c6f99c550fe099fed31bb90a8934f4177d: each date's deterministic 250 random selections are generated once and reused across H=5/20/60; output is written in bounded 100-date batches to Parquet row groups; progress prints every batch. Outputs stay under data/interim/stock_picking/{splits,baselines} and are not committed. Tests and local runtime remain pending; do not claim success until user reports it.
+Baseline builder consumes existing Stage1 targets and Stage2 features; run their build commands first only if their local Parquets are absent. Baseline implementation was optimized in commits edb1cfef06b5c4e033e286f6079d05971a142825, 1cab94cf19b8d7d00e6dea0acab8f8100a793754 and d6fad6c6f99c550fe099fed31bb90a8934f4177d: each date's deterministic 250 random selections are generated once and reused across H=5/20/60; output is written in bounded 100-date batches to Parquet row groups; progress prints every batch. Outputs stay under data/interim/stock_picking/{splits,baselines} and are not committed. User has confirmed successful local execution of splits and baselines CLIs. Synthetic tests have not yet been confirmed by user. The generated Parquets are local/ignored and no empirical baseline comparison has yet been reviewed.
 
-Next research-design stage is not pre-approved. Review Stage3 local results and agree evaluation metrics/model protocol before implementing model training. No monolithic run.py.
+Next action: run `review_baselines` to generate and commit `docs/research/models/results/stock_picking/LEVEL1_STAGE3_BASELINE_REVIEW.md`; inspect RS vs matched random and equal-weight PIT TOP50 by fold/horizon, with lockbox kept separate. The review is descriptive and must not claim significance. Only after inspecting that report design Stage 4 model evaluation; no model training before the evaluation protocol is agreed. No monolithic run.py.
