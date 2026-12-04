@@ -27,7 +27,7 @@ def walk_forward_predictions(panel: pd.DataFrame, targets: pd.DataFrame, calenda
         cutoff=calendar[cutoff_pos]
         train=dataset.loc[dataset.date < cutoff].copy()
         test=panel.loc[panel.date.eq(date)].copy()
-        if len(train)<1000 or test.empty: continue
+        if len(train)<1000 or train.date.nunique()<MIN_TRAIN_SESSIONS or test.empty: continue
         # Drop columns entirely missing in the training fold; no test-driven feature selection.
         usable=[c for c in feature_cols if train[c].notna().any()]
         train=train.dropna(subset=["label_up","target_log_rv_ratio"])
