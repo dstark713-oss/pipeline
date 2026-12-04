@@ -366,3 +366,12 @@ B reduces volatility and MDD magnitude in each broad period. CAGR B/A: 2005–12
 Layer 2 is retained as a **static realized-volatility suppression baseline**, not accepted as a generally superior allocation rule or validated strategy. Proceed to Layer 3 **design proposal only**: predict direction of change in each selected instrument's own RV and shift sizing one quintile up/down, with static B and random/no-skill direction controls. The design must test risk/return efficiency and not count simply increased cash or lower volatility as sufficient success. No code before design approval. Layer 4 remains deferred.
 
 Canonical review: `docs/research/models/results/rs_rv_sizing/LAYER2_REVIEW_01.md`.
+
+
+## 2026-12-04 | Layer 3 implementation authorized and committed
+
+User clarified benchmark: pure frozen RS TOP10 equal-weight (10% per name). Layer 2 B is rejected as a primary comparator because its apparent drawdown/volatility improvement is predominantly lower exposure and its CAGR/Sharpe/Calmar did not demonstrate capital efficiency. Static Layer 2 weights remain the action-map baseline/context only.
+
+Implemented modular package `scripts/experiments/rs_rv_direction/`: configuration, data adapter reusing Layer 2 read-only loaders, forward RV60 targets, PIT cohort features (EDA2-derived core/tail/cross-sectional/liquidity/rank state), expanding walk-forward logistic and shallow GB models, one-quintile action mapping with 0.55/0.45 abstention, pure RS benchmark, dynamic portfolios, exact date-wise randomized weight-multiset controls, block bootstrap/Holm utilities, runner, README and synthetic tests.
+
+Code is committed in small file/module commits, not a monolithic patch. **No local tests or SQLite/Parquet run performed**; inspect and run locally before interpreting outputs. The run reports forecast score and portfolio utility separately.
