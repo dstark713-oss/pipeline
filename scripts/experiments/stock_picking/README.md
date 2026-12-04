@@ -19,3 +19,11 @@ Outputs:
 - `data/interim/stock_picking/targets/run_metadata.json`
 
 Target rows retain unavailable outcomes and report their status. A/B/C labels are defined in `docs/research/models/LEVEL1_STAGE1_TARGETS_IMPLEMENTATION.md`.
+
+
+## Research workflow and storage rules
+
+- Human-readable research decisions, conclusions, execution records, and agent instructions belong in `docs/`.
+- Machine-readable artifacts belong in the relevant `data/` subdirectory.
+- Generated artifacts are not to be uploaded into chat just to make them accessible to the assistant; the pipeline should consume them from `data/`.
+- Do not create standalone inventory or generic data-quality-audit phases. Use the existing datasets and inspect only what is needed for the current approved research step.
