@@ -87,3 +87,12 @@ The known incomplete-bar problem and single BELU quarantined row are not EDA res
 - No portfolio metrics before final model approval; after approval, only the separately authorized decisive portfolio-level run.
 - Repository inspection is not execution. Distinguish committed code from runtime-verified behavior.
 - Keep canonical memory current; replace superseded decisions instead of accumulating contradictory history.
+
+
+## Active successor track — Level 1 Stock Picking (2026-12-04)
+
+The older EDA/ML-direction proposal above is historical context, not the current immediate task. The current model pipeline is staged:
+- Stage 1 targets: relative future return vs formation-date PIT cohort median, future cross-sectional rank, and future TOP20 membership; horizons 5/20/60; cohort frozen at formation; source history used beyond TOP50 exit; strict adjacent prices and explicit missing outcomes.
+- Stage 2 feature engineering: approved ten features (five non-overlapping return blocks; beta120 to lagged-PIT leave-one-out benchmark; residual 0–20 and 20–240; sigma60 control; current PIT liquidity-rank control). Feature columns are cross-sectional PIT-date ranks.
+- Stage 3 temporal splits and baselines: approved, implementation pending. Use expanding temporal splits by date, horizon-specific label-maturity purging, four intermediate OOS 10% blocks, final 10% locked holdout, frozen RS TOP10, 250 matched random TOP10 draws, and equal-weight PIT TOP50 reference.
+- Do not let the prior proposal for a binary direction predictor, portfolio firewall details, or Layer3 RV-direction experiment override this active L1 stock-ranking contract without explicit user decision.

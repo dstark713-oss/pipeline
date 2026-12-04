@@ -379,3 +379,20 @@ Layer 2 verdict: preserve as a static volatility-suppression baseline, not a val
 ## Layer 3 implementation checkpoint (2026-12-04)
 
 User approved implementation with primary economic comparator corrected to pure equal-weight RS TOP10 (10% each). Layer 2 B is not a success benchmark; it is a cash-heavy volatility-suppression baseline whose risk reduction does not establish capital efficiency. Package `scripts/experiments/rs_rv_direction/` separates data, targets, features, models, actions, portfolio, inference and orchestration. Forecast skill uses Brier vs fold prevalence, date-block inference and Holm; portfolio utility compares equal-weight RS against forecast-adjusted quintile sizing and exact datewise randomized permutation of dynamic weight assignments. Code committed; no local test or full dataset run has been executed by assistant.
+
+## AUTHORITATIVE HANDOFF — Level 1 stock-picking pipeline (2026-12-04)
+
+This section supersedes stale next-step statements elsewhere in this cumulative file when they conflict with the current active track. Research Agent context is owned exclusively by pipeline/llm_memory/research_agent/. Never write research-agent context, checkpoints, plans, or findings into biz or another agent's memory. biz is strategic/business context, not the research-agent notebook.
+
+### Current approved track
+- Level 1 Stock Picking: define and validate a model that ranks candidate securities / future relative outcomes. Level 2 Market Regime and Level 3 Sizing Orchestrator are separate downstream layers, not to be conflated with Level 1 stages.
+- Stage 1 target contract and implementation are committed. User-run build reported 611,109 target rows (203,703 PIT rows × 3 horizons), horizons 5/20/60; status: 569,481 ok, 37,378 missing/invalid close in path, 4,250 horizon out of range. Outputs remain local/ignored.
+- Stage 2 feature contract and implementation are committed; user reports the script passed. Ten ranked feature columns: five non-overlapping trailing return blocks (0–5, 5–20, 20–60, 60–120, 120–240), beta120 to lagged-PIT LOO benchmark, residual returns 0–20 and 20–240, sigma60 control, current PIT liquidity rank control. RS 240/60 is a separate reference output, not among the ten combined features.
+- Feature choices: activity family excluded from v1 (DM-002 unsupported primary result); cross-sectional market context reserved for Level 2; movement magnitude × direction excluded as redundant; volatility is a control only, not a sizing/veto signal. Current PIT liquidity rank retained as control. All features ranked cross-sectionally within formation-date PIT TOP50. No gap bridging, forward fill, partial windows, or lookahead.
+- Stage 3 Temporal Splits & Baselines is approved for implementation. Implement next, with calendar-date grouped splits; expanding train; intermediate OOS blocks; untouched final 10% lockbox; label maturity and purge based on each target horizon (5/20/60), not blindly purging 60 for every horizon. In forward-only walk-forward, do not add redundant blanket embargo on top of interval-overlap purging. Train labels must mature strictly before first test formation date. Keep final holdout unexposed to tuning.
+- Baselines: frozen RS 240/60 TOP10; matched date-wise random TOP10 from same PIT cohort (250 reproducible draws); equal-weight PIT TOP50 as portfolio/context baseline. Keep individual-ranking metrics distinct from portfolio-level baselines. Do not treat 250 random draws as 250 independent market histories.
+- Reconcile frozen RS protocol against canonical docs before implementation: formation and 60-session rebalance cadence; 240-session signal lookback and 60-session outcome. Preserve PIT cohort and full adjusted source history beyond membership exit.
+- Stage 3 implementation should be modular, tested synthetically, and output manifests / compact docs; local full-data execution status must be stated honestly. No monolithic run.py.
+
+### Current next action
+Implement approved Level 1 Stage 3 temporal split manifest and baseline artifacts, after recording its design. Do not start a new hypothesis or revive rejected volatility/activity sizing.

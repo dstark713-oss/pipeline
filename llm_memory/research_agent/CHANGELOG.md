@@ -276,3 +276,8 @@ Committed correction: HAC pair-product sum / n_valid; added a synthetic unit tes
 - Corrected the primary benchmark from Layer 2 B to frozen equal-weight RS TOP10 per user decision.
 - Committed modular RV60-direction forecast package with EDA-informed PIT features, forward target, walk-forward Logistic/GB, Brier inference, one-quintile action rule, portfolio path and matched exact weight-permutation control.
 - Updated current next steps and cumulative knowledge. Code/test/full-data execution remains pending local validation; no results claimed.
+
+
+## 2026-12-04 — Context ownership and active Stage 3
+
+Centralized research-agent context policy in pipeline/llm_memory/research_agent: this is the only canonical home for technical research state. biz must not receive research checkpoints, experiment summaries, or research plans. Level 1 Stage 3 Temporal Splits & Baselines was approved; next action is implementation with horizon-specific purging and a locked final 10% holdout.

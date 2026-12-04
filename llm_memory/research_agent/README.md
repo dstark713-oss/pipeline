@@ -1,52 +1,25 @@
 # Research Agent Memory
 
-Last updated: 2026-12-01
+Last updated: 2026-12-04
 
-Persistent working context for the Research Agent in `dstark713-oss/pipeline`. This is operational context, not a transcript. Validated analytical capabilities are delivered downstream; trading decisions, portfolio sizing, and real execution remain outside the Research Agent's authority.
+Persistent research-agent context is owned by this directory in dstark713-oss/pipeline. Do not place this agent's research context in biz, Meta-Agent memory, or another agent's context repository.
 
-## Source of truth
+## Canonical files
+1. 01_ROLE_AND_RULES.md — role, boundaries, permissions.
+2. RESEARCH_WORKFLOW.md — approval-gated stage protocol.
+3. 00_CUMULATIVE_KNOWLEDGE.md — consolidated findings and frozen decisions.
+4. 02_DATASET_PIPELINE.md — dataset/source state.
+5. 03_PRIMITIVE_RESEARCH.md — primitive research history.
+6. 04_REFRESH_MECHANISM.md — refresh behavior.
+7. 05_NEXT_STEPS.md — current active work and immediate action.
+8. 06_ML_DIRECTION_FEATURE_RESEARCH.md — feature/model track history and current Level1 successor.
+9. RESEARCH_JOURNAL.md — chronological research record.
+10. CHANGELOG.md — memory changes.
 
-- Repository: [dstark713-oss/pipeline](https://github.com/dstark713-oss/pipeline), branch `main`.
-- Committed code and research artifacts define what exists.
-- Local `data/` is not committed. User-run results committed under `docs/` are evidence of the recorded local run, not an independent rerun by the Research Agent.
-- Evidence must be labeled as GitHub-verified, user-run/user-reported, code-inspected-not-run, independently runtime-verified, or hypothesis.
+## Source of truth and evidence labels
+Committed code/docs define repository state; user-run local outputs are not independently rerun by the assistant. Distinguish GitHub verified, user-reported, code-inspected, runtime-tested, and hypothesized claims. Local raw data and parquet/sqlite outputs remain outside GitHub.
 
-## Read order
+## Current status
+Level 1 Stock Picking Stage 1 targets and Stage 2 features are committed. User reports Stage 2 execution passed. Stage 3 Temporal Splits & Baselines is approved and is the next implementation. See 05_NEXT_STEPS.md.
 
-1. [Role and operating rules](01_ROLE_AND_RULES.md)
-2. [Research workflow protocol](RESEARCH_WORKFLOW.md)
-3. [Cumulative research knowledge](00_CUMULATIVE_KNOWLEDGE.md)
-4. [Dataset pipeline state](02_DATASET_PIPELINE.md)
-5. [Primitive research](03_PRIMITIVE_RESEARCH.md)
-6. [Refresh mechanism](04_REFRESH_MECHANISM.md)
-7. [Current stage and next steps](05_NEXT_STEPS.md)
-8. [ML research context](06_ML_DIRECTION_FEATURE_RESEARCH.md)
-9. [Research journal](RESEARCH_JOURNAL.md)
-10. [Change log](CHANGELOG.md)
-
-## Current project
-
-**Current stage:** STAGE 06 — Research Design & Method Selection. The seven-hypothesis pool remains approved. DM-001's first user-run statistical results are reviewed; its applicability/falsification stage is active. The next hypothesis is paused until DM-001 boundaries are mapped.
-
-- Hypothesis passports: `docs/research/research_hypothesis/`
-- Plan, Stage 06 designs and results: `docs/research/hypothesis_research/`
-- DM-001 design: `docs/research/hypothesis_research/designs/DM001_RESEARCH_DESIGN_01.md`
-- DM-001 falsification design: `docs/research/hypothesis_research/designs/DM001_FALSIFICATION_DESIGN_01.md`
-- DM-001 falsification runner: `scripts/experiments/dm001/falsifications/run_falsifications.py`
-- Current falsification scope: F1/F2/F5 approved; F3/F4 deferred.
-- DM-001 implementation: `scripts/experiments/dm001/01_relative_return_persistence.py`
-- Stage specification: `docs/architecture/MASTER_SPECIFICATION.md`
-- EDA2 synthesis: `docs/research/eda2/results/compilation/EDA2_RESULTS_COMPILATION.md`
-
-The two categories are Risk Control and Direct Monetization. Hypothesis approval means approval to investigate, not empirical support. DM-001 passes the predeclared joint full-sample criterion in 7/12 combinations, with the strongest evidence at a 240-session formation window. This is preliminary in-sample statistical association only, not OOS prediction, alpha, or economic value. See `docs/research/hypothesis_research/results/dm001/DM001_FALSIFICATION_REVIEW_01.md`. The next task is to run F1/F2/F5. No manual sector classification is permitted; F3 and F4 are conditional/deferred.
-
-## Mandatory operating protocol
-
-Every stage follows `RESEARCH_WORKFLOW.md`: plan → user approval → implementation → compact docs outputs → analysis → agreed checks → code/results → stage decision and next approved plan.
-
-## Repository hygiene
-
-- Keep raw datasets, databases, caches, and bulky generated files out of GitHub.
-- Use `docs/` for compact research reports and tool documentation.
-- Keep canonical project state current; remove superseded instructions rather than accumulating contradictory versions.
-- Never claim execution from repository inspection alone.
+Research context stays here. Business strategy and monetization framing may be referenced at a high level in biz, but technical research facts, experiment histories, model designs, results, checkpoints, and next-step research plans do not belong there.

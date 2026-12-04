@@ -375,3 +375,13 @@ User clarified benchmark: pure frozen RS TOP10 equal-weight (10% per name). Laye
 Implemented modular package `scripts/experiments/rs_rv_direction/`: configuration, data adapter reusing Layer 2 read-only loaders, forward RV60 targets, PIT cohort features (EDA2-derived core/tail/cross-sectional/liquidity/rank state), expanding walk-forward logistic and shallow GB models, one-quintile action mapping with 0.55/0.45 abstention, pure RS benchmark, dynamic portfolios, exact date-wise randomized weight-multiset controls, block bootstrap/Holm utilities, runner, README and synthetic tests.
 
 Code is committed in small file/module commits, not a monolithic patch. **No local tests or SQLite/Parquet run performed**; inspect and run locally before interpreting outputs. The run reports forecast score and portfolio utility separately.
+
+## 2026-12-04 — Research context boundary correction and Level 1 Stage 3 approval
+
+Research Agent persistent memory, experiment checkpoints, technical findings, and active research plan belong exclusively in pipeline/llm_memory/research_agent/. Do not write research notes or checkpoints into biz; business repo may retain strategic monetization intent only. Previous practice of committing research checkpoints in biz was wrong and is being removed.
+
+Current approved workflow is Level 1 Stock Picking:
+- Stage 1 targets implemented and user-run: 611,109 target rows across horizons 5/20/60; explicit missing/out-of-range states.
+- Stage 2 ten-feature contract implemented; user reports script passed.
+- Stage 3 temporal splits and baselines approved for implementation. Expanding chronological folds; four 10% OOS blocks after initial 50%; final 10% locked; horizon-specific label maturity/purge; no redundant universal embargo. Baselines: frozen RS TOP10, 250 matched random TOP10 draws, equal-weight PIT TOP50 reference.
+- Refine portfolio-vs-ranking metric boundaries and verify canonical RS cadence before coding.

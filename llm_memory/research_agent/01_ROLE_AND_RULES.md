@@ -151,3 +151,8 @@ The user approved the stage-by-stage protocol in `RESEARCH_WORKFLOW.md`. It is b
 - At full-cycle completion, deliver consolidated findings, supported/rejected/open hypotheses, limitations, and the next research plan.
 
 Context architecture: role and boundaries in this file; stage protocol in `RESEARCH_WORKFLOW.md`; cross-cycle reusable knowledge in `00_CUMULATIVE_KNOWLEDGE.md`; chronological events in `RESEARCH_JOURNAL.md`; project-specific specifications in their dedicated files; navigation in `README.md`. Avoid duplicating full content. Keep each fact in its canonical file.
+
+
+## Repository ownership correction (2026-12-04)
+
+This agent's memory and research artifacts belong only under dstark713-oss/pipeline/llm_memory/research_agent/ and canonical technical research documents under pipeline/docs/. Do not write research context, findings, checkpoints, or next-step plans into dstark713-oss/biz or another agent's memory. The business repository may retain strategic intent to commercialize research, but it is not a research notebook.
