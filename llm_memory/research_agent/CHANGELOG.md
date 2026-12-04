@@ -301,3 +301,10 @@ Added approved Stage 4 design and modular implementation: family-first model com
 
 
 Stage 4 review refinement: added no-skill and external frozen-RS score baselines, plus paired date-level incremental deltas for ablations, family pairs and combined ML vs RS. Local test/run remains pending.
+
+
+## 2026-12-04 | Level 1 Stage 4 results reviewed; Stage 5 proposed
+
+User pushed the Stage 4 review report (commit `9cff40b86761844ac481c7f1ef9cd6af4ddfc917`). The most promising descriptive result is Target B + Ridge combined model at H=20/60: mean paired Top-10-lift advantage over frozen RS was +0.01737 and +0.01685, respectively, with positive mean deltas in all four OOS folds. PIT liquidity showed the clearest conditional full-vs-ablation contribution. Spearman results were weaker; no significance, profitability or tradability claim is justified.
+
+Added a proposed Stage 5 inference design covering date-level dependence-aware uncertainty, selection/multiplicity correction across the full Stage 4 comparison families, fold stability and final-lockbox restrictions. Proposal only: no code or execution until user approval.
