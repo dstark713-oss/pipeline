@@ -455,3 +455,34 @@ No code tests or user-local model run have been executed yet. Do not claim Stage
 
 
 Stage 4 implementation refinement: added a constant no-skill baseline and the frozen RS 240/60 rank as an external score reference on the identical complete-case cohort. RS remains outside the ML input pool. The review now writes paired date-level deltas for combined ML vs RS, full vs family ablation, and pair vs best single-family model. These are descriptive comparisons, not significance tests.
+
+
+## 2026-12-04 | Level 1 Stage 4 empirical review completed
+
+The user generated and pushed the human-readable Stage 4 report:
+`docs/research/models/results/stock_picking/LEVEL1_STAGE4_MODEL_REVIEW.md`
+Report commit: `9cff40b86761844ac481c7f1ef9cd6af4ddfc917`.
+
+Stage 4 ran the approved model-level incremental-information experiment. The evaluation unit is the formation date; securities inside a date are not treated as independent observations. Four sequential OOS folds are the primary evaluation period. The final 10% lockbox was already inspected in Stage 3 and is not an untouched confirmation sample.
+
+Main empirical observations from the report (descriptive; no dependence-aware inference or multiplicity correction yet):
+
+- The clearest candidate is Target B + Ridge + combined ten-feature model at H=20 and H=60.
+- Against the frozen RS 240/60 external rank, paired mean Top-10-lift deltas for Target B / Ridge were:
+  - H=20: +0.01737; fold means were positive in all four OOS folds (+0.01407, +0.00860, +0.01108, +0.03572).
+  - H=60: +0.01685; fold means were positive in all four OOS folds (+0.02301, +0.00704, +0.01419, +0.02317).
+  - Because Target B is a percentile/rank target on a 0–1 scale, these correspond descriptively to about +1.74 and +1.69 percentile points in Top-10 lift relative to RS. They are not percentage returns.
+- The paired-date share favoring Ridge over RS was approximately 58.8% at H=20 and 57.1% at H=60 (unweighted average of fold shares). This is a modest edge, not a decisive separation.
+- Spearman improvement was less stable: the average paired deltas were only +0.00717 at H=20 and +0.00380 at H=60, with positive fold means in only two of four folds at each horizon. The apparent benefit is more concentrated in the top of the ranking than across the entire cross-section.
+- H=5 did not show the same fold consistency in Top-10 lift.
+- Ridge is the more promising model family. HistGradientBoosting did not show a stable advantage over RS or the simpler linear model.
+- In Ridge full-vs-ablation comparisons for Target B, removing PIT liquidity reduced Top-10 lift in all four fold means at both H=20 and H=60. Mean full-minus-ablation deltas were +0.00825 (H=20) and +0.01185 (H=60). This is a candidate conditional contribution, not yet statistically established.
+- Cross-security family contribution was mixed at H=20 and negative on average at H=60. Risk-control contribution was small. Past-return family contribution was near zero at H=20 and negative on average at H=60. These observations are descriptive and must not be used as post-hoc feature-selection rules without adjusted inference.
+- Pairwise nonlinear family models did not establish stable complementarity. Do not expand the nonlinear model tournament on this evidence.
+
+Interpretation:
+Target B is the future cross-sectional percentile/rank of a security within the same formation-date PIT cohort. It asks which securities outperform their peers, not whether a security earns a positive absolute return. A 90th-percentile outcome means the security outperformed roughly 90% of its contemporaneous eligible cohort; it is not a 90% return or a 90% probability of profit.
+
+No significance, profitability, tradability, or causal feature claim is established by Stage 4. The Stage 4 results are a promising predictive-ranking signal that now needs dependence-aware inference and correction for the broad model/target/horizon search.
+
+A proposed Stage 5 design is documented separately at `docs/research/models/LEVEL1_STAGE5_INFERENCE_DESIGN_01.md`. It is a proposal only; no Stage 5 code or execution is authorized by this journal entry.
