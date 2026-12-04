@@ -327,14 +327,15 @@ def run_regime_inference(oos: pd.DataFrame):
     for block_length in BLOCK_LENGTHS:
         rng = np.random.default_rng(SEED + block_length)
         draws = []
-        for _ in range(BOOTSTRAP_REPS):
+        for replication in range(BOOTSTRAP_REPS):
             result = _bootstrap_once(d, block_length, rng)
-            if result is not None:
-                draws.append(result)
-        if len(draws) < int(BOOTSTRAP_REPS * 0.95):
-            raise ValueError(
-                f"Too many bootstrap draws lacked a regime cell for block {block_length}."
-            )
+            if result is None:
+                raise ValueError(
+                    f"Bootstrap replication {replication + 1} at block length "
+                    f"{block_length} omitted at least one regime cell; refusing "
+                    "to condition the reported intervals on successful cell coverage."
+                )
+            draws.append(result)
         draw_frame = pd.DataFrame(draws)
         for estimand in draw_frame.columns:
             bootstrap_rows.append({
