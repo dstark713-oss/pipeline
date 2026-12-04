@@ -286,3 +286,5 @@ Centralized research-agent context policy in pipeline/llm_memory/research_agent:
 ## 2026-12-04 — Stage 3 implemented
 
 Added Level1 temporal split/baseline implementation in commit ca2a04aad521d0209a636fcb029d3c1400dd152c. User-local tests and builds pending. Research context remains exclusively in this directory; no checkpoint was written to biz.
+
+- 2026-12-04: Optimized Level 1 Stage 3 baselines: reuse deterministic date-wise random draws across horizons, process 100-date batches, stream Parquet row groups, and report progress. Added batched-output parity test. Local tests and full-data rerun pending.
