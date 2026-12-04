@@ -390,3 +390,17 @@ Current approved workflow is Level 1 Stock Picking:
 ## 2026-12-04 — Level 1 Stage 3 implementation
 
 Implemented and committed temporal session manifest, fold windows with horizon-specific label maturity, frozen RS TOP10 and equal-weight PIT cohort outcomes, 250 reproducible matched random TOP10 draws, standalone CLIs and synthetic tests. Commit ca2a04aad521d0209a636fcb029d3c1400dd152c. Implementation does not calculate portfolio CAGR/Sharpe/MDD or infer significance from overlapping outcomes. Awaiting user-local tests and artifact generation. Next design stage is deliberately not assumed; agree the model evaluation protocol after inspecting these artifacts.
+
+
+## 2026-12-04 | Stage 3 baseline runtime optimization
+
+After the first full-data baseline run remained silent for 20–30 minutes, source review found repeated date/draw RNG initialization inside the horizon loop and accumulation of millions of Python dictionaries before any output was written.
+
+Corrected implementation:
+- Generate each date's deterministic random TOP10 draws once and reuse the exact same selections across horizons 5/20/60. The seed, candidate cohort, draw count, and sampling-without-replacement definition are unchanged.
+- Process bounded batches of 100 formation dates.
+- Stream Parquet row groups incrementally instead of holding the full random-draw output in memory.
+- Print processed-date and row-count progress after each batch.
+- Added a synthetic parity test confirming batched output equals the in-memory API output.
+
+Commits: edb1cfef06b5c4e033e286f6079d05971a142825, 1cab94cf19b8d7d00e6dea0acab8f8100a793754, d6fad6c6f99c550fe099fed31bb90a8934f4177d. Assistant has not run the local test suite or full-data baseline; user must pull, run tests, then rerun.
