@@ -36,10 +36,10 @@ Protocol:
 4. Full-vs-family-ablation comparisons.
 5. Six bounded two-family interaction tests using nonlinear trees.
 6. Compact model ladder: Ridge / regularized logistic and shallow histogram gradient boosting.
-7. Same complete-case PIT cohort for every spec; no imputation.
+7. Same complete-case PIT cohort for every spec; no imputation. Constant no-skill and frozen RS 240/60 external-score baselines are evaluated on the same rows; RS is not an ML input.
 8. Existing expanding folds and horizon-specific train-label maturity; fit all scalers inside train.
 9. Metrics by date: A/B Spearman and top-10 target lift; C AP, ROC-AUC, log loss, top-10 precision.
-10. Paired date-level deltas are persisted for full-vs-ablation and pair-vs-best-single comparisons; positive values favor the richer specification.
+10. Paired date-level deltas are persisted for full-vs-ablation and pair-vs-best-single comparisons; positive values favor the richer specification; combined ML vs frozen RS is also paired on the same dates.
 11. No statistical-significance or economic-portfolio claims at this stage.
 
 Commands from repository root (PowerShell):

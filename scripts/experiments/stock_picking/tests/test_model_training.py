@@ -65,6 +65,27 @@ class ModelTrainingTests(unittest.TestCase):
         self.assertAlmostEqual(item.mean_delta, 0.065)
         self.assertAlmostEqual(item.positive_share, 1.0)
 
+    def test_combined_model_compared_with_frozen_rs(self):
+        rows = []
+        for date, model_score, rs_score in [
+            ("2024-01-02", 0.30, 0.10), ("2024-01-03", 0.20, 0.15),
+        ]:
+            base = {
+                "fold_id": "wf1", "fold_type": "walk_forward", "block": "oos_50_60",
+                "horizon": 5, "target": "A", "formation_date": date, "n_test": 20,
+                "top10_mean_target": 0.0, "top10_lift_over_cohort": 0.0,
+                "top10_precision": np.nan, "average_precision": np.nan,
+                "roc_auc": np.nan, "log_loss": np.nan,
+            }
+            rows.append({**base, "algorithm": "ridge", "feature_spec": "combined_all",
+                         "spearman": model_score})
+            rows.append({**base, "algorithm": "external_reference",
+                         "feature_spec": "frozen_rs_240_60", "spearman": rs_score})
+        result = build_incremental_comparisons(pd.DataFrame(rows))
+        item = result[result.comparison_type == "combined_vs_frozen_rs"].iloc[0]
+        self.assertAlmostEqual(item.mean_delta, 0.125)
+        self.assertAlmostEqual(item.positive_share, 1.0)
+
     def test_model_factory(self):
         self.assertTrue(hasattr(_make_model("ridge", "regression"), "fit"))
         self.assertTrue(hasattr(_make_model("hist_gradient_boosting", "classification"), "fit"))

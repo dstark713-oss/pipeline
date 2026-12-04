@@ -43,9 +43,11 @@ A compact two-family ladder is fixed:
 
 No broad algorithm tournament, hyperparameter sweep, feature window search or threshold optimization. Parameters are fixed in code. Any later tuning must be nested inside training data and separately approved.
 
-## 5. Family value protocol
+## 5. Baselines and family value protocol
 
-All comparisons use the same complete-case feature cohort, date, target, horizon and fold. No imputation is used. This sacrifices some coverage to prevent apparent model improvements from being caused by changing the evaluation sample.
+A constant no-skill baseline is evaluated on each test date. The frozen RS 240/60 rank is also scored as an external reference on the same complete-case cohort; it is never fed into the ML models and is not a pass/fail hurdle for individual feature families. Stage 3 random and equal-weight baselines remain portfolio-level comparators for the later economic evaluation.
+
+All comparisons use the same complete-case feature cohort, date, target, horizon and fold. Paired date-level deltas are calculated for combined ML versus frozen RS, full versus family-ablation, and pairwise family models versus the better single-family model. No imputation is used. This sacrifices some coverage to prevent apparent model improvements from being caused by changing the evaluation sample.
 
 Tests run in this order:
 1. **Family-only:** fit one model per family. This establishes whether each information family can support useful predictions on its own. It is not the final conditional-value test.
@@ -84,7 +86,7 @@ This stage produces descriptive predictive evidence. Dependence-aware uncertaint
 
 Local, ignored artifacts under data/interim/stock_picking/models/:
 - daily_model_metrics.parquet: date-level metrics for all feature specifications.
-- model_summary.parquet: fold-level means/medians.
+- model_summary.parquet: fold-level means/medians, including constant and external RS baselines.
 - incremental_comparisons.parquet: paired date-level full-vs-ablation and pair-vs-best-single deltas; positive values always favor the richer specification.
 - combined_model_predictions.parquet: security-level predictions from the full combined model only, for downstream model review and economic evaluation.
 - run_metadata.json: source revisions/shape/counts and protocol notes.

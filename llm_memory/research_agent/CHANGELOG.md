@@ -298,3 +298,6 @@ User ran the Stage 3 split/baseline builders successfully and executed the revie
 ## 2026-12-04 | Level 1 Stage 4 model training
 
 Added approved Stage 4 design and modular implementation: family-first model comparisons, combined pool, family ablations, bounded nonlinear pairwise tests, date-level OOS metrics, and combined-model predictions. Updated stock-picking README and research-agent handoff. User-local tests and full model execution remain pending; no empirical results are claimed.
+
+
+Stage 4 review refinement: added no-skill and external frozen-RS score baselines, plus paired date-level incremental deltas for ablations, family pairs and combined ML vs RS. Local test/run remains pending.

@@ -409,6 +409,8 @@ Stage 4 canonical design: docs/research/models/LEVEL1_STAGE4_MODEL_TRAINING_DESI
 - Current Stage2 feature groups: past_returns (five blocks), cross_security (beta120 and two residual blocks), risk_control (sigma60), pit_liquidity (current PIT rank). Frozen RS 240/60 rank is not an ML input.
 - Activity surprise remains excluded after DM-002 primary null. Richer PIT history, explicit panel context and movement-magnitude/directional features are deferred because they are not in the existing Stage2 artifact; do not add them post hoc.
 - Model ladder: Ridge/regularized logistic and shallow histogram gradient boosting; no broad model or hyperparameter tournament.
+- Include a constant no-skill baseline and score the frozen RS 240/60 rank as an external reference on the same complete-case dates. RS is never an ML input and is not a feature-level pass/fail hurdle.
+- Persist paired date-level deltas for combined ML vs frozen RS, full vs family-ablation, and pairwise family models vs the better single-family model. Positive deltas always favor the richer specification.
 - Order: family-only -> combined ten-feature model -> leave-one-family-out ablation -> six two-family nonlinear interaction tests.
 - Same complete-case cohort across specifications, no imputation; fold-specific training only; horizon-specific target maturity from Stage3 windows.
 - Metrics per formation date: A/B Spearman and top-10 target lift; C AP, ROC-AUC, log loss and top-10 precision.

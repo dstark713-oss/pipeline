@@ -131,7 +131,8 @@ def _daily_metric_record(date, y_true, prediction, task_kind):
 
 def _build_model_frame(features, targets, manifest):
     feature_columns = [c for cols in FEATURE_FAMILIES.values() for c in cols]
-    missing = set(["formation_date", "secid", *feature_columns]) - set(features.columns)
+    reference_column = "reference_rs_240_60_rank"
+    missing = set(["formation_date", "secid", *feature_columns, reference_column]) - set(features.columns)
     if missing:
         raise ValueError(f"Feature artifact missing columns: {sorted(missing)}")
     target_columns = [
@@ -144,7 +145,7 @@ def _build_model_frame(features, targets, manifest):
     if {"session_index", "session_date", "block"} - set(manifest.columns):
         raise ValueError("Temporal manifest requires session_index, session_date and block.")
 
-    f = features[["formation_date", "secid", *feature_columns]].copy()
+    f = features[["formation_date", "secid", *feature_columns, reference_column]].copy()
     t = targets[target_columns].copy()
     for part in (f, t):
         part["formation_date"] = pd.to_datetime(part["formation_date"])
@@ -166,9 +167,11 @@ def _build_model_frame(features, targets, manifest):
     if merged["session_index"].isna().any() or merged["block"].isna().any():
         raise ValueError("Some feature/target dates are absent from temporal manifest.")
     merged["session_index"] = merged["session_index"].astype("int64")
-    merged[feature_columns] = merged[feature_columns].replace([np.inf, -np.inf], np.nan)
-    # A common complete-case cohort makes every model comparison matched.
-    merged = merged.dropna(subset=feature_columns).copy()
+    merged[feature_columns + [reference_column]] = merged[feature_columns + [reference_column]].replace(
+        [np.inf, -np.inf], np.nan
+    )
+    # A common complete-case cohort also keeps the external RS reference matched.
+    merged = merged.dropna(subset=feature_columns + [reference_column]).copy()
     return merged, feature_columns
 
 
@@ -207,7 +210,61 @@ def run_model_experiment(features, targets, manifest, fold_windows, progress=Tru
             if task_kind == "classification" and train[target_column].nunique() < 2:
                 continue
 
-            for spec in specs:
+            # No-skill constant baseline and frozen RS score are references, not ML inputs.
+            train_mean = float(train[target_column].mean())
+            for date, group in test.groupby("formation_date", sort=True):
+                y_date = group[target_column].to_numpy(dtype="float64")
+                constant = np.full(len(group), train_mean, dtype="float64")
+                base_metrics = _daily_metric_record(date, y_date, constant, task_kind)
+                if base_metrics is not None:
+                    base_metrics["spearman"] = np.nan
+                    base_metrics["top10_mean_target"] = float(np.mean(y_date))
+                    base_metrics["top10_lift_over_cohort"] = 0.0
+                    if task_kind == "classification":
+                        base_metrics["top10_precision"] = float(np.mean(y_date))
+                    metric_rows.append({
+                        "fold_id": window.fold_id, "fold_type": window.fold_type,
+                        "block": str(group["block"].iloc[0]), "horizon": horizon,
+                        "target": target_code, "target_column": target_column,
+                        "task_kind": task_kind, "algorithm": "constant_baseline",
+                        "feature_spec": "constant_baseline", "spec_type": "baseline",
+                        "families": "", "excluded_family": "", "feature_count": 0,
+                        "n_train": len(train), **base_metrics,
+                    })
+
+                rs_scores = group["reference_rs_240_60_rank"].to_numpy(dtype="float64")
+                rs_metrics = _daily_metric_record(date, y_date, rs_scores, "regression")
+                if rs_metrics is not None and task_kind == "classification":
+                    y_binary = y_date.astype("int64")
+                    rs_metrics["top10_precision"] = float(np.mean(
+                        y_binary[np.argsort(-rs_scores, kind="mergesort")[:min(10, len(y_binary))]]
+                    ))
+                    rs_metrics["average_precision"] = (
+                        float(average_precision_score(y_binary, rs_scores))
+                        if y_binary.sum() else np.nan
+                    )
+                    rs_metrics["roc_auc"] = (
+                        float(roc_auc_score(y_binary, rs_scores))
+                        if np.unique(y_binary).size == 2 else np.nan
+                    )
+                    rs_metrics["log_loss"] = np.nan
+                if rs_metrics is not None:
+                    metric_rows.append({
+                        "fold_id": window.fold_id, "fold_type": window.fold_type,
+                        "block": str(group["block"].iloc[0]), "horizon": horizon,
+                        "target": target_code, "target_column": target_column,
+                        "task_kind": task_kind, "algorithm": "external_reference",
+                        "feature_spec": "frozen_rs_240_60", "spec_type": "external_baseline",
+                        "families": "", "excluded_family": "", "feature_count": 0,
+                        "n_train": len(train), **rs_metrics,
+                    })
+
+            for spec_number, spec in enumerate(specs, start=1):
+                if progress:
+                    print(
+                        f"  spec {spec_number}/{len(specs)}: {spec['feature_spec']}",
+                        flush=True,
+                    )
                 x_cols = list(spec["features"])
                 x_train = train[x_cols].to_numpy(dtype="float64")
                 x_test = test[x_cols].to_numpy(dtype="float64")

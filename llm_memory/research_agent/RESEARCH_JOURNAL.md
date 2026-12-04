@@ -452,3 +452,6 @@ Stage 4 evaluates all A/B/C targets at horizons 5/20/60 separately. Current Stag
 Model ladder: Ridge / regularized logistic and shallow histogram gradient boosting. Experiment order: family-only models, combined pool, leave-one-family-out ablations, and six two-family nonlinear interaction checks. All specifications use the same complete-case PIT cohort; no imputation. Existing expanding temporal folds and horizon-specific label maturity are retained. Date-level metrics are stored for all specifications; security-level predictions are stored for combined models only.
 
 No code tests or user-local model run have been executed yet. Do not claim Stage 4 passed. Next action: user pulls, runs the test suite, executes train_models, then review_models; inspect the generated Markdown before deciding on inference and economic evaluation. Stage 3's final 10% was already inspected in the baseline report and is not an untouched independent confirmation sample.
+
+
+Stage 4 implementation refinement: added a constant no-skill baseline and the frozen RS 240/60 rank as an external score reference on the identical complete-case cohort. RS remains outside the ML input pool. The review now writes paired date-level deltas for combined ML vs RS, full vs family ablation, and pair vs best single-family model. These are descriptive comparisons, not significance tests.

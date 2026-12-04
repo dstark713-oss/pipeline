@@ -102,6 +102,47 @@ def build_incremental_comparisons(daily_metrics: pd.DataFrame) -> pd.DataFrame:
                     "median_delta": float(delta.median()),
                     "positive_share": float((delta > 0).mean()),
                 })
+    # Compare each combined ML model with the frozen RS score on identical dates.
+    external_keys = ["fold_id", "fold_type", "block", "horizon", "target"]
+    for key, group in daily_metrics.groupby(external_keys, sort=False, dropna=False):
+        rs_rows = group[
+            group["algorithm"].eq("external_reference")
+            & group["feature_spec"].eq("frozen_rs_240_60")
+        ]
+        if rs_rows.empty:
+            continue
+        rs = rs_rows.set_index("formation_date")
+        meta = dict(zip(external_keys, key if isinstance(key, tuple) else (key,)))
+        for algorithm in ("ridge", "hist_gradient_boosting"):
+            model_rows = group[
+                group["algorithm"].eq(algorithm) & group["feature_spec"].eq("combined_all")
+            ]
+            if model_rows.empty:
+                continue
+            model_scores = model_rows.set_index("formation_date")
+            matched = model_scores.join(rs, lsuffix="_model", rsuffix="_rs", how="inner")
+            for metric in COMPARISON_METRICS:
+                model_metric = matched.get(f"{metric}_model")
+                rs_metric = matched.get(f"{metric}_rs")
+                if model_metric is None or rs_metric is None:
+                    continue
+                valid = model_metric.notna() & rs_metric.notna()
+                if not valid.any():
+                    continue
+                delta = (
+                    model_metric[valid] - rs_metric[valid]
+                    if metric in HIGHER_IS_BETTER
+                    else rs_metric[valid] - model_metric[valid]
+                )
+                rows.append({
+                    **meta, "algorithm": algorithm,
+                    "comparison_type": "combined_vs_frozen_rs",
+                    "comparison": "combined_all__minus__frozen_rs_240_60",
+                    "metric": metric, "paired_dates": int(len(delta)),
+                    "mean_delta": float(delta.mean()), "median_delta": float(delta.median()),
+                    "positive_share": float((delta > 0).mean()),
+                })
+
     if not rows:
         return pd.DataFrame(columns=[
             *group_keys, "comparison_type", "comparison", "metric",
@@ -116,7 +157,7 @@ def render_model_review(summary: pd.DataFrame, comparisons: pd.DataFrame) -> str
     lines = [
         "# Level 1 Stage 4 — Model Training & Incremental Feature Value", "",
         "Date-level OOS metrics are averaged across formation dates. The date is the evaluation unit; securities within a date are not treated as independent temporal observations.", "",
-        "Family-only models are the first gate. Combined-pool, leave-one-family-out and two-family nonlinear joint-information tests follow. Standalone feature IC is not a feature admission gate.", "",
+        "A constant no-skill baseline and frozen RS 240/60 external rank reference are included. RS is never an ML input. Family-only models are the first gate; combined-pool, leave-one-family-out and two-family nonlinear joint-information tests follow. Standalone feature IC is not a feature admission gate.", "",
         "The Stage 3 final block is a frozen evaluation block. Because its period was already inspected in the Stage 3 baseline review, it is not an untouched independent confirmation sample. No statistical significance or economic portfolio value is claimed here.", "",
         "## Model performance", "",
         "| Fold | Block | H | Target | Algorithm | Feature spec | Dates | Spearman | Top10 lift | AP | ROC-AUC | Log loss | Top10 precision |",
@@ -157,7 +198,7 @@ def render_model_review(summary: pd.DataFrame, comparisons: pd.DataFrame) -> str
         "", "## Interpretation rules",
         "- Compare specifications only within the same fold, horizon, target, algorithm and evaluation cohort.",
         "- Family-only results show standalone family information; they do not establish conditional incremental value.",
-        "- Full-vs-ablation paired deltas estimate conditional family contribution in the combined model.",
+        "- Combined-vs-frozen-RS deltas compare ML output with the external rank reference on matched dates; RS is not a required hurdle for every feature family.\n        "- Full-vs-ablation paired deltas estimate conditional family contribution in the combined model.",
         "- Pair-vs-best-single comparisons test joint family utility. They do not isolate a pure interaction effect because both family main effects remain in the pair model.",
         "- A positive average delta in one fold is not sufficient. Look for repeatability across chronological folds and compare both model classes.",
         "- The 250 Stage 3 random draws are not 250 independent market histories and are not a model-validation sample.",
