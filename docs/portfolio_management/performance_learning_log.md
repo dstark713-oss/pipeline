@@ -28,8 +28,8 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 - Starting portfolio composition (user-reported): 5% SBER, 5% SBLB, approximately 90% SBMM.
 - Cumulative portfolio return since start, compounded: **+0.0900%**.
 - Cumulative SBMM return since start, compounded: **+0.1500%**.
-- Cumulative SBMX return since start, compounded: **−0.4218%**.
-- Cumulative relative gap: portfolio −0.0600 pp vs SBMM; portfolio +0.5118 pp vs SBMX.
+- Cumulative SBMX return since start, compounded: **−0.3218%**.
+- Cumulative relative gap: portfolio −0.0600 pp vs SBMM; portfolio +0.4118 pp vs SBMX.
 - Peak-to-trough drawdown: not meaningfully estimable from two daily return observations without a verified NAV/equity series and aligned valuation cutoffs.
 - Decision-quality assessment: insufficient evidence; two days are not a meaningful strategy sample. The 2026-12-04 relative outperformance vs SBMX is largely explained by the portfolio's low equity beta and should not be mistaken for alpha.
 - External cash flows: none reported for the tracking start; ask/flag if a later PnL figure may include them.
