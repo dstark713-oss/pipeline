@@ -1,3 +1,4 @@
+# scripts/experiments/stock_picking/baselines.py
 from __future__ import annotations
 import hashlib,json
 import numpy as np

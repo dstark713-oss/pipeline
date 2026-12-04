@@ -1,3 +1,4 @@
+# scripts/experiments/stock_picking/splits.py
 from __future__ import annotations
 import pandas as pd
 def build_temporal_splits(calendar, horizons=(5,20,60)):
