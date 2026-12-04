@@ -89,10 +89,13 @@ def build_regime_panel(
     out["dispersion_20"] = out["dispersion_mad"].rolling(
         DISPERSION_WINDOW, min_periods=DISPERSION_WINDOW
     ).median()
-    # Strictly historical threshold: the current smoothed dispersion is excluded.
-    out["dispersion_threshold_240"] = out["dispersion_20"].shift(1).rolling(
+    # Use the previous 240 valid smoothed observations, not 240 consecutive
+    # calendar rows. Missing source observations must not reset the history.
+    valid_dispersion = out["dispersion_20"].dropna()
+    historical_threshold = valid_dispersion.shift(1).rolling(
         THRESHOLD_WINDOW, min_periods=THRESHOLD_WINDOW
     ).median()
+    out["dispersion_threshold_240"] = historical_threshold.reindex(out.index)
     valid = out[["breadth_20", "dispersion_20", "dispersion_threshold_240"]].notna().all(axis=1)
     positive = out["breadth_20"] > 0
     high = out["dispersion_20"] > out["dispersion_threshold_240"]
