@@ -179,3 +179,15 @@ The design authorizes staged Level 1 implementation. It does not authorize silen
 - Building a dividend-reconstruction / total-return data project for this relative-ranking experiment.
 - Treating RS as a mandatory production picker.
 - Building a third ML model for sizing before deterministic orchestration has been evaluated.
+
+
+## 6. User-approved execution order clarification (2026-12-04)
+
+The three levels and the economic portfolio test are sequential gates, not parallel workstreams:
+
+1. Complete and validate the Level 1 stock selector.
+2. Research and validate Level 2 market regime using the selector as an input/context where justified; do not run a portfolio test.
+3. Research and freeze Level 3 sizing/orchestration after Levels 1 and 2; do not run the full portfolio test.
+4. Only after Levels 1–3 are researched and frozen may a separate portfolio evaluation be designed and explicitly approved.
+
+This clarification supersedes any reading of the Level 1 economic-evaluation section as authorization to run a portfolio test immediately after Stage 5. Stage 5 is selector inference only. The user explicitly rejected portfolio testing before regime and sizing research.
