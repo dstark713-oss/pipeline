@@ -38,6 +38,35 @@ class Level2RegimeTests(unittest.TestCase):
         expected = result.dispersion_20.iloc[20:260].median()
         self.assertAlmostEqual(result.dispersion_threshold_240.iloc[260], expected)
 
+
+    def test_threshold_uses_previous_240_valid_smoothed_observations_with_gaps(self):
+        dates = pd.bdate_range("2020-01-01", periods=400)
+        securities = ["AAA", "BBB", "CCC", "DDD"]
+        panel = pd.DataFrame([
+            {"tradedate": date, "secid": secid}
+            for i, date in enumerate(dates) if i != 50
+            for secid in securities
+        ])
+        rng = np.random.default_rng(77)
+        returns = rng.normal(0.0001, 0.01, size=(len(dates), len(securities)))
+        close = pd.DataFrame(
+            100 * np.exp(np.cumsum(returns, axis=0)),
+            index=dates, columns=securities,
+        )
+
+        result = build_regime_panel(panel, close, dates)
+
+        # One missing cross-section invalidates 20 smoothed observations,
+        # but must not force another 240 consecutive calendar rows of warm-up.
+        self.assertTrue(pd.isna(result.dispersion_threshold_240.iloc[278]))
+        self.assertTrue(pd.notna(result.dispersion_threshold_240.iloc[279]))
+        history = result.loc[:278, "dispersion_20"].dropna().tail(240)
+        self.assertEqual(len(history), 240)
+        self.assertAlmostEqual(
+            result.dispersion_threshold_240.iloc[279],
+            history.median(),
+        )
+
     def test_pairing_uses_only_frozen_oos_selector_and_rs(self):
         rows = []
         for fold, date in zip(("wf1", "wf2", "wf3", "wf4"), pd.bdate_range("2021-01-01", periods=4)):
