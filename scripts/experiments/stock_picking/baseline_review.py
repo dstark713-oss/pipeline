@@ -82,8 +82,9 @@ def build_baseline_review(selector: pd.DataFrame, random_draws: pd.DataFrame,
             "mean_forward_log_return_bp": float(part["mean_raw"].mean() * 10000),
             "outcome_coverage_pct": float(part["valid"].sum() / part["selected"].sum() * 100)
                 if part["selected"].sum() else float("nan"),
-            "mean_valid_names": float(part["valid"].sum() / max(1, len(part) *
-                r[r["block"].eq(block) & r["horizon"].eq(horizon)]["draw"].nunique())),
+            "mean_valid_names": float(
+                r[(r["block"] == block) & (r["horizon"] == horizon)]["valid_outcome_count"].mean()
+            ),
             "rs_minus_random_relative_bp": float(p.iloc[0]["rs_minus_random_relative_bp"]) if len(p) else float("nan"),
             "rs_minus_random_raw_bp": float(p.iloc[0]["rs_minus_random_raw_bp"]) if len(p) else float("nan"),
             "random_draw_p05_relative_bp": float(part["mean_relative"].quantile(0.05) * 10000),
@@ -113,6 +114,7 @@ def render_baseline_review(summary: pd.DataFrame) -> str:
     for col in view.columns:
         if col not in {"block", "baseline"}:
             view[col] = view[col].map(lambda x: "" if pd.isna(x) else f"{x:.2f}")
+    headers = list(view.columns)
     lines = [
         "# Level 1 Stage 3 — Baseline Review",
         "",
@@ -122,7 +124,10 @@ def render_baseline_review(summary: pd.DataFrame) -> str:
         "",
         "The final_lockbox rows are reported separately and must not be used to tune features, models, or thresholds.",
         "",
-        view.to_markdown(index=False),
-        "",
+        "| " + " | ".join(headers) + " |",
+        "| " + " | ".join(["---"] * len(headers)) + " |",
     ]
+    for row in view.itertuples(index=False, name=None):
+        lines.append("| " + " | ".join(str(value) for value in row) + " |")
+    lines.append("")
     return "\n".join(lines)
