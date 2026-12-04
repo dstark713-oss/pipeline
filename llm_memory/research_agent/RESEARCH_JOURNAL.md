@@ -486,3 +486,34 @@ Target B is the future cross-sectional percentile/rank of a security within the 
 No significance, profitability, tradability, or causal feature claim is established by Stage 4. The Stage 4 results are a promising predictive-ranking signal that now needs dependence-aware inference and correction for the broad model/target/horizon search.
 
 A proposed Stage 5 design is documented separately at `docs/research/models/LEVEL1_STAGE5_INFERENCE_DESIGN_01.md`. It is a proposal only; no Stage 5 code or execution is authorized by this journal entry.
+
+
+## 2026-12-04 | Level 1 Stage 5 inference results reviewed
+
+Source report: `docs/research/models/results/stock_picking/LEVEL1_STAGE5_INFERENCE_REVIEW.md`, committed by the user in `4a121206d0890e9d4dc0afd7d55901445e3a59d3`. The report contains the complete 18-test primary family, 72 ablation comparisons, fold/leave-one-fold-out diagnostics and block-bootstrap sensitivity.
+
+### Primary result
+**Target B + Ridge, H=20 clears the predeclared Stage 5 selector gate against frozen RS 240/60.**
+- 1,904 paired OOS formation dates across wf1–wf4.
+- Mean paired Top-10-lift advantage: +0.016532 (about +1.65 percentile points on Target B's 0–1 rank scale; not a return percentage).
+- HAC(299) 95% CI: [+0.007933, +0.025130]; raw p=0.000167706.
+- Holm-adjusted p=0.00301871 across all 18 combined-vs-RS comparisons.
+- Positive mean delta in all four folds; all four leave-one-fold-out pooled means remain positive.
+- Moving-block bootstrap 300-session interval: [+0.011413, +0.021428], with no non-positive bootstrap means among 1,000 replicates. The 120/240/300 block-length sensitivity results are all reported.
+
+### H=60
+Target B + Ridge H=60 is **inconclusive**, not a pass:
+- N=1,864; mean delta +0.016653.
+- HAC(299) 95% CI [+0.001666, +0.031640], raw p=0.0294362.
+- Positive means in all four folds and all leave-one-fold-out estimates; 300-session bootstrap interval [+0.004400, +0.022717].
+- However Holm-adjusted p=0.500416 across the full 18-test family. The predeclared multiplicity gate is not cleared. Do not claim H=60 confirmed.
+
+### Feature-family inference
+None of the 72 full-vs-family-ablation comparisons clears the separate Holm correction and robustness gate. For Target B + Ridge H=20, the raw full-minus-ablation mean deltas are positive for cross-security (+0.005548), PIT liquidity (+0.008036), and risk control (+0.001351), while past returns is slightly negative (-0.000755); none survives Holm (adjusted p-values 1, 0.901, 1, and 1 respectively). These are not established feature-family contributions. Do not claim PIT liquidity or another family is independently proven important. The combined model's selector edge is supported; attribution remains unresolved. Do not infer synergy from the failed ablation tests.
+
+### Scope and interpretation
+- This validates one rank-based selector configuration for one horizon against the frozen RS reference, not an absolute-return forecast, profitable trading strategy, or portfolio.
+- Stage 5 excludes the final lockbox for the stated prior-inspection reason.
+- The report confirms a full-data inference run was performed. The repository report does not include captured unittest output, so test-suite success remains unverified unless separately supplied.
+- No portfolio test is authorized. User's sequence remains: Level 1 selector → Level 2 market regime → Level 3 sizing → portfolio evaluation only after Levels 1–3 are researched and frozen.
+- Immediate research status: Level 1 has one supported candidate (Target B + Ridge, H=20). Next work is to design Level 2 regime research using this selector; do not jump to sizing or portfolio evaluation.
