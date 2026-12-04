@@ -288,3 +288,8 @@ Centralized research-agent context policy in pipeline/llm_memory/research_agent:
 Added Level1 temporal split/baseline implementation in commit ca2a04aad521d0209a636fcb029d3c1400dd152c. User-local tests and builds pending. Research context remains exclusively in this directory; no checkpoint was written to biz.
 
 - 2026-12-04: Optimized Level 1 Stage 3 baselines: reuse deterministic date-wise random draws across horizons, process 100-date batches, stream Parquet row groups, and report progress. Added batched-output parity test. Local tests and full-data rerun pending.
+
+
+## 2026-12-04 | Stage 3 baseline review unit correction
+
+User ran the Stage 3 split/baseline builders successfully and executed the review test suite. Seven tests passed; `test_fold_summary_and_random_reference` exposed a units bug: paired RS-minus-random differences were stored in columns named `_bp` while still in decimal-return units. Corrected both relative and raw paired differences by multiplying the date-paired mean difference by 10,000. Added an explicit synthetic assertion for both fields. Commits: 3070aac09dcb5793af883de70c11c3df521dfbca and eca9ed90c2f54c2ad541bf78a5dd68773b9b39bc. User-side rerun remains pending; do not claim tests pass yet. Once tests pass, run `python -m scripts.experiments.stock_picking.cli.review_baselines` and inspect the generated Markdown report. No Stage 4 model design until empirical Stage 3 baselines have been reviewed; keep final lockbox separate.
