@@ -14,7 +14,7 @@
 ### User-reported performance
 - Portfolio **+0.06%**, SBMM **+0.11%**, SBMX **−0.61%**.
 - Daily relative gaps: portfolio **−0.05 pp vs SBMM**, **+0.67 pp vs SBMX**.
-- Compounded from the first valid observation on 2026-12-03: portfolio **+0.0900%**, SBMM **+0.1500%**, SBMX **−0.4218%**. Cumulative relative gap: −0.0600 pp vs SBMM and +0.5118 pp vs SBMX.
+- Compounded from the first valid observation on 2026-12-03: portfolio **+0.0900%**, SBMM **+0.1500%**, SBMX **−0.3218%**. Cumulative relative gap: −0.0600 pp vs SBMM and +0.4118 pp vs SBMX.
 - Only two daily observations. No meaningful alpha, drawdown or strategy-quality inference. The day's relative outperformance vs SBMX is consistent with the low-equity-beta portfolio construction, not proof of alpha.
 
 ### Macro and market context
