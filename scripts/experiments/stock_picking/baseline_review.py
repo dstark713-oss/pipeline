@@ -68,8 +68,8 @@ def build_baseline_review(selector: pd.DataFrame, random_draws: pd.DataFrame,
     paired["relative_diff"] = paired["mean_target_relative_return"] - paired["random_relative"]
     paired["raw_diff"] = paired["mean_forward_log_return"] - paired["random_raw"]
     paired_summary = (paired.groupby(["block", "horizon"], sort=False)
-                      .agg(rs_minus_random_relative_bp=("relative_diff", "mean"),
-                           rs_minus_random_raw_bp=("raw_diff", "mean"))
+                      .agg(rs_minus_random_relative_bp=("relative_diff", lambda x: x.mean() * 10000),
+                           rs_minus_random_raw_bp=("raw_diff", lambda x: x.mean() * 10000))
                       .reset_index())
 
     for (block, horizon), part in r_draw.groupby(["block", "horizon"], sort=False):
