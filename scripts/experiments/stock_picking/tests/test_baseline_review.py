@@ -39,7 +39,7 @@ class BaselineReviewTests(unittest.TestCase):
         rnd = result[result.baseline == "matched_random_top10"].iloc[0]
         self.assertAlmostEqual(rs.mean_relative_return_bp, 100.0)
         self.assertAlmostEqual(rnd.mean_relative_return_bp, 30.0)
-        self.assertAlmostEqual(rnd.rs_minus_random_relative_bp, 80.0)
+        self.assertAlmostEqual(rnd.rs_minus_random_relative_bp, 70.0)
         self.assertAlmostEqual(rnd.outcome_coverage_pct, 90.0)
         report = render_baseline_review(result)
         self.assertIn("not confidence intervals", report)
