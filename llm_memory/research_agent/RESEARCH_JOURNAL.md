@@ -517,3 +517,43 @@ None of the 72 full-vs-family-ablation comparisons clears the separate Holm corr
 - The report confirms a full-data inference run was performed. The repository report does not include captured unittest output, so test-suite success remains unverified unless separately supplied.
 - No portfolio test is authorized. User's sequence remains: Level 1 selector → Level 2 market regime → Level 3 sizing → portfolio evaluation only after Levels 1–3 are researched and frozen.
 - Immediate research status: Level 1 has one supported candidate (Target B + Ridge, H=20). Next work is to design Level 2 regime research using this selector; do not jump to sizing or portfolio evaluation.
+
+
+## 2026-12-04 | Level 2 Breadth × Dispersion approved and implemented
+
+### User decision
+The user approved the Level 2 statistical-inference and engineering proposal in full. The scope remains quantitative panel research only. Macroeconomics, fundamentals, trader technical indicators, selector changes, sizing and portfolio testing are excluded.
+
+### Frozen classifier
+- Breadth: trailing 20-session mean of daily PIT TOP50 positive-return share minus negative-return share.
+- Dispersion: trailing 20-session median of daily cross-sectional MAD.
+- High/low dispersion threshold: median of the previous 240 smoothed-dispersion observations, strictly excluding the current date.
+- Four deterministic states; no regime label during warm-up.
+- No threshold tuning against selector outcomes.
+
+### Frozen outcome and inference
+- Paired date-level delta: Target B + Ridge H20 Top-10 lift minus frozen RS 240/60 Top-10 lift.
+- Same OOS dates and Stage 4 complete-case cohort; fail closed if selector date sets differ.
+- Confirmatory folds: wf1-wf4 only. Exclude final_lockbox.
+- Primary omnibus: factorial regression of delta on binary breadth, binary dispersion and their interaction; joint HAC/Newey–West Wald test, lag 299.
+- Three predeclared contrasts (breadth effect, dispersion effect, difference-in-differences interaction), Holm correction across three.
+- Four conditional regime mean estimates with HAC uncertainty and Holm correction across four.
+- Minimum cell count: 100 dates overall and 20 dates per OOS fold. Otherwise descriptive only.
+- Moving-block bootstrap within folds, lengths 120/240/300, 1,000 replications.
+
+### Implementation
+- Design: docs/research/models/LEVEL2_REGIME_DESIGN_01.md
+- Code: scripts/experiments/stock_picking/level2_regime.py
+- Runner: scripts/experiments/stock_picking/cli/run_level2_regime.py
+- Tests: scripts/experiments/stock_picking/tests/test_level2_regime.py
+- Execution context and reasoning standard: llm_memory/research_agent/06_LEVEL2_REGIME_IMPLEMENTATION.md
+
+The runner reuses the existing PIT TOP50 panel, adjusted-price SQLite loader in read-only mode, and Stage 4 daily_model_metrics.parquet. It does not rebuild EDA2, earlier stages, panel data or SQLite. Machine outputs remain local/ignored; the human report is committed only after the user runs and reviews it.
+
+### Verification status
+- Synthetic tests passed in the assistant's isolated working environment: warm-up and strictly historical threshold, paired selector date matching, lockbox exclusion, fail-closed unmatched dates, and inference/bootstrap output.
+- The full-data experiment has not been run by the assistant because the user's local Parquet and adjusted SQLite files are unavailable in this runtime.
+- Do not record empirical Level 2 findings until the user runs the CLI and the generated report is reviewed.
+
+### Reasoning quality standard
+The user explicitly asked that the quality of the 2026-12-04 Level 2 design discussion be treated as an example for future research work. Preserve its method: define the question and decision relevance; freeze scope and exclusions; reuse existing evidence; reject elegant but economically/statistically weak constructions; freeze estimand, definitions, thresholds and sample before outcomes; respect time dependence and the actual observational unit; keep engineering proportional; fail closed on data mismatches; separate descriptive, confirmatory and economic claims; do not skip the selector → regime → sizing → portfolio sequence; state execution limitations honestly; and after null/inconclusive results move to the next meaningful hypothesis rather than endless diagnostics.
