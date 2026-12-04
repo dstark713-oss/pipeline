@@ -110,3 +110,12 @@ python -m scripts.experiments.stock_picking.cli.run_level2_regime
 Required existing inputs: PIT TOP50 panel, adjusted-price SQLite database, and Stage 4 `daily_model_metrics.parquet`. The Level 2 runner reads the database in read-only mode and does not rebuild prior stages. Machine outputs stay local under `data/interim/stock_picking/regime/`; commit the human report only after the user-run results are reviewed.
 
 The user explicitly rejected doing the portfolio test now. Do not propose or implement it as the immediate next stage. No Stage 2 feature expansion, HGB tournament, lockbox tuning, EDA/PIT rebuild, adjusted-price DB rebuild, or SQLite writes.
+
+
+## 2026-12-04 — Research lead after EDA2 review
+
+Current Level 2 Breadth × Dispersion forward-mean-return review is null after multiplicity correction. Do not describe Risk-On/Risk-Off as validated. This does not rule out risk-state effects on future volatility, tails, drawdowns, dependence or selector quality; those are different estimands.
+
+New research lead from EDA2: persistent movement scale. Proposed next question (design discussion only): test whether current panel scale predicts future panel scale against simple baselines. Treat time-varying systemic dependence as a separate follow-up. Do not assume two discrete states; compare continuous scale representation with discrete labels only if warranted.
+
+No code, calculations, or new data generation approved. No change to the established selector → regime → sizing → portfolio sequence; no portfolio test. Before designing an experiment, inspect the canonical EDA2 artifacts and reconcile the stale `06_LEVEL2_REGIME_IMPLEMENTATION.md` note against `LEVEL2_REGIME_DESIGN_01.md` and the current report.
