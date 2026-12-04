@@ -53,7 +53,7 @@ def main():
     paths={"pure_equal_weight_RS":benchmark}
     for model in ("logistic","gb"):
         pred=forecasts.loc[forecasts.model.eq(model)]
-        path=simulate(sim_returns,signals,schedule,pred,"dynamic",a.seed)
+        path=simulate(sim_returns,signals,schedule,pred,"dynamic",a.seed,model=model)
         results.append({"variant":f"dynamic_{model}",**metrics(path)})
         paths[f"dynamic_{model}"]=path
         daily=path.merge(benchmark[["date","return"]],on="date",suffixes=("_model","_rs"))
