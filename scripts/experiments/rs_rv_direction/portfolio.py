@@ -5,7 +5,7 @@ import pandas as pd
 
 
 def simulate(prices_returns: pd.DataFrame, signals: pd.DataFrame, schedule: list[pd.Timestamp],
-             forecasts: pd.DataFrame | None, mode: str, seed: int=20261204) -> pd.DataFrame:
+             forecasts: pd.DataFrame | None, mode: str, seed: int=20261204, model: str="logistic") -> pd.DataFrame:
     """Fixed quantities/cash between rebalance closes; benchmark and dynamic share same calendar."""
     from .actions import equal_rs_weights, quintile_weights
     rng=np.random.default_rng(seed)
@@ -18,7 +18,7 @@ def simulate(prices_returns: pd.DataFrame, signals: pd.DataFrame, schedule: list
     qty=np.zeros(len(names)); cash=1.0; nav=1.0
     out=[]
     first=sig[pd.Timestamp(schedule[0])]
-    w=equal_rs_weights(first) if mode=="rs" else quintile_weights(first,fcast.get(pd.Timestamp(schedule[0])),randomize=(mode=="random"),rng=rng)
+    w=equal_rs_weights(first) if mode=="rs" else quintile_weights(first,fcast.get(pd.Timestamp(schedule[0])),randomize=(mode=="random"),rng=rng,model=model)
     for t,v in w.items(): qty[names.index(t)]=v
     cash=1-float(w.sum())
     reb=set(pd.Timestamp(x) for x in schedule)
