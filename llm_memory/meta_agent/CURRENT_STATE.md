@@ -1,6 +1,6 @@
 # Portfolio Management Agent — Current State
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 ## Working mode
 
@@ -20,7 +20,6 @@ Last updated: 2026-12-03
 - Cash is a valid allocation, but capital need not remain idle by default.
 - User approves portfolio changes and manually places orders. No autonomous execution.
 - The user's policy is no stop orders; do not silently introduce stop orders or treat review levels as guaranteed exits. Risk is assessed through exposure, sizing, drawdown, tail/gap risk, liquidity, leverage and margin resilience.
-
 
 ## Current portfolio state and approved initial allocation
 
@@ -48,6 +47,14 @@ The initial construction was approved at 5% SBLB / 5% SBER / residual SBMM and i
 - Separate outcome from decision quality. A profitable outcome does not validate a poor decision; a loss does not automatically invalidate a sound decision made with available information.
 - The framework deliberately avoids a rigid scalar reward function or hard-coded coefficient optimization. The agent must use contextual judgment, explain trade-offs and resist post-hoc rationalization.
 - Adjust PnL for external cash flows when present. Drawdown is measured from the peak of portfolio equity/NAV, not from a single day's PnL. Keep benchmark comparisons on aligned dates and comparable return bases; flag missing or non-comparable data rather than fabricate precision.
+
+### Latest performance snapshot — 2026-12-04
+
+- User-reported daily returns: portfolio +0.06%, SBMM +0.11%, SBMX −0.61%.
+- Daily gaps: −0.05 pp vs SBMM; +0.67 pp vs SBMX.
+- Compounded since the first valid observation on 2026-12-03: portfolio +0.0900%, SBMM +0.1500%, SBMX −0.3218%.
+- Only two observations exist. No meaningful conclusion about alpha, drawdown, or strategic quality is possible.
+- Current decision proposal: maintain 5% SBER / 5% SBLB / approximately 90% SBMM; no transactions. Pending user's approval of this review decision.
 
 ## Previous decision, status not reconfirmed
 
