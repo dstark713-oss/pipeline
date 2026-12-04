@@ -7,7 +7,7 @@
 
 ## 1. Research question
 
-Can information available at rebalance time forecast the direction of an instrument's own realized-volatility change over the next 60 sessions and improve risk-adjusted capital efficiency relative to static Layer 2 B, beyond matched no-skill direction controls?
+Can information available at rebalance time forecast the direction of an instrument's own realized-volatility change over the next 60 sessions and improve risk-adjusted capital efficiency relative to frozen equal-weight RS TOP10, beyond matched no-skill direction controls? Layer 2 B is not a primary portfolio benchmark: its lower drawdown is largely explained by reduced average exposure and its return-risk trade-off did not establish capital efficiency.
 
 EDA2 is explicitly used as a bounded source of feature hypotheses; EDA findings themselves are descriptive and do not establish predictive power.
 
@@ -137,7 +137,7 @@ No independent-IID binomial p-value is used for hit rate because observations ar
 
 ## 8. Portfolio utility and controls
 
-Primary portfolio comparison: dynamic Layer 3 versus static Layer 2 B on identical dates, holdings, marks and costs convention.
+Primary portfolio comparison: dynamic Layer 3 versus frozen equal-weight RS TOP10 (10% per selected name) on identical dates, holdings, marks and costs convention. Static Layer 2 B may be emitted as contextual diagnostic only; it is not a success benchmark or gate.
 
 Report:
 - CAGR and terminal wealth;
@@ -153,14 +153,14 @@ Inference:
 - matched random-direction controls preserve each date's adjustment count, abstention rate and adjustment distribution, so model cannot win merely by changing weights more often or holding more cash;
 - retain always-more-conservative adjustment as diagnostic exposure-reduction control, not primary null.
 
-A forecast model is not economically useful merely because it lowers volatility or MDD. A persuasive result should improve risk-adjusted efficiency versus static B and outperform matched no-skill allocation controls without its result being explained by lower average exposure alone.
+A forecast model is not economically useful merely because it lowers volatility or MDD. A persuasive result should improve risk-adjusted efficiency versus pure equal-weight RS and outperform matched no-skill allocation controls without its result being explained by lower average exposure alone.
 
 ## 9. Decision gates
 
 Layer 3 advances only if:
 1. At least one candidate demonstrates statistically supported OOS Brier improvement versus B0 after predeclared multiplicity correction, with consistent direction across reasonable block-length sensitivities.
 2. Calibration and coverage are adequate; apparent skill is not confined to one period or a few names.
-3. Dynamic sizing shows credible incremental risk/return efficiency versus static B.
+3. Dynamic sizing shows credible incremental risk/return efficiency versus pure equal-weight RS.
 4. Dynamic allocation beats matched random-direction controls; gain is not merely an exposure/cash effect.
 5. Result survives fixed feature-family and temporal robustness checks.
 
