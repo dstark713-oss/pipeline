@@ -120,3 +120,23 @@ def load_price_history(
     close = close.reindex(index=calendar, columns=tickers)
     close = close.where(close > 0)
     return close, calendar
+
+
+def validate_adjusted_database(path: Path) -> set[str]:
+    """Check the existing SQLite source schema without loading price history."""
+    if not path.exists():
+        raise FileNotFoundError(f"Existing adjusted database not found: {path}")
+    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as conn:
+        conn.execute("PRAGMA query_only=ON")
+        columns = {
+            row[1].lower()
+            for row in conn.execute('PRAGMA table_info("adjusted_daily_bars")')
+        }
+    required = {
+        "secid", "tradedate", "boardid", "adjusted_open",
+        "adjusted_high", "adjusted_low", "adjusted_close",
+    }
+    missing = required - columns
+    if missing:
+        raise RuntimeError(f"adjusted_daily_bars is missing columns: {sorted(missing)}")
+    return columns
