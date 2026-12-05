@@ -91,7 +91,7 @@ def prepare_oos_signals(
     if pit.duplicated(["tradedate", "secid"]).any():
         raise ValueError("Duplicate PIT panel tradedate/SECID keys.")
     pit_groups = {
-        pd.Timestamp(date): group[["secid"]].rename(columns={"secid": "score"}).assign(score=1.0)
+        pd.Timestamp(date): group[["secid"]].copy()
         for date, group in pit.groupby("tradedate", sort=True)
     }
 
@@ -105,7 +105,7 @@ def prepare_oos_signals(
         cohort = pit_groups.get(date)
         if cohort is None or len(cohort) < TOP_N:
             raise ValueError(f"PIT TOP50 cohort missing or too small on {date.date()}.")
-        broad_names = cohort["score"].astype(str).tolist()
+        broad_names = cohort["secid"].astype(str).tolist()
         broad_signals[date] = {name: 1.0 / len(broad_names) for name in broad_names}
 
     missing_dates = sorted(set(ridge_signals) - set(calendar))
@@ -125,7 +125,7 @@ def prepare_oos_signals(
 
     metadata = {
         "prediction_rows_after_filter": int(len(pred)),
-        "signal_dates_before_right_censor_filter": int(len(positions) if False else len(matched["formation_date"].unique())),
+        "signal_dates_before_right_censor_filter": int(matched["formation_date"].nunique()),
         "signal_dates_used": int(len(ridge_signals)),
         "right_censored_signal_dates_excluded": int(len(right_censored)),
         "fold_ids": sorted(pred["fold_id"].unique().tolist()),
@@ -447,7 +447,14 @@ def render_portfolio_report(
 ) -> str:
     def table(frame: pd.DataFrame, columns: list[str]) -> str:
         view = frame[columns].copy()
-        return view.to_markdown(index=False, floatfmt=".4f")
+        headers = list(view.columns)
+        rows = [[("" if pd.isna(value) else f"{value:.4f}" if isinstance(value, (float, np.floating)) else str(value))
+                 for value in row] for row in view.itertuples(index=False, name=None)]
+        widths = [max(len(str(headers[i])), *(len(row[i]) for row in rows)) for i in range(len(headers))]
+        head = "| " + " | ".join(str(value).ljust(widths[i]) for i, value in enumerate(headers)) + " |"
+        rule = "| " + " | ".join("-" * width for width in widths) + " |"
+        body = ["| " + " | ".join(row[i].ljust(widths[i]) for i in range(len(headers))) + " |" for row in rows]
+        return "\\n".join([head, rule, *body])
 
     ridge = metrics.loc[metrics["strategy"].eq("ridge_top10")].sort_values("cost_bps_per_side")
     lines = [
