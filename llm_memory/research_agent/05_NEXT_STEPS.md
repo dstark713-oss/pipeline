@@ -353,3 +353,40 @@ The user pushed and the Research Agent reviewed `docs/research/models/results/pa
 
 ### Next action
 Close the regime hypothesis. Keep Target B + Ridge H20 as an analytical selector, without a validated regime gate. Prepare a separate frozen design for a Ridge-only portfolio evaluation, specifying execution timing, rebalance/holding protocol, turnover, transaction costs, cash yield, benchmarks and risk metrics. Do not run an ad hoc simulation. The historical data reuse and adjusted-price/dividend limitations remain explicit.
+
+
+## AUTHORITATIVE CURRENT ACTION — Ridge H20 direct portfolio risk test (2026-12-06)
+
+The user explicitly approved moving directly to a portfolio test of the supported selector, despite the prior research sequence's deferred portfolio test. This is the only active work now. Do not start the portfolio-agent tool/README, information audit, or next research design until the user has run this test and the report has been reviewed.
+
+### Frozen test
+- Stage 4 security-level predictions from `data/interim/stock_picking/models/combined_model_predictions.parquet`; filter Target B, Ridge, H=20, OOS folds wf1-wf4. Exclude final_lockbox because it was previously inspected.
+- Select TOP10 by model predicted future cross-sectional percentile. Do not use target_value or future outcomes in construction.
+- Matched baseline: frozen `reference_rs_240_60_rank` TOP10 from the same complete-case prediction cohort. Rank direction verified from `features.py`: ascending percentile rank means higher is better.
+- Broad baseline: full formation-date PIT cohort, up to 50 names, equal weight. Cash return is 0, not SBMM proxy.
+- Signal at close t, execute adjusted open t+1. Each signal opens a buy-and-hold vintage with up to 1/20 current NAV, limited by available cash. Hold fixed quantities for 20 open-to-open intervals, then exit. Up to 20 vintages overlap; no intra-vintage rebalance. Initial deployment ramps over the first 20 sessions.
+- Net same-SECID exits and entries before calculating transaction costs, so rolling an overlapping position does not create fictitious sell/rebuy costs. Charge costs on actual net buys/sells.
+- Cost sensitivity: 0/5/10/25/50 bps per side. No leverage. Unexecutable entry slices remain cash; expired positions without an open remain locked and are retried. Terminal marking follows the established 60-session-after-last-valid-open policy.
+- Risk outputs include return/CAGR, vol, Sharpe/Sortino, max drawdown/duration, worst day and rolling 20/60-session returns, VaR/CVaR, exposure/cash, stale/locked positions, turnover, costs, concentration and terminal write-offs.
+- Adjusted-open returns do not reinvest cash dividends. No market impact, taxes, SBMM yield or capacity model. Results are not a live-trading recommendation.
+
+### Implementation published on main
+- Design: `docs/research/models/RIDGE_H20_PORTFOLIO_TEST_DESIGN_01.md`
+- Engine: `scripts/experiments/stock_picking/portfolio_test.py`
+- Runner: `scripts/experiments/stock_picking/cli/evaluate_ridge_portfolio.py`
+- Synthetic tests: `scripts/experiments/stock_picking/tests/test_portfolio_test.py`
+- Report destination: `docs/research/models/results/stock_picking/RIDGE_H20_PORTFOLIO_TEST_REPORT.md`
+- Local outputs: `data/interim/stock_picking/portfolio_test/` (do not commit generated Parquet/CSV/JSON).
+- Current main HEAD at implementation checkpoint: `9c91b0a2ebf67b83861091ad3474800f21594c76`.
+
+### User checkpoint
+From repository root:
+```powershell
+git pull --ff-only origin main
+python -m unittest scripts.experiments.stock_picking.tests.test_portfolio_test -v
+python -m scripts.experiments.stock_picking.cli.evaluate_ridge_portfolio
+```
+Commit only the Markdown report after reviewing it. The Research Agent has not run the synthetic tests or real-data portfolio test. GitHub Actions currently reports zero workflow runs; do not claim tests pass. Review the report before any subsequent work.
+
+### Explicit next sequence after report review
+Regardless of portfolio result: (1) implement the portfolio-agent tool and README; (2) perform an information audit and encode verified conclusions/limits in the portfolio agent's context; (3) only then design the next research line. No next research is to be designed now.
