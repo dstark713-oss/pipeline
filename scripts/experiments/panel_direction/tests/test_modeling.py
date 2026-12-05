@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scripts.experiments.panel_direction.config import MODEL_CANDIDATES, MODEL_FEATURE_SPECS, SEED
-from scripts.experiments.panel_direction.modeling import MODEL_CONFIGS, _new_model, _p_positive, verify_stage3_artifacts
+from scripts.experiments.panel_direction.modeling import MODEL_CONFIGS, _new_model, _p_positive, verify_stage3_artifacts, run_stage4
 from scripts.experiments.panel_direction.validation import build_validation_plan, build_fold_assignments, build_baseline_oos_predictions
 
 def synthetic_inputs(n=200):
@@ -45,6 +45,21 @@ class Stage4ModelingTests(unittest.TestCase):
    d=Path(tmp); self._write_stage3(d,targets,features)
    folds,*_=verify_stage3_artifacts(targets,features,d)
    self.assertEqual({h:len(v) for h,v in folds.items()},{5:5,20:5,60:5})
+ def test_full_stage4_emits_complete_predictions_and_baselines(self):
+  targets,features=synthetic_inputs()
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp); validation=root/"validation"; output=root/"output"; validation.mkdir()
+   self._write_stage3(validation,targets,features)
+   result=run_stage4(targets,features,validation,output)
+   pred=result["predictions"]; fits=result["fit_manifest"]
+   self.assertEqual(len(fits),180)
+   self.assertEqual(fits.groupby(["model_name","feature_spec","horizon","fold"]).ngroups,180)
+   self.assertEqual(len(pred),3600)
+   self.assertTrue(pred.p_up_model.between(0,1).all())
+   self.assertTrue(np.isfinite(pred.p_up_model).all())
+   self.assertFalse(pred.duplicated(["model_name","feature_spec","horizon","fold","date"]).any())
+   self.assertTrue(pred[["p_up_prevalence","p_up_sign_last_block"]].notna().all().all())
+   self.assertTrue(result["prediction_path"].exists())
  def test_manifest_mismatch_fails_closed(self):
   targets,features=synthetic_inputs()
   with tempfile.TemporaryDirectory() as tmp:
