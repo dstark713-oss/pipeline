@@ -269,7 +269,7 @@ def simulate_portfolio(
         raise ValueError("Open-price and calendar lengths must match.")
     if cost_bps_per_side < 0:
         raise ValueError("Transaction cost cannot be negative.")
-    entries, exits = build_vintage_events(calendar, signals)
+    entries, _ = build_vintage_events(calendar, signals)
     marked, stale, terminal = mark_open_prices(open_prices)
     names = open_prices.columns.astype(str).tolist()
     positions = {name: i for i, name in enumerate(names)}
@@ -310,10 +310,9 @@ def simulate_portfolio(
         locked_exit_positions = 0
         unfilled_entry_weight = 0.0
 
-        # Exit expired vintages. Missing opens cannot be treated as executable sells.
-        for signal_date in exits.get(i, []):
-            vintage = vintages.get(signal_date)
-            if vintage is None:
+        # Exit expired vintages. Retry locked positions on every later executable open.
+        for signal_date, vintage in list(vintages.items()):
+            if int(vintage["exit_position"]) > i:
                 continue
             qty = vintage["qty"]
             sell_mask = (qty > 1e-12) & raw_valid[i]
