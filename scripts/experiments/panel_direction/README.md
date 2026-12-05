@@ -122,3 +122,43 @@ Human report to push:
 - `docs/research/models/results/panel_direction/PANEL_DIRECTION_STAGE5_INFERENCE_REPORT.md`
 
 Push only the Markdown report. No economic evaluation is permitted unless at least one candidate clears the predeclared statistical gate. A pass authorizes design of the full RS Ridge TOP10 × panel-direction × exposure-orchestrator economic test only, never a standalone classifier backtest.
+
+
+## Trend × Volatility Gate — one frozen conditional-return test
+
+This is a separate, single-hypothesis regime test after the panel-direction ML branch was closed. It does not use model predictions, Ridge rankings, portfolio weights, or trading simulation.
+
+Frozen design: `docs/research/models/TREND_VOLATILITY_GATE_DESIGN_01.md`.
+
+Signal:
+- Trailing 20-session compounded return of the daily equal-weight PIT TOP50 panel series; at least 16 valid daily observations.
+- Existing Stage 1/2 `v20_60` volatility ratio.
+- Stress threshold is the 80th percentile of the previous 756 trading-session ratios; current date excluded and all 756 observations required.
+- Risk-on iff trend20 > 0 and v20_60 <= prior q80; otherwise Risk-off when signal inputs are available. Missing signal inputs remain unavailable.
+
+Outcome: existing H=20 forward adjusted-price return for the fixed formation-date PIT TOP50 cohort, with the established >=80% endpoint coverage rule. The signal's trailing daily reconstituted PIT panel and the forward fixed-cohort outcome are intentionally distinguished in the report.
+
+Inference:
+- One primary estimand: mean forward H20 return in Risk-on minus Risk-off.
+- HAC/Newey-West lag 59; circular moving-block bootstrap, 1,000 replicates, block lengths 60/120/240.
+- Four chronological periods and leave-one-period-out stability diagnostics.
+- Gate requires positive effect, positive HAC 95% lower bound, one-sided p < .05, positive bootstrap lower bounds at all block lengths, at least 3/4 positive periods (all estimable), all positive leave-one-period-out estimates, and at least 100 observations per state.
+- No Holm correction: there is exactly one pre-registered primary hypothesis. No other horizons, thresholds or state definitions are searched.
+
+Run from repository root (PowerShell):
+
+```powershell
+git pull --ff-only origin main
+python -m unittest scripts.experiments.panel_direction.tests.test_regime_gate -v
+python -m scripts.experiments.panel_direction.run_trend_volatility_gate
+```
+
+Required existing local inputs:
+- `data/interim/panel_direction/target_dataset.parquet`
+- `data/interim/panel_direction/feature_matrix.parquet`
+- Existing read-only adjusted-price SQLite database and PIT TOP50 membership Parquet.
+
+The runner does not rebuild Stage 1/2 datasets or modify SQLite. Local outputs are ignored under `data/interim/panel_direction/trend_volatility/`. Push only the generated report:
+`docs/research/models/results/panel_direction/TREND_VOLATILITY_GATE_STATISTICAL_REPORT.md`.
+
+No portfolio simulation or trading rule is included. A statistical pass only authorizes designing a separate full Ridge TOP10 × state-gate × exposure economic evaluation.
