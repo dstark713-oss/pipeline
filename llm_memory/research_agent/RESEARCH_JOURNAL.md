@@ -663,3 +663,35 @@ Implementation progress:
 - Added Stage 1/2 target and feature dataset construction under `scripts/experiments/panel_direction/`.
 - Code is published but has not been run against the user's local SQLite/Parquet data. No empirical result is claimed.
 - User execution is the next checkpoint. Review the pushed Markdown report before implementing walk-forward/model stages.
+
+
+## 2026-12-06 | Panel-direction Stage 3 validation infrastructure implemented
+
+### User correction and frozen order
+The user corrected the sequence: Stage 3 is validation infrastructure, not model training. The order is now:
+1. Build/test expanding walk-forward infrastructure, horizon-specific label maturity and purge, train-only preprocessing, baseline definitions, exact OOS schedule and pre-specified comparison family.
+2. Only after Stage 3 review, train Logistic Regression and Gradient Boosting across the frozen specs.
+3. Only after OOS predictions, perform dependence-aware inference and multiplicity correction.
+4. Only after the statistical gate, consider the complete RS Ridge TOP10 × panel-direction × exposure orchestrator economic test.
+
+### Implemented on main
+- `scripts/experiments/panel_direction/validation.py`: horizon-specific expanding folds, strict label maturity (`target_date < test_start`), at least H sessions purged, fold manifest, prevalence and sign-last-block OOS baselines, train-only imputation/scaling helper, frozen-spec validation.
+- `scripts/experiments/panel_direction/run_validation.py`: reads Stage 1/2 local Parquets; writes fold manifest, OOS baseline predictions and a human-readable report. No model fitting.
+- `scripts/experiments/panel_direction/tests/test_validation.py`: synthetic tests for chronology, non-overlap, horizon-specific maturity, purge, identical baseline rows, missing-baseline fallback, train-only preprocessing and frozen specs.
+- `config.py`: frozen comparison family of Core, Core + DD240, Core + B20, Core + DownShare60, Core + QS20 and Core + rho60; both primary algorithms run on every spec for all three horizons.
+- Updated README, implementation plan and next steps to reflect the corrected sequence.
+
+### Stage 3 defaults and interpretation
+- Initial train fraction 50%; sequential OOS blocks 10% of formation dates. These are explicit runner parameters.
+- Training labels are eligible only when their forward target date is strictly before the first OOS formation date. This is horizon-specific and removes at least H immediately preceding formation sessions.
+- Prevalence baseline is the matured training-fold positive-label share.
+- Sign-last-block baseline is the sign of R(0,5); missing values fall back to training prevalence.
+- Both baselines share exactly the same OOS observations.
+- Six frozen feature specifications × two co-equal algorithms × three horizons. No ad hoc search/tuning.
+- Preprocessing helper fits imputation and scaling on training rows only.
+
+### Verification status and next action
+Code and synthetic tests are published. The Research Agent has not executed the tests or the full local runner in the user's data environment; no test pass or empirical predictive result is claimed. User should pull main, run the focused validation test module and `run_validation`, then push `PANEL_DIRECTION_STAGE3_VALIDATION_REPORT.md`. Review that report before implementing Stage 4 model training.
+
+### Research-wide multiplicity
+The Stage 4/5 interpretation must correct across the complete pre-specified model/feature/horizon family and separately account for already viewed EDA2 and Level 2 evidence. Do not present previously inspected evidence as fresh independent discovery.
