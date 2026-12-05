@@ -1,4 +1,6 @@
-# Panel Direction — Stage 1/2
+# Panel Direction — Dataset and validation stages
+
+## Stage 1/2 — Build targets and features
 
 Builds fixed-formation-cohort forward adjusted-price targets and a date-level feature matrix. It does not train models or evaluate predictive/economic performance.
 
@@ -21,6 +23,41 @@ Local machine outputs:
 Human report:
 - `docs/research/models/results/panel_direction/PANEL_DIRECTION_STAGE1_2_DATASET_REPORT.md`
 
-After running, push the generated Markdown report. Do not commit raw Parquet/SQLite files. The Research Agent reviews that report before Stage 3.
+The target is adjusted-price-only, not guaranteed total return. The formation-date PIT cohort is fixed; target is the equal-weight arithmetic mean of valid constituent simple returns, retained only with at least 80% endpoint coverage. Missing constituent returns are not imputed; valid names are renormalized. This limitation is recorded in every target row.
 
-Target is adjusted-price-only, not guaranteed total return. The formation-date PIT cohort is fixed; target is the equal-weight arithmetic mean of valid constituent simple returns, retained only with at least 80% endpoint coverage. Missing constituent returns are not imputed; valid names are renormalized. This limitation is recorded in every target row.
+## Stage 3 — Validation infrastructure only
+
+Stage 3 creates chronological expanding walk-forward folds and OOS baseline predictions. It does not train Logistic Regression or Gradient Boosting, does not run significance tests and does not evaluate economics.
+
+After Stage 1/2 has been run locally, execute:
+
+```powershell
+git pull --ff-only origin main
+python -m unittest scripts.experiments.panel_direction.tests.test_validation -v
+python -m scripts.experiments.panel_direction.run_validation
+```
+
+Defaults:
+- Initial training history: 50% of formation dates.
+- Sequential OOS block size: 10% of formation dates.
+- Separate fold schedule for H=5, H=20 and H=60.
+- Training labels must mature strictly before the first OOS formation date (`target_date < test_start`), purging at least H formation sessions.
+- No shuffle; expanding training window and non-overlapping sequential OOS blocks.
+
+Baselines:
+- Prevalence probability estimated from matured training labels only.
+- Sign-last-block baseline uses the sign of the latest completed R(0,5) block. Missing R(0,5) falls back to training prevalence.
+
+Frozen model comparison family for the next stage:
+- Logistic Regression and Gradient Boosting, both run on each of Core, Core + DD240, Core + B20, Core + DownShare60, Core + QS20 and Core + rho60.
+- Same 6 specifications × 2 algorithms × 3 horizons; no extra combinations or tuning.
+- Learned preprocessing is fit within each training fold only.
+
+Local Stage 3 outputs:
+- `data/interim/panel_direction/validation/walk_forward_folds.csv`
+- `data/interim/panel_direction/validation/baseline_oos_predictions.parquet`
+
+Human report to push:
+- `docs/research/models/results/panel_direction/PANEL_DIRECTION_STAGE3_VALIDATION_REPORT.md`
+
+Do not commit raw Parquet/SQLite outputs. Push only the generated Markdown report. Research Agent reviews it before Stage 4 model training.
