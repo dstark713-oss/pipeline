@@ -57,12 +57,10 @@ def verify_stage3_artifacts(targets, features, validation_dir):
  if counts!={5:5,20:5,60:5}: raise ValueError(f"Expected five folds per horizon; got {counts}")
  return folds, pm, pa, pb
 def _new_model(name):
- if name=="logistic_regression":
-  return LogisticRegression(penalty="l2",C=1.0,solver="lbfgs",max_iter=2000,tol=1e-4,class_weight=None)
- if name=="gradient_boosting":
-  return HistGradientBoostingClassifier(loss="log_loss",learning_rate=0.05,max_iter=100,
-   max_leaf_nodes=7,min_samples_leaf=50,l2_regularization=1.0,
-   early_stopping=False,random_state=SEED)
+ if name not in MODEL_CONFIGS: raise ValueError(f"Unknown model: {name}")
+ params={k:v for k,v in MODEL_CONFIGS[name].items() if k not in {"class","preprocessing"}}
+ if name=="logistic_regression": return LogisticRegression(**params)
+ if name=="gradient_boosting": return HistGradientBoostingClassifier(**params)
  raise ValueError(f"Unknown model: {name}")
 def _p_positive(model,x):
  classes=np.asarray(model.classes_)
