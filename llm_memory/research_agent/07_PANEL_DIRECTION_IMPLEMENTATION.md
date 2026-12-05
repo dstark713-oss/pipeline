@@ -106,3 +106,18 @@ Frozen Stage 4 contract:
 - User runs locally and pushes the human-readable Stage 4 report; raw artifacts remain local.
 
 Next action: implement Stage 4 exactly to this design, with synthetic tests. Stage 5 inference remains separate.
+
+
+## AUTHORITATIVE UPDATE — Stage 4 implementation published (2026-12-06)
+
+Stage 3 validation artifacts and report are reviewed and accepted. Stage 4 is implemented on main:
+- `modeling.py`: exact persisted Stage 3 manifest, date-role assignments and baseline outputs are reconstructed and verified before fitting. Mismatches fail closed.
+- `run_stage4.py`: CLI runner reads only existing Stage 1/2 and Stage 3 artifacts; it does not rebuild upstream datasets.
+- `tests/test_modeling.py`: frozen parameter checks, deterministic model checks, positive-class mapping, mismatch tests and synthetic end-to-end 180-fit coverage.
+- README documents the local command and artifact/report paths.
+
+Frozen fit count is 180 (2 algorithms × 6 specs × 3 horizons × 5 folds). Logistic Regression uses train-fold median imputation + scaling. HistGradientBoostingClassifier uses train-fold median imputation only, with early stopping disabled. Stage 3 baselines are joined unchanged. Local outputs are ignored: model predictions Parquet, fit manifest CSV and run metadata JSON. The runner writes `PANEL_DIRECTION_STAGE4_MODEL_REPORT.md`.
+
+Stage 4 remains strictly descriptive/engineering output. No winner selection, predictive-skill inference, economics, or tuning is performed. The Research Agent has not executed the tests or real-data runner; do not claim either has passed.
+
+Next checkpoint: user pulls main, runs the Stage 4 test module and runner, and pushes the generated Markdown report. Review it before designing/executing Stage 5 inference. Runtime monitoring remains a later-stage requirement immediately before final output-contract freeze.
