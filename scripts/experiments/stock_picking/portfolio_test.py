@@ -652,7 +652,7 @@ def render_portfolio_report(
         "- Daily close signal; next source-session adjusted-open execution.",
         "- Twenty overlapping buy-and-hold vintages; each new vintage receives up to 1/20 of NAV, holds fixed quantities for 20 open-to-open intervals, then exits. No intra-vintage rebalancing.",
         "- Ridge selects the ten highest Target B + Ridge H20 OOS predictions. Matched RS selects the ten highest frozen reference RS ranks from the same complete-case prediction cohort.",
-        "- Broad benchmark uses the full PIT TOP50 cohort. Missing signal vintages remain cash.",
+        "- Broad benchmark uses the full formation-date PIT cohort (up to 50 names). Missing signal vintages remain cash.",
         "- Long-only, no leverage, no stops, no regime overlay, no optimizer.",
         f"- One-way cost scenarios: {', '.join(str(x) for x in cost_bps)} bps on every buy and sell notional.",
         "- Temporary missing opens are forward-marked but not tradable. Expired positions without an executable open remain locked and are retried; terminal positions are written off 60 source sessions after their last valid open. Unexecutable entry slices remain cash.",
