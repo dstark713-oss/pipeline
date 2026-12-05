@@ -66,6 +66,7 @@ class TrendVolatilityGateTests(unittest.TestCase):
         result = run_trend_volatility_test(states, targets, bootstrap_replicates=100)
         self.assertGreater(result["primary"]["delta"], 0)
         self.assertEqual(result["metadata"]["horizon"], 20)
+        self.assertEqual(len(result["timeline"]), len(states))
         a = _block_bootstrap(result["timeline"], 60, replicates=100, seed=7)
         b = _block_bootstrap(result["timeline"], 60, replicates=100, seed=7)
         self.assertEqual(a, b)
