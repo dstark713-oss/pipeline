@@ -4,6 +4,9 @@ DEFAULT_DB = ROOT / "data/processed/moex_daily_adjusted.sqlite"
 DEFAULT_MEMBERSHIP = ROOT / "data/processed/top50/top50_membership.parquet"
 DEFAULT_OUTPUT = ROOT / "data/interim/panel_direction"
 DEFAULT_REPORT = ROOT / "docs/research/models/results/panel_direction"
+DEFAULT_VALIDATION_OUTPUT = DEFAULT_OUTPUT / "validation"
+DEFAULT_INITIAL_TRAIN_FRACTION = 0.50
+DEFAULT_TEST_FRACTION = 0.10
 HORIZONS = (5, 20, 60)
 MIN_TARGET_COVERAGE = 0.80
 FEATURE_MIN_COVERAGE = 0.80
@@ -12,6 +15,18 @@ SEED = 20261206
 CORE_FEATURES = ("r_0_5", "r_5_20", "r_20_60", "r_60_120", "s_xs", "v60", "v20_60")
 CHALLENGER_FEATURES = ("dd240", "b20", "down_share60", "qs20", "rho60")
 ALL_FEATURES = CORE_FEATURES + CHALLENGER_FEATURES
+MODEL_CANDIDATES = ("logistic_regression", "gradient_boosting")
+# Frozen, bounded feature specifications. Both primary algorithms run on every specification.
+MODEL_FEATURE_SPECS = {
+    "core": CORE_FEATURES,
+    "core_plus_dd240": CORE_FEATURES + ("dd240",),
+    "core_plus_b20": CORE_FEATURES + ("b20",),
+    "core_plus_down_share60": CORE_FEATURES + ("down_share60",),
+    "core_plus_qs20": CORE_FEATURES + ("qs20",),
+    "core_plus_rho60": CORE_FEATURES + ("rho60",),
+}
+# The simple directional baseline uses the latest completed five-session block.
+SIGN_BASELINE_FEATURE = "r_0_5"
 FEATURE_DEFINITIONS = {
 "r_0_5": ("core","statistical_structure","Mean constituent simple return over latest 5 sessions using formation-date PIT cohort."),
 "r_5_20": ("core","statistical_structure","Mean constituent simple return over non-overlapping block 5 to 20 sessions before formation."),
