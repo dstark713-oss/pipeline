@@ -703,3 +703,28 @@ Stage 3 reproducibility refinement: the runner also persists `fold_assignments.c
 ## 2026-12-06 | Stage 3 baseline fold-sequence interface bug fixed
 
 User execution exposed an API mismatch: `build_baseline_oos_predictions()` iterated `.items()` on its `folds_by_horizon` argument, while the H=5 fallback test correctly passed the list of folds directly. The function now accepts either a mapping of horizon to folds or a single-horizon fold sequence, inferring the horizon from each fold and rejecting empty or mixed-horizon sequences. Added a synthetic regression test for mixed-horizon rejection. Fix commits: `0c380347247c5c71eedf38e4de1ad33e9d80ecb1` and `6a25bfcfc494625cfa678c7eb8a121ea85e1b1f6`. User rerun is pending; do not claim the suite passes until confirmed.
+
+
+## 2026-12-06 | Panel-direction Stage 4 model training implemented
+
+### Scope and implementation
+Implemented the frozen Stage 4 training and OOS prediction layer:
+- 2 co-equal algorithms × 6 frozen feature specifications × 3 horizons × 5 folds = 180 independent fits.
+- Logistic Regression: L2, C=1, lbfgs, max_iter=2000, tol=1e-4, no class weighting; median imputation and standard scaling fit within each training fold.
+- HistGradientBoostingClassifier: log_loss, learning_rate=.05, max_iter=100, max_leaf_nodes=7, min_samples_leaf=50, l2_regularization=1, early_stopping=False, fixed project seed; median imputation fit within each training fold, no scaling.
+- Before fitting, reconstruct Stage 3 and compare the persisted fold manifest, exact date-level train/purge/OOS assignments and baseline OOS predictions. Any mismatch fails closed.
+- Fit only on matured Stage 3 training indices; predict only on the exact OOS indices. Invalid labels, one-class training folds, missing/all-missing features, non-convergence, invalid probabilities, duplicate/missing keys and baseline identity mismatches fail closed.
+- Join Stage 3 prevalence and sign-last-block baselines unchanged.
+- Persist local prediction Parquet, fit manifest CSV and run metadata JSON with input hashes and a frozen-configuration fingerprint.
+- Added a CLI runner, synthetic tests and README instructions.
+
+### Files
+- `scripts/experiments/panel_direction/modeling.py`
+- `scripts/experiments/panel_direction/run_stage4.py`
+- `scripts/experiments/panel_direction/tests/test_modeling.py`
+- Updated `scripts/experiments/panel_direction/README.md`
+
+### Boundaries and verification
+No tuning, calibration, model selection, p-values, uncertainty estimates, statistical gate or economics are performed in Stage 4. Stage 5 owns inference. Raw machine outputs remain local/ignored; user pushes the Markdown report.
+
+The Research Agent has not executed the test suite or the full-data runner. Implementation and synthetic test definitions are published, but test success and empirical output remain unverified. Next action is user execution and review of `PANEL_DIRECTION_STAGE4_MODEL_REPORT.md`.
