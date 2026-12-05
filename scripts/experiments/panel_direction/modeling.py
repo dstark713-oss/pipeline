@@ -13,7 +13,7 @@ from .validation import (build_validation_plan, build_fold_assignments,
                          build_baseline_oos_predictions, fit_transform_fold)
 
 MODEL_CONFIGS = {
- "logistic_regression": {"class":"LogisticRegression","penalty":"l2","C":1.0,
+ "logistic_regression": {"class":"LogisticRegression","l1_ratio":0,"C":1.0,
   "solver":"lbfgs","max_iter":2000,"tol":1e-4,"class_weight":None,
   "preprocessing":"median_imputation+standard_scaling"},
  "gradient_boosting": {"class":"HistGradientBoostingClassifier","loss":"log_loss",
