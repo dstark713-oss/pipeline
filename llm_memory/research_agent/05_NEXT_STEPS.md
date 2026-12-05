@@ -301,3 +301,39 @@ Return to the supported Level 1 selector: **Target B + Ridge, H=20**. The next t
 
 ### Small Stage 5 reporting correction
 The report listed sensitivity HAC lags as 59/119/239 because the implementation redundantly included the primary lag 59 in its sensitivity tuple. The frozen design specifies primary lag 59 and sensitivity lags 119/239. Corrected the code and added a test in commits `ff642ab247994d0f8743147b1cde7dbc519c7e25` and `158564a550b928674b8fb423cd45f803d7df613b`. This does not change primary statistics or the gate decision. After pulling, rerun the focused Stage 5 tests and Stage 5 runner from the existing local prediction Parquet, then push the regenerated Markdown report. Tests and rerun have not yet been independently verified by the Research Agent.
+
+
+## AUTHORITATIVE CURRENT NEXT ACTION — Trend × Volatility Gate (2026-12-06)
+
+The user approved one final, simple panel-state statistical experiment before deciding whether Ridge remains an analytical selector or can be paired with a validated regime signal. This supersedes the older next-step instruction to proceed directly to portfolio evaluation after closing panel-direction ML.
+
+### Frozen question and rule
+- Test whether the H=20 forward adjusted-price return of the fixed formation-date PIT TOP50 cohort is higher after a Risk-on than a Risk-off state.
+- Trailing trend: 20-session compounded return of the daily equal-weight PIT panel return series, requiring at least 16 valid sessions.
+- Volatility: existing Stage 1/2 `v20_60` feature.
+- Threshold: prior 756 trading-session 80th percentile of `v20_60`, excluding current date and requiring a complete window.
+- Risk-on iff trend20 > 0 and v20_60 <= prior q80; Risk-off otherwise when signal inputs are available. Missing inputs remain unavailable.
+- One primary horizon H=20, one primary conditional-mean difference. No alternative thresholds/horizons/states.
+
+### Inference and gate
+- HAC/Newey-West lag 59; circular moving-block bootstrap with 1,000 replicates and blocks 60/120/240.
+- Four chronological periods and leave-one-period-out stability.
+- Pass requires positive Risk-on minus Risk-off mean, positive HAC 95% lower bound, one-sided p < .05, positive bootstrap lower bounds at every block length, at least 3/4 positive estimable periods, all four LOO estimates positive, and >=100 observations per state.
+- This is historical conditional-return inference only. No portfolio metrics, Ridge conditioning, exposure, or trading simulation. Dataset reuse/data-snooping caveat must remain explicit.
+
+### Implementation published on main
+- Design: `docs/research/models/TREND_VOLATILITY_GATE_DESIGN_01.md`.
+- Logic/inference: `scripts/experiments/panel_direction/regime_gate.py`.
+- Runner: `scripts/experiments/panel_direction/run_trend_volatility_gate.py`.
+- Synthetic tests: `scripts/experiments/panel_direction/tests/test_regime_gate.py`.
+- README has exact run instructions and input/output contracts.
+
+### User checkpoint
+After pull, run:
+```powershell
+python -m unittest scripts.experiments.panel_direction.tests.test_regime_gate -v
+python -m scripts.experiments.panel_direction.run_trend_volatility_gate
+```
+The runner consumes existing Stage 1/2 Parquets and the established read-only price loader; it does not rebuild upstream datasets. Push only `TREND_VOLATILITY_GATE_STATISTICAL_REPORT.md`; raw machine outputs remain local/ignored. Research Agent must review the real-data report before deciding whether the gate passed. No tests or empirical run have been independently executed by the Research Agent.
+
+If the gate fails, close this regime hypothesis and keep Ridge as an analytical selector without a validated panel-state signal. If it passes, the only next permitted step is to design (not automatically run) a separate full-pipeline economic test: frozen Ridge TOP10 × state gate × exposure, with execution, costs, cash yield and benchmarks.
