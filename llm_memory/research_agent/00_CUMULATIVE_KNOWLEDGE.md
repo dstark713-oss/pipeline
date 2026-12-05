@@ -456,3 +456,24 @@ This supersedes the earlier panel-direction proposal's implicit emphasis on mome
 - Statistical gate precedes economic evaluation. No standalone classifier economic backtest. If gate passes, test full orchestrated system: Level-1 RS Ridge selector signal gated by panel-direction exposure 100%/0%, with execution timing, turnover, cash yield and costs, and comparison against whole-system baselines.
 - If statistical gate fails, close direction branch and proceed to portfolio evaluation of supported RS Ridge selector; do not invent replacement regimes.
 - This governance does not yet freeze an actual feature pool or authorize implementation.
+
+
+## Active project — Panel Direction tool (2026-12-06)
+
+Purpose: provide a statistically validated direction forecast to the portfolio agent, not a standalone trading strategy or execution system.
+
+Approved research contract:
+- Target: sign of forward equal-weight return of the formation-date PIT TOP50 cohort, fixed at signal date, horizons 5/20/60 as separate tasks.
+- Adjusted prices only. Dividend reinvestment / total-return incompleteness is an explicit limitation.
+- Feature pool: R(0,5), R(5,20), R(20,60), R(60,120), DD240, B20, S_xs, V60, V20/60, DownShare60, QS20, rho60. B20/DD240/DownShare60/QS20/rho60 are challengers; rho60 must pass synthetic estimator validation.
+- Feature space is EDA-informed but not EDA-exclusive. No family has privilege; no trader folklore; each feature has an explicit definition and rationale.
+- Regularized Logistic Regression and Gradient Boosting are co-equal primary candidates.
+- Chronological walk-forward, horizon-specific label maturity/purge, train-only transformations, Brier Skill primary metric, log loss/calibration and directional diagnostics; dependence-aware inference and multiplicity correction.
+- Statistical gate before any economic evaluation. If it passes, economics are tested only on the complete frozen RS Ridge TOP10 × panel-direction × exposure orchestrator.
+- If no statistically robust signal, close this branch and proceed to portfolio evaluation of the supported RS Ridge selector.
+- No shadow-prospective phase: this is a tool for the portfolio agent, not a standalone trading model.
+- Near the end of implementation, before freezing the final tool output contract, build runtime monitoring for input health, feature drift, prediction drift, matured-label performance/calibration degradation, stale artifacts and overall tool health. Distinguish unavailable evidence from observed degradation.
+- Assistant authors and commits code. User runs locally after git pull, pushes human-readable reports, and Research Agent reviews those docs. Raw machine outputs remain local.
+- Do not repeat the broad dataset inventory. Fix concrete data bugs if they arise.
+
+Stage 1/2 code is published under `scripts/experiments/panel_direction/`; user-run and report review are pending.
