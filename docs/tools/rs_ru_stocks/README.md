@@ -43,13 +43,20 @@ Generated JSON and history remain local and must not be committed. The Markdown 
 - BLOCKED: the source cannot provide a valid current signal.
 - UNAVAILABLE: a monitoring input is absent or insufficient to evaluate.
 
-RS and Ridge statuses are independent. A Ridge failure does not disable a healthy RS signal. There is no automatic fallback, score blending, or position sizing.
+RS and Ridge statuses are independent. A Ridge failure does not disable a healthy RS signal. If only one source is blocked, the overall tool status is DEGRADED; overall BLOCKED means both sources are blocked. There is no automatic fallback, score blending, or position sizing.
 
-The historical performance monitor compares Ridge and frozen RS Top-10 lift over the PIT cohort on paired Stage 4 OOS dates (wf1–wf4), for trailing 63/126/252-date windows. It marks Ridge degraded when Ridge's mean lift is no better than RS in both the trailing 63- and 126-date windows, or when the latest OOS observation is more than 365 calendar days old. This is a historical warning, not a live expected-return estimate and not an automatic trade veto.
+Current warning guardrails:
+- Feature-complete coverage below 80% of the current PIT cohort.
+- Ridge training sample below 1,000 rows (hard minimum for fitting remains 100 rows).
+- Ridge prediction cross-section with effectively zero dispersion is BLOCKED.
+- Historical OOS monitor is DEGRADED when Ridge's mean lift is no better than RS in both trailing 63- and 126-date windows, or when the latest OOS observation is more than 365 calendar days old.
+- Missing historical OOS metrics do not suppress a generated Ridge list, but they mark its monitoring status DEGRADED.
+
+The historical performance monitor compares Ridge and frozen RS Top-10 lift over the PIT cohort on paired Stage 4 OOS dates (wf1–wf4), for trailing 63/126/252-date windows. This is a historical warning, not a live expected-return estimate and not an automatic trade veto.
 
 ## Important limits
 
-- Ridge is refit on each run. Its model version is a deterministic fingerprint of the training keys and frozen model configuration, not a persisted binary artifact.
+- Ridge is refit on each run. Its model version fingerprints the actual training feature/label values, signal date, and frozen model configuration; no binary artifact is persisted.
 - Labels are rebuilt from adjusted prices. A training row is eligible only when its forward H20 endpoint is strictly earlier than the signal date.
 - RS and Ridge use the same complete-case candidate cohort so the lists are directly comparable.
 - Adjusted prices do not include reinvested cash dividends.

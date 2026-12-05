@@ -14,6 +14,15 @@ def _merge_status(*statuses: str) -> str:
     return max(statuses, key=_status_rank) if statuses else "UNAVAILABLE"
 
 
+def _overall_status(rs_status: str, ridge_status: str) -> str:
+    statuses = (rs_status, ridge_status)
+    if all(status == "BLOCKED" for status in statuses):
+        return "BLOCKED"
+    if any(status in {"BLOCKED", "DEGRADED", "UNAVAILABLE"} for status in statuses):
+        return "DEGRADED"
+    return "HEALTHY"
+
+
 def _historical_oos_monitor(metrics_path: Path, as_of_date: pd.Timestamp) -> dict:
     if not metrics_path.exists():
         return {
@@ -157,7 +166,7 @@ def evaluate_degradation(signals: dict, metrics_path: Path) -> dict:
         rs_reasons.append("Current RS signal has at least ten valid candidates.")
 
     return {
-        "overall_status": _merge_status(rs_status, ridge_status),
+        "overall_status": _overall_status(rs_status, ridge_status),
         "rs": {"status": rs_status, "reasons": rs_reasons},
         "ridge": {
             "status": ridge_status,
