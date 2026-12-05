@@ -48,6 +48,19 @@ class RidgePortfolioTest(unittest.TestCase):
         self.assertAlmostEqual(float(path.loc[10, "gross_exposure"]), 0.05)
         self.assertAlmostEqual(float(path.loc[22, "gross_exposure"]), 0.0)
 
+    def test_unexecutable_entry_slice_stays_in_cash(self):
+        opens = pd.DataFrame(
+            {"A": [10.0, np.nan, 10.0, 10.0], "B": [20.0, 20.0, 20.0, 20.0]},
+            index=self.calendar[:4],
+        )
+        signals = {self.calendar[0]: {"A": 0.5, "B": 0.5}}
+        path = simulate_portfolio(
+            opens, self.calendar[:4], signals, cost_bps_per_side=0.0, strategy="test"
+        )
+        self.assertAlmostEqual(float(path.loc[1, "gross_exposure"]), 0.025)
+        self.assertAlmostEqual(float(path.loc[1, "cash_weight"]), 0.975)
+        self.assertGreater(float(path.loc[1, "unfilled_entry_weight"]), 0.0)
+
     def test_terminal_writeoff_uses_grace_sessions(self):
         opens = pd.DataFrame(
             {"A": [10.0, np.nan, np.nan, np.nan], "B": [20.0, 20.0, 20.0, 20.0]},
@@ -96,7 +109,7 @@ class RidgePortfolioTest(unittest.TestCase):
             "stale_exposure": [0.0] * 4,
             "turnover_notional": [0.0, 1.0, 0.0, 0.0],
             "transaction_cost": [0.0] * 4,
-            "rebalance_frozen": [False] * 4,
+            "execution_blocked": [False] * 4,
             "locked_exit_positions": [0] * 4,
             "unfilled_entry_weight": [0.0] * 4,
             "n_positions": [0, 10, 10, 10],
