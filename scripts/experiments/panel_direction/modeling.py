@@ -153,7 +153,7 @@ def run_stage4(targets,features,validation_dir,output_dir,input_paths=None):
   "p_up_prevalence","p_up_sign_last_block","sign_baseline_available"]],
   on=PREDICTION_KEYS,how="left",validate="many_to_one",suffixes=("","_baseline"),indicator=True)
  if pred._merge.ne("both").any(): raise AssertionError("Baseline join left unmatched model predictions.")
- if not pred.target_date.equals(pred.target_date_baseline) or not pred.label_up.equals(pred.label_up_baseline):
+ if not np.array_equal(pd.to_datetime(pred.target_date).to_numpy(),pd.to_datetime(pred.target_date_baseline).to_numpy()) or not np.array_equal(pd.to_numeric(pred.label_up).to_numpy(),pd.to_numeric(pred.label_up_baseline).to_numpy()):
   raise AssertionError("Baseline join changed target identity.")
  pred=pred.drop(columns=["_merge","target_date_baseline","label_up_baseline"])
  if pred[["p_up_prevalence","p_up_sign_last_block"]].isna().any().any():
