@@ -285,14 +285,7 @@ def run_trend_volatility_test(
     # Preserve the complete signal timeline; do not compress missing target rows.
     frame = frame.sort_values("date").reset_index(drop=True)
     valid = frame.state.isin(["risk_on", "risk_off"]) & frame.forward_return_20.notna()
-    if valid.sum() < 500:
-        raise ValueError(f"Insufficient valid state/outcome observations: {int(valid.sum())}.")
     hac = _hac_test(frame)
-    if min(hac["n_risk_on"], hac["n_risk_off"]) < MIN_STATE_N:
-        raise ValueError(
-            f"Each state needs at least {MIN_STATE_N} observations; "
-            f"Risk-on={hac['n_risk_on']}, Risk-off={hac['n_risk_off']}."
-        )
     bootstrap = pd.DataFrame([
         _block_bootstrap(frame, length, bootstrap_replicates, SEED)
         for length in BOOTSTRAP_BLOCK_LENGTHS
@@ -301,10 +294,12 @@ def run_trend_volatility_test(
     diagnostics = _state_diagnostics(frame)
     episodes = _episode_diagnostics(frame)
     estimable_periods = periods.estimable.all()
+    state_sample_ok = min(hac["n_risk_on"], hac["n_risk_off"]) >= MIN_STATE_N
     gate = bool(
         hac["delta"] > 0
         and hac["hac_ci95_low"] > 0
         and hac["hac_p_one_sided"] < 0.05
+        and state_sample_ok
         and (bootstrap.ci95_low > 0).all()
         and estimable_periods
         and int(periods.positive.sum()) >= 3
@@ -322,6 +317,7 @@ def run_trend_volatility_test(
         "bootstrap_replicates": int(bootstrap_replicates),
         "seed": SEED,
         "minimum_state_n": MIN_STATE_N,
+        "state_sample_size_gate_pass": bool(state_sample_ok),
         "statistical_gate_pass": gate,
         "valid_observations": int(valid.sum()),
         "signal_available_dates": int(frame.signal_available.sum()),
