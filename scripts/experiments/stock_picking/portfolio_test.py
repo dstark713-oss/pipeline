@@ -361,21 +361,16 @@ def simulate_portfolio(
         opened_vintages = 0
         closed_vintages = 0
 
-        # Exit expired vintages. Retry locked positions on every later executable open.
+        # Collect due vintage exits. Net them against new buys by SECID so
+        # overlapping cohorts do not pay a fictitious sell-and-rebuy round trip.
+        sell_qty_by_name = np.zeros(len(names), dtype="float64")
         for signal_date, vintage in list(vintages.items()):
             if int(vintage["exit_position"]) > i:
                 continue
             qty = vintage["qty"]
             sell_mask = (qty > 1e-12) & raw_valid[i]
-            if sell_mask.any():
-                notionals = qty[sell_mask] * raw_values[i, sell_mask]
-                traded = float(notionals.sum())
-                cost = traded * cost_rate
-                cash += traded - cost
-                turnover_notional += traded
-                transaction_cost += cost
-                executed_trade_count += int(sell_mask.sum())
-                qty[sell_mask] = 0.0
+            sell_qty_by_name += np.where(sell_mask, qty, 0.0)
+            qty[sell_mask] = 0.0
             if np.any(qty > 1e-12):
                 locked_exit_positions += int((qty > 1e-12).sum())
             else:
@@ -383,41 +378,70 @@ def simulate_portfolio(
                 closed_vintages += 1
 
         # A close-date signal is first executable at the next source-session open.
-        if i in entries:
-            for signal_date, signal_weights in entries[i].items():
-                if signal_date in vintages:
-                    raise ValueError(f"Duplicate active vintage for {signal_date.date()}.")
-                unknown = set(signal_weights) - set(positions)
-                if unknown:
-                    raise ValueError(f"Signal contains securities without price columns: {sorted(unknown)[:5]}")
-                total_weight = float(sum(signal_weights.values()))
-                if not np.isfinite(total_weight) or total_weight <= 0 or total_weight > 1.0 + 1e-9:
-                    raise ValueError("Vintage weights must be positive and sum to at most 100%.")
-                # New sleeve is at most 1/20 NAV and never borrows to fund an entry.
-                requested_capital = pretrade_nav / HOLD_SESSIONS
-                capital = min(requested_capital, cash / (1.0 + cost_rate))
-                if capital < requested_capital:
-                    cash_constrained_entry_weight += (requested_capital - capital) / pretrade_nav
-                new_qty = np.zeros(len(names), dtype="float64")
-                if capital > 0:
-                    for secid, weight in signal_weights.items():
-                        j = positions[secid]
-                        if not raw_valid[i, j]:
-                            unfilled_entry_weight += float(weight) * capital / pretrade_nav
-                            continue
-                        notional = capital * float(weight)
-                        cost = notional * cost_rate
-                        cash -= notional + cost
-                        turnover_notional += notional
-                        transaction_cost += cost
-                        executed_trade_count += 1
-                        new_qty[j] += notional / raw_values[i, j]
-                if np.any(new_qty > 1e-12):
-                    vintages[signal_date] = {
-                        "qty": new_qty,
-                        "exit_position": i + HOLD_SESSIONS,
-                    }
-                    opened_vintages += 1
+        signal_events = entries.get(i, {})
+        if len(signal_events) > 1:
+            raise ValueError("More than one formation-date signal maps to a single execution session.")
+        new_signal_date = None
+        new_signal_weights: dict[str, float] = {}
+        new_weight_vector = np.zeros(len(names), dtype="float64")
+        missing_entry_weight = 0.0
+        if signal_events:
+            new_signal_date, new_signal_weights = next(iter(signal_events.items()))
+            if new_signal_date in vintages:
+                raise ValueError(f"Duplicate active vintage for {new_signal_date.date()}.")
+            unknown = set(new_signal_weights) - set(positions)
+            if unknown:
+                raise ValueError(f"Signal contains securities without price columns: {sorted(unknown)[:5]}")
+            total_weight = float(sum(new_signal_weights.values()))
+            if not np.isfinite(total_weight) or total_weight <= 0 or total_weight > 1.0 + 1e-9:
+                raise ValueError("Vintage weights must be positive and sum to at most 100%.")
+            for secid, weight in new_signal_weights.items():
+                j = positions[secid]
+                if raw_valid[i, j]:
+                    new_weight_vector[j] = float(weight)
+                else:
+                    missing_entry_weight += float(weight)
+
+        requested_capital = pretrade_nav / HOLD_SESSIONS if new_signal_date is not None else 0.0
+        sell_notional_by_name = sell_qty_by_name * np.where(raw_valid[i], raw_values[i], 0.0)
+
+        def cash_after_candidate(capital: float) -> tuple[float, np.ndarray, np.ndarray, float]:
+            buy_notional = capital * new_weight_vector
+            delta_value = buy_notional - sell_notional_by_name
+            candidate_cost = float(np.abs(delta_value).sum() * cost_rate)
+            candidate_cash = cash - float(delta_value.sum()) - candidate_cost
+            return candidate_cash, buy_notional, delta_value, candidate_cost
+
+        capital = requested_capital
+        if requested_capital > 0:
+            full_cash, _, _, _ = cash_after_candidate(requested_capital)
+            if full_cash < -1e-10:
+                low, high = 0.0, requested_capital
+                for _ in range(60):
+                    middle = (low + high) / 2.0
+                    candidate_cash, _, _, _ = cash_after_candidate(middle)
+                    if candidate_cash >= -1e-10:
+                        low = middle
+                    else:
+                        high = middle
+                capital = low
+            if capital < requested_capital:
+                cash_constrained_entry_weight = (requested_capital - capital) / pretrade_nav
+            unfilled_entry_weight = missing_entry_weight * capital / pretrade_nav
+
+        cash, buy_notional, delta_value, transaction_cost = cash_after_candidate(capital)
+        turnover_notional = float(np.abs(delta_value).sum())
+        executed_trade_count = int((np.abs(delta_value) > 1e-12).sum())
+        new_qty = np.divide(
+            buy_notional, raw_values[i],
+            out=np.zeros(len(names), dtype="float64"), where=raw_valid[i],
+        )
+        if new_signal_date is not None and np.any(new_qty > 1e-12):
+            vintages[new_signal_date] = {
+                "qty": new_qty,
+                "exit_position": i + HOLD_SESSIONS,
+            }
+            opened_vintages += 1
 
         if cash < -1e-8:
             raise ValueError(f"Cash became negative ({cash:.8g}); leverage is not permitted.")
