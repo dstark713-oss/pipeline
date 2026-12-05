@@ -135,3 +135,12 @@ Stage 5 is implemented:
 Frozen Stage 5 settings are recorded in `09_PANEL_DIRECTION_STAGE5_DESIGN.md`: primary HAC lag 59; sensitivity lags 119/239; circular within-fold moving-block bootstrap at 60/120/240 sessions, 1,000 replicates; Holm correction across the full 36-test primary family. Gate requires positive Brier Skill, positive HAC lower confidence bound, Holm p < .05, positive bootstrap lower bounds at all block lengths, at least 4/5 positive folds and positive leave-one-fold-out estimates.
 
 Next action: user runs `python -m unittest scripts.experiments.panel_direction.tests.test_inference -v` and `python -m scripts.experiments.panel_direction.run_stage5`, then pushes `PANEL_DIRECTION_STAGE5_INFERENCE_REPORT.md`. Stage 5 real-data results have not yet been executed or reviewed. No economic evaluation is allowed before the statistical gate is reviewed and passed.
+
+
+## DEBUG CHECKPOINT — Stage 5 validation bug fixed
+
+The first user real-data run exposed a validator bug, not a dataset issue. The input validator used one global OOS-key reference across all 36 candidates. Since OOS counts legitimately vary by horizon (Stage 3 totals: H5 2,737; H20 2,730; H60 2,710), the first H5/H20 comparison failed despite candidates being aligned within each horizon.
+
+Correction: key references are now scoped by horizon. Candidate key equality is checked among all model/spec combinations for the same H only. Synthetic tests now create different sample sizes across horizons and verify that this is accepted while a true within-horizon key mismatch is rejected.
+
+Commits: implementation 681a437998fd4ea5105f4b0b6d659a7ff41ae86c; regression test ede9bd4b2a7181311f9a79cace946646d4598676. The user must pull and run the focused tests before rerunning the real Stage 5 job. No tests were executed by the Research Agent runtime.
