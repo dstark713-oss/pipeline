@@ -149,3 +149,38 @@ This section supersedes the earlier “Next session: binary panel-direction mode
 
 ### Immediate next action
 Form a bounded, rationale-tagged feature pool for user review and external Claude audit. No code, run, or statistical/economic test until the feature pool/design is frozen and implementation explicitly authorized.
+
+
+## AUTHORITATIVE CURRENT PLAN — Panel Direction Tool (2026-12-06)
+
+This section supersedes earlier sequencing, including Market Risk State, shadow prospective, and the previous prohibition on implementation.
+
+### Operating contract
+- No repeated engineering/data inventory stage. Dataset inventory is already complete; fix concrete defects if surfaced.
+- No shadow-prospective stage. This is an inference tool for the portfolio agent, not a standalone trading model.
+- Assistant authors and commits code to main.
+- User runs locally after `git pull --ff-only origin main`, pushes generated human-readable reports/results, and Research Agent reads those reports.
+- Machine Parquet/SQLite outputs stay local and ignored.
+- Add runtime monitoring near the end, before freezing the final output contract. It must report degradation when invoked by the portfolio agent.
+
+### Frozen research design
+- Target: adjusted-price-only forward return of fixed formation-date PIT TOP50 cohort; initial equal weights; horizons 5/20/60 separately.
+- Dividend / total-return limitation documented.
+- Accepted pool: R(0,5), R(5,20), R(20,60), R(60,120), DD240, B20, S_xs, V60, V20/60, DownShare60, QS20, rho60. B20 retained as challenger. rho60 only after synthetic estimator validation.
+- EDA-informed but not EDA-exclusive feature governance; no privileged family, no trader folklore.
+- Logistic Regression and Gradient Boosting co-equal candidates.
+- Historical walk-forward, horizon-specific maturity/purge, train-only preprocessing, Brier Skill primary, dependence-aware inference and multiplicity correction.
+- Economic test only after statistical confirmation, and only on full Ridge TOP10 × panel-direction × exposure-orchestrator pipeline.
+- If no robust signal, close panel-direction branch and evaluate supported Ridge selector portfolio.
+
+### Implementation stages
+1. **Target and feature dataset construction:** implemented in `scripts/experiments/panel_direction/`. Builds one row per date/horizon target and one row per date feature matrix. User-run pending.
+2. **Walk-forward and baselines:** chronological folds, label maturity/purge, constant prevalence and simple sign baseline; freeze fold schedule and eligible observations.
+3. **Models:** Logistic Regression and Gradient Boosting as equal-status candidates; bounded predeclared configurations; OOS probability predictions.
+4. **Inference and statistical gate:** Brier Skill, log loss, calibration and directional diagnostics; HAC/block-bootstrap uncertainty; multiplicity correction; fold stability. No economic test unless gate passes.
+5. **Portfolio-agent tool integration contract:** deterministic input/output schema, model/version/feature provenance, explicit missing-data and fallback behavior; no trade execution.
+6. **Runtime monitoring:** build immediately before final output contract freeze. Report missing/invalid inputs, feature distribution drift, prediction distribution drift, matured-label calibration/performance degradation, stale model/schema versions, and overall health. Distinguish unavailable evidence from observed degradation.
+7. **Full-pipeline economic evaluation:** only after statistical gate and tool integration are ready; compare frozen Ridge selector with/without direction gate, including realistic execution, costs and cash yield.
+
+### Current checkpoint
+Stage 1/2 code is published. User must run the documented tests and dataset builder, then push the generated Markdown report. No full-data execution or empirical result is claimed. Next action after report review: fix any concrete surfaced issues, then implement walk-forward and baselines.
