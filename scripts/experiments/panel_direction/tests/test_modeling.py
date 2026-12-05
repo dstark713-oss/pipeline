@@ -23,6 +23,14 @@ class Stage4ModelingTests(unittest.TestCase):
   self.assertFalse(MODEL_CONFIGS["gradient_boosting"]["early_stopping"])
   self.assertEqual(MODEL_CONFIGS["gradient_boosting"]["random_state"],SEED)
   self.assertIsNone(_new_model("logistic_regression").class_weight)
+ def test_fixed_models_are_deterministic(self):
+  rng=np.random.default_rng(20261206)
+  x_train=rng.normal(size=(120,7)); x_test=rng.normal(size=(15,7))
+  y=(x_train[:,0]+0.2*x_train[:,1]>0).astype(int)
+  for name in MODEL_CANDIDATES:
+   first=_new_model(name); second=_new_model(name)
+   first.fit(x_train,y); second.fit(x_train,y)
+   np.testing.assert_allclose(_p_positive(first,x_test),_p_positive(second,x_test),rtol=0,atol=1e-12)
  def test_positive_class_probability_uses_label_mapping(self):
   class Dummy:
    classes_=np.array([1,0])
