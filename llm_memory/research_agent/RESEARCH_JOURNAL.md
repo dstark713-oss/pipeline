@@ -843,3 +843,29 @@ The user pushed `RIDGE_H20_PORTFOLIO_TEST_REPORT.md` (report commit `e68ce5a0412
 Review identified a bug only in the effective number of holdings diagnostic: it used `1 / sum(raw_NAV_weights^2)`, not normalized invested weights. This made the statistic explode during partial cash deployment; report had impossible mean effective-name counts (e.g. PIT TOP50 2,026 vs mean positions 45.9). Correct formula is `sum(weights)^2 / sum(weights^2)`. Fixed in `28c1518f6a0c05c3d611d37a3020b8a62015d418`, with synthetic regression test in `3c0a2c6d55e0c8a75697342d60bc9f2db167a619`. This does not affect NAV or any return/risk/turnover/cost metric, only effective holdings.
 
 Next checkpoint: user pulls, runs focused tests and repeats the portfolio runner, then pushes the corrected Markdown report. Do not rely on old effective holdings figures. The Research Agent has not independently run the tests or real-data rerun. No portfolio-agent tool/README, information audit or next research design until corrected report review.
+
+
+## 2026-12-06 | One-click RS/Ridge current-signal tool implemented
+
+### User decision
+The user approved the orchestrator architecture and clarified that both current signal generators and degradation monitoring had to be implemented as new components. The required UX is a single run.py that can be launched with the IDE Run button, without console arguments, and writes a fresh report under docs/tools/rs_ru_stocks/.
+
+### Implementation
+Committed on main:
+- scripts/tools/01_rs_ru_stocks/run.py
+- scripts/tools/01_rs_ru_stocks/orchestrator.py
+- scripts/tools/01_rs_ru_stocks/signals.py
+- scripts/tools/01_rs_ru_stocks/degradation.py
+- scripts/tools/01_rs_ru_stocks/tests/test_core.py
+- docs/tools/rs_ru_stocks/README.md
+
+The current signal builder reuses the approved Stage 4 feature builder and Ridge factory. It rebuilds H20 Target B labels from adjusted prices and fits the Stage 4 StandardScaler + Ridge(alpha=1000) estimator on complete-case training rows with label endpoints strictly before the current signal date. It computes the frozen RS 240/60 reference and Ridge prediction on the latest complete-case PIT cohort, then emits separate TOP10 lists.
+
+The monitor checks data freshness (PIT panel vs adjusted DB), current feature coverage, Ridge training sample size, score dispersion, and paired Stage 4 OOS Ridge-vs-RS Top-10 lift across trailing 63/126/252-date windows using wf1–wf4. The monitor never blends scores or sets portfolio weights. A stale or missing historical OOS artifact warns/degrades the Ridge monitor but does not silently suppress an otherwise generated list.
+
+Outputs:
+- Human report: docs/tools/rs_ru_stocks/latest.md
+- Machine latest/history: data/output/rs_ru_stocks/ (ignored local outputs)
+
+### Validation boundary
+The code is committed and inspected, but no local unit tests or full-data run have been executed by the assistant. Runtime validation remains pending the user's local IDE run. Do not claim successful signal generation until the generated report and run output are reviewed.

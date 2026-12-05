@@ -23,3 +23,7 @@ Committed code/docs define repository state; user-run local outputs are not inde
 Level 1 Stock Picking Stage 1 targets and Stage 2 features are committed. User reports Stage 2 execution passed. Stage 3 Temporal Splits & Baselines is approved and is the next implementation. See 05_NEXT_STEPS.md.
 
 Research context stays here. Business strategy and monetization framing may be referenced at a high level in biz, but technical research facts, experiment histories, model designs, results, checkpoints, and next-step research plans do not belong there.
+
+
+## Current status (2026-12-06)
+Level 1 Stage 5 supports Target B + Ridge H20 as the current selector candidate. The Ridge H20 portfolio test has been user-run and reviewed. The current operational task is the one-click RS/Ridge signal generator and degradation monitor; implementation is committed, but local runtime validation is pending. See 10_CURRENT_SIGNAL_TOOL.md.

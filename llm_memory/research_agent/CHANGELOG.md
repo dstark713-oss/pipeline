@@ -337,3 +337,11 @@ Added a proposed Stage 5 inference design covering date-level dependence-aware u
 - Removed classifier-only economic test. Economic evaluation is conditional on statistical gate and applies to full RS Ridge selector × panel-direction 100%/0% orchestrated pipeline.
 - If predictive gate fails, close panel-direction branch and proceed to RS Ridge portfolio evaluation.
 - Updated journal, cumulative knowledge and next-step handoff. No feature pool frozen, implementation or experiment run authorized.
+
+
+## 2026-12-06 | Current signal tool
+
+- Added the one-click RS 240/60 + Ridge Target B/H20 signal generator and source-specific degradation monitor under scripts/tools/01_rs_ru_stocks/.
+- Added user instructions under docs/tools/rs_ru_stocks/README.md.
+- Added the current operational checkpoint and updated the Research Agent memory index.
+- Runtime tests and full-data signal generation remain pending user execution; no generated local data/report was fabricated or committed.

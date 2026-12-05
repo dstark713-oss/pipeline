@@ -413,3 +413,31 @@ Corrected formula: `sum(position_weights)^2 / sum(position_weights^2)`, where po
 - Regression test: `3c0a2c6d55e0c8a75697342d60bc9f2db167a619`
 
 User must pull, rerun focused unit tests and the same portfolio runner, then push regenerated Markdown report. Until then, do not quote effective holdings values from the first report. All headline return/risk values above are unaffected by this formula correction. Do not start portfolio-agent tool/README or information audit until the corrected report is reviewed.
+
+
+---
+
+## 2026-12-06 update — current operational task: RS/Ridge signal tool
+
+The user approved the orchestrator design and requested implementation of a one-click current-signal tool. This section supersedes earlier statements in this file that portfolio evaluation was still deferred or that no current signal generator existed.
+
+Implementation is committed on main:
+- scripts/tools/01_rs_ru_stocks/run.py — IDE Run-button launcher; no CLI arguments.
+- scripts/tools/01_rs_ru_stocks/orchestrator.py — builds report and machine-readable package.
+- scripts/tools/01_rs_ru_stocks/signals.py — latest RS 240/60 and Ridge Target B/H20 signal generation.
+- scripts/tools/01_rs_ru_stocks/degradation.py — independent source health and historical OOS monitor.
+- scripts/tools/01_rs_ru_stocks/tests/test_core.py — pure-logic unit tests.
+- docs/tools/rs_ru_stocks/README.md — user instructions and status definitions.
+
+Behavior:
+1. Require the latest PIT panel date to equal the latest adjusted TQBR/EQBR database date. A stale panel blocks generation.
+2. Rebuild the existing approved feature matrix from adjusted prices.
+3. Compute RS 240/60 using the frozen Stage 4 reference feature.
+4. Rebuild Target B/H20 labels and fit the frozen Stage 4 Ridge estimator (StandardScaler + Ridge(alpha=1000)) on all complete-case rows whose H20 endpoint is strictly earlier than the current signal date.
+5. Score the latest complete-case PIT TOP50 cohort and emit independent TOP10 lists.
+6. Monitor current coverage, minimum training size, score degeneracy, and paired Stage 4 OOS Ridge-vs-RS Top-10 lift on wf1–wf4.
+7. Write docs/tools/rs_ru_stocks/latest.md; machine JSON/history stay under ignored data/output/rs_ru_stocks/.
+
+The historical OOS monitor is explicitly a warning diagnostic, not a live expected-return estimate. Existing Stage 4 OOS history may be stale; this can mark Ridge DEGRADED while still publishing its candidate list. One blocked source does not disable the other. No score blending, position sizing, order execution, or data refresh is performed.
+
+Validation status: code inspected and committed; assistant has not run local tests or the full-data signal generation because the local Parquet/SQLite data and project runtime are not available in this session. The user must pull main, run scripts/tools/01_rs_ru_stocks/tests/test_core.py (or unittest discovery), then click Run on scripts/tools/01_rs_ru_stocks/run.py. Do not describe the tool as runtime-validated until those results are reported.
