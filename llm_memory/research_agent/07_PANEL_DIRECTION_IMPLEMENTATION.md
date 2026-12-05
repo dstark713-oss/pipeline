@@ -121,3 +121,17 @@ Frozen fit count is 180 (2 algorithms × 6 specs × 3 horizons × 5 folds). Logi
 Stage 4 remains strictly descriptive/engineering output. No winner selection, predictive-skill inference, economics, or tuning is performed. The Research Agent has not executed the tests or real-data runner; do not claim either has passed.
 
 Next checkpoint: user pulls main, runs the Stage 4 test module and runner, and pushes the generated Markdown report. Review it before designing/executing Stage 5 inference. Runtime monitoring remains a later-stage requirement immediately before final output-contract freeze.
+
+
+## AUTHORITATIVE UPDATE — Stage 5 inference implementation published (2026-12-06)
+
+Stage 4 is accepted. Its 90 Logistic Regression warnings were all the scikit-learn FutureWarning about deprecated `penalty="l2"` under sklearn 1.9.0. No convergence warnings were reported; no Stage 4 refit is required. Remove the deprecated parameter in a later maintenance change, preserving L2 through the current default/explicit regularization configuration.
+
+Stage 5 is implemented:
+- `inference.py`: validates all 36 frozen candidates, shared OOS keys/labels/baselines, five folds and probability integrity; calculates Brier Skill, paired Brier-loss improvement, HAC inference, Holm correction, moving-block bootstrap, fold/LOO stability and secondary diagnostics.
+- `run_stage5.py`: runs inference from the existing local Stage 4 Parquet and writes the human-readable report.
+- `tests/test_inference.py`: synthetic tests cover Holm, HAC, deterministic bootstrap, fail-closed input validation and the full 36-comparison workflow.
+
+Frozen Stage 5 settings are recorded in `09_PANEL_DIRECTION_STAGE5_DESIGN.md`: primary HAC lag 59; sensitivity lags 119/239; circular within-fold moving-block bootstrap at 60/120/240 sessions, 1,000 replicates; Holm correction across the full 36-test primary family. Gate requires positive Brier Skill, positive HAC lower confidence bound, Holm p < .05, positive bootstrap lower bounds at all block lengths, at least 4/5 positive folds and positive leave-one-fold-out estimates.
+
+Next action: user runs `python -m unittest scripts.experiments.panel_direction.tests.test_inference -v` and `python -m scripts.experiments.panel_direction.run_stage5`, then pushes `PANEL_DIRECTION_STAGE5_INFERENCE_REPORT.md`. Stage 5 real-data results have not yet been executed or reviewed. No economic evaluation is allowed before the statistical gate is reviewed and passed.
