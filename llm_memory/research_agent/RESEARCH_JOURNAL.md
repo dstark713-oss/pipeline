@@ -728,3 +728,27 @@ Implemented the frozen Stage 4 training and OOS prediction layer:
 No tuning, calibration, model selection, p-values, uncertainty estimates, statistical gate or economics are performed in Stage 4. Stage 5 owns inference. Raw machine outputs remain local/ignored; user pushes the Markdown report.
 
 The Research Agent has not executed the test suite or the full-data runner. Implementation and synthetic test definitions are published, but test success and empirical output remain unverified. Next action is user execution and review of `PANEL_DIRECTION_STAGE4_MODEL_REPORT.md`.
+
+
+## 2026-12-06 | Panel-direction Stage 5 result — branch closed
+
+User executed Stage 5 on the frozen Stage 4 predictions and pushed:
+`docs/research/models/results/panel_direction/PANEL_DIRECTION_STAGE5_INFERENCE_REPORT.md`
+Report commit: `f0fc31a14d838ed70b3dcd27baedd7fcf842171e`.
+
+### Result
+- 98,124 OOS prediction rows validated across the full frozen family: 2 algorithms × 6 feature specifications × 3 horizons = 36 comparisons.
+- No candidate cleared the predeclared statistical gate.
+- All 36 Holm-adjusted primary p-values are 1.0; raw one-sided HAC p-values range from 0.46535 to 0.98282.
+- The least-bad candidate is Logistic Regression / Core + B20 / H=5: Brier Skill +0.00075, paired Brier improvement +0.00018, HAC(59) 95% lower bound -0.00397, raw p=0.46535, only 2/5 positive folds. It fails the gate decisively.
+- Every other candidate has negative Brier Skill. Gradient boosting is consistently weaker than the prevalence baseline in this run.
+- Diagnostic BSS versus sign-last-block is positive in the displayed top rows, but this is not the primary comparator and does not override the null result against the stronger fold-specific prevalence baseline.
+- No economic evaluation, portfolio simulation or trading rule was run.
+
+### Decision
+Close the panel-direction predictive-model branch. Do not tune, add features, change thresholds, invent another regime proxy, or rescue a near-zero candidate. This is a genuine negative result for the frozen target/features/models/splits, not proof that all possible market-state information is useless.
+
+Proceed to the supported Level 1 selector as the fallback research line: Target B + Ridge, H=20. The next work is to define the portfolio evaluation of that selector, with a separate frozen design and explicit execution, turnover, costs, cash yield and benchmark treatment before any full-data run. Do not start a portfolio simulation ad hoc.
+
+### Implementation/reporting note
+Review of the report found a harmless but incorrect metadata duplication: `HAC_SENSITIVITY_LAGS` included the primary lag 59, so the report listed sensitivity lags as 59/119/239 even though the frozen design specifies only 119/239 as sensitivities. The primary HAC(59), p-values and gate are unaffected. Corrected the implementation to `(119, 239)` and added a regression test in commits `ff642ab247994d0f8743147b1cde7dbc519c7e25` and `158564a550b928674b8fb423cd45f803d7df613b`. User should pull, run the focused tests and rerun Stage 5 from the existing prediction Parquet to regenerate the report with accurate sensitivity metadata. The Research Agent has not run the local tests or rerun Stage 5.
