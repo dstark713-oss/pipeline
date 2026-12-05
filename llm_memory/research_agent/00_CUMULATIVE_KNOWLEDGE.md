@@ -486,3 +486,7 @@ The frozen panel-direction model family produced 98,124 OOS predictions across 3
 The approved fallback is portfolio evaluation of the supported Level 1 Target B + Ridge H=20 selector. Design that evaluation separately before any run; include realistic execution timing, turnover, transaction costs, cash yield and appropriate benchmarks. No portfolio result is established by the selector's ranking inference alone.
 
 The Stage 5 report initially listed HAC sensitivity lags as 59/119/239 due to a duplicate primary lag in metadata. The frozen design's actual sensitivities are 119/239, with primary lag 59. Code and regression test were corrected in commits ff642ab247994d0f8743147b1cde7dbc519c7e25 and 158564a550b928674b8fb423cd45f803d7df613b. Primary test statistics and gate outcome are unchanged; regenerate the report after pulling the fix.
+
+
+## 2026-12-06 — Trend × Volatility Gate
+One final regime hypothesis is approved for statistical testing only: Risk-on iff trailing 20-session compounded daily PIT panel return is positive and Stage 1/2 V20/V60 is at or below its prior-756-session 80th percentile. Test H=20 forward return of the fixed formation-date PIT TOP50 cohort. Use HAC lag 59, circular block bootstrap 60/120/240, four chronological stability periods and leave-one-period-out checks. No portfolio test or trading rule is included. See `docs/research/models/TREND_VOLATILITY_GATE_DESIGN_01.md`. The panel-direction ML branch remains closed.
