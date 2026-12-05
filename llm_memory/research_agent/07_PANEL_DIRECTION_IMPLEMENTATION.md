@@ -144,3 +144,16 @@ The first user real-data run exposed a validator bug, not a dataset issue. The i
 Correction: key references are now scoped by horizon. Candidate key equality is checked among all model/spec combinations for the same H only. Synthetic tests now create different sample sizes across horizons and verify that this is accepted while a true within-horizon key mismatch is rejected.
 
 Commits: implementation 681a437998fd4ea5105f4b0b6d659a7ff41ae86c; regression test ede9bd4b2a7181311f9a79cace946646d4598676. The user must pull and run the focused tests before rerunning the real Stage 5 job. No tests were executed by the Research Agent runtime.
+
+
+## 2026-12-06 — Trend × Volatility Gate statistical experiment
+
+The user approved one final simple regime hypothesis after the panel-direction ML branch failed its statistical gate. The approved experiment is not a portfolio or Ridge test.
+
+Frozen design: `docs/research/models/TREND_VOLATILITY_GATE_DESIGN_01.md`.
+Implementation:
+- `regime_gate.py`: PIT trend/volatility state construction, H=20 conditional mean difference, HAC lag 59, circular moving-block bootstrap, four-period and leave-one-period-out stability, descriptive state and episode diagnostics, frozen gate.
+- `run_trend_volatility_gate.py`: reads existing Stage 1/2 target and feature Parquets, uses the existing read-only adjusted-price loader and PIT membership to reconstruct the daily panel return series, and writes local outputs plus a human-readable report.
+- `tests/test_regime_gate.py`: synthetic chronology/no-lookahead, state rule, index validation, positive-effect/bootstrap determinism and horizon fail-closed checks.
+
+No tests or real-data execution have been run by the Research Agent. User execution and report review are the next checkpoint. No portfolio or trading rule is authorized by a statistical pass; it only permits a separately designed full Ridge TOP10 × state-gate × exposure economic evaluation.
