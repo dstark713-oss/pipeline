@@ -834,3 +834,12 @@ After the Trend × Volatility Gate failed, the user directed the Research Agent 
 Implementation and synthetic tests are published, but the Research Agent has not executed them or run the real-data portfolio test. GitHub Actions has zero workflow runs. User must pull, run the focused unittest module, run the portfolio runner, and push only the Markdown report. Review the report before proceeding.
 
 After the report is reviewed, regardless of outcome, the next sequence is: implement portfolio-agent tool and README; conduct information audit and encode verified findings/limitations in portfolio-agent context; then design the next research line. No tool/README or new research work is in scope before this portfolio result.
+
+
+## 2026-12-06 | Ridge portfolio report reviewed — concentration diagnostic bug
+
+The user pushed `RIDGE_H20_PORTFOLIO_TEST_REPORT.md` (report commit `e68ce5a04121e78e14b958f503e5e689b4cdbf00`). Headline results: 1,904 signal dates from 2016-01-13 to 2024-10-10; Ridge TOP10 CAGR 18.43% gross, 17.59% at 10 bps/side, 14.31% at 50 bps/side; max drawdown -31.46% gross and -32.20% at 50 bps; worst session -8.3%; worst 20/60-session returns -27.7%/-28.8% at 10 bps. At 10 bps, matched RS TOP10 CAGR 15.76%, vol 19.68%, max DD -35.31%; PIT TOP50 CAGR 7.12%, vol 14.88%, max DD -31.83%. Ridge therefore outperforms both reported comparators on return and has lower vol/max DD than matched RS, while remaining materially drawdown-prone.
+
+Review identified a bug only in the effective number of holdings diagnostic: it used `1 / sum(raw_NAV_weights^2)`, not normalized invested weights. This made the statistic explode during partial cash deployment; report had impossible mean effective-name counts (e.g. PIT TOP50 2,026 vs mean positions 45.9). Correct formula is `sum(weights)^2 / sum(weights^2)`. Fixed in `28c1518f6a0c05c3d611d37a3020b8a62015d418`, with synthetic regression test in `3c0a2c6d55e0c8a75697342d60bc9f2db167a619`. This does not affect NAV or any return/risk/turnover/cost metric, only effective holdings.
+
+Next checkpoint: user pulls, runs focused tests and repeats the portfolio runner, then pushes the corrected Markdown report. Do not rely on old effective holdings figures. The Research Agent has not independently run the tests or real-data rerun. No portfolio-agent tool/README, information audit or next research design until corrected report review.
