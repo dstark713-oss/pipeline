@@ -81,6 +81,20 @@ class RidgePortfolioTest(unittest.TestCase):
         self.assertAlmostEqual(float(path.loc[10, "gross_exposure"]), 0.05)
         self.assertAlmostEqual(float(path.loc[22, "gross_exposure"]), 0.0)
 
+    def test_effective_names_is_normalized_by_invested_exposure(self):
+        opens = pd.DataFrame(
+            {"A": [10.0] * 25, "B": [20.0] * 25},
+            index=self.calendar[:25],
+        )
+        signals = {self.calendar[0]: {"A": 0.5, "B": 0.5}}
+        path = simulate_portfolio(
+            opens, self.calendar[:25], signals, cost_bps_per_side=0.0, strategy="test"
+        )
+        # The first vintage invests only 5% of NAV. Its two equally weighted
+        # holdings still have an effective count of two, not 800.
+        self.assertAlmostEqual(float(path.loc[1, "gross_exposure"]), 0.05)
+        self.assertAlmostEqual(float(path.loc[1, "effective_names"]), 2.0)
+
     def test_unexecutable_entry_slice_stays_in_cash(self):
         opens = pd.DataFrame(
             {
