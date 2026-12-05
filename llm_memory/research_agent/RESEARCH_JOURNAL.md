@@ -752,3 +752,31 @@ Proceed to the supported Level 1 selector as the fallback research line: Target 
 
 ### Implementation/reporting note
 Review of the report found a harmless but incorrect metadata duplication: `HAC_SENSITIVITY_LAGS` included the primary lag 59, so the report listed sensitivity lags as 59/119/239 even though the frozen design specifies only 119/239 as sensitivities. The primary HAC(59), p-values and gate are unaffected. Corrected the implementation to `(119, 239)` and added a regression test in commits `ff642ab247994d0f8743147b1cde7dbc519c7e25` and `158564a550b928674b8fb423cd45f803d7df613b`. User should pull, run the focused tests and rerun Stage 5 from the existing prediction Parquet to regenerate the report with accurate sensitivity metadata. The Research Agent has not run the local tests or rerun Stage 5.
+
+
+## 2026-12-06 | Trend × Volatility Gate implementation
+
+### User decision
+The user approved a single pre-registered conditional-return test before any portfolio management or trading-rule discussion. The purpose is to establish statistical evidence of a panel state without portfolio simulation.
+
+### Frozen hypothesis
+Risk-on is defined by positive trailing 20-session compounded daily PIT panel return and a current Stage 1/2 V20/V60 ratio no higher than its prior 756-session 80th percentile. The current date is excluded from the threshold; the complete 756-session history is required. Risk-off is the complement when inputs are available; missing signal inputs remain unavailable.
+
+The outcome is the existing H=20 forward equal-weight adjusted-price return of the formation-date PIT TOP50 cohort fixed at signal date, retained at >=80% endpoint coverage. This differs intentionally from the daily reconstituted PIT panel return series used for the trailing trend.
+
+Primary estimand: mean H20 forward return in Risk-on minus Risk-off. One-sided H0 <= 0 vs H1 > 0. No other horizons, thresholds or state definitions are tested.
+
+Inference: HAC/Newey-West lag 59; circular moving-block bootstrap 1,000 replicates at 60/120/240 sessions; four chronological periods and leave-one-period-out stability. Gate requires positive effect, positive HAC 95% lower bound, one-sided p < .05, positive bootstrap lower bounds, at least 3/4 positive estimable periods, all LOO estimates positive and at least 100 observations per state. One primary hypothesis means no Holm family correction is required.
+
+### Implementation
+Published on main:
+- `docs/research/models/TREND_VOLATILITY_GATE_DESIGN_01.md`
+- `scripts/experiments/panel_direction/regime_gate.py`
+- `scripts/experiments/panel_direction/run_trend_volatility_gate.py`
+- `scripts/experiments/panel_direction/tests/test_regime_gate.py`
+- Updated panel-direction README with exact run instructions.
+
+No portfolio simulation, Ridge conditioning, exposure or trading rule is included. Same broad market history has been examined previously; a pass is not independent replication or investable net alpha.
+
+### Next checkpoint
+User pulls main, runs the focused synthetic test module and the real-data runner, then pushes only `docs/research/models/results/panel_direction/TREND_VOLATILITY_GATE_STATISTICAL_REPORT.md`. Raw machine outputs remain local/ignored. Research Agent has not run tests or the empirical analysis and must not claim success until the user supplies the report.
