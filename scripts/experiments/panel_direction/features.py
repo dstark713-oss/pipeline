@@ -45,7 +45,7 @@ def build_features(membership,prices,returns):
     m=membership.copy()
     m["tradedate"]=pd.to_datetime(m["tradedate"]); m["secid"]=m["secid"].astype(str).str.upper()
     if m.duplicated(["tradedate","secid"]).any(): raise ValueError("Duplicate PIT membership date/SECID rows.")
-    panel_ret=_panel_return_series(m,returns)
+    panel_ret=_panel_return_series(m,returns).reindex(returns.index)
     vol20=panel_ret.rolling(20,min_periods=16).std()*np.sqrt(252)
     vol60=panel_ret.rolling(60,min_periods=48).std()*np.sqrt(252)
     dates=pd.DatetimeIndex(prices.index); posmap={pd.Timestamp(d):i for i,d in enumerate(dates)}
@@ -60,7 +60,7 @@ def build_features(membership,prices,returns):
         row["r_5_20"]=_cohort_return(prices,names,pos,5,20)
         row["r_20_60"]=_cohort_return(prices,names,pos,20,60)
         row["r_60_120"]=_cohort_return(prices,names,pos,60,120)
-        row["dd240"]=_cohort_stat(prices,names,pos,240,lambda x: np.mean(x)) if False else np.nan
+        row["dd240"]=np.nan
         # Mean constituent drawdown from each constituent's trailing 240-session high.
         start=pos-239
         if start>=0:
@@ -70,7 +70,7 @@ def build_features(membership,prices,returns):
             row["dd240"]=float(dd.mean()) if len(dd)>=np.ceil(len(names)*FEATURE_MIN_COVERAGE) else np.nan
         row["b20"]=_cohort_stat(prices,names,pos,20,lambda x: np.mean(x>0))
         histret=returns.iloc[max(0,pos-59):pos+1][names]
-        mads=histret.apply(lambda x:_mad(x.to_numpy()),axis=1)
+        mads=histret.apply(lambda x:_mad(x.to_numpy()) if x.notna().sum()>=np.ceil(len(names)*FEATURE_MIN_COVERAGE) else np.nan,axis=1)
         ref=float(mads.median()) if mads.notna().sum()>=48 else np.nan
         curmad=float(mads.iloc[-1]) if len(mads) else np.nan
         row["s_xs"]=float(np.log(curmad/ref)) if np.isfinite(curmad) and curmad>0 and np.isfinite(ref) and ref>0 else np.nan
