@@ -84,6 +84,15 @@ class Stage4ModelingTests(unittest.TestCase):
    d=Path(tmp); _,manifest=self._write_stage3(d,targets,features)
    bad=manifest.copy(); bad.loc[0,"test_n"]+=1; bad.to_csv(d/"walk_forward_folds.csv",index=False)
    with self.assertRaisesRegex(ValueError,"fold manifest mismatch"): verify_stage3_artifacts(targets,features,d)
+ def test_baseline_mismatch_fails_closed(self):
+  targets,features=synthetic_inputs()
+  with tempfile.TemporaryDirectory() as tmp:
+   d=Path(tmp); self._write_stage3(d,targets,features)
+   base=pd.read_parquet(d/"baseline_oos_predictions.parquet")
+   base.loc[0,"p_up_prevalence"]=0.123456
+   base.to_parquet(d/"baseline_oos_predictions.parquet",index=False)
+   with self.assertRaisesRegex(ValueError,"baseline OOS predictions mismatch"):
+    verify_stage3_artifacts(targets,features,d)
  def test_assignment_mismatch_fails_closed(self):
   targets,features=synthetic_inputs()
   with tempfile.TemporaryDirectory() as tmp:
