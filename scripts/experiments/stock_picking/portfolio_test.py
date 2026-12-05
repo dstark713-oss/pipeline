@@ -465,9 +465,14 @@ def simulate_portfolio(
             out=np.zeros(len(names), dtype="float64"), where=nav > 0,
         )
         positive_weights = weights_now[weights_now > 1e-12]
+        # Effective number of names must use weights normalized by invested
+        # exposure. Using raw NAV weights makes the statistic explode while
+        # the portfolio is partially in cash during the initial ramp or gaps.
+        invested_weight = float(positive_weights.sum())
+        squared_weight_sum = float(np.square(positive_weights).sum())
         effective_names = (
-            float(1.0 / np.square(positive_weights).sum())
-            if len(positive_weights) and np.square(positive_weights).sum() > 0 else 0.0
+            invested_weight**2 / squared_weight_sum
+            if len(positive_weights) and squared_weight_sum > 0 else 0.0
         )
         stale_value = float(np.dot(total_qty[stale_values[i]], mark[stale_values[i]]))
         rows.append({
