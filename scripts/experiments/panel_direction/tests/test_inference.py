@@ -44,7 +44,8 @@ class Stage5InferenceTests(unittest.TestCase):
         self.assertEqual(a,b)
         self.assertGreater(a["bss_ci95_low"],0)
     def test_prediction_validation_requires_exact_family_and_keys(self):
-        frame=synthetic_predictions()
+        n_per_fold=30
+        frame=synthetic_predictions(n_per_fold=n_per_fold)
         checked=_validate_predictions(frame)
         self.assertEqual(checked[["model_name","feature_spec","horizon"]].drop_duplicates().shape[0],36)
         bad=frame.copy()
