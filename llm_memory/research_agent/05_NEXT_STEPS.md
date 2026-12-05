@@ -337,3 +337,19 @@ python -m scripts.experiments.panel_direction.run_trend_volatility_gate
 The runner consumes existing Stage 1/2 Parquets and the established read-only price loader; it does not rebuild upstream datasets. Push only `TREND_VOLATILITY_GATE_STATISTICAL_REPORT.md`; raw machine outputs remain local/ignored. Research Agent must review the real-data report before deciding whether the gate passed. No tests or empirical run have been independently executed by the Research Agent.
 
 If the gate fails, close this regime hypothesis and keep Ridge as an analytical selector without a validated panel-state signal. If it passes, the only next permitted step is to design (not automatically run) a separate full-pipeline economic test: frozen Ridge TOP10 × state gate × exposure, with execution, costs, cash yield and benchmarks.
+
+
+## AUTHORITATIVE RESULT — Trend × Volatility Gate closed (2026-12-06)
+
+The user pushed and the Research Agent reviewed `docs/research/models/results/panel_direction/TREND_VOLATILITY_GATE_STATISTICAL_REPORT.md`.
+
+- Valid observations: 2,126; signal-available dates: 2,154.
+- Risk-on 1,007; Risk-off 1,119; mean H20 difference +0.00616950.
+- HAC(59) 95% CI [-0.00860159, +0.02094060], one-sided p=0.20649981.
+- Bootstrap 95% CIs for blocks 60/120/240 all cross zero.
+- Chronological periods: 0/0 in period 1; 34/19 in period 2 (not estimable); period 3 delta -0.00102227; period 4 delta +0.01493556. LOO excluding period 4 gives -0.00140664.
+- Predeclared gate FAILS on inference and temporal stability. Do not alter periods, tune thresholds, try HMM/PCA, or create a replacement rule to rescue this result.
+- The Research Agent reviewed the report and implementation but did not independently execute local tests or reproduce the full-data run.
+
+### Next action
+Close the regime hypothesis. Keep Target B + Ridge H20 as an analytical selector, without a validated regime gate. Prepare a separate frozen design for a Ridge-only portfolio evaluation, specifying execution timing, rebalance/holding protocol, turnover, transaction costs, cash yield, benchmarks and risk metrics. Do not run an ad hoc simulation. The historical data reuse and adjusted-price/dividend limitations remain explicit.
