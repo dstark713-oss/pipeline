@@ -19,9 +19,14 @@ class Stage4ModelingTests(unittest.TestCase):
  def test_frozen_model_family_and_parameters(self):
   self.assertEqual(tuple(MODEL_CANDIDATES),("logistic_regression","gradient_boosting"))
   self.assertEqual(len(MODEL_FEATURE_SPECS),6); self.assertEqual(MODEL_CONFIGS["logistic_regression"]["C"],1.0)
-  self.assertEqual(MODEL_CONFIGS["logistic_regression"]["max_iter"],2000)
-  self.assertFalse(MODEL_CONFIGS["gradient_boosting"]["early_stopping"])
-  self.assertEqual(MODEL_CONFIGS["gradient_boosting"]["random_state"],SEED)
+  self.assertEqual(MODEL_CONFIGS["logistic_regression"],{
+   "class":"LogisticRegression","penalty":"l2","C":1.0,"solver":"lbfgs",
+   "max_iter":2000,"tol":1e-4,"class_weight":None,
+   "preprocessing":"median_imputation+standard_scaling"})
+  self.assertEqual(MODEL_CONFIGS["gradient_boosting"],{
+   "class":"HistGradientBoostingClassifier","loss":"log_loss","learning_rate":0.05,
+   "max_iter":100,"max_leaf_nodes":7,"min_samples_leaf":50,"l2_regularization":1.0,
+   "early_stopping":False,"random_state":SEED,"preprocessing":"median_imputation"})
   self.assertIsNone(_new_model("logistic_regression").class_weight)
  def test_fixed_models_are_deterministic(self):
   rng=np.random.default_rng(20261206)
@@ -67,6 +72,11 @@ class Stage4ModelingTests(unittest.TestCase):
    self.assertTrue(np.isfinite(pred.p_up_model).all())
    self.assertFalse(pred.duplicated(["model_name","feature_spec","horizon","fold","date"]).any())
    self.assertTrue(pred[["p_up_prevalence","p_up_sign_last_block"]].notna().all().all())
+   baseline=build_baseline_oos_predictions(targets,features,build_validation_plan(targets)[0])
+   sample=pred.loc[pred.model_name.eq("logistic_regression") & pred.feature_spec.eq("core")]
+   joined=sample.merge(baseline,on=["horizon","fold","date"],suffixes=("_model","_stage3"),validate="one_to_one")
+   np.testing.assert_allclose(joined.p_up_prevalence_model,joined.p_up_prevalence_stage3,rtol=0,atol=0)
+   np.testing.assert_allclose(joined.p_up_sign_last_block_model,joined.p_up_sign_last_block_stage3,rtol=0,atol=0)
    self.assertTrue(result["prediction_path"].exists())
  def test_manifest_mismatch_fails_closed(self):
   targets,features=synthetic_inputs()
