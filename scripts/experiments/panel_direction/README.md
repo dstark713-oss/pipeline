@@ -62,3 +62,28 @@ Human report to push:
 - `docs/research/models/results/panel_direction/PANEL_DIRECTION_STAGE3_VALIDATION_REPORT.md`
 
 Do not commit raw Parquet/SQLite outputs. Push only the generated Markdown report. Research Agent reviews it before Stage 4 model training.
+
+
+## Stage 4 — Frozen model training and OOS probabilities
+
+Stage 4 consumes the Stage 1/2 datasets and the persisted Stage 3 validation artifacts. Before fitting, it reconstructs Stage 3 and verifies the fold manifest, exact date-level train/purge/OOS assignments, and baseline predictions. Any mismatch fails closed.
+
+The frozen run performs exactly 180 fits: 2 algorithms × 6 feature specifications × 3 horizons × 5 folds. Logistic Regression and HistGradientBoostingClassifier use the fixed parameters in modeling.py. All imputation and scaling are fit within each training fold only. No tuning, calibration, model selection, significance testing, or economic evaluation occurs here.
+
+Run from repository root (PowerShell):
+
+```powershell
+git pull --ff-only origin main
+python -m unittest scripts.experiments.panel_direction.tests.test_modeling -v
+python -m scripts.experiments.panel_direction.run_stage4
+```
+
+Local, ignored outputs:
+- `data/interim/panel_direction/model_predictions.parquet`
+- `data/interim/panel_direction/model_fit_manifest.csv`
+- `data/interim/panel_direction/stage4_run_metadata.json`
+
+Human report to push:
+- `docs/research/models/results/panel_direction/PANEL_DIRECTION_STAGE4_MODEL_REPORT.md`
+
+The report is an execution and artifact-integrity record only. Do not interpret descriptive probabilities as evidence of predictive skill. Stage 5 owns Brier Skill, log loss, calibration, dependence-aware inference and multiplicity correction. Raw machine outputs remain local and ignored.
