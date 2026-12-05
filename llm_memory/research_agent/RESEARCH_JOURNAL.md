@@ -806,3 +806,31 @@ The report's key numbers and gate decision are consistent with the frozen implem
 
 ### Next research line
 Keep Level 1 Target B + Ridge H20 as an analytical selector, not yet a validated portfolio strategy. The next legitimate step is a separate, frozen design for a Ridge-only portfolio evaluation (no regime overlay), with execution timing, rebalance/holding protocol, turnover, costs, cash yield, benchmarks and risk metrics specified before any full-data run. Do not run an ad hoc simulation.
+
+
+## 2026-12-06 | Ridge H20 direct portfolio risk test implemented
+
+### User decision
+After the Trend × Volatility Gate failed, the user directed the Research Agent to proceed directly with a portfolio test of Target B + Ridge H20. The question is how dangerous the supported selector is under direct trading, not whether its cross-sectional ranking is statistically significant again. User explicitly restricted current scope to this portfolio test only.
+
+### Frozen implementation
+- Use Stage 4 combined security-level predictions, Target B / Ridge / H20, OOS folds wf1-wf4 only. Exclude final_lockbox due prior inspection.
+- Select TOP10 by predicted future percentile; target_value is never used for selection.
+- Compare against matched frozen RS 240/60 TOP10 and equal-weight full PIT cohort (up to 50 names), with cash at zero as a floor reference.
+- Signal close t, execute adjusted open t+1. Build up to 20 overlapping buy-and-hold vintages, each up to 1/20 current NAV and held 20 open-to-open intervals. No intra-vintage rebalance; missing signal vintages and unexecutable entry slices remain cash.
+- Net overlapping exit/entry quantities by SECID before charging transaction costs. Costs are charged on actual net notional at 0/5/10/25/50 bps per side.
+- Retry locked exits when executable prices return; terminal marking uses the existing 60-session-after-last-valid-open policy. No leverage.
+- Report drawdown, tail loss, turnover, costs, concentration, stale/locked exposure and matched benchmark comparisons. Adjusted prices omit cash dividend reinvestment; no market impact, taxes, cash yield or capacity model.
+
+### Files
+- Design: `docs/research/models/RIDGE_H20_PORTFOLIO_TEST_DESIGN_01.md`
+- Engine: `scripts/experiments/stock_picking/portfolio_test.py`
+- Runner: `scripts/experiments/stock_picking/cli/evaluate_ridge_portfolio.py`
+- Tests: `scripts/experiments/stock_picking/tests/test_portfolio_test.py`
+- Report path: `docs/research/models/results/stock_picking/RIDGE_H20_PORTFOLIO_TEST_REPORT.md`
+- Local machine outputs: `data/interim/stock_picking/portfolio_test/`
+
+### Verification boundary and next checkpoint
+Implementation and synthetic tests are published, but the Research Agent has not executed them or run the real-data portfolio test. GitHub Actions has zero workflow runs. User must pull, run the focused unittest module, run the portfolio runner, and push only the Markdown report. Review the report before proceeding.
+
+After the report is reviewed, regardless of outcome, the next sequence is: implement portfolio-agent tool and README; conduct information audit and encode verified findings/limitations in portfolio-agent context; then design the next research line. No tool/README or new research work is in scope before this portfolio result.
