@@ -125,7 +125,7 @@ Next checkpoint: user pulls main, runs the Stage 4 test module and runner, and p
 
 ## AUTHORITATIVE UPDATE — Stage 5 inference implementation published (2026-12-06)
 
-Stage 4 is accepted. Its 90 Logistic Regression warnings were all the scikit-learn FutureWarning about deprecated `penalty="l2"` under sklearn 1.9.0. No convergence warnings were reported; no Stage 4 refit is required. Remove the deprecated parameter in a later maintenance change, preserving L2 through the current default/explicit regularization configuration.
+Stage 4 is accepted. Its 90 Logistic Regression warnings were all the scikit-learn FutureWarning about deprecated `penalty="l2"` under sklearn 1.9.0. No convergence warnings were reported; no Stage 4 refit is required. The deprecation was subsequently removed from `modeling.py` by replacing `penalty="l2"` with the equivalent `l1_ratio=0`; the frozen-configuration test was updated. This is a parameterization cleanup, not a model change, and does not require rerunning the already-generated Stage 4 predictions.
 
 Stage 5 is implemented:
 - `inference.py`: validates all 36 frozen candidates, shared OOS keys/labels/baselines, five folds and probability integrity; calculates Brier Skill, paired Brier-loss improvement, HAC inference, Holm correction, moving-block bootstrap, fold/LOO stability and secondary diagnostics.
