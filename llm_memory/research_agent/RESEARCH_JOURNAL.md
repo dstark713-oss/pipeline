@@ -695,3 +695,6 @@ Code and synthetic tests are published. The Research Agent has not executed the 
 
 ### Research-wide multiplicity
 The Stage 4/5 interpretation must correct across the complete pre-specified model/feature/horizon family and separately account for already viewed EDA2 and Level 2 evidence. Do not present previously inspected evidence as fresh independent discovery.
+
+
+Stage 3 reproducibility refinement: the runner also persists `fold_assignments.csv`, with exact per-fold train, purged and OOS date membership. The fold manifest now includes train, purge and test date boundaries. This makes the eligible observations auditable rather than relying only on reconstructing the split rule later.
