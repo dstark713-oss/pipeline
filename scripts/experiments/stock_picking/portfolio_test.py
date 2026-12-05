@@ -558,6 +558,7 @@ def render_portfolio_report(
         f"- Signal dates used: {metadata['signal_dates_used']:,}; right-censored dates excluded: {metadata['right_censored_signal_dates_excluded']:,}.",
         f"- OOS folds: {', '.join(metadata['fold_ids'])}; final_lockbox excluded.",
         f"- Signal window: {metadata['prediction_date_start']} to {metadata['prediction_date_end']}.",
+        f"- Post-exit marking tail available: {metadata['post_exit_marking_sessions']} source sessions.",
         "- Target values were not used for portfolio selection; only OOS predictions determined Ridge TOP10.",
         "- Return, volatility, drawdown, exposure and VaR/CVaR figures are decimal fractions (0.10 = 10%).",
         "",
