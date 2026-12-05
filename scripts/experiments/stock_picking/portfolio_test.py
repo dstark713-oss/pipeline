@@ -333,6 +333,7 @@ def simulate_portfolio(
         transaction_cost = 0.0
         locked_exit_positions = 0
         unfilled_entry_weight = 0.0
+        executed_trade_count = 0
         cash_constrained_entry_weight = 0.0
         opened_vintages = 0
         closed_vintages = 0
@@ -350,6 +351,7 @@ def simulate_portfolio(
                 cash += traded - cost
                 turnover_notional += traded
                 transaction_cost += cost
+                executed_trade_count += int(sell_mask.sum())
                 qty[sell_mask] = 0.0
             if np.any(qty > 1e-12):
                 locked_exit_positions += int((qty > 1e-12).sum())
@@ -385,6 +387,7 @@ def simulate_portfolio(
                         cash -= notional + cost
                         turnover_notional += notional
                         transaction_cost += cost
+                        executed_trade_count += 1
                         new_qty[j] += notional / raw_values[i, j]
                 if np.any(new_qty > 1e-12):
                     vintages[signal_date] = {
@@ -425,6 +428,7 @@ def simulate_portfolio(
             "stale_exposure": stale_value / nav,
             "turnover_notional": turnover_notional / pretrade_nav,
             "transaction_cost": transaction_cost,
+            "executed_trade_count": executed_trade_count,
             "execution_blocked": bool(
                 locked_exit_positions or unfilled_entry_weight > 0 or cash_constrained_entry_weight > 0
             ),
@@ -506,6 +510,7 @@ def portfolio_metrics(path: pd.DataFrame) -> dict:
         "closed_vintages": int(path["closed_vintages"].sum()),
         "mean_active_vintages": float(path["active_vintages"].mean()),
         "executed_trades_days": int((path["turnover_notional"] > 1e-12).sum()),
+        "executed_trade_count": int(path["executed_trade_count"].sum()),
         "mean_positions": float(path["n_positions"].mean()),
         "mean_effective_names": float(path["effective_names"].mean()),
         "max_single_name_weight": float(path["max_single_name_weight"].max()),
