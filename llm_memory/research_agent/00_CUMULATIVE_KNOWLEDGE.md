@@ -443,3 +443,16 @@ Methodological requirements: chronological walk-forward, horizon-specific label 
 
 The previous Market Risk State / MAD persistence idea is superseded as the immediate Level 2 direction, but remains historical research context, not a validated regime model.
 
+
+
+## AUTHORITATIVE UPDATE — Panel-direction model feature governance (2026-12-05)
+
+This supersedes the earlier panel-direction proposal's implicit emphasis on momentum and its suggestion that boosting is only a challenger.
+
+- Feature universe: not EDA-only. EDA-derived candidates are included where relevant, while principled candidates may also be proposed from mathematical/statistical structure or explicit mechanisms. EDA is evidence, not an exhaustive catalogue of possible predictors.
+- Equal treatment: no feature family has an automatic privilege. Momentum is neither banned nor presumed useful; it must be justified and evaluated as one candidate, with no appeal to trader folklore.
+- Provenance: every feature/family must state rationale and source class (EDA evidence, mathematical/statistical structure, or explicit economic/mechanistic hypothesis). Avoid uncontrolled feature fishing; freeze candidate pool and evaluation plan before outcome inspection and account for multiplicity/selection.
+- Model candidates: regularized logistic and a bounded gradient-boosting model are co-equal primary candidates, not champion/challenger. Same information set, temporal folds, baselines, metrics and inference gate.
+- Statistical gate precedes economic evaluation. No standalone classifier economic backtest. If gate passes, test full orchestrated system: Level-1 RS Ridge selector signal gated by panel-direction exposure 100%/0%, with execution timing, turnover, cash yield and costs, and comparison against whole-system baselines.
+- If statistical gate fails, close direction branch and proceed to portfolio evaluation of supported RS Ridge selector; do not invent replacement regimes.
+- This governance does not yet freeze an actual feature pool or authorize implementation.
