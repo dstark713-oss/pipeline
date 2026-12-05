@@ -250,3 +250,27 @@ Stage 3 is accepted. Stage 4 implementation is now published:
 The implementation does not tune, calibrate, rank models, run inference or evaluate economics. Raw outputs remain ignored/local. No test execution or real-data Stage 4 run is claimed by the Research Agent.
 
 Immediate user action: pull main, run the focused Stage 4 tests and runner, then push `PANEL_DIRECTION_STAGE4_MODEL_REPORT.md`. Review the report before Stage 5 inference.
+
+
+## AUTHORITATIVE UPDATE — Stage 5 inference implemented on main (2026-12-06)
+
+Stage 4 report has been reviewed and accepted after classifying the 90 Logistic Regression warnings as the scikit-learn 1.8+ FutureWarning for deprecated `penalty="l2"`; no convergence warnings were present. The warning is API deprecation only and does not invalidate the completed fits.
+
+Stage 5 design is frozen in `llm_memory/research_agent/09_PANEL_DIRECTION_STAGE5_DESIGN.md`.
+
+Published implementation:
+- `scripts/experiments/panel_direction/inference.py`: strict Stage 4 prediction validation; 36 paired model/spec/horizon comparisons; Brier Skill and paired loss improvement; HAC/Newey-West inference; Holm correction; within-fold moving-block bootstrap; fold and leave-one-fold-out stability; secondary calibration/directional diagnostics; local machine outputs and report writer.
+- `scripts/experiments/panel_direction/run_stage5.py`: reads only the existing Stage 4 predictions and writes the Stage 5 Markdown report.
+- `scripts/experiments/panel_direction/tests/test_inference.py`: synthetic tests for Holm correction, HAC inference, deterministic block bootstrap, exact-family/key validation and a 36-comparison end-to-end run.
+- README includes the exact local command and output contract.
+
+Frozen inference settings:
+- Primary Brier Skill comparator: fold-specific matured-training prevalence.
+- Primary HAC lag 59; sensitivity lags 119 and 239.
+- Circular moving-block bootstrap within each fold: 1,000 replicates at block lengths 60, 120 and 240.
+- Holm family-wise correction across all 36 primary one-sided HAC tests.
+- Statistical gate requires positive Brier Skill, positive primary HAC lower 95% bound, Holm-adjusted p < 0.05, positive bootstrap lower bounds at all block lengths, improvement in at least 4/5 folds and positive leave-one-fold-out effects.
+- Sign-last-block remains descriptive; no second significance family.
+- No economics, tuning, calibration, thresholds or trading logic.
+
+Immediate user checkpoint: pull main, run the focused Stage 5 test module and runner, then push `PANEL_DIRECTION_STAGE5_INFERENCE_REPORT.md`. Raw CSV/JSON outputs remain local and ignored. Research Agent must review the real-data report before deciding whether the statistical gate passed. No tests or real-data Stage 5 execution are claimed as completed by the Research Agent.
