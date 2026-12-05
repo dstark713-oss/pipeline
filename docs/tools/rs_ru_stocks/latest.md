@@ -1,11 +1,11 @@
 # RS 240/60 + Ridge H20: актуальные сигналы
 
 - Дата сигнала: **2026-12-05**
-- Сформировано UTC: 2026-12-05T21:59:21.240116+00:00
+- Сформировано UTC: 2026-12-05T22:07:29.908671+00:00
 - Данные по: 2026-12-05
 - PIT TOP50: 50 бумаг; валидные adjusted close: 50
 - Полных кандидатов для моделей: 49
-- Общий статус: **DEGRADED**
+- Общий статус: **HEALTHY**
 
 ## RS 240/60 TOP10
 
@@ -26,7 +26,7 @@
 
 ## Ridge Target B / H20 TOP10
 
-Статус: **DEGRADED**.
+Статус: **HEALTHY**.
 
 | Место | SECID | Score |
 |---:|---|---:|
@@ -55,8 +55,11 @@
 ### RS: HEALTHY
 - Current RS signal has at least ten valid candidates.
 
-### Ridge: DEGRADED
-- Latest available OOS observation is 786 calendar days old; the performance monitor is stale.
+### Ridge: HEALTHY
+- Historical OOS evidence is stale and does not change current Ridge signal status: Latest available OOS observation is 786 calendar days old. Historical performance cannot be used as a current degradation verdict.
+
+### Исторический OOS монитор: STALE
+- Latest available OOS observation is 786 calendar days old. Historical performance cannot be used as a current degradation verdict.
 
 Последний исторический OOS бар: 2024-10-10 (возраст 786 календарных дней).
 
@@ -71,6 +74,6 @@
 - Ridge при каждом запуске переобучается на всех доступных complete-case Target B метках H20, чей endpoint строго раньше даты сигнала. В будущие метки модель не заглядывает.
 - RS и Ridge ранжируют один и тот же complete-case PIT TOP50 срез. Score моделей не смешиваются.
 - BLOCKED источник не используется. Проблема Ridge сама по себе не отключает RS.
-- DEGRADED означает предупреждение, а не автоматическое изменение позиции. UNAVAILABLE означает, что соответствующий монитор не смог дать оценку.
+- DEGRADED означает предупреждение о текущих проверках или свежем OOS-свидетельстве. STALE означает устаревшее историческое свидетельство и само по себе не ухудшает статус текущего сигнала.
 - Исторический OOS монитор использует только wf1–wf4 и является ретроспективной диагностикой, а не оценкой ожидаемой доходности на текущем рынке.
 - Это генератор исследовательских сигналов, не торговая инструкция. Размер позиции, исполнение, комиссии и решение о сделке остаются вне этого инструмента.
