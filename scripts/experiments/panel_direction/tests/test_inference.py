@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scripts.experiments.panel_direction.config import HORIZONS, MODEL_CANDIDATES, MODEL_FEATURE_SPECS
 from scripts.experiments.panel_direction.inference import (
-    _holm_adjust, _hac_mean_test, _moving_block_bss_ci, _validate_predictions, run_stage5
+    _holm_adjust, _hac_mean_test, _moving_block_bss_ci, _validate_predictions, run_stage5, write_stage5_report
 )
 
 def synthetic_predictions(n_per_fold=30):
@@ -72,6 +72,9 @@ class Stage5InferenceTests(unittest.TestCase):
             self.assertTrue(result["comparisons"]["statistical_gate_pass"].all())
             self.assertTrue(result["comparison_path"].exists())
             self.assertTrue(result["metadata_path"].exists())
+            report=write_stage5_report(result,Path(tmp)/"PANEL_DIRECTION_STAGE5_INFERENCE_REPORT.md")
+            self.assertTrue(report.exists())
+            self.assertIn("Stage 5 Statistical Inference Report",report.read_text(encoding="utf-8"))
 
 if __name__=="__main__":
     unittest.main()
