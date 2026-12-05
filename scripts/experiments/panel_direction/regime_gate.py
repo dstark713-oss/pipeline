@@ -112,7 +112,7 @@ def _hac_test(frame: pd.DataFrame) -> dict:
     influence[valid_positions[off]] = -(y[off] - mu_off) / n_off
     variance = _hac_variance(influence, HAC_LAG)
     se = float(np.sqrt(variance))
-    z = delta / se if se > 0 else np.inf * np.sign(delta)
+    z = delta / se if se > 0 else (0.0 if delta == 0 else np.inf * np.sign(delta))
     return {
         "delta": delta,
         "n_risk_on": n_on,
@@ -136,7 +136,7 @@ def _block_bootstrap(
         raise ValueError("Bootstrap block length must be positive and shorter than timeline.")
     if replicates < 100:
         raise ValueError("At least 100 bootstrap replicates are required.")
-    states = frame["state"].to_numpy(dtype=object)
+    states = frame["state"].fillna("unavailable").astype(str).to_numpy(dtype=object)
     outcomes = frame["forward_return_20"].to_numpy(float)
     n = len(frame)
     rng = np.random.default_rng(seed + int(block_length))
@@ -229,6 +229,26 @@ def _state_diagnostics(frame: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+
+def _episode_diagnostics(frame: pd.DataFrame) -> pd.DataFrame:
+    labels = frame["state"].fillna("unavailable").astype(str)
+    run_id = labels.ne(labels.shift()).cumsum()
+    runs = pd.DataFrame({"state": labels, "run_id": run_id}).groupby(
+        ["state", "run_id"], sort=False
+    ).size().rename("length").reset_index()
+    rows = []
+    for state in ("risk_on", "risk_off"):
+        lengths = runs.loc[runs.state.eq(state), "length"].to_numpy(dtype=int)
+        rows.append({
+            "state": state,
+            "episode_count": int(len(lengths)),
+            "mean_episode_sessions": float(lengths.mean()) if len(lengths) else np.nan,
+            "median_episode_sessions": float(np.median(lengths)) if len(lengths) else np.nan,
+            "max_episode_sessions": int(lengths.max()) if len(lengths) else 0,
+        })
+    return pd.DataFrame(rows)
+
+
 def run_trend_volatility_test(
     states: pd.DataFrame,
     targets: pd.DataFrame,
@@ -279,6 +299,7 @@ def run_trend_volatility_test(
     ])
     periods, loo = _period_stability(frame)
     diagnostics = _state_diagnostics(frame)
+    episodes = _episode_diagnostics(frame)
     estimable_periods = periods.estimable.all()
     gate = bool(
         hac["delta"] > 0
@@ -314,6 +335,7 @@ def run_trend_volatility_test(
         "periods": periods,
         "leave_one_period_out": loo,
         "state_diagnostics": diagnostics,
+        "episode_diagnostics": episodes,
         "timeline": frame,
     }
 
@@ -377,6 +399,14 @@ def render_report(result: dict) -> str:
             f"{r.median:.6f} | {r.q10:.6f} | {r.q90:.6f} | "
             f"{r.mean_negative_return:.6f} | {r.mean_endpoint_coverage:.3f} |"
         )
+    lines += ["", "## State episode diagnostics", "",
+        "| State | Episodes | Mean length | Median length | Maximum length |",
+        "|---|---:|---:|---:|---:|"]
+    for r in result["episode_diagnostics"].itertuples(index=False):
+        lines.append(
+            f"| {r.state} | {r.episode_count} | {r.mean_episode_sessions:.1f} | "
+            f"{r.median_episode_sessions:.1f} | {r.max_episode_sessions} |"
+        )
     lines += ["", "## Predeclared gate", "",
         f"**Result: {'PASS' if m['statistical_gate_pass'] else 'FAIL'}**",
         "",
@@ -397,6 +427,7 @@ def write_outputs(result: dict, output_dir, report_path):
     result["periods"].to_csv(output / "trend_volatility_periods.csv", index=False)
     result["leave_one_period_out"].to_csv(output / "trend_volatility_loo.csv", index=False)
     result["state_diagnostics"].to_csv(output / "trend_volatility_state_diagnostics.csv", index=False)
+    result["episode_diagnostics"].to_csv(output / "trend_volatility_episode_diagnostics.csv", index=False)
     result["timeline"].to_parquet(output / "trend_volatility_timeline.parquet", index=False)
     import json
     (output / "trend_volatility_run_metadata.json").write_text(
