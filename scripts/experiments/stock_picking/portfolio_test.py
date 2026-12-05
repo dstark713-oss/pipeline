@@ -326,8 +326,31 @@ def simulate_portfolio(
         if np.any((total_qty > 1e-12) & ~valid_mark):
             raise ValueError("Held position has no mark and is not terminal; refusing silent valuation.")
         pretrade_nav = float(cash + np.dot(total_qty[valid_mark], mark[valid_mark]))
-        if not np.isfinite(pretrade_nav) or pretrade_nav <= 0:
-            raise ValueError("Portfolio NAV is non-positive or non-finite.")
+        if not np.isfinite(pretrade_nav) or pretrade_nav < -1e-8:
+            raise ValueError("Portfolio NAV is negative or non-finite.")
+        if pretrade_nav <= 1e-12:
+            cash = 0.0
+            vintages.clear()
+            rows.append({
+                "date": pd.Timestamp(date), "strategy": strategy,
+                "signal_entries_due": int(len(entries.get(i, {}))),
+                "cost_bps_per_side": float(cost_bps_per_side),
+                "nav": 0.0,
+                "daily_return": -1.0 if previous_nav > 1e-12 else 0.0,
+                "gross_exposure": 0.0, "cash_weight": 0.0, "stale_exposure": 0.0,
+                "turnover_notional": 0.0, "transaction_cost": 0.0,
+                "executed_trade_count": 0,
+                "execution_blocked": bool(entries.get(i, {})),
+                "locked_exit_positions": 0, "unfilled_entry_weight": 0.0,
+                "cash_constrained_entry_weight": 0.0,
+                "opened_vintages": 0, "closed_vintages": 0,
+                "n_positions": 0, "effective_names": 0.0,
+                "max_single_name_weight": 0.0,
+                "terminal_positions_written_off": terminal_held_today,
+                "active_vintages": 0,
+            })
+            previous_nav = 0.0
+            continue
 
         turnover_notional = 0.0
         transaction_cost = 0.0
