@@ -287,3 +287,6 @@ Fix commits:
 - test: ede9bd4b2a7181311f9a79cace946646d4598676
 
 The user should pull main and rerun the focused test module before rerunning Stage 5. No real-data inference result has been produced yet.
+
+
+Follow-up test hardening: the deliberately corrupted OOS date now shifts by 1,000 days so it cannot collide with an existing row and accidentally trigger the duplicate-key guard before the intended within-horizon alignment assertion. Commit: 73ea3426b9ad1bc5cb84aaa2c9d310375624c388. Regression test updates are committed; no local execution is claimed.
