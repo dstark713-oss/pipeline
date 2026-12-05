@@ -100,13 +100,19 @@ def _validate_predictions(predictions):
     for c in ("label_up","target_date","p_up_prevalence","p_up_sign_last_block","sign_baseline_available"):
         if (f.groupby(KEYS,dropna=False)[c].nunique(dropna=False)>1).any():
             raise ValueError(f"Stage 4 shared field {c} differs across candidates.")
-    reference=None
+    # OOS sample sizes legitimately differ by horizon because forward labels
+    # require valid endpoints. Compare candidate key sets only within a horizon.
+    references={}
     for key,g in f.groupby(COMBO_KEYS,sort=False):
+        horizon=int(key[2])
         keys=g[KEYS].sort_values(KEYS).reset_index(drop=True)
-        if reference is None: reference=keys
+        if horizon not in references:
+            references[horizon]=keys
         else:
-            try: pd.testing.assert_frame_equal(reference,keys,check_dtype=False)
-            except AssertionError as exc: raise ValueError(f"Candidate {key} has different OOS keys.") from exc
+            try:
+                pd.testing.assert_frame_equal(references[horizon],keys,check_dtype=False)
+            except AssertionError as exc:
+                raise ValueError(f"Candidate {key} has different OOS keys within H={horizon}.") from exc
     for h,g in f.groupby("horizon"):
         dates=g[["fold","date"]].drop_duplicates().sort_values("date").date
         if not dates.is_monotonic_increasing or dates.duplicated().any():
