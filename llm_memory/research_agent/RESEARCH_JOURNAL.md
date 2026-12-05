@@ -869,3 +869,16 @@ Outputs:
 
 ### Validation boundary
 The code is committed and inspected, but no local unit tests or full-data run have been executed by the assistant. Runtime validation remains pending the user's local IDE run. Do not claim successful signal generation until the generated report and run output are reviewed.
+
+## 2026-12-06 | Fix: stale OOS artifact incorrectly degraded current Ridge
+
+The first real run showed current Ridge status DEGRADED solely because the Stage 4 OOS metrics artifact ended on 2024-10-10 (786 days old), despite the current Ridge having 150,121 training rows and a matured label endpoint of 2026-12-04. The OOS monitor reads a separate daily_model_metrics.parquet; it does not read the adjusted SQLite database. The date-age calculation was correct, but coupling that stale historical evidence to current model health was wrong.
+
+Committed fix 38ec436f83547d3852fed666cf7173e3967becbc:
+- Added separate historical evidence status STALE.
+- Stale (>365 days) or unavailable historical OOS metrics no longer degrade the current Ridge signal status.
+- Recent OOS underperformance on both 63- and 126-date windows still degrades Ridge.
+- Report renders historical OOS status separately.
+- Added regression tests for both stale and recent-underperformance cases.
+
+Runtime validation remains pending user execution.

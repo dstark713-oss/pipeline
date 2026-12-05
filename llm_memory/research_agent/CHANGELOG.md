@@ -345,3 +345,10 @@ Added a proposed Stage 5 inference design covering date-level dependence-aware u
 - Added user instructions under docs/tools/rs_ru_stocks/README.md.
 - Added the current operational checkpoint and updated the Research Agent memory index.
 - Runtime tests and full-data signal generation remain pending user execution; no generated local data/report was fabricated or committed.
+
+## 2026-12-06 | Separate stale OOS evidence from current Ridge health
+
+- Fixed status coupling: stale Stage 4 OOS history no longer marks a freshly generated current Ridge signal as DEGRADED.
+- Added STALE historical evidence status, report section, and regression tests.
+- Commit: 38ec436f83547d3852fed666cf7173e3967becbc.
+- Tests and full local rerun remain pending.

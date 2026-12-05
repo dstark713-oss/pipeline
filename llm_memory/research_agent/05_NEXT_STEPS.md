@@ -441,3 +441,11 @@ Behavior:
 The historical OOS monitor is explicitly a warning diagnostic, not a live expected-return estimate. Existing Stage 4 OOS history may be stale; this can mark Ridge DEGRADED while still publishing its candidate list. One blocked source does not disable the other. No score blending, position sizing, order execution, or data refresh is performed.
 
 Validation status: code inspected and committed; assistant has not run local tests or the full-data signal generation because the local Parquet/SQLite data and project runtime are not available in this session. The user must pull main, run scripts/tools/01_rs_ru_stocks/tests/test_core.py (or unittest discovery), then click Run on scripts/tools/01_rs_ru_stocks/run.py. Do not describe the tool as runtime-validated until those results are reported.
+
+## 2026-12-06 follow-up — rerun current signal tool after OOS status fix
+
+The user reported that the current Ridge signal was marked DEGRADED only because Stage 4 daily OOS metrics stopped at 2024-10-10. This was an incorrect coupling: current Ridge was successfully refit on 150,121 rows with latest matured label endpoint 2026-12-04, while the stale date belonged to a separate historical OOS artifact.
+
+Fix committed on main: 38ec436f83547d3852fed666cf7173e3967becbc. Current Ridge health is now independent from historical OOS freshness. The OOS diagnostic reports STALE or UNAVAILABLE separately; only sufficiently recent paired OOS underperformance degrades Ridge. Regression tests were added but not executed by the assistant.
+
+Next action: pull main and rerun scripts/tools/01_rs_ru_stocks/run.py. Confirm Ridge status and the separate historical OOS status in docs/tools/rs_ru_stocks/latest.md.
