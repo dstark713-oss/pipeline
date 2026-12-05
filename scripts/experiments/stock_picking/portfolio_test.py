@@ -559,21 +559,26 @@ def render_portfolio_report(
         f"- OOS folds: {', '.join(metadata['fold_ids'])}; final_lockbox excluded.",
         f"- Signal window: {metadata['prediction_date_start']} to {metadata['prediction_date_end']}.",
         "- Target values were not used for portfolio selection; only OOS predictions determined Ridge TOP10.",
+        "- Return, volatility, drawdown, exposure and VaR/CVaR figures are decimal fractions (0.10 = 10%).",
         "",
         "## Ridge TOP10 risk across transaction-cost scenarios",
         table(ridge, [
             "cost_bps_per_side", "total_return", "cagr", "annualized_volatility",
-            "max_drawdown", "worst_20_session_return", "worst_60_session_return",
-            "daily_cvar_95", "daily_cvar_99", "annualized_turnover",
+            "max_drawdown", "max_drawdown_duration_sessions", "worst_session",
+            "worst_20_session_return", "worst_60_session_return",
+            "daily_var_95", "daily_cvar_95", "daily_var_99", "daily_cvar_99",
+            "annualized_turnover",
             "mean_gross_exposure", "mean_stale_exposure",
         ]),
         "",
         "## Matched strategy comparison",
         table(metrics, [
             "strategy", "cost_bps_per_side", "total_return", "cagr",
-            "annualized_volatility", "sharpe_rf0", "max_drawdown",
+            "annualized_volatility", "sharpe_rf0", "sortino_rf0", "max_drawdown",
+            "max_drawdown_duration_sessions", "worst_session",
             "worst_20_session_return", "worst_60_session_return",
-            "daily_cvar_95", "daily_cvar_99", "annualized_turnover",
+            "daily_var_95", "daily_cvar_95", "daily_var_99", "daily_cvar_99",
+            "annualized_turnover",
         ]),
         "",
         "## Additional execution and concentration diagnostics",
@@ -619,6 +624,10 @@ def run_portfolio_test(
     calendar: pd.DatetimeIndex,
     cost_bps: tuple[int, ...] = COST_BPS,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    if not open_prices.index.equals(calendar):
+        raise ValueError("Execution-price index must match the source calendar exactly.")
+    if not calendar.is_monotonic_increasing or calendar.has_duplicates:
+        raise ValueError("Source calendar must be strictly increasing and unique.")
     ridge_signals, rs_signals, broad_signals, metadata = prepare_oos_signals(
         predictions, features, panel, calendar
     )
