@@ -237,3 +237,16 @@ Stage 4 design: `llm_memory/research_agent/08_PANEL_DIRECTION_STAGE4_DESIGN.md`.
 Implement 180 fold fits across the frozen 2 algorithms × 6 feature specifications × 3 horizons × 5 OOS folds. Logistic Regression and bounded HistGradientBoostingClassifier are co-equal. Hyperparameters are fixed in the design; no tuning, calibration, new features, model selection, statistical inference or economics. Reconstruct and verify the exact Stage 3 split artifacts, fit preprocessing on train only, and emit probabilities for precisely the frozen OOS keys. Join Stage 3 baselines unchanged. Add synthetic tests for leakage, key coverage, deterministic probabilities and fail-closed behavior.
 
 After implementation is committed, user pulls, runs tests and the Stage 4 runner, and pushes the Markdown report. Research Agent reviews the report before Stage 5 inference.
+
+
+## AUTHORITATIVE UPDATE — Stage 4 implemented on main (2026-12-06)
+
+Stage 3 is accepted. Stage 4 implementation is now published:
+- `scripts/experiments/panel_direction/modeling.py`: frozen 180-fit training loop, exact Stage 3 reconstruction checks, train-only preprocessing, positive-class probability extraction, unchanged baseline join, local artifacts and input/config fingerprints.
+- `scripts/experiments/panel_direction/run_stage4.py`: local CLI runner and human-readable report generator.
+- `scripts/experiments/panel_direction/tests/test_modeling.py`: synthetic checks for frozen configurations, deterministic fits, class-probability mapping, Stage 3 artifact mismatch failures and a full 180-fit end-to-end run.
+- README includes Stage 4 commands and output contract.
+
+The implementation does not tune, calibrate, rank models, run inference or evaluate economics. Raw outputs remain ignored/local. No test execution or real-data Stage 4 run is claimed by the Research Agent.
+
+Immediate user action: pull main, run the focused Stage 4 tests and runner, then push `PANEL_DIRECTION_STAGE4_MODEL_REPORT.md`. Review the report before Stage 5 inference.
