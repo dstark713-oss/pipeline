@@ -333,6 +333,9 @@ def simulate_portfolio(
         transaction_cost = 0.0
         locked_exit_positions = 0
         unfilled_entry_weight = 0.0
+        cash_constrained_entry_weight = 0.0
+        opened_vintages = 0
+        closed_vintages = 0
 
         # Exit expired vintages. Retry locked positions on every later executable open.
         for signal_date, vintage in list(vintages.items()):
@@ -352,6 +355,7 @@ def simulate_portfolio(
                 locked_exit_positions += int((qty > 1e-12).sum())
             else:
                 vintages.pop(signal_date, None)
+                closed_vintages += 1
 
         # A close-date signal is first executable at the next source-session open.
         if i in entries:
@@ -365,7 +369,10 @@ def simulate_portfolio(
                 if not np.isfinite(total_weight) or total_weight <= 0 or total_weight > 1.0 + 1e-9:
                     raise ValueError("Vintage weights must be positive and sum to at most 100%.")
                 # New sleeve is at most 1/20 NAV and never borrows to fund an entry.
-                capital = min(pretrade_nav / HOLD_SESSIONS, cash / (1.0 + cost_rate))
+                requested_capital = pretrade_nav / HOLD_SESSIONS
+                capital = min(requested_capital, cash / (1.0 + cost_rate))
+                if capital < requested_capital:
+                    cash_constrained_entry_weight += (requested_capital - capital) / pretrade_nav
                 new_qty = np.zeros(len(names), dtype="float64")
                 if capital > 0:
                     for secid, weight in signal_weights.items():
@@ -384,6 +391,7 @@ def simulate_portfolio(
                         "qty": new_qty,
                         "exit_position": i + HOLD_SESSIONS,
                     }
+                    opened_vintages += 1
 
         if cash < -1e-8:
             raise ValueError(f"Cash became negative ({cash:.8g}); leverage is not permitted.")
@@ -417,9 +425,14 @@ def simulate_portfolio(
             "stale_exposure": stale_value / nav,
             "turnover_notional": turnover_notional / pretrade_nav,
             "transaction_cost": transaction_cost,
-            "execution_blocked": bool(locked_exit_positions or unfilled_entry_weight > 0),
+            "execution_blocked": bool(
+                locked_exit_positions or unfilled_entry_weight > 0 or cash_constrained_entry_weight > 0
+            ),
             "locked_exit_positions": locked_exit_positions,
             "unfilled_entry_weight": unfilled_entry_weight,
+            "cash_constrained_entry_weight": cash_constrained_entry_weight,
+            "opened_vintages": opened_vintages,
+            "closed_vintages": closed_vintages,
             "n_positions": int(len(positive_weights)),
             "effective_names": effective_names,
             "max_single_name_weight": float(positive_weights.max()) if len(positive_weights) else 0.0,
@@ -488,6 +501,9 @@ def portfolio_metrics(path: pd.DataFrame) -> dict:
         "blocked_execution_days": int(path["execution_blocked"].sum()),
         "locked_exit_position_days": int(path["locked_exit_positions"].sum()),
         "mean_unfilled_entry_weight": float(path["unfilled_entry_weight"].mean()),
+        "mean_cash_constrained_entry_weight": float(path["cash_constrained_entry_weight"].mean()),
+        "opened_vintages": int(path["opened_vintages"].sum()),
+        "closed_vintages": int(path["closed_vintages"].sum()),
         "mean_active_vintages": float(path["active_vintages"].mean()),
         "executed_trades_days": int((path["turnover_notional"] > 1e-12).sum()),
         "mean_positions": float(path["n_positions"].mean()),
@@ -549,6 +565,7 @@ def render_portfolio_report(
             "max_gross_exposure", "blocked_execution_days", "executed_trades_days",
             "mean_positions", "mean_effective_names", "max_single_name_weight",
             "locked_exit_position_days", "mean_active_vintages",
+            "mean_cash_constrained_entry_weight", "opened_vintages", "closed_vintages",
             "terminal_writeoff_events", "ending_stale_exposure",
             "ending_locked_positions", "ending_nav", "total_transaction_cost_nav",
         ]),
