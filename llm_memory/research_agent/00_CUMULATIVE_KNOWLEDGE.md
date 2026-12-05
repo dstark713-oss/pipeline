@@ -490,3 +490,8 @@ The Stage 5 report initially listed HAC sensitivity lags as 59/119/239 due to a 
 
 ## 2026-12-06 — Trend × Volatility Gate
 One final regime hypothesis is approved for statistical testing only: Risk-on iff trailing 20-session compounded daily PIT panel return is positive and Stage 1/2 V20/V60 is at or below its prior-756-session 80th percentile. Test H=20 forward return of the fixed formation-date PIT TOP50 cohort. Use HAC lag 59, circular block bootstrap 60/120/240, four chronological stability periods and leave-one-period-out checks. No portfolio test or trading rule is included. See `docs/research/models/TREND_VOLATILITY_GATE_DESIGN_01.md`. The panel-direction ML branch remains closed.
+
+
+## Trend × Volatility Gate — final result (2026-12-06)
+
+The frozen H20 conditional-return test did not establish a Risk-on advantage. Risk-on n=1,007; Risk-off n=1,119; mean difference +0.00616950, but HAC(59) 95% CI [-0.00860159, +0.02094060] and one-sided p=0.20649981. Circular block-bootstrap 95% intervals for block lengths 60/120/240 all cross zero. The first chronological period had no usable observations, the second was underpopulated (34/19), the third-period difference was negative, and the fourth was positive. Leaving out the fourth period makes the aggregate difference negative (-0.00140664). The predeclared statistical gate fails. Close this exact rule; do not rescue it with HMM/PCA, alternate thresholds, or post-hoc period selection. This does not prove all possible regime information is useless. Keep Target B + Ridge H20 as an analytical selector; next design a separate Ridge-only portfolio evaluation with execution, turnover, costs, cash yield, benchmarks and risk metrics before any simulation.
