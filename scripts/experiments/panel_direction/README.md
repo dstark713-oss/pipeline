@@ -55,6 +55,7 @@ Frozen model comparison family for the next stage:
 
 Local Stage 3 outputs:
 - `data/interim/panel_direction/validation/walk_forward_folds.csv`
+- `data/interim/panel_direction/validation/fold_assignments.csv` (exact train/purge/OOS date membership)
 - `data/interim/panel_direction/validation/baseline_oos_predictions.parquet`
 
 Human report to push:
