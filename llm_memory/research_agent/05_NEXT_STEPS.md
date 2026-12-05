@@ -222,7 +222,7 @@ Published on main:
 - `scripts/experiments/panel_direction/tests/test_validation.py`
 - frozen model/feature specification constants in `config.py`
 
-The runner reads existing Stage 1/2 Parquets and writes local fold-manifest and baseline-prediction outputs plus `PANEL_DIRECTION_STAGE3_VALIDATION_REPORT.md`. It does not train models or run statistical/economic tests.
+The runner reads existing Stage 1/2 Parquets and writes a local fold manifest, exact train/purge/OOS row assignments, baseline predictions and `PANEL_DIRECTION_STAGE3_VALIDATION_REPORT.md`. It does not train models or run statistical/economic tests.
 
 ### Immediate user checkpoint
 Pull main, run the focused validation tests and Stage 3 runner, then push the generated Stage 3 Markdown report. Research Agent reviews it before writing Stage 4 model training. No tests are claimed as passed until execution evidence is returned.
