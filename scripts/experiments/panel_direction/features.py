@@ -11,7 +11,7 @@ def _cohort_return(prices,names,pos,a,b):
     if i0<0: return np.nan
     p0=prices.iloc[i0][names].astype(float); p1=prices.iloc[i1][names].astype(float)
     ok=p0.notna() & p1.notna() & p0.gt(0) & p1.gt(0)
-    x=p1[ok]/p0[ok]-1
+    x=p0[ok]/p1[ok]-1
     return float(x.mean()) if len(x)>=np.ceil(len(names)*FEATURE_MIN_COVERAGE) and len(x) else np.nan
 
 def _cohort_stat(prices,names,pos,window,fn):
