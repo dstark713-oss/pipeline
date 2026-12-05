@@ -569,9 +569,10 @@ def run_portfolio_test(
     first_signal = min(all_signals)
     last_signal = max(all_signals)
     start_pos = calendar.get_loc(first_signal)
-    end_pos = calendar.get_loc(last_signal) + HOLD_SESSIONS + 2
-    if end_pos > len(calendar):
-        raise ValueError("Insufficient source-calendar tail for final vintage liquidation.")
+    end_pos = min(
+        len(calendar),
+        calendar.get_loc(last_signal) + HOLD_SESSIONS + DELISTING_GRACE_SESSIONS + 2,
+    )
     sim_calendar = pd.DatetimeIndex(calendar[start_pos:end_pos])
     tickers = sorted(
         set(open_prices.columns.astype(str))
