@@ -226,3 +226,14 @@ The runner reads existing Stage 1/2 Parquets and writes a local fold manifest, e
 
 ### Immediate user checkpoint
 Pull main, run the focused validation tests and Stage 3 runner, then push the generated Stage 3 Markdown report. Research Agent reviews it before writing Stage 4 model training. No tests are claimed as passed until execution evidence is returned.
+
+
+## AUTHORITATIVE CURRENT NEXT ACTION — Panel Direction Stage 4 (2026-12-06)
+
+Stage 3 validation infrastructure and the user-pushed report have been reviewed. The corrected functions are present on main; no unresolved Stage 3 blocker remains. The Stage 3 report is accepted as the frozen split/baseline checkpoint.
+
+Stage 4 design: `llm_memory/research_agent/08_PANEL_DIRECTION_STAGE4_DESIGN.md`.
+
+Implement 180 fold fits across the frozen 2 algorithms × 6 feature specifications × 3 horizons × 5 OOS folds. Logistic Regression and bounded HistGradientBoostingClassifier are co-equal. Hyperparameters are fixed in the design; no tuning, calibration, new features, model selection, statistical inference or economics. Reconstruct and verify the exact Stage 3 split artifacts, fit preprocessing on train only, and emit probabilities for precisely the frozen OOS keys. Join Stage 3 baselines unchanged. Add synthetic tests for leakage, key coverage, deterministic probabilities and fail-closed behavior.
+
+After implementation is committed, user pulls, runs tests and the Stage 4 runner, and pushes the Markdown report. Research Agent reviews the report before Stage 5 inference.
