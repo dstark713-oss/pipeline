@@ -164,7 +164,11 @@ def run_stage4(targets,features,validation_dir,output_dir,input_paths=None):
  fits=pd.DataFrame(fit_rows).sort_values(["horizon","fold","model_name","feature_spec"]).reset_index(drop=True)
  pred_path=outdir/"model_predictions.parquet"; fit_path=outdir/"model_fit_manifest.csv"
  pred.to_parquet(pred_path,index=False); fits.to_csv(fit_path,index=False)
- metadata={"experiment":"panel_direction","stage":"stage4_model_training","created_utc":pd.Timestamp.now(tz="UTC").isoformat(),
+ frozen_config={"seed":SEED,"model_configs":MODEL_CONFIGS,
+  "feature_specs":{k:list(v) for k,v in MODEL_FEATURE_SPECS.items()},"model_candidates":list(MODEL_CANDIDATES),"horizons":list(HORIZONS)}
+ config_hash=hashlib.sha256(json.dumps(frozen_config,sort_keys=True).encode("utf-8")).hexdigest()
+ metadata={"experiment":"panel_direction","stage":"stage4_model_training","implementation_version":"stage4_frozen_v1",
+  "configuration_sha256":config_hash,"created_utc":pd.Timestamp.now(tz="UTC").isoformat(),
   "seed":SEED,"sklearn_version":sklearn_version,"model_configs":MODEL_CONFIGS,
   "feature_specs":{k:list(v) for k,v in MODEL_FEATURE_SPECS.items()},
   "model_candidates":list(MODEL_CANDIDATES),"horizons":list(HORIZONS),"fit_count":len(fits),
