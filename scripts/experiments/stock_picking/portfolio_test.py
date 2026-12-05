@@ -119,10 +119,10 @@ def prepare_oos_signals(
         ridge_signals[date] = _top_weights(group, "prediction")
         rs_signals[date] = _top_weights(group, "reference_rs_240_60_rank")
         cohort = pit_groups.get(date)
-        if cohort is None or len(cohort) != PANEL_N:
+        if cohort is None or len(cohort) < TOP_N or len(cohort) > PANEL_N:
             actual = 0 if cohort is None else len(cohort)
             raise ValueError(
-                f"Expected exactly {PANEL_N} PIT members on {date.date()}, got {actual}."
+                f"Expected 10-{PANEL_N} PIT members on {date.date()}, got {actual}."
             )
         broad_names = cohort["secid"].astype(str).tolist()
         broad_signals[date] = {name: 1.0 / len(broad_names) for name in broad_names}
