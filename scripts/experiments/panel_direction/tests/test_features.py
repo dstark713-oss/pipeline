@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from scripts.experiments.panel_direction.features import build_features
+from scripts.experiments.panel_direction.features import build_features, _rho60
 from scripts.experiments.panel_direction.config import ALL_FEATURES
 
 class FeatureTests(unittest.TestCase):
@@ -27,8 +27,9 @@ class FeatureTests(unittest.TestCase):
     def test_rho_estimator_known_common_factor(self):
         rng=np.random.default_rng(7); common=rng.normal(size=60)
         x=np.column_stack([common+rng.normal(scale=.05,size=60) for _ in range(8)])
-        corr=pd.DataFrame(x).corr(min_periods=45).to_numpy()
-        upper=corr[np.triu_indices_from(corr,k=1)]
-        self.assertGreater(float(np.nanmean(upper)),.95)
+        frame=pd.DataFrame(x,index=pd.bdate_range("2020-01-01",periods=60),
+                           columns=[f"S{i}" for i in range(8)])
+        estimate=_rho60(frame,list(frame.columns),59)
+        self.assertGreater(estimate,.95)
 
 if __name__=="__main__": unittest.main()
