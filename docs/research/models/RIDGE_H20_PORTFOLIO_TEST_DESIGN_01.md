@@ -38,7 +38,7 @@ All strategies use the same OOS signal dates, execution timing, 20-vintage holdi
 
 1. **Ridge TOP10:** top ten by OOS Target B + Ridge H20 prediction.
 2. **Frozen RS TOP10:** top ten by `reference_rs_240_60_rank`, using the same complete-case prediction cohort on each date.
-3. **PIT TOP50 equal-weight:** equal-weight the full formation-date PIT TOP50 cohort; one 1/20 vintage per signal date.
+3. **PIT TOP50 equal-weight:** equal-weight the full formation-date PIT cohort (up to 50 names); one 1/20 vintage per signal date.
 4. **Cash at zero:** reference floor only, not a proxy for SBMM yield.
 
 The RS comparator is a matched, frozen ranking baseline. The PIT TOP50 comparator measures broad market exposure. Do not interpret either as a guaranteed investable benchmark.
