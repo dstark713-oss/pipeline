@@ -290,3 +290,14 @@ The user should pull main and rerun the focused test module before rerunning Sta
 
 
 Follow-up test hardening: the deliberately corrupted OOS date now shifts by 1,000 days so it cannot collide with an existing row and accidentally trigger the duplicate-key guard before the intended within-horizon alignment assertion. Commit: 73ea3426b9ad1bc5cb84aaa2c9d310375624c388. Regression test updates are committed; no local execution is claimed.
+
+
+## AUTHORITATIVE UPDATE — Stage 5 result reviewed (2026-12-06)
+
+The user executed Stage 5 on the frozen Stage 4 predictions and pushed `PANEL_DIRECTION_STAGE5_INFERENCE_REPORT.md`. The report records 98,124 OOS rows and all 36 frozen comparisons. **Zero candidates clear the predeclared statistical gate.** The best candidate (Logistic Regression, Core+B20, H=5) has Brier Skill +0.00075, HAC(59) lower 95% bound -0.00397, raw one-sided p=0.46535, Holm p=1.0 and only 2/5 positive folds. All other candidates have negative Brier Skill. Close the panel-direction branch; no post-hoc tuning, new features, thresholds or replacement regime classifier.
+
+### Next research line
+Return to the supported Level 1 selector: **Target B + Ridge, H=20**. The next task is to design its portfolio evaluation separately, freezing execution timing, rebalance/holding protocol, turnover, transaction costs, cash yield, benchmark and risk metrics before any full-data run. Do not launch an ad hoc portfolio simulation. The selector's statistical ranking result is not itself a portfolio result.
+
+### Small Stage 5 reporting correction
+The report listed sensitivity HAC lags as 59/119/239 because the implementation redundantly included the primary lag 59 in its sensitivity tuple. The frozen design specifies primary lag 59 and sensitivity lags 119/239. Corrected the code and added a test in commits `ff642ab247994d0f8743147b1cde7dbc519c7e25` and `158564a550b928674b8fb423cd45f803d7df613b`. This does not change primary statistics or the gate decision. After pulling, rerun the focused Stage 5 tests and Stage 5 runner from the existing local prediction Parquet, then push the regenerated Markdown report. Tests and rerun have not yet been independently verified by the Research Agent.
