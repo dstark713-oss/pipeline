@@ -75,9 +75,14 @@ def _validate_predictions(predictions):
     f=predictions.loc[:,PREDICTION_COLUMNS].copy()
     f["date"]=pd.to_datetime(f.date).dt.normalize()
     f["target_date"]=pd.to_datetime(f.target_date).dt.normalize()
-    for c in ("horizon","fold","label_up"): f[c]=pd.to_numeric(f[c],errors="raise").astype(int)
+    for c in ("horizon","fold","label_up"):
+        numeric=pd.to_numeric(f[c],errors="raise")
+        if not np.isfinite(numeric.to_numpy(dtype=float)).all() or not np.equal(numeric, np.floor(numeric)).all():
+            raise ValueError(f"{c} must contain finite integer values.")
+        f[c]=numeric.astype(int)
     for c in ("p_up_model","p_up_prevalence","p_up_sign_last_block"): f[c]=pd.to_numeric(f[c],errors="raise").astype(float)
     if f[["date","target_date"]].isna().any().any(): raise ValueError("Dates must be present.")
+    if f.target_date.le(f.date).any(): raise ValueError("Every forward target_date must be later than its formation date.")
     if f.duplicated(["model_name","feature_spec",*KEYS]).any(): raise ValueError("Duplicate Stage 4 prediction keys.")
     if set(f.model_name.unique())!=set(MODEL_CANDIDATES): raise ValueError("Unexpected Stage 4 model family.")
     if set(f.feature_spec.unique())!=set(MODEL_FEATURE_SPECS): raise ValueError("Unexpected feature specification family.")
