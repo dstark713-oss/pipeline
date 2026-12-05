@@ -10,6 +10,7 @@ from .config import BOARDS, BOARD_PRIORITY, SUSPENSION_END, SUSPENSION_START
 
 HOLD_SESSIONS = 20
 TOP_N = 10
+PANEL_N = 50
 OOS_FOLDS = ("wf1", "wf2", "wf3", "wf4")
 COST_BPS = (0, 5, 10, 25, 50)
 DELISTING_GRACE_SESSIONS = 60
@@ -118,8 +119,11 @@ def prepare_oos_signals(
         ridge_signals[date] = _top_weights(group, "prediction")
         rs_signals[date] = _top_weights(group, "reference_rs_240_60_rank")
         cohort = pit_groups.get(date)
-        if cohort is None or len(cohort) < TOP_N:
-            raise ValueError(f"PIT TOP50 cohort missing or too small on {date.date()}.")
+        if cohort is None or len(cohort) != PANEL_N:
+            actual = 0 if cohort is None else len(cohort)
+            raise ValueError(
+                f"Expected exactly {PANEL_N} PIT members on {date.date()}, got {actual}."
+            )
         broad_names = cohort["secid"].astype(str).tolist()
         broad_signals[date] = {name: 1.0 / len(broad_names) for name in broad_names}
 
@@ -720,6 +724,7 @@ def run_portfolio_test(
         "simulation_end": str(sim_calendar.max().date()),
         "holding_sessions": HOLD_SESSIONS,
         "top_n": TOP_N,
+        "pit_panel_n": PANEL_N,
         "cost_bps_per_side": list(cost_bps),
         "strategy_names": list(STRATEGIES),
         "source_price": "adjusted_open",
