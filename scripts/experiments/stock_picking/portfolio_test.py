@@ -473,6 +473,11 @@ def portfolio_metrics(path: pd.DataFrame) -> dict:
         "mean_effective_names": float(path["effective_names"].mean()),
         "max_single_name_weight": float(path["max_single_name_weight"].max()),
         "terminal_writeoff_events": int(path["terminal_positions_written_off"].sum()),
+        "ending_nav": float(path["nav"].iloc[-1]),
+        "ending_cash_weight": float(path["cash_weight"].iloc[-1]),
+        "ending_gross_exposure": float(path["gross_exposure"].iloc[-1]),
+        "ending_stale_exposure": float(path["stale_exposure"].iloc[-1]),
+        "ending_locked_positions": int(path["locked_exit_positions"].iloc[-1]),
     }
 
 
@@ -523,7 +528,8 @@ def render_portfolio_report(
             "max_gross_exposure", "blocked_execution_days", "executed_trades_days",
             "mean_positions", "mean_effective_names", "max_single_name_weight",
             "locked_exit_position_days", "mean_active_vintages",
-            "terminal_writeoff_events", "total_transaction_cost_nav",
+            "terminal_writeoff_events", "ending_stale_exposure",
+            "ending_locked_positions", "ending_nav", "total_transaction_cost_nav",
         ]),
         "",
         "## Frozen mechanics",
@@ -595,5 +601,8 @@ def run_portfolio_test(
         "source_price": "adjusted_open",
         "signal_execution": "next source-session adjusted open",
         "cash_yield_assumption": 0.0,
+        "post_exit_marking_sessions": int(
+            len(sim_calendar) - (calendar.get_loc(last_signal) - start_pos + HOLD_SESSIONS + 2)
+        ),
     })
     return metrics, daily_paths, metadata
