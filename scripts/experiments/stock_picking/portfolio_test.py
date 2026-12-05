@@ -90,6 +90,9 @@ def prepare_oos_signals(
     pit["secid"] = pit["secid"].astype(str).str.upper()
     if pit.duplicated(["tradedate", "secid"]).any():
         raise ValueError("Duplicate PIT panel tradedate/SECID keys.")
+    if not set(pred["secid"]).issubset(set(pit["secid"])):
+        raise ValueError("OOS prediction contains a security absent from the PIT panel.")
+
     pit_groups = {
         pd.Timestamp(date): group[["secid"]].copy()
         for date, group in pit.groupby("tradedate", sort=True)
@@ -393,7 +396,7 @@ def simulate_portfolio(
             "stale_exposure": stale_value / nav,
             "turnover_notional": turnover_notional / pretrade_nav,
             "transaction_cost": transaction_cost,
-            "rebalance_frozen": bool(locked_exit_positions or unfilled_entry_weight > 0),
+            "execution_blocked": bool(locked_exit_positions or unfilled_entry_weight > 0),
             "locked_exit_positions": locked_exit_positions,
             "unfilled_entry_weight": unfilled_entry_weight,
             "n_positions": int(len(positive_weights)),
@@ -461,7 +464,7 @@ def portfolio_metrics(path: pd.DataFrame) -> dict:
         "annualized_turnover": float(path["turnover_notional"].mean() * 252),
         "cumulative_turnover": float(path["turnover_notional"].sum()),
         "total_transaction_cost_nav": float(path["transaction_cost"].sum()),
-        "frozen_rebalance_days": int(path["rebalance_frozen"].sum()),
+        "blocked_execution_days": int(path["execution_blocked"].sum()),
         "locked_exit_position_days": int(path["locked_exit_positions"].sum()),
         "mean_unfilled_entry_weight": float(path["unfilled_entry_weight"].mean()),
         "mean_active_vintages": float(path["active_vintages"].mean()),
@@ -517,7 +520,7 @@ def render_portfolio_report(
         "## Additional execution and concentration diagnostics",
         table(metrics, [
             "strategy", "cost_bps_per_side", "mean_cash_weight",
-            "max_gross_exposure", "frozen_rebalance_days", "executed_trades_days",
+            "max_gross_exposure", "blocked_execution_days", "executed_trades_days",
             "mean_positions", "mean_effective_names", "max_single_name_weight",
             "locked_exit_position_days", "mean_active_vintages",
             "terminal_writeoff_events", "total_transaction_cost_nav",
