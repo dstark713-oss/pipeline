@@ -780,3 +780,29 @@ No portfolio simulation, Ridge conditioning, exposure or trading rule is include
 
 ### Next checkpoint
 User pulls main, runs the focused synthetic test module and the real-data runner, then pushes only `docs/research/models/results/panel_direction/TREND_VOLATILITY_GATE_STATISTICAL_REPORT.md`. Raw machine outputs remain local/ignored. Research Agent has not run tests or the empirical analysis and must not claim success until the user supplies the report.
+
+
+## 2026-12-06 | Trend × Volatility Gate result — hypothesis closed
+
+User ran the frozen real-data experiment and pushed `docs/research/models/results/panel_direction/TREND_VOLATILITY_GATE_STATISTICAL_REPORT.md`. The report has been reviewed against the frozen design and implementation.
+
+### Empirical result
+- Valid state/outcome observations: 2,126; signal-available dates: 2,154.
+- Risk-on: 1,007 observations; Risk-off: 1,119.
+- Mean H20 forward-return difference (Risk-on minus Risk-off): +0.00616950 (about +0.617 percentage points).
+- HAC(59) SE 0.00753641; 95% CI [-0.00860159, +0.02094060]; one-sided p=0.20649981.
+- Circular block-bootstrap 95% intervals all cross zero: L=60 [-0.00848936, +0.02144031], L=120 [-0.00875802, +0.02248317], L=240 [-0.00799421, +0.02087086].
+- Chronological periods: period 1 has 0/0 usable observations; period 2 has 34 Risk-on / 19 Risk-off and is not estimable; period 3 delta=-0.00102227; period 4 delta=+0.01493556. Only periods 3 and 4 are estimable, so the all-four-period gate fails.
+- Leave-one-period-out delta is negative when period 4 is excluded (-0.00140664), so the aggregate positive effect depends materially on the latest period.
+- Overall gate: FAIL. It fails independently on HAC uncertainty/p-value, all bootstrap lower bounds, chronological estimability/stability, and LOO stability. The minimum overall state sample-size gate passes.
+
+### Interpretation and decision
+The positive unconditional Risk-on minus Risk-off mean is not statistically established. The effect is imprecise and unstable across time; it is not enough to justify an exposure gate. Close this exact Trend × Volatility hypothesis. No HMM/PCA, alternative thresholds, replacement if/else rules, or post-hoc window selection to rescue the result. The failed test does not prove that all market-state information is useless; it rejects this frozen rule as validated evidence.
+
+The report's early chronological periods are unestimable/underpopulated under the predeclared full-timeline split. Do not redefine the periods after seeing the result. The same historical dataset has already been examined in earlier research, and adjusted-price returns are not guaranteed total returns; these caveats remain.
+
+### Code/report review boundary
+The report's key numbers and gate decision are consistent with the frozen implementation: state counts, HAC lag, bootstrap lengths and period/LOO conditions match. The Research Agent reviewed source and report but did not independently execute local tests or reproduce the empirical run. No code change is required to alter the gate decision.
+
+### Next research line
+Keep Level 1 Target B + Ridge H20 as an analytical selector, not yet a validated portfolio strategy. The next legitimate step is a separate, frozen design for a Ridge-only portfolio evaluation (no regime overlay), with execution timing, rebalance/holding protocol, turnover, costs, cash yield, benchmarks and risk metrics specified before any full-data run. Do not run an ad hoc simulation.
