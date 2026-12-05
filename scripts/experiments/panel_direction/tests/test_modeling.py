@@ -20,7 +20,7 @@ class Stage4ModelingTests(unittest.TestCase):
   self.assertEqual(tuple(MODEL_CANDIDATES),("logistic_regression","gradient_boosting"))
   self.assertEqual(len(MODEL_FEATURE_SPECS),6); self.assertEqual(MODEL_CONFIGS["logistic_regression"]["C"],1.0)
   self.assertEqual(MODEL_CONFIGS["logistic_regression"],{
-   "class":"LogisticRegression","penalty":"l2","C":1.0,"solver":"lbfgs",
+   "class":"LogisticRegression","l1_ratio":0,"C":1.0,"solver":"lbfgs",
    "max_iter":2000,"tol":1e-4,"class_weight":None,
    "preprocessing":"median_imputation+standard_scaling"})
   self.assertEqual(MODEL_CONFIGS["gradient_boosting"],{
