@@ -85,6 +85,20 @@ class ValidationTests(unittest.TestCase):
         self.assertTrue(pred.p_up_sign_last_block.between(0, 1).all())
         self.assertEqual(pred.groupby(["horizon", "date"]).size().max(), 1)
 
+    def test_baseline_builder_rejects_mixed_horizon_fold_sequence(self):
+        folds = (
+            build_walk_forward_folds(self.targets, 5, 0.5, 0.1)[:1]
+            + build_walk_forward_folds(self.targets, 20, 0.5, 0.1)[:1]
+        )
+        features = pd.DataFrame(
+            {
+                "date": pd.bdate_range("2020-01-01", periods=200),
+                "r_0_5": np.zeros(200),
+            }
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one horizon"):
+            build_baseline_oos_predictions(self.targets, features, folds)
+
     def test_missing_sign_feature_falls_back_to_train_prevalence(self):
         features = pd.DataFrame(
             {
