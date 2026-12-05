@@ -421,6 +421,7 @@ def simulate_portfolio(
         stale_value = float(np.dot(total_qty[stale_values[i]], mark[stale_values[i]]))
         rows.append({
             "date": pd.Timestamp(date), "strategy": strategy,
+            "signal_entries_due": int(len(entries.get(i, {}))),
             "cost_bps_per_side": float(cost_bps_per_side),
             "nav": nav, "daily_return": daily_return,
             "gross_exposure": exposure_value / nav,
@@ -460,9 +461,19 @@ def _max_drawdown_duration(nav: pd.Series) -> int:
 def portfolio_metrics(path: pd.DataFrame) -> dict:
     if path.empty:
         raise ValueError("Cannot calculate metrics for an empty portfolio path.")
-    returns = pd.to_numeric(path["daily_return"], errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
-    nav = pd.to_numeric(path["nav"], errors="coerce").dropna()
-    if len(returns) != len(path) or not np.isfinite(nav.to_numpy(float)).all():
+    activity = (
+        path["active_vintages"].gt(0)
+        | path["opened_vintages"].gt(0)
+        | path["closed_vintages"].gt(0)
+        | path["signal_entries_due"].gt(0)
+        | path["locked_exit_positions"].gt(0)
+    )
+    active_positions = np.flatnonzero(activity.to_numpy(bool))
+    active_end = int(active_positions[-1] + 1) if len(active_positions) else len(path)
+    measured = path.iloc[:active_end].copy()
+    returns = pd.to_numeric(measured["daily_return"], errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
+    nav = pd.to_numeric(measured["nav"], errors="coerce").dropna()
+    if len(returns) != len(measured) or not np.isfinite(nav.to_numpy(float)).all():
         raise ValueError("Portfolio path contains invalid daily returns or NAV.")
     wealth = nav / float(nav.iloc[0]) if float(nav.iloc[0]) != 0 else nav
     years = len(returns) / 252.0
@@ -473,12 +484,13 @@ def portfolio_metrics(path: pd.DataFrame) -> dict:
     q05, q01 = float(returns.quantile(0.05)), float(returns.quantile(0.01))
     rolling20 = (1.0 + returns).rolling(20, min_periods=20).apply(np.prod, raw=True) - 1.0
     rolling60 = (1.0 + returns).rolling(60, min_periods=60).apply(np.prod, raw=True) - 1.0
-    ending = float(wealth.iloc[-1])
+    ending = float(path["nav"].iloc[-1] / nav.iloc[0]) if float(nav.iloc[0]) != 0 else np.nan
     cagr = ending ** (1.0 / years) - 1.0 if years > 0 and ending > 0 else np.nan
     return {
         "strategy": str(path["strategy"].iloc[0]),
         "cost_bps_per_side": float(path["cost_bps_per_side"].iloc[0]),
         "sessions": int(len(returns)),
+        "post_liquidation_marking_tail_sessions": int(len(path) - active_end),
         "total_return": ending - 1.0,
         "cagr": cagr,
         "annualized_volatility": std * np.sqrt(252) if np.isfinite(std) else np.nan,
@@ -494,25 +506,25 @@ def portfolio_metrics(path: pd.DataFrame) -> dict:
         "daily_cvar_95": float(returns[returns <= q05].mean()),
         "daily_var_99": q01,
         "daily_cvar_99": float(returns[returns <= q01].mean()),
-        "mean_gross_exposure": float(path["gross_exposure"].mean()),
-        "max_gross_exposure": float(path["gross_exposure"].max()),
-        "mean_cash_weight": float(path["cash_weight"].mean()),
-        "mean_stale_exposure": float(path["stale_exposure"].mean()),
-        "max_stale_exposure": float(path["stale_exposure"].max()),
-        "annualized_turnover": float(path["turnover_notional"].mean() * 252),
-        "cumulative_turnover": float(path["turnover_notional"].sum()),
+        "mean_gross_exposure": float(measured["gross_exposure"].mean()),
+        "max_gross_exposure": float(measured["gross_exposure"].max()),
+        "mean_cash_weight": float(measured["cash_weight"].mean()),
+        "mean_stale_exposure": float(measured["stale_exposure"].mean()),
+        "max_stale_exposure": float(measured["stale_exposure"].max()),
+        "annualized_turnover": float(measured["turnover_notional"].mean() * 252),
+        "cumulative_turnover": float(measured["turnover_notional"].sum()),
         "total_transaction_cost_nav": float(path["transaction_cost"].sum()),
         "blocked_execution_days": int(path["execution_blocked"].sum()),
         "locked_exit_position_days": int(path["locked_exit_positions"].sum()),
-        "mean_unfilled_entry_weight": float(path["unfilled_entry_weight"].mean()),
-        "mean_cash_constrained_entry_weight": float(path["cash_constrained_entry_weight"].mean()),
+        "mean_unfilled_entry_weight": float(measured["unfilled_entry_weight"].mean()),
+        "mean_cash_constrained_entry_weight": float(measured["cash_constrained_entry_weight"].mean()),
         "opened_vintages": int(path["opened_vintages"].sum()),
         "closed_vintages": int(path["closed_vintages"].sum()),
-        "mean_active_vintages": float(path["active_vintages"].mean()),
+        "mean_active_vintages": float(measured["active_vintages"].mean()),
         "executed_trades_days": int((path["turnover_notional"] > 1e-12).sum()),
         "executed_trade_count": int(path["executed_trade_count"].sum()),
-        "mean_positions": float(path["n_positions"].mean()),
-        "mean_effective_names": float(path["effective_names"].mean()),
+        "mean_positions": float(measured["n_positions"].mean()),
+        "mean_effective_names": float(measured["effective_names"].mean()),
         "max_single_name_weight": float(path["max_single_name_weight"].max()),
         "terminal_writeoff_events": int(path["terminal_positions_written_off"].sum()),
         "ending_nav": float(path["nav"].iloc[-1]),
