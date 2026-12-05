@@ -17,6 +17,16 @@ The purpose is to discover and validate information that can support valuable re
 - Claude may provide independent analytical review. The approved LLM team is Claude, ChatGPT, Qwen and Gemini; do not invoke every model by default.
 - The user prefers economic reasoning and direct conclusions over code-first activity or bureaucratic workflow. Code is used when it materially improves validation, reproducibility or cost efficiency.
 
+## Strategic research priorities (user-approved, 2026-12-06)
+
+Research programs are sequential, not parallel. The agreed priority is:
+
+1. **Quantitative macroeconomic model / multi-asset trading-opportunity ensemble.** Build a research framework that can evaluate opportunities across multiple markets and instruments, not merely predict IMOEX or one cross-market transmission chain. Intermarket dependencies and liquidity flows are possible mechanisms, not mandatory architecture. Candidate mechanisms may include trend, carry, volatility premia, structural dislocations, event response, seasonality and cross-market transmission. The intended operational outcome is a run-generated research report that helps assess opportunities across instruments; the final report format and decision schema remain to be designed.
+2. **Dedicated research into dynamic speculative constructions.** This is a separate subsequent program, not a parallel workstream. Its potential return and reputational trade-offs should be evaluated after the first program has produced a common research/evaluation framework. Individual speculative mechanisms may be included as hypotheses in the first program when economically justified, without opening a separate project.
+3. **Broad global quantitative universe expansion.** This comes last. The first program may use a deliberately small, sufficient cross-market instrument set to test its methods; that does not authorize launching the broad universe-construction program in parallel or moving it ahead of the second priority.
+
+Do not narrow the first priority to an IMOEX-only model, assume intermarket transmission is its sole mechanism, or split the work into concurrent research programs. The user approved this order; obtain approval before turning it into a detailed experiment plan or implementation task.
+
 ## Research operating principles
 
 1. Start with the economic question: what market behavior is expected, why should it exist, who may be paid for it, and how could it be monetized?
