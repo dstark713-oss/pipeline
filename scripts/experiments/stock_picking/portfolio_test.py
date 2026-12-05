@@ -211,30 +211,29 @@ def load_execution_open_prices(
     return opens, calendar
 
 
-def build_vintage_targets(
+def build_vintage_events(
     calendar: pd.DatetimeIndex,
     signals: dict[pd.Timestamp, dict[str, float]],
     hold_sessions: int = HOLD_SESSIONS,
-) -> list[dict[str, float]]:
-    """At open d, combine signals from the preceding H closes; each vintage gets 1/H."""
+) -> tuple[dict[int, dict[pd.Timestamp, dict[str, float]]], dict[int, list[pd.Timestamp]]]:
+    """Map a close-date signal to next-open entry and H-session-later open exit."""
     if hold_sessions <= 0:
         raise ValueError("hold_sessions must be positive.")
-    targets: list[dict[str, float]] = []
-    for position in range(len(calendar)):
-        aggregate: dict[str, float] = {}
-        for signal_position in range(max(0, position - hold_sessions), position):
-            signal_date = pd.Timestamp(calendar[signal_position])
-            vintage = signals.get(signal_date)
-            if vintage is None:
-                continue  # Missing signal vintage remains cash.
-            for secid, weight in vintage.items():
-                aggregate[secid] = aggregate.get(secid, 0.0) + float(weight) / hold_sessions
-        total = sum(aggregate.values())
-        if total > 1.0 + 1e-9:
-            raise ValueError(f"Vintage target weights exceed 100%: {total:.8f}")
-        targets.append(aggregate)
-    return targets
-
+    positions = {pd.Timestamp(date): i for i, date in enumerate(calendar)}
+    entries: dict[int, dict[pd.Timestamp, dict[str, float]]] = {}
+    exits: dict[int, list[pd.Timestamp]] = {}
+    for signal_date, weights in signals.items():
+        signal_date = pd.Timestamp(signal_date)
+        if signal_date not in positions:
+            raise ValueError(f"Signal date {signal_date.date()} is absent from calendar.")
+        signal_position = positions[signal_date]
+        entry_position = signal_position + 1
+        exit_position = entry_position + hold_sessions
+        if exit_position >= len(calendar):
+            raise ValueError(f"Signal {signal_date.date()} lacks a complete holding/exit path.")
+        entries.setdefault(entry_position, {})[signal_date] = weights
+        exits.setdefault(exit_position, []).append(signal_date)
+    return entries, exits
 
 def mark_open_prices(
     open_prices: pd.DataFrame,
@@ -261,15 +260,16 @@ def mark_open_prices(
 def simulate_portfolio(
     open_prices: pd.DataFrame,
     calendar: pd.DatetimeIndex,
-    target_weights: list[dict[str, float]],
+    signals: dict[pd.Timestamp, dict[str, float]],
     cost_bps_per_side: float,
     strategy: str,
 ) -> pd.DataFrame:
-    """Long-only NAV simulation with next-open trades, costs, and no fabricated stale fills."""
-    if len(open_prices.index) != len(calendar) or len(target_weights) != len(calendar):
-        raise ValueError("Open-price, calendar and target-weight lengths must match.")
+    """Buy-and-hold 20-session vintages with next-open execution and locked exits."""
+    if len(open_prices.index) != len(calendar):
+        raise ValueError("Open-price and calendar lengths must match.")
     if cost_bps_per_side < 0:
         raise ValueError("Transaction cost cannot be negative.")
+    entries, exits = build_vintage_events(calendar, signals)
     marked, stale, terminal = mark_open_prices(open_prices)
     names = open_prices.columns.astype(str).tolist()
     positions = {name: i for i, name in enumerate(names)}
@@ -278,7 +278,9 @@ def simulate_portfolio(
     stale_values = stale.to_numpy(dtype=bool)
     terminal_values = terminal.to_numpy(dtype=bool)
     raw_valid = np.isfinite(raw_values) & (raw_values > 0)
-    qty = np.zeros(len(names), dtype="float64")
+
+    # Each vintage owns fixed quantities from entry until its scheduled exit.
+    vintages: dict[pd.Timestamp, dict] = {}
     cash = 1.0
     previous_nav = 1.0
     cost_rate = cost_bps_per_side / 10000.0
@@ -287,71 +289,94 @@ def simulate_portfolio(
     for i, date in enumerate(calendar):
         mark = marked_values[i]
         terminal_today = terminal_values[i]
-        terminal_held_today = terminal_today & (qty > 1e-12)
-        qty[terminal_today] = 0.0
+        terminal_held_today = 0
+        for vintage in vintages.values():
+            held = vintage["qty"] > 1e-12
+            terminal_held_today += int((held & terminal_today).sum())
+            vintage["qty"][terminal_today] = 0.0
+
+        total_qty = np.zeros(len(names), dtype="float64")
+        for vintage in vintages.values():
+            total_qty += vintage["qty"]
         valid_mark = np.isfinite(mark) & (mark >= 0)
-        if not valid_mark.all() and np.any(qty[~valid_mark] > 1e-12):
+        if np.any((total_qty > 1e-12) & ~valid_mark):
             raise ValueError("Held position has no mark and is not terminal; refusing silent valuation.")
-        pretrade_nav = float(cash + np.dot(qty[valid_mark], mark[valid_mark]))
+        pretrade_nav = float(cash + np.dot(total_qty[valid_mark], mark[valid_mark]))
         if not np.isfinite(pretrade_nav) or pretrade_nav <= 0:
             raise ValueError("Portfolio NAV is non-positive or non-finite.")
 
-        desired_weights = target_weights[i]
-        unknown = set(desired_weights) - set(positions)
-        if unknown:
-            raise ValueError(f"Target contains securities without price columns: {sorted(unknown)[:5]}")
-        desired_vector = np.zeros(len(names), dtype="float64")
-        for secid, weight in desired_weights.items():
-            if not np.isfinite(weight) or weight < 0:
-                raise ValueError("Target weights must be finite and non-negative.")
-            desired_vector[positions[secid]] = float(weight)
-        if desired_vector.sum() > 1.0 + 1e-9:
-            raise ValueError("Target portfolio is leveraged.")
-
-        held_untradable = (qty > 1e-12) & ~raw_valid[i] & ~terminal_today
-        target_untradable = (desired_vector > 0) & ~raw_valid[i]
-        rebalance_frozen = bool(held_untradable.any() or target_untradable.any())
         turnover_notional = 0.0
         transaction_cost = 0.0
-        if not rebalance_frozen:
-            scale = 1.0
-            desired_qty = np.zeros(len(names), dtype="float64")
-            for _ in range(12):
-                desired_notional = pretrade_nav * scale * desired_vector
-                desired_qty = np.divide(
-                    desired_notional, raw_values[i],
-                    out=np.zeros(len(names), dtype="float64"), where=raw_valid[i],
-                )
-                delta_value = (desired_qty - qty) * np.where(raw_valid[i], raw_values[i], 0.0)
-                turnover_notional = float(np.abs(delta_value).sum())
-                transaction_cost = turnover_notional * cost_rate
-                next_scale = max(0.0, (pretrade_nav - transaction_cost) / pretrade_nav)
-                if abs(next_scale - scale) < 1e-12:
-                    scale = next_scale
-                    break
-                scale = next_scale
-            desired_notional = pretrade_nav * scale * desired_vector
-            desired_qty = np.divide(
-                desired_notional, raw_values[i],
-                out=np.zeros(len(names), dtype="float64"), where=raw_valid[i],
-            )
-            delta_value = (desired_qty - qty) * np.where(raw_valid[i], raw_values[i], 0.0)
-            turnover_notional = float(np.abs(delta_value).sum())
-            transaction_cost = turnover_notional * cost_rate
-            cash -= float(delta_value.sum()) + transaction_cost
-            qty[raw_valid[i]] = desired_qty[raw_valid[i]]
+        locked_exit_positions = 0
+        unfilled_entry_weight = 0.0
+
+        # Exit expired vintages. Missing opens cannot be treated as executable sells.
+        for signal_date in exits.get(i, []):
+            vintage = vintages.get(signal_date)
+            if vintage is None:
+                continue
+            qty = vintage["qty"]
+            sell_mask = (qty > 1e-12) & raw_valid[i]
+            if sell_mask.any():
+                notionals = qty[sell_mask] * raw_values[i, sell_mask]
+                traded = float(notionals.sum())
+                cost = traded * cost_rate
+                cash += traded - cost
+                turnover_notional += traded
+                transaction_cost += cost
+                qty[sell_mask] = 0.0
+            if np.any(qty > 1e-12):
+                locked_exit_positions += int((qty > 1e-12).sum())
+            else:
+                vintages.pop(signal_date, None)
+
+        # A close-date signal is first executable at the next source-session open.
+        if i in entries:
+            for signal_date, signal_weights in entries[i].items():
+                if signal_date in vintages:
+                    raise ValueError(f"Duplicate active vintage for {signal_date.date()}.")
+                unknown = set(signal_weights) - set(positions)
+                if unknown:
+                    raise ValueError(f"Signal contains securities without price columns: {sorted(unknown)[:5]}")
+                total_weight = float(sum(signal_weights.values()))
+                if not np.isfinite(total_weight) or total_weight <= 0 or total_weight > 1.0 + 1e-9:
+                    raise ValueError("Vintage weights must be positive and sum to at most 100%.")
+                # New sleeve is at most 1/20 NAV and never borrows to fund an entry.
+                capital = min(pretrade_nav / HOLD_SESSIONS, cash / (1.0 + cost_rate))
+                new_qty = np.zeros(len(names), dtype="float64")
+                if capital > 0:
+                    for secid, weight in signal_weights.items():
+                        j = positions[secid]
+                        if not raw_valid[i, j]:
+                            unfilled_entry_weight += float(weight) * capital / pretrade_nav
+                            continue
+                        notional = capital * float(weight)
+                        cost = notional * cost_rate
+                        cash -= notional + cost
+                        turnover_notional += notional
+                        transaction_cost += cost
+                        new_qty[j] += notional / raw_values[i, j]
+                if np.any(new_qty > 1e-12):
+                    vintages[signal_date] = {
+                        "qty": new_qty,
+                        "exit_position": i + HOLD_SESSIONS,
+                    }
 
         if cash < -1e-8:
             raise ValueError(f"Cash became negative ({cash:.8g}); leverage is not permitted.")
         cash = max(0.0, cash)
-        nav = float(cash + np.dot(qty[valid_mark], mark[valid_mark]))
+        total_qty = np.zeros(len(names), dtype="float64")
+        for vintage in vintages.values():
+            total_qty += vintage["qty"]
+        if np.any((total_qty > 1e-12) & ~valid_mark):
+            raise ValueError("Post-trade held position has no valid mark.")
+        exposure_value = float(np.dot(total_qty[valid_mark], mark[valid_mark]))
+        nav = float(cash + exposure_value)
         if not np.isfinite(nav) or nav <= 0:
             raise ValueError("Post-trade NAV is non-positive or non-finite.")
         daily_return = nav / previous_nav - 1.0
-        exposure_value = float(np.dot(qty[valid_mark], mark[valid_mark]))
-        exposure = exposure_value / nav
         weights_now = np.divide(
-            qty * np.where(valid_mark, mark, 0.0), nav,
+            total_qty * np.where(valid_mark, mark, 0.0), nav,
             out=np.zeros(len(names), dtype="float64"), where=nav > 0,
         )
         positive_weights = weights_now[weights_now > 1e-12]
@@ -359,25 +384,28 @@ def simulate_portfolio(
             float(1.0 / np.square(positive_weights).sum())
             if len(positive_weights) and np.square(positive_weights).sum() > 0 else 0.0
         )
-        stale_value = float(np.dot(qty[stale_values[i]], mark[stale_values[i]]))
+        stale_value = float(np.dot(total_qty[stale_values[i]], mark[stale_values[i]]))
         rows.append({
             "date": pd.Timestamp(date), "strategy": strategy,
             "cost_bps_per_side": float(cost_bps_per_side),
             "nav": nav, "daily_return": daily_return,
-            "gross_exposure": exposure, "cash_weight": cash / nav,
+            "gross_exposure": exposure_value / nav,
+            "cash_weight": cash / nav,
             "stale_exposure": stale_value / nav,
             "turnover_notional": turnover_notional / pretrade_nav,
             "transaction_cost": transaction_cost,
-            "rebalance_frozen": rebalance_frozen,
+            "rebalance_frozen": bool(locked_exit_positions or unfilled_entry_weight > 0),
+            "locked_exit_positions": locked_exit_positions,
+            "unfilled_entry_weight": unfilled_entry_weight,
             "n_positions": int(len(positive_weights)),
             "effective_names": effective_names,
             "max_single_name_weight": float(positive_weights.max()) if len(positive_weights) else 0.0,
-            "terminal_positions_written_off": int(terminal_held_today.sum()),
+            "terminal_positions_written_off": terminal_held_today,
+            "active_vintages": int(len(vintages)),
         })
         previous_nav = nav
 
     return pd.DataFrame(rows)
-
 
 def _max_drawdown_duration(nav: pd.Series) -> int:
     peaks = nav.cummax()
@@ -435,6 +463,9 @@ def portfolio_metrics(path: pd.DataFrame) -> dict:
         "cumulative_turnover": float(path["turnover_notional"].sum()),
         "total_transaction_cost_nav": float(path["transaction_cost"].sum()),
         "frozen_rebalance_days": int(path["rebalance_frozen"].sum()),
+        "locked_exit_position_days": int(path["locked_exit_positions"].sum()),
+        "mean_unfilled_entry_weight": float(path["unfilled_entry_weight"].mean()),
+        "mean_active_vintages": float(path["active_vintages"].mean()),
         "executed_trades_days": int((path["turnover_notional"] > 1e-12).sum()),
         "mean_positions": float(path["n_positions"].mean()),
         "mean_effective_names": float(path["effective_names"].mean()),
@@ -489,17 +520,18 @@ def render_portfolio_report(
             "strategy", "cost_bps_per_side", "mean_cash_weight",
             "max_gross_exposure", "frozen_rebalance_days", "executed_trades_days",
             "mean_positions", "mean_effective_names", "max_single_name_weight",
+            "locked_exit_position_days", "mean_active_vintages",
             "terminal_writeoff_events", "total_transaction_cost_nav",
         ]),
         "",
         "## Frozen mechanics",
         "- Daily close signal; next source-session adjusted-open execution.",
-        "- Twenty overlapping equal-weight TOP10 vintages; each vintage is 1/20 of NAV and exits after 20 open-to-open intervals.",
+        "- Twenty overlapping buy-and-hold vintages; each new vintage receives up to 1/20 of NAV, holds fixed quantities for 20 open-to-open intervals, then exits. No intra-vintage rebalancing.",
         "- Ridge selects the ten highest Target B + Ridge H20 OOS predictions. Matched RS selects the ten highest frozen reference RS ranks from the same complete-case prediction cohort.",
         "- Broad benchmark uses the full PIT TOP50 cohort. Missing signal vintages remain cash.",
         "- Long-only, no leverage, no stops, no regime overlay, no optimizer.",
         f"- One-way cost scenarios: {', '.join(str(x) for x in cost_bps)} bps on every buy and sell notional.",
-        "- Temporary missing opens are forward-marked but not tradable. Rebalancing is frozen while a held or target security has no executable open. Terminal positions are written off after 60 source sessions without a valid open.",
+        "- Temporary missing opens are forward-marked but not tradable. Expired positions without an executable open remain locked and are retried; terminal positions are written off after 60 source sessions without a valid open. Unexecutable entry slices remain cash.",
         "",
         "## Limits",
         "- Adjusted prices apply corporate-action scale adjustments but do not reinvest cash dividends; reported returns are not total returns.",
@@ -545,9 +577,8 @@ def run_portfolio_test(
         ("frozen_rs_top10", rs_signals),
         ("pit_top50_equal", broad_signals),
     ):
-        targets = build_vintage_targets(sim_calendar, signals)
         for bps in cost_bps:
-            path = simulate_portfolio(sim_prices, sim_calendar, targets, float(bps), strategy)
+            path = simulate_portfolio(sim_prices, sim_calendar, signals, float(bps), strategy)
             results.append(portfolio_metrics(path))
             paths.append(path)
     metrics = pd.DataFrame(results)
