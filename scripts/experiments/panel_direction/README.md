@@ -87,3 +87,38 @@ Human report to push:
 - `docs/research/models/results/panel_direction/PANEL_DIRECTION_STAGE4_MODEL_REPORT.md`
 
 The report is an execution and artifact-integrity record only. Do not interpret descriptive probabilities as evidence of predictive skill. Stage 5 owns Brier Skill, log loss, calibration, dependence-aware inference and multiplicity correction. Raw machine outputs remain local and ignored.
+
+
+## Stage 5 — Statistical inference and predictive-skill gate
+
+Stage 5 reads only the frozen Stage 4 `model_predictions.parquet`. It validates the complete 36-comparison family, identical OOS keys and labels, shared baseline values, five folds per horizon, unique rows and finite probabilities. It does not retrain models or alter predictions.
+
+Frozen inference:
+- Primary metric: Brier Skill against the fold-specific matured-training prevalence baseline.
+- Paired loss improvement is prevalence Brier loss minus model Brier loss; positive favors the model.
+- Newey-West/HAC primary lag 59, with predeclared sensitivity lags 119 and 239.
+- Circular moving-block bootstrap within each fold, 1,000 replicates and block lengths 60/120/240.
+- Holm family-wise correction across all 36 one-sided primary HAC tests.
+- A candidate clears only if Holm-adjusted p < 0.05, primary HAC 95% lower bound is positive, all three bootstrap Brier Skill lower bounds are positive, at least 4/5 folds improve, and every leave-one-fold-out estimate remains positive.
+- Log loss, ROC-AUC, accuracy, balanced accuracy and calibration-in-the-large are diagnostics only. Sign-last-block is descriptive, not a second significance family.
+
+Run from repository root (PowerShell):
+
+```powershell
+git pull --ff-only origin main
+python -m unittest scripts.experiments.panel_direction.tests.test_inference -v
+python -m scripts.experiments.panel_direction.run_stage5
+```
+
+Required input: existing `data/interim/panel_direction/model_predictions.parquet`. If it is missing, stop and resolve the Stage 4 local run; do not rebuild earlier stages automatically.
+
+Local, ignored outputs:
+- `data/interim/panel_direction/inference/stage5_comparison_results.csv`
+- `data/interim/panel_direction/inference/stage5_fold_results.csv`
+- `data/interim/panel_direction/inference/stage5_bootstrap_sensitivity.csv`
+- `data/interim/panel_direction/inference/stage5_run_metadata.json`
+
+Human report to push:
+- `docs/research/models/results/panel_direction/PANEL_DIRECTION_STAGE5_INFERENCE_REPORT.md`
+
+Push only the Markdown report. No economic evaluation is permitted unless at least one candidate clears the predeclared statistical gate. A pass authorizes design of the full RS Ridge TOP10 × panel-direction × exposure-orchestrator economic test only, never a standalone classifier backtest.
