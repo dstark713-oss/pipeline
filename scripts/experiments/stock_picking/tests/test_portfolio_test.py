@@ -108,6 +108,7 @@ class RidgePortfolioTest(unittest.TestCase):
             "cash_weight": [1.0, 0.0, 0.0, 0.0],
             "stale_exposure": [0.0] * 4,
             "turnover_notional": [0.0, 1.0, 0.0, 0.0],
+            "executed_trade_count": [0, 10, 0, 10],
             "transaction_cost": [0.0] * 4,
             "execution_blocked": [False] * 4,
             "locked_exit_positions": [0] * 4,
