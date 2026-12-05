@@ -11,7 +11,7 @@
 
 - Primary metric: Brier Skill against the fold-specific matured-training prevalence baseline.
 - Paired loss improvement: prevalence Brier loss minus model Brier loss; positive favors the model.
-- Primary HAC lag: 59; sensitivity lags: 59, 119, 239.
+- Primary HAC lag: 59; sensitivity lags: 119, 239.
 - Moving-block bootstrap: 1,000 replicates; block lengths 60, 120, 240; resampling within fold.
 - Holm family-wise correction across all 36 primary one-sided HAC tests.
 - Gate also requires positive bootstrap lower bounds at every block length, at least 4/5 positive folds and positive leave-one-fold-out effects.
@@ -93,7 +93,7 @@ HAC sensitivity confidence bounds for lags 119 and 239 are in the local comparis
 
 - Input: C:\Users\Danil\Desktop\pipeline\data\interim\panel_direction\model_predictions.parquet
 - Input SHA-256: d7e1f6cb7fc8cc41d5bcddcc2514022f37164e057de7ac542c4cd54861d19829
-- Created UTC: 2026-12-05T20:43:56.871468+00:00
+- Created UTC: 2026-12-05T20:47:20.929374+00:00
 - Local comparison results: C:\Users\Danil\Desktop\pipeline\data\interim\panel_direction\inference\stage5_comparison_results.csv
 - Local fold results: C:\Users\Danil\Desktop\pipeline\data\interim\panel_direction\inference\stage5_fold_results.csv
 - Local bootstrap sensitivity: C:\Users\Danil\Desktop\pipeline\data\interim\panel_direction\inference\stage5_bootstrap_sensitivity.csv
