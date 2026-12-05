@@ -1,0 +1,558 @@
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .config import BOARDS, BOARD_PRIORITY, SUSPENSION_END, SUSPENSION_START
+
+HOLD_SESSIONS = 20
+TOP_N = 10
+OOS_FOLDS = ("wf1", "wf2", "wf3", "wf4")
+COST_BPS = (0, 5, 10, 25, 50)
+DELISTING_GRACE_SESSIONS = 60
+STRATEGIES = ("ridge_top10", "frozen_rs_top10", "pit_top50_equal")
+
+
+def _require_columns(frame: pd.DataFrame, columns: set[str], label: str) -> None:
+    missing = columns - set(frame.columns)
+    if missing:
+        raise ValueError(f"{label} missing required columns: {sorted(missing)}")
+
+
+def _top_weights(frame: pd.DataFrame, score_column: str, top_n: int = TOP_N) -> dict[str, float]:
+    work = frame[["secid", score_column]].copy()
+    work["secid"] = work["secid"].astype(str).str.upper()
+    work[score_column] = pd.to_numeric(work[score_column], errors="coerce")
+    work = work.replace([np.inf, -np.inf], np.nan).dropna(subset=[score_column])
+    if work["secid"].duplicated().any():
+        raise ValueError("Duplicate SECID within a formation-date signal.")
+    if len(work) < top_n:
+        raise ValueError(f"Signal cohort has {len(work)} valid names; at least {top_n} required.")
+    selected = work.sort_values(
+        [score_column, "secid"], ascending=[False, True], kind="mergesort"
+    ).head(top_n)
+    return {row.secid: 1.0 / top_n for row in selected.itertuples(index=False)}
+
+
+def prepare_oos_signals(
+    predictions: pd.DataFrame,
+    features: pd.DataFrame,
+    panel: pd.DataFrame,
+    calendar: pd.DatetimeIndex,
+) -> tuple[dict[pd.Timestamp, dict[str, float]], dict[pd.Timestamp, dict[str, float]],
+           dict[pd.Timestamp, dict[str, float]], dict]:
+    """Build Ridge, matched frozen-RS and broad PIT signals without using target_value."""
+    _require_columns(
+        predictions,
+        {"formation_date", "secid", "horizon", "target", "fold_id", "algorithm", "prediction"},
+        "Stage 4 predictions",
+    )
+    _require_columns(features, {"formation_date", "secid", "reference_rs_240_60_rank"}, "Stage 2 features")
+    _require_columns(panel, {"tradedate", "secid"}, "PIT panel")
+
+    pred = predictions.copy()
+    pred["formation_date"] = pd.to_datetime(pred["formation_date"], errors="coerce")
+    pred["secid"] = pred["secid"].astype(str).str.upper()
+    pred["fold_id"] = pred["fold_id"].astype(str)
+    pred["algorithm"] = pred["algorithm"].astype(str)
+    pred["target"] = pred["target"].astype(str)
+    pred["horizon"] = pd.to_numeric(pred["horizon"], errors="coerce")
+    pred["prediction"] = pd.to_numeric(pred["prediction"], errors="coerce")
+    pred = pred.loc[
+        pred["target"].eq("B")
+        & pred["horizon"].eq(HOLD_SESSIONS)
+        & pred["algorithm"].eq("ridge")
+        & pred["fold_id"].isin(OOS_FOLDS)
+    ].copy()
+    if pred.empty:
+        raise ValueError("No Target B / Ridge / H20 predictions in wf1-wf4.")
+    if pred.duplicated(["formation_date", "secid"]).any():
+        raise ValueError("Duplicate OOS prediction formation_date/SECID keys.")
+    if not np.isfinite(pred["prediction"].to_numpy(float)).all():
+        raise ValueError("OOS Ridge predictions contain non-finite values.")
+
+    feat = features[["formation_date", "secid", "reference_rs_240_60_rank"]].copy()
+    feat["formation_date"] = pd.to_datetime(feat["formation_date"], errors="coerce")
+    feat["secid"] = feat["secid"].astype(str).str.upper()
+    if feat.duplicated(["formation_date", "secid"]).any():
+        raise ValueError("Duplicate Stage 2 feature formation_date/SECID keys.")
+    matched = pred.merge(
+        feat, on=["formation_date", "secid"], how="left", validate="one_to_one"
+    )
+    if matched["reference_rs_240_60_rank"].isna().any():
+        raise ValueError("Some OOS prediction rows lack their matched frozen RS score.")
+
+    pit = panel[["tradedate", "secid"]].copy()
+    pit["tradedate"] = pd.to_datetime(pit["tradedate"], errors="coerce")
+    pit["secid"] = pit["secid"].astype(str).str.upper()
+    if pit.duplicated(["tradedate", "secid"]).any():
+        raise ValueError("Duplicate PIT panel tradedate/SECID keys.")
+    pit_groups = {
+        pd.Timestamp(date): group[["secid"]].rename(columns={"secid": "score"}).assign(score=1.0)
+        for date, group in pit.groupby("tradedate", sort=True)
+    }
+
+    ridge_signals: dict[pd.Timestamp, dict[str, float]] = {}
+    rs_signals: dict[pd.Timestamp, dict[str, float]] = {}
+    broad_signals: dict[pd.Timestamp, dict[str, float]] = {}
+    for date, group in matched.groupby("formation_date", sort=True):
+        date = pd.Timestamp(date)
+        ridge_signals[date] = _top_weights(group, "prediction")
+        rs_signals[date] = _top_weights(group, "reference_rs_240_60_rank")
+        cohort = pit_groups.get(date)
+        if cohort is None or len(cohort) < TOP_N:
+            raise ValueError(f"PIT TOP50 cohort missing or too small on {date.date()}.")
+        broad_names = cohort["score"].astype(str).tolist()
+        broad_signals[date] = {name: 1.0 / len(broad_names) for name in broad_names}
+
+    missing_dates = sorted(set(ridge_signals) - set(calendar))
+    if missing_dates:
+        raise ValueError(f"Prediction dates absent from source calendar: {missing_dates[:5]}")
+    positions = {pd.Timestamp(date): i for i, date in enumerate(calendar)}
+    right_censored = [
+        date for date in ridge_signals
+        if positions[date] + HOLD_SESSIONS + 1 >= len(calendar)
+    ]
+    for date in right_censored:
+        ridge_signals.pop(date, None)
+        rs_signals.pop(date, None)
+        broad_signals.pop(date, None)
+    if not ridge_signals:
+        raise ValueError("No OOS signal dates have a complete 20-session holding and exit path.")
+
+    metadata = {
+        "prediction_rows_after_filter": int(len(pred)),
+        "signal_dates_before_right_censor_filter": int(len(positions) if False else len(matched["formation_date"].unique())),
+        "signal_dates_used": int(len(ridge_signals)),
+        "right_censored_signal_dates_excluded": int(len(right_censored)),
+        "fold_ids": sorted(pred["fold_id"].unique().tolist()),
+        "prediction_date_start": str(min(ridge_signals).date()),
+        "prediction_date_end": str(max(ridge_signals).date()),
+        "final_lockbox_included": False,
+        "selection": "Top 10 predicted future percentile; deterministic SECID tie-break",
+        "target_value_used_for_selection": False,
+    }
+    return ridge_signals, rs_signals, broad_signals, metadata
+
+
+def load_execution_open_prices(
+    database: Path, tickers: list[str]
+) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
+    """Load adjusted opens and source calendar read-only using the established board policy."""
+    if not database.exists():
+        raise FileNotFoundError(f"Adjusted-price SQLite database not found: {database}")
+    tickers = sorted({str(t).upper() for t in tickers})
+    if not tickers:
+        raise ValueError("No securities supplied for execution-price loading.")
+
+    with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as conn:
+        conn.execute("PRAGMA query_only=ON")
+        columns = {
+            row[1].lower(): row[1]
+            for row in conn.execute('PRAGMA table_info("adjusted_daily_bars")')
+        }
+        required = {
+            "secid", "tradedate", "boardid", "adjusted_open",
+            "adjusted_high", "adjusted_low", "adjusted_close",
+        }
+        missing = required - set(columns)
+        if missing:
+            raise RuntimeError(f"adjusted_daily_bars missing columns: {sorted(missing)}")
+        ticker_marks = ",".join("?" for _ in tickers)
+        board_marks = ",".join("?" for _ in BOARDS)
+        selected = [
+            "secid", "tradedate", "boardid", "adjusted_open",
+            "adjusted_high", "adjusted_low", "adjusted_close",
+        ]
+        select_sql = ", ".join(f'"{columns[name]}" AS "{name}"' for name in selected)
+        bars = pd.read_sql_query(
+            f'SELECT {select_sql} FROM "adjusted_daily_bars" '
+            f'WHERE tradedate >= ? AND boardid IN ({board_marks}) '
+            f'AND secid IN ({ticker_marks}) ORDER BY tradedate, secid, boardid',
+            conn, params=["2004-01-01", *BOARDS, *tickers],
+        )
+        calendar_frame = pd.read_sql_query(
+            f'SELECT DISTINCT tradedate FROM "adjusted_daily_bars" '
+            f'WHERE tradedate >= ? AND boardid IN ({board_marks}) ORDER BY tradedate',
+            conn, params=["2004-01-01", *BOARDS],
+        )
+    if bars.empty or calendar_frame.empty:
+        raise ValueError("No adjusted execution bars or source-calendar sessions found.")
+
+    bars["secid"] = bars["secid"].astype(str).str.upper()
+    bars["boardid"] = bars["boardid"].astype(str).str.upper()
+    bars["tradedate"] = pd.to_datetime(bars["tradedate"], errors="coerce")
+    price_columns = ["adjusted_open", "adjusted_high", "adjusted_low", "adjusted_close"]
+    for column in price_columns:
+        bars[column] = pd.to_numeric(bars[column], errors="coerce")
+    bars = bars.dropna(subset=["secid", "boardid", "tradedate"])
+    if bars.duplicated(["secid", "tradedate", "boardid"]).any():
+        raise ValueError("Duplicate SECID/date/board rows in adjusted execution source.")
+    bars = bars.loc[~bars["tradedate"].between(SUSPENSION_START, SUSPENSION_END)].copy()
+    bars["_valid_ohlc"] = bars[price_columns].notna().all(axis=1)
+    bars["_board_priority"] = bars["boardid"].map(BOARD_PRIORITY).fillna(999)
+    bars = bars.sort_values(
+        ["secid", "tradedate", "_valid_ohlc", "_board_priority", "boardid"],
+        ascending=[True, True, False, True, True], kind="mergesort",
+    )
+    chosen = bars.drop_duplicates(["secid", "tradedate"], keep="first")
+    calendar = pd.DatetimeIndex(
+        pd.to_datetime(calendar_frame["tradedate"], errors="coerce").dropna().unique()
+    ).sort_values()
+    calendar = calendar[
+        (calendar < pd.Timestamp(SUSPENSION_START))
+        | (calendar > pd.Timestamp(SUSPENSION_END))
+    ]
+    opens = chosen.pivot(index="tradedate", columns="secid", values="adjusted_open")
+    opens = opens.reindex(index=calendar, columns=tickers).where(lambda frame: frame > 0)
+    return opens, calendar
+
+
+def build_vintage_targets(
+    calendar: pd.DatetimeIndex,
+    signals: dict[pd.Timestamp, dict[str, float]],
+    hold_sessions: int = HOLD_SESSIONS,
+) -> list[dict[str, float]]:
+    """At open d, combine signals from the preceding H closes; each vintage gets 1/H."""
+    if hold_sessions <= 0:
+        raise ValueError("hold_sessions must be positive.")
+    targets: list[dict[str, float]] = []
+    for position in range(len(calendar)):
+        aggregate: dict[str, float] = {}
+        for signal_position in range(max(0, position - hold_sessions), position):
+            signal_date = pd.Timestamp(calendar[signal_position])
+            vintage = signals.get(signal_date)
+            if vintage is None:
+                continue  # Missing signal vintage remains cash.
+            for secid, weight in vintage.items():
+                aggregate[secid] = aggregate.get(secid, 0.0) + float(weight) / hold_sessions
+        total = sum(aggregate.values())
+        if total > 1.0 + 1e-9:
+            raise ValueError(f"Vintage target weights exceed 100%: {total:.8f}")
+        targets.append(aggregate)
+    return targets
+
+
+def mark_open_prices(
+    open_prices: pd.DataFrame,
+    grace_sessions: int = DELISTING_GRACE_SESSIONS,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Forward-mark temporary gaps; write off after the established terminal grace."""
+    if grace_sessions <= 0:
+        raise ValueError("grace_sessions must be positive.")
+    valid = open_prices.notna() & open_prices.gt(0)
+    marked = open_prices.where(valid).ffill()
+    stale = ~valid & marked.gt(0)
+    terminal = pd.DataFrame(False, index=open_prices.index, columns=open_prices.columns)
+    for column in open_prices.columns:
+        positions = np.flatnonzero(valid[column].to_numpy())
+        if len(positions):
+            terminal_start = int(positions[-1]) + grace_sessions
+            if terminal_start < len(open_prices.index):
+                marked.iloc[terminal_start:, marked.columns.get_loc(column)] = 0.0
+                terminal.iloc[terminal_start:, terminal.columns.get_loc(column)] = True
+    marked = marked.where(marked.notna(), np.nan)
+    return marked, stale, terminal
+
+
+def simulate_portfolio(
+    open_prices: pd.DataFrame,
+    calendar: pd.DatetimeIndex,
+    target_weights: list[dict[str, float]],
+    cost_bps_per_side: float,
+    strategy: str,
+) -> pd.DataFrame:
+    """Long-only NAV simulation with next-open trades, costs, and no fabricated stale fills."""
+    if len(open_prices.index) != len(calendar) or len(target_weights) != len(calendar):
+        raise ValueError("Open-price, calendar and target-weight lengths must match.")
+    if cost_bps_per_side < 0:
+        raise ValueError("Transaction cost cannot be negative.")
+    marked, stale, terminal = mark_open_prices(open_prices)
+    names = open_prices.columns.astype(str).tolist()
+    positions = {name: i for i, name in enumerate(names)}
+    raw_values = open_prices.to_numpy(dtype="float64")
+    marked_values = marked.to_numpy(dtype="float64")
+    stale_values = stale.to_numpy(dtype=bool)
+    terminal_values = terminal.to_numpy(dtype=bool)
+    raw_valid = np.isfinite(raw_values) & (raw_values > 0)
+    qty = np.zeros(len(names), dtype="float64")
+    cash = 1.0
+    previous_nav = 1.0
+    cost_rate = cost_bps_per_side / 10000.0
+    rows: list[dict] = []
+
+    for i, date in enumerate(calendar):
+        mark = marked_values[i]
+        terminal_today = terminal_values[i]
+        qty[terminal_today] = 0.0
+        valid_mark = np.isfinite(mark) & (mark >= 0)
+        if not valid_mark.all() and np.any(qty[~valid_mark] > 1e-12):
+            raise ValueError("Held position has no mark and is not terminal; refusing silent valuation.")
+        pretrade_nav = float(cash + np.dot(qty[valid_mark], mark[valid_mark]))
+        if not np.isfinite(pretrade_nav) or pretrade_nav <= 0:
+            raise ValueError("Portfolio NAV is non-positive or non-finite.")
+
+        desired_weights = target_weights[i]
+        unknown = set(desired_weights) - set(positions)
+        if unknown:
+            raise ValueError(f"Target contains securities without price columns: {sorted(unknown)[:5]}")
+        desired_vector = np.zeros(len(names), dtype="float64")
+        for secid, weight in desired_weights.items():
+            if not np.isfinite(weight) or weight < 0:
+                raise ValueError("Target weights must be finite and non-negative.")
+            desired_vector[positions[secid]] = float(weight)
+        if desired_vector.sum() > 1.0 + 1e-9:
+            raise ValueError("Target portfolio is leveraged.")
+
+        held_untradable = (qty > 1e-12) & ~raw_valid[i] & ~terminal_today
+        target_untradable = (desired_vector > 0) & ~raw_valid[i]
+        rebalance_frozen = bool(held_untradable.any() or target_untradable.any())
+        turnover_notional = 0.0
+        transaction_cost = 0.0
+        if not rebalance_frozen:
+            scale = 1.0
+            desired_qty = np.zeros(len(names), dtype="float64")
+            for _ in range(12):
+                desired_notional = pretrade_nav * scale * desired_vector
+                desired_qty = np.divide(
+                    desired_notional, raw_values[i],
+                    out=np.zeros(len(names), dtype="float64"), where=raw_valid[i],
+                )
+                delta_value = (desired_qty - qty) * np.where(raw_valid[i], raw_values[i], 0.0)
+                turnover_notional = float(np.abs(delta_value).sum())
+                transaction_cost = turnover_notional * cost_rate
+                next_scale = max(0.0, (pretrade_nav - transaction_cost) / pretrade_nav)
+                if abs(next_scale - scale) < 1e-12:
+                    scale = next_scale
+                    break
+                scale = next_scale
+            desired_notional = pretrade_nav * scale * desired_vector
+            desired_qty = np.divide(
+                desired_notional, raw_values[i],
+                out=np.zeros(len(names), dtype="float64"), where=raw_valid[i],
+            )
+            delta_value = (desired_qty - qty) * np.where(raw_valid[i], raw_values[i], 0.0)
+            turnover_notional = float(np.abs(delta_value).sum())
+            transaction_cost = turnover_notional * cost_rate
+            cash -= float(delta_value.sum()) + transaction_cost
+            qty[raw_valid[i]] = desired_qty[raw_valid[i]]
+
+        if cash < -1e-8:
+            raise ValueError(f"Cash became negative ({cash:.8g}); leverage is not permitted.")
+        cash = max(0.0, cash)
+        nav = float(cash + np.dot(qty[valid_mark], mark[valid_mark]))
+        if not np.isfinite(nav) or nav <= 0:
+            raise ValueError("Post-trade NAV is non-positive or non-finite.")
+        daily_return = nav / previous_nav - 1.0
+        exposure_value = float(np.dot(qty[valid_mark], mark[valid_mark]))
+        exposure = exposure_value / nav
+        weights_now = np.divide(
+            qty * np.where(valid_mark, mark, 0.0), nav,
+            out=np.zeros(len(names), dtype="float64"), where=nav > 0,
+        )
+        positive_weights = weights_now[weights_now > 1e-12]
+        effective_names = (
+            float(1.0 / np.square(positive_weights).sum())
+            if len(positive_weights) and np.square(positive_weights).sum() > 0 else 0.0
+        )
+        stale_value = float(np.dot(qty[stale_values[i]], mark[stale_values[i]]))
+        rows.append({
+            "date": pd.Timestamp(date), "strategy": strategy,
+            "cost_bps_per_side": float(cost_bps_per_side),
+            "nav": nav, "daily_return": daily_return,
+            "gross_exposure": exposure, "cash_weight": cash / nav,
+            "stale_exposure": stale_value / nav,
+            "turnover_notional": turnover_notional / pretrade_nav,
+            "transaction_cost": transaction_cost,
+            "rebalance_frozen": rebalance_frozen,
+            "n_positions": int(len(positive_weights)),
+            "effective_names": effective_names,
+            "max_single_name_weight": float(positive_weights.max()) if len(positive_weights) else 0.0,
+            "terminal_positions_written_off": int(terminal_today.sum()),
+        })
+        previous_nav = nav
+
+    return pd.DataFrame(rows)
+
+
+def _max_drawdown_duration(nav: pd.Series) -> int:
+    peaks = nav.cummax()
+    below = nav < peaks - 1e-12
+    best = current = 0
+    for value in below.to_numpy(bool):
+        current = current + 1 if value else 0
+        best = max(best, current)
+    return int(best)
+
+
+def portfolio_metrics(path: pd.DataFrame) -> dict:
+    if path.empty:
+        raise ValueError("Cannot calculate metrics for an empty portfolio path.")
+    returns = pd.to_numeric(path["daily_return"], errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
+    nav = pd.to_numeric(path["nav"], errors="coerce").dropna()
+    if len(returns) != len(path) or not np.isfinite(nav.to_numpy(float)).all():
+        raise ValueError("Portfolio path contains invalid daily returns or NAV.")
+    wealth = nav / float(nav.iloc[0]) if float(nav.iloc[0]) != 0 else nav
+    years = len(returns) / 252.0
+    std = float(returns.std(ddof=1)) if len(returns) > 1 else np.nan
+    downside = returns[returns < 0]
+    downside_std = float(np.sqrt(np.mean(np.square(downside)))) if len(downside) else np.nan
+    drawdown = wealth / wealth.cummax() - 1.0
+    q05, q01 = float(returns.quantile(0.05)), float(returns.quantile(0.01))
+    rolling20 = (1.0 + returns).rolling(20, min_periods=20).apply(np.prod, raw=True) - 1.0
+    rolling60 = (1.0 + returns).rolling(60, min_periods=60).apply(np.prod, raw=True) - 1.0
+    ending = float(wealth.iloc[-1])
+    cagr = ending ** (1.0 / years) - 1.0 if years > 0 and ending > 0 else np.nan
+    return {
+        "strategy": str(path["strategy"].iloc[0]),
+        "cost_bps_per_side": float(path["cost_bps_per_side"].iloc[0]),
+        "sessions": int(len(returns)),
+        "total_return": ending - 1.0,
+        "cagr": cagr,
+        "annualized_volatility": std * np.sqrt(252) if np.isfinite(std) else np.nan,
+        "sharpe_rf0": float(returns.mean() / std * np.sqrt(252)) if np.isfinite(std) and std > 0 else np.nan,
+        "sortino_rf0": float(returns.mean() / downside_std * np.sqrt(252)) if np.isfinite(downside_std) and downside_std > 0 else np.nan,
+        "max_drawdown": float(drawdown.min()),
+        "max_drawdown_duration_sessions": _max_drawdown_duration(wealth),
+        "worst_session": float(returns.min()),
+        "best_session": float(returns.max()),
+        "worst_20_session_return": float(rolling20.min()) if rolling20.notna().any() else np.nan,
+        "worst_60_session_return": float(rolling60.min()) if rolling60.notna().any() else np.nan,
+        "daily_var_95": q05,
+        "daily_cvar_95": float(returns[returns <= q05].mean()),
+        "daily_var_99": q01,
+        "daily_cvar_99": float(returns[returns <= q01].mean()),
+        "mean_gross_exposure": float(path["gross_exposure"].mean()),
+        "max_gross_exposure": float(path["gross_exposure"].max()),
+        "mean_cash_weight": float(path["cash_weight"].mean()),
+        "mean_stale_exposure": float(path["stale_exposure"].mean()),
+        "max_stale_exposure": float(path["stale_exposure"].max()),
+        "annualized_turnover": float(path["turnover_notional"].mean() * 252),
+        "cumulative_turnover": float(path["turnover_notional"].sum()),
+        "total_transaction_cost_nav": float(path["transaction_cost"].sum()),
+        "frozen_rebalance_days": int(path["rebalance_frozen"].sum()),
+        "executed_trades_days": int((path["turnover_notional"] > 1e-12).sum()),
+        "mean_positions": float(path["n_positions"].mean()),
+        "mean_effective_names": float(path["effective_names"].mean()),
+        "max_single_name_weight": float(path["max_single_name_weight"].max()),
+        "terminal_writeoff_events": int(path["terminal_positions_written_off"].sum()),
+    }
+
+
+def render_portfolio_report(
+    metrics: pd.DataFrame, metadata: dict, cost_bps: tuple[int, ...] = COST_BPS
+) -> str:
+    def table(frame: pd.DataFrame, columns: list[str]) -> str:
+        view = frame[columns].copy()
+        return view.to_markdown(index=False, floatfmt=".4f")
+
+    ridge = metrics.loc[metrics["strategy"].eq("ridge_top10")].sort_values("cost_bps_per_side")
+    lines = [
+        "# Target B + Ridge H20 — Direct Portfolio Risk Test",
+        "",
+        "## Scope and sample",
+        f"- OOS prediction rows after filter: {metadata['prediction_rows_after_filter']:,}.",
+        f"- Signal dates used: {metadata['signal_dates_used']:,}; right-censored dates excluded: {metadata['right_censored_signal_dates_excluded']:,}.",
+        f"- OOS folds: {', '.join(metadata['fold_ids'])}; final_lockbox excluded.",
+        f"- Signal window: {metadata['prediction_date_start']} to {metadata['prediction_date_end']}.",
+        "- Target values were not used for portfolio selection; only OOS predictions determined Ridge TOP10.",
+        "",
+        "## Ridge TOP10 risk across transaction-cost scenarios",
+        table(ridge, [
+            "cost_bps_per_side", "total_return", "cagr", "annualized_volatility",
+            "max_drawdown", "worst_20_session_return", "worst_60_session_return",
+            "daily_cvar_95", "daily_cvar_99", "annualized_turnover",
+            "mean_gross_exposure", "mean_stale_exposure",
+        ]),
+        "",
+        "## Matched strategy comparison",
+        table(metrics, [
+            "strategy", "cost_bps_per_side", "total_return", "cagr",
+            "annualized_volatility", "sharpe_rf0", "max_drawdown",
+            "worst_20_session_return", "worst_60_session_return",
+            "daily_cvar_95", "daily_cvar_99", "annualized_turnover",
+        ]),
+        "",
+        "## Additional execution and concentration diagnostics",
+        table(metrics, [
+            "strategy", "cost_bps_per_side", "mean_cash_weight",
+            "max_gross_exposure", "frozen_rebalance_days", "executed_trades_days",
+            "mean_positions", "mean_effective_names", "max_single_name_weight",
+            "terminal_writeoff_events", "total_transaction_cost_nav",
+        ]),
+        "",
+        "## Frozen mechanics",
+        "- Daily close signal; next source-session adjusted-open execution.",
+        "- Twenty overlapping equal-weight TOP10 vintages; each vintage is 1/20 of NAV and exits after 20 open-to-open intervals.",
+        "- Ridge selects the ten highest Target B + Ridge H20 OOS predictions. Matched RS selects the ten highest frozen reference RS ranks from the same complete-case prediction cohort.",
+        "- Broad benchmark uses the full PIT TOP50 cohort. Missing signal vintages remain cash.",
+        "- Long-only, no leverage, no stops, no regime overlay, no optimizer.",
+        f"- One-way cost scenarios: {', '.join(str(x) for x in cost_bps)} bps on every buy and sell notional.",
+        "- Temporary missing opens are forward-marked but not tradable. Rebalancing is frozen while a held or target security has no executable open. Terminal positions are written off after 60 source sessions without a valid open.",
+        "",
+        "## Limits",
+        "- Adjusted prices apply corporate-action scale adjustments but do not reinvest cash dividends; reported returns are not total returns.",
+        "- Cost scenarios are sensitivities, not estimates of actual broker commission/spread. Market impact, order-book liquidity, taxes and capacity are not modeled.",
+        "- No SBMM yield is imputed; zero cash return is a floor reference only.",
+        "- This is historical OOS portfolio-path evidence on wf1-wf4, not untouched independent confirmation or a live-trading recommendation.",
+        "- No model, holding-period, top-N, vintage-weight or threshold tuning is authorized by this test.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def run_portfolio_test(
+    predictions: pd.DataFrame,
+    features: pd.DataFrame,
+    panel: pd.DataFrame,
+    open_prices: pd.DataFrame,
+    calendar: pd.DatetimeIndex,
+    cost_bps: tuple[int, ...] = COST_BPS,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    ridge_signals, rs_signals, broad_signals, metadata = prepare_oos_signals(
+        predictions, features, panel, calendar
+    )
+    all_signals = set(ridge_signals)
+    if set(rs_signals) != all_signals or set(broad_signals) != all_signals:
+        raise ValueError("Strategy signal calendars do not match.")
+    first_signal = min(all_signals)
+    last_signal = max(all_signals)
+    start_pos = calendar.get_loc(first_signal)
+    end_pos = calendar.get_loc(last_signal) + HOLD_SESSIONS + 2
+    if end_pos > len(calendar):
+        raise ValueError("Insufficient source-calendar tail for final vintage liquidation.")
+    sim_calendar = pd.DatetimeIndex(calendar[start_pos:end_pos])
+    tickers = sorted(
+        set(open_prices.columns.astype(str))
+        | {s for mapping in (ridge_signals, rs_signals, broad_signals)
+           for weights in mapping.values() for s in weights}
+    )
+    sim_prices = open_prices.reindex(index=sim_calendar, columns=tickers)
+    results, paths = [], []
+    for strategy, signals in (
+        ("ridge_top10", ridge_signals),
+        ("frozen_rs_top10", rs_signals),
+        ("pit_top50_equal", broad_signals),
+    ):
+        targets = build_vintage_targets(sim_calendar, signals)
+        for bps in cost_bps:
+            path = simulate_portfolio(sim_prices, sim_calendar, targets, float(bps), strategy)
+            results.append(portfolio_metrics(path))
+            paths.append(path)
+    metrics = pd.DataFrame(results)
+    daily_paths = pd.concat(paths, ignore_index=True)
+    metadata.update({
+        "simulation_start": str(sim_calendar.min().date()),
+        "simulation_end": str(sim_calendar.max().date()),
+        "holding_sessions": HOLD_SESSIONS,
+        "top_n": TOP_N,
+        "cost_bps_per_side": list(cost_bps),
+        "strategy_names": list(STRATEGIES),
+        "source_price": "adjusted_open",
+        "signal_execution": "next source-session adjusted open",
+        "cash_yield_assumption": 0.0,
+    })
+    return metrics, daily_paths, metadata
