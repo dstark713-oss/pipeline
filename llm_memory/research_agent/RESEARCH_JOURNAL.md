@@ -633,3 +633,15 @@ The user accepted the proposed research direction for the next work session: rep
 - No coding, calculations, or experiment execution was performed as part of this design discussion.
 - After tomorrow's design freeze, implementation requires explicit user go-ahead.
 
+
+
+## 2026-12-05 | Panel-direction design revision and feature-pool governance
+
+User approved a revised design direction and requested it be committed. Key corrections to the prior proposal:
+- Feature pool is not restricted to EDA-discovered effects. EDA describes observed data properties but is not assumed to exhaust the hypothesis space; structurally/methodologically motivated features may be proposed too.
+- No feature family receives privileged status. Momentum is allowed only as one explicitly justified candidate family among others; it is not an assumed baseline truth and must not enter merely through trading folklore.
+- Features must have a documented rationale/source class: EDA-derived, mathematical/statistical structure, or explicit economic/mechanistic hypothesis. Avoid ad hoc folklore and uncontrolled feature fishing. Freeze the pool and analysis plan before outcome evaluation; account for model/feature selection multiplicity.
+- Linear and nonlinear models are equal-status candidates (regularized logistic and a bounded gradient-boosting implementation), evaluated under identical splits, features, baselines, and inference gates. Boosting is not merely a challenger.
+- Economic test is not run on the panel predictor in isolation. First establish statistical predictive skill with dependence-aware OOS inference. Only after passing does the full pipeline receive economic evaluation: frozen Level-1 RS Ridge selector produces candidate allocation; panel-direction signal gates exposure to 100% or 0%. Compare the whole orchestrated pipeline with relevant baselines and account for execution, turnover, cash yield and costs. No separate economic gate-search for panel classifier.
+- If panel-direction models fail the statistical gate, close this branch and evaluate the supported RS Ridge selector portfolio as previously agreed; do not rescue the null with new regimes/features.
+- This commit records design governance only. No feature list is frozen, no Claude review is completed, and no implementation or execution is authorized by this entry.
