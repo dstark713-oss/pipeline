@@ -11,25 +11,78 @@ A direction-inference component for the portfolio agent. It is not a standalone 
 - Retain a target only when at least 80% of formation-cohort members have valid adjusted prices at both endpoints. Average valid constituent returns equally and record actual coverage/count. Do not impute missing constituent returns. This observed-subset renormalization is an explicit limitation.
 - Dividend/total-return completeness is not guaranteed by adjusted-price target.
 - Feature pool: R(0,5), R(5,20), R(20,60), R(60,120), DD240, B20, S_xs, V60, V20/60, DownShare60, QS20, rho60.
-- Core: four non-overlapping trailing return blocks, S_xs, V60, V20/60. Challengers: DD240, B20, DownShare60, QS20, rho60. rho60 requires synthetic validation.
-- Logistic Regression and Gradient Boosting are co-equal model candidates.
-- Historical walk-forward; no shadow-prospective stage.
-- Statistical confirmation precedes economic evaluation. Economic evaluation applies only to the complete Ridge TOP10 × panel direction × exposure orchestrator.
+- Core: four non-overlapping trailing return blocks, S_xs, V60, V20/60. Challengers: DD240, B20, DownShare60, QS20, rho60. B20 is explicitly retained. rho60 has a synthetic estimator test.
+- Logistic Regression and Gradient Boosting are co-equal primary candidates.
+- No shadow-prospective stage. No standalone classifier economic test.
 
-## Engineering sequence
-1. Target and feature dataset construction.
-2. Walk-forward folds and baselines.
-3. Model training and OOS probabilities.
-4. Dependence-aware inference and statistical gate.
-5. Portfolio-agent tool integration contract.
-6. Runtime monitoring subsystem, implemented near the end and before final output contract freeze.
-7. Full-pipeline economic evaluation, only after statistical confirmation.
+## Frozen comparison family
+Both model candidates are evaluated on each of the following six feature specifications, separately for H=5/20/60:
+1. Core
+2. Core + DD240
+3. Core + B20
+4. Core + DownShare60
+5. Core + QS20
+6. Core + rho60
 
-## Runtime monitoring requirements
-Monitor input health, feature distribution drift, prediction distribution drift, matured-label calibration/performance degradation, stale/incompatible model and feature-schema versions, and overall tool health. Distinguish unavailable evidence (e.g. insufficient matured labels) from observed degradation. Return component statuses, measured values, thresholds, timestamp and model/data version. Monitoring is diagnostic only and never silently changes model behavior.
+This is a pre-specified family of 2 algorithms × 6 feature specifications × 3 horizons. It is not a search over arbitrary combinations. The frozen definitions live in `scripts/experiments/panel_direction/config.py`.
+
+Baselines, evaluated on exactly the same OOS observations:
+- Prevalence baseline: constant probability equal to the positive-label share in matured training labels.
+- Sign-last-block baseline: sign of the latest completed R(0,5) block; missing R(0,5) falls back to training prevalence.
+
+## Validation protocol
+- Expanding walk-forward; sequential contiguous OOS blocks; no shuffling.
+- Default initial history is 50% of formation dates; default OOS block size is 10% of dates. The split fractions are explicit CLI parameters and recorded in the report.
+- Fold schedule is constructed separately for each horizon.
+- Training labels are eligible only if `target_date < test_start`. This enforces label maturity and purges at least H formation sessions before each OOS block.
+- Invalid labels are excluded from training and OOS scoring.
+- Any imputation, scaling, or other learned transformation is fit on the training fold only and then applied unchanged to OOS rows.
+- Both baselines and all models use identical OOS observations within each horizon/fold.
+- No final holdout is silently introduced; every post-initial chronological block is an OOS fold.
+
+## Engineering sequence and status
+
+### Stage 1/2 — Target and feature datasets
+Implemented under `scripts/experiments/panel_direction/`:
+- `data.py`, `targets.py`, `features.py`, `run.py`
+- target and feature synthetic tests
+- user-run report: `docs/research/models/results/panel_direction/PANEL_DIRECTION_STAGE1_2_DATASET_REPORT.md`
+
+The user has pushed the Stage 1/2 report. Its construction summary was reviewed. The full local test command and dataset build have not been independently executed by the Research Agent.
+
+### Stage 3 — Validation infrastructure
+Implemented:
+- `validation.py`: horizon-specific expanding folds, maturity/purge, fold manifest, same-row baseline predictions, train-only preprocessing helpers, frozen-spec validation.
+- `run_validation.py`: reads only Stage 1/2 local Parquets; writes local fold manifest and baseline predictions plus a human-readable report.
+- `tests/test_validation.py`: chronological ordering, non-overlap, horizon-specific maturity, purge, baselines, missing-baseline fallback, train-only preprocessing and frozen comparison family.
+
+Stage 3 does not train either predictive model and does not calculate the statistical gate or economics. User execution and report review are pending.
+
+### Stage 4 — Model training and OOS probabilities
+Only after Stage 3 outputs are reviewed:
+- Train Logistic Regression and Gradient Boosting for all six frozen feature specifications and each horizon.
+- Fit preprocessing independently inside each training fold.
+- Persist OOS probabilities on the exact Stage 3 OOS rows.
+- No tuning or additional feature/model combinations beyond the frozen family.
+
+### Stage 5 — Inference and statistical gate
+- Primary probability metric: Brier Skill against the fold-specific prevalence baseline.
+- Also report log loss, calibration and directional diagnostics.
+- Dependence-aware uncertainty (HAC/block bootstrap), fold stability and multiplicity correction across the full pre-specified comparison family.
+- Research-wide interpretation must separately account for already viewed EDA2 and Level 2 results; they are not fresh independent evidence.
+- No economic evaluation before this gate.
+
+### Stage 6 — Portfolio-agent integration contract
+Deterministic input/output schema, model/version/feature provenance, explicit missing-data and fallback behavior; no trade execution.
+
+### Stage 7 — Runtime monitoring
+Implement near the end, immediately before freezing the final output contract. Monitor input health, feature distribution drift, prediction distribution drift, matured-label calibration/performance degradation, stale/incompatible model and feature-schema versions, and overall tool health. Distinguish unavailable evidence (e.g. insufficient matured labels) from observed degradation. Monitoring is diagnostic only and never silently changes model behavior.
+
+### Stage 8 — Full-pipeline economic evaluation
+Only after statistical confirmation and tool integration readiness. Evaluate the complete frozen RS Ridge TOP10 × panel-direction gate × exposure orchestrator against relevant end-to-end baselines, with realistic execution, turnover, costs and cash yield. Never test the classifier economics in isolation.
 
 ## User execution contract
-Research Agent commits code to main. User runs `git pull --ff-only origin main`, executes the documented PowerShell command, pushes the generated Markdown report under `docs/research/models/results/panel_direction/`, and Research Agent reviews the report from GitHub. Raw Parquet outputs remain local and ignored.
+Research Agent commits code to main. User runs `git pull --ff-only origin main`, executes the documented PowerShell commands, pushes the generated Markdown report under `docs/research/models/results/panel_direction/`, and Research Agent reviews it from GitHub. Raw Parquet/SQLite outputs remain local and ignored.
 
 ## Current checkpoint
-Stage 1/2 code builds targets and features only. It does not train models, run inference, test economic value, or emit a portfolio-agent forecast contract.
+Stage 1/2 report has been reviewed. Stage 3 code and tests are published but not yet run by the user. The next action is to pull, run the focused tests and Stage 3 runner, then push `PANEL_DIRECTION_STAGE3_VALIDATION_REPORT.md`. No predictive model has been trained and no empirical predictive-skill result is claimed.
