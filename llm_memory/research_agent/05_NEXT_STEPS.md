@@ -401,4 +401,4 @@ The engine was further reviewed and refined after the initial implementation not
 - The report explicitly states risk is daily adjusted-open-to-adjusted-open; intraday drawdowns/liquidation are not measured.
 - The PIT benchmark uses the full date-specific PIT cohort of up to 50 names (not an assumption of exactly 50 on every historical date).
 
-Current main HEAD: `ebb3939b9b4149c647a6e9fad1234478f3cfdf85`. Synthetic tests and empirical run remain unexecuted by the Research Agent; the user must run the commands above and supply the report.
+Latest engine commit: `4d71467cfddeedb50f8af1b5243e84bebbc2b346`; latest design commit: `ebb3939b9b4149c647a6e9fad1234478f3cfdf85`. Synthetic tests and empirical run remain unexecuted by the Research Agent; the user must run the commands above and supply the report.
