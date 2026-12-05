@@ -25,12 +25,12 @@ This is an economic risk test, not a second selector significance test and not a
 - Features and predictions are formed after the close of session t.
 - Execute at adjusted open of t+1. No same-close execution.
 - Each daily signal creates one equal-weight TOP10 vintage.
-- Hold each vintage for 20 source-calendar sessions, exiting at the open after its 20th open-to-open return interval.
-- Maintain 20 overlapping vintages, each allocated 1/20 of portfolio NAV. The aggregate target weights on each open are the average of the active vintages' equal-weight TOP10 weights.
-- If a signal date has no valid prediction set, that vintage remains cash; do not redistribute its 1/20 sleeve to other vintages.
+- Execute the vintage at the next source-session open and hold its actual share quantities without intra-vintage rebalancing for 20 open-to-open intervals. Exit at the open after the 20th interval.
+- Each new vintage receives up to 1/20 of current pre-trade NAV, limited by available cash. This creates up to 20 overlapping buy-and-hold vintages without borrowing or leverage. Initial capital ramps from cash over the first 20 signal sessions.
+- If a signal date has no valid prediction set, no vintage is opened and its 1/20 allocation remains cash; do not redistribute it.
 - The portfolio is long-only, unlevered, without stops or discretionary intervention.
-- Rebalance at each open to maintain the frozen vintage weights. Charge costs on actual buys and sells.
-- If an existing holding or a new target name has no executable open, do not fabricate a fill. Freeze that day's rebalance, carry the existing marked position, and report stale exposure. A terminal security is marked to zero after 60 source sessions without a valid open, consistent with the established data policy.
+- Charge costs on actual buys and sells. If a selected name has no executable open at entry, leave that name's slice in cash and do not redistribute it.
+- At vintage expiry, sell every position with an executable open. A holding without an executable open remains locked and is retried on subsequent sessions; report locked/stale exposure until it can be sold or is terminally written off after 60 source sessions without a valid open.
 
 ## 4. Benchmarks
 
