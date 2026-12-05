@@ -56,6 +56,11 @@ class Stage5InferenceTests(unittest.TestCase):
         bad=pd.concat([frame,frame.iloc[[0]]],ignore_index=True)
         with self.assertRaisesRegex(ValueError,"Duplicate Stage 4 prediction keys"):
             _validate_predictions(bad)
+    def test_prediction_validation_rejects_noninteger_labels(self):
+        frame=synthetic_predictions()
+        frame.loc[0,"label_up"]=0.5
+        with self.assertRaisesRegex(ValueError,"label_up must contain finite integer values"):
+            _validate_predictions(frame)
     def test_full_stage5_runs_36_comparisons_and_outputs(self):
         frame=synthetic_predictions()
         with tempfile.TemporaryDirectory() as tmp:
