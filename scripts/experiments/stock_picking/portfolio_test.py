@@ -55,7 +55,11 @@ def prepare_oos_signals(
 
     pred = predictions.copy()
     pred["formation_date"] = pd.to_datetime(pred["formation_date"], errors="coerce")
+    if pred["formation_date"].isna().any() or pred["secid"].isna().any():
+        raise ValueError("Stage 4 predictions contain missing formation dates or SECIDs.")
     pred["secid"] = pred["secid"].astype(str).str.upper()
+    if pred["secid"].str.len().eq(0).any():
+        raise ValueError("Stage 4 predictions contain empty SECIDs.")
     pred["fold_id"] = pred["fold_id"].astype(str)
     pred["algorithm"] = pred["algorithm"].astype(str)
     pred["target"] = pred["target"].astype(str)
@@ -71,11 +75,17 @@ def prepare_oos_signals(
         raise ValueError("No Target B / Ridge / H20 predictions in wf1-wf4.")
     if pred.duplicated(["formation_date", "secid"]).any():
         raise ValueError("Duplicate OOS prediction formation_date/SECID keys.")
+    if set(pred["fold_id"].unique()) != set(OOS_FOLDS):
+        raise ValueError(
+            f"Expected all OOS folds {OOS_FOLDS}, got {sorted(pred['fold_id'].unique())}."
+        )
     if not np.isfinite(pred["prediction"].to_numpy(float)).all():
         raise ValueError("OOS Ridge predictions contain non-finite values.")
 
     feat = features[["formation_date", "secid", "reference_rs_240_60_rank"]].copy()
     feat["formation_date"] = pd.to_datetime(feat["formation_date"], errors="coerce")
+    if feat["formation_date"].isna().any() or feat["secid"].isna().any():
+        raise ValueError("Stage 2 features contain missing formation dates or SECIDs.")
     feat["secid"] = feat["secid"].astype(str).str.upper()
     if feat.duplicated(["formation_date", "secid"]).any():
         raise ValueError("Duplicate Stage 2 feature formation_date/SECID keys.")
@@ -87,6 +97,8 @@ def prepare_oos_signals(
 
     pit = panel[["tradedate", "secid"]].copy()
     pit["tradedate"] = pd.to_datetime(pit["tradedate"], errors="coerce")
+    if pit["tradedate"].isna().any() or pit["secid"].isna().any():
+        raise ValueError("PIT panel contains missing dates or SECIDs.")
     pit["secid"] = pit["secid"].astype(str).str.upper()
     if pit.duplicated(["tradedate", "secid"]).any():
         raise ValueError("Duplicate PIT panel tradedate/SECID keys.")
@@ -271,6 +283,8 @@ def simulate_portfolio(
     """Buy-and-hold 20-session vintages with next-open execution and locked exits."""
     if len(open_prices.index) != len(calendar):
         raise ValueError("Open-price and calendar lengths must match.")
+    if not calendar.is_monotonic_increasing or calendar.has_duplicates:
+        raise ValueError("Source calendar must be strictly increasing and unique.")
     if cost_bps_per_side < 0:
         raise ValueError("Transaction cost cannot be negative.")
     entries, _ = build_vintage_events(calendar, signals)
