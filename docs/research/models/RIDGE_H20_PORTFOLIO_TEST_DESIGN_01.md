@@ -76,7 +76,7 @@ Fail closed on:
 - Invalid/non-positive execution prices for a selected signal at the point of attempted entry (the simulator must not invent a fill).
 - Target weights above 100%, negative cash beyond numerical tolerance, or non-finite NAV.
 
-Synthetic tests cover deterministic TOP10 ranking, vintage aging/expiry, no redistribution of missing signal vintages, transaction-cost accounting, stale-price no-fill behavior, terminal write-off, and risk metric calculations.
+Synthetic tests cover deterministic TOP10 ranking, next-open entry and exact H-session exit timing, missing vintages and unexecutable entry slices remaining cash, transaction-cost accounting, stale-price locked exits and retry, terminal write-off, and risk metric calculations.
 
 ## 8. Interpretation boundary
 
