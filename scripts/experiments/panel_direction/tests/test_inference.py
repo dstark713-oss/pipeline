@@ -1,0 +1,72 @@
+import tempfile
+import unittest
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from scripts.experiments.panel_direction.config import HORIZONS, MODEL_CANDIDATES, MODEL_FEATURE_SPECS
+from scripts.experiments.panel_direction.inference import (
+    _holm_adjust, _hac_mean_test, _moving_block_bss_ci, _validate_predictions, run_stage5
+)
+
+def synthetic_predictions(n_per_fold=30):
+    dates=pd.bdate_range("2020-01-01",periods=5*n_per_fold+70)
+    rows=[]
+    for h in HORIZONS:
+        for fold in range(1,6):
+            for j in range(n_per_fold):
+                i=(fold-1)*n_per_fold+j
+                y=int((i%7) not in (0,1,2))
+                date=dates[i]
+                target=dates[i+h]
+                prevalence=0.55
+                p_model=0.80 if y else 0.20
+                p_sign=0.60 if (i%2) else 0.40
+                for model in MODEL_CANDIDATES:
+                    for spec in MODEL_FEATURE_SPECS:
+                        rows.append({"date":date,"target_date":target,"horizon":h,"fold":fold,
+                          "label_up":y,"model_name":model,"feature_spec":spec,
+                          "p_up_model":p_model,"p_up_prevalence":prevalence,
+                          "p_up_sign_last_block":p_sign,"sign_baseline_available":True})
+    return pd.DataFrame(rows)
+
+class Stage5InferenceTests(unittest.TestCase):
+    def test_holm_step_down(self):
+        np.testing.assert_allclose(_holm_adjust([.01,.04,.03]),[.03,.06,.06])
+    def test_hac_detects_positive_mean(self):
+        result=_hac_mean_test(np.tile([.1,.2,.15],100),59)
+        self.assertGreater(result["mean_improvement"],0)
+        self.assertLess(result["p_one_sided"],.05)
+        self.assertGreater(result["hac_ci95_low"],0)
+    def test_moving_block_bootstrap_is_deterministic(self):
+        losses=[(np.array([.1,.2,.1,.3]*20),np.array([.3,.4,.3,.5]*20))]
+        a=_moving_block_bss_ci(losses,10,200,123)
+        b=_moving_block_bss_ci(losses,10,200,123)
+        self.assertEqual(a,b)
+        self.assertGreater(a["bss_ci95_low"],0)
+    def test_prediction_validation_requires_exact_family_and_keys(self):
+        frame=synthetic_predictions()
+        checked=_validate_predictions(frame)
+        self.assertEqual(checked[["model_name","feature_spec","horizon"]].drop_duplicates().shape[0],36)
+        bad=frame.copy()
+        bad.loc[0,"date"]=bad.loc[0,"date"]+pd.Timedelta(days=1)
+        with self.assertRaisesRegex(ValueError,"different OOS keys"):
+            _validate_predictions(bad)
+    def test_prediction_validation_rejects_duplicate_rows(self):
+        frame=synthetic_predictions()
+        bad=pd.concat([frame,frame.iloc[[0]]],ignore_index=True)
+        with self.assertRaisesRegex(ValueError,"Duplicate Stage 4 prediction keys"):
+            _validate_predictions(bad)
+    def test_full_stage5_runs_36_comparisons_and_outputs(self):
+        frame=synthetic_predictions()
+        with tempfile.TemporaryDirectory() as tmp:
+            result=run_stage5(frame,Path(tmp),bootstrap_replicates=100)
+            self.assertEqual(len(result["comparisons"]),36)
+            self.assertEqual(len(result["fold_results"]),180)
+            self.assertEqual(len(result["bootstrap_results"]),108)
+            self.assertTrue(result["comparisons"]["brier_skill_vs_prevalence"].gt(0).all())
+            self.assertTrue(result["comparisons"]["statistical_gate_pass"].all())
+            self.assertTrue(result["comparison_path"].exists())
+            self.assertTrue(result["metadata_path"].exists())
+
+if __name__=="__main__":
+    unittest.main()
