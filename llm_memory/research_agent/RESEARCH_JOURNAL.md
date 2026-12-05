@@ -645,3 +645,21 @@ User approved a revised design direction and requested it be committed. Key corr
 - Economic test is not run on the panel predictor in isolation. First establish statistical predictive skill with dependence-aware OOS inference. Only after passing does the full pipeline receive economic evaluation: frozen Level-1 RS Ridge selector produces candidate allocation; panel-direction signal gates exposure to 100% or 0%. Compare the whole orchestrated pipeline with relevant baselines and account for execution, turnover, cash yield and costs. No separate economic gate-search for panel classifier.
 - If panel-direction models fail the statistical gate, close this branch and evaluate the supported RS Ridge selector portfolio as previously agreed; do not rescue the null with new regimes/features.
 - This commit records design governance only. No feature list is frozen, no Claude review is completed, and no implementation or execution is authorized by this entry.
+
+
+## 2026-12-06 | Panel-direction implementation authorization
+
+User approved implementation and clarified operating boundaries:
+- Remove the broad engineering/data inventory stage. The dataset has already been inventoried. If concrete dataset defects surface during implementation or user execution, diagnose and fix those specific defects; do not repeat the audit.
+- Remove shadow-prospective validation. This is an inference tool for the portfolio agent, not a standalone trading model.
+- The complete tool must include runtime monitoring, designed near the end and before the final output contract. It must report degradation when invoked by the portfolio agent.
+- Assistant writes and commits code directly to this repository. User pulls, runs locally, pushes generated human-readable results/reports, and Research Agent reviews those docs.
+- Raw Parquet/SQLite outputs remain local and ignored.
+- Approved design: adjusted prices only, dividend/total-return limitation documented; B20 retained as challenger; compact feature pool accepted; historical walk-forward followed by dependence-aware inference; other technical decisions delegated.
+- Statistical gate precedes economic evaluation. If passed, economics are tested only on the complete frozen RS Ridge TOP10 × panel-direction gate × exposure orchestrator. No standalone classifier economic test.
+- The tool provides a forecast to the portfolio agent; it does not execute trades or independently allocate capital.
+
+Implementation progress:
+- Added Stage 1/2 target and feature dataset construction under `scripts/experiments/panel_direction/`.
+- Code is published but has not been run against the user's local SQLite/Parquet data. No empirical result is claimed.
+- User execution is the next checkpoint. Review the pushed Markdown report before implementing walk-forward/model stages.
