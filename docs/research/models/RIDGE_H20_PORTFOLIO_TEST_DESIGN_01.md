@@ -30,7 +30,7 @@ This is an economic risk test, not a second selector significance test and not a
 - If a signal date has no valid prediction set, no vintage is opened and its 1/20 allocation remains cash; do not redistribute it.
 - The portfolio is long-only, unlevered, without stops or discretionary intervention.
 - Charge costs on actual buys and sells. If a selected name has no executable open at entry, leave that name's slice in cash and do not redistribute it.
-- At vintage expiry, sell every position with an executable open. A holding without an executable open remains locked and is retried on subsequent sessions; report locked/stale exposure until it can be sold or is terminally written off after 60 source sessions without a valid open.
+- At vintage expiry, sell every position with an executable open. A holding without an executable open remains locked and is retried on subsequent sessions; report locked/stale exposure until it can be sold or is terminally written off 60 source sessions after its last valid open, following the established source-data policy.
 
 ## 4. Benchmarks
 
@@ -60,7 +60,7 @@ For gross and every net-cost scenario, report:
 - Worst single session; worst rolling 20- and 60-session compounded returns.
 - Daily 95%/99% VaR and CVaR.
 - Average and maximum gross exposure, cash share, stale/locked exposure.
-- Annualized and cumulative turnover, total costs, number of executed trades.
+- Annualized and cumulative turnover, total costs, executed trade count and trade days.
 - Average effective number of holdings and maximum single-name weight.
 - Number of signal dates, executable dates, omitted right-censored dates, and price-coverage/stale statistics.
 
@@ -73,7 +73,7 @@ Fail closed on:
 - Missing matched RS score for a model prediction row.
 - A formation date absent from the source calendar.
 - Fewer than ten finite model predictions on a signal date.
-- Invalid/non-positive execution prices for a selected signal at the point of attempted entry (the simulator must not invent a fill).
+- Invalid/non-positive execution prices must never be treated as fills: the selected name's entry slice remains cash, and an expired holding without a valid open remains locked.
 - Target weights above 100%, negative cash beyond numerical tolerance, or non-finite NAV.
 
 Synthetic tests cover deterministic TOP10 ranking, next-open entry and exact H-session exit timing, missing vintages and unexecutable entry slices remaining cash, transaction-cost accounting, stale-price locked exits and retry, terminal write-off, and risk metric calculations.
