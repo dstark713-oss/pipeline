@@ -10,6 +10,7 @@ from scripts.experiments.stock_picking.portfolio_test import (
     build_vintage_events,
     mark_open_prices,
     portfolio_metrics,
+    prepare_oos_signals,
     simulate_portfolio,
 )
 
@@ -37,6 +38,38 @@ class RidgePortfolioTest(unittest.TestCase):
         self.assertEqual(entries[2][self.calendar[1]], {"B": 1.0})
         self.assertEqual(exits[3], [self.calendar[0]])
         self.assertEqual(exits[4], [self.calendar[1]])
+
+    def test_oos_signal_builder_uses_ridge_predictions_and_excludes_lockbox(self):
+        dates = [self.calendar[position] for position in (0, 2, 4, 6, 8)]
+        fold_ids = ["wf1", "wf2", "wf3", "wf4", "final_lockbox"]
+        prediction_rows = []
+        feature_rows = []
+        panel_rows = []
+        for date, fold_id in zip(dates, fold_ids):
+            for i in range(12):
+                secid = f"S{i:02d}"
+                prediction_rows.append({
+                    "formation_date": date, "secid": secid, "horizon": 20,
+                    "target": "B", "fold_id": fold_id, "algorithm": "ridge",
+                    "prediction": float(i), "target_value": float(100 - i),
+                })
+                feature_rows.append({
+                    "formation_date": date, "secid": secid,
+                    "reference_rs_240_60_rank": float(12 - i),
+                })
+            for i in range(50):
+                panel_rows.append({"tradedate": date, "secid": f"S{i:02d}"})
+        ridge, rs, broad, meta = prepare_oos_signals(
+            pd.DataFrame(prediction_rows), pd.DataFrame(feature_rows),
+            pd.DataFrame(panel_rows), self.calendar,
+        )
+        self.assertEqual(len(ridge), 4)
+        self.assertEqual(meta["fold_ids"], ["wf1", "wf2", "wf3", "wf4"])
+        self.assertEqual(len(ridge[dates[0]]), 10)
+        self.assertEqual(list(ridge[dates[0]])[0], "S02")
+        self.assertEqual(list(rs[dates[0]])[0], "S00")
+        self.assertEqual(len(broad[dates[0]]), 50)
+        self.assertFalse(meta["final_lockbox_included"])
 
     def test_missing_signal_dates_do_not_create_or_redistribute_vintages(self):
         opens = pd.DataFrame({"A": [10.0] * 25}, index=self.calendar[:25])
