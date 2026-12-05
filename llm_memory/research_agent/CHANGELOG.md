@@ -329,3 +329,11 @@ Added a proposed Stage 5 inference design covering date-level dependence-aware u
 - Carry Target B + Ridge H=20 into Level 2 regime research as a frozen selector candidate. It is not a return forecast or proof of a profitable strategy.
 - User sequence unchanged: selector → regime → sizing → portfolio. Portfolio test remains deferred.
 - Test-suite output was not present in the pushed report; do not claim unittest success based on the inference report.
+
+
+## 2026-12-05 | Panel-direction design corrections
+- Replaced implicit momentum-first framing with bounded, provenance-tagged feature pool: EDA-derived plus principled statistical/structural hypotheses; no privileged family and no trader-folklore admission.
+- Promoted regularized logistic and gradient boosting to co-equal primary candidates.
+- Removed classifier-only economic test. Economic evaluation is conditional on statistical gate and applies to full RS Ridge selector × panel-direction 100%/0% orchestrated pipeline.
+- If predictive gate fails, close panel-direction branch and proceed to RS Ridge portfolio evaluation.
+- Updated journal, cumulative knowledge and next-step handoff. No feature pool frozen, implementation or experiment run authorized.
