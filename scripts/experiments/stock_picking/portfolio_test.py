@@ -659,6 +659,7 @@ def render_portfolio_report(
         "",
         "## Limits",
         "- Adjusted prices apply corporate-action scale adjustments but do not reinvest cash dividends; reported returns are not total returns.",
+        "- NAV and drawdown are marked at daily opens (open-to-open); intraday drawdowns and intraday liquidation paths are not measured.",
         "- Cost scenarios are sensitivities, not estimates of actual broker commission/spread. Market impact, order-book liquidity, taxes and capacity are not modeled.",
         "- No SBMM yield is imputed; zero cash return is a floor reference only.",
         "- This is historical OOS portfolio-path evidence on wf1-wf4, not untouched independent confirmation or a live-trading recommendation.",
