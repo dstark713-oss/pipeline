@@ -78,6 +78,19 @@ Fail closed on:
 
 Synthetic tests cover deterministic TOP10 ranking, next-open entry and exact H-session exit timing, missing vintages and unexecutable entry slices remaining cash, transaction-cost accounting, stale-price locked exits and retry, terminal write-off, and risk metric calculations.
 
-## 8. Interpretation boundary
+
+## 8. Run and outputs
+
+From the repository root:
+
+```powershell
+git pull --ff-only origin main
+python -m unittest scripts.experiments.stock_picking.tests.test_portfolio_test -v
+python -m scripts.experiments.stock_picking.cli.evaluate_ridge_portfolio
+```
+
+The runner reads existing local Stage 4 predictions, Stage 2 features, the PIT panel and adjusted-price SQLite read-only. It does not rebuild earlier stages. Local machine outputs are written to `data/interim/stock_picking/portfolio_test/`; the human-readable report is written to `docs/research/models/results/stock_picking/RIDGE_H20_PORTFOLIO_TEST_REPORT.md`. Commit only the Markdown report after inspecting it. Do not commit generated Parquet/CSV/JSON outputs.
+
+## 9. Interpretation boundary
 
 A good backtest does not authorize live trading. A poor one is still useful: it quantifies how much turnover, drawdown, tail loss, and execution friction can destroy a selector that looked statistically strong. No tuning of holding period, top-N, vintage weights, or thresholds is allowed after seeing the result. Any amended portfolio design is a new experiment.
