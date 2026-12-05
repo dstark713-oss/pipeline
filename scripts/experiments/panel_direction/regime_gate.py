@@ -278,6 +278,19 @@ def run_trend_volatility_test(
         raise ValueError("Valid forward simple returns must be finite and greater than -100%.")
     if not s.state.dropna().isin(["risk_on", "risk_off"]).all():
         raise ValueError("Unknown state labels.")
+    if not s.signal_available.eq(s.state.notna()).all():
+        raise ValueError("Signal availability flag does not match the state labels.")
+    classified = s.signal_available.astype(bool)
+    expected_risk_on = s.trend20.gt(0) & s.v20_60.le(s.prior_v20_60_q80)
+    if not s.loc[classified, "state"].eq(
+        np.where(expected_risk_on.loc[classified], "risk_on", "risk_off")
+    ).all():
+        raise ValueError("State labels do not match the frozen Trend × Volatility rule.")
+    t["target_return"] = pd.to_numeric(t.target_return, errors="coerce")
+    t["coverage"] = pd.to_numeric(t.coverage, errors="coerce")
+    valid_targets = t.target_return.notna()
+    if not t.loc[valid_targets, "coverage"].between(0.80, 1.0).all():
+        raise ValueError("Valid H=20 targets must retain at least 80% endpoint coverage.")
     frame = s.merge(
         t[["date", "target_date", "target_return", "coverage"]],
         on="date", how="left", validate="one_to_one",
