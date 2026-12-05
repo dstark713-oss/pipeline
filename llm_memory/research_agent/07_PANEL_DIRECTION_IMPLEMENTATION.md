@@ -52,9 +52,9 @@ The user has pushed the Stage 1/2 report. Its construction summary was reviewed.
 
 ### Stage 3 — Validation infrastructure
 Implemented:
-- `validation.py`: horizon-specific expanding folds, maturity/purge, fold manifest, same-row baseline predictions, train-only preprocessing helpers, frozen-spec validation.
-- `run_validation.py`: reads only Stage 1/2 local Parquets; writes local fold manifest and baseline predictions plus a human-readable report.
-- `tests/test_validation.py`: chronological ordering, non-overlap, horizon-specific maturity, purge, baselines, missing-baseline fallback, train-only preprocessing and frozen comparison family.
+- `validation.py`: horizon-specific expanding folds, maturity/purge, fold manifest, exact train/purge/OOS row assignments, same-row baseline predictions, train-only preprocessing helpers, frozen-spec validation.
+- `run_validation.py`: reads only Stage 1/2 local Parquets; writes local fold manifest, exact row assignments and baseline predictions plus a human-readable report.
+- `tests/test_validation.py`: chronological ordering, non-overlap, horizon-specific maturity, purge, exact row assignments, baselines, missing-baseline fallback, train-only preprocessing and frozen comparison family.
 
 Stage 3 does not train either predictive model and does not calculate the statistical gate or economics. User execution and report review are pending.
 
