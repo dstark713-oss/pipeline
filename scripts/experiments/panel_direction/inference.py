@@ -8,7 +8,7 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, log_loss, r
 from .config import HORIZONS, MODEL_CANDIDATES, MODEL_FEATURE_SPECS, SEED
 
 PRIMARY_HAC_LAG = 59
-HAC_SENSITIVITY_LAGS = (59, 119, 239)
+HAC_SENSITIVITY_LAGS = (119, 239)
 BOOTSTRAP_BLOCK_LENGTHS = (60, 120, 240)
 BOOTSTRAP_REPLICATES = 1000
 ALPHA = 0.05
