@@ -266,6 +266,7 @@ def simulate_portfolio(
     signals: dict[pd.Timestamp, dict[str, float]],
     cost_bps_per_side: float,
     strategy: str,
+    marking_context: tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     """Buy-and-hold 20-session vintages with next-open execution and locked exits."""
     if len(open_prices.index) != len(calendar):
@@ -273,7 +274,13 @@ def simulate_portfolio(
     if cost_bps_per_side < 0:
         raise ValueError("Transaction cost cannot be negative.")
     entries, _ = build_vintage_events(calendar, signals)
-    marked, stale, terminal = mark_open_prices(open_prices)
+    if marking_context is None:
+        marked, stale, terminal = mark_open_prices(open_prices)
+    else:
+        marked, stale, terminal = marking_context
+        for frame in marking_context:
+            if not frame.index.equals(open_prices.index) or not frame.columns.equals(open_prices.columns):
+                raise ValueError("Precomputed marking context must align exactly with execution prices.")
     names = open_prices.columns.astype(str).tolist()
     positions = {name: i for i, name in enumerate(names)}
     raw_values = open_prices.to_numpy(dtype="float64")
@@ -580,6 +587,10 @@ def run_portfolio_test(
            for weights in mapping.values() for s in weights}
     )
     sim_prices = open_prices.reindex(index=sim_calendar, columns=tickers)
+    full_marking = mark_open_prices(open_prices)
+    marking_context = tuple(
+        frame.reindex(index=sim_calendar, columns=tickers) for frame in full_marking
+    )
     results, paths = [], []
     for strategy, signals in (
         ("ridge_top10", ridge_signals),
@@ -587,7 +598,10 @@ def run_portfolio_test(
         ("pit_top50_equal", broad_signals),
     ):
         for bps in cost_bps:
-            path = simulate_portfolio(sim_prices, sim_calendar, signals, float(bps), strategy)
+            path = simulate_portfolio(
+                sim_prices, sim_calendar, signals, float(bps), strategy,
+                marking_context=marking_context,
+            )
             results.append(portfolio_metrics(path))
             paths.append(path)
     metrics = pd.DataFrame(results)
