@@ -166,7 +166,7 @@ def fold_manifest(folds):
 def build_fold_assignments(targets, folds_by_horizon):
     """Persist exact train, purge and OOS date membership for every fold."""
     rows = []
-    for horizon, folds in normalized_folds.items():
+    for horizon, folds in folds_by_horizon.items():
         frame = targets.loc[targets["horizon"].eq(horizon)].copy().reset_index(drop=True)
         frame["date"] = pd.to_datetime(frame["date"])
         frame["target_date"] = pd.to_datetime(frame["target_date"])
@@ -223,7 +223,7 @@ def build_baseline_oos_predictions(targets, features, folds_by_horizon):
     merged = merged.merge(feature_frame, on="date", how="left", validate="many_to_one")
     rows = []
 
-    for horizon, folds in folds_by_horizon.items():
+    for horizon, folds in normalized_folds.items():
         h_rows = merged.loc[merged["horizon"].eq(horizon)].reset_index(drop=True)
         for fold in folds:
             train_y = h_rows.iloc[fold.train_indices]["label_up"].astype(float)
