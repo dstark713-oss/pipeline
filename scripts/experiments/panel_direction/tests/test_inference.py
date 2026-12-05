@@ -13,8 +13,10 @@ def synthetic_predictions(n_per_fold=30):
     rows=[]
     for h in HORIZONS:
         for fold in range(1,6):
-            for j in range(n_per_fold):
-                i=(fold-1)*n_per_fold+j
+            # Mimic real Stage 3: longer forward horizons have fewer valid OOS labels.
+            n_this_horizon=n_per_fold-HORIZONS.index(h)
+            for j in range(n_this_horizon):
+                i=(fold-1)*n_this_horizon+j
                 y=int((i%7) not in (0,1,2))
                 date=dates[i]
                 target=dates[i+h]
@@ -48,6 +50,22 @@ class Stage5InferenceTests(unittest.TestCase):
         frame=synthetic_predictions(n_per_fold=n_per_fold)
         checked=_validate_predictions(frame)
         self.assertEqual(checked[["model_name","feature_spec","horizon"]].drop_duplicates().shape[0],36)
+        # Different horizons are allowed to have different OOS sample sizes.
+        for h in HORIZONS:
+            per_candidate=checked.loc[checked.horizon.eq(h)].groupby(
+                ["model_name","feature_spec"]
+            ).size()
+            self.assertEqual(per_candidate.nunique(),1)
+        self.assertEqual(
+            checked.loc[checked.horizon.eq(HORIZONS[0])].groupby(
+                ["model_name","feature_spec"]
+            ).size().iloc[0], 5*n_per_fold
+        )
+        self.assertEqual(
+            checked.loc[checked.horizon.eq(HORIZONS[1])].groupby(
+                ["model_name","feature_spec"]
+            ).size().iloc[0], 5*(n_per_fold-1)
+        )
         bad=frame.copy()
         bad.loc[0,"date"]=bad.loc[0,"date"]+pd.Timedelta(days=1)
         with self.assertRaisesRegex(ValueError,"different OOS keys"):
