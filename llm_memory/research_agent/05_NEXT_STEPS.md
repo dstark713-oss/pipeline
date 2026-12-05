@@ -131,3 +131,21 @@ User selected a direct binary target as the preferred Level 2 direction:
 - Specify panel return, missingness, delisting, execution timing, cash yield and costs before implementation.
 - If no robust predictive signal: close this Level 2 direction and proceed to portfolio evaluation of the supported Level 1 RS Ridge selector. Do not invent another regime proxy.
 - No implementation or experiment execution authorized today. Tomorrow: finalize design, then proceed only within the user's explicit build authorization.
+
+
+## AUTHORITATIVE CURRENT NEXT ACTION — Panel-direction feature pool (2026-12-05)
+
+This section supersedes the earlier “Next session: binary panel-direction model” feature/model assumptions where inconsistent.
+
+### Approved design principles
+- Target remains positive vs non-positive forward equal-weight PIT TOP50 panel return; horizons 5/20/60 are separate tasks.
+- Feature pool is **EDA-informed but not EDA-exclusive**. Add principled mathematical/statistical or explicitly mechanistic candidates even if not previously surfaced in EDA.
+- No privileged feature family. Momentum is not a default and not prohibited; it must earn inclusion through transparent rationale and equal evaluation, without trader folklore.
+- Each feature/family records provenance/rationale. Bound the candidate pool; freeze it before outcome evaluation and account for selection/multiplicity.
+- Regularized logistic and gradient boosting are co-equal primary model candidates under the same splits, baselines, metrics and statistical gate.
+- Statistical predictive-skill gate first. No separate economic test of panel classifier.
+- If gate passes, economic test only for the full system: frozen Level-1 Target B + Ridge H20 selector output, gated by panel direction into 100%/0% exposure, compared with relevant end-to-end baselines and with realistic execution/cash yield/costs.
+- If gate fails, close panel-direction branch and proceed to portfolio evaluation of the supported RS Ridge selector; no replacement regime invention.
+
+### Immediate next action
+Form a bounded, rationale-tagged feature pool for user review and external Claude audit. No code, run, or statistical/economic test until the feature pool/design is frozen and implementation explicitly authorized.
