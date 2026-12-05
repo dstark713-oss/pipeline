@@ -2,8 +2,6 @@
 
 Last updated: 2026-12-06
 
-Last updated: 2026-12-04
-
 ## Active track: Level 1 Stock Picking
 
 ### Stage 1 — Targets
