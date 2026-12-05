@@ -9,7 +9,7 @@ from .config import (
     DEFAULT_REPORT,
     DEFAULT_TEST_FRACTION,
 )
-from .validation import build_validation_plan, build_baseline_oos_predictions
+from .validation import build_validation_plan, build_baseline_oos_predictions, build_fold_assignments
 
 
 def parse_args():
@@ -43,10 +43,13 @@ def main():
         test_fraction=args.test_fraction,
     )
     baselines = build_baseline_oos_predictions(targets, features, folds_by_horizon)
+    assignments = build_fold_assignments(targets, folds_by_horizon)
 
     manifest_path = args.output_dir / "walk_forward_folds.csv"
+    assignments_path = args.output_dir / "fold_assignments.csv"
     baseline_path = args.output_dir / "baseline_oos_predictions.parquet"
     manifest.to_csv(manifest_path, index=False)
+    assignments.to_csv(assignments_path, index=False)
     baselines.to_parquet(baseline_path, index=False)
 
     summary = (
@@ -100,6 +103,7 @@ def main():
         "",
         "## Outputs",
         f"- Local fold manifest: {manifest_path}",
+        f"- Exact train/purge/OOS row assignments: {assignments_path}",
         f"- Local OOS baseline predictions: {baseline_path}",
         "- Machine outputs remain local and should not be committed.",
         "",
