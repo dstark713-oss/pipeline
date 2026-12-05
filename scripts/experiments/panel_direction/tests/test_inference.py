@@ -5,7 +5,8 @@ import numpy as np
 import pandas as pd
 from scripts.experiments.panel_direction.config import HORIZONS, MODEL_CANDIDATES, MODEL_FEATURE_SPECS
 from scripts.experiments.panel_direction.inference import (
-    _holm_adjust, _hac_mean_test, _moving_block_bss_ci, _validate_predictions, run_stage5, write_stage5_report
+    HAC_SENSITIVITY_LAGS, PRIMARY_HAC_LAG, _holm_adjust, _hac_mean_test, _moving_block_bss_ci,
+    _validate_predictions, run_stage5, write_stage5_report
 )
 
 def synthetic_predictions(n_per_fold=30):
@@ -32,6 +33,10 @@ def synthetic_predictions(n_per_fold=30):
     return pd.DataFrame(rows)
 
 class Stage5InferenceTests(unittest.TestCase):
+    def test_hac_sensitivity_lags_match_frozen_design(self):
+        self.assertEqual(PRIMARY_HAC_LAG,59)
+        self.assertEqual(HAC_SENSITIVITY_LAGS,(119,239))
+        self.assertNotIn(PRIMARY_HAC_LAG,HAC_SENSITIVITY_LAGS)
     def test_holm_step_down(self):
         np.testing.assert_allclose(_holm_adjust([.01,.04,.03]),[.03,.06,.06])
     def test_hac_detects_positive_mean(self):
