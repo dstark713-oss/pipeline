@@ -46,6 +46,16 @@ The committed report shows the expected separation of current-signal health and 
 - No new research hypothesis has been approved after the Ridge portfolio test.
 - Do not reopen closed branches through parameter tuning or proxy substitution.
 
+## Approved next research program
+
+On 2026-12-06 the user approved the following sequential priority:
+
+1. **First:** quantitative macroeconomic model and multi-asset ensemble of trading opportunities. The objective is a framework that can assess several markets/instruments, not an IMOEX-only forecast. Intermarket dependencies are one possible mechanism among several, alongside trend, carry, volatility premia, structural dislocations, event response, seasonality and other economically motivated model families. The operational goal is a generated report of opportunities across instruments; do not prematurely freeze it as a binary signal format.
+2. **Second:** a dedicated study of dynamic speculative constructions, only after the first program, not in parallel. Some speculative mechanisms may be tested as candidate hypotheses within the first program if they fit its common evaluation framework.
+3. **Third / last:** broad global quantitative universe expansion. The first program may select a limited viable instrument set as research input, but broad universe construction remains deferred.
+
+This is a priority decision, not an approved detailed design, dataset specification, instrument list or implementation task. The next design must define the minimum viable cross-market scope without turning it into a full-universe expansion. Do not start parallel programs.
+
 ## Next action
 
 The user should pull the latest `main` and run `scripts/tools/01_rs_ru_stocks/run.py` in the IDE. Inspect `docs/tools/rs_ru_stocks/latest.md`. Expected statuses, assuming all other checks pass: RS HEALTHY, Ridge HEALTHY, historical OOS STALE, overall HEALTHY.
