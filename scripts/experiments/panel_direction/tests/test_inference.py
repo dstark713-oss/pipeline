@@ -67,7 +67,7 @@ class Stage5InferenceTests(unittest.TestCase):
             ).size().iloc[0], 5*(n_per_fold-1)
         )
         bad=frame.copy()
-        bad.loc[0,"date"]=bad.loc[0,"date"]+pd.Timedelta(days=1)
+        bad.loc[0,"date"]=bad.loc[0,"date"]+pd.Timedelta(days=1000)
         with self.assertRaisesRegex(ValueError,"different OOS keys"):
             _validate_predictions(bad)
     def test_prediction_validation_rejects_duplicate_rows(self):
