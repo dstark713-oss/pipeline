@@ -390,3 +390,15 @@ Commit only the Markdown report after reviewing it. The Research Agent has not r
 
 ### Explicit next sequence after report review
 Regardless of portfolio result: (1) implement the portfolio-agent tool and README; (2) perform an information audit and encode verified conclusions/limits in the portfolio agent's context; (3) only then design the next research line. No next research is to be designed now.
+
+
+### Portfolio test implementation correction (2026-12-06)
+
+The engine was further reviewed and refined after the initial implementation note above:
+- Overlapping vintages are true buy-and-hold lots, not daily rebalanced target weights.
+- Due vintage sells and new buys are netted by SECID before costs to avoid charging a fictitious sell/rebuy round trip when a name remains selected.
+- Expired untradeable holdings remain locked and are retried; full-history price marking prevents premature terminal write-off at the simulation slice boundary.
+- The report explicitly states risk is daily adjusted-open-to-adjusted-open; intraday drawdowns/liquidation are not measured.
+- The PIT benchmark uses the full date-specific PIT cohort of up to 50 names (not an assumption of exactly 50 on every historical date).
+
+Current main HEAD: `ebb3939b9b4149c647a6e9fad1234478f3cfdf85`. Synthetic tests and empirical run remain unexecuted by the Research Agent; the user must run the commands above and supply the report.
