@@ -263,6 +263,8 @@ def run_trend_volatility_test(
         raise ValueError(f"Target frame missing columns: {sorted(required_target - set(targets.columns))}")
     s = states.copy()
     t = targets.loc[targets.horizon.eq(HORIZON)].copy()
+    if t.empty:
+        raise ValueError("No H=20 target rows were supplied.")
     s["date"] = pd.to_datetime(s.date)
     t["date"] = pd.to_datetime(t.date)
     t["target_date"] = pd.to_datetime(t.target_date)
