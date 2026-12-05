@@ -166,7 +166,7 @@ def fold_manifest(folds):
 def build_fold_assignments(targets, folds_by_horizon):
     """Persist exact train, purge and OOS date membership for every fold."""
     rows = []
-    for horizon, folds in folds_by_horizon.items():
+    for horizon, folds in normalized_folds.items():
         frame = targets.loc[targets["horizon"].eq(horizon)].copy().reset_index(drop=True)
         frame["date"] = pd.to_datetime(frame["date"])
         frame["target_date"] = pd.to_datetime(frame["target_date"])
@@ -194,10 +194,22 @@ def build_fold_assignments(targets, folds_by_horizon):
 def build_baseline_oos_predictions(targets, features, folds_by_horizon):
     """Generate OOS prevalence and sign-last-block probabilities on identical rows.
 
+    Accept either a horizon->folds mapping or a single-horizon fold sequence.
     The prevalence probability is estimated from matured training labels only.
     The sign baseline maps the latest completed R(0,5) block to 0/1; when that
     feature is missing it falls back to the training prevalence probability.
     """
+    if isinstance(folds_by_horizon, dict):
+        normalized_folds = folds_by_horizon
+    else:
+        normalized_folds = list(folds_by_horizon)
+        if not normalized_folds:
+            raise ValueError("folds_by_horizon cannot be an empty fold sequence.")
+        horizons = {int(fold.horizon) for fold in normalized_folds}
+        if len(horizons) != 1:
+            raise ValueError("A fold sequence must contain exactly one horizon.")
+        normalized_folds = {horizons.pop(): normalized_folds}
+
     required_features = {"date", SIGN_BASELINE_FEATURE}
     missing = required_features.difference(features.columns)
     if missing:
