@@ -23,7 +23,7 @@ The selected Python interpreter must have the project's dependencies installed.
 3. Rebuild the approved ten-feature matrix from the current adjusted-price history.
 4. Calculate RS 240/60 using the frozen feature definition already used by Stage 4.
 5. Rebuild Target B / H20 labels from the current adjusted data.
-6. Refit the approved StandardScaler + Ridge(alpha=1000) model on all complete-case labels whose H20 endpoint is strictly before the current signal date.
+6. Refit the approved StandardScaler + Ridge(alpha=1000) model on all complete-case labels whose H20 endpoint is strictly earlier than the current signal date.
 7. Score the latest formation-date PIT TOP50 cohort and select the ten highest predictions.
 8. Run source-specific checks and the historical OOS degradation monitor.
 9. Write the report and machine-readable output.
@@ -36,12 +36,18 @@ The selected Python interpreter must have the project's dependencies installed.
 
 Generated JSON and history remain local and must not be committed. The Markdown report is deliberately written under docs/tools/rs_ru_stocks/ so it can be inspected and committed when desired.
 
-## Degradation statuses
+## Statuses
 
-- HEALTHY: required data and signal checks passed.
-- DEGRADED: signal is available but a warning threshold or historical OOS check is not healthy.
+Current signal status:
+- HEALTHY: current data, model fit and cross-sectional signal checks passed.
+- DEGRADED: current signal is available but a current-data/coverage/training check or sufficiently recent OOS evidence raises a warning.
 - BLOCKED: the source cannot provide a valid current signal.
-- UNAVAILABLE: a monitoring input is absent or insufficient to evaluate.
+
+Historical OOS evidence status is reported separately:
+- HEALTHY: paired OOS comparison is available and does not trigger the frozen underperformance warning.
+- DEGRADED: sufficiently recent paired OOS comparison shows Ridge no better than RS in both trailing 63- and 126-date windows.
+- STALE: latest paired OOS date is more than 365 calendar days old. This is an evidence-freshness warning and does not change the current Ridge signal status.
+- UNAVAILABLE: no valid paired OOS comparison or insufficient observations. This does not by itself change the current Ridge signal status.
 
 RS and Ridge statuses are independent. A Ridge failure does not disable a healthy RS signal. If only one source is blocked, the overall tool status is DEGRADED; overall BLOCKED means both sources are blocked. There is no automatic fallback, score blending, or position sizing.
 
@@ -49,8 +55,8 @@ Current warning guardrails:
 - Feature-complete coverage below 80% of the current PIT cohort.
 - Ridge training sample below 1,000 rows (hard minimum for fitting remains 100 rows).
 - Ridge prediction cross-section with effectively zero dispersion is BLOCKED.
-- Historical OOS monitor is DEGRADED when Ridge's mean lift is no better than RS in both trailing 63- and 126-date windows, or when the latest OOS observation is more than 365 calendar days old.
-- Missing historical OOS metrics do not suppress a generated Ridge list, but they mark its monitoring status DEGRADED.
+- A sufficiently recent historical OOS monitor is DEGRADED when Ridge's mean lift is no better than RS in both trailing 63- and 126-date windows.
+- Stale or missing historical OOS metrics are shown separately and do not mark a freshly generated current Ridge signal as DEGRADED.
 
 The historical performance monitor compares Ridge and frozen RS Top-10 lift over the PIT cohort on paired Stage 4 OOS dates (wf1–wf4), for trailing 63/126/252-date windows. This is a historical warning, not a live expected-return estimate and not an automatic trade veto.
 

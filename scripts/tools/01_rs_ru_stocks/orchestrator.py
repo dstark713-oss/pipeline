@@ -80,6 +80,9 @@ def _render_report(signals: dict, monitor: dict, generated_at: str) -> str:
         "",
         f"### Ridge: {monitor['ridge']['status']}",
         *[f"- {reason}" for reason in monitor["ridge"]["reasons"]],
+        "",
+        f"### Исторический OOS монитор: {monitor['ridge']['historical_oos']['status']}",
+        f"- {monitor['ridge']['historical_oos'].get('reason', 'нет данных')}",
     ]
     historical = monitor["ridge"]["historical_oos"]
     if historical.get("windows"):
@@ -106,7 +109,7 @@ def _render_report(signals: dict, monitor: dict, generated_at: str) -> str:
         "- Ridge при каждом запуске переобучается на всех доступных complete-case Target B метках H20, чей endpoint строго раньше даты сигнала. В будущие метки модель не заглядывает.",
         "- RS и Ridge ранжируют один и тот же complete-case PIT TOP50 срез. Score моделей не смешиваются.",
         "- BLOCKED источник не используется. Проблема Ridge сама по себе не отключает RS.",
-        "- DEGRADED означает предупреждение, а не автоматическое изменение позиции. UNAVAILABLE означает, что соответствующий монитор не смог дать оценку.",
+        "- DEGRADED означает предупреждение о текущих проверках или свежем OOS-свидетельстве. STALE означает устаревшее историческое свидетельство и само по себе не ухудшает статус текущего сигнала.",
         "- Исторический OOS монитор использует только wf1–wf4 и является ретроспективной диагностикой, а не оценкой ожидаемой доходности на текущем рынке.",
         "- Это генератор исследовательских сигналов, не торговая инструкция. Размер позиции, исполнение, комиссии и решение о сделке остаются вне этого инструмента.",
         "",

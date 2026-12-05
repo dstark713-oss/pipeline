@@ -7,7 +7,7 @@ import pandas as pd
 
 
 def _status_rank(status: str) -> int:
-    return {"HEALTHY": 0, "DEGRADED": 1, "UNAVAILABLE": 2, "BLOCKED": 3}.get(status, 2)
+    return {"HEALTHY": 0, "DEGRADED": 1, "STALE": 1, "UNAVAILABLE": 1, "BLOCKED": 2}.get(status, 1)
 
 
 def _merge_status(*statuses: str) -> str:
@@ -84,30 +84,37 @@ def _historical_oos_monitor(metrics_path: Path, as_of_date: pd.Timestamp) -> dic
     n = len(paired)
     latest_63 = metrics["63"]["ridge_minus_rs_mean_lift"]
     latest_126 = metrics["126"]["ridge_minus_rs_mean_lift"]
-    status = "HEALTHY"
-    reasons = []
-    if n < 63:
-        status = "UNAVAILABLE"
-        reasons.append(f"Only {n} paired OOS dates; fewer than 63 required for monitoring.")
-    elif latest_63 <= 0 and latest_126 <= 0:
-        status = "DEGRADED"
-        reasons.append(
-            "Ridge mean Top-10 lift has not exceeded frozen RS in both trailing 63- and 126-date OOS windows."
-        )
+    performance_degraded = n >= 63 and latest_63 <= 0 and latest_126 <= 0
+
+    # A stale historical OOS artifact is an evidence-freshness problem, not
+    # evidence that today's refitted Ridge signal is degraded.
     if age_days > 365:
-        status = _merge_status(status, "DEGRADED")
-        reasons.append(
-            f"Latest available OOS observation is {age_days} calendar days old; the performance monitor is stale."
+        status = "STALE"
+        reason = (
+            f"Latest available OOS observation is {age_days} calendar days old. "
+            "Historical performance cannot be used as a current degradation verdict."
         )
-    if not reasons:
-        reasons.append("Trailing historical OOS lift remains positive relative to the frozen RS comparator.")
+    elif n < 63:
+        status = "UNAVAILABLE"
+        reason = f"Only {n} paired OOS dates; fewer than 63 required for monitoring."
+    elif performance_degraded:
+        status = "DEGRADED"
+        reason = (
+            "Ridge mean Top-10 lift has not exceeded frozen RS in both trailing "
+            "63- and 126-date OOS windows."
+        )
+    else:
+        status = "HEALTHY"
+        reason = "Trailing historical OOS lift remains positive relative to the frozen RS comparator."
+
     return {
         "status": status,
         "last_oos_date": str(last_date.date()),
         "age_calendar_days": age_days,
         "paired_oos_dates": n,
+        "performance_degraded": performance_degraded,
         "windows": metrics,
-        "reason": " ".join(reasons),
+        "reason": reason,
         "interpretation": (
             "Historical walk-forward diagnostic only. It is not a live estimate of current expected return "
             "and does not automatically change position sizing."
@@ -154,14 +161,23 @@ def evaluate_degradation(signals: dict, metrics_path: Path) -> dict:
     historical = _historical_oos_monitor(metrics_path, as_of)
     if historical["status"] == "DEGRADED":
         ridge_status = _merge_status(ridge_status, "DEGRADED")
-        ridge_reasons.append(historical["reason"])
-    elif historical["status"] == "UNAVAILABLE":
-        ridge_status = _merge_status(ridge_status, "DEGRADED")
+        ridge_reasons.append("Recent historical OOS comparison: " + historical["reason"])
+    elif historical["status"] == "STALE":
         ridge_reasons.append(
-            "Historical OOS performance monitor is unavailable: " + historical["reason"]
+            "Historical OOS evidence is stale and does not change current Ridge signal status: "
+            + historical["reason"]
         )
-    if ridge_status == "HEALTHY" and not ridge_reasons:
-        ridge_reasons.append("Training and current cross-sectional signal checks are within limits.")
+    elif historical["status"] == "UNAVAILABLE":
+        ridge_reasons.append(
+            "Historical OOS diagnostic unavailable; current Ridge signal checks remain independent: "
+            + historical["reason"]
+        )
+
+    if ridge_status == "HEALTHY" and not any(
+        reason.startswith("Historical OOS") or reason.startswith("Recent historical OOS")
+        for reason in ridge_reasons
+    ):
+        ridge_reasons.append("Current training, data and cross-sectional signal checks are within limits.")
     if not rs_reasons:
         rs_reasons.append("Current RS signal has at least ten valid candidates.")
 
@@ -178,5 +194,6 @@ def evaluate_degradation(signals: dict, metrics_path: Path) -> dict:
             "no_automatic_fallback": True,
             "no_score_blending": True,
             "no_position_sizing": True,
+            "stale_historical_oos_does_not_degrade_current_signal": True,
         },
     }
