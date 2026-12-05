@@ -63,6 +63,7 @@ For gross and every net-cost scenario, report:
 - Annualized and cumulative turnover, total costs, executed trade count and trade days.
 - Average effective number of holdings and maximum single-name weight.
 - Number of signal dates, executable dates, omitted right-censored dates, and price-coverage/stale statistics.
+- Risk is measured daily at adjusted opens (open-to-open); intraday drawdowns and intraday liquidation paths are outside this test.
 
 ## 7. Implementation checks
 
