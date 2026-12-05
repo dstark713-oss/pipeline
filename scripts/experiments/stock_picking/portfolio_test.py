@@ -287,6 +287,7 @@ def simulate_portfolio(
     for i, date in enumerate(calendar):
         mark = marked_values[i]
         terminal_today = terminal_values[i]
+        terminal_held_today = terminal_today & (qty > 1e-12)
         qty[terminal_today] = 0.0
         valid_mark = np.isfinite(mark) & (mark >= 0)
         if not valid_mark.all() and np.any(qty[~valid_mark] > 1e-12):
@@ -371,7 +372,7 @@ def simulate_portfolio(
             "n_positions": int(len(positive_weights)),
             "effective_names": effective_names,
             "max_single_name_weight": float(positive_weights.max()) if len(positive_weights) else 0.0,
-            "terminal_positions_written_off": int(terminal_today.sum()),
+            "terminal_positions_written_off": int(terminal_held_today.sum()),
         })
         previous_nav = nav
 
