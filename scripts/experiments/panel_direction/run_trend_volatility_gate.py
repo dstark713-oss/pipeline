@@ -19,7 +19,6 @@ def parse_args():
     parser.add_argument("--feature-input", type=Path, default=DEFAULT_OUTPUT / "feature_matrix.parquet")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT / "trend_volatility")
     parser.add_argument("--report-dir", type=Path, default=DEFAULT_REPORT)
-    parser.add_argument("--bootstrap-replicates", type=int, default=1000)
     return parser.parse_args()
 
 
@@ -28,9 +27,6 @@ def main():
     for path in (args.target_input, args.feature_input):
         if not path.exists():
             raise FileNotFoundError(f"Required Stage 1/2 artifact not found: {path}")
-    if args.bootstrap_replicates < 100:
-        raise ValueError("--bootstrap-replicates must be >=100; frozen default is 1000.")
-
     print("[1/4] Reading existing Stage 1/2 targets and volatility features.", flush=True)
     targets = pd.read_parquet(args.target_input)
     features = pd.read_parquet(args.feature_input)
@@ -39,10 +35,13 @@ def main():
     print("[2/4] Loading established read-only PIT membership and adjusted prices.", flush=True)
     membership, prices, returns, calendar = load_inputs(args.db, args.membership)
     panel_returns = _panel_return_series(membership, returns).reindex(calendar)
-    ratio = features.assign(date=pd.to_datetime(features.date)).set_index("date")["v20_60"].reindex(calendar)
+    features = features.assign(date=pd.to_datetime(features.date))
+    if features.date.duplicated().any():
+        raise ValueError("Stage 1/2 feature matrix has duplicate formation dates.")
+    ratio = features.set_index("date")["v20_60"].reindex(calendar)
     states = build_panel_state(panel_returns, ratio)
     print("[3/4] Running the single H=20 inference test and block-bootstrap sensitivities.", flush=True)
-    result = run_trend_volatility_test(states, targets, args.bootstrap_replicates)
+    result = run_trend_volatility_test(states, targets)
     report = write_outputs(
         result,
         args.output_dir,
