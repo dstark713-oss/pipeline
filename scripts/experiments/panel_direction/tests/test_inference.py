@@ -68,6 +68,7 @@ class Stage5InferenceTests(unittest.TestCase):
         )
         bad=frame.copy()
         bad.loc[0,"date"]=bad.loc[0,"date"]+pd.Timedelta(days=1000)
+        bad.loc[0,"target_date"]=bad.loc[0,"target_date"]+pd.Timedelta(days=1000)
         with self.assertRaisesRegex(ValueError,"different OOS keys"):
             _validate_predictions(bad)
     def test_prediction_validation_rejects_duplicate_rows(self):
@@ -77,6 +78,7 @@ class Stage5InferenceTests(unittest.TestCase):
             _validate_predictions(bad)
     def test_prediction_validation_rejects_noninteger_labels(self):
         frame=synthetic_predictions()
+        frame["label_up"]=frame["label_up"].astype(float)
         frame.loc[0,"label_up"]=0.5
         with self.assertRaisesRegex(ValueError,"label_up must contain finite integer values"):
             _validate_predictions(frame)
