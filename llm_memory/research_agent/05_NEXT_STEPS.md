@@ -274,3 +274,16 @@ Frozen inference settings:
 - No economics, tuning, calibration, thresholds or trading logic.
 
 Immediate user checkpoint: pull main, run the focused Stage 5 test module and runner, then push `PANEL_DIRECTION_STAGE5_INFERENCE_REPORT.md`. Raw CSV/JSON outputs remain local and ignored. Research Agent must review the real-data report before deciding whether the statistical gate passed. No tests or real-data Stage 5 execution are claimed as completed by the Research Agent.
+
+
+## DEBUG CHECKPOINT — Stage 5 OOS key validation fix
+
+User's first real Stage 5 run failed in the input validator because it compared the first candidate's OOS keys against the next candidate globally, even when the horizon changed. This incorrectly treated legitimate horizon-specific sample sizes as candidate key mismatches (the real Stage 3 totals differ: H5 2,737; H20 2,730; H60 2,710).
+
+Fixed in inference.py by maintaining one reference OOS key set per horizon and comparing all 12 model/spec candidates only against other candidates at the same horizon. Added a synthetic test with deliberately different OOS sample counts across horizons while requiring identical keys within each horizon. The existing corruption test still checks that a genuine within-horizon candidate mismatch fails closed.
+
+Fix commits:
+- implementation: 681a437998fd4ea5105f4b0b6d659a7ff41ae86c
+- test: ede9bd4b2a7181311f9a79cace946646d4598676
+
+The user should pull main and rerun the focused test module before rerunning Stage 5. No real-data inference result has been produced yet.
