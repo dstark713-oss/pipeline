@@ -86,3 +86,23 @@ Research Agent commits code to main. User runs `git pull --ff-only origin main`,
 
 ## Current checkpoint
 Stage 1/2 report has been reviewed. Stage 3 code and tests are published but not yet run by the user. The next action is to pull, run the focused tests and Stage 3 runner, then push `PANEL_DIRECTION_STAGE3_VALIDATION_REPORT.md`. No predictive model has been trained and no empirical predictive-skill result is claimed.
+
+
+## AUTHORITATIVE UPDATE — Stage 3 reviewed; Stage 4 designed (2026-12-06)
+
+Stage 3 is reviewed and accepted. The current `main` code contains the corrected fold-assignment and baseline-fold iteration. The pushed report `PANEL_DIRECTION_STAGE3_VALIDATION_REPORT.md` records 5 expanding OOS folds for each horizon and the frozen comparison family. The 57 valid purged rows in H=60 fold 4 reflect invalid/missing labels within the 60-session purge interval; the temporal interval itself remains 60 sessions. No unresolved Stage 3 design blocker is identified.
+
+Stage 4 design is recorded in `llm_memory/research_agent/08_PANEL_DIRECTION_STAGE4_DESIGN.md`.
+
+Frozen Stage 4 contract:
+- 180 fits: 2 algorithms × 6 feature specs × 3 horizons × 5 folds.
+- Logistic Regression: L2, C=1, lbfgs, max_iter=2000, tol=1e-4, no class reweighting; train-fold median imputation + standard scaling.
+- Gradient Boosting: HistGradientBoostingClassifier, log_loss, learning_rate=.05, max_iter=100, max_leaf_nodes=7, min_samples_leaf=50, l2_regularization=1, early_stopping=False, fixed project seed; train-fold median imputation, no scaling.
+- Reconstruct Stage 3 splits and verify against persisted manifest, exact assignments and baseline OOS keys. Fail closed on any mismatch.
+- Train only on matured Stage 3 train indices; predict only on exact OOS test indices. Fit preprocessing on training rows only.
+- Persist model probabilities on identical OOS keys and join unchanged Stage 3 baselines.
+- Fail closed on missing/all-missing features, one-class training folds, convergence/fit errors, duplicate or missing OOS keys, or invalid probabilities.
+- No tuning, calibration, model selection, significance tests, or economics in Stage 4.
+- User runs locally and pushes the human-readable Stage 4 report; raw artifacts remain local.
+
+Next action: implement Stage 4 exactly to this design, with synthetic tests. Stage 5 inference remains separate.
