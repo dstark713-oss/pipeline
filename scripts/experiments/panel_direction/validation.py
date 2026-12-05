@@ -27,6 +27,10 @@ class WalkForwardFold:
     fold: int
     train_indices: np.ndarray
     test_indices: np.ndarray
+    train_start: pd.Timestamp
+    train_end: pd.Timestamp
+    purge_start: pd.Timestamp
+    purge_end: pd.Timestamp
     test_start: pd.Timestamp
     test_end: pd.Timestamp
     n_train: int
@@ -121,6 +125,10 @@ def build_walk_forward_folds(
                 fold=fold_no,
                 train_indices=train_idx,
                 test_indices=test_idx,
+                train_start=pd.Timestamp(frame.iloc[train_idx]["date"].min()),
+                train_end=pd.Timestamp(frame.iloc[train_idx]["date"].max()),
+                purge_start=pd.Timestamp(dates[max(0, start - int(horizon))]),
+                purge_end=pd.Timestamp(dates[start - 1]),
                 test_start=test_start,
                 test_end=test_end,
                 n_train=len(train_idx),
@@ -140,15 +148,47 @@ def fold_manifest(folds):
             {
                 "horizon": f.horizon,
                 "fold": f.fold,
+                "train_start": f.train_start,
+                "train_end": f.train_end,
+                "purge_start": f.purge_start,
+                "purge_end": f.purge_end,
+                "test_start": f.test_start,
+                "test_end": f.test_end,
                 "train_n": f.n_train,
                 "purged_n": f.n_purged,
                 "test_n": f.n_test,
-                "test_start": f.test_start,
-                "test_end": f.test_end,
             }
             for f in folds
         ]
     )
+
+
+def build_fold_assignments(targets, folds_by_horizon):
+    """Persist exact train, purge and OOS date membership for every fold."""
+    rows = []
+    for horizon, folds in folds_by_horizon.items():
+        frame = targets.loc[targets["horizon"].eq(horizon)].copy().reset_index(drop=True)
+        frame["date"] = pd.to_datetime(frame["date"])
+        frame["target_date"] = pd.to_datetime(frame["target_date"])
+        valid = frame["label_up"].notna()
+        for fold in folds:
+            roles = pd.Series("not_in_fold", index=frame.index, dtype="object")
+            roles.iloc[fold.train_indices] = "train"
+            roles.iloc[fold.test_indices] = "test"
+            before_test = frame["date"].lt(fold.test_start)
+            immature = frame["target_date"].ge(fold.test_start)
+            purged_idx = np.flatnonzero((before_test & immature & valid).to_numpy())
+            roles.iloc[purged_idx] = "purged"
+            selected = roles.isin(["train", "purged", "test"])
+            part = frame.loc[selected, ["date", "horizon", "target_date", "label_up"]].copy()
+            part["fold"] = int(fold.fold)
+            part["role"] = roles.loc[selected].to_numpy()
+            rows.append(part)
+    if not rows:
+        raise ValueError("No fold assignments were generated.")
+    return pd.concat(rows, ignore_index=True).sort_values(
+        ["horizon", "fold", "date"]
+    ).reset_index(drop=True)
 
 
 def build_baseline_oos_predictions(targets, features, folds_by_horizon):
