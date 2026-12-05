@@ -454,7 +454,7 @@ def render_portfolio_report(
         head = "| " + " | ".join(str(value).ljust(widths[i]) for i, value in enumerate(headers)) + " |"
         rule = "| " + " | ".join("-" * width for width in widths) + " |"
         body = ["| " + " | ".join(row[i].ljust(widths[i]) for i in range(len(headers))) + " |" for row in rows]
-        return "\\n".join([head, rule, *body])
+        return "\n".join([head, rule, *body])
 
     ridge = metrics.loc[metrics["strategy"].eq("ridge_top10")].sort_values("cost_bps_per_side")
     lines = [
