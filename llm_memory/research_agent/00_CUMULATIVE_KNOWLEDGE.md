@@ -477,3 +477,12 @@ Approved research contract:
 - Do not repeat the broad dataset inventory. Fix concrete data bugs if they arise.
 
 Stage 1/2 code is published under `scripts/experiments/panel_direction/`; user-run and report review are pending.
+
+
+## Panel-direction Stage 5 — final result (2026-12-06)
+
+The frozen panel-direction model family produced 98,124 OOS predictions across 36 model/specification/horizon comparisons. None cleared the predeclared statistical gate. All Holm-adjusted primary p-values were 1.0; the best Brier Skill was only +0.00075 (Logistic Regression, Core+B20, H=5), with a negative HAC lower bound, raw p=0.46535 and improvement in only 2/5 folds. All other candidates had negative Brier Skill. The branch is closed; do not tune or expand it post hoc. This is a null result for the frozen design, not proof that all market-direction information is impossible.
+
+The approved fallback is portfolio evaluation of the supported Level 1 Target B + Ridge H=20 selector. Design that evaluation separately before any run; include realistic execution timing, turnover, transaction costs, cash yield and appropriate benchmarks. No portfolio result is established by the selector's ranking inference alone.
+
+The Stage 5 report initially listed HAC sensitivity lags as 59/119/239 due to a duplicate primary lag in metadata. The frozen design's actual sensitivities are 119/239, with primary lag 59. Code and regression test were corrected in commits ff642ab247994d0f8743147b1cde7dbc519c7e25 and 158564a550b928674b8fb423cd45f803d7df613b. Primary test statistics and gate outcome are unchanged; regenerate the report after pulling the fix.
