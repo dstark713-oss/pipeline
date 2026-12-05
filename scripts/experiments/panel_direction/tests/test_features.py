@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from scripts.experiments.panel_direction.features import build_features, _rho60
+from scripts.experiments.panel_direction.features import build_features, _rho60, _cohort_return
 from scripts.experiments.panel_direction.config import ALL_FEATURES
 
 class FeatureTests(unittest.TestCase):
@@ -16,6 +16,11 @@ class FeatureTests(unittest.TestCase):
         f=build_features(self.membership,self.prices,self.returns)
         self.assertEqual(len(f),len(self.dates[250:])); self.assertEqual(f.date.nunique(),len(f))
         self.assertTrue(set(ALL_FEATURES).issubset(f.columns))
+    def test_recent_return_block_uses_forward_price_ratio(self):
+        names=self.names
+        expected=(self.prices.iloc[260][names]/self.prices.iloc[255][names]-1).mean()
+        actual=_cohort_return(self.prices,names,260,0,5)
+        self.assertAlmostEqual(actual,float(expected),places=12)
     def test_no_future_information(self):
         base=build_features(self.membership,self.prices,self.returns)
         p=self.prices.copy(); r=self.returns.copy()
