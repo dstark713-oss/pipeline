@@ -698,3 +698,8 @@ The Stage 4/5 interpretation must correct across the complete pre-specified mode
 
 
 Stage 3 reproducibility refinement: the runner also persists `fold_assignments.csv`, with exact per-fold train, purged and OOS date membership. The fold manifest now includes train, purge and test date boundaries. This makes the eligible observations auditable rather than relying only on reconstructing the split rule later.
+
+
+## 2026-12-06 | Stage 3 baseline fold-sequence interface bug fixed
+
+User execution exposed an API mismatch: `build_baseline_oos_predictions()` iterated `.items()` on its `folds_by_horizon` argument, while the H=5 fallback test correctly passed the list of folds directly. The function now accepts either a mapping of horizon to folds or a single-horizon fold sequence, inferring the horizon from each fold and rejecting empty or mixed-horizon sequences. Added a synthetic regression test for mixed-horizon rejection. Fix commits: `0c380347247c5c71eedf38e4de1ad33e9d80ecb1` and `6a25bfcfc494625cfa678c7eb8a121ea85e1b1f6`. User rerun is pending; do not claim the suite passes until confirmed.
