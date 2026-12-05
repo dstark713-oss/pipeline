@@ -402,3 +402,14 @@ The engine was further reviewed and refined after the initial implementation not
 - The PIT benchmark uses the full date-specific PIT cohort of up to 50 names (not an assumption of exactly 50 on every historical date).
 
 Latest engine commit: `4d71467cfddeedb50f8af1b5243e84bebbc2b346`; latest design commit: `ebb3939b9b4149c647a6e9fad1234478f3cfdf85`. Synthetic tests and empirical run remain unexecuted by the Research Agent; the user must run the commands above and supply the report.
+
+
+### Report review finding — effective holdings metric correction required (2026-12-06)
+
+The first user-pushed Ridge portfolio report (commit `e68ce5a04121e78e14b958f503e5e689b4cdbf00`) shows strong headline performance, but review found a reporting bug in `effective_names`: the implementation used `1 / sum(raw_NAV_weights^2)` rather than normalizing weights by invested exposure. During partial cash deployment this inflated effective holdings far beyond the actual number of held securities (e.g. report mean effective names 2,026 for PIT TOP50 while mean positions were 45.9). This does not change NAV, returns, costs, drawdowns, volatility or turnover; it invalidates only the effective-holdings/concentration diagnostic.
+
+Corrected formula: `sum(position_weights)^2 / sum(position_weights^2)`, where position weights are relative to NAV. Added a synthetic test with 5% gross exposure and two equal holdings, which must report exactly 2 effective names.
+- Engine fix: `28c1518f6a0c05c3d611d37a3020b8a62015d418`
+- Regression test: `3c0a2c6d55e0c8a75697342d60bc9f2db167a619`
+
+User must pull, rerun focused unit tests and the same portfolio runner, then push regenerated Markdown report. Until then, do not quote effective holdings values from the first report. All headline return/risk values above are unaffected by this formula correction. Do not start portfolio-agent tool/README or information audit until the corrected report is reviewed.
