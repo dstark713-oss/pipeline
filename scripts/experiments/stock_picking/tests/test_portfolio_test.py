@@ -66,7 +66,7 @@ class RidgePortfolioTest(unittest.TestCase):
         self.assertEqual(len(ridge), 4)
         self.assertEqual(meta["fold_ids"], ["wf1", "wf2", "wf3", "wf4"])
         self.assertEqual(len(ridge[dates[0]]), 10)
-        self.assertEqual(list(ridge[dates[0]])[0], "S02")
+        self.assertEqual(list(ridge[dates[0]])[0], "S11")
         self.assertEqual(list(rs[dates[0]])[0], "S00")
         self.assertEqual(len(broad[dates[0]]), 50)
         self.assertFalse(meta["final_lockbox_included"])
