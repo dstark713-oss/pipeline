@@ -7,6 +7,7 @@ from scripts.experiments.panel_direction.validation import (
     build_walk_forward_folds,
     fold_manifest,
     build_baseline_oos_predictions,
+    build_fold_assignments,
     fit_transform_fold,
     validate_model_specifications,
 )
@@ -58,6 +59,16 @@ class ValidationTests(unittest.TestCase):
         self.assertGreater(h5.n_train, h60.n_train)
         self.assertGreaterEqual(h5.n_purged, 5)
         self.assertGreaterEqual(h60.n_purged, 60)
+
+    def test_exact_fold_assignments_cover_train_purge_and_test(self):
+        folds = {h: build_walk_forward_folds(self.targets, h, 0.5, 0.1) for h in (5, 20, 60)}
+        assignments = build_fold_assignments(self.targets, folds)
+        self.assertEqual(set(assignments.role.unique()), {"train", "purged", "test"})
+        for (horizon, fold), group in assignments.groupby(["horizon", "fold"]):
+            self.assertTrue((group.loc[group.role.eq("train"), "target_date"] <
+                             group.loc[group.role.eq("test"), "date"].min()).all())
+            self.assertGreaterEqual((group.role == "purged").sum(), horizon)
+            self.assertEqual((group.role == "test").sum(), folds[int(horizon)][int(fold)-1].n_test)
 
     def test_baselines_share_identical_oos_rows(self):
         features = pd.DataFrame(
