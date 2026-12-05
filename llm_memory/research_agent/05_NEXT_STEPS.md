@@ -1,5 +1,7 @@
 # Current Next Steps — Research Agent
 
+Last updated: 2026-12-06
+
 Last updated: 2026-12-04
 
 ## Active track: Level 1 Stock Picking
@@ -184,3 +186,45 @@ This section supersedes earlier sequencing, including Market Risk State, shadow 
 
 ### Current checkpoint
 Stage 1/2 code is published. User must run the documented tests and dataset builder, then push the generated Markdown report. No full-data execution or empirical result is claimed. Next action after report review: fix any concrete surfaced issues, then implement walk-forward and baselines.
+
+
+## AUTHORITATIVE UPDATE — Panel Direction Stage 3 implementation (2026-12-06)
+
+This section supersedes the earlier immediate-next-action wording in this file and the previous generic Stage 3/Stage 4 sequence in the implementation note.
+
+### Correct stage order
+1. Stage 1/2 target and feature dataset construction is implemented; the user has pushed the report and its summary has been reviewed.
+2. Stage 3 is **validation infrastructure only**, not model training:
+   - separate `scripts/experiments/panel_direction/validation.py`;
+   - expanding chronological walk-forward;
+   - horizon-specific label maturity for H=5/20/60;
+   - purge at least H formation sessions;
+   - no shuffle;
+   - fold-local train-only preprocessing;
+   - freeze the fold schedule and exact OOS observations;
+   - define prevalence and sign-last-block baselines;
+   - freeze the full pre-specified model/feature comparison family.
+3. Stage 4 trains Logistic Regression and Gradient Boosting, co-equally, across the frozen specs and generates OOS probabilities. No arbitrary search/tuning.
+4. Stage 5 performs dependence-aware inference and multiplicity correction. Include the already-viewed EDA2 and Level 2 evidence in the research-wide interpretation, separately from the fresh model comparison family.
+5. Economic evaluation remains blocked until the statistical gate passes, and then applies only to the full frozen RS Ridge TOP10 × panel-direction × exposure orchestrator.
+
+### Frozen Stage 3 details
+- Initial train fraction: 50%; sequential OOS block fraction: 10% of formation dates. Both are explicit runner parameters and are recorded in the report.
+- Training label eligibility: `target_date < test_start`, applied independently by horizon. This guarantees the forward label has matured before the first OOS formation date and removes at least H preceding formation sessions.
+- Prevalence baseline: training-fold matured positive-label share.
+- Sign-last-block baseline: sign of R(0,5); missing R(0,5) falls back to training prevalence.
+- Frozen feature specs: Core; Core + DD240; Core + B20; Core + DownShare60; Core + QS20; Core + rho60.
+- Both Logistic Regression and Gradient Boosting run on every spec for each horizon: 2 × 6 × 3. No extra combinations are authorized.
+- Any learned imputation/scaling is fit on the training fold only.
+
+### Stage 3 implementation status
+Published on main:
+- `scripts/experiments/panel_direction/validation.py`
+- `scripts/experiments/panel_direction/run_validation.py`
+- `scripts/experiments/panel_direction/tests/test_validation.py`
+- frozen model/feature specification constants in `config.py`
+
+The runner reads existing Stage 1/2 Parquets and writes local fold-manifest and baseline-prediction outputs plus `PANEL_DIRECTION_STAGE3_VALIDATION_REPORT.md`. It does not train models or run statistical/economic tests.
+
+### Immediate user checkpoint
+Pull main, run the focused validation tests and Stage 3 runner, then push the generated Stage 3 Markdown report. Research Agent reviews it before writing Stage 4 model training. No tests are claimed as passed until execution evidence is returned.
