@@ -7,7 +7,7 @@ import pandas as pd
 
 from scripts.experiments.stock_picking.portfolio_test import (
     _top_weights,
-    build_vintage_targets,
+    build_vintage_events,
     mark_open_prices,
     portfolio_metrics,
     simulate_portfolio,
@@ -16,7 +16,7 @@ from scripts.experiments.stock_picking.portfolio_test import (
 
 class RidgePortfolioTest(unittest.TestCase):
     def setUp(self):
-        self.calendar = pd.date_range("2025-01-01", periods=8, freq="B")
+        self.calendar = pd.date_range("2025-01-01", periods=30, freq="B")
 
     def test_top10_is_deterministic_with_secid_tie_break(self):
         frame = pd.DataFrame({
@@ -27,24 +27,26 @@ class RidgePortfolioTest(unittest.TestCase):
         self.assertEqual(list(weights), ["A", "SBER"])
         self.assertAlmostEqual(sum(weights.values()), 1.0)
 
-    def test_vintages_age_and_expire_after_holding_window(self):
+    def test_vintage_enters_next_open_and_exits_after_h_intervals(self):
         signals = {
             self.calendar[0]: {"A": 1.0},
             self.calendar[1]: {"B": 1.0},
         }
-        targets = build_vintage_targets(self.calendar[:5], signals, hold_sessions=2)
-        self.assertEqual(targets[0], {})
-        self.assertAlmostEqual(targets[1]["A"], 0.5)
-        self.assertAlmostEqual(targets[2]["A"], 0.5)
-        self.assertAlmostEqual(targets[2]["B"], 0.5)
-        self.assertAlmostEqual(targets[3]["B"], 0.5)
-        self.assertEqual(targets[4], {})
+        entries, exits = build_vintage_events(self.calendar, signals, hold_sessions=2)
+        self.assertEqual(entries[1][self.calendar[0]], {"A": 1.0})
+        self.assertEqual(entries[2][self.calendar[1]], {"B": 1.0})
+        self.assertEqual(exits[3], [self.calendar[0]])
+        self.assertEqual(exits[4], [self.calendar[1]])
 
-    def test_missing_signal_vintage_remains_cash_not_redistributed(self):
+    def test_missing_signal_dates_do_not_create_or_redistribute_vintages(self):
+        opens = pd.DataFrame({"A": [10.0] * 25}, index=self.calendar[:25])
         signals = {self.calendar[0]: {"A": 1.0}}
-        targets = build_vintage_targets(self.calendar[:4], signals, hold_sessions=4)
-        self.assertAlmostEqual(sum(targets[1].values()), 0.25)
-        self.assertAlmostEqual(sum(targets[2].values()), 0.25)
+        path = simulate_portfolio(
+            opens, self.calendar[:25], signals, cost_bps_per_side=0.0, strategy="test"
+        )
+        self.assertAlmostEqual(float(path.loc[1, "gross_exposure"]), 0.05)
+        self.assertAlmostEqual(float(path.loc[10, "gross_exposure"]), 0.05)
+        self.assertAlmostEqual(float(path.loc[22, "gross_exposure"]), 0.0)
 
     def test_terminal_writeoff_uses_grace_sessions(self):
         opens = pd.DataFrame(
@@ -58,37 +60,30 @@ class RidgePortfolioTest(unittest.TestCase):
         self.assertTrue(terminal.loc[self.calendar[2], "A"])
 
     def test_costs_are_charged_on_buys_and_sells(self):
-        opens = pd.DataFrame(
-            {"A": [10.0] * 5, "B": [20.0] * 5},
-            index=self.calendar[:5],
-        )
-        targets = [
-            {}, {"A": 1.0}, {"A": 1.0}, {}, {},
-        ]
+        opens = pd.DataFrame({"A": [10.0] * 25}, index=self.calendar[:25])
+        signals = {self.calendar[0]: {"A": 1.0}}
         path = simulate_portfolio(
-            opens, self.calendar[:5], targets, cost_bps_per_side=10.0, strategy="test"
+            opens, self.calendar[:25], signals, cost_bps_per_side=10.0, strategy="test"
         )
         self.assertGreater(path["transaction_cost"].sum(), 0.0)
         self.assertGreaterEqual(float(path["cash_weight"].min()), -1e-10)
         self.assertLess(float(path["nav"].iloc[-1]), 1.0)
+        self.assertGreater(path.loc[1, "transaction_cost"], 0.0)
+        self.assertGreater(path.loc[21, "transaction_cost"], 0.0)
 
-    def test_missing_open_prevents_fabricated_rebalance(self):
+    def test_missing_open_locks_expired_holding_until_next_executable_open(self):
         opens = pd.DataFrame(
-            {
-                "A": [10.0, 10.0, np.nan, 10.0, 10.0],
-                "B": [20.0, 20.0, 20.0, 20.0, 20.0],
-            },
-            index=self.calendar[:5],
+            {"A": [10.0] * 30}, index=self.calendar
         )
-        targets = [
-            {}, {"A": 1.0}, {"B": 1.0}, {"B": 1.0}, {"B": 1.0},
-        ]
+        opens.loc[self.calendar[21], "A"] = np.nan
+        signals = {self.calendar[0]: {"A": 1.0}}
         path = simulate_portfolio(
-            opens, self.calendar[:5], targets, cost_bps_per_side=0.0, strategy="test"
+            opens, self.calendar, signals, cost_bps_per_side=0.0, strategy="test"
         )
-        self.assertTrue(bool(path.loc[2, "rebalance_frozen"]))
-        self.assertGreater(float(path.loc[2, "stale_exposure"]), 0.0)
-        self.assertGreater(float(path.loc[2, "gross_exposure"]), 0.99)
+        self.assertGreater(path.loc[21, "locked_exit_positions"], 0)
+        self.assertGreater(path.loc[21, "stale_exposure"], 0.0)
+        self.assertEqual(path.loc[22, "locked_exit_positions"], 0)
+        self.assertAlmostEqual(path.loc[22, "gross_exposure"], 0.0)
 
     def test_metrics_include_tail_and_drawdown_diagnostics(self):
         path = pd.DataFrame({
@@ -102,10 +97,13 @@ class RidgePortfolioTest(unittest.TestCase):
             "turnover_notional": [0.0, 1.0, 0.0, 0.0],
             "transaction_cost": [0.0] * 4,
             "rebalance_frozen": [False] * 4,
+            "locked_exit_positions": [0] * 4,
+            "unfilled_entry_weight": [0.0] * 4,
             "n_positions": [0, 10, 10, 10],
             "effective_names": [0.0, 10.0, 10.0, 10.0],
             "max_single_name_weight": [0.0, 0.1, 0.1, 0.1],
             "terminal_positions_written_off": [0] * 4,
+            "active_vintages": [0, 1, 1, 0],
         })
         result = portfolio_metrics(path)
         self.assertLess(result["max_drawdown"], 0.0)
