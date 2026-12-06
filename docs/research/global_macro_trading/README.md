@@ -13,7 +13,7 @@
 
 **Стадия:** первичная загрузка исторических дневных свечей.
 
-**Юниверс и источники:** согласованы 2026-12-07. Реализация загрузчика: [`scripts/global_macro_research/downloads/`](../../../scripts/global_macro_research/downloads/README.md).
+**Основной юниверс и источники:** согласованы 2026-12-07. Для Brent, Gold и Copper источник именно spot-истории остаётся открытым: Yahoo-тикеры `BZ=F`, `GC=F`, `HG=F` являются фьючерсами и не включены. Реализация загрузчика: [`scripts/global_macro_research/downloads/`](../../../scripts/global_macro_research/downloads/README.md).
 
 **Хранилище:** отдельная SQLite-база `data/gm_dataset/global_macro.sqlite`, не связанная с датасетом российских акций. После запуска формируется `coverage_report.json`.
 
