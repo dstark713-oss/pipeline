@@ -56,8 +56,24 @@ On 2026-12-06 the user approved the following sequential priority:
 
 This is a priority decision, not an approved detailed design, dataset specification, instrument list or implementation task. The next design must define the minimum viable cross-market scope without turning it into a full-universe expansion. Do not start parallel programs.
 
-## Next action
+## Runtime confirmation and transition
 
-The user should pull the latest `main` and run `scripts/tools/01_rs_ru_stocks/run.py` in the IDE. Inspect `docs/tools/rs_ru_stocks/latest.md`. Expected statuses, assuming all other checks pass: RS HEALTHY, Ridge HEALTHY, historical OOS STALE, overall HEALTHY.
+On 2026-12-06 the user confirmed that scripts/tools/01_rs_ru_stocks/run.py was run successfully after the status-separation correction. The Russian-equity pipeline checkpoint is therefore operationally closed; do not keep asking for this run or reopen the completed local research branches.
 
-After runtime confirmation, discuss the next economically meaningful research question. Do not build additional workflow infrastructure merely to create process artifacts.
+The next active design task is the approved quantitative macro / multi-asset research program. The user supplied the following candidate market map as a starting position, **not as a frozen universe**:
+
+- **US equities:** S&P 500, Nasdaq.
+- **Crypto research:** Bitcoin, Ethereum.
+- **Crypto live-only exception:** Solana remains in the real portfolio/monitoring contour, but is excluded from research-universe evidence because its historical metrics were inflated by an unusually strong pump.
+- **Energy:** Brent, Henry Hub natural gas.
+- **Metals:** gold, silver, copper.
+- **Rates:** regime/context markers, not trading instruments in this program.
+- **Russia:** IMOEX, RGBI, CNY/RUB, USD/RUB.
+
+The Research Agent must review the economic rationale, data quality/availability, instrument definitions, overlapping exposures, and evaluation feasibility, then propose a minimum viable first-stage universe. Do not interpret the user's candidate map as approval to research every instrument simultaneously. Do not silently drop categories or expand into a full global universe; bring trade-offs back for agreement.
+
+The user-defined end product is a **ranked report of trading opportunities usable for decisions**, not merely forecasts, a correlation dashboard, or a binary signal. Each candidate opportunity should ultimately carry an instrument, direction/stance, horizon, economic rationale, evidence/OOS status, risk/invalidation conditions, and a comparable ranking/confidence assessment.
+
+A recurring monthly update loop is a core requirement, not a later convenience: refresh eligible data, update/re-estimate models under controlled rules, compare new and prior versions, track out-of-sample performance and degradation, and publish a versioned opportunity report. Updates must be auditable and must not automatically promote a degraded model.
+
+The user's target horizon for this achievement is approximately **4–6 weeks**. This is a target for a credible first working research cycle, not a promise of a profitable strategy or a complete multi-asset production platform.
