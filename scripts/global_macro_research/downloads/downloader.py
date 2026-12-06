@@ -379,7 +379,7 @@ def iter_yahoo_candles(item: Instrument, start_date: str, end_date: str,
             "candle_time": candle_time, "candle_end": None,
             "open": number("Open"), "high": number("High"),
             "low": number("Low"), "close": number("Close"),
-            "volume": number("Volume"), "turnover": None,
+            "volume": number("Volume") if item.has_volume else None, "turnover": None,
             "source_payload": json.dumps(raw, ensure_ascii=False, separators=(",", ":")),
         }
     time.sleep(delay)
