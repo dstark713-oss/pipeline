@@ -100,12 +100,12 @@ Temporary diagnostics and one-off working outputs may be removed after key findi
 
 ## Next action
 
-The first-stage universe and source policy were approved on 2026-12-07. Brent, Gold and Copper are included as Yahoo vendor futures series (BZ=F, GC=F, HG=F), downloaded as-is for a later quarterly-seam audit. The initial historical candle downloader is implemented at `scripts/global_macro_research/downloads/`.
+The first-stage universe and source policy were approved on 2026-12-07. Brent, Gold and Copper are included as Yahoo vendor futures series (BZ=F, GC=F, HG=F), downloaded as-is for a later quarterly-seam audit. The initial historical candle downloader is implemented at `scripts/global_macro_research/downloads/`. Crypto history was switched from Bybit Spot to Yahoo BTC-USD/ETH-USD; the existing crypto SQL IDs are retained and their candle rows are fully replaced when the dedicated crypto download is run.
 
 Approved first-stage series:
 - MOEX ISS candles: CNYRUB_TOM, IMOEX, RGBI.
 - Separate MOEX volume-proxy series: CNYRUBF and IMOEXF. Never splice their prices into spot/index series.
-- Bybit Spot via pybit: BTCUSDT, ETHUSDT.
+- Yahoo Finance crypto history: BTC-USD and ETH-USD, stored under the stable SQL IDs BTCUSDT_SPOT and ETHUSDT_SPOT. On `--source crypto`, the loader replaces the old Bybit candles in those SQL series after the full Yahoo response has been fetched.
 - Yahoo Finance via yfinance: cash indices ^GSPC (S&P 500) and ^NDX (Nasdaq-100).
 - Context markers via Yahoo: ^TNX, ^FVX, ^IRX, DX-Y.NYB, ^VIX.
 - Brent, Gold and Copper are represented by Yahoo vendor futures series BZ=F, GC=F and HG=F. They are not spot prices and must remain explicitly typed as futures vendor series.
@@ -122,3 +122,8 @@ The user expects a credible first working research cycle in approximately 4–6 
 ## 2026-12-07 — Commodity futures added to initial download pool
 
 The user clarified that the downloader has not been run and approved adding the three commodity futures series as supplied by Yahoo: BZ=F, GC=F and HG=F. The downloader and project documentation now include them as separate futures_vendor_series. Do not adjust quarterly seams during ingestion. The later data audit must inspect roll-quarter discontinuities and decide whether any individual correction is justified. No live download or local test execution has been performed by the Research Agent.
+
+
+## Crypto history source change (2026-12-07)
+
+The user approved simplifying BTC/ETH historical ingestion to Yahoo Finance only. `BTC-USD` and `ETH-USD` are loaded under the existing SQL instrument IDs `BTCUSDT_SPOT` and `ETHUSDT_SPOT` to preserve references. Running `python scripts/global_macro_research/downloads/run.py --source crypto` fetches the complete Yahoo series first, then replaces all existing daily candle rows for each crypto instrument, avoiding mixed Bybit/Yahoo history. Expected Yahoo start dates are approximately 2014-09-17 for BTC and 2017-11-09 for ETH; actual coverage must be confirmed from the user's local run. The Research Agent has not run the downloader or tests.
