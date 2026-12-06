@@ -100,7 +100,7 @@ Temporary diagnostics and one-off working outputs may be removed after key findi
 
 ## Next action
 
-The first-stage instrument universe and data sources were approved on 2026-12-07. The initial historical candle downloader is implemented at `scripts/global_macro_research/downloads/`.
+The first-stage universe and source policy were approved on 2026-12-07, with one unresolved source gap: Yahoo does not provide the requested spot history for Brent, Gold and Copper under the readily available symbols. Their Yahoo futures symbols are deliberately excluded. The initial historical candle downloader is implemented at `scripts/global_macro_research/downloads/`.
 
 Approved first-stage series:
 - MOEX ISS candles: CNYRUB_TOM, IMOEX, RGBI.
