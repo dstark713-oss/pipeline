@@ -12,6 +12,7 @@ if str(DOWNLOAD_DIR) not in sys.path:
 
 from downloader import (
     MOEX_INSTRUMENTS,
+    YAHOO_INSTRUMENTS,
     connect_db,
     register_instrument,
     store_candles,
@@ -66,6 +67,19 @@ class GlobalMacroDownloaderTests(unittest.TestCase):
         self.assertTrue(by_id["IMOEXF"].has_volume)
         self.assertEqual(by_id["CNYRUBF"].series_role, "volume_proxy")
         self.assertEqual(by_id["IMOEXF"].series_role, "volume_proxy")
+
+    def test_yahoo_commodity_futures_are_included_as_separate_vendor_series(self):
+        by_id = {item.instrument_id: item for item in YAHOO_INSTRUMENTS}
+        expected = {
+            "BRENT_FUT_YAHOO": "BZ=F",
+            "GOLD_FUT_YAHOO": "GC=F",
+            "COPPER_FUT_YAHOO": "HG=F",
+        }
+        for instrument_id, symbol in expected.items():
+            self.assertIn(instrument_id, by_id)
+            self.assertEqual(by_id[instrument_id].symbol, symbol)
+            self.assertEqual(by_id[instrument_id].series_role, "futures_vendor_series")
+            self.assertTrue(by_id[instrument_id].has_volume)
 
     def test_date_range_validation(self):
         validate_dates("2020-01-01", "2020-01-02")
