@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from downloader import (
     MOEX_INSTRUMENTS,
     YAHOO_INSTRUMENTS,
     connect_db,
+    download_one,
     register_instrument,
     store_candles,
     validate_dates,
@@ -113,6 +115,36 @@ class GlobalMacroDownloaderTests(unittest.TestCase):
                 self.assertEqual(rows["open"], 101)
                 self.assertEqual(rows["close"], 106)
                 self.assertIn("yahoo", rows["source_payload"])
+            finally:
+                conn.close()
+
+    def test_crypto_download_removes_old_source_rows_before_replacing_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = connect_db(Path(tmp) / "test.sqlite")
+            item = CRYPTO_INSTRUMENTS[0]
+            try:
+                register_instrument(conn, item)
+                old = {
+                    "candle_time": "2021-07-04 00:00:00", "candle_end": None,
+                    "open": 100, "high": 110, "low": 90, "close": 105,
+                    "volume": 1, "turnover": 100, "source_payload": "{\"source\":\"bybit\"}",
+                }
+                fresh = {
+                    "candle_time": "2014-09-17 00:00:00", "candle_end": None,
+                    "open": 10, "high": 11, "low": 9, "close": 10.5,
+                    "volume": 2, "turnover": None, "source_payload": "{\"source\":\"yahoo\"}",
+                }
+                store_candles(conn, item, [old])
+                with patch("downloader.iter_yahoo_candles", return_value=iter([fresh])):
+                    result = download_one(conn, item, "2014-01-01", "2026-12-07", 0)
+                self.assertEqual(result["status"], "success")
+                rows = conn.execute(
+                    "SELECT candle_time, source_payload FROM candles WHERE instrument_id=?",
+                    (item.instrument_id,),
+                ).fetchall()
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0]["candle_time"], "2014-09-17 00:00:00")
+                self.assertIn("yahoo", rows[0]["source_payload"])
             finally:
                 conn.close()
 
