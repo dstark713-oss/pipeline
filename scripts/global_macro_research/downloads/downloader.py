@@ -80,14 +80,12 @@ BYBIT_INSTRUMENTS = (
                has_volume=True, notes="Bybit spot daily candles."),
 )
 
-# Yahoo symbols are used as independent market/context series. Continuous
-# futures symbols are price proxies for research, not executable contract history.
+# Yahoo symbols below are cash index/context series. Commodity spot coverage is
+# unresolved: Yahoo's readily available gold, Brent and copper symbols are
+# futures series, which are deliberately excluded until the user approves them.
 YAHOO_INSTRUMENTS = (
-    Instrument("ES_F", "yahoo", "ES=F", "S&P 500 E-mini futures price series"),
-    Instrument("NQ_F", "yahoo", "NQ=F", "Nasdaq-100 E-mini futures price series"),
-    Instrument("BRENT_F", "yahoo", "BZ=F", "Brent crude futures price series"),
-    Instrument("GOLD_F", "yahoo", "GC=F", "Gold futures price series"),
-    Instrument("COPPER_F", "yahoo", "HG=F", "Copper futures price series"),
+    Instrument("SP500_INDEX", "yahoo", "^GSPC", "S&P 500 cash index"),
+    Instrument("NASDAQ100_INDEX", "yahoo", "^NDX", "Nasdaq-100 cash index"),
     Instrument("US10Y", "yahoo", "^TNX", "US 10-year Treasury yield index",
                notes="Yahoo ^TNX is conventionally quoted as yield multiplied by 10."),
     Instrument("US5Y", "yahoo", "^FVX", "US 5-year Treasury yield index",
