@@ -56,6 +56,17 @@ On 2026-12-06 the user approved the following sequential priority:
 
 This is a priority decision, not an approved detailed design, dataset specification, instrument list or implementation task. Do not start parallel programs.
 
+## Global macro program documentation
+
+The program's durable project documentation is located at `docs/research/global_macro_trading/`:
+- `README.md` — index and current status.
+- `PROCESS.md` — agreed 14-stage process and methodological controls.
+- `JOURNAL.md` — program-specific decision and experiment chronology.
+- `WORKFLOW.md` — Mermaid workflow and gates.
+- `ARCHITECTURE.md` — conceptual architecture and open technical decisions.
+
+Keep these project documents in `docs/research/global_macro_trading/`. Keep compact agent memory in this directory; do not duplicate the full process or journal here.
+
 ## Approved research-cycle and documentation frame (2026-12-07)
 
 The user approved the 14-stage cycle and documentation responsibilities recorded in `CONTEXT.md`. This is a design agreement, not authorization to begin implementation.
