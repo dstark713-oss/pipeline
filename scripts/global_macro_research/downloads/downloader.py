@@ -80,12 +80,20 @@ BYBIT_INSTRUMENTS = (
                has_volume=True, notes="Bybit spot daily candles."),
 )
 
-# Yahoo symbols below are cash index/context series. Commodity spot coverage is
-# unresolved: Yahoo's readily available gold, Brent and copper symbols are
-# futures series, which are deliberately excluded until the user approves them.
+# Yahoo cash indices, context markers and vendor continuous commodity-futures
+# series. Quarterly-contract seams will be audited after the initial download.
 YAHOO_INSTRUMENTS = (
     Instrument("SP500_INDEX", "yahoo", "^GSPC", "S&P 500 cash index", has_volume=False),
     Instrument("NASDAQ100_INDEX", "yahoo", "^NDX", "Nasdaq-100 cash index", has_volume=False),
+    Instrument("BRENT_FUT_YAHOO", "yahoo", "BZ=F", "Brent crude oil futures, Yahoo vendor series",
+               series_role="futures_vendor_series", has_volume=True,
+               notes="Yahoo continuous futures symbol; audit quarterly-contract seams before use."),
+    Instrument("GOLD_FUT_YAHOO", "yahoo", "GC=F", "COMEX gold futures, Yahoo vendor series",
+               series_role="futures_vendor_series", has_volume=True,
+               notes="Yahoo continuous futures symbol; audit quarterly-contract seams before use."),
+    Instrument("COPPER_FUT_YAHOO", "yahoo", "HG=F", "COMEX copper futures, Yahoo vendor series",
+               series_role="futures_vendor_series", has_volume=True,
+               notes="Yahoo continuous futures symbol; audit quarterly-contract seams before use."),
     Instrument("US10Y", "yahoo", "^TNX", "US 10-year Treasury yield index",
                has_volume=False, notes="Yahoo ^TNX is conventionally quoted as yield multiplied by 10."),
     Instrument("US5Y", "yahoo", "^FVX", "US 5-year Treasury yield index",
@@ -508,7 +516,7 @@ def write_coverage_report(conn: sqlite3.Connection, path: Path) -> None:
             "This is a coverage report, not a data-quality certification.",
             "CNYRUB_TOM and IMOEX have volume intentionally stored as NULL.",
             "CNYRUBF and IMOEXF are separate volume-proxy series; their prices are not spliced into spot/index series.",
-            "Yahoo futures symbols are continuous vendor series, not individual contract histories.",
+            "BZ=F, GC=F and HG=F are Yahoo vendor futures series; quarterly-contract seams require a later audit.",
             "Current-session refresh logic is intentionally not implemented in this initial historical loader.",
         ],
     }
