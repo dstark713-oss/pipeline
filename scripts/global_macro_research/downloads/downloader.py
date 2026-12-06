@@ -303,12 +303,12 @@ def iter_bybit_candles(item: Instrument, start_date: str, end_date: str,
     # Bybit end is inclusive; include the final date's full UTC day.
     end_ms = int(datetime.combine(date.fromisoformat(end_date), datetime.max.time(),
                                   tzinfo=timezone.utc).timestamp() * 1000)
-    cursor = start_ms
+    cursor_end = end_ms
     seen: set[int] = set()
-    while cursor <= end_ms:
+    while cursor_end >= start_ms:
         response = client.get_kline(
             category="spot", symbol=item.symbol, interval="D",
-            start=cursor, end=end_ms, limit=1000,
+            start=start_ms, end=cursor_end, limit=1000,
         )
         if response.get("retCode") != 0:
             raise RuntimeError(f"Bybit {item.symbol}: {response.get('retMsg')}")
@@ -336,11 +336,11 @@ def iter_bybit_candles(item: Instrument, start_date: str, end_date: str,
                 "turnover": row[6],
                 "source_payload": json.dumps(payload, separators=(",", ":")),
             }
-        newest = max(int(row[0]) for row in rows)
-        next_cursor = newest + 86_400_000
-        if next_cursor <= cursor or len(rows) < 1000:
+        oldest = min(int(row[0]) for row in rows)
+        next_cursor_end = oldest - 1
+        if next_cursor_end >= cursor_end or oldest <= start_ms or len(rows) < 1000:
             break
-        cursor = next_cursor
+        cursor_end = next_cursor_end
         time.sleep(delay)
 
 
@@ -401,7 +401,7 @@ def store_candles(conn: sqlite3.Connection, item: Instrument, candles) -> tuple[
                 instrument_id, timeframe, candle_time, candle_end,
                 open, high, low, close, volume, turnover, is_partial,
                 source_payload, fetched_at_utc
-            ) VALUES (?, '1d', ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+            ) VALUES (?, '1d', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(instrument_id, timeframe, candle_time) DO UPDATE SET
                 candle_end=excluded.candle_end, open=excluded.open,
                 high=excluded.high, low=excluded.low, close=excluded.close,
@@ -412,6 +412,7 @@ def store_candles(conn: sqlite3.Connection, item: Instrument, candles) -> tuple[
               _float_or_none(candle.get("open")), _float_or_none(candle.get("high")),
               _float_or_none(candle.get("low")), _float_or_none(candle.get("close")),
               _float_or_none(candle.get("volume")), _float_or_none(candle.get("turnover")),
+              int(stamp[:10] >= date.today().isoformat()),
               candle["source_payload"], fetched_at))
         inserted += max(cursor.rowcount, 0)
         if received % 500 == 0:
@@ -489,7 +490,8 @@ def write_coverage_report(conn: sqlite3.Connection, path: Path) -> None:
                MAX(c.candle_time) AS last_candle,
                SUM(CASE WHEN c.open IS NULL OR c.high IS NULL OR
                              c.low IS NULL OR c.close IS NULL THEN 1 ELSE 0 END) AS null_ohlc,
-               SUM(CASE WHEN c.volume IS NOT NULL THEN 1 ELSE 0 END) AS volume_rows
+               SUM(CASE WHEN c.volume IS NOT NULL THEN 1 ELSE 0 END) AS volume_rows,
+               SUM(CASE WHEN c.is_partial=1 THEN 1 ELSE 0 END) AS partial_rows
         FROM instruments i LEFT JOIN candles c
           ON c.instrument_id=i.instrument_id AND c.timeframe='1d'
         GROUP BY i.instrument_id
