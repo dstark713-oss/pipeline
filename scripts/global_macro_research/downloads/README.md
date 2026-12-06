@@ -17,7 +17,7 @@ This database is independent of the existing Russian-equity dataset. The downloa
 From the repository root:
 
 ```powershell
-pip install yfinance pybit
+pip install yfinance
 python scripts/global_macro_research/downloads/run.py
 ```
 
@@ -26,7 +26,7 @@ Optional examples:
 ```powershell
 python scripts/global_macro_research/downloads/run.py --source moex
 python scripts/global_macro_research/downloads/run.py --source yahoo
-python scripts/global_macro_research/downloads/run.py --source bybit
+python scripts/global_macro_research/downloads/run.py --source crypto
 python scripts/global_macro_research/downloads/run.py --instrument BTCUSDT_SPOT --instrument ETHUSDT_SPOT
 python scripts/global_macro_research/downloads/run.py --from-date 2017-01-01 --till-date 2026-12-07
 ```
@@ -47,11 +47,18 @@ For CNYRUB_TOM and IMOEX, volume and turnover are explicitly stored as SQL NULL.
 
 If a MOEX board, security or historical candle endpoint is unavailable under the public ISS access level, the run records an error for that instrument. It does not silently substitute another endpoint or claim that coverage is complete.
 
-### Bybit via pybit
+### Crypto via Yahoo Finance
 
-- BTCUSDT and ETHUSDT, `category="spot"`, daily interval `D`.
-- Kline pagination uses UTC millisecond boundaries.
-- OHLC, base-asset volume and quote turnover are retained.
+- Bitcoin: `BTC-USD`, stored under the existing SQL instrument ID `BTCUSDT_SPOT`.
+- Ether: `ETH-USD`, stored under the existing SQL instrument ID `ETHUSDT_SPOT`.
+
+Yahoo is the sole source for these historical crypto series. The existing instrument IDs are intentionally preserved so the next run UPSERTS Yahoo candles over the Bybit candles already stored from 2021 onward, while adding Yahoo's earlier history. Matching instrument/timeframe/timestamp rows are replaced in place; no duplicate parallel crypto series are created. The source metadata is updated from `bybit` to `yahoo`.
+
+Run only the crypto replacement with:
+
+```powershell
+python scripts/global_macro_research/downloads/run.py --source crypto
+```
 
 ### Yahoo Finance via yfinance
 
