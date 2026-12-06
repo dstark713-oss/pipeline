@@ -58,7 +58,7 @@ If a MOEX board, security or historical candle endpoint is unavailable under the
 - Cash index series: `^GSPC` (S&P 500), `^NDX` (Nasdaq-100).
 - Context series: `^TNX`, `^FVX`, `^IRX`, `DX-Y.NYB`, `^VIX`.
 
-Commodity spot coverage is not yet implemented. Yahoo's readily available `BZ=F`, `GC=F` and `HG=F` are futures symbols, not spot quotations, so they are intentionally excluded pending a source decision. Do not silently substitute them for spot. Yield index symbols are retained in the form returned by Yahoo; ^TNX, ^FVX and ^IRX are conventionally quoted as yield multiplied by ten.
+The commodity instruments are intentionally loaded as Yahoo futures series, not mislabelled as spot: `BZ=F` (Brent), `GC=F` (Gold) and `HG=F` (Copper). They are stored separately with `series_role=futures_vendor_series`; Yahoo vendor/continuous construction is accepted as-is for this first download. No local quarterly-contract roll adjustment or splice is performed. During the later data audit, inspect quarterly-contract seams and price discontinuities; correct only specific demonstrated issues. Futures volume is retained where Yahoo supplies it. Yield index symbols are retained in the form returned by Yahoo; ^TNX, ^FVX and ^IRX are conventionally quoted as yield multiplied by ten.
 
 The loader requests unadjusted daily OHLC and keeps Yahoo's returned row payload, including corporate-action fields where present. A candle dated on or after the machine's current date is flagged as potentially partial; it is not silently treated as a completed session. Current-session forcing is an updater requirement and is deliberately deferred.
 
