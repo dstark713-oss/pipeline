@@ -68,3 +68,15 @@
 В первоначальной версии загрузчика ошибочно были включены Yahoo futures symbols ES=F, NQ=F, BZ=F, GC=F, HG=F. Исправлено: ES/NQ заменены на cash index series ^GSPC и ^NDX. Brent, Gold и Copper удалены из автоматической загрузки до согласования источника/типа ряда: доступные на Yahoo тикеры BZ=F, GC=F и HG=F являются фьючерсными рядами, а не spot. Не подменять ими спот молча.
 
 На текущем этапе загрузчик покрывает MOEX ISS, Bybit Spot, Yahoo cash indices и Yahoo context markers. Commodity spot source remains an open decision. Yahoo current-session updater remains deferred.
+
+
+## 2026-12-07 — Добавлены товарные фьючерсные ряды Yahoo
+
+Пользователь уточнил, что загрузчик ещё не запускался, и согласовал добавление полного пула из трёх товарных фьючерсных рядов Yahoo:
+- Brent: `BZ=F`, instrument_id `BRENT_FUT_YAHOO`.
+- Gold: `GC=F`, instrument_id `GOLD_FUT_YAHOO`.
+- Copper: `HG=F`, instrument_id `COPPER_FUT_YAHOO`.
+
+Ряды хранятся отдельно как `futures_vendor_series`, с Yahoo OHLCV. Загрузка принимает vendor/continuous series как есть. Собственное роллирование, квартальное склеивание и коррекция разрывов не выполняются. На аудите данных отдельно проверить квартальные швы и разрывы; точечные корректировки обсуждать только при наличии фактической проблемы.
+
+Пользователь подтвердил, что локальный запуск ещё не выполнялся. Агент только корректирует код и документацию; сетевой запуск и тесты не заявлять как выполненные.
