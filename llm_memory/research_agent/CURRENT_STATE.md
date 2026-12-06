@@ -100,7 +100,7 @@ Temporary diagnostics and one-off working outputs may be removed after key findi
 
 ## Next action
 
-The first-stage universe and source policy were approved on 2026-12-07, with one unresolved source gap: Yahoo does not provide the requested spot history for Brent, Gold and Copper under the readily available symbols. Their Yahoo futures symbols are deliberately excluded. The initial historical candle downloader is implemented at `scripts/global_macro_research/downloads/`.
+The first-stage universe and source policy were approved on 2026-12-07. Brent, Gold and Copper are included as Yahoo vendor futures series (BZ=F, GC=F, HG=F), downloaded as-is for a later quarterly-seam audit. The initial historical candle downloader is implemented at `scripts/global_macro_research/downloads/`.
 
 Approved first-stage series:
 - MOEX ISS candles: CNYRUB_TOM, IMOEX, RGBI.
@@ -108,7 +108,7 @@ Approved first-stage series:
 - Bybit Spot via pybit: BTCUSDT, ETHUSDT.
 - Yahoo Finance via yfinance: cash indices ^GSPC (S&P 500) and ^NDX (Nasdaq-100).
 - Context markers via Yahoo: ^TNX, ^FVX, ^IRX, DX-Y.NYB, ^VIX.
-- Brent, Gold and Copper spot history is unresolved. The Yahoo symbols BZ=F, GC=F and HG=F are futures, not spot, and are excluded until the user approves either those proxy series or another source.
+- Brent, Gold and Copper are represented by Yahoo vendor futures series BZ=F, GC=F and HG=F. They are not spot prices and must remain explicitly typed as futures vendor series.
 
 Base timeframe is daily OHLC candles. MOEX uses ISS candles endpoints, not the /history trade-results namespace. The two spot/index series CNYRUB_TOM and IMOEX store volume and turnover as SQL NULL. Futures proxies are separate series. Yahoo current-session forcing belongs to a future updater and is not part of this initial history downloader.
 
@@ -117,3 +117,8 @@ SQLite is isolated at `data/gm_dataset/global_macro.sqlite`; the existing Russia
 **Next action:** user runs the loader locally, then shares/reviews the coverage report and any source errors. Fix access, symbol, or coverage issues before starting EDA. The Research Agent has not run the downloader against live sources or executed its local unit tests; do not imply otherwise.
 
 The user expects a credible first working research cycle in approximately 4–6 weeks. This is a target, not a promise of profitability or a complete production platform.
+
+
+## 2026-12-07 — Commodity futures added to initial download pool
+
+The user clarified that the downloader has not been run and approved adding the three commodity futures series as supplied by Yahoo: BZ=F, GC=F and HG=F. The downloader and project documentation now include them as separate futures_vendor_series. Do not adjust quarterly seams during ingestion. The later data audit must inspect roll-quarter discontinuities and decide whether any individual correction is justified. No live download or local test execution has been performed by the Research Agent.
