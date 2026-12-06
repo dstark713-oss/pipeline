@@ -246,7 +246,8 @@ def moex_url(item: Instrument, start_date: str, end_date: str, offset: int) -> s
                 f"/securities/{urllib.parse.quote(item.symbol, safe='')}/candles.json")
     params = {
         "from": start_date, "till": end_date, "interval": "24",
-        "start": str(offset), "iss.meta": "off", "iss.only": "candles",
+        "start": str(offset), "limit": str(PAGE_SIZE),
+        "iss.meta": "off", "iss.only": "candles",
         "candles.columns": "open,close,high,low,value,volume,begin,end",
     }
     return f"{MOEX_BASE}{path}?{urllib.parse.urlencode(params)}"
