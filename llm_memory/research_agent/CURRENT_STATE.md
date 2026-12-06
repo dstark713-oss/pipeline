@@ -1,6 +1,6 @@
 # Current Research State
 
-**As of:** 2026-12-06
+**As of:** 2026-12-07
 
 ## Active operational object
 
@@ -54,14 +54,44 @@ On 2026-12-06 the user approved the following sequential priority:
 2. **Second:** a dedicated study of dynamic speculative constructions, only after the first program, not in parallel. Some speculative mechanisms may be tested as candidate hypotheses within the first program if they fit its common evaluation framework.
 3. **Third / last:** broad global quantitative universe expansion. The first program may select a limited viable instrument set as research input, but broad universe construction remains deferred.
 
-This is a priority decision, not an approved detailed design, dataset specification, instrument list or implementation task. The next design must define the minimum viable cross-market scope without turning it into a full-universe expansion. Do not start parallel programs.
+This is a priority decision, not an approved detailed design, dataset specification, instrument list or implementation task. Do not start parallel programs.
 
-## Runtime confirmation and transition
+## Approved research-cycle and documentation frame (2026-12-07)
 
-On 2026-12-06 the user confirmed that scripts/tools/01_rs_ru_stocks/run.py was run successfully after the status-separation correction. The Russian-equity pipeline checkpoint is therefore operationally closed; do not keep asking for this run or reopen the completed local research branches.
+The user approved the 14-stage cycle and documentation responsibilities recorded in `CONTEXT.md`. This is a design agreement, not authorization to begin implementation.
 
-The next active design task is the approved quantitative macro / multi-asset research program. The user supplied the following candidate market map as a starting position, **not as a frozen universe**:
+The research cycle is:
+1. Data acquisition and currentness by market calendar/publication schedule.
+2. Data quality and instrument-specific validation.
+3. Reproducible dataset processing with raw-data lineage.
+4. EDA.
+5. Economic hypothesis, model, feature, target and horizon formation.
+6. Statistical checks, robustness, multiple-testing and temporal stability.
+7. Explicit trading logic, risk, invalidation and no-trade rules.
+8. Portfolio backtest with capital, leverage, margin, collateral, costs, liquidity and cross-position effects.
+9. Independent backtest audit.
+10. Evidence-based adjustment only.
+11. Full retest.
+12. Adversarial falsification / kill gate.
+13. Record the residual robust result, conditions, limitations and confidence.
+14. Build the reproducible agent tool.
 
+Cross-cutting requirements: point-in-time information availability (including macro publication/revision timing and futures contract/roll metadata); untouched holdout or explicit disclosure that independent validation is unavailable after adaptive reuse; versioned datasets/models/rules/configurations; raw/processed large data and machine outputs outside Git, with code, schemas, metadata, checksums and compact evidence in Git.
+
+Permanent documentation roles:
+- Research journal: chronological decisions and outcomes.
+- Intermediate artifacts: durable experiment specs and evidence.
+- Agent context: compact operating memory/current state.
+- Architecture: components, data contracts, calculations, interfaces and reproducibility.
+- Workflow: stages, gates, transitions and closure rules.
+
+Temporary diagnostics and one-off working outputs may be removed after key findings are transferred, but canonical experiment specifications and final evidence must remain available.
+
+## Next action
+
+The next session should agree the minimum viable first-stage instrument universe for the quantitative macro program, reviewing the user's candidate market map for economic rationale, data quality/availability, instrument definitions, overlapping exposures and evaluation feasibility. Do not download data or start implementation until the universe and scope are agreed.
+
+The candidate map is a starting point, not a frozen universe:
 - **US equities:** S&P 500, Nasdaq.
 - **Crypto research:** Bitcoin, Ethereum.
 - **Crypto live-only exception:** Solana remains in the real portfolio/monitoring contour, but is excluded from research-universe evidence because its historical metrics were inflated by an unusually strong pump.
@@ -70,10 +100,4 @@ The next active design task is the approved quantitative macro / multi-asset res
 - **Rates:** regime/context markers, not trading instruments in this program.
 - **Russia:** IMOEX, RGBI, CNY/RUB, USD/RUB.
 
-The Research Agent must review the economic rationale, data quality/availability, instrument definitions, overlapping exposures, and evaluation feasibility, then propose a minimum viable first-stage universe. Do not interpret the user's candidate map as approval to research every instrument simultaneously. Do not silently drop categories or expand into a full global universe; bring trade-offs back for agreement.
-
-The user-defined end product is a **ranked report of trading opportunities usable for decisions**, not merely forecasts, a correlation dashboard, or a binary signal. Each candidate opportunity should ultimately carry an instrument, direction/stance, horizon, economic rationale, evidence/OOS status, risk/invalidation conditions, and a comparable ranking/confidence assessment.
-
-A recurring monthly update loop is a core requirement, not a later convenience: refresh eligible data, update/re-estimate models under controlled rules, compare new and prior versions, track out-of-sample performance and degradation, and publish a versioned opportunity report. Updates must be auditable and must not automatically promote a degraded model.
-
-The user's target horizon for this achievement is approximately **4–6 weeks**. This is a target for a credible first working research cycle, not a promise of a profitable strategy or a complete multi-asset production platform.
+The user expects a credible first working research cycle in approximately 4–6 weeks. This is a target, not a promise of profitability or a complete production platform.
