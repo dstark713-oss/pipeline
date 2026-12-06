@@ -100,15 +100,19 @@ Temporary diagnostics and one-off working outputs may be removed after key findi
 
 ## Next action
 
-The next session should agree the minimum viable first-stage instrument universe for the quantitative macro program, reviewing the user's candidate market map for economic rationale, data quality/availability, instrument definitions, overlapping exposures and evaluation feasibility. Do not download data or start implementation until the universe and scope are agreed.
+The first-stage instrument universe and data sources were approved on 2026-12-07. The initial historical candle downloader is implemented at `scripts/global_macro_research/downloads/`.
 
-The candidate map is a starting point, not a frozen universe:
-- **US equities:** S&P 500, Nasdaq.
-- **Crypto research:** Bitcoin, Ethereum.
-- **Crypto live-only exception:** Solana remains in the real portfolio/monitoring contour, but is excluded from research-universe evidence because its historical metrics were inflated by an unusually strong pump.
-- **Energy:** Brent, Henry Hub natural gas.
-- **Metals:** gold, silver, copper.
-- **Rates:** regime/context markers, not trading instruments in this program.
-- **Russia:** IMOEX, RGBI, CNY/RUB, USD/RUB.
+Approved first-stage series:
+- MOEX ISS candles: CNYRUB_TOM, IMOEX, RGBI.
+- Separate MOEX volume-proxy series: CNYRUBF and IMOEXF. Never splice their prices into spot/index series.
+- Bybit Spot via pybit: BTCUSDT, ETHUSDT.
+- Yahoo Finance via yfinance: ES=F, NQ=F, BZ=F, GC=F, HG=F.
+- Context markers via Yahoo: ^TNX, ^FVX, ^IRX, DX-Y.NYB, ^VIX.
+
+Base timeframe is daily OHLC candles. MOEX uses ISS candles endpoints, not the /history trade-results namespace. The two spot/index series CNYRUB_TOM and IMOEX store volume and turnover as SQL NULL. Futures proxies are separate series. Yahoo current-session forcing belongs to a future updater and is not part of this initial history downloader.
+
+SQLite is isolated at `data/gm_dataset/global_macro.sqlite`; the existing Russian-equity dataset is untouched. Coverage output is `data/gm_dataset/coverage_report.json`. The loader records per-instrument runs/errors and upserts by instrument/timeframe/timestamp. Current-day-or-later candles are flagged as potentially partial.
+
+**Next action:** user runs the loader locally, then shares/reviews the coverage report and any source errors. Fix access, symbol, or coverage issues before starting EDA. The Research Agent has not run the downloader against live sources or executed its local unit tests; do not imply otherwise.
 
 The user expects a credible first working research cycle in approximately 4–6 weeks. This is a target, not a promise of profitability or a complete production platform.
