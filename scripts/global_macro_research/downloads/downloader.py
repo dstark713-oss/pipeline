@@ -416,8 +416,8 @@ def store_candles(conn: sqlite3.Connection, item: Instrument, candles) -> tuple[
               int(stamp[:10] >= date.today().isoformat()),
               candle["source_payload"], fetched_at))
         inserted += max(cursor.rowcount, 0)
-        if received % 500 == 0:
-            conn.commit()
+    # One instrument is one transaction: a failed request cannot leave a
+    # misleading partially downloaded series in the database.
     conn.commit()
     return received, inserted, min(dates) if dates else None, max(dates) if dates else None
 
@@ -492,7 +492,10 @@ def write_coverage_report(conn: sqlite3.Connection, path: Path) -> None:
                SUM(CASE WHEN c.open IS NULL OR c.high IS NULL OR
                              c.low IS NULL OR c.close IS NULL THEN 1 ELSE 0 END) AS null_ohlc,
                SUM(CASE WHEN c.volume IS NOT NULL THEN 1 ELSE 0 END) AS volume_rows,
-               SUM(CASE WHEN c.is_partial=1 THEN 1 ELSE 0 END) AS partial_rows
+               SUM(CASE WHEN c.is_partial=1 THEN 1 ELSE 0 END) AS partial_rows,
+               SUM(CASE WHEN c.high < c.low OR c.open > c.high OR
+                             c.open < c.low OR c.close > c.high OR
+                             c.close < c.low THEN 1 ELSE 0 END) AS invalid_ohlc
         FROM instruments i LEFT JOIN candles c
           ON c.instrument_id=i.instrument_id AND c.timeframe='1d'
         GROUP BY i.instrument_id
