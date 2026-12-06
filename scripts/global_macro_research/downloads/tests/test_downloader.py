@@ -11,6 +11,7 @@ if str(DOWNLOAD_DIR) not in sys.path:
     sys.path.insert(0, str(DOWNLOAD_DIR))
 
 from downloader import (
+    CRYPTO_INSTRUMENTS,
     MOEX_INSTRUMENTS,
     YAHOO_INSTRUMENTS,
     connect_db,
@@ -80,6 +81,40 @@ class GlobalMacroDownloaderTests(unittest.TestCase):
             self.assertEqual(by_id[instrument_id].symbol, symbol)
             self.assertEqual(by_id[instrument_id].series_role, "futures_vendor_series")
             self.assertTrue(by_id[instrument_id].has_volume)
+
+    def test_crypto_history_uses_yahoo_symbols_under_existing_sql_ids(self):
+        by_id = {item.instrument_id: item for item in CRYPTO_INSTRUMENTS}
+        self.assertEqual(set(by_id), {"BTCUSDT_SPOT", "ETHUSDT_SPOT"})
+        self.assertEqual(by_id["BTCUSDT_SPOT"].source, "yahoo")
+        self.assertEqual(by_id["BTCUSDT_SPOT"].symbol, "BTC-USD")
+        self.assertEqual(by_id["ETHUSDT_SPOT"].source, "yahoo")
+        self.assertEqual(by_id["ETHUSDT_SPOT"].symbol, "ETH-USD")
+
+    def test_crypto_upsert_replaces_existing_bybit_candles_in_place(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = connect_db(Path(tmp) / "test.sqlite")
+            item = CRYPTO_INSTRUMENTS[0]
+            try:
+                register_instrument(conn, item)
+                stamp = "2021-07-05 00:00:00"
+                old = {
+                    "candle_time": stamp, "candle_end": None,
+                    "open": 100, "high": 110, "low": 90, "close": 105,
+                    "volume": 1, "turnover": 100, "source_payload": "{\"source\":\"bybit\"}",
+                }
+                new = {**old, "open": 101, "close": 106,
+                       "source_payload": "{\"source\":\"yahoo\"}"}
+                store_candles(conn, item, [old])
+                store_candles(conn, item, [new])
+                rows = conn.execute(
+                    "SELECT COUNT(*) AS n, open, close, source_payload FROM candles"
+                ).fetchone()
+                self.assertEqual(rows["n"], 1)
+                self.assertEqual(rows["open"], 101)
+                self.assertEqual(rows["close"], 106)
+                self.assertIn("yahoo", rows["source_payload"])
+            finally:
+                conn.close()
 
     def test_date_range_validation(self):
         validate_dates("2020-01-01", "2020-01-02")
