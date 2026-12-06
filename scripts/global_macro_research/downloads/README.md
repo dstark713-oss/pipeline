@@ -60,7 +60,7 @@ If a MOEX board, security or historical candle endpoint is unavailable under the
 
 Yahoo futures symbols are vendor continuous price series, not a reconstruction of individual contracts. Yield index symbols are retained in the form returned by Yahoo; ^TNX, ^FVX and ^IRX are conventionally quoted as yield multiplied by ten.
 
-The loader requests unadjusted daily OHLC and keeps Yahoo's returned row payload, including corporate-action fields where present. It does not infer a current-session bar from a completed daily bar. Current-session forcing is an updater requirement and is deliberately deferred.
+The loader requests unadjusted daily OHLC and keeps Yahoo's returned row payload, including corporate-action fields where present. A candle dated on or after the machine's current date is flagged as potentially partial; it is not silently treated as a completed session. Current-session forcing is an updater requirement and is deliberately deferred.
 
 ## SQL schema
 
@@ -73,3 +73,11 @@ Repeated runs upsert matching candle keys and are safe to resume. They also refr
 ## First-run boundary
 
 This tool only downloads and records history plus a compact coverage report. It does not perform EDA, feature construction, hypothesis tests, trading logic or backtests. It does not implement a scheduled updater or Yahoo current-session refresh.
+
+## Tests
+
+Run the isolated storage/schema tests with:
+
+```powershell
+python -m unittest discover -s scripts/global_macro_research/downloads/tests -v
+```
