@@ -405,6 +405,19 @@ def download_one(conn: sqlite3.Connection, item: Instrument,
             iterator = iter_yahoo_candles(item, start_date, end_date, delay)
         else:
             raise ValueError(f"Unsupported source: {item.source}")
+        if item.instrument_id in {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}:
+            # Fetch the complete Yahoo response before touching the existing
+            # Bybit history. Then replace the instrument's daily history as a
+            # whole, avoiding stale Bybit-only timestamps or mixed sources.
+            candles = list(iterator)
+            if not candles:
+                raise RuntimeError(f"Yahoo returned no crypto history for {item.symbol}")
+            conn.execute(
+                "DELETE FROM candles WHERE instrument_id=? AND timeframe='1d'",
+                (item.instrument_id,),
+            )
+            conn.commit()
+            iterator = candles
         received, inserted, first, last = store_candles(conn, item, iterator)
         status, error = ("success", None) if received else ("empty", "No candles returned")
     except Exception as exc:
