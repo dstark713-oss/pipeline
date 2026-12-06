@@ -406,6 +406,7 @@ def store_candles(conn: sqlite3.Connection, item: Instrument, candles) -> tuple[
                 candle_end=excluded.candle_end, open=excluded.open,
                 high=excluded.high, low=excluded.low, close=excluded.close,
                 volume=excluded.volume, turnover=excluded.turnover,
+                is_partial=excluded.is_partial,
                 source_payload=excluded.source_payload,
                 fetched_at_utc=excluded.fetched_at_utc
         """, (item.instrument_id, stamp, candle.get("candle_end"),
