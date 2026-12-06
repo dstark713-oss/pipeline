@@ -73,11 +73,17 @@ MOEX_INSTRUMENTS = (
     ),
 )
 
-BYBIT_INSTRUMENTS = (
-    Instrument("BTCUSDT_SPOT", "bybit", "BTCUSDT", "Bitcoin spot, USDT quoted",
-               has_volume=True, notes="Bybit spot daily candles."),
-    Instrument("ETHUSDT_SPOT", "bybit", "ETHUSDT", "Ether spot, USDT quoted",
-               has_volume=True, notes="Bybit spot daily candles."),
+# Yahoo Finance is the sole historical source for the crypto price series.
+# Keep the existing instrument IDs so the next run UPSERTS over the Bybit
+# candles already stored under those keys, replacing 2021+ and adding earlier
+# history without leaving a second, competing series in SQLite.
+CRYPTO_INSTRUMENTS = (
+    Instrument("BTCUSDT_SPOT", "yahoo", "BTC-USD",
+               "Bitcoin spot, USD-quoted Yahoo history",
+               has_volume=True, notes="Yahoo BTC-USD replaces the legacy Bybit BTCUSDT candle history."),
+    Instrument("ETHUSDT_SPOT", "yahoo", "ETH-USD",
+               "Ether spot, USD-quoted Yahoo history",
+               has_volume=True, notes="Yahoo ETH-USD replaces the legacy Bybit ETHUSDT candle history."),
 )
 
 # Yahoo cash indices, context markers and vendor continuous commodity-futures
@@ -104,7 +110,7 @@ YAHOO_INSTRUMENTS = (
     Instrument("VIX", "yahoo", "^VIX", "CBOE Volatility Index", has_volume=False),
 )
 
-ALL_INSTRUMENTS = MOEX_INSTRUMENTS + BYBIT_INSTRUMENTS + YAHOO_INSTRUMENTS
+ALL_INSTRUMENTS = MOEX_INSTRUMENTS + CRYPTO_INSTRUMENTS + YAHOO_INSTRUMENTS
 
 
 def parse_args() -> argparse.Namespace:
@@ -117,7 +123,7 @@ def parse_args() -> argparse.Namespace:
                         help="Inclusive last date (YYYY-MM-DD).")
     parser.add_argument("--db-path", default=str(DB_PATH),
                         help="SQLite database path; defaults to data/gm_dataset/global_macro.sqlite.")
-    parser.add_argument("--source", choices=("all", "moex", "bybit", "yahoo"), default="all")
+    parser.add_argument("--source", choices=("all", "moex", "crypto", "yahoo"), default="all")
     parser.add_argument("--instrument", action="append", default=[],
                         help="Optional instrument_id filter; may be repeated.")
     parser.add_argument("--delay", type=float, default=REQUEST_DELAY)
@@ -296,60 +302,6 @@ def iter_moex_candles(item: Instrument, start_date: str, end_date: str,
             break
 
 
-def iter_bybit_candles(item: Instrument, start_date: str, end_date: str,
-                       delay: float):
-    try:
-        from pybit.unified_trading import HTTP
-    except ImportError as exc:
-        raise RuntimeError("Missing dependency 'pybit'. Install it with: pip install pybit") from exc
-
-    client = HTTP(testnet=False)
-    start_ms = int(datetime.combine(date.fromisoformat(start_date), datetime.min.time(),
-                                    tzinfo=timezone.utc).timestamp() * 1000)
-    # Bybit end is inclusive; include the final date's full UTC day.
-    end_ms = int(datetime.combine(date.fromisoformat(end_date), datetime.max.time(),
-                                  tzinfo=timezone.utc).timestamp() * 1000)
-    cursor_end = end_ms
-    seen: set[int] = set()
-    while cursor_end >= start_ms:
-        response = client.get_kline(
-            category="spot", symbol=item.symbol, interval="D",
-            start=start_ms, end=cursor_end, limit=1000,
-        )
-        if response.get("retCode") != 0:
-            raise RuntimeError(f"Bybit {item.symbol}: {response.get('retMsg')}")
-        rows = response.get("result", {}).get("list", [])
-        if not rows:
-            break
-        parsed = sorted(rows, key=lambda x: int(x[0]))
-        for row in parsed:
-            stamp = int(row[0])
-            if stamp in seen:
-                continue
-            seen.add(stamp)
-            candle_dt = datetime.fromtimestamp(stamp / 1000, tz=timezone.utc)
-            if candle_dt.date() < date.fromisoformat(start_date) or candle_dt.date() > date.fromisoformat(end_date):
-                continue
-            payload = {
-                "startTime": row[0], "open": row[1], "high": row[2],
-                "low": row[3], "close": row[4], "volume": row[5],
-                "turnover": row[6],
-            }
-            yield {
-                "candle_time": candle_dt.strftime("%Y-%m-%d %H:%M:%S"),
-                "candle_end": None, "open": row[1], "high": row[2],
-                "low": row[3], "close": row[4], "volume": row[5],
-                "turnover": row[6],
-                "source_payload": json.dumps(payload, separators=(",", ":")),
-            }
-        oldest = min(int(row[0]) for row in rows)
-        next_cursor_end = oldest - 1
-        if next_cursor_end >= cursor_end or oldest <= start_ms or len(rows) < 1000:
-            break
-        cursor_end = next_cursor_end
-        time.sleep(delay)
-
-
 def iter_yahoo_candles(item: Instrument, start_date: str, end_date: str,
                        delay: float):
     try:
@@ -449,8 +401,6 @@ def download_one(conn: sqlite3.Connection, item: Instrument,
     try:
         if item.source == "moex_iss":
             iterator = iter_moex_candles(item, start_date, end_date, delay)
-        elif item.source == "bybit":
-            iterator = iter_bybit_candles(item, start_date, end_date, delay)
         elif item.source == "yahoo":
             iterator = iter_yahoo_candles(item, start_date, end_date, delay)
         else:
@@ -479,8 +429,13 @@ def download_one(conn: sqlite3.Connection, item: Instrument,
 def select_instruments(source: str, ids: list[str]) -> list[Instrument]:
     items = list(ALL_INSTRUMENTS)
     if source != "all":
-        wanted_source = {"moex": "moex_iss", "bybit": "bybit", "yahoo": "yahoo"}[source]
-        items = [item for item in items if item.source == wanted_source]
+        if source == "crypto":
+            items = [item for item in items if item.instrument_id in {
+                "BTCUSDT_SPOT", "ETHUSDT_SPOT"
+            }]
+        else:
+            wanted_source = {"moex": "moex_iss", "yahoo": "yahoo"}[source]
+            items = [item for item in items if item.source == wanted_source]
     if ids:
         unknown = set(ids) - {item.instrument_id for item in ALL_INSTRUMENTS}
         if unknown:
