@@ -84,16 +84,16 @@ BYBIT_INSTRUMENTS = (
 # unresolved: Yahoo's readily available gold, Brent and copper symbols are
 # futures series, which are deliberately excluded until the user approves them.
 YAHOO_INSTRUMENTS = (
-    Instrument("SP500_INDEX", "yahoo", "^GSPC", "S&P 500 cash index"),
-    Instrument("NASDAQ100_INDEX", "yahoo", "^NDX", "Nasdaq-100 cash index"),
+    Instrument("SP500_INDEX", "yahoo", "^GSPC", "S&P 500 cash index", has_volume=False),
+    Instrument("NASDAQ100_INDEX", "yahoo", "^NDX", "Nasdaq-100 cash index", has_volume=False),
     Instrument("US10Y", "yahoo", "^TNX", "US 10-year Treasury yield index",
-               notes="Yahoo ^TNX is conventionally quoted as yield multiplied by 10."),
+               has_volume=False, notes="Yahoo ^TNX is conventionally quoted as yield multiplied by 10."),
     Instrument("US5Y", "yahoo", "^FVX", "US 5-year Treasury yield index",
-               notes="Yahoo ^FVX is conventionally quoted as yield multiplied by 10."),
+               has_volume=False, notes="Yahoo ^FVX is conventionally quoted as yield multiplied by 10."),
     Instrument("US13W", "yahoo", "^IRX", "US 13-week Treasury bill yield index",
-               notes="Yahoo ^IRX is conventionally quoted as yield multiplied by 10."),
-    Instrument("DXY", "yahoo", "DX-Y.NYB", "US Dollar Index"),
-    Instrument("VIX", "yahoo", "^VIX", "CBOE Volatility Index"),
+               has_volume=False, notes="Yahoo ^IRX is conventionally quoted as yield multiplied by 10."),
+    Instrument("DXY", "yahoo", "DX-Y.NYB", "US Dollar Index", has_volume=False),
+    Instrument("VIX", "yahoo", "^VIX", "CBOE Volatility Index", has_volume=False),
 )
 
 ALL_INSTRUMENTS = MOEX_INSTRUMENTS + BYBIT_INSTRUMENTS + YAHOO_INSTRUMENTS
