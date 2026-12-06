@@ -5,7 +5,6 @@ import json
 import logging
 import random
 import sqlite3
-import sys
 import time
 import urllib.error
 import urllib.parse
@@ -13,7 +12,7 @@ import urllib.request
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DB_PATH = PROJECT_ROOT / "data" / "gm_dataset" / "global_macro.sqlite"
