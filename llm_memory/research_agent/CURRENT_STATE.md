@@ -106,8 +106,9 @@ Approved first-stage series:
 - MOEX ISS candles: CNYRUB_TOM, IMOEX, RGBI.
 - Separate MOEX volume-proxy series: CNYRUBF and IMOEXF. Never splice their prices into spot/index series.
 - Bybit Spot via pybit: BTCUSDT, ETHUSDT.
-- Yahoo Finance via yfinance: ES=F, NQ=F, BZ=F, GC=F, HG=F.
+- Yahoo Finance via yfinance: cash indices ^GSPC (S&P 500) and ^NDX (Nasdaq-100).
 - Context markers via Yahoo: ^TNX, ^FVX, ^IRX, DX-Y.NYB, ^VIX.
+- Brent, Gold and Copper spot history is unresolved. The Yahoo symbols BZ=F, GC=F and HG=F are futures, not spot, and are excluded until the user approves either those proxy series or another source.
 
 Base timeframe is daily OHLC candles. MOEX uses ISS candles endpoints, not the /history trade-results namespace. The two spot/index series CNYRUB_TOM and IMOEX store volume and turnover as SQL NULL. Futures proxies are separate series. Yahoo current-session forcing belongs to a future updater and is not part of this initial history downloader.
 
