@@ -1,6 +1,6 @@
 # Research Agent: Core Context
 
-**Last consolidated:** 2026-12-06
+**Last consolidated:** 2026-12-07
 
 ## Mission
 
@@ -26,6 +26,52 @@ Research programs are sequential, not parallel. The agreed priority is:
 3. **Broad global quantitative universe expansion.** This comes last. The first program may use a deliberately small, sufficient cross-market instrument set to test its methods; that does not authorize launching the broad universe-construction program in parallel or moving it ahead of the second priority.
 
 Do not narrow the first priority to an IMOEX-only model, assume intermarket transmission is its sole mechanism, or split the work into concurrent research programs. The user approved this order; obtain approval before turning it into a detailed experiment plan or implementation task.
+
+## Approved design frame: global macro research system (2026-12-07)
+
+**Goal:** build a tool for the Research Agent that supports active investment and speculative research across global macro instruments, removing the current stocks-only constraint. The intended output is a ranked set of decision-useful trading opportunities, not merely forecasts or a correlation dashboard.
+
+The agreed research cycle has 14 stages:
+
+1. **Data acquisition and currentness:** download/update required sources and determine freshness against each market's calendar and publication schedule. “Current” means the latest legitimately available observation, not necessarily today's date.
+2. **Data quality checks:** inspect missingness, duplicates, outliers, timestamps/time zones, units, currencies, contract specifications, corporate actions, rolls and other instrument-specific issues.
+3. **Dataset processing:** create reproducible research datasets while preserving raw data and transformation lineage.
+4. **EDA:** understand distributions, regimes, relationships, coverage and structural changes before selecting hypotheses.
+5. **Hypothesis formation:** define economically motivated hypotheses, model families, features, targets and horizons.
+6. **Statistical checks:** assess predictive or explanatory evidence, dependence-aware inference, multiple testing, temporal stability, robustness and strong baselines.
+7. **Trading logic:** translate supported evidence into explicit entry/exit, stance, holding period, sizing, risk, invalidation and no-trade rules.
+8. **Portfolio backtest:** evaluate combined positions with capital, leverage, margin, collateral, costs, slippage, liquidity, correlations and capital competition represented where relevant.
+9. **Backtest audit:** independently inspect timing, lookahead, data integrity, execution assumptions, benchmark comparability and reproducibility.
+10. **Evidence-based adjustment:** change models or trading logic only for diagnosed defects or a defensible economic reason, not result-driven parameter fishing.
+11. **Full retest:** rerun the complete frozen evaluation after changes.
+12. **Adversarial falsification (“kill result”):** challenge surviving candidates across periods/regimes, alternative reasonable specifications, harsher costs, stronger baselines and leave-out tests. A candidate that fails is closed or narrowed with the reason recorded.
+13. **Operational evidence record:** document only the residual robust result, its applicable conditions, limitations, confidence, risks and unresolved uncertainties.
+14. **Tool construction:** package the reproducible data, calculation, model, monitoring, reporting and degradation-detection workflow for agent use.
+
+These stages form a gated cycle, not a requirement that every hypothesis pass every stage. Early rejection is a normal and useful outcome.
+
+### Cross-cutting methodological requirements
+
+- **Information availability / point-in-time control applies throughout.** For macroeconomic series distinguish reference/observation date, publication date, date the value became available to the market, and later revision date. For futures and other contracts preserve expiry, specifications, roll rules and tradability timing. A timestamp alone is not proof that information was available.
+- **Protect validation from adaptive reuse.** When a design is changed after results have been inspected, preserve an untouched holdout or independent validation where feasible. If all available data have already influenced choices, explicitly state that independent validation is unavailable. Re-testing on the same inspected data is not independent confirmation.
+- Keep hypotheses, model versions, dataset versions, trading rules, backtest assumptions and configurations identifiable so results can be reproduced and compared. Define this reproducibility contract in the architecture before building elaborate experiment-management infrastructure.
+- Do not choose a full instrument universe prematurely. A small viable first-stage universe is allowed for method development; broad global universe expansion remains the third strategic program and is deferred.
+
+### Permanent documentation responsibilities
+
+Maintain five durable documentation roles with clear ownership and minimal duplication:
+
+- **Research journal:** chronological hypotheses, decisions, outcomes, failures and links to canonical evidence.
+- **Intermediate research artifacts:** durable experiment specifications, feature definitions, result tables and supporting evidence needed to understand or reproduce material findings.
+- **Agent context:** compact role, invariants, reusable knowledge, current state and next action. It is not a transcript or archive.
+- **Architecture:** system components, data contracts, calculations, model interfaces, orchestration, outputs and reproducibility/versioning design.
+- **Workflow:** the 14 stages, gates, transitions, loops, rejection/closure rules and handoffs.
+
+Detailed one-off diagnostics, temporary tables, audit exports and other phase-specific working material may be temporary. Do not delete experiment specifications or final evidence needed to support a durable conclusion; transfer their essential conclusions and links into the journal/context and retain canonical reports as appropriate.
+
+### Non-Git data and outputs
+
+Keep raw and processed large datasets, machine-readable run outputs, caches and heavy intermediate computations outside Git. Keep the code, schemas, configs, source/version metadata, checksums and compact human-readable summaries needed to reproduce and interpret results in Git. Never treat a local machine output as committed evidence unless it was actually committed.
 
 ## Research operating principles
 
