@@ -36,8 +36,6 @@ Exit code is 0 for PASS/PASS_WITH_WARNINGS and 2 for BLOCKED.
 - Per-series coverage, timestamps, OHLC bounds, NULL/zero/negative values, volume and partial-row diagnostics.
 - Robust close-to-close return outlier candidates using an 8-MAD threshold, scaled by elapsed calendar days; these are review flags, not automatic data deletions.
 - Latest download-run status per instrument and unexpected timeframes.
-- Robust close-to-close return outlier candidates (8 MAD-based robust z-score threshold, normalized by elapsed calendar days); candidates are review flags, not automatic data deletions.
-- Download-run status history and unexpected timeframes.
 - Weekend observations and candidate missing weekdays.
 - Crypto 24/7 calendar gaps and whether Saturday/Sunday dates are present before observed Monday market sessions.
 - Cross-series calendar diagnostics and known limits of daily-bar synchronization.
