@@ -8,6 +8,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from scripts.experiments.stock_picking.config import ADJUSTED_DB_PATH
+from scripts.experiments.stock_picking.data import load_price_history
+
 ROOT = Path(__file__).resolve().parents[2]
 PANEL = ROOT / "data" / "processed" / "top50" / "top50_panel.parquet"
 SIGNAL_REPORT = ROOT / "docs" / "tools" / "rs_ru_stocks" / "latest.md"
@@ -122,7 +125,10 @@ def backtest_rs(panel: pd.DataFrame, close: pd.DataFrame) -> dict:
         "top10_bottom10_spread": summarize(frame["top10_bottom10_spread"]),
         "records": records,
         "interpretation": "Descriptive overlapping 20-session outcomes; not independent observations, no transaction costs, no portfolio sizing. Formation cohort is PIT TOP50 at each date; historical lag/forward prices come from adjusted SQLite. Corporate-action/delist handling and execution realism still require audit."
-    }def current_snapshot(panel: pd.DataFrame, close: pd.DataFrame, ranks: dict) -> dict:
+    }
+
+
+def current_snapshot(panel: pd.DataFrame, close: pd.DataFrame, ranks: dict) -> dict:
     date = close.index[-1]
     result = {"as_of": str(date.date()), "tickers": {}}
     universe = sorted(set(WATCHLIST) | set(ranks["RS 240/60"]) | set(ranks["Ridge H20"]))
