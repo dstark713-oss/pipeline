@@ -14,30 +14,21 @@ User-reported execution update on 2026-12-02:
 - SBMM is accepted as futures collateral at 100% per the user's broker information. Actual margin occupancy and stressed margin requirements still reduce freely deployable capital.
 - SBMM is a temporary liquid base, not a permanent strategic allocation.
 
-## 2. Approved initial construction
+## 2. Historical initial construction — not a sizing policy
 
-The user accepted the following instruments and initial target weights:
+The 2026-12-02 loading was reported as executed:
 
-| Instrument | Initial target weight |
+| Instrument | Reported weight at initial loading |
 |---|---:|
-| ETF on long-dated OFZ | 5% |
-| SBER common shares | 5% |
-| SBMM | 90% |
-| Total | 100% |
+| SBLB | 5% |
+| SBER | 5% |
+| SBMM | approximately 90% residual |
 
-This is a first-pass risk budget, not an optimized portfolio, fair-value-derived allocation, permanent strategic mix or proof of the equity/bond allocation ratio.
+The 5% entries were an initial implementation heuristic accepted for the first loading. They were not derived from expected return, valuation, covariance, stress loss, liquidity, or an optimized risk budget. They are historical execution context only.
 
-The 90% SBMM weight is a starting liquidity reserve. It may decline as adequately researched opportunities emerge. The portfolio should not remain in SBMM by default merely because the first two positions are small.
+**The 5% heuristic and the optional 2.5% micro-entry convention are retired.** Neither may be used as a default size, standard tranche, equal-weight rule, or rank-to-weight mapping. Future position sizes must be derived from the marginal portfolio decision described in the 2026-12-07 addendum.
 
-### Entry approach
-
-- Default intention is to establish each initial 5% position without trying to forecast a local bottom or ideal entry date.
-- The user does not want routine staged entries purely to time the market.
-- The user is nevertheless open to an optional 2.5% micro-entry as an initial toe-in. This is an exception, not a mandatory schedule or dollar-cost-averaging rule.
-- If a 2.5% micro-entry is used, the remaining 2.5% is added only after the relevant thesis, valuation and portfolio-risk conditions are met. A price decline alone is not an add trigger.
-- User subsequently reported that the 5% SBER and 5% SBLB purchases were completed on 2026-12-02. This execution update supersedes the earlier pre-entry status. The user manually approves and submits all orders.
-
-## 3. Conditions before the first entry
+## 3. Historical entry checks (audit trail)
 
 The allocation is approved in principle, but the first purchase is not operationally ready until these gates are closed:
 
@@ -76,7 +67,7 @@ Triggers initiate a review; they are not automatic orders. One noisy data point 
 
 Core thesis: the position is a hedge against reinvestment risk in SBMM and a potential source of capital gains if market yields decline more than currently priced. It is not simply a yield pickup. Public CBR forecasts are already known and may be partly reflected in the curve; the opportunity depends on the gap between realized policy/inflation/fiscal outcomes and market pricing.
 
-**Add / complete the 5% target when:**
+**Add only when:**
 - The ETF's actual duration, costs and liquidity are understood.
 - Current curve pricing offers adequate compensation for duration and fiscal/inflation risk.
 - The expected path of inflation and policy rates is more favourable than the path implied by market pricing, or the term premium offers sufficient compensation independently.
@@ -96,7 +87,7 @@ A fall in ETF price is not, by itself, a reason to add or sell. Diagnose whether
 
 Core thesis: strongest relative fundamental candidate in the researched seven-company shortlist, but not yet supported by a complete ROE–CoE–growth valuation bridge or quantified margin of safety.
 
-**Add / complete the 5% target when:**
+**Add only when:**
 - Sustainable ROE remains attractive after normalizing earnings and credit costs.
 - Cost of risk, NPL/restructuring indicators and provisioning do not show persistent deterioration.
 - Capital adequacy remains adequate after dividends and balance-sheet growth.
@@ -191,19 +182,20 @@ A numerical hurdle rate or required excess-return threshold has not yet been app
 
 1. Track actual and stressed futures margin occupancy despite SBMM being accepted as collateral at 100%.
 2. Confirm that the intended long-OFZ ETF is SBLB and diligence its current duration, composition, yield, fees, liquidity and tax treatment.
-3. Complete the SBER ROE–CoE–growth and valuation bridge before increasing beyond a 2.5% starter, if one is used.
-4. Establish a market-implied policy-rate path and compare it with the CBR baseline before sizing the OFZ ETF beyond a starter.
+3. Complete the SBER ROE–CoE–growth and valuation bridge before any incremental addition; size must be derived from the whole-portfolio risk and return analysis.
+4. Retain the SBLB economic thesis as the working baseline; reopen only on material curve, inflation, fiscal, ETF or portfolio-duration changes.
 5. Expand the investment opportunity set beyond the selected seven; the current shortlist is not a representative market-wide screen.
 
-## 9. Decision status
+## 9. Decision status — superseded
 
-- Initial names and 5% / 5% / 90% target weights: **approved in principle**.
-- 90% SBMM as a permanent allocation: **not approved**; it is a temporary starting liquidity base.
-- Routine split entries to time the market: **not intended**.
-- Optional 2.5% micro-entry: **permitted as an exception**, with a thesis-based rule for any later increase.
-- Initial 5% SBER and 5% SBLB entries: **reported executed by user on 2026-12-02**.
-- No transaction has been executed or authorized by this record.
-
+- The initial 5% SBER / 5% SBLB / approximately 90% SBMM loading was reported executed on 2026-12-02.
+- These figures are historical execution references, not approved ongoing targets or position-sizing rules.
+- The 5% sizing heuristic and 2.5% micro-entry convention are retired.
+- SBLB's economic thesis remains the working baseline for the current review cycle; it is not being reopened absent a material trigger.
+- Existing RS validation is considered complete in the research phase and must not be rerun by the PM runner.
+- No final allocation decision has been accepted for the current review. The previous interim no-trade wording was rejected as incomplete.
+- The next allocation must compare SBMM, additions to existing holdings, new spot candidates and futures exposures using marginal forward return, scenario loss, portfolio covariance/common-factor exposure, liquidity, free collateral and stressed margin.
+- No transaction is authorized by this record.
 
 ## 10. Performance monitoring and adaptive learning (approved 2026-12-03)
 
