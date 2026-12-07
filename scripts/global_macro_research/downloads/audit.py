@@ -48,7 +48,7 @@ def gaps(dates, include_weekends=False):
 
 
 def open_readonly(path):
-    uri = "file:" + quote(str(path.resolve()).replace(chr(92), "/"), safe="/:") + "?mode=ro"
+    uri = path.resolve().as_uri() + "?mode=ro"
     conn = sqlite3.connect(uri, uri=True)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA query_only=ON")
@@ -142,6 +142,35 @@ def audit_database(db_path):
         report["structural_checks"]["timeframes"] = [
             {"timeframe": r["timeframe"], "rows": r["n"]} for r in timeframe_rows
         ]
+        unexpected_timeframes = [r["timeframe"] for r in timeframe_rows if r["timeframe"] != "1d"]
+        run_statuses = conn.execute(
+            "SELECT status, COUNT(*) AS n FROM download_runs GROUP BY status ORDER BY status"
+        ).fetchall()
+        failed_runs = conn.execute(
+            "SELECT instrument_id, status, error, finished_at_utc FROM download_runs "
+            "WHERE status != 'success' ORDER BY run_id DESC LIMIT 50"
+        ).fetchall()
+        report["structural_checks"]["unexpected_timeframes"] = unexpected_timeframes
+        report["structural_checks"]["download_run_statuses"] = [
+            {"status": r["status"], "runs": r["n"]} for r in run_statuses
+        ]
+        report["structural_checks"]["non_success_download_runs_sample"] = [
+            dict(r) for r in failed_runs
+        ]
+        if unexpected_timeframes:
+            report["issues"].append({
+                "severity": "WARNING", "code": "UNEXPECTED_TIMEFRAME",
+                "detail": unexpected_timeframes
+            })
+            if report["overall_status"] == "PASS":
+                report["overall_status"] = "PASS_WITH_WARNINGS"
+        if failed_runs:
+            report["issues"].append({
+                "severity": "WARNING", "code": "NON_SUCCESS_DOWNLOAD_RUNS",
+                "detail": [dict(r) for r in failed_runs]
+            })
+            if report["overall_status"] == "PASS":
+                report["overall_status"] = "PASS_WITH_WARNINGS"
         if duplicate_count:
             report["overall_status"] = "BLOCKED"
             report["issues"].append({"severity": "BLOCKER", "code": "DUPLICATE_CANDLE_KEYS",
@@ -201,6 +230,9 @@ def audit_database(db_path):
             if bad_stamps: flags.append("UNPARSEABLE_TIMESTAMPS")
             if any(mismatch.values()): flags.append("METADATA_MISMATCH")
             if null_ohlc: flags.append("NULL_OHLC")
+            if expected.has_volume and null_volume: flags.append("NULL_VOLUME")
+            if not expected.has_volume and any(r["volume"] is not None for r in rows):
+                flags.append("UNEXPECTED_VOLUME")
             if invalid_ohlc: flags.append("INVALID_OHLC_BOUNDS")
             if zero_price or negative_price: flags.append("ZERO_OR_NEGATIVE_PRICE")
             if negative_volume: flags.append("NEGATIVE_VOLUME")
