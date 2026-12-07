@@ -1,38 +1,63 @@
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 DOWNLOAD_DIR = Path(__file__).resolve().parents[1]
 if str(DOWNLOAD_DIR) not in sys.path:
     sys.path.insert(0, str(DOWNLOAD_DIR))
 
-from diagnose import diagnose
+from diagnose import diagnose, weekday_gaps
 from downloader import connect_db, register_instrument, CRYPTO_INSTRUMENTS, MOEX_INSTRUMENTS
 
 
 class FocusedDiagnosticsTests(unittest.TestCase):
-    def test_report_is_markdown_and_does_not_modify_database(self):
+    def test_report_is_read_only_and_contains_full_source_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "global_macro.sqlite"
             conn = connect_db(db_path)
             try:
-                for item in (CRYPTO_INSTRUMENTS[0], MOEX_INSTRUMENTS[0]):
-                    register_instrument(conn, item)
+                item = MOEX_INSTRUMENTS[1]  # IMOEX
+                register_instrument(conn, item)
+                conn.execute(
+                    """INSERT INTO candles (
+                        instrument_id, timeframe, candle_time, candle_end,
+                        open, high, low, close, volume, turnover, is_partial,
+                        source_payload, fetched_at_utc
+                    ) VALUES (?, '1d', ?, ?, ?, ?, ?, ?, NULL, NULL, 0, ?, 'test')""",
+                    (
+                        item.instrument_id, "2000-01-08 00:00:00", "2000-01-08 23:59:59",
+                        10.0, 9.0, 8.0, 11.0,
+                        json.dumps({"begin": "2000-01-08", "end": "2000-01-08T23:59:59", "vendor": "test"}),
+                    ),
+                )
+                conn.commit()
             finally:
                 conn.close()
 
-            before = db_path.stat().st_size
+            before = db_path.read_bytes()
             report = diagnose(db_path)
-            after = db_path.stat().st_size
+            after = db_path.read_bytes()
 
             self.assertEqual(before, after)
-            self.assertIn("# Global Macro Dataset: Focused Diagnostics", report)
+            self.assertIn("# Global Macro Dataset: Detailed Data-Quality Diagnostics", report)
+            self.assertIn("HIGH_BELOW_OPEN", report)
+            self.assertIn("HIGH_BELOW_CLOSE", report)
+            self.assertIn("2000-01-08T23:59:59", report)
+            self.assertIn('"vendor": "test"', report)
+            self.assertIn("MOEX weekend observations with source payload", report)
             self.assertIn("Corrected crypto weekend coverage", report)
-            self.assertIn("US13W", report)
-            self.assertNotIn('"audit_version"', report)
+
+    def test_weekday_gaps_are_compressed_without_claiming_exchange_holidays(self):
+        rows = [
+            {"candle_time": "2024-01-08 00:00:00"},  # Monday
+            {"candle_time": "2024-01-11 00:00:00"},  # Thursday
+        ]
+        self.assertEqual(weekday_gaps(rows), [(date(2024, 1, 9), date(2024, 1, 10))])
 
     def test_yield_series_is_described_as_level_not_asset_price(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -40,8 +65,12 @@ class FocusedDiagnosticsTests(unittest.TestCase):
             conn = connect_db(db_path)
             conn.close()
             report = diagnose(db_path)
-            self.assertIn("not an ordinary asset price", report)
+            self.assertIn("not ordinary asset-price returns", report)
             self.assertIn("basis points", report)
+
+    def test_crypto_instrument_registration_is_unchanged(self):
+        self.assertEqual(len(CRYPTO_INSTRUMENTS), 2)
+        self.assertEqual(CRYPTO_INSTRUMENTS[0].instrument_id, "BTCUSDT_SPOT")
 
 
 if __name__ == "__main__":
