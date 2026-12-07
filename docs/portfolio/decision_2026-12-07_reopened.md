@@ -78,3 +78,16 @@ The prior interim "no immediate weight change" wording is not an accepted portfo
 - Position sizing must be economically or quantitatively derived from forward excess return, scenario loss, portfolio covariance/common-factor exposure, liquidity, free collateral and stressed margin. The -15% / -25% / -30% drawdown guide is not a per-position loss budget.
 - Current actual holdings, NAV, futures, reserved/free collateral and incremental stress-loss capacity remain unconfirmed. No exact position size is approved until these are reconciled.
 - This is not a no-trade conclusion. It is an unfinished allocation decision with a defined execution path.
+
+
+## Addendum — final sprint scope (2026-12-07)
+
+The active candidate universe for this sprint is narrowed to **SIBN and CNRU only**. All other equity candidates from the first-pass screen are excluded from further diligence and are not to be reintroduced without a new material trigger. The completed RS validation remains an input; do not rerun it.
+
+The completed two-candidate review is in `quant_candidate_marginal_review_2026-12-07.md`. Its marginal-capital conclusion is to retain SBMM for now: SIBN's base-case total return does not clear the cash hurdle by enough for its operating, tax, FX and leverage risks; CNRU's offer spread is attractive only above a calculable success-probability hurdle, but public evidence does not establish that the 50%+1 tender threshold will be met. No new allocation or position size is approved.
+
+The 5% initial-loading heuristic remains retired. Actual holdings, NAV, futures, free/reserved collateral and portfolio stress capacity have not been reconfirmed, so no weight is inferred.
+
+### Data-quality incident: T reverse split
+
+The T price series contains an unadjusted reverse split. The resulting historical return and drawdown metrics are invalid. This is recorded as a research/data-quality process failure: the corporate-action control did not catch the event before the series entered the review. Why it escaped detection is unknown; no root cause is invented. Per user instruction, do not correct the series, rerun affected diagnostics or alter the pipeline in this sprint. Ridge OOS/model/features/monitoring also remain untouched.
