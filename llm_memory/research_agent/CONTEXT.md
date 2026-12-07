@@ -142,3 +142,15 @@ Operational rule: distinguish (a) raw timestamp facts, (b) the deliberately acce
 - Empty Yahoo rows with all OHLC NULL and zero volume are missing observations/placeholders, not prices. Never forward-fill them into synthetic observations. Check whether dates align with exchange holidays; isolated or clustered non-holiday gaps remain source-coverage issues.
 - Yield series are levels, not ordinary asset-price returns. Inspect null rows and suspicious level/range spikes separately; negative values are not automatically invalid.
 - The detailed diagnostic must cover all first-pass NULL series, including commodity futures, DXY, US10Y, US5Y, US13W and VIX. A count in the summary audit without row-level follow-up is not a closed diagnostic.
+
+
+## Global macro data-audit decisions (2026-12-08)
+
+- The refreshed detailed audit report is `docs/research/global_macro_trading/reports/data_quality_diagnostics.md` (main SHA `d833de9347f17779bd6c95f228342f083d030408`). Expanded NULL diagnostics now cover US10Y, US5Y, US13W and VIX. Empty OHLC rows are excluded, never forward-filled.
+- MOEX weekend/index data are session-specific. From 2025-06-28, additional-session/weekend index calculation used IMOEX2 while official IMOEX close remained the main-session close. From 2026-09-26 MOEX calculates IMOEX/RTSI during all sessions; weekend index values are assigned to the first following working trading day. Never silently merge IMOEX and IMOEX2 or treat every weekend label as an ordinary daily close. Verify 2025-11-01 IMOEX-labelled weekend row.
+- For Yahoo continuous commodity futures, OHLC-bound violations usually affect Close itself: Brent 69/69, Gold 430/441, Copper 275/300. Quarantine flagged dates from price features pending independent source/contract validation; do not assume Close is safe just because High/Low are bad. Brent also has 12 consecutive missing weekdays 2009-04-15..30.
+- RGBI has 50 OHLC-bound violations (2008-2010), all affect Close. IMOEX has 14 violations in 2003, only 2 affect Close. Use explicit row-level masks; never repair raw data in place.
+- US13W has nine suspicious non-positive observations in March 2020, including an implausible High=3.39 on 2020-03-25. Mask/verify before use.
+- US10Y/US5Y/US13W NULL rows share 31 dates, consistent with U.S. market holidays. VIX has 331 NULL rows, predominantly U.S. holidays and extraordinary closures. DXY has 1,927 empty Sunday placeholders and 48 other NULL rows, predominantly closures. Exclude missing rows; no forward-fill.
+- BTC/ETH weekend date-presence coverage is 100% on eligible Mondays for S&P500, Nasdaq100 and IMOEX. This is not exact intraday availability; accepted first-cycle date-based approximation remains in force.
+- Audit remains open pending commodity-source validation/exclusion, IMOEX/IMOEX2 session mapping, explicit masks for RGBI/US13W anomalies, and market-calendar tagging. Do not start processing/EDA before these are resolved or explicitly accepted as exclusions.
