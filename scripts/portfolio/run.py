@@ -5,13 +5,15 @@ import re
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 import numpy as np
 import pandas as pd
 
 from scripts.experiments.stock_picking.config import ADJUSTED_DB_PATH
 from scripts.experiments.stock_picking.data import load_price_history
-
-ROOT = Path(__file__).resolve().parents[2]
 PANEL = ROOT / "data" / "processed" / "top50" / "top50_panel.parquet"
 SIGNAL_REPORT = ROOT / "docs" / "tools" / "rs_ru_stocks" / "latest.md"
 OUT_MD = ROOT / "docs" / "portfolio" / "latest.md"
@@ -68,7 +70,7 @@ def summarize(x: pd.Series) -> dict:
 
 
 def load_adjusted_prices(panel: pd.DataFrame) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
-    tickers = sorted(panel["secid"].astype(str).str.upper().unique())
+    tickers = sorted(set(panel["secid"].astype(str).str.upper().unique()) | set(WATCHLIST))
     start = pd.Timestamp(panel["tradedate"].min()) - pd.Timedelta(days=400)
     end = pd.Timestamp(panel["tradedate"].max())
     close, calendar = load_price_history(ADJUSTED_DB_PATH, tickers, start, end)
