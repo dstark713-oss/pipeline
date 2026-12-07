@@ -141,3 +141,17 @@ The user approved simplifying BTC/ETH historical ingestion to Yahoo Finance only
 - Important limitation: Yahoo daily timestamps are stored after UTC conversion without a dedicated original exchange-timezone/session-close field. MOEX begin/end are retained as returned. Daily OHLC cannot reconstruct exact intraday synchronization.
 - Weekday gaps are review candidates, not confirmed missing sessions, because official holiday/special-session calendars are not yet integrated.
 - No local tests or real SQLite audit have been run by the Research Agent. Do not mark the audit phase complete until the user returns the local output and findings are reviewed.
+
+
+## Focused global macro data diagnostics (2026-12-08)
+
+A second-pass read-only diagnostic is implemented at `scripts/global_macro_research/downloads/diagnose.py`. It writes only a human-readable Markdown report to `data/gm_dataset/audit_details.md`; no JSON review is required from the user.
+
+It lists concrete OHLC-bound violations, NULL OHLC rows, US13W zero/negative levels, partial MOEX proxy rows, MOEX/DXY weekend observations, and corrected BTC/ETH weekend date-presence coverage with the denominator restricted to target-market Mondays after each crypto series begins. Treasury yield indices are explicitly treated as levels: use absolute changes in percentage points/basis points rather than percentage returns. Negative yield levels are not automatically classified as invalid.
+
+The script opens SQLite read-only and never repairs or changes source candles. Unit tests were added but have not been executed by the Research Agent. User runs:
+`python -m unittest discover -s scripts/global_macro_research/downloads/tests -v`
+then
+`python scripts/global_macro_research/downloads/diagnose.py`.
+
+Do not mark the audit phase complete until the resulting concrete rows are classified.
