@@ -227,3 +227,6 @@ Important: the first detail report did not expand NULL OHLC records for US10Y, U
 - README commit `3e311bb747893936685180d1820ac42bd59be4b0`.
 
 Next action: user pulls, runs full unit tests and regenerates `docs/research/global_macro_trading/reports/data_quality_diagnostics.md`, then pushes it. Do not close the audit until the expanded US yields/VIX NULL rows are reviewed. No unit test or local SQLite run has been executed by the Research Agent.
+
+
+Agent context interpretation rules were also consolidated in `llm_memory/research_agent/CONTEXT.md`, commit `da0a12c163fe59c4c0ecf744dadce3bd7806a4a8`. Current report review remains preliminary until the expanded diagnostic output is pushed.
