@@ -232,3 +232,15 @@ H60 имел положительный mean delta +0.016653, но не прош
 - [Panel-direction Stage 5](models/results/panel_direction/PANEL_DIRECTION_STAGE5_INFERENCE_REPORT.md)
 - [Trend × Volatility Gate](models/results/panel_direction/TREND_VOLATILITY_GATE_STATISTICAL_REPORT.md)
 - [Ridge portfolio test](models/results/stock_picking/RIDGE_H20_PORTFOLIO_TEST_REPORT.md)
+
+
+## 8. Data-quality incident: unadjusted T reverse split (2026-12-07)
+
+The T historical price series used in the portfolio/risk review contains an unadjusted reverse split. The resulting return and drawdown metrics are invalid and must not be interpreted as genuine market performance. The user identified the corporate action; the research process failed to detect it before the series entered downstream diagnostics.
+
+- Status: incident documented; **no data correction, rerun or code change authorized in this sprint**.
+- Root cause for why the corporate action escaped detection: unknown. Do not invent an explanation.
+- Until the user explicitly reopens the issue, quarantine T-specific return/drawdown conclusions from investment decisions. Do not infer that this incident invalidates unrelated tickers' metrics.
+- The completed RS validation is not rerun. Ridge OOS, model, features and monitoring remain unchanged.
+
+This entry records a process failure, not a new research hypothesis or a request to repair the pipeline.
