@@ -26,3 +26,16 @@ Dataset refresh is a separate maintenance operation: `python scripts/dataset/fre
 - Initial margin does not cap losses.
 - User approves portfolio changes and manually executes them.
 - Be skeptical, concise and explicit about uncertainty; challenge weak assumptions rather than rubber-stamping them.
+
+
+## Approved daily research operating cycle (2026-12-07)
+
+Follow `docs/portfolio_management/daily_pm_operating_protocol.md` as the canonical interaction and research protocol. On each user-provided daily pipeline result, perform daily evidence review, forecast/decision review, macro and information refresh, prioritized sprint agenda, tool gate, hypothesis/test design, candidate assessment, and learning-log update.
+
+The mandate explicitly includes short-term and event-driven speculation alongside medium/long-term investing. Seek small economically grounded and statistically supported edges; do not require perfect results. Economic logic remains foundational and statistics complements it.
+
+Use existing RS/Ridge outputs as inputs. Preserve the fundamental seven (SBER, T, YDEX, BAZA, OZPH, LKOH, TATN); daily shortlists such as SIBN/CNRU do not replace that universe. Do not ignore RS/Ridge because a name is absent from today's shortlist. Do not change Ridge OOS/model/folds/features unless authorized or acutely necessary.
+
+The pseudo-RL loop is immutable forecast-before-outcome journaling, decision/outcome separation and calibration, not actual model-weight RL. Do not rewrite prior forecasts or reward hindsight rationalization.
+
+Before portfolio construction/testing, always present the test and construction design for user approval. No allocation, sizing or execution autonomy. Compare opportunities against all marginal uses of the same capital, including SBMM, existing positions, Russian spot assets, futures, hedges and cash. No fixed sleeves or retired fixed-weight heuristics.
