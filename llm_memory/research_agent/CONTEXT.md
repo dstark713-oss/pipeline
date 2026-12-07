@@ -132,3 +132,13 @@ The user has explicitly accepted the following first-cycle approximations. Do no
 - **Multiple testing and execution costs are different corrections:** multiple-testing adjustment controls statistical false discoveries across the tested hypothesis family. Slippage/transaction-cost modeling adjusts the economic result for implementation friction. Both are required at their respective stages; neither substitutes for the other. The analogy is that both correct optimistic research conclusions, not that they are mathematically the same operation.
 
 Operational rule: distinguish (a) raw timestamp facts, (b) the deliberately accepted first-cycle assumption, and (c) later correction/sensitivity. Never convert (a) into a false claim of exact availability, or (c) into a prerequisite that blocks the current historical-data audit.
+
+
+## Data-audit interpretation rules added 2026-12-08
+
+- Never treat every weekend-labelled MOEX observation as bad data. Special weekend/holiday sessions exist; use the actual exchange calendar and distinguish official IMOEX close from IMOEX2 weekend-index semantics. Preserve raw records and avoid blind merging/deletion.
+- Separate OHLC-range integrity from close-series usability. A candle violating High/Low bounds is not automatically proof that its Close is unusable, but raw Open/High/Low must not feed range-based features without a documented quality mask/tolerance and source validation.
+- Yahoo continuous futures OHLC anomalies are concentrated in older history and may reflect vendor/contract-series problems. Do not repair raw history or dismiss all anomalies as rounding/low volume. Validate roll seams and close continuity separately.
+- Empty Yahoo rows with all OHLC NULL and zero volume are missing observations/placeholders, not prices. Never forward-fill them into synthetic observations. Check whether dates align with exchange holidays; isolated or clustered non-holiday gaps remain source-coverage issues.
+- Yield series are levels, not ordinary asset-price returns. Inspect null rows and suspicious level/range spikes separately; negative values are not automatically invalid.
+- The detailed diagnostic must cover all first-pass NULL series, including commodity futures, DXY, US10Y, US5Y, US13W and VIX. A count in the summary audit without row-level follow-up is not a closed diagnostic.
