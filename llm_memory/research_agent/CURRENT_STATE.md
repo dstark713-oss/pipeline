@@ -194,9 +194,16 @@ Expanded read-only diagnostic:
 Latest implementation commits:
 - Agent CONTEXT accepted assumptions: `c8082c8662a33f34aff5827bb88f013bdc176de2`.
 - Agent CURRENT_STATE accepted assumptions: `d1874e023c215a52173a794e0cb4dfc1f24aab06`.
-- Expanded diagnostics: `9d186e23585f1c9ec5d10201c7c37b19f6692d12`.
+- Expanded diagnostics: `9d186e23585f1c9ec5d10201c7c37b19f6692d12`; locale-independent weekday grouping follow-up: `bd7fdbe45ebdeb5d8b256c2dc870ac9d57011ba0`.
 - Diagnostic tests: `7bb2e7bdd2a346986d32ab8bc74537382a9e8344`.
 - Download README: `7601cdd2c34158749e28a14dbbcd62f4a8533901`.
 - Research journal: `27d421e5215135e4889423b3c6212c71029286de`.
 
 The agent has inspected the implementation but has NOT executed the unit tests or the user's local SQLite diagnostic. User must pull, run tests and diagnostic, then push the generated Markdown report. Do not claim runtime verification or close the audit before inspecting that report.
+
+
+Documentation alignment commits:
+- Process (daily-bar approximation and execution-cost scenarios): `df730dfb840ed07734f6703e392172c23e65a22c`.
+- Architecture: `1eb9b758a6c43a80a5b69c66092d1b35c4c34f1a`.
+- Program README: `b1db4a11aed64c343070a3cf20260b9e69c5d26a`.
+- Current-state stale-path correction: `b300fa123e638f0287b6382086c3bccd139a6aa2`.
