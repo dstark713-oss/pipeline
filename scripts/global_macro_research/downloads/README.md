@@ -12,7 +12,7 @@ Coverage report: data/gm_dataset/coverage_report.json
 
 Audit reports (local, not committed): data/gm_dataset/audit_report.md and audit_report.json.
 
-Focused diagnostic report (local, Markdown only): data/gm_dataset/audit_details.md.
+Detailed diagnostic report (human-readable, committed after user review): docs/research/global_macro_trading/reports/data_quality_diagnostics.md. Raw SQLite remains local under data/gm_dataset/.
 
 This database is independent of the existing Russian-equity dataset. The downloader and auditor do not read, write, or migrate the stock dataset.
 
@@ -40,9 +40,9 @@ After reviewing the initial audit, run:
 
 Optional paths:
 
-    python scripts/global_macro_research/downloads/diagnose.py --db-path data/gm_dataset/global_macro.sqlite --output data/gm_dataset/audit_details.md
+    python scripts/global_macro_research/downloads/diagnose.py --db-path data/gm_dataset/global_macro.sqlite --output docs/research/global_macro_trading/reports/data_quality_diagnostics.md
 
-This second pass is also strictly read-only. It writes only a human-readable Markdown report, not another JSON file. It lists the concrete OHLC-bound violations, NULL OHLC rows, US13W zero/negative observations, partial rows, MOEX/DXY weekend observations, and corrected BTC/ETH weekend coverage using only Mondays inside the crypto series' available historical overlap. The terminal prints only the report path and completion status; the user does not need to inspect machine-readable JSON.
+The script is strictly read-only and writes a human-readable Markdown report into docs/research/global_macro_trading/reports/. It includes complete source_payload and candle_end for OHLC-bound violations, all commodity-futures NULL OHLC rows, grouped DXY NULL payload signatures plus every non-Sunday NULL date, compressed candidate missing weekdays for commodity futures and DXY, all MOEX weekend observations with source payload, US13W non-positive observations, partial rows and corrected BTC/ETH weekend coverage. The user does not need to inspect machine-readable JSON.
 
 ## Audit scope
 
@@ -65,7 +65,7 @@ Different daily candle boundaries/close times for MOEX, US cash indices and cryp
 - For a Monday decision, weekend crypto movement may be represented as the cumulative return from Friday close to the latest fully completed weekend candle.
 - Apply an explicit point-in-time availability cutoff. A candle's calendar date alone does not prove that its close was known at the decision time.
 - Do not create synthetic bars or zero returns for closed markets.
-- Daily OHLC cannot recover exact intraday synchronization. If a test needs the crypto price at a stock-market open, daily data is insufficient and a conservative lag or intraday source is required.
+- Daily close-time mismatch is an explicitly accepted first-cycle approximation to preserve historical depth; it is not an audit blocker. Preserve timestamps and disclose the assumption. Later quantify the effect with a timing-lag correction/sensitivity analysis. Do not demand intraday data at this stage.
 
 The current Yahoo adapter converts timezone-aware daily index labels to UTC before storage and does not preserve original exchange timezone/session-close metadata in dedicated columns. MOEX candle begin/end values are stored as returned by ISS. Exact time semantics must be confirmed before designing any point-in-time join.
 
