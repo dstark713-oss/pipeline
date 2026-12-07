@@ -71,7 +71,7 @@ The OCF itself includes RUB 307.7bn of other operating cash movements and a RUB 
 
 ### 3.3 Valuation and dividends
 
-At a 7 December reference price around RUB 486.70, the equity value is approximately RUB 2.30tn using 4.718bn weighted-average shares. EPS of RUB 109.35 implies a rough P/E around 4.45x. The 30 November EV/EBITDA reference was around 3.2x. These multiples are low, but the discount reflects cyclicality, tax uncertainty, capital intensity, debt and governance/free-float structure.
+At a 7 December reference price around RUB 486.70 (Finam quote, 18:01), the equity value is approximately RUB 2.30tn using 4.718bn weighted-average shares. EPS of RUB 109.35 implies a rough P/E around 4.45x. The 30 November EV/EBITDA reference was around 3.2x. These multiples are low, but the discount reflects cyclicality, tax uncertainty, capital intensity, debt and governance/free-float structure. The last ownership structure located in the 2024 annual report assigns 95.68% to Gazprom and 4.32% to other holders; treat this as a structural ownership disclosure, not a live free-float/turnover estimate. Quote: https://ai.finam.ru/profile/MOEX%3ASIBN/fundamental-indicators/report ; ownership disclosure: https://rspp.ru/upload/uf/d94/h0q6l1wo1fbf701r8v37ew5urlldm0mn/Godovoy-otchet-PAO-Gazprom-neft-2024.pdf#page=44
 
 The dividend comparison needs to avoid double counting:
 
@@ -142,7 +142,7 @@ On 24 November Cian received a voluntary offer from T-Technologies to buy betwee
 
 On 7 December Cian's board recommended that shareholders accept the offer and said the price was fair and reasonable. The board's recommendation was prepared by a committee of three independent directors with White Square and B1 as legal and financial advisers. Importantly, the board also stated that the offer does not disclose T-Technologies' plans for Cian or its employees.
 
-At the 7 December 20:28 market reference of RUB 828.80:
+At the 7 December 20:28 market reference of RUB 828.80 (Investfunds quote; intraday high RUB 889.40):
 
 - Gross upside to RUB 993.05 if the offer completes: **+19.8%**.
 - From 7 December to the 24 February deadline plus the maximum 17-day payment period is about 96 days.
@@ -169,7 +169,7 @@ If both new large holders tender, they provide 43.38% and the buyer needs anothe
 
 The board recommendation and bank guarantee reduce price-fairness and payment risk. They do **not** solve the tender-threshold risk. A recommendation to accept is not evidence that enough shareholders will accept.
 
-Sources: https://ir.ciangroup.ru/ru/shareholders/voluntary-offer/ ; https://www.interfax.ru/amp/1133930 ; https://www.vedomosti.ru/investments/articles/2026/11/24/1414850-t-tehnologii-tsianu-ofertu
+Sources: https://ir.ciangroup.ru/ru/shareholders/voluntary-offer/ ; https://www.interfax.ru/amp/1133930 ; https://www.vedomosti.ru/investments/articles/2026/11/24/1414850-t-tehnologii-tsianu-ofertu ; market quote: https://investfunds.ru/stocks/Cyan-200647/
 
 ### 4.5 Verdict
 
