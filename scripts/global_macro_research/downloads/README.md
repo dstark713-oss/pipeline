@@ -42,7 +42,7 @@ Optional paths:
 
     python scripts/global_macro_research/downloads/diagnose.py --db-path data/gm_dataset/global_macro.sqlite --output docs/research/global_macro_trading/reports/data_quality_diagnostics.md
 
-The script is strictly read-only and writes a human-readable Markdown report into docs/research/global_macro_trading/reports/. It includes complete source_payload and candle_end for OHLC-bound violations, all commodity-futures NULL OHLC rows, grouped DXY NULL payload signatures plus every non-Sunday NULL date, compressed candidate missing weekdays for commodity futures and DXY, all MOEX weekend observations with source payload, US13W non-positive observations, partial rows and corrected BTC/ETH weekend coverage. The user does not need to inspect machine-readable JSON.
+The script is strictly read-only and writes a human-readable Markdown report into docs/research/global_macro_trading/reports/. It includes complete source_payload and candle_end for OHLC-bound violations, all commodity-futures NULL OHLC rows, grouped DXY NULL payload signatures plus every non-Sunday NULL date, NULL OHLC rows for US10Y/US5Y/US13W/VIX, compressed candidate missing weekdays for commodity futures and DXY, all MOEX weekend observations with source payload, US13W non-positive observations, partial rows and corrected BTC/ETH weekend coverage. The user does not need to inspect machine-readable JSON.
 
 ## Audit scope
 
