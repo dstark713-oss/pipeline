@@ -136,7 +136,7 @@ The user approved simplifying BTC/ETH historical ingestion to Yahoo Finance only
 - Run after pull: python scripts/global_macro_research/downloads/audit.py.
 - Test command: python -m unittest discover -s scripts/global_macro_research/downloads/tests -v.
 - Local outputs (not Git): data/gm_dataset/audit_report.md and data/gm_dataset/audit_report.json.
-- The auditor does not modify SQLite. It checks schema/universe/metadata/duplicate keys/timeframes, coverage, timestamps, OHLCV anomalies, partial rows, weekend bars and candidate missing weekdays.
+- The auditor does not modify SQLite. It checks schema/universe/metadata/duplicate keys/timeframes, latest download-run statuses, coverage, timestamps, OHLCV anomalies, robust close-return outlier candidates (MAD screen), partial rows, weekend bars and candidate missing weekdays.
 - User-approved timing assumptions: different daily close times are accepted; no same-date close synchronization is required. Preserve crypto weekend bars; do not synthesize closed-market candles or zero returns. Future processing must use market decision calendars and explicit point-in-time availability cutoffs. Monday crypto features may include accumulated Friday-close-to-latest-completed-weekend-candle movement only when available before the decision.
 - Important limitation: Yahoo daily timestamps are stored after UTC conversion without a dedicated original exchange-timezone/session-close field. MOEX begin/end are retained as returned. Daily OHLC cannot reconstruct exact intraday synchronization.
 - Weekday gaps are review candidates, not confirmed missing sessions, because official holiday/special-session calendars are not yet integrated.
