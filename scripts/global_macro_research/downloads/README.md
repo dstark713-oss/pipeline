@@ -12,6 +12,8 @@ Coverage report: data/gm_dataset/coverage_report.json
 
 Audit reports (local, not committed): data/gm_dataset/audit_report.md and audit_report.json.
 
+Focused diagnostic report (local, Markdown only): data/gm_dataset/audit_details.md.
+
 This database is independent of the existing Russian-equity dataset. The downloader and auditor do not read, write, or migrate the stock dataset.
 
 ## Run the audit
@@ -29,6 +31,18 @@ The auditor opens SQLite in read-only mode. It does not repair, delete, forward-
 - audit_report.json: full machine-readable diagnostics.
 
 Exit code is 0 for PASS/PASS_WITH_WARNINGS and 2 for BLOCKED.
+
+## Focused second-pass diagnostics
+
+After reviewing the initial audit, run:
+
+    python scripts/global_macro_research/downloads/diagnose.py
+
+Optional paths:
+
+    python scripts/global_macro_research/downloads/diagnose.py --db-path data/gm_dataset/global_macro.sqlite --output data/gm_dataset/audit_details.md
+
+This second pass is also strictly read-only. It writes only a human-readable Markdown report, not another JSON file. It lists the concrete OHLC-bound violations, NULL OHLC rows, US13W zero/negative observations, partial rows, MOEX/DXY weekend observations, and corrected BTC/ETH weekend coverage using only Mondays inside the crypto series' available historical overlap. The terminal prints only the report path and completion status; the user does not need to inspect machine-readable JSON.
 
 ## Audit scope
 
@@ -84,7 +98,7 @@ Run crypto replacement:
 - Context series: ^TNX, ^FVX, ^IRX, DX-Y.NYB, ^VIX.
 - Vendor futures series: BZ=F (Brent), GC=F (Gold), HG=F (Copper).
 
-Commodity futures are retained as vendor series; no local quarterly-contract roll adjustment is performed. Yield index symbols are retained in the form returned by Yahoo; ^TNX, ^FVX and ^IRX are conventionally quoted as yield multiplied by ten.
+Commodity futures are retained as vendor series; no local quarterly-contract roll adjustment is performed. Yield index symbols are retained in the form returned by Yahoo; ^TNX, ^FVX and ^IRX are conventionally quoted as yield multiplied by ten. Treat them as yield levels, not ordinary asset prices; use absolute changes in percentage points or basis points rather than percentage returns.
 
 ## SQL schema
 
