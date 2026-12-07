@@ -46,7 +46,7 @@ The 9M26 reviewed interim IFRS statements report:
 - Net profit RUB 509.2bn; attributable profit RUB 495.3bn versus RUB 233.8bn.
 - Hydrocarbon production about 97.9m tonnes of oil equivalent, +0.4% y/y.
 - Company-reported adjusted EBITDA RUB 1.266tn; reported capex on fixed assets and construction financing RUB 641.6bn.
-- Net debt RUB 1.889tn at 30 September, up RUB 436bn y/y. Frontier's transparent LTM calculation gives net debt / EBITDA of about 1.4x.
+- Net debt RUB 1.889tn at 30 September, up RUB 436bn y/y. Frontier's transparent LTM calculation gives net debt / EBITDA of about 1.4x. T-Bank reports 0.94x using its adjusted EBITDA convention. The two provider ratios are not reconciled in the public summaries and should not be mixed; this review uses the more conservative 1.4x LTM measure for risk assessment.
 
 The headline profit growth is not a clean structural improvement. Q3 EBITDA margin reached 39.5%, but non-profit taxes fell to RUB 143.0bn from RUB 258.9bn in Q3 2025. This tax-line movement explains a large part of the margin expansion. Q3 net profit also compares with a weak prior-year base. The nine-month result includes a net FX loss of RUB 48.3bn; finance expenses rose to RUB 101.6bn from RUB 53.4bn.
 
@@ -122,7 +122,7 @@ The quality of profit growth is mixed. Q3 net profit fell 9.8% y/y because finan
 
 Cash fell from RUB 6.12bn at year-end 2025 to RUB 3.656bn after RUB 4.633bn of dividends and RUB 1.224bn of buybacks. The company has a light-capital, net-cash business, but recent shareholder distributions exceeded operating cash flow after capex and consumed part of the cash reserve.
 
-Sources: https://corp.cian.ru/news/press-reliz-cian-q3-2026-financial-results-rus ; https://ir.ciangroup.ru/ru/press-center/press-releases/tsian-prodolzhaet-obespechivat-rost-i-narashchivat-rentabilnost-vyruchka-tsiana-vyrosla-na-16-a-rent/
+Sources: https://corp.cian.ru/news/press-reliz-cian-q3-2026-financial-results-rus
 
 ### 4.2 Standalone valuation
 
@@ -169,7 +169,7 @@ If both new large holders tender, they provide 43.38% and the buyer needs anothe
 
 The board recommendation and bank guarantee reduce price-fairness and payment risk. They do **not** solve the tender-threshold risk. A recommendation to accept is not evidence that enough shareholders will accept.
 
-Sources: https://ir.ciangroup.ru/ru/press-center/press-releases/tsian-poluchil-dobrovolnoe-predlozhenie-t-tekhnologiy-o-priobretenii-aktsiy-kompanii-i-naznachil-dat/ ; https://corp.cian.ru/news/press-reliz-o-rekomendatsii-1 ; https://www.vedomosti.ru/investments/articles/2026/11/24/1414850-t-tehnologii-tsianu-ofertu ; https://corp.cian.ru/news/tsian-informiruet-ob-izmenenii-v-sostave-osnovnykh-aktsionerov
+Sources: https://ir.ciangroup.ru/ru/shareholders/voluntary-offer/ ; https://www.interfax.ru/amp/1133930 ; https://www.vedomosti.ru/investments/articles/2026/11/24/1414850-t-tehnologii-tsianu-ofertu
 
 ### 4.5 Verdict
 
