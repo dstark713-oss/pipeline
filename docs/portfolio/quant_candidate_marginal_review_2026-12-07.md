@@ -226,3 +226,20 @@ A same-date money-market comparison reports SBMM annualized price growth of **13
 The ratios are deliberately labeled as sanity checks. Earnings yield is not total shareholder return; the bank profit yields are especially sensitive to capital retention and regulatory requirements, while shipping/oil earnings are cyclical. This comparison does, however, show why CNRU and FESH need stronger growth/turnaround evidence, while SIBN, DOMRF and FLOT warrant deeper normalization work.
 
 Source for SBMM dated performance: https://long-short.ru/fondy-denezhnogo-rynka (data dated 2026-12-07). The current 30/90-day run rates are more relevant to the marginal decision than trailing 12-month performance, but neither is a guaranteed future return.
+
+
+## 10. Energy candidate comparison: SIBN versus LKOH and TATN
+
+SIBN cannot be selected simply because it leads the quant list. The existing seven-name work already contains two energy alternatives:
+
+| Dimension | SIBN | LKOH | TATN |
+|---|---|---|---|
+| Quant evidence | RS #1, Ridge #2 | Ridge #3, no RS TOP10 | RS #5, Ridge #1 |
+| Latest momentum in existing report | 20/60 sessions negative; 120 positive | 20 negative; 60/120 positive | 20/60 negative; 120 mildly positive |
+| Valuation reference | EV/EBITDA about 3.2x LTM; 9M profit run-rate yield high but cyclical | 2026E EV/EBITDA about 1.9x; P/FCF about 6.4x | 2026E EV/EBITDA about 1.9x; P/FCF about 10.9x |
+| Balance-sheet/cash evidence | Net debt RUB 1.889tn; about 1.4x LTM EBITDA; 9M CAPEX RUB 641.6bn | Net cash RUB 342.7bn; 1H26 FCF RUB 550.9bn; CAPEX down 38.2% y/y | Net cash RUB 133.4bn; 1H26 FCF RUB 145.5bn |
+| Main normalization problem | Tax/netback, CAPEX and debt trajectory | Sustaining CAPEX, realized netback, overseas assets and access | Comparable IFRS data, CAPEX/FCF and export/refining economics |
+
+**Interpretation:** LKOH is cheaper on the currently reported conventional multiples and has a stronger net-cash position, but the valuation depends on normalized sustaining CAPEX, realized netback and overseas asset access. SIBN has stronger quant confirmation and a more visible 9M26 earnings rebound, but carries higher net debt and its Q3 margin benefited from tax timing. TATN has the weakest current FCF case of the three despite a high Ridge rank.
+
+The current evidence therefore does **not** establish SIBN as the best energy allocation. It establishes SIBN as the strongest quant-led energy candidate to underwrite. The final choice must be made on a common oil-price, export-discount, FX, tax, CAPEX and sanctions scenario, with normalized FCF and whole-portfolio factor exposure. No separate SIBN position should be added before that comparison is closed.
