@@ -149,3 +149,96 @@ def current_snapshot(panel: pd.DataFrame, close: pd.DataFrame, ranks: dict) -> d
             "fundamental_shortlist": ticker in WATCHLIST
         }
     return result
+
+def render(bt: dict, snap: dict, ranks: dict) -> str:
+    lines = [
+        "# Portfolio review — reproducible first-pass diagnostics", "",
+        f"- Generated locally from existing repository data. PIT latest date: **{snap['as_of']}**.",
+        "- Ridge model/training/monitoring is intentionally not modified in this work item.",
+        "- Evidence pack, not a transaction instruction. Actual holdings, futures, margin and cash flows must be confirmed by user.", "",
+        "## Portfolio starting point (last user-confirmed; not reconfirmed)", "",
+        "| Instrument | Weight | Portfolio role |", "|---|---:|---|",
+        "| SBER | 5% | Bank equity; credit/ROE/country risk |",
+        "| SBLB | 5% | Long-duration OFZ; rates/term-premium/fiscal risk |",
+        "| SBMM | ~90% | Liquid carry/opportunity-cost reserve and reported collateral |", "",
+        "Marginal capital choice: SBMM, add to existing exposures, or rotate into a better risk-adjusted candidate. No fixed invested quota.", "",
+        "## H1 — PIT RS 240/60 contains H20 cross-sectional information", "",
+        f"- Formation dates: {bt['formation_dates']} ({bt['first_date']} to {bt['last_date']}).",
+        "- Each historical formation date uses its PIT TOP50 cohort; rank by adjusted-price return t-240 to t-60; outcome is t to t+20.",
+        f"- Top10 mean H20: {fmt(bt['top10_h20'])}; PIT cohort equal-weight mean H20: {fmt(bt['pit_cohort_h20'])}.",
+        f"- Top10 minus cohort mean: {fmt(bt['top10_lift'])}.",
+        f"- Top10 minus bottom10 spread: {fmt(bt['top10_bottom10_spread'])}.", "",
+        "Overlapping forward windows are dependent. Treat mean/median/hit-rate as descriptive, not significance or expected portfolio return. No fees, liquidity constraints, execution delay, concentration caps or SBMM carry. Cheap hypothesis screen, not proof of investable alpha.", "",
+        "## Current shortlist and quant cross-reference", "",
+        "| SECID | Fundamental shortlist | RS rank | Ridge rank | 20-session trailing | 60-session trailing | 120-session trailing |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for ticker, v in snap["tickers"].items():
+        tr = v["trailing_return"]
+        lines.append(f"| {ticker} | {'yes' if v['fundamental_shortlist'] else 'no'} | {v['rs_rank'] or '—'} | {v['ridge_rank'] or '—'} | {fmt_pct(tr['20'])} | {fmt_pct(tr['60'])} | {fmt_pct(tr['120'])} |")
+    lines += [
+        "", "Ranks nominate diligence only. The seven-name fundamental shortlist is not a PIT historical universe; retrospective performance of these names would be selection-biased. No quant leader auto-promoted to buy.", "",
+        "## Portfolio-linked hypotheses and decision gates", "",
+        "### H2 — SBER: sustainable ROE supports valuation discount narrowing",
+        "- Existing dated valuation memo: 9M26 IFRS net profit RUB 1.5299tn, ROE 24.0%, H20.0 capital ratio 13.7% after RUB 850.2bn Q3 distribution; provider P/B range 0.68–0.76x.",
+        "- Bridge to calculate: normalized ROE after credit-cycle adjustment → CoE decomposition (risk-free/sovereign, equity risk, structural risks) → sustainable growth from retention × ROE → justified P/B/residual-income sensitivity → implied market ROE and margin of safety.",
+        "- Adding SBER increases single-bank and Russian equity beta. Compare incremental expected return against SBMM and correlated futures exposure, not a share-price target.",
+        "- Runner computes price horizons and quant ranks but does not fabricate CoE or fair value. Valuation input reconciliation is assigned next.", "",
+        "### H3 — SBLB: original duration thesis live but unverified",
+        "- Entry thesis: reinvestment-risk hedge and potential capital gain if market yields decline more than priced; total return must beat SBMM after costs/tax.",
+        "- Equity panel has no reliable SBLB total-return history or synchronized OFZ curve. Carry/roll-down/duration attribution cannot be honestly tested from this dataset.",
+        "- Gate: obtain ETF total-return history, benchmark/holdings/duration and dated OFZ curve; decompose carry, roll-down and yield-change; compare expected return vs SBMM and term-premium stress.", "",
+        "### H4 — candidate rotation is portfolio-relative, not momentum chasing",
+        "- Combine quant nomination with prior seven-name valuation/scenario/catalyst work, normalized FCF/ROE, valuation, liquidity, factor overlap and stress loss.",
+        "- No mechanical 5% allocation to a quant leader. This is a diligence queue, not a rebalance instruction.", "",
+        "## Corrected interim portfolio stance", "",
+        "**No immediate weight change pending local data validation and valuation completion.** This is not a reaffirmed strategic no-trade: the previous decision was under-researched. Last confirmed weights are temporary operational reference only; SBLB and SBER theses are reopened against marginal SBMM capital.", "",
+        "### Allocation decision gates",
+        "- SBER add: bridge shows attractive risk-adjusted expected return vs SBMM and stress/margin/overlap checks pass.",
+        "- SBER reduce: normalized ROE/credit/capital outlook materially worsens or valuation no longer compensates risk; not one-day price weakness.",
+        "- SBLB add: forward curve/total-return decomposition supports excess return over SBMM with acceptable term-premium downside.",
+        "- SBLB reduce: thesis invalidation (persistent inflation/fiscal/term-premium repricing or ETF structure/cost issue), not price weakness alone.",
+        "- Rotate SBMM only when candidate valuation and whole-portfolio marginal risk dominate liquidity/collateral value.", "",
+        "## Limitations and next pass", "",
+        "- Adjusted-price history as available; corporate-action, delisting, stale-price and tradability treatment needs audit before interpreting H1 as strategy result.",
+        "- No futures positions, broker margin, current holdings/NAV, flows or free collateral are read or inferred.",
+        "- Approved macro anchor: Russia stagnation with elevated recession risk, not established recession. Fiscal deficit, restrictive rates and weak civilian private activity weigh on broad risk-taking; sector/company dispersion remains material.",
+        "- Next PM pass after user execution: validate H1 output, complete SBER bridge, obtain bond curve/SBLB data, compare marginal 5% alternatives and submit second-pass allocation decision.", ""
+    ]
+    return "\\n".join(lines)
+
+
+def fmt(v: dict) -> str:
+    if not v or not v.get("n"):
+        return "n/a"
+    return f"mean {v['mean']:+.3%}; median {v['median']:+.3%}; positive {v['positive_share']:.1%} (n={v['n']})"
+
+
+def fmt_pct(v) -> str:
+    return "—" if v is None or not np.isfinite(v) else f"{v:+.2%}"
+
+
+def main() -> int:
+    panel = load_panel()
+    ranks = read_current_ranks()
+    close, _calendar = load_adjusted_prices(panel)
+    bt = backtest_rs(panel, close)
+    snap = current_snapshot(panel, close, ranks)
+    report = render(bt, snap, ranks)
+    OUT_MD.parent.mkdir(parents=True, exist_ok=True)
+    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    OUT_MD.write_text(report, encoding="utf-8")
+    payload = {"generated": pd.Timestamp.utcnow().isoformat(),
+               "hypothesis_h1": {k: v for k, v in bt.items() if k != "records"},
+               "snapshot": snap, "ranks": ranks, "records": bt["records"]}
+    OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("Portfolio evidence pack generated.")
+    print(f"Report: {OUT_MD.relative_to(ROOT)}")
+    print(f"Local machine output (do not commit): {OUT_JSON.relative_to(ROOT)}")
+    print(f"H1 formation dates: {bt['formation_dates']}; top10 lift: {fmt(bt['top10_lift'])}")
+    print("No trades executed; Ridge implementation untouched.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
