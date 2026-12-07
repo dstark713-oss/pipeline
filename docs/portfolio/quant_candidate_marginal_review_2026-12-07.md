@@ -46,7 +46,7 @@ The 9M26 reviewed interim IFRS statements report:
 - Net profit RUB 509.2bn; attributable profit RUB 495.3bn versus RUB 233.8bn.
 - Hydrocarbon production about 97.9m tonnes of oil equivalent, +0.4% y/y.
 - Company-reported adjusted EBITDA RUB 1.266tn; reported capex on fixed assets and construction financing RUB 641.6bn.
-- Net debt RUB 1.889tn at 30 September, up RUB 436bn y/y. Frontier's transparent LTM calculation gives net debt / EBITDA of about 1.4x. T-Bank reports 0.94x using its adjusted EBITDA convention. The two provider ratios are not reconciled in the public summaries and should not be mixed; this review uses the more conservative 1.4x LTM measure for risk assessment.
+- Net debt RUB 1.889tn at 30 September, up RUB 436bn y/y. Frontier's transparent LTM calculation gives net debt / EBITDA of about 1.4x. T-Bank reports 0.94x. The public summaries do not reconcile the numerator or denominator definitions, so the two ratios should not be mixed; this review uses the more conservative 1.4x LTM measure for risk assessment.
 
 The headline profit growth is not a clean structural improvement. Q3 EBITDA margin reached 39.5%, but non-profit taxes fell to RUB 143.0bn from RUB 258.9bn in Q3 2025. This tax-line movement explains a large part of the margin expansion. Q3 net profit also compares with a weak prior-year base. The nine-month result includes a net FX loss of RUB 48.3bn; finance expenses rose to RUB 101.6bn from RUB 53.4bn.
 
