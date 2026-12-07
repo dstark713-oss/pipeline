@@ -120,3 +120,15 @@ Use precise labels:
 - **Hypothesis:** not yet empirically tested.
 
 Do not use “validated strategy” when only a selector or historical association passed a statistical gate.
+
+
+## Explicitly accepted research approximations: daily bars and execution (2026-12-08)
+
+The user has explicitly accepted the following first-cycle approximations. Do not silently turn them into blockers or repeatedly re-argue them as if they were unresolved requirements:
+
+- **Daily-bar availability simplification:** different daily close times across MOEX, US cash indices and 24/7 crypto are an accepted limitation of the free long-history dataset. For the initial research cycle, use fully completed daily candles on the date-based decision grid under the agreed simplifying assumption that the completed daily observation is available for that decision. This is a deliberate depth-versus-timing trade-off, not a claim that the source timestamps prove real-time availability and not a requirement to synchronize same-date closes.
+- **Later timing correction:** preserve original timestamps and source metadata. At a later validation/robustness stage, estimate the impact of actual close/availability lags with a documented lag/cutoff correction or sensitivity analysis. Do not force intraday data acquisition now merely to eliminate this accepted approximation. Keep the limitation visible in reports.
+- **Execution slippage:** if historical execution/slippage observations are unavailable or inadequate, construct a transparent slippage model ourselves. Evaluate multiple plausible scenarios and sensitivity to instrument/liquidity/volatility conditions where the available data permit; do not disguise an arbitrary single bps assumption as measured fact. Separate commissions/fees, spread, slippage, market impact and failed/partial fills when modeling them.
+- **Multiple testing and execution costs are different corrections:** multiple-testing adjustment controls statistical false discoveries across the tested hypothesis family. Slippage/transaction-cost modeling adjusts the economic result for implementation friction. Both are required at their respective stages; neither substitutes for the other. The analogy is that both correct optimistic research conclusions, not that they are mathematically the same operation.
+
+Operational rule: distinguish (a) raw timestamp facts, (b) the deliberately accepted first-cycle assumption, and (c) later correction/sensitivity. Never convert (a) into a false claim of exact availability, or (c) into a prerequisite that blocks the current historical-data audit.
