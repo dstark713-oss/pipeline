@@ -1,6 +1,6 @@
 # Portfolio review runner
 
-One entry point for the minimal portfolio-level evidence pack. Does not refresh source datasets, execute trades, or modify Ridge.
+One entry point for portfolio-level diagnostics. Does not refresh source datasets, execute trades, rerun the completed RS validation, or modify Ridge.
 
 ## Run
 
@@ -12,7 +12,8 @@ python scripts/portfolio/run.py
 
 Reads:
 - `data/processed/top50/top50_panel.parquet`
-- `docs/tools/rs_ru_stocks/latest.md` (current quant nomination ranks)
+- `docs/tools/rs_ru_stocks/latest.md` (current quant nomination ranks; consumed as-is)
+- adjusted SQLite history for trailing returns and 252-session historical risk diagnostics
 - committed global macro/fundamental research documents for interpretive context
 
 Writes:
@@ -21,13 +22,15 @@ Writes:
 
 Dependencies: pandas, numpy, pyarrow (for Parquet), already used by the research pipeline.
 
-## H1
+## Quant and historical risk
 
-Historical point-in-time cohort test: rank each formation date's available cohort using adjusted return t-240 to t-60; compare top10, cohort equal-weight and bottom10 over next 20 source sessions. Forward windows overlap. Output is descriptive, not a significance test, and excludes execution costs, liquidity, cash carry and portfolio constraints. Corporate-action/delist survivorship handling must be audited before treating as investable evidence.
+The existing RS validation is completed upstream and is not recalculated by this runner. Current RS/Ridge ranks are used only to nominate candidates. The runner reports 252-session return, annualized volatility, downside deviation, maximum drawdown and correlation with SBER from adjusted closes. These are historical single-name diagnostics, not forecasts, a complete portfolio covariance model or position-size recommendations.
 
 ## Scope intentionally minimal
 
 - Does not retrain or alter Ridge, its OOS folds, features or degradation monitor.
 - Does not claim SBLB bond-return/curve data exists in the equity panel.
 - Does not fabricate CoE or SBER fair value. SBER bridge is identified as the next required valuation calculation.
+- Historical 5% / 5% / residual SBMM weights are shown only as the last reported initial loading reference, not as targets or sizing rules. The 5% heuristic is retired.
+- No fixed percentage, equal-weight rule or rank-to-weight mapping is used. Position size must follow marginal expected return, portfolio covariance/stress, liquidity and margin constraints.
 - No orders or allocation changes.
