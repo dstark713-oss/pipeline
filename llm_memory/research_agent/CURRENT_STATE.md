@@ -155,3 +155,12 @@ then
 `python scripts/global_macro_research/downloads/diagnose.py`.
 
 Do not mark the audit phase complete until the resulting concrete rows are classified.
+
+
+## Audit MAD-screen edge-case fix (2026-12-08)
+
+User's test run found one failure in the robust close-return outlier test. Root cause: a synthetic alternating +/-0.1% return series plus one +20% jump yields an exactly zero MAD because the median lands on one of two repeated modes. The old implementation returned no candidates whenever MAD was zero.
+
+Fixed `close_return_outliers` in `scripts/global_macro_research/downloads/audit.py`: use IQR-based robust scale as fallback when MAD is degenerate; if IQR is also degenerate, return no candidates. Candidate records now include `scale_method`. Updated tests assert detection via IQR_FALLBACK and no false candidates on a constant-return series. Commits: audit `5e96837066e9a3db7bc9545316528b7e32196086`; tests `89cc4c2af1ec0ba3fb7f00c964f9c09f3cb3f922`.
+
+User must pull and rerun tests. Agent has not run the suite in the user's environment; do not claim success.
