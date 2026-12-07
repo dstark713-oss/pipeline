@@ -138,7 +138,7 @@ def current_snapshot(panel: pd.DataFrame, close: pd.DataFrame, ranks: dict) -> d
         if ticker not in close.columns:
             continue
         s = close[ticker].dropna()
-        if len(s) < 121 or s.index[-1] != date:
+        if len(s) < 121:
             continue
         latest = float(s.iloc[-1])
         perf = {str(n): float(latest / s.iloc[-n-1] - 1) for n in (20, 60, 120)}
@@ -205,7 +205,7 @@ def render(bt: dict, snap: dict, ranks: dict) -> str:
         "- Approved macro anchor: Russia stagnation with elevated recession risk, not established recession. Fiscal deficit, restrictive rates and weak civilian private activity weigh on broad risk-taking; sector/company dispersion remains material.",
         "- Next PM pass after user execution: validate H1 output, complete SBER bridge, obtain bond curve/SBLB data, compare marginal 5% alternatives and submit second-pass allocation decision.", ""
     ]
-    return "\\n".join(lines)
+    return chr(10).join(lines)
 
 
 def fmt(v: dict) -> str:
