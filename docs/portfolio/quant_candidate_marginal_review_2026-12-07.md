@@ -207,3 +207,22 @@ The following are rough derived checks, not final fair values. They are useful f
 5. **FESH is not currently supported by fundamentals at the same strength as its RS rank.** Its latest consolidated EBITDA decline and rough current EV/EBITDA screen argue against capital allocation until operating economics recover or the market is demonstrably discounting a temporary trough.
 
 No candidate has yet been shown, on a fully synchronized forward total-return and whole-portfolio risk basis, to dominate SBMM. This is not a final no-trade decision; it identifies exactly which missing economic bridges prevent a defensible marginal allocation.
+
+
+## 9. SBMM opportunity-cost anchor — 2026-12-07
+
+A same-date money-market comparison reports SBMM annualized price growth of **13.76% over 30 days**, **14.85% over 90 days**, and **15.45% over 12 months**. The CBR key rate was 14.0%. The 30–90 day figures are a current carry proxy, not a guaranteed forward yield; actual return will move with money-market rates and fund tracking. For this review, use approximately **13.8–14.9% gross annualized** as the current SBMM opportunity-cost range, then adjust for the user's tax situation and any collateral/liquidity value. Do not compare a stock's accounting earnings yield directly with SBMM as if they were equivalent returns.
+
+### Earnings/cash-yield sanity check versus SBMM
+
+| Candidate | Rough current earnings/cash-flow yield | What must happen to beat SBMM |
+|---|---:|---|
+| SIBN | 9M attributable profit annualized / market cap ≈ 28% | The current profit run rate could fall by roughly half before the simple earnings yield approaches the SBMM carry range. But earnings yield is not distributable cash or expected share return; tax/netback/CAPEX and Gazprom control still matter. |
+| DOMRF | 9M net profit annualized / market cap ≈ 30% | The earnings base could also normalize substantially and still show a high accounting yield. The key constraint is whether capital adequacy and asset quality allow that earnings stream to be retained/distributed. |
+| FLOT | 9M adjusted profit annualized / market cap ≈ 22% | A roughly 35–40% normalization in the current adjusted profit run rate brings the simple yield toward the SBMM range. The earnings cycle and replacement CAPEX make this normalization risk central. |
+| CNRU | Rough normalized 9M FCF proxy annualized / market cap ≈ 6% | Current cash yield alone is far below SBMM. It needs sustained growth, operating leverage and/or valuation expansion to compensate; this is a growth investment, not a carry substitute. |
+| FESH | Annualized 1H EBITDA / enterprise value ≈ 11% before interest, tax and CAPEX | Even EBITDA yield is below the SBMM carry proxy before equity-holder cash costs. With EBITDA down 34%, it currently fails the marginal carry screen absent a credible turnaround or materially lower entry price. |
+
+The ratios are deliberately labeled as sanity checks. Earnings yield is not total shareholder return; the bank profit yields are especially sensitive to capital retention and regulatory requirements, while shipping/oil earnings are cyclical. This comparison does, however, show why CNRU and FESH need stronger growth/turnaround evidence, while SIBN, DOMRF and FLOT warrant deeper normalization work.
+
+Source for SBMM dated performance: https://long-short.ru/fondy-denezhnogo-rynka (data dated 2026-12-07). The current 30/90-day run rates are more relevant to the marginal decision than trailing 12-month performance, but neither is a guaranteed future return.
