@@ -176,3 +176,34 @@ A numerical position size cannot be honestly finalized from the current record b
 - Sovcomflot 7 Dec market reference: https://investfunds.ru/stocks/Sovcomflot/1/
 
 The data above is a first-pass screen. Before a final allocation, all prices, share counts, market caps, reporting periods, adjusted earnings definitions and valuation denominators must be synchronized to one valuation date and checked against primary filings.
+
+
+## 7. Valuation cross-check from synchronized 7 December market references
+
+The following are rough derived checks, not final fair values. They are useful for rejecting misleading headline comparisons.
+
+| Ticker | Approx. market cap | Earnings / cash-flow cross-check | What the number does and does not say |
+|---|---:|---|---|
+| SIBN | RUB 2.3–2.4tn | EV/EBITDA about 3.2x on a 30 Nov LTM comparison; 9M26 attributable profit annualizes to roughly RUB 660bn, implying a crude run-rate P/E around 3.6x | Cheap on current-cycle earnings. The denominator is exposed to oil prices, FX, tax and a low prior-year base; do not call the run-rate sustainable. |
+| FESH | RUB 216bn | EV around RUB 234bn using 1H net debt; annualized 1H26 EBITDA around RUB 26.2bn gives a rough EV/EBITDA near 8.9x | Expensive relative to the current EBITDA base while EBITDA fell 34% y/y. Annualization is only a screen and seasonality may distort it. |
+| DOMRF | RUB 380.5bn | Indicative P/B about 0.74x on RUB 515.8bn group capital; annualized 9M net profit gives P/E around 3.3x | Looks similar to SBER on headline P/B/P/E, not clearly cheaper. DOMRF's lower free float, more concentrated loan book and thinner capital buffer weaken the case for switching from SBER. |
+| CNRU | RUB 63bn | P/E around 16.5x; EV/adjusted EBITDA roughly 10.7x using 9M EBITDA annualized and RUB 3.66bn cash; operating cash flow less interest received and capex implies a rough 9M FCF proxy near RUB 2.86bn, or around 6.1% annualized equity FCF yield | Quality/growth is real, but the valuation requires durable growth. The FCF proxy is not a normalized steady-state yield and excludes no future working-capital or investment needs. |
+| FLOT | RUB 187bn | 9M adjusted profit RUB 30.8bn annualizes to roughly RUB 41bn and a crude run-rate P/E near 4.5x; vendor trailing P/E is 14.2x | The gap is a warning about the earnings period, not proof that one provider is wrong. The 9M recovery follows a loss-making comparison period; through-cycle normalized profit and fleet CAPEX remain unresolved. |
+
+### Calculations and caveats
+
+- **FESH:** enterprise value screen = market capitalization RUB 216bn + consolidated net debt RUB 18.4bn. Annualized EBITDA = 2 × 1H26 EBITDA RUB 13.12bn. The resulting roughly 8.9x EV/EBITDA is not a formal forecast; it simply shows that the stock is not obviously cheap on the latest operating base.
+- **DOMRF:** P/B uses market capitalization around RUB 380.5bn divided by reported group capital around RUB 515.8bn. P/E annualizes 9M net profit of RUB 86.3bn. This compares imperfectly with provider P/E and book values, so it is a screening ratio only.
+- **CNRU:** operating cash flow of RUB 3.671bn includes RUB 567m of interest received. Subtracting that interest income and RUB 243m of capex gives a rough 9M operating FCF proxy around RUB 2.86bn. Annualizing it mechanically is a screening device, not a forecast.
+- **FLOT:** 9M adjusted net profit is not a stable earnings base because 9M25 was loss-making. The run-rate P/E is shown only to expose the denominator mismatch with the trailing provider metric.
+- **SIBN:** the 3.2x EV/EBITDA comparison uses a dated external LTM methodology; the 9M annualized P/E is a separate rough calculation. They should not be mixed into one synthetic multiple.
+
+## 8. Updated marginal interpretation
+
+1. **SIBN is the strongest value/quant combination**, but the valuation advantage is conditional on normalized taxes, netback, CAPEX and debt. It is the first energy candidate to complete, not an automatic allocation. Compare against LKOH and TATN before selecting any oil exposure.
+2. **CNRU is the strongest diversification/quality candidate**, but at roughly 16.5x earnings and around 10.7x annualized adjusted EBITDA it needs sustained growth and cash conversion to beat SBMM over the relevant horizon. It is not a deep-value substitute for cash.
+3. **DOMRF does not currently displace SBER.** Its headline ROE and valuation are similar, while its capital buffer, business concentration and free float are less attractive. It is a useful bank peer and stress comparator, not an independent new risk bucket.
+4. **FLOT has a potentially attractive earnings recovery**, but the gap between normalized and current run-rate earnings is too wide to size before fleet CAPEX, sanctions/insurance and freight-rate normalization.
+5. **FESH is not currently supported by fundamentals at the same strength as its RS rank.** Its latest consolidated EBITDA decline and rough current EV/EBITDA screen argue against capital allocation until operating economics recover or the market is demonstrably discounting a temporary trough.
+
+No candidate has yet been shown, on a fully synchronized forward total-return and whole-portfolio risk basis, to dominate SBMM. This is not a final no-trade decision; it identifies exactly which missing economic bridges prevent a defensible marginal allocation.
