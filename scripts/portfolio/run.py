@@ -203,6 +203,7 @@ def render(bt: dict, snap: dict, ranks: dict, bridge: dict) -> str:
         "- Existing dated valuation memo: 9M26 IFRS net profit RUB 1.5299tn, ROE 24.0%, H20.0 capital ratio 13.7% after RUB 850.2bn Q3 distribution; provider P/B range 0.68–0.76x.",
         "- Bridge to calculate: normalized ROE after credit-cycle adjustment → CoE decomposition (risk-free/sovereign, equity risk, structural risks) → sustainable growth from retention × ROE → justified P/B/residual-income sensitivity → implied market ROE and margin of safety.",
         "- Explicit sensitivity bridge (stable-growth justified P/B = (ROE − g)/(CoE − g), g=5% nominal; CoE scenarios 20/23/26%, normalized ROE 16/20/24%):",
+        "- CoE grid is a scenario, not an observed estimate: approximately 17% long sovereign-yield reference plus 3/6/9 percentage-point equity premium. The sovereign yield itself contains inflation/term/liquidity premia and is not a clean risk-free rate.",
         "| Normalized ROE | P/B at CoE 20% | P/B at CoE 23% | P/B at CoE 26% |",
         "|---:|---:|---:|---:|",
         *[f"| {row['normalized_roe']:.0%} | {row['pb_coe_20']:.2f}x | {row['pb_coe_23']:.2f}x | {row['pb_coe_26']:.2f}x |" for row in bridge["rows"]],
