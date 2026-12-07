@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sqlite3
+import statistics
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote
 
 from downloader import ALL_INSTRUMENTS, DB_PATH, PROJECT_ROOT
 
@@ -53,6 +54,35 @@ def open_readonly(path):
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA query_only=ON")
     return conn
+
+
+def close_return_outliers(rows, threshold=8.0):
+    values = []
+    for previous, current in zip(rows, rows[1:]):
+        p0, p1 = previous["close"], current["close"]
+        d0, d1 = parse_date(previous["candle_time"]), parse_date(current["candle_time"])
+        if p0 is None or p1 is None or p0 <= 0 or p1 <= 0 or d0 is None or d1 is None:
+            continue
+        elapsed = max((d1 - d0).days, 1)
+        log_return = math.log(p1 / p0)
+        values.append((current["candle_time"], log_return / math.sqrt(elapsed), log_return))
+    if len(values) < 100:
+        return []
+    scaled = [v[1] for v in values]
+    center = statistics.median(scaled)
+    mad = statistics.median(abs(x - center) for x in scaled)
+    if mad <= 1e-12:
+        return []
+    candidates = []
+    for stamp, value, raw_return in values:
+        robust_z = 0.67448975 * (value - center) / mad
+        if abs(robust_z) >= threshold:
+            candidates.append({
+                "candle_time": stamp,
+                "close_log_return_pct": (math.exp(raw_return) - 1.0) * 100.0,
+                "robust_z": robust_z,
+            })
+    return sorted(candidates, key=lambda x: abs(x["robust_z"]), reverse=True)
 
 
 def audit_database(db_path):
@@ -220,6 +250,7 @@ def audit_database(db_path):
             weekend = sum(d.weekday() >= 5 for d in valid_dates)
             weekday_gaps = gaps(valid_dates)
             crypto_gaps = gaps(valid_dates, include_weekends=True) if instrument_id in CRYPTO else []
+            return_outliers = close_return_outliers(rows)
             mismatch = {
                 "source_or_symbol": meta["source"] != expected.source or meta["source_symbol"] != expected.symbol,
                 "series_role": meta["series_role"] != expected.series_role,
@@ -236,6 +267,7 @@ def audit_database(db_path):
             if invalid_ohlc: flags.append("INVALID_OHLC_BOUNDS")
             if zero_price or negative_price: flags.append("ZERO_OR_NEGATIVE_PRICE")
             if negative_volume: flags.append("NEGATIVE_VOLUME")
+            if return_outliers: flags.append("EXTREME_CLOSE_RETURN_CANDIDATES")
             if partial: flags.append("POTENTIALLY_PARTIAL_ROWS")
             if weekend and instrument_id not in CRYPTO: flags.append("WEEKEND_BARS_ON_WEEKDAY_MARKET")
             if weekday_gaps: flags.append("CANDIDATE_MISSING_WEEKDAYS")
@@ -262,6 +294,8 @@ def audit_database(db_path):
                 "null_volume_rows": null_volume,
                 "null_turnover_rows": null_turnover,
                 "negative_volume_rows": negative_volume,
+                "extreme_close_return_candidates_count": len(return_outliers),
+                "extreme_close_return_candidates": return_outliers[:30],
                 "partial_rows": partial,
                 "weekend_rows": weekend,
                 "candidate_missing_weekdays": weekday_gaps[:40],
