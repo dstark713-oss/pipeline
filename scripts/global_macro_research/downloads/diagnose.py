@@ -11,7 +11,8 @@ from downloader import DB_PATH, PROJECT_ROOT
 
 PRICE_SERIES = ("IMOEX", "RGBI", "BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO")
 COMMODITY_SERIES = ("BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO")
-NULL_SERIES = (*COMMODITY_SERIES, "DXY")
+RATE_AND_VOL_NULL_SERIES = ("US10Y", "US5Y", "US13W", "VIX")
+NULL_SERIES = (*COMMODITY_SERIES, "DXY", *RATE_AND_VOL_NULL_SERIES)
 MOEX_WEEKEND_SERIES = ("CNYRUB_TOM", "IMOEX", "RGBI", "CNYRUBF", "IMOEXF")
 CRYPTO = ("BTCUSDT_SPOT", "ETHUSDT_SPOT")
 MARKETS = ("SP500_INDEX", "NASDAQ100_INDEX", "IMOEX")
@@ -165,7 +166,7 @@ def diagnose(db_path: Path) -> str:
             for instrument_id in PRICE_SERIES
         }
         inventory = []
-        for instrument_id in (*NULL_SERIES, "US13W", *MOEX_WEEKEND_SERIES):
+        for instrument_id in (*NULL_SERIES, *MOEX_WEEKEND_SERIES):
             all_rows = rows_for(conn, instrument_id)
             nulls = [r for r in all_rows if any(r[k] is None for k in ("open", "high", "low", "close"))]
             weekends = [r for r in all_rows if date_of(r["candle_time"]) and date_of(r["candle_time"]).weekday() >= 5]
@@ -257,7 +258,34 @@ def diagnose(db_path: Path) -> str:
             out.append("")
 
         out += [
-            "## 4. Candidate missing weekday sessions", "",
+            "## 4. US yield-index and VIX NULL OHLC rows", "",
+            "These rows were present in the first-pass audit but were not expanded in the previous detail report. They are grouped by instrument, weekday and exact source_payload signature. Every date is listed; empty rows are not forward-filled.",
+            "",
+        ]
+        for instrument_id in RATE_AND_VOL_NULL_SERIES:
+            candidates = [r for r in rows_for(conn, instrument_id)
+                          if any(r[k] is None for k in ("open", "high", "low", "close"))]
+            grouped = defaultdict(list)
+            for row in candidates:
+                grouped[(weekday_name(row["candle_time"]), payload_signature(row))].append(row)
+            out.append(f"### {instrument_id}: {len(candidates)} NULL OHLC rows")
+            if not candidates:
+                out.append("No NULL OHLC rows.")
+            for (weekday, signature), grouped_rows in sorted(
+                grouped.items(), key=lambda item: (-len(item[1]), item[0][0])
+            ):
+                out.append(f"#### {weekday}: {len(grouped_rows)} rows")
+                out.append("PAYLOAD SIGNATURE: " + safe_cell(signature))
+                out += table(
+                    ["Timestamp", "Candle end", "Open", "High", "Low", "Close", "Source payload"],
+                    [[row["candle_time"], row["candle_end"] or "NULL",
+                      *(fmt(row[k]) for k in ("open", "high", "low", "close")),
+                      payload_cell(row)] for row in grouped_rows],
+                )
+                out.append("")
+
+        out += [
+            "## 5. Candidate missing weekday sessions", "",
             "These are absent Monday-Friday calendar dates between the first and last observed rows. They are NOT confirmed missing exchange sessions: holiday calendars, special sessions, source coverage and instrument-specific trading schedules have not yet been applied.",
             "",
         ]
@@ -282,7 +310,7 @@ def diagnose(db_path: Path) -> str:
             out.append("")
 
         out += [
-            "## 5. MOEX weekend observations with source payload", "",
+            "## 6. MOEX weekend observations with source payload", "",
             "All Saturday/Sunday labels are shown with begin timestamp, candle_end and complete source_payload. They are not assumed erroneous; classify by period and source semantics.",
             "",
         ]
@@ -302,7 +330,7 @@ def diagnose(db_path: Path) -> str:
             out.append("")
 
         out += [
-            "## 6. US13W non-positive observations with source payload", "",
+            "## 7. US13W non-positive observations with source payload", "",
             "A negative yield level is not inherently invalid. The purpose here is to inspect the exact vendor records, especially any internally inconsistent OHLC candle.",
             "",
         ]
@@ -320,7 +348,7 @@ def diagnose(db_path: Path) -> str:
             out.append("No non-positive OHLC observations.")
         out.append("")
 
-        out += ["## 7. Partial MOEX proxy rows with source payload", ""]
+        out += ["## 8. Partial MOEX proxy rows with source payload", ""]
         partials = []
         for instrument_id in ("CNYRUBF", "IMOEXF"):
             partials.extend(r for r in rows_for(conn, instrument_id) if r["is_partial"])
@@ -336,7 +364,7 @@ def diagnose(db_path: Path) -> str:
         out.append("")
 
         out += [
-            "## 8. Corrected crypto weekend coverage", "",
+            "## 9. Corrected crypto weekend coverage", "",
             "Denominator includes only target-market Mondays on or after the first crypto observation plus two calendar days. This checks Saturday and Sunday date presence only; it is not a test of exact close-time availability.",
             "",
         ]
