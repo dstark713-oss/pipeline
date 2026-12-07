@@ -150,7 +150,27 @@ def current_snapshot(panel: pd.DataFrame, close: pd.DataFrame, ranks: dict) -> d
         }
     return result
 
-def render(bt: dict, snap: dict, ranks: dict) -> str:
+
+def sber_bridge() -> dict:
+    # Explicit sensitivity assumptions, not point estimates: nominal CoE 20/23/26%
+    # (illustrative 17% long sovereign yield reference plus 3/6/9pp equity premium);
+    # stable nominal growth 3/5/6%; normalized ROE 16/20/24%.
+    coes = [0.20, 0.23, 0.26]
+    growth = 0.05
+    rows = []
+    for roe in (0.16, 0.20, 0.24):
+        row = {"normalized_roe": roe}
+        for coe in coes:
+            row[f"pb_coe_{int(coe*100)}"] = (roe-growth)/(coe-growth) if coe > growth else None
+        rows.append(row)
+    implied = [(pb*(coe-g)+g) for pb in (0.68,0.76) for coe in (0.20,0.26) for g in (0.03,0.06)]
+    return {"rows": rows, "implied_market_roe_min": min(implied), "implied_market_roe_max": max(implied),
+            "assumptions": {"coe_scenarios": coes, "growth_fixed_for_matrix": growth,
+                            "normalized_roe_scenarios": [0.16,0.20,0.24],
+                            "pb_reference": [0.68,0.76], "long_sovereign_yield_reference": 0.17}}
+
+
+def render(bt: dict, snap: dict, ranks: dict, bridge: dict) -> str:
     lines = [
         "# Portfolio review — reproducible first-pass diagnostics", "",
         f"- Generated locally from existing repository data. PIT latest date: **{snap['as_of']}**.",
@@ -182,6 +202,11 @@ def render(bt: dict, snap: dict, ranks: dict) -> str:
         "### H2 — SBER: sustainable ROE supports valuation discount narrowing",
         "- Existing dated valuation memo: 9M26 IFRS net profit RUB 1.5299tn, ROE 24.0%, H20.0 capital ratio 13.7% after RUB 850.2bn Q3 distribution; provider P/B range 0.68–0.76x.",
         "- Bridge to calculate: normalized ROE after credit-cycle adjustment → CoE decomposition (risk-free/sovereign, equity risk, structural risks) → sustainable growth from retention × ROE → justified P/B/residual-income sensitivity → implied market ROE and margin of safety.",
+        "- Explicit sensitivity bridge (stable-growth justified P/B = (ROE − g)/(CoE − g), g=5% nominal; CoE scenarios 20/23/26%, normalized ROE 16/20/24%):",
+        "| Normalized ROE | P/B at CoE 20% | P/B at CoE 23% | P/B at CoE 26% |",
+        "|---:|---:|---:|---:|",
+        *[f"| {row['normalized_roe']:.0%} | {row['pb_coe_20']:.2f}x | {row['pb_coe_23']:.2f}x | {row['pb_coe_26']:.2f}x |" for row in bridge["rows"]],
+        f"- At observed provider P/B 0.68–0.76x, implied sustainable ROE spans approximately {bridge['implied_market_roe_min']:.1%}–{bridge['implied_market_roe_max']:.1%} across CoE 20–26% and nominal g 3–6%.
         "- Adding SBER increases single-bank and Russian equity beta. Compare incremental expected return against SBMM and correlated futures exposure, not a share-price target.",
         "- Runner computes price horizons and quant ranks but does not fabricate CoE or fair value. Valuation input reconciliation is assigned next.", "",
         "### H3 — SBLB: original duration thesis live but unverified",
@@ -224,13 +249,13 @@ def main() -> int:
     close, _calendar = load_adjusted_prices(panel)
     bt = backtest_rs(panel, close)
     snap = current_snapshot(panel, close, ranks)
-    report = render(bt, snap, ranks)
+    bridge = sber_bridge()\n    report = render(bt, snap, ranks, bridge)
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_MD.write_text(report, encoding="utf-8")
     payload = {"generated": pd.Timestamp.utcnow().isoformat(),
                "hypothesis_h1": {k: v for k, v in bt.items() if k != "records"},
-               "snapshot": snap, "ranks": ranks, "records": bt["records"]}
+               "snapshot": snap, "ranks": ranks, "sber_bridge": bridge, "records": bt["records"]}
     OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Portfolio evidence pack generated.")
     print(f"Report: {OUT_MD.relative_to(ROOT)}")
