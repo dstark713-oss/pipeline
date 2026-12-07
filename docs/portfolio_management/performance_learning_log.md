@@ -56,3 +56,13 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 - Quant candidates SIBN, FESH, DOMRF, CNRU and FLOT received a first-pass fundamental and marginal portfolio screen. See `docs/portfolio/quant_candidate_marginal_review_2026-12-07.md`.
 - The next allocation must be derived from marginal forward return versus SBMM, scenario loss, portfolio covariance/common-factor exposure, liquidity, free collateral and stressed margin. The -15% / -25% / -30% drawdown guide is not a per-position risk budget.
 - Missing actual holdings, futures, NAV, free/reserved collateral and explicit incremental stress-loss capacity must be stated as blockers. Do not invent a round-number weight to conceal missing inputs.
+
+
+## 2026-12-07 — Approved daily PM learning protocol
+
+- User approved the daily PM operating cycle documented in `daily_pm_operating_protocol.md`.
+- Daily workflow: pipeline/evidence review; immutable forecast-before-outcome and decision review; macro/information refresh; prioritized local research agenda; tool gate; economic/statistical/event-driven hypothesis testing; candidate list; user-approved portfolio-test/construction/sizing proposal; learning-log update.
+- Scope includes short-, medium- and long-horizon opportunities, including short-term speculation. Economic mechanisms remain foundational; statistics complements them. Seek small repeatable edges rather than perfect results.
+- Pseudo-RL is a disciplined feedback/calibration journal, not actual RL. Forecasts are recorded before outcomes and never retrospectively rewritten.
+- Preserve the standing fundamental seven and RS/Ridge as continuing inputs. The 2026-12-07 SIBN/CNRU shortlist is not a permanent universe change.
+- Portfolio construction, test design and sizing require user approval. No autonomous execution.
