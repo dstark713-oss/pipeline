@@ -24,7 +24,7 @@ Dependencies: pandas, numpy, pyarrow (for Parquet), already used by the research
 
 ## Quant and historical risk
 
-The existing RS validation is completed upstream and is not recalculated by this runner. Current RS/Ridge ranks are used only to nominate candidates. The runner reports 252-session return, annualized volatility, downside deviation, maximum drawdown and correlation with SBER from adjusted closes. These are historical single-name diagnostics, not forecasts, a complete portfolio covariance model or position-size recommendations.
+The existing RS validation is completed upstream and is not recalculated by this runner. Current RS/Ridge ranks are used only to nominate candidates. The runner reports 252-session return, annualized volatility, downside deviation, maximum drawdown, correlation with SBER, and a pairwise correlation/annualized covariance matrix from adjusted closes. These are historical diagnostics, not forecasts or a complete portfolio stress model; current positions and futures are still required before sizing.
 
 ## Scope intentionally minimal
 
