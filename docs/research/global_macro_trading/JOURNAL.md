@@ -224,3 +224,21 @@ Provisional suitability:
 - Brent/Gold/Copper Yahoo continuous futures: not yet admitted to the price-feature panel. Require alternative source or contract-level validation; affected Close values are themselves out of range on most flagged dates.
 
 The second report closes the previously missing NULL-row diagnostic coverage, but does NOT close the full data-quality audit. Remaining substantive blockers: (1) commodity continuous-futures source/roll/OHLC anomalies, (2) MOEX weekend/session identity and IMOEX/IMOEX2 mapping, (3) explicit masks for RGBI and US13W anomaly rows, and (4) exchange-calendar tagging for all date grids. No processing/EDA started.
+
+
+## 2026-12-08 — Согласовано решение по товарным рядам и план следующего спринта
+
+Пользователь рассмотрел распределение OHLC-bound violations в Yahoo continuous futures и утвердил следующую обработку:
+
+- **Brent (BRENT_FUT_YAHOO, BZ=F):** сохранить историю. Все 69 OHLC-bound violation дат маскировать как NaN для соответствующих ценовых полей на этапе обработки. Не интерполировать и не восстанавливать. Отдельно исключать 58 all-null/zero-volume placeholder rows; 12 последовательных будних пропусков 2009-04-15..2009-04-30 остаются отсутствием данных, не заполнять.
+- **Gold (GOLD_FUT_YAHOO, GC=F):** сохранить только историю начиная с 2012-01-01. Все наблюдения до этой даты исключить из модельной панели из-за широкого распределения аномалий в 2001-2011. С 2012 года использовать долларовый Yahoo ряд; не заменять его GLDRUB_TOM или серебром.
+- **Copper (COPPER_FUT_YAHOO, HG=F):** сохранить историю начиная с 2012-01-01; дату 2019-05-17 маскировать как NaN для ценовых полей. All-null/zero-volume rows остаются отсутствующими. Не интерполировать.
+- **GLDRUB_TOM и серебро:** не добавлять в текущий товарный набор как замену золоту. GLDRUB_TOM может быть отдельным кандидатом на будущую российскую торгуемую экспозицию, но смешивает долларовую цену золота и валютный фактор; серебро имеет самостоятельную промышленную составляющую и не является нейтральной заменой золоту.
+
+Общее правило: исходная SQLite и raw observations не изменяются. Маски, ограничения истории и исключения реализуются только в воспроизводимом processing layer с явными причинами и lineage. Если маскирование цены на дату ломает close-to-close доходность на соседних интервалах, соответствующая доходность также остаётся missing; запрещено незаметно склеивать многодневное движение в дневную доходность.
+
+Brent violations распределены по 2007-2011 (68 наблюдений) и одной дате 2015; Gold violations — 2001-2011; Copper — 2003-2011 и одна дата 2019-05-17. Решение сохраняет информационно ортогональные товарные факторы вместо удаления всего класса.
+
+**Статус:** решение пользователя согласовано; в код и локальные данные ещё не внесено. Коммит фиксирует исследовательское решение и план, не runtime-результат.
+
+**Следующий спринт:** (1) закрыть оставшиеся audit gates по товарным рядам, MOEX session identity, RGBI/US13W masks и календарям; (2) только после фиксации аудиторских исключений собрать версионированный processed dataset из существующей SQLite; (3) проверить инварианты и покрытие; (4) остановиться перед EDA до отдельного согласования/фиксации готовности обработки.
