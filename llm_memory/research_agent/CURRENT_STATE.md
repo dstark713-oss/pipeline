@@ -246,3 +246,15 @@ Refreshed detailed report reviewed from main: `docs/research/global_macro_tradin
 - Provisional suitability and outstanding blockers are documented in program JOURNAL.md.
 
 Audit is not closed yet. Outstanding: commodity continuous-futures validation, IMOEX/IMOEX2 session identity, explicit quality masks for RGBI and US13W, and exchange calendar tagging. Do not proceed to processing/EDA until these are resolved or explicitly accepted as exclusions.
+
+
+## 2026-12-08 — End-of-day checkpoint: commodity policy approved
+
+User approved processing-only treatment for Yahoo commodity continuous futures. No code or local SQLite changes have been made yet; this checkpoint records decisions only.
+
+- Brent: retain full history; mask all 69 OHLC-bound violation dates to NaN for price fields. Exclude all-null/zero-volume rows. Do not fill the 12-weekday source gap 2009-04-15..30.
+- Gold: model panel starts 2012-01-01; discard earlier history from the processed panel, retain raw history unchanged. Do not substitute GLDRUB_TOM or silver.
+- Copper: model panel starts 2012-01-01; mask 2019-05-17 price fields. Empty rows remain missing; no forward-fill.
+- All transformations belong in a reproducible processing layer with explicit quality flags/reasons and raw-to-processed lineage. A masked close invalidates dependent close-to-close returns; never bridge over it and call the result a one-day return.
+
+Next sprint is explicitly ordered: finish audit decisions first, then build the processed daily dataset from the existing SQLite, then validate processing invariants and coverage. EDA remains out of scope until processing is accepted. See llm_memory/research_agent/SPRINT_PLAN.md.
