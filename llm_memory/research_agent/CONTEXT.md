@@ -154,3 +154,12 @@ Operational rule: distinguish (a) raw timestamp facts, (b) the deliberately acce
 - US10Y/US5Y/US13W NULL rows share 31 dates, consistent with U.S. market holidays. VIX has 331 NULL rows, predominantly U.S. holidays and extraordinary closures. DXY has 1,927 empty Sunday placeholders and 48 other NULL rows, predominantly closures. Exclude missing rows; no forward-fill.
 - BTC/ETH weekend date-presence coverage is 100% on eligible Mondays for S&P500, Nasdaq100 and IMOEX. This is not exact intraday availability; accepted first-cycle date-based approximation remains in force.
 - Audit remains open pending commodity-source validation/exclusion, IMOEX/IMOEX2 session mapping, explicit masks for RGBI/US13W anomalies, and market-calendar tagging. Do not start processing/EDA before these are resolved or explicitly accepted as exclusions.
+
+
+## Commodity processing decisions (user-approved, 2026-12-08)
+
+- Brent Yahoo continuous futures: retain full history; mask all 69 OHLC-bound violation dates in the processed layer; exclude empty all-null/zero-volume rows; do not fill the 12-weekday gap 2009-04-15..30.
+- Gold Yahoo continuous futures: processed model history begins 2012-01-01. Do not replace with GLDRUB_TOM or silver. GLDRUB_TOM is a distinct RUB-denominated gold-plus-FX exposure; silver is not a neutral gold proxy.
+- Copper Yahoo continuous futures: processed history begins 2012-01-01; mask 2019-05-17. Empty rows remain missing.
+- Never alter raw SQLite to implement quality decisions. Keep explicit masks/reasons and lineage in processing outputs. Masked price observations must invalidate dependent returns rather than creating bridged multi-day returns.
+- Next sprint: close remaining audit gates before processing; then create and validate a reproducible processed daily dataset. Do not begin EDA until processing is complete and reviewed.
