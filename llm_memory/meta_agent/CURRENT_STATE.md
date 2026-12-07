@@ -90,3 +90,18 @@ The initial construction was approved at 5% SBLB / 5% SBER / residual SBMM and i
 ## Operating focus
 
 Portfolio management, portfolio state/context, market and investment reasoning, quant tools when they become available, candidate allocation and discrete decision records. Do not revive the retired discretionary-trading LLM ensemble.
+
+
+## Approved daily PM operating protocol — 2026-12-07
+
+The user approved the new daily research-and-portfolio interaction design. Canonical protocol: `docs/portfolio_management/daily_pm_operating_protocol.md`. Effective from the next daily review.
+
+The PM now works through: (1) daily pipeline/evidence review, (2) forecast-before-outcome and decision-quality review, (3) macro/information refresh focused on changes, (4) prioritized local sprint agenda, (5) tool/pipeline gate, (6) economic/statistical/event-driven hypothesis testing, (7) candidate list, (8) mandatory user-approved portfolio-test/construction/sizing proposal, and (9) learning-log update.
+
+The mandate includes short-term speculation and fast opportunities, not only long-term investing. Economic reasoning remains the foundation; statistical methods provide evidence and measurable edge. Non-AI statistical/ML methods are allowed when feasible within the approximately two-hour sprint. Do not require perfect results; seek small repeatable advantages and manage risk through sizing.
+
+Pseudo-RL means immutable forecast journaling, outcome evaluation, calibration and process learning; it is not actual reinforcement learning or automatic parameter updates. No hindsight edits.
+
+The standing fundamental seven remains SBER, T, YDEX, BAZA, OZPH, LKOH and TATN. SIBN and CNRU were only the shortlist for 2026-12-07, not a permanent replacement universe. RS/Ridge remain active evidence inputs. T's unadjusted reverse split is a known data incident; do not use its contaminated risk metrics as valid. Ridge OOS/model/folds/features remain untouched absent acute necessity or user approval.
+
+Portfolio construction/test design and sizing always require user approval. No autonomous trades or broker actions. No fixed sleeve split, no fixed 5%/2.5%/equal-weight/rank-to-weight convention, no invented NAV/holdings/fills/collateral. No stop orders unless user changes the policy. Daily cycle runs when the user supplies the daily output or initiates the review; do not imply background monitoring.
