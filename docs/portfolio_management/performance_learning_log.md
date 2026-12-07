@@ -21,15 +21,27 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 |---|---:|---:|---:|---|---:|---|
 | 2026-12-03 | +0.03% | +0.04% | +0.29% | −0.01 pp vs SBMM; −0.26 pp vs SBMX | Not established | One observation only. No action trigger. |
 | 2026-12-04 | +0.06% | +0.11% | −0.61% | −0.05 pp vs SBMM; +0.67 pp vs SBMX | Not established | Second observation. Portfolio retained liquidity and avoided most equity-market decline; no action trigger. |
+| 2026-12-07 | −0.04% | +0.04% | −1.00% | −0.08 pp vs SBMM; +0.96 pp vs SBMX | Not established | Third valid observation. Broad market drawdown; no automatic add/reduce trigger. RS/Ridge refreshed and reviewed. |
 
 ## Running assessment
 
 - Starting observation date: 2026-12-03 (first reported daily observation).
 - Starting portfolio composition (user-reported): 5% SBER, 5% SBLB, approximately 90% SBMM.
-- Cumulative portfolio return since start, compounded: **+0.0900%**.
-- Cumulative SBMM return since start, compounded: **+0.1500%**.
-- Cumulative SBMX return since start, compounded: **−0.3218%**.
-- Cumulative relative gap: portfolio −0.0600 pp vs SBMM; portfolio +0.4118 pp vs SBMX.
+- Cumulative portfolio return since start, compounded: **+0.0500%**.
+- Cumulative SBMM return since start, compounded: **+0.1901%**.
+- Cumulative SBMX return since start, compounded: **−1.3185%**.
+- Cumulative relative gap: portfolio −0.1401 pp vs SBMM; portfolio +1.3685 pp vs SBMX.
 - Peak-to-trough drawdown: not meaningfully estimable from two daily return observations without a verified NAV/equity series and aligned valuation cutoffs.
 - Decision-quality assessment: insufficient evidence; two days are not a meaningful strategy sample. The 2026-12-04 relative outperformance vs SBMX is largely explained by the portfolio's low equity beta and should not be mistaken for alpha.
 - External cash flows: none reported for the tracking start; ask/flag if a later PnL figure may include them.
+
+
+## 2026-12-07 — Decision review / explainability protocol
+
+- User-reported daily returns: portfolio −0.04%, SBMM +0.04%, SBMX −1.00%; gaps −0.08 pp vs SBMM and +0.96 pp vs SBMX.
+- Compounded since first valid observation (2026-12-03): portfolio +0.0500%, SBMM +0.1901%, SBMX −1.3185%. These calculations assume aligned daily return bases and no external flows.
+- Latest RS 240/60 + Ridge H20 report dated 2026-12-07: both current signal statuses HEALTHY; historical OOS monitor STALE (788 days old). RS ranks SBER 9th, TATN 5th; Ridge ranks SBER 4th, TATN 1st, LKOH 3rd, SIBN 1st/2nd across RS/Ridge, FLOT 6th in both, DOMRF 3rd/5th. Rankings are ordinal scores, not expected returns or sizing.
+- Market snapshot at 18:32 MSK: IMOEX −1.01%, breadth 182 decliners/61 advancers/7 flat (72.8% decliners); SBER reported −2.09%; RGBI price −0.15%; RVI +5.02%. Daily cross-sectional weakness, not enough to invalidate medium-horizon signal.
+- Decision: no reallocation today. SBER already at reported 5% initial target; don't add above target without completed ROE–CoE–growth/valuation bridge and risk/margin check. Do not cut solely on one-day underperformance. SBLB not increased given persistent long-duration fiscal/inflation premium. Maintain reported 5% SBER / 5% SBLB / residual SBMM pending holdings, futures margin and valuation review.
+- Learning note: distinguish market direction from cross-sectional signal; current signal health does not validate stale OOS performance. Ranking evidence may nominate diligence candidates but does not independently authorize capital.
+- User requested an inspectable decision protocol: present evidence ledger, causal/economic interpretation, quant tool output, alternatives, assumptions, uncertainty, decision and falsification/trigger criteria before finalizing; user challenge leads to explicit correction and second-pass decision. Do not expose hidden chain-of-thought; provide this auditable rationale instead.
