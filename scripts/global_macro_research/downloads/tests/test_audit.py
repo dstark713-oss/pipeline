@@ -10,7 +10,7 @@ DOWNLOAD_DIR = Path(__file__).resolve().parents[1]
 if str(DOWNLOAD_DIR) not in sys.path:
     sys.path.insert(0, str(DOWNLOAD_DIR))
 
-from audit import audit_database, gaps, parse_date
+from audit import audit_database, close_return_outliers, gaps, parse_date
 from downloader import connect_db, register_instrument, CRYPTO_INSTRUMENTS, MOEX_INSTRUMENTS
 
 
@@ -48,6 +48,20 @@ class GlobalMacroAuditTests(unittest.TestCase):
             btc = next(x for x in report["instruments"] if x["instrument_id"] == "BTCUSDT_SPOT")
             self.assertEqual(btc["rows"], 0)
             self.assertEqual(btc["status"], "BLOCKED")
+
+    def test_robust_close_return_screen_flags_extreme_move_as_candidate(self):
+        rows = []
+        close = 100.0
+        start = date(2025, 1, 1)
+        for i in range(130):
+            if i:
+                move = 0.20 if i == 110 else (0.001 if i % 2 else -0.001)
+                close *= 1.0 + move
+            rows.append({"candle_time": (start.fromordinal(start.toordinal() + i)).isoformat(),
+                         "close": close})
+        candidates = close_return_outliers(rows)
+        self.assertTrue(candidates)
+        self.assertGreaterEqual(abs(candidates[0]["robust_z"]), 8.0)
 
     def test_missing_database_is_blocked_without_creating_file(self):
         with tempfile.TemporaryDirectory() as tmp:
