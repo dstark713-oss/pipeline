@@ -5,7 +5,7 @@ import json
 import math
 import sqlite3
 import statistics
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from downloader import ALL_INSTRUMENTS, DB_PATH, PROJECT_ROOT
