@@ -40,3 +40,13 @@
 - No evidence justifies reducing SBER or SBLB solely because of one day's price movement. The OZPH weakness is not a holding and is not an averaging-down signal.
 - SBLB remains exposed to inflation expectations, OFZ supply and long-end term premium; no fresh evidence justifies increasing duration.
 - **Recommendation submitted for user approval: no transactions; maintain 5% SBER, 5% SBLB and residual SBMM.** No autonomous execution. Current futures positions/free collateral were not verified in this pass; do not infer margin availability from the nominal SBMM balance.
+
+
+## 2026-12-07 — Daily PnL, signal review and decision
+
+- User-reported: portfolio −0.04%, SBMM +0.04%, SBMX −1.00%; daily gaps −0.08 pp vs SBMM, +0.96 pp vs SBMX.
+- Compounded since 2026-12-03: portfolio +0.0500%, SBMM +0.1901%, SBMX −1.3185%. Three observations only; no inference about alpha or drawdown quality.
+- Fresh repo report 2026-12-07: RS and Ridge current statuses HEALTHY; historical OOS STALE 788 days. SBER RS #9 / Ridge #4; TATN RS #5 / Ridge #1; LKOH Ridge #3; SIBN RS #1 / Ridge #2; FLOT #6 both; DOMRF #3/#5. Do not confuse rank with expected return or calibrated probability.
+- Market breadth snapshot 18:32 MSK: IMOEX −1.01%, 72.8% decliners, SBER −2.09%, RGBI −0.15%, RVI +5.02%. Broad risk-off session; one-day price action is not thesis invalidation.
+- Decision: no trade. Maintain reported 5% SBER / 5% SBLB / residual SBMM. SBER is already at initial target; adding requires completed valuation bridge and verified portfolio/futures margin. No trim solely on one-day underperformance. Long-duration SBLB not increased amid fiscal/inflation term-premium risk.
+- Process improvement explicitly requested by user: transparent, reviewable evidence/rationale/assumption/decision/trigger record; user challenges first pass; agent produces a second-pass revision and records substantive corrections. No claim of model-weight retraining or magical self-learning; persistent adaptation is via explicit GitHub decision/learning records and applying corrected rules.
