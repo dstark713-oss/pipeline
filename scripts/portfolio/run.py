@@ -18,7 +18,6 @@ PANEL = ROOT / "data" / "processed" / "top50" / "top50_panel.parquet"
 SIGNAL_REPORT = ROOT / "docs" / "tools" / "rs_ru_stocks" / "latest.md"
 OUT_MD = ROOT / "docs" / "portfolio" / "latest.md"
 OUT_JSON = ROOT / "data" / "output" / "portfolio_review" / "latest.json"
-FUNDAMENTAL = ROOT / "docs" / "global_macro_research" / "05_equity_valuation_selected_seven.md"
 WATCHLIST = ["T", "SBER", "YDEX", "BAZA", "OZPH", "LKOH", "TATN"]
 
 
@@ -63,58 +62,6 @@ def load_adjusted_prices(panel: pd.DataFrame) -> tuple[pd.DataFrame, pd.Datetime
     close, calendar = load_price_history(ADJUSTED_DB_PATH, tickers, start, end)
     close = close.sort_index().where(close > 0)
     return close, calendar
-
-
-def backtest_rs(panel: pd.DataFrame, close: pd.DataFrame) -> dict:
-    # Form cohort from the PIT panel at t; obtain lag/forward prices from the
-    # adjusted DB, not sparse PIT-panel price cells (names may enter/leave TOP50).
-    cohort_by_date = {
-        pd.Timestamp(d): set(g["secid"].astype(str).str.upper())
-        for d, g in panel.groupby("tradedate", sort=False)
-    }
-    dates = close.index
-    date_to_i = {pd.Timestamp(d): i for i, d in enumerate(dates)}
-    records = []
-    for formation_date, cohort_names in cohort_by_date.items():
-        i = date_to_i.get(formation_date)
-        if i is None or i < 240 or i + 20 >= len(dates):
-            continue
-        d240, d60, d20 = dates[i-240], dates[i-60], dates[i+20]
-        eligible = [s for s in cohort_names if s in close.columns]
-        if not eligible:
-            continue
-        p240 = close.loc[d240, eligible]
-        p60 = close.loc[d60, eligible]
-        p0 = close.loc[formation_date, eligible]
-        p20 = close.loc[d20, eligible]
-        momentum = p60 / p240 - 1.0
-        fwd = p20 / p0 - 1.0
-        valid = momentum.notna() & fwd.notna() & np.isfinite(momentum) & np.isfinite(fwd)
-        momentum, fwd = momentum.loc[valid], fwd.loc[valid]
-        if len(momentum) < 30:
-            continue
-        ranked = momentum.sort_values(ascending=False, kind="mergesort")
-        top, bottom = ranked.index[:10], ranked.index[-10:]
-        top_mean, cohort_mean, bottom_mean = float(fwd.loc[top].mean()), float(fwd.mean()), float(fwd.loc[bottom].mean())
-        records.append({
-            "date": str(formation_date.date()), "cohort_n": int(len(momentum)),
-            "top10_h20": top_mean, "cohort_equal_h20": cohort_mean,
-            "top10_lift": top_mean-cohort_mean,
-            "top10_bottom10_spread": top_mean-bottom_mean
-        })
-    if not records:
-        raise RuntimeError("No valid PIT formation dates for RS hypothesis test.")
-    frame = pd.DataFrame(records)
-    return {
-        "formation_dates": len(records),
-        "first_date": records[0]["date"], "last_date": records[-1]["date"],
-        "top10_h20": summarize(frame["top10_h20"]),
-        "pit_cohort_h20": summarize(frame["cohort_equal_h20"]),
-        "top10_lift": summarize(frame["top10_lift"]),
-        "top10_bottom10_spread": summarize(frame["top10_bottom10_spread"]),
-        "records": records,
-        "interpretation": "Descriptive overlapping 20-session outcomes; not independent observations, no transaction costs, no portfolio sizing. Formation cohort is PIT TOP50 at each date; historical lag/forward prices come from adjusted SQLite. Corporate-action/delist handling and execution realism still require audit."
-    }
 
 
 def current_snapshot(panel: pd.DataFrame, close: pd.DataFrame, ranks: dict) -> dict:
