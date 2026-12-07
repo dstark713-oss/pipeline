@@ -40,7 +40,7 @@ class FocusedDiagnosticsTests(unittest.TestCase):
             conn = connect_db(db_path)
             conn.close()
             report = diagnose(db_path)
-            self.assertIn("not ordinary asset price", report)
+            self.assertIn("not an ordinary asset price", report)
             self.assertIn("basis points", report)
 
 
