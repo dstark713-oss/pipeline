@@ -60,7 +60,7 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 
 ## 2026-12-07 — Approved daily PM learning protocol
 
-- User approved the daily PM operating cycle documented in `daily_pm_operating_protocol.md`.
+- User approved the daily PM operating cycle documented in `../../llm_memory/portfolio_agent/DAILY_PM_OPERATING_PROTOCOL.md`.
 - Daily workflow: pipeline/evidence review; immutable forecast-before-outcome and decision review; macro/information refresh; prioritized local research agenda; tool gate; economic/statistical/event-driven hypothesis testing; candidate list; user-approved portfolio-test/construction/sizing proposal; learning-log update.
 - Scope includes short-, medium- and long-horizon opportunities, including short-term speculation. Economic mechanisms remain foundational; statistics complements them. Seek small repeatable edges rather than perfect results.
 - Pseudo-RL is a disciplined feedback/calibration journal, not actual RL. Forecasts are recorded before outcomes and never retrospectively rewritten.

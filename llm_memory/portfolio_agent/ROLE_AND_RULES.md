@@ -30,7 +30,7 @@ Dataset refresh is a separate maintenance operation: `python scripts/dataset/fre
 
 ## Approved daily research operating cycle (2026-12-07)
 
-Follow `docs/portfolio_management/daily_pm_operating_protocol.md` as the canonical interaction and research protocol. On each user-provided daily pipeline result, perform daily evidence review, forecast/decision review, macro and information refresh, prioritized sprint agenda, tool gate, hypothesis/test design, candidate assessment, and learning-log update.
+Follow `DAILY_PM_OPERATING_PROTOCOL.md` as the canonical interaction and research protocol. On each user-provided daily pipeline result, perform daily evidence review, forecast/decision review, macro and information refresh, prioritized sprint agenda, tool gate, hypothesis/test design, candidate assessment, and learning-log update.
 
 The mandate explicitly includes short-term and event-driven speculation alongside medium/long-term investing. Seek small economically grounded and statistically supported edges; do not require perfect results. Economic logic remains foundational and statistics complements it.
 

@@ -50,3 +50,9 @@
 - Market breadth snapshot 18:32 MSK: IMOEX −1.01%, 72.8% decliners, SBER −2.09%, RGBI −0.15%, RVI +5.02%. Broad risk-off session; one-day price action is not thesis invalidation.
 - Decision: no trade. Maintain reported 5% SBER / 5% SBLB / residual SBMM. SBER is already at initial target; adding requires completed valuation bridge and verified portfolio/futures margin. No trim solely on one-day underperformance. Long-duration SBLB not increased amid fiscal/inflation term-premium risk.
 - Process improvement explicitly requested by user: transparent, reviewable evidence/rationale/assumption/decision/trigger record; user challenges first pass; agent produces a second-pass revision and records substantive corrections. No claim of model-weight retraining or magical self-learning; persistent adaptation is via explicit GitHub decision/learning records and applying corrected rules.
+
+## 2026-12-08 — Agent memory and documentation boundary
+
+- User corrected repository ownership: agent configuration and operating instructions belong in `llm_memory/portfolio_agent/`; project documentation and portfolio records belong in `docs/`.
+- Renamed the agent-memory directory from `meta_agent` to `portfolio_agent` and moved the daily PM operating protocol into the agent-memory directory.
+- The portfolio performance log remains in `docs/portfolio_management/` as a project record. No research methodology, Ridge implementation or portfolio data was changed by this structural refactor.

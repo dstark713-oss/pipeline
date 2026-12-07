@@ -1,6 +1,6 @@
 # Portfolio Management Agent — Current State
 
-Last updated: 2026-12-04
+Last updated: 2026-12-08
 
 ## Working mode
 
@@ -94,7 +94,7 @@ Portfolio management, portfolio state/context, market and investment reasoning, 
 
 ## Approved daily PM operating protocol — 2026-12-07
 
-The user approved the new daily research-and-portfolio interaction design. Canonical protocol: `docs/portfolio_management/daily_pm_operating_protocol.md`. Effective from the next daily review.
+The user approved the new daily research-and-portfolio interaction design. Canonical protocol: `DAILY_PM_OPERATING_PROTOCOL.md`. Effective from the next daily review.
 
 The PM now works through: (1) daily pipeline/evidence review, (2) forecast-before-outcome and decision-quality review, (3) macro/information refresh focused on changes, (4) prioritized local sprint agenda, (5) tool/pipeline gate, (6) economic/statistical/event-driven hypothesis testing, (7) candidate list, (8) mandatory user-approved portfolio-test/construction/sizing proposal, and (9) learning-log update.
 
@@ -105,3 +105,10 @@ Pseudo-RL means immutable forecast journaling, outcome evaluation, calibration a
 The standing fundamental seven remains SBER, T, YDEX, BAZA, OZPH, LKOH and TATN. SIBN and CNRU were only the shortlist for 2026-12-07, not a permanent replacement universe. RS/Ridge remain active evidence inputs. T's unadjusted reverse split is a known data incident; do not use its contaminated risk metrics as valid. Ridge OOS/model/folds/features remain untouched absent acute necessity or user approval.
 
 Portfolio construction/test design and sizing always require user approval. No autonomous trades or broker actions. No fixed sleeve split, no fixed 5%/2.5%/equal-weight/rank-to-weight convention, no invented NAV/holdings/fills/collateral. No stop orders unless user changes the policy. Daily cycle runs when the user supplies the daily output or initiates the review; do not imply background monitoring.
+
+
+## Repository ownership and canonical agent configuration — 2026-12-08
+
+- Agent role, operating rules, current state, model/tool register, project journal and daily operating protocol are maintained under `llm_memory/portfolio_agent/`.
+- `docs/` is reserved for project documentation, research artifacts, portfolio analyses, decision records and reports. The portfolio performance log remains a project record under `docs/portfolio_management/`.
+- `llm_memory/meta_agent/` is retired; use `llm_memory/portfolio_agent/` as the sole canonical location.

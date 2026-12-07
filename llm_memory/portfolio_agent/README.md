@@ -1,6 +1,8 @@
-# Portfolio Management Agent
+# Portfolio Agent Memory
 
-Persistent working memory for portfolio management: role, operating rules, verified current state, decisions, model/tool evidence, portfolio results and adaptive learning.
+Persistent operating memory and configuration for the Portfolio Agent: role, rules, current state, forecasts, decisions, model/tool evidence and learning history.
+
+This directory is the canonical home for agent instructions and operating protocol. Project documentation, research reports and portfolio decision records remain under `docs/`.
 
 ## Canonical sources
 
