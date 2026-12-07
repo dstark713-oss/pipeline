@@ -164,3 +164,14 @@ User's test run found one failure in the robust close-return outlier test. Root 
 Fixed `close_return_outliers` in `scripts/global_macro_research/downloads/audit.py`: use IQR-based robust scale as fallback when MAD is degenerate; if IQR is also degenerate, return no candidates. Candidate records now include `scale_method`. Updated tests assert detection via IQR_FALLBACK and no false candidates on a constant-return series. Commits: audit `5e96837066e9a3db7bc9545316528b7e32196086`; tests `89cc4c2af1ec0ba3fb7f00c964f9c09f3cb3f922`.
 
 User must pull and rerun tests. Agent has not run the suite in the user's environment; do not claim success.
+
+
+## User-approved daily-bar and execution assumptions (2026-12-08)
+
+Do not block the first global-macro research cycle on exact synchronization of daily closes. The user consciously accepts date-based use of fully completed daily candles as an approximation to preserve free historical depth, despite different close times across MOEX, US cash indices and crypto. This is an explicit modeling assumption, not a claim that source timestamps prove exact point-in-time availability. Preserve raw timestamps and disclose the approximation. Later, quantify its effect with a documented availability-lag/cutoff correction or sensitivity analysis; do not demand intraday data now.
+
+Execution costs must also be modeled honestly. If historical slippage/execution statistics are missing or insufficient, construct a transparent model with plausible scenarios and sensitivity analysis, separating fees, spread, slippage, market impact and fill failures where possible. Do not present an arbitrary fixed bps value as empirically measured.
+
+Multiple-testing correction and slippage correction are separate controls: the former adjusts statistical inference for a family of tests; the latter adjusts economic/portfolio results for execution friction. Both belong in the research process, at their relevant stages.
+
+Current audit remains the active gate. Finish classifying concrete source anomalies first; do not jump to processing or EDA until the audit is closed. User runs local scripts; agent must not claim tests or DB diagnostics were run unless actual output is observed.
