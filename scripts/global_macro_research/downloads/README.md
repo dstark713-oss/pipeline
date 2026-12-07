@@ -1,90 +1,95 @@
-# Global macro research: downloads
+# Global macro research: downloads and data audit
 
-Initial historical daily-candle loader for the global macro trading research program.
+Initial historical daily-candle loader and read-only audit for the global macro trading research program.
 
 ## Layout and data isolation
 
-Code: `scripts/global_macro_research/downloads/`
+Code: scripts/global_macro_research/downloads/
 
-Data (ignored by Git): `data/gm_dataset/global_macro.sqlite`
+Data (ignored by Git): data/gm_dataset/global_macro.sqlite
 
-Coverage report: `data/gm_dataset/coverage_report.json`
+Coverage report: data/gm_dataset/coverage_report.json
 
-This database is independent of the existing Russian-equity dataset. The downloader does not read, write, or migrate the stock dataset.
+Audit reports (local, not committed): data/gm_dataset/audit_report.md and audit_report.json.
 
-## Run
+This database is independent of the existing Russian-equity dataset. The downloader and auditor do not read, write, or migrate the stock dataset.
 
-From the repository root:
+## Run the audit
 
-```powershell
-pip install yfinance
-python scripts/global_macro_research/downloads/run.py
-```
+Run from the repository root after the historical download has completed:
 
-Optional examples:
+    python scripts/global_macro_research/downloads/audit.py
 
-```powershell
-python scripts/global_macro_research/downloads/run.py --source moex
-python scripts/global_macro_research/downloads/run.py --source yahoo
-python scripts/global_macro_research/downloads/run.py --source crypto
-python scripts/global_macro_research/downloads/run.py --instrument BTCUSDT_SPOT --instrument ETHUSDT_SPOT
-python scripts/global_macro_research/downloads/run.py --from-date 2017-01-01 --till-date 2026-12-07
-```
+Optional database/output paths:
 
-The default start is 1990-01-01 and the end is the current local date. Each source returns only the dates it actually has. No synthetic bars or forward-fills are created.
+    python scripts/global_macro_research/downloads/audit.py --db-path data/gm_dataset/global_macro.sqlite --output-dir data/gm_dataset
+
+The auditor opens SQLite in read-only mode. It does not repair, delete, forward-fill, resample or otherwise mutate candles. It writes:
+- audit_report.md: human-readable summary.
+- audit_report.json: full machine-readable diagnostics.
+
+Exit code is 0 for PASS/PASS_WITH_WARNINGS and 2 for BLOCKED.
+
+## Audit scope
+
+- Database/schema integrity, expected 17-instrument universe, metadata, duplicate keys and timeframe inventory.
+- Per-series coverage, timestamps, OHLC bounds, NULL/zero/negative values, volume and partial-row diagnostics.
+- Weekend observations and candidate missing weekdays.
+- Crypto 24/7 calendar gaps and whether Saturday/Sunday dates are present before observed Monday market sessions.
+- Cross-series calendar diagnostics and known limits of daily-bar synchronization.
+
+Weekday gaps are candidates, not automatically confirmed missing sessions. The audit does not load authoritative exchange holiday/special-session calendars, so it must not classify every absent weekday as a data defect.
+
+## Temporal assumptions and downstream contract
+
+Different daily candle boundaries/close times for MOEX, US cash indices and crypto are an accepted limitation of free daily history. The auditor does not require same-date bars to be simultaneous and does not infer exact close times where source metadata does not preserve them.
+
+- Keep raw BTC/ETH Saturday and Sunday candles.
+- Build decision rows on the calendar of the market being evaluated/traded.
+- For a Monday decision, weekend crypto movement may be represented as the cumulative return from Friday close to the latest fully completed weekend candle.
+- Apply an explicit point-in-time availability cutoff. A candle's calendar date alone does not prove that its close was known at the decision time.
+- Do not create synthetic bars or zero returns for closed markets.
+- Daily OHLC cannot recover exact intraday synchronization. If a test needs the crypto price at a stock-market open, daily data is insufficient and a conservative lag or intraday source is required.
+
+The current Yahoo adapter converts timezone-aware daily index labels to UTC before storage and does not preserve original exchange timezone/session-close metadata in dedicated columns. MOEX candle begin/end values are stored as returned by ISS. Exact time semantics must be confirmed before designing any point-in-time join.
 
 ## Sources and series
 
 ### MOEX ISS candles
 
-Daily candles use the ISS `candles.json` endpoints with `interval=24`, date bounds and offset pagination. The loader does not use the ISS `/history` trade-results namespace.
+Daily candles use the ISS candles.json endpoints with interval=24, date bounds and offset pagination. The loader does not use the ISS /history trade-results namespace.
 
-- `CNYRUB_TOM`: currency / SELT / CETS.
-- `IMOEX`, `RGBI`: stock / index.
-- `CNYRUBF`, `IMOEXF`: futures / FORTS / RFUD, separate volume-proxy series.
+- CNYRUB_TOM: currency / SELT / CETS.
+- IMOEX, RGBI: stock / index.
+- CNYRUBF, IMOEXF: futures / FORTS / RFUD, separate volume-proxy series.
 
-For CNYRUB_TOM and IMOEX, volume and turnover are explicitly stored as SQL NULL. Futures proxies are not price-spliced into the underlying spot/index series. The coverage report preserves their distinct identities and observed start dates. Whether the proxies track the respective underlying closely enough must be evaluated later, on the overlap.
-
-If a MOEX board, security or historical candle endpoint is unavailable under the public ISS access level, the run records an error for that instrument. It does not silently substitute another endpoint or claim that coverage is complete.
+For CNYRUB_TOM and IMOEX, volume and turnover are explicitly stored as SQL NULL. Futures proxies are not price-spliced into the underlying spot/index series.
 
 ### Crypto via Yahoo Finance
 
-- Bitcoin: `BTC-USD`, stored under the existing SQL instrument ID `BTCUSDT_SPOT`.
-- Ether: `ETH-USD`, stored under the existing SQL instrument ID `ETHUSDT_SPOT`.
+- Bitcoin: BTC-USD, stored under SQL ID BTCUSDT_SPOT.
+- Ether: ETH-USD, stored under SQL ID ETHUSDT_SPOT.
 
-Yahoo is the sole source for these historical crypto series. The existing instrument IDs are intentionally preserved so the next run UPSERTS Yahoo candles over the Bybit candles already stored from 2021 onward, while adding Yahoo's earlier history. Matching instrument/timeframe/timestamp rows are replaced in place; no duplicate parallel crypto series are created. The source metadata is updated from `bybit` to `yahoo`.
+Yahoo is the sole source for these historical crypto series. The crypto run fully replaces legacy Bybit rows only after the Yahoo response has been fetched.
 
-Run only the crypto replacement with:
+Run crypto replacement:
 
-```powershell
-python scripts/global_macro_research/downloads/run.py --source crypto
-```
+    python scripts/global_macro_research/downloads/run.py --source crypto
 
 ### Yahoo Finance via yfinance
 
-- Cash index series: `^GSPC` (S&P 500), `^NDX` (Nasdaq-100).
-- Context series: `^TNX`, `^FVX`, `^IRX`, `DX-Y.NYB`, `^VIX`.
+- Cash index series: ^GSPC (S&P 500), ^NDX (Nasdaq-100).
+- Context series: ^TNX, ^FVX, ^IRX, DX-Y.NYB, ^VIX.
+- Vendor futures series: BZ=F (Brent), GC=F (Gold), HG=F (Copper).
 
-The commodity instruments are intentionally loaded as Yahoo futures series, not mislabelled as spot: `BZ=F` (Brent), `GC=F` (Gold) and `HG=F` (Copper). They are stored separately with `series_role=futures_vendor_series`; Yahoo vendor/continuous construction is accepted as-is for this first download. No local quarterly-contract roll adjustment or splice is performed. During the later data audit, inspect quarterly-contract seams and price discontinuities; correct only specific demonstrated issues. Futures volume is retained where Yahoo supplies it. Yield index symbols are retained in the form returned by Yahoo; ^TNX, ^FVX and ^IRX are conventionally quoted as yield multiplied by ten.
-
-The loader requests unadjusted daily OHLC and keeps Yahoo's returned row payload, including corporate-action fields where present. A candle dated on or after the machine's current date is flagged as potentially partial; it is not silently treated as a completed session. Current-session forcing is an updater requirement and is deliberately deferred.
+Commodity futures are retained as vendor series; no local quarterly-contract roll adjustment is performed. Yield index symbols are retained in the form returned by Yahoo; ^TNX, ^FVX and ^IRX are conventionally quoted as yield multiplied by ten.
 
 ## SQL schema
 
-- `instruments`: source and instrument metadata.
-- `candles`: normalized daily OHLCV, source payload, fetch timestamp. Unique key: instrument + timeframe + candle timestamp.
-- `download_runs`: per-instrument status, coverage and error history.
-
-Repeated runs upsert matching candle keys and are safe to resume. They also refresh the requested date range, so corrected vendor candles replace earlier values while the original request payload remains stored for the latest fetched version.
-
-## First-run boundary
-
-This tool only downloads and records history plus a compact coverage report. It does not perform EDA, feature construction, hypothesis tests, trading logic or backtests. It does not implement a scheduled updater or Yahoo current-session refresh.
+- instruments: source and instrument metadata.
+- candles: normalized daily OHLCV, source payload, fetch timestamp. Unique key: instrument + timeframe + candle timestamp.
+- download_runs: per-instrument status, coverage and error history.
 
 ## Tests
 
-Run the isolated storage/schema tests with:
-
-```powershell
-python -m unittest discover -s scripts/global_macro_research/downloads/tests -v
-```
+    python -m unittest discover -s scripts/global_macro_research/downloads/tests -v
