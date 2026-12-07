@@ -62,6 +62,18 @@ class GlobalMacroAuditTests(unittest.TestCase):
         candidates = close_return_outliers(rows)
         self.assertTrue(candidates)
         self.assertGreaterEqual(abs(candidates[0]["robust_z"]), 8.0)
+        self.assertEqual(candidates[0]["scale_method"], "IQR_FALLBACK")
+
+    def test_robust_close_return_screen_does_not_flag_constant_series(self):
+        rows = []
+        close = 100.0
+        start = date(2025, 1, 1)
+        for i in range(130):
+            if i:
+                close *= 1.001
+            rows.append({"candle_time": (date.fromordinal(start.toordinal() + i)).isoformat(),
+                         "close": close})
+        self.assertEqual(close_return_outliers(rows), [])
 
     def test_missing_database_is_blocked_without_creating_file(self):
         with tempfile.TemporaryDirectory() as tmp:
