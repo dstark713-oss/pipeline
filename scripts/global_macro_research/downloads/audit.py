@@ -176,10 +176,16 @@ def audit_database(db_path):
         run_statuses = conn.execute(
             "SELECT status, COUNT(*) AS n FROM download_runs GROUP BY status ORDER BY status"
         ).fetchall()
-        failed_runs = conn.execute(
-            "SELECT instrument_id, status, error, finished_at_utc FROM download_runs "
-            "WHERE status != 'success' ORDER BY run_id DESC LIMIT 50"
-        ).fetchall()
+        failed_runs = conn.execute("""
+            SELECT d.instrument_id, d.status, d.error, d.finished_at_utc
+            FROM download_runs d
+            JOIN (
+                SELECT instrument_id, MAX(run_id) AS latest_run_id
+                FROM download_runs GROUP BY instrument_id
+            ) latest ON latest.latest_run_id = d.run_id
+            WHERE d.status != 'success'
+            ORDER BY d.instrument_id
+        """).fetchall()
         report["structural_checks"]["unexpected_timeframes"] = unexpected_timeframes
         report["structural_checks"]["download_run_statuses"] = [
             {"status": r["status"], "runs": r["n"]} for r in run_statuses
@@ -282,7 +288,7 @@ def audit_database(db_path):
                 "instrument_id": instrument_id,
                 "description": expected.description,
                 "source": meta["source"],
-                "source_symbol": meta["symbol"] if "symbol" in meta else meta["source_symbol"],
+                "source_symbol": meta["source_symbol"],
                 "series_role": meta["series_role"],
                 "rows": len(rows),
                 "first_candle": stamps[0] if stamps else None,
