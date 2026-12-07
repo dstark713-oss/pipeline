@@ -57,7 +57,7 @@ class GlobalMacroAuditTests(unittest.TestCase):
             if i:
                 move = 0.20 if i == 110 else (0.001 if i % 2 else -0.001)
                 close *= 1.0 + move
-            rows.append({"candle_time": (start.fromordinal(start.toordinal() + i)).isoformat(),
+            rows.append({"candle_time": (date.fromordinal(start.toordinal() + i)).isoformat(),
                          "close": close})
         candidates = close_return_outliers(rows)
         self.assertTrue(candidates)
