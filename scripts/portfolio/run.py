@@ -206,7 +206,7 @@ def render(bt: dict, snap: dict, ranks: dict, bridge: dict) -> str:
         "| Normalized ROE | P/B at CoE 20% | P/B at CoE 23% | P/B at CoE 26% |",
         "|---:|---:|---:|---:|",
         *[f"| {row['normalized_roe']:.0%} | {row['pb_coe_20']:.2f}x | {row['pb_coe_23']:.2f}x | {row['pb_coe_26']:.2f}x |" for row in bridge["rows"]],
-        f"- At observed provider P/B 0.68–0.76x, implied sustainable ROE spans approximately {bridge['implied_market_roe_min']:.1%}–{bridge['implied_market_roe_max']:.1%} across CoE 20–26% and nominal g 3–6%.
+        f"- At observed provider P/B 0.68–0.76x, implied sustainable ROE spans approximately {bridge['implied_market_roe_min']:.1%}–{bridge['implied_market_roe_max']:.1%} across CoE 20–26% and nominal g 3–6%.",
         "- Adding SBER increases single-bank and Russian equity beta. Compare incremental expected return against SBMM and correlated futures exposure, not a share-price target.",
         "- Runner computes price horizons and quant ranks but does not fabricate CoE or fair value. Valuation input reconciliation is assigned next.", "",
         "### H3 — SBLB: original duration thesis live but unverified",
