@@ -45,6 +45,11 @@ def date_of(value):
         return None
 
 
+def weekday_name(value):
+    day = date_of(value)
+    return ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")[day.weekday()] if day else "unknown"
+
+
 def rows_for(conn, instrument_id, predicate="1=1", params=()):
     return conn.execute(
         f"""SELECT instrument_id, candle_time, candle_end, open, high, low, close,
@@ -212,7 +217,7 @@ def diagnose(db_path: Path) -> str:
                     ["Timestamp", "Candle end", "Open", "High", "Low", "Close", "Weekday", "Source payload"],
                     [[r["candle_time"], r["candle_end"] or "NULL",
                       *(fmt(r[k]) for k in ("open", "high", "low", "close")),
-                      date_of(r["candle_time"]).strftime("%A") if date_of(r["candle_time"]) else "unknown",
+                      weekday_name(r["candle_time"]),
                       payload_cell(r)] for r in candidates],
                 )
             else:
@@ -229,7 +234,7 @@ def diagnose(db_path: Path) -> str:
         grouped_dxy = defaultdict(list)
         for row in dxy_nulls:
             d = date_of(row["candle_time"])
-            key = (d.strftime("%A") if d else "unknown", payload_signature(row))
+            key = (weekday_name(row["candle_time"]), payload_signature(row))
             grouped_dxy[key].append(row)
         for (weekday, signature), rows in sorted(grouped_dxy.items(), key=lambda item: (-len(item[1]), item[0][0])):
             out.append(f"### {weekday}: {len(rows)} rows; payload signature")
