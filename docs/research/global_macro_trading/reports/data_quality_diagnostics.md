@@ -1,6 +1,6 @@
 # Global Macro Dataset: Detailed Data-Quality Diagnostics
 
-- Generated UTC: 2026-12-07T21:35:45.659828+00:00
+- Generated UTC: 2026-12-07T21:47:33.851158+00:00
 - Database: C:\Users\Danil\Desktop\pipeline\data\gm_dataset\global_macro.sqlite
 - Read-only: true
 - Scope: full source payloads for flagged rows, calendar-gap candidates and grouped anomaly classifications.
@@ -14,7 +14,10 @@
 | GOLD_FUT_YAHOO | 441 | 83 | 0 | 0 |
 | COPPER_FUT_YAHOO | 300 | 79 | 0 | 0 |
 | DXY | 0 | 1975 | 1927 | 0 |
+| US10Y | 0 | 31 | 0 | 0 |
+| US5Y | 0 | 31 | 0 | 0 |
 | US13W | 0 | 31 | 0 | 0 |
+| VIX | 0 | 331 | 0 | 0 |
 | CNYRUB_TOM | 0 | 0 | 9 | 0 |
 | IMOEX | 14 | 0 | 60 | 0 |
 | RGBI | 50 | 0 | 82 | 0 |
@@ -1380,7 +1383,539 @@ PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":
 | 2002-12-25 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 | 2003-01-01 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 
-## 4. Candidate missing weekday sessions
+## 4. US yield-index and VIX NULL OHLC rows
+
+These rows were present in the first-pass audit but were not expanded in the previous detail report. They are grouped by instrument, weekday and exact source_payload signature. Every date is listed; empty rows are not forward-filled.
+
+### US10Y: 31 NULL OHLC rows
+#### Monday: 23 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1990-01-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1990-10-08 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1990-11-12 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-01-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-10-14 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-01-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-10-12 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-01-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-10-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-01-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-10-10 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-10-09 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-01-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-10-14 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-01-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-10-13 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-10-12 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-10-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-10-10 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-10-09 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-10-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Friday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2005-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Thursday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1993-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Tuesday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1997-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Wednesday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1992-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+### US5Y: 31 NULL OHLC rows
+#### Monday: 23 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1990-01-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1990-10-08 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1990-11-12 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-01-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-10-14 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-01-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-10-12 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-01-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-10-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-01-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-10-10 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-10-09 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-01-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-10-14 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-01-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-10-13 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-10-12 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-10-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-10-10 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-10-09 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-10-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Friday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2005-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Thursday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1993-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Tuesday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1997-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Wednesday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1992-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+### US13W: 31 NULL OHLC rows
+#### Monday: 23 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1990-01-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1990-10-08 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1990-11-12 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-01-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-10-14 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-01-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-10-12 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-01-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-10-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-01-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-10-10 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-10-09 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-01-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-10-14 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-01-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-10-13 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-10-12 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-10-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-10-10 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-10-09 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-10-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Friday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2005-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Thursday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1993-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Tuesday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1997-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Wednesday: 2 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1992-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-11-11 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+### VIX: 331 NULL OHLC rows
+#### Monday: 171 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1990-02-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1990-05-28 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1990-09-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-02-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-05-27 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-09-02 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-02-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-05-25 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-09-07 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-02-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-05-31 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-07-05 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-09-06 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-02-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-05-30 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-09-05 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-12-26 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-01-02 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-02-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-05-29 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-09-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-02-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-05-27 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-09-02 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-02-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-05-26 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-09-01 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-01-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-02-16 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-05-25 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-09-07 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-01-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-02-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-05-31 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-07-05 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-09-06 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2000-01-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2000-02-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2000-05-29 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2000-09-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2000-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-01-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-02-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-05-28 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-09-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2002-01-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2002-02-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2002-05-27 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2002-09-02 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-01-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-02-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-05-26 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-09-01 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2004-01-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2004-02-16 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2004-05-31 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2004-07-05 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2004-09-06 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-01-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-02-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-05-30 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-09-05 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-12-26 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-01-02 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-01-16 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-02-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-05-29 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-09-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2007-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2007-01-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2007-02-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2007-05-28 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2007-09-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2008-01-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2008-02-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2008-05-26 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2008-09-01 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2009-01-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2009-02-16 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2009-05-25 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2009-09-07 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-01-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-02-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-05-31 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-07-05 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-09-06 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2011-01-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2011-02-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2011-05-30 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2011-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2011-09-05 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2011-12-26 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-01-02 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-01-16 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-02-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-05-28 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-09-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-10-29 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2013-01-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2013-02-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2013-05-27 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2013-09-02 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2014-01-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2014-02-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2014-05-26 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2014-09-01 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2015-01-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2015-02-16 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2015-05-25 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2015-09-07 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-01-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-02-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-05-30 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-09-05 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-12-26 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2017-01-02 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2017-01-16 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2017-02-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2017-05-29 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2017-09-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2017-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2018-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2018-01-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2018-02-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2018-05-28 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2018-09-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2019-01-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2019-02-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2019-05-27 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2019-09-02 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2020-01-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2020-02-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2020-05-25 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2020-09-07 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2021-01-18 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2021-02-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2021-05-31 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2021-07-05 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2021-09-06 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2022-01-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2022-02-21 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2022-05-30 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2022-06-20 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2022-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2022-09-05 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2022-12-26 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2023-01-02 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2023-01-16 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2023-02-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2023-05-29 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2023-06-19 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2023-09-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2023-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2024-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2024-01-15 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2024-02-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2024-05-27 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2024-09-02 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-01-20 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-02-17 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-05-26 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-09-01 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2026-01-19 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2026-02-16 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Friday: 66 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1990-04-13 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-03-29 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-04-17 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-07-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-04-09 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-12-24 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-04-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-04-14 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-04-05 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-03-28 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-04-10 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-07-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-04-02 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-12-24 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2000-04-21 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-04-13 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-09-14 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2002-03-29 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-04-18 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2004-04-09 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2004-06-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2004-12-24 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-03-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-04-14 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2007-04-06 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2008-03-21 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2008-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2009-04-10 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2009-07-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2009-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-04-02 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-12-24 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2011-04-22 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-04-06 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2013-03-29 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2014-04-18 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2014-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2015-04-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2015-07-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2015-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-03-25 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2017-04-14 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2018-03-30 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2019-04-19 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2020-04-10 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2020-07-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2020-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2021-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2021-04-02 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2021-12-24 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2022-04-15 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2023-04-07 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2024-03-29 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-04-18 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2026-04-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2026-06-19 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2026-07-03 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Thursday: 55 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1990-11-22 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-11-28 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-11-26 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1993-11-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-11-24 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-11-23 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-11-28 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-11-27 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1998-11-26 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1999-11-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2000-11-23 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-09-13 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-11-22 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2002-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2002-11-28 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-11-27 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2004-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2004-11-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2005-11-24 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-11-23 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2007-11-22 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2008-11-27 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2008-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2009-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2009-11-26 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2010-11-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2011-11-24 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-11-22 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2013-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2013-11-28 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2014-11-27 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2014-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2015-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2015-11-26 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2016-11-24 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2017-11-23 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2018-11-22 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2019-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2019-11-28 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2020-11-26 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2021-11-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2022-11-24 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2023-11-23 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2024-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2024-11-28 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-01-09 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-06-19 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-11-27 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2026-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Wednesday: 21 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1990-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1992-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1994-04-27 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1996-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1997-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-09-12 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2002-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2003-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2007-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2013-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2014-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2018-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2018-12-05 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2019-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2020-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2024-06-19 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2024-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2025-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+#### Tuesday: 18 rows
+PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0}
+| Timestamp | Candle end | Open | High | Low | Close | Source payload |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1990-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1991-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 1995-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2000-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-09-11 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2001-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2002-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2006-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2007-01-02 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2007-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2008-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-10-30 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2012-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2013-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2017-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2018-12-25 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2019-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+| 2023-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
+
+## 5. Candidate missing weekday sessions
 
 These are absent Monday-Friday calendar dates between the first and last observed rows. They are NOT confirmed missing exchange sessions: holiday calendars, special sessions, source coverage and instrument-specific trading schedules have not yet been applied.
 
@@ -2104,7 +2639,7 @@ These are absent Monday-Friday calendar dates between the first and last observe
 | 2026-09-07 | 2026-09-07 | 1 |
 | 2026-11-26 | 2026-11-26 | 1 |
 
-## 5. MOEX weekend observations with source payload
+## 6. MOEX weekend observations with source payload
 
 All Saturday/Sunday labels are shown with begin timestamp, candle_end and complete source_payload. They are not assumed erroneous; classify by period and source semantics.
 
@@ -2289,7 +2824,7 @@ All Saturday/Sunday labels are shown with begin timestamp, candle_end and comple
 | 2025-08-17 00:00:00 | 2025-08-17 23:59:59 | 2947 | 2954.5 | 2932 | 2934 | PAYLOAD: {"open":2947,"close":2934,"high":2954.5,"low":2932,"value":0,"volume":74103,"begin":"2025-08-17 00:00:00","end":"2025-08-17 23:59:59"} |
 | 2025-11-01 00:00:00 | 2025-11-01 23:59:59 | 2524 | 2539 | 2502.5 | 2530.5 | PAYLOAD: {"open":2524,"close":2530.5,"high":2539,"low":2502.5,"value":0,"volume":528649,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
 
-## 6. US13W non-positive observations with source payload
+## 7. US13W non-positive observations with source payload
 
 A negative yield level is not inherently invalid. The purpose here is to inspect the exact vendor records, especially any internally inconsistent OHLC candle.
 
@@ -2306,14 +2841,14 @@ A negative yield level is not inherently invalid. The purpose here is to inspect
 | 2020-03-27 05:00:00 | NULL | -0.1080000028 | -0.05799999833 | -0.1080000028 | -0.05799999833 | PAYLOAD: {"Open":-0.1080000028014183,"High":-0.057999998331069946,"Low":-0.1080000028014183,"Close":-0.057999998331069946,"Adj Close":-0.057999998331069946,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 | 2020-03-30 05:00:00 | NULL | -0.04300000146 | 0.01999999955 | -0.05299999937 | 0.01300000027 | PAYLOAD: {"Open":-0.0430000014603138,"High":0.019999999552965164,"Low":-0.05299999937415123,"Close":0.013000000268220901,"Adj Close":0.013000000268220901,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 
-## 7. Partial MOEX proxy rows with source payload
+## 8. Partial MOEX proxy rows with source payload
 
 | Instrument | Timestamp / begin | Candle end | Open | High | Low | Close | Source payload |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CNYRUBF | 2026-12-07 00:00:00 | 2026-12-06 18:59:04 | 12.398 | 12.416 | 12.383 | 12.397 | PAYLOAD: {"open":12.398,"close":12.397,"high":12.416,"low":12.383,"value":0,"volume":126710,"begin":"2026-12-07 00:00:00","end":"2026-12-06 18:59:04"} |
 | IMOEXF | 2026-12-07 00:00:00 | 2026-12-06 18:59:47 | 2277.5 | 2291.5 | 2267.5 | 2270 | PAYLOAD: {"open":2277.5,"close":2270,"high":2291.5,"low":2267.5,"value":0,"volume":136816,"begin":"2026-12-07 00:00:00","end":"2026-12-06 18:59:47"} |
 
-## 8. Corrected crypto weekend coverage
+## 9. Corrected crypto weekend coverage
 
 Denominator includes only target-market Mondays on or after the first crypto observation plus two calendar days. This checks Saturday and Sunday date presence only; it is not a test of exact close-time availability.
 
