@@ -1,245 +1,214 @@
-# Quant-nominated candidates — fundamental screen and marginal portfolio comparison
+# Marginal capital review — SIBN and CNRU only
 
 As of: 2026-12-07  
-Purpose: connect existing quant nominations to the portfolio decision. This is a first-pass economic screen, not a full Stage 1–10 research cycle and not a transaction instruction.
+Status: completed two-candidate diligence for the current sprint; no trade instruction.  
+Scope: SIBN and CNRU are the only active equity candidates. All other names are excluded from this sprint and receive no further diligence.
 
-## 1. Scope and rules
+## 1. Decision summary
 
-The existing RS research is accepted as completed evidence. This document does not reproduce its tests, alter its methodology, or reinterpret its statistical validation. The current quant ranks are used only as candidate nominations.
+**Current marginal capital remains in SBMM. Neither candidate has yet demonstrated a sufficiently robust, risk-adjusted excess return over the cash alternative at the 7 December reference prices.**
 
-The five names requiring a comparable fundamental screen are SIBN, FESH, DOMRF, CNRU and FLOT. Their fundamental evidence is less complete than the selected-seven research. The screen below distinguishes reported results, derived ratios and unresolved questions.
+- **SIBN:** optically cheap and the strongest existing quant nomination (RS #1, Ridge H20 #2), but the earnings rebound is partly tax/base-effect driven, the cash left after capex and construction-financing repayments is thin, net debt has risen, and the forward dividend is materially lower than the trailing yield headline. The base case does not offer a clear premium to SBMM for taking oil, tax, FX, debt and low-free-float risk.
+- **CNRU:** the operating business is genuinely growing and the 7 December voluntary offer from T-Technologies creates a defined event-driven upside. At the 20:28 market reference of RUB 828.80, the offer price of RUB 993.05 implies +19.8% gross upside. But the offer only becomes binding on the buyer if at least 50% plus one share is tendered. The public record does not establish that the two new large holders will tender. The success probability required to beat SBMM is roughly 41–57%, depending on the failure-price assumption. That probability is not currently evidenced well enough to underwrite.
+- **No numerical position size is approved.** Current holdings, NAV, futures, reserved/free collateral and portfolio stress capacity have not been reconfirmed. The historical 5% loading heuristic remains retired.
 
-Market references are dated around 2026-12-07. Provider definitions and timestamps are not perfectly synchronized; they are not treated as exact valuation inputs.
+This is a completed marginal-capital decision, not a claim that either company is unattractive in absolute terms.
 
-## 2. Quant evidence carried forward
+## 2. Inputs and comparison rules
 
-From the existing 2026-12-07 RS/Ridge report:
+### Quant evidence carried forward
 
-| Ticker | RS 240/60 rank | Ridge H20 rank | Return 20 sessions | Return 60 sessions | Return 120 sessions |
+The existing 7 December signal report is consumed as completed research. It is not recalculated here.
+
+| Instrument | RS 240/60 | Ridge H20 | 20-session return | 60-session return | 120-session return |
 |---|---:|---:|---:|---:|---:|
-| SIBN | 1 | 2 | -7.98% | -8.67% | +9.29% |
-| FESH | 2 | — | +0.03% | +20.44% | +27.17% |
-| DOMRF | 3 | 5 | -2.59% | +0.98% | -5.33% |
-| CNRU | 4 | — | -9.08% | +28.76% | +63.39% |
-| FLOT | 6 | 6 | -7.19% | -6.01% | -3.13% |
+| SIBN | #1 | #2 | -7.98% | -8.67% | +9.29% |
+| CNRU | #4 | — | -9.08% | +28.76% | +63.39% |
 
-These ranks do not encode expected return, valuation, portfolio fit or position size. The recent return windows are context, not a second RS validation.
+Ranks are candidate nominations, not expected returns or allocation weights. No RS validation is rerun. Ridge OOS, model, features and monitoring are not modified.
 
-## 3. Fundamental screen
+### SBMM opportunity-cost benchmark
 
-### SIBN — Gazprom Neft
+As of 7 December 2026, observed SBMM price growth annualized from the last 30 and 90 days was 13.76% and 14.85%, respectively; trailing 12-month annualized price growth was 15.45%. The current key rate was 14.0%. These are realized carry proxies, not guaranteed forward yields.
 
-**Evidence**
-- 9M26 revenue RUB 3.078tn (+13.9% y/y), adjusted EBITDA RUB 1.266tn (+60.5%), attributable net profit RUB 495.3bn (+112%).
-- 9M26 CAPEX RUB 641.6bn. Net debt at 30 September was RUB 1.889tn, approximately 1.4x LTM EBITDA.
-- Q3 operating cash flow was RUB 411bn against CAPEX of RUB 128bn, but one quarter should not be annualized as normalized FCF.
-- A 30 November market comparison showed EV/EBITDA around 3.19x. Market snapshots on 7 December put the share near RUB 497–503 per share; market capitalization references are around RUB 2.3–2.4tn. Provider P/E readings around 4.6–5.8x differ by earnings period and price timestamp.
+For a 96-day CNRU offer-and-settlement horizon, compounding 14.85% gives approximately **3.7%** before personal tax. The CBR's November medium-term forecast put the 2027 average key rate at 12.5–13.5%, so the SBMM hurdle may decline during 2027. No SBMM price series exists in the equity dataset; this comparison uses the external fund data explicitly and does not fabricate a synthetic series.
 
-**Economic interpretation**
-This is the strongest combination of quant nomination and apparent conventional valuation among the five. The business has integrated upstream/downstream cash generation and low-single-digit EV/EBITDA. However, the sharp earnings rebound is not a clean structural growth signal: the prior-year comparison was weak, the Q3 EBITDA margin benefited from a temporary reduction in tax payments, and ruble strength absorbed part of the operating improvement. Net debt has risen materially year over year and CAPEX remains large.
+Sources: https://long-short.ru/fondy-denezhnogo-rynka ; https://www.cbr.ru/dkp/mp_dec/decision_key_rate/comment_05112026/
 
-**Portfolio transmission**
-SIBN adds energy/export and commodity exposure. It diversifies the existing SBER bank exposure, but it is not independent of LKOH and TATN, which are already in the fundamental watchlist. Adding SIBN alongside either of those would increase sensitivity to oil prices, export discounts, tax policy, FX and sanctions/logistics.
+## 3. SIBN — Gazprom Neft
 
-**Preliminary status:** highest-priority quant nominee for fundamental completion; not yet a justified allocation. Required before sizing: normalized tax/netback assumptions, sustaining versus growth CAPEX, full-year FCF bridge, debt path, dividend policy and synchronized market valuation.
+### 3.1 Reported operating and financial evidence
 
-### FESH — FESCO / DVMP
+The 9M26 reviewed interim IFRS statements report:
 
-**Evidence**
-- 7 December share reference around RUB 72.85 and market capitalization around RUB 216bn.
-- The latest consolidated IFRS period found in the issuer disclosure is 1H26: revenue approximately RUB 93.1bn (+5% y/y), EBITDA RUB 13.1bn (-34%), EBITDA margin 14.2%, down 8.4 percentage points.
-- Consolidated net debt at 30 June was RUB 18.4bn, approximately 0.9x EBITDA. The parent company's 9M RAS net profit of RUB 35.5bn is not a clean operating-profit proxy: income from subsidiaries rose to RUB 42.8bn.
-- The 9M26 consolidated IFRS report was not located in the issuer's published list as of this review; 1H26 is therefore the latest comparable consolidated base used here.
+- Revenue RUB 3.078tn, +13.9% y/y.
+- Operating profit RUB 751.3bn versus RUB 319.4bn.
+- Net profit RUB 509.2bn; attributable profit RUB 495.3bn versus RUB 233.8bn.
+- Hydrocarbon production about 97.9m tonnes of oil equivalent, +0.4% y/y.
+- Company-reported adjusted EBITDA RUB 1.266tn; reported capex on fixed assets and construction financing RUB 641.6bn.
+- Net debt RUB 1.889tn at 30 September, up RUB 436bn y/y. Frontier's transparent LTM calculation gives net debt / EBITDA of about 1.4x.
 
-**Economic interpretation**
-The quant signal is strong, particularly the 60/120-session trend, but the latest consolidated operating evidence points in the opposite direction: EBITDA and margin contracted. The parent RAS profit headline is distorted by subsidiary income and must not be capitalized as recurring group earnings. At the current capitalization, an annualized 1H EBITDA screen implies a relatively demanding EV/EBITDA multiple, but seasonality and group structure prevent treating that rough calculation as a fair multiple.
+The headline profit growth is not a clean structural improvement. Q3 EBITDA margin reached 39.5%, but non-profit taxes fell to RUB 143.0bn from RUB 258.9bn in Q3 2025. This tax-line movement explains a large part of the margin expansion. Q3 net profit also compares with a weak prior-year base. The nine-month result includes a net FX loss of RUB 48.3bn; finance expenses rose to RUB 101.6bn from RUB 53.4bn.
 
-**Portfolio transmission**
-FESH is a logistics/transport exposure with sensitivity to trade flows, rail/port throughput, capex, freight economics and state/strategic ownership. It overlaps partly with FLOT through transport and geopolitical/logistics shocks, although the business models differ.
+Sources: reviewed interim statements, 30 September 2026: https://ai.finam.ru/report/download/r/MOEX%3ASIBN/ ; issuer disclosure list: https://e-disclosure.ru/portal/files.aspx?id=347&type=4 ; https://frontier.eninvs.com/region/ru/article/sibn-q32026?lang=ru
 
-**Preliminary status:** do not promote the RS rank directly into capital. Reopen after current consolidated results show EBITDA/margin recovery and cash conversion. Until then, quant strength conflicts with the operating evidence.
+### 3.2 Cash conversion: the important correction
 
-### DOMRF — DOM.RF
+The cash-flow statement gives:
 
-**Evidence**
-- 9M26 net profit RUB 86.3bn (+39% y/y), ROE 23.6%, NIM 4.2%, cost of risk 0.7%.
-- Corporate loans grew 15% year to date to RUB 3.1tn; retail loans fell 9% to RUB 0.704tn. The balance sheet is increasingly corporate/development-finance oriented.
-- Capital adequacy at 30 September was 12.8%, versus a 11.5% minimum. The reported buffer is only 1.3 percentage points; capital grew 11.6% while risk-weighted assets grew 20.7%.
-- 7 December market capitalization was around RUB 380.5bn. Against reported group capital around RUB 515.8bn, the indicative P/B is about 0.74x. Annualizing 9M net profit gives an indicative P/E near 3.3x. These are derived rough ratios, not audited synchronized multiples.
-- Free float is approximately 10%.
+| 9M26 cash-flow bridge | RUB bn |
+|---|---:|
+| Net cash from operating activities | 704.651 |
+| Purchases of property, plant and equipment | -370.338 |
+| Repayment of construction-financing liabilities | -271.295 |
+| **Cash remaining after both items** | **63.018** |
 
-**Economic interpretation**
-The reported ROE and valuation look very attractive. But the key constraint is capital: risk-weighted assets have been growing faster than capital and the buffer above the regulatory minimum is not large. Growth and distributions may compete for capital. The business is also more concentrated in mortgages, development finance and corporate lending than a universal bank.
+The company-reported RUB 641.6bn capex figure is economically consistent with the RUB 370.3bn fixed-asset purchases plus RUB 271.3bn repayment of construction-financing liabilities. The repayment is classified in financing cash flows in the statement, but it is still a real cash claim on the investment programme. Looking only at operating cash flow less fixed-asset purchases would overstate cash available to equity holders.
 
-**Portfolio transmission**
-DOMRF is not a clean diversification alternative to SBER. It increases bank/credit exposure and adds a more concentrated real-estate/development-finance factor. With SBER already held historically, the relevant comparison is DOMRF versus adding to SBER or keeping the marginal capital in SBMM, not DOMRF versus an empty portfolio. Low free float also raises liquidity and exit-capacity concerns.
+The OCF itself includes RUB 307.7bn of other operating cash movements and a RUB 74.5bn working-capital outflow. This makes the 9M cash conversion less robust than the Q3 headline OCF/CAPEX ratio suggests.
 
-**Preliminary status:** strongest bank challenger on headline valuation, but not yet better than SBER on risk-adjusted portfolio contribution. Required: capital-generation model, regulatory buffer under stress, credit concentration and asset-quality sensitivity, dividend/capital-retention bridge, and actual market liquidity.
+**Interpretation:** SIBN is not in an immediate balance-sheet crisis; 1.4x net debt / LTM EBITDA is manageable for an integrated oil company. But debt rose by RUB 436bn y/y, interest expense nearly doubled, and the cash surplus after the investment programme and construction-financing repayment was only RUB 63bn for nine months. This weakens the assumption that current accounting profit converts directly into distributable cash.
 
-### CNRU — Cian
+### 3.3 Valuation and dividends
 
-**Evidence**
-- 7 December price references around RUB 800–826 and market capitalization around RUB 63bn; provider P/E around 16.5x.
-- 9M26 revenue RUB 13.07bn (+18.9%), adjusted EBITDA RUB 4.16bn (+50.7%), margin 31.8%, net profit RUB 3.0bn (+45.3%).
-- 9M26 operating cash flow was RUB 3.67bn (-1.9% y/y); cash at period end was RUB 3.66bn. Capital expenditure on fixed and intangible assets was RUB 243m. Cash conversion is therefore materially better than several other growth candidates, but the operating cash flow includes interest income and is affected by the timing of working capital and prior-year supplier-payment changes.
-- Primary-market transactions in Moscow and St Petersburg fell 16% over 9M26, while secondary-market transactions rose 5%. Revenue growth is being supported by monetization/pricing and product mix, not simply a broad housing-market recovery.
+At a 7 December reference price around RUB 486.70, the equity value is approximately RUB 2.30tn using 4.718bn weighted-average shares. EPS of RUB 109.35 implies a rough P/E around 4.45x. The 30 November EV/EBITDA reference was around 3.2x. These multiples are low, but the discount reflects cyclicality, tax uncertainty, capital intensity, debt and governance/free-float structure.
 
-**Economic interpretation**
-CNRU has a strong platform model, rising EBITDA margin and relatively light capital intensity. Its reported net-profit growth is partly affected by FX and tax-base effects; operating cash flow is a better check than headline net income. At roughly 16.5x earnings, the market already prices in growth and quality. This is not a deep-value idea; it is a quality/growth and cash-conversion case.
+The dividend comparison needs to avoid double counting:
 
-**Portfolio transmission**
-CNRU diversifies direct bank and oil exposure, but it remains sensitive to housing turnover, mortgage affordability, developer marketing budgets and consumer activity. It may be less correlated with oil/bank earnings, but is not insulated from the Russian rates and demand regime.
+- RUB 42.51 per share for 1H26 was approved and went ex-dividend on 13 October 2026. It is already paid and is not future return for a new buyer.
+- The previous RUB 28.11 per share dividend went ex-dividend on 6 July 2026. Together these make RUB 70.62 of trailing distributions, not a forward yield.
+- Frontier's 2026 full-year estimate is approximately RUB 88.28 per share, based on profit around RUB 630bn and a 66% payout assumption. After the already-paid RUB 42.51, that leaves about RUB 45.77 potentially still to come, or roughly 9.4% of the current reference price.
+- At the policy minimum of 50% of adjusted IFRS profit, the same RUB 630bn profit base would imply about RUB 66.7 total per share for the year. After the paid RUB 42.51, the residual would be about RUB 24.2, or roughly 5.0%.
 
-**Preliminary status:** credible diversification candidate with good operating evidence; valuation is the main hurdle. Required: normalized FCF after tax and working capital, cash yield at current price, dividend/buyback sustainability, and a bear case for prolonged housing stagnation.
+The 88.28 figure is an external estimate, not a declared dividend. The board controls the recommendation and the policy is a floor on adjusted profit, not a guaranteed fixed payout.
 
-### FLOT — Sovcomflot
+Sources: https://www.e-disclosure.ru/portal/event.aspx?EventId=5TwOeljleEKpgxKGZVdLfA-B-B ; https://www.kommersant.ru/doc/8991798 ; https://frontier.eninvs.com/region/ru/article/sibn-q32026?lang=ru
 
-**Evidence**
-- 9M26 time-charter equivalent revenue USD 1.261bn (+65% y/y), EBITDA USD 836m (+114%), adjusted net profit RUB 30.8bn versus a small adjusted loss a year earlier.
-- Net debt at 30 September was USD 0.648bn, approximately 0.7x EBITDA; contracted revenue was USD 12.664bn, up 45% from year-end 2025.
-- 7 December market capitalization reference around RUB 187bn and share price around RUB 77. A provider P/E of 14.2x conflicts with the strong 9M adjusted-profit run rate; this likely reflects a trailing earnings period that still includes the prior loss. Do not use the vendor P/E without reconciling the exact earnings basis.
+### 3.4 Macro and scenario transmission
 
-**Economic interpretation**
-Operating momentum is real in the latest nine-month disclosure, leverage remains moderate, and contracted revenue provides some visibility. However, the business is a shipping-cycle and sanctions/insurance/access exposure. The 9M EBITDA surge should not be extrapolated without normalizing tanker rates, fleet utilization, contract duration, operating costs and replacement CAPEX. The sharp gap between provider trailing P/E and current adjusted run-rate demonstrates why the denominator must be reconstructed.
+The official 2027 baseline is materially less favourable for oil earnings than the 2026 comparison base:
 
-**Portfolio transmission**
-FLOT adds a distinct maritime/freight and sanctions factor. It partly overlaps with FESH through transport/logistics and with oil companies through energy trade routes, but its main drivers are fleet deployment, freight rates, vessel access, insurance and sanctions.
+- The CBR's November forecast uses an average 2027 oil price for tax purposes of USD 55/bbl and average key rate of 12.5–13.5%.
+- The Ministry of Economic Development's base forecast uses Urals USD 53/bbl for 2027.
+- The CBR's 2027 GDP forecast is 1.0–2.0%, not a broad high-growth recovery.
 
-**Preliminary status:** interesting earnings-recovery candidate with moderate net leverage; valuation cannot be ranked until through-cycle earnings and fleet CAPEX are normalized. No allocation based on the 9M run rate alone.
+For SIBN, the relevant transmission is Urals price and export discount → realized netback; USD/RUB → ruble revenue translation and FX revaluation of debt; tax formula and fiscal extraction → EBITDA; capex and construction-financing obligations → distributable cash. A weaker ruble can partly offset lower USD oil prices, but that is not a free hedge: it also changes FX debt valuation and imported-cost pressure.
 
-## 4. Marginal comparison against current alternatives
+Sources: https://www.cbr.ru/StaticHtml/File/17579/20261112.pdf ; https://base.garant.ru/414986226/f7ee959fd36b5699076b35abf4f52c5c/
 
-The correct unit of comparison is the next unit of capital, not a ranking of businesses in isolation.
+### 3.5 Return hurdle and verdict
 
-| Alternative use of marginal capital | What it adds | Main portfolio cost / overlap | Current evidence-based view |
-|---|---|---|---|
-| Retain in SBMM | Liquid carry, optionality, potential collateral utility | Foregone equity upside; actual forward yield and free collateral must be checked | Baseline hurdle, not a strategic target weight |
-| Add to SBER | Existing bank thesis, broad franchise, current valuation discount | More bank and Russian equity beta; ROE–CoE–growth bridge still incomplete | Not justified until valuation bridge and stress contribution are complete |
-| Add DOMRF | High reported ROE and low indicative P/B | Duplicates bank risk while adding more concentrated real-estate/development finance, capital-buffer and free-float risk | Not currently superior to SBER on portfolio grounds |
-| Open SIBN | Strongest quant confirmation among these names plus low conventional multiples | Oil/export factor; overlap with LKOH/TATN; earnings and tax normalization | Top new-name diligence priority, not yet a completed buy case |
-| Open CNRU | Diversifying platform exposure with strong EBITDA growth and cash generation | Higher earnings multiple; housing/rates/demand sensitivity | Best quality/diversification challenger; needs a normalized FCF yield |
-| Open FLOT | Strong recent operating recovery, contracted revenue and moderate leverage | Freight-cycle, sanctions, insurance, fleet replacement and earnings normalization | Worth completing; current run-rate is not a through-cycle valuation |
-| Open FESH | Strong RS rank and 60/120-session trend | EBITDA and margin contraction; parent RAS profit distortion; transport/logistics overlap | Lowest immediate fundamental priority; quant signal alone is insufficient |
+Frontier's 12-month model gives a price estimate of RUB 509.11, only about +4.6% from RUB 486.70. Adding the residual dividend range of RUB 24.2–45.8 gives a rough total-return range of about **+9.6% to +14.0%** before personal tax, assuming the price estimate and dividends both materialize. This is not our independent forecast; it is a useful external base-case cross-check. The same model reports a three-year IRR of 13.4% including dividends.
 
-### First-pass ordering for the next marginal-capital decision
+That return range is not a compelling equity premium over current SBMM carry, especially given SIBN's oil, tax, FX, debt and cash-conversion risks. A bullish oil/netback scenario can produce substantial upside, but the base case does not compensate clearly for the downside asymmetry created by debt and a large fixed investment programme.
 
-This is a research priority ordering, not a portfolio weight ranking:
+**Verdict: do not add SIBN at the 7 December reference price.** Retain it as a valid value/quant candidate, but require a better entry valuation or fresh evidence of normalized cash generation, falling net debt and sustainable dividends before allocating capital.
 
-1. **SIBN** — best combination of quant confirmation and apparent valuation; finish normalized FCF and commodity/tax sensitivity. Compare directly with LKOH and TATN before choosing an oil exposure.
-2. **CNRU** — strongest diversification and operating-quality challenger; determine whether normalized cash yield compensates for its growth multiple.
-3. **DOMRF** — benchmark against SBER, not as a separate unrelated opportunity. Capital buffer and overlap are central.
-4. **FLOT** — attractive recent recovery, but through-cycle shipping economics and CAPEX must be reconstructed.
-5. **FESH** — do not allocate while consolidated EBITDA/margins are deteriorating unless a clear, evidenced turnaround case emerges.
+## 4. CNRU — Cian
 
-This ordering can change after synchronized valuation, scenario work and portfolio risk analysis. It is not a Buy/Hold/Sell list.
+### 4.1 Operating business
 
-## 5. Position sizing: no fixed percentage and no rank-to-weight mapping
+9M26 issuer results show:
 
-A 5% weight was an initial heuristic accepted for the first portfolio loading. It was not derived from expected return, volatility, stress loss, liquidity or portfolio optimization. It is retired as a default sizing rule.
+- Revenue RUB 13.069bn, +18.9% y/y.
+- Adjusted EBITDA RUB 4.159bn, +50.7%; margin 31.8% versus 25.1%.
+- Net profit RUB 2.997bn, +45.3%.
+- Operating cash flow RUB 3.671bn, down 1.9%; cash and equivalents RUB 3.656bn.
+- Main-business revenue grew 20.1%. Listing revenue grew 14.5% while the number of listings fell 3.3%; revenue per listing grew 18.3%. Lead-generation revenue grew 18.2% while paid leads grew only 1.0%; revenue per lead grew 17.0%. Media-ad revenue grew 34.0%.
 
-Position size is an output of a portfolio-level constraint problem:
+This is evidence of pricing/monetization power and operating leverage, not broad volume expansion. The primary housing market remained weak: transactions in Moscow and St Petersburg fell 16% over nine months, while secondary-market transactions rose 5%. The platform has diversified monetization, but a long period of high mortgage rates and weak primary-market turnover remains a demand risk.
 
-1. Estimate each candidate's forward total-return distribution relative to the actual forward SBMM return, including fees, taxes and dividends.
-2. Translate the candidate's bull/base/bear economics into portfolio P&L, not just standalone share-price upside.
-3. Estimate covariance and common-factor exposure against existing spot positions and futures. Use historical data as a risk estimate, not as a substitute for economic stress.
-4. Apply explicit liquidity, free-collateral and stressed-margin constraints to the unified capital pool.
-5. Choose the exposure that improves expected portfolio outcome while remaining inside the agreed drawdown and stress-loss capacity.
+The quality of profit growth is mixed. Q3 net profit fell 9.8% y/y because financial income fell sharply. 9M net profit growth also benefits from the absence of the prior-year RUB 586m FX loss. Operating cash flow is the better measure: subtracting RUB 567m of interest received and RUB 243m of capex gives a rough 9M FCF proxy of RUB 2.861bn, or around RUB 3.8bn annualized. This is a screening proxy, not normalized FCF.
 
-For a candidate with weight change w_i, the incremental portfolio variance contribution depends on the existing portfolio covariance vector, not a universal position cap. A standalone volatility target or equal-weight convention is not sufficient.
+Cash fell from RUB 6.12bn at year-end 2025 to RUB 3.656bn after RUB 4.633bn of dividends and RUB 1.224bn of buybacks. The company has a light-capital, net-cash business, but recent shareholder distributions exceeded operating cash flow after capex and consumed part of the cash reserve.
 
-The existing -15% / -25% / -30% drawdown guide is an intervention protocol, not an automatically available loss budget for each new position. Do not divide those thresholds among names or reverse-engineer a position size from them without an explicit portfolio risk budget.
+Sources: https://corp.cian.ru/news/press-reliz-cian-q3-2026-financial-results-rus ; https://ir.ciangroup.ru/ru/press-center/press-releases/tsian-prodolzhaet-obespechivat-rost-i-narashchivat-rentabilnost-vyruchka-tsiana-vyrosla-na-16-a-rent/
 
-A numerical position size cannot be honestly finalized from the current record because actual holdings, futures exposures/notional, current NAV, reserved/free collateral and the acceptable incremental stress-loss budget have not been reconfirmed. This is a genuine missing input, not a reason to insert another round number.
+### 4.2 Standalone valuation
 
-## 6. Next execution tasks
+Using the 7 December 20:28 market reference of RUB 828.80 and 77.670m issued shares:
 
-1. Close SIBN normalized FCF, tax, netback, CAPEX and leverage bridge; compare directly with LKOH/TATN on a common oil-price/FX/export scenario.
-2. Close CNRU normalized FCF yield and downside case; compare with SBMM on the same horizon.
-3. Build DOMRF capital and credit stress bridge and compare directly with SBER.
-4. Reconcile FLOT trailing P/E with 9M adjusted profit and normalize fleet CAPEX/freight rates.
-5. Keep FESH on a watch gate until consolidated EBITDA/margins recover or new evidence explains the divergence.
-6. Generate the equity covariance/volatility/drawdown snapshot from the existing adjusted-price database. Do not rerun RS validation.
-7. Reconcile the candidate comparison against actual portfolio positions, futures and collateral before assigning weights.
+- Implied equity value: approximately RUB 64.36bn.
+- Less cash of RUB 3.656bn: enterprise value approximately RUB 60.70bn.
+- Annualized 9M adjusted EBITDA: approximately RUB 5.55bn; EV/adjusted EBITDA approximately 10.9x.
+- Annualized 9M net profit: approximately RUB 4.00bn; P/E approximately 16.1x.
+- Annualized conservative FCF proxy of roughly RUB 3.8bn implies an equity FCF yield around 5.9%.
 
-## Sources and data notes
+At the offer price of RUB 993.05, the implied equity value is RUB 77.13bn, EV around RUB 73.47bn, EV/annualized adjusted EBITDA around 13.3x and P/E around 19.3x. The offer price therefore includes a substantial strategic/control premium; it is not justified by current cash yield alone. Long-term value depends on sustained monetization growth, pricing power, new transactional products and potential strategic synergies.
 
-- Gazprom Neft 9M26 results and financial statements: https://www.kommersant.ru/doc/9144503 and https://www.e-disclosure.ru/portal/files.aspx?id=347&type=4
-- Gazprom Neft operating/valuation discussion, 5 Dec 2026: https://frontier.eninvs.com/region/ru/article/sibn-q32026?lang=ru
-- FESCO 1H26 issuer results: https://www.fesco.ru/ru/press-center/news/finansovye-i-operatsionnye-rezultaty-deyatelnosti-transportnoy-gruppy-fesco-za-shest-mesyatsev-2026-/
-- FESCO consolidated reporting list: https://www.e-disclosure.ru/portal/files.aspx?id=83&type=4
-- DOM.RF 9M26 results: https://mec-analytics.ru/media/news/dom-rf-publikuet-operatsionnye-rezultaty-za-devyat-mesyatsev-2026-po-msfo and https://www.e-disclosure.ru/portal/files.aspx?id=3196&type=4
-- DOM.RF 7 Dec price/capitalization reference: https://finance.mail.ru/currency/moex/domrf/
-- Cian 9M26 issuer results: https://corp.cian.ru/news/press-reliz-cian-q3-2026-financial-results-rus
-- Cian 7 Dec price/capitalization reference: https://finance.mail.ru/currency/moex/cnru/
-- Sovcomflot 9M26 issuer results: https://www.sovcomflot.ru/media/press_releases/item135499.html
-- Sovcomflot 9M26 reporting: https://e-disclosure.ru/portal/files.aspx?id=11967&type=4
-- Sovcomflot 7 Dec market reference: https://investfunds.ru/stocks/Sovcomflot/1/
+### 4.3 The T-Technologies voluntary offer — dominant near-term driver
 
-The data above is a first-pass screen. Before a final allocation, all prices, share counts, market caps, reporting periods, adjusted earnings definitions and valuation denominators must be synchronized to one valuation date and checked against primary filings.
+On 24 November Cian received a voluntary offer from T-Technologies to buy between 50% plus one share and 100% of the company for **RUB 993.05 per share**. The offer is cash-only, has a minimum tender threshold of 38,835,246 shares (50% plus one), and the buyer has no obligation to purchase if the threshold is not reached. The offer deadline is 24 February 2027. Payment is due within 17 days after the acceptance period; T-Bank provided a bank guarantee for the full offer value.
 
+On 7 December Cian's board recommended that shareholders accept the offer and said the price was fair and reasonable. The board's recommendation was prepared by a committee of three independent directors with White Square and B1 as legal and financial advisers. Importantly, the board also stated that the offer does not disclose T-Technologies' plans for Cian or its employees.
 
-## 7. Valuation cross-check from synchronized 7 December market references
+At the 7 December 20:28 market reference of RUB 828.80:
 
-The following are rough derived checks, not final fair values. They are useful for rejecting misleading headline comparisons.
+- Gross upside to RUB 993.05 if the offer completes: **+19.8%**.
+- From 7 December to the 24 February deadline plus the maximum 17-day payment period is about 96 days.
+- SBMM at the observed 90-day annualized rate of 14.85% would compound to about **+3.7%** over 96 days.
+- The offer is therefore attractive only if completion probability is high enough relative to the downside if it fails.
 
-| Ticker | Approx. market cap | Earnings / cash-flow cross-check | What the number does and does not say |
-|---|---:|---|---|
-| SIBN | RUB 2.3–2.4tn | EV/EBITDA about 3.2x on a 30 Nov LTM comparison; 9M26 attributable profit annualizes to roughly RUB 660bn, implying a crude run-rate P/E around 3.6x | Cheap on current-cycle earnings. The denominator is exposed to oil prices, FX, tax and a low prior-year base; do not call the run-rate sustainable. |
-| FESH | RUB 216bn | EV around RUB 234bn using 1H net debt; annualized 1H26 EBITDA around RUB 26.2bn gives a rough EV/EBITDA near 8.9x | Expensive relative to the current EBITDA base while EBITDA fell 34% y/y. Annualization is only a screen and seasonality may distort it. |
-| DOMRF | RUB 380.5bn | Indicative P/B about 0.74x on RUB 515.8bn group capital; annualized 9M net profit gives P/E around 3.3x | Looks similar to SBER on headline P/B/P/E, not clearly cheaper. DOMRF's lower free float, more concentrated loan book and thinner capital buffer weaken the case for switching from SBER. |
-| CNRU | RUB 63bn | P/E around 16.5x; EV/adjusted EBITDA roughly 10.7x using 9M EBITDA annualized and RUB 3.66bn cash; operating cash flow less interest received and capex implies a rough 9M FCF proxy near RUB 2.86bn, or around 6.1% annualized equity FCF yield | Quality/growth is real, but the valuation requires durable growth. The FCF proxy is not a normalized steady-state yield and excludes no future working-capital or investment needs. |
-| FLOT | RUB 187bn | 9M adjusted profit RUB 30.8bn annualizes to roughly RUB 41bn and a crude run-rate P/E near 4.5x; vendor trailing P/E is 14.2x | The gap is a warning about the earnings period, not proof that one provider is wrong. The 9M recovery follows a loss-making comparison period; through-cycle normalized profit and fleet CAPEX remain unresolved. |
+The offer-success probability required to beat the SBMM benchmark, before tax and transaction costs, is:
 
-### Calculations and caveats
+| Failure-price scenario | CNRU return if offer fails | Required offer-success probability |
+|---|---:|---:|
+| RUB 768.20 — implied 5 November pre-announcement close | -7.3% | 40.6% |
+| RUB 722.00 — 1 December close | -12.9% | 50.7% |
+| RUB 685.00 — 2 December intraday low | -17.4% | 56.7% |
 
-- **FESH:** enterprise value screen = market capitalization RUB 216bn + consolidated net debt RUB 18.4bn. Annualized EBITDA = 2 × 1H26 EBITDA RUB 13.12bn. The resulting roughly 8.9x EV/EBITDA is not a formal forecast; it simply shows that the stock is not obviously cheap on the latest operating base.
-- **DOMRF:** P/B uses market capitalization around RUB 380.5bn divided by reported group capital around RUB 515.8bn. P/E annualizes 9M net profit of RUB 86.3bn. This compares imperfectly with provider P/E and book values, so it is a screening ratio only.
-- **CNRU:** operating cash flow of RUB 3.671bn includes RUB 567m of interest received. Subtracting that interest income and RUB 243m of capex gives a rough 9M operating FCF proxy around RUB 2.86bn. Annualizing it mechanically is a screening device, not a forecast.
-- **FLOT:** 9M adjusted net profit is not a stable earnings base because 9M25 was loss-making. The run-rate P/E is shown only to expose the denominator mismatch with the trailing provider metric.
-- **SIBN:** the 3.2x EV/EBITDA comparison uses a dated external LTM methodology; the 9M annualized P/E is a separate rough calculation. They should not be mixed into one synthetic multiple.
+These are break-even thresholds, not estimated probabilities. They assume the share is held through the offer process and paid at the stated price if the threshold is met. Actual return will differ with execution price, fees, tax, settlement timing and any change in the market price.
 
-## 8. Updated marginal interpretation
+### 4.4 What determines whether the offer succeeds
 
-1. **SIBN is the strongest value/quant combination**, but the valuation advantage is conditional on normalized taxes, netback, CAPEX and debt. It is the first energy candidate to complete, not an automatic allocation. Compare against LKOH and TATN before selecting any oil exposure.
-2. **CNRU is the strongest diversification/quality candidate**, but at roughly 16.5x earnings and around 10.7x annualized adjusted EBITDA it needs sustained growth and cash conversion to beat SBMM over the relevant horizon. It is not a deep-value substitute for cash.
-3. **DOMRF does not currently displace SBER.** Its headline ROE and valuation are similar, while its capital buffer, business concentration and free float are less attractive. It is a useful bank peer and stress comparator, not an independent new risk bucket.
-4. **FLOT has a potentially attractive earnings recovery**, but the gap between normalized and current run-rate earnings is too wide to size before fleet CAPEX, sanctions/insurance and freight-rate normalization.
-5. **FESH is not currently supported by fundamentals at the same strength as its RS rank.** Its latest consolidated EBITDA decline and rough current EV/EBITDA screen argue against capital allocation until operating economics recover or the market is demonstrably discounting a temporary trough.
+The minimum tender threshold is the main unresolved variable.
 
-No candidate has yet been shown, on a fully synchronized forward total-return and whole-portfolio risk basis, to dominate SBMM. This is not a final no-trade decision; it identifies exactly which missing economic bridges prevent a defensible marginal allocation.
+On 27 November, Cian disclosed new holders with 21.97% and 21.41%, together 43.38%. Earlier large holders exited. Vedomosti reported an approximately 40% free float, a 11.88% employee incentive reserve held through Cian Investments Limited, and 2.54% already bought back by a Cian subsidiary as of 30 September. T-Technologies had no shares in Cian or its affiliates when the offer was announced, and its CFO had said the group wanted control rather than a minority investment.
 
+If both new large holders tender, they provide 43.38% and the buyer needs another 6.62% from other holders. If they do not tender, the offer depends much more heavily on the remaining free float and the treatment/participation of the employee reserve and repurchased shares. Public sources reviewed for this decision do not establish the intentions of the two new holders or confirm that enough shares have been committed.
 
-## 9. SBMM opportunity-cost anchor — 2026-12-07
+The board recommendation and bank guarantee reduce price-fairness and payment risk. They do **not** solve the tender-threshold risk. A recommendation to accept is not evidence that enough shareholders will accept.
 
-A same-date money-market comparison reports SBMM annualized price growth of **13.76% over 30 days**, **14.85% over 90 days**, and **15.45% over 12 months**. The CBR key rate was 14.0%. The 30–90 day figures are a current carry proxy, not a guaranteed forward yield; actual return will move with money-market rates and fund tracking. For this review, use approximately **13.8–14.9% annualized after fund costs but before personal tax** as the current SBMM opportunity-cost range, then adjust for the user's tax situation and any collateral/liquidity value. Do not compare a stock's accounting earnings yield directly with SBMM as if they were equivalent returns.
+Sources: https://ir.ciangroup.ru/ru/press-center/press-releases/tsian-poluchil-dobrovolnoe-predlozhenie-t-tekhnologiy-o-priobretenii-aktsiy-kompanii-i-naznachil-dat/ ; https://corp.cian.ru/news/press-reliz-o-rekomendatsii-1 ; https://www.vedomosti.ru/investments/articles/2026/11/24/1414850-t-tehnologii-tsianu-ofertu ; https://corp.cian.ru/news/tsian-informiruet-ob-izmenenii-v-sostave-osnovnykh-aktsionerov
 
-### Earnings/cash-yield sanity check versus SBMM
+### 4.5 Verdict
 
-| Candidate | Rough current earnings/cash-flow yield | What must happen to beat SBMM |
-|---|---:|---|
-| SIBN | 9M attributable profit annualized / market cap ≈ 28% | The current profit run rate could fall by roughly half before the simple earnings yield approaches the SBMM carry range. But earnings yield is not distributable cash or expected share return; tax/netback/CAPEX and Gazprom control still matter. |
-| DOMRF | 9M net profit annualized / market cap ≈ 30% | The earnings base could also normalize substantially and still show a high accounting yield. The key constraint is whether capital adequacy and asset quality allow that earnings stream to be retained/distributed. |
-| FLOT | 9M adjusted profit annualized / market cap ≈ 22% | A roughly 35–40% normalization in the current adjusted profit run rate brings the simple yield toward the SBMM range. The earnings cycle and replacement CAPEX make this normalization risk central. |
-| CNRU | Rough normalized 9M FCF proxy annualized / market cap ≈ 6% | Current cash yield alone is far below SBMM. It needs sustained growth, operating leverage and/or valuation expansion to compensate; this is a growth investment, not a carry substitute. |
-| FESH | Annualized 1H EBITDA / enterprise value ≈ 11% before interest, tax and CAPEX | Even EBITDA yield is below the SBMM carry proxy before equity-holder cash costs. With EBITDA down 34%, it currently fails the marginal carry screen absent a credible turnaround or materially lower entry price. |
+**CNRU is the stronger near-term candidate than SIBN only as a conditional event-driven position.** Its operating business is good enough to support a standalone growth thesis, but current valuation already prices in durable growth and the offer price is a control premium. The event spread is attractive on paper, but the public evidence does not establish a sufficiently high probability of crossing the 50%+1 threshold.
 
-The ratios are deliberately labeled as sanity checks. Earnings yield is not total shareholder return; the bank profit yields are especially sensitive to capital retention and regulatory requirements, while shipping/oil earnings are cyclical. This comparison does, however, show why CNRU and FESH need stronger growth/turnaround evidence, while SIBN, DOMRF and FLOT warrant deeper normalization work.
+At the current reference price, the relevant hurdle is not “the board recommends acceptance”; it is whether the offer-success probability is credibly above roughly 51% under the RUB 722 failure case, and preferably above 57% under the RUB 685 stress case. No such probability can be responsibly assigned from the available public evidence.
 
-Source for SBMM dated performance: https://long-short.ru/fondy-denezhnogo-rynka (data dated 2026-12-07). The current 30/90-day run rates are more relevant to the marginal decision than trailing 12-month performance, but neither is a guaranteed future return.
+**Verdict: do not buy CNRU solely for the offer at the current price.** Reopen only if there is credible disclosure/confirmation of tender commitments from the large holders or the market price widens the spread enough to compensate for the unresolved threshold risk. If the offer succeeds, the event return is clear; if it fails, the loss can erase several months of SBMM carry.
 
+## 5. Unified portfolio decision
 
-## 10. Energy candidate comparison: SIBN versus LKOH and TATN
+| Use of the next unit of capital | Decision |
+|---|---|
+| SBMM | Retain as the marginal-capital baseline for now |
+| SIBN | No add at current reference price; base-case return does not clear the cash hurdle by enough |
+| CNRU | No offer-driven add until the tender-threshold probability is supported by evidence |
+| SBLB | Existing working thesis remains unchanged; do not reopen without a material macro/curve/ETF trigger |
+| SBER | Existing holding only; this sprint does not reopen its valuation bridge |
 
-SIBN cannot be selected simply because it leads the quant list. The existing seven-name work already contains two energy alternatives:
+This is a final **no-new-allocation** decision for this sprint, not an unfinished research placeholder. It is based on two completed candidate reviews and an explicit SBMM hurdle. It does not imply that SBMM is a permanent target weight.
 
-| Dimension | SIBN | LKOH | TATN |
-|---|---|---|---|
-| Quant evidence | RS #1, Ridge #2 | Ridge #3, no RS TOP10 | RS #5, Ridge #1 |
-| Latest momentum in existing report | 20/60 sessions negative; 120 positive | 20 negative; 60/120 positive | 20/60 negative; 120 mildly positive |
-| Valuation reference | EV/EBITDA about 3.2x LTM; 9M profit run-rate yield high but cyclical | 2026E EV/EBITDA about 1.9x; P/FCF about 6.4x | 2026E EV/EBITDA about 1.9x; P/FCF about 10.9x |
-| Balance-sheet/cash evidence | Net debt RUB 1.889tn; about 1.4x LTM EBITDA; 9M CAPEX RUB 641.6bn | Net cash RUB 342.7bn; 1H26 FCF RUB 550.9bn; CAPEX down 38.2% y/y | Net cash RUB 133.4bn; 1H26 FCF RUB 145.5bn |
-| Main normalization problem | Tax/netback, CAPEX and debt trajectory | Sustaining CAPEX, realized netback, overseas assets and access | Comparable IFRS data, CAPEX/FCF and export/refining economics |
+No position size is assigned because current holdings, NAV, futures exposure, free/reserved collateral and portfolio stress capacity remain unconfirmed. The old 5% heuristic is not reused.
 
-**Interpretation:** LKOH is cheaper on the currently reported conventional multiples and has a stronger net-cash position, but the valuation depends on normalized sustaining CAPEX, realized netback and overseas asset access. SIBN has stronger quant confirmation and a more visible 9M26 earnings rebound, but carries higher net debt and its Q3 margin benefited from tax timing. TATN has the weakest current FCF case of the three despite a high Ridge rank.
+## 6. Reopening triggers
 
-The current evidence therefore does **not** establish SIBN as the best energy allocation. It establishes SIBN as the strongest quant-led energy candidate to underwrite. The final choice must be made on a common oil-price, export-discount, FX, tax, CAPEX and sanctions scenario, with normalized FCF and whole-portfolio factor exposure. No separate SIBN position should be added before that comparison is closed.
+**SIBN**
+- Verified cash remaining after capex and construction-financing obligations improves materially.
+- Net debt stops rising and begins to fall.
+- Tax/netback and export economics support normalized EBITDA rather than one-quarter tax relief.
+- A lower entry price creates a clear forward total-return premium to SBMM.
+
+**CNRU**
+- Public, verifiable tender commitments from the two new large holders or other evidence that the 50%+1 threshold is likely to be reached.
+- Confirmation of regulatory/offer mechanics and settlement timetable from the official offer materials.
+- A wider market spread that increases expected return enough to cover the failure downside.
+
+## 7. Research-process boundaries
+
+- Existing RS validation is accepted as completed evidence and is not rerun.
+- Ridge OOS/model/features/monitoring are not changed in this sprint.
+- No SBMM price history exists in the equity dataset; the SBMM hurdle is sourced externally and calculated only for the stated horizon.
+- The T series is known to contain an unadjusted reverse split. Its historical return and drawdown metrics are invalid. This is logged as a research/data-quality process failure; no data correction or model rerun is authorized in this sprint. The reason the corporate action escaped detection remains unknown and must not be invented.
