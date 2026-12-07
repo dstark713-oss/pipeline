@@ -56,6 +56,17 @@ def open_readonly(path):
     return conn
 
 
+def _linear_quantile(values, fraction):
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * fraction
+    lower = math.floor(position)
+    upper = math.ceil(position)
+    if lower == upper:
+        return ordered[lower]
+    weight = position - lower
+    return ordered[lower] * (1.0 - weight) + ordered[upper] * weight
+
+
 def close_return_outliers(rows, threshold=8.0):
     values = []
     for previous, current in zip(rows, rows[1:]):
@@ -68,19 +79,36 @@ def close_return_outliers(rows, threshold=8.0):
         values.append((current["candle_time"], log_return / math.sqrt(elapsed), log_return))
     if len(values) < 100:
         return []
+
     scaled = [v[1] for v in values]
     center = statistics.median(scaled)
     mad = statistics.median(abs(x - center) for x in scaled)
-    if mad <= 1e-12:
-        return []
+
+    # MAD can be exactly zero for discrete or symmetric samples when the
+    # median lands on one of two repeated modes (e.g. alternating +/- returns).
+    # Fall back to the interquartile range rather than silently suppressing
+    # every outlier in an otherwise variable series.
+    if mad > 1e-12:
+        robust_scale = mad / 0.67448975
+        scale_method = "MAD"
+    else:
+        q1 = _linear_quantile(scaled, 0.25)
+        q3 = _linear_quantile(scaled, 0.75)
+        iqr = q3 - q1
+        if iqr <= 1e-12:
+            return []
+        robust_scale = iqr / 1.3489795
+        scale_method = "IQR_FALLBACK"
+
     candidates = []
     for stamp, value, raw_return in values:
-        robust_z = 0.67448975 * (value - center) / mad
+        robust_z = (value - center) / robust_scale
         if abs(robust_z) >= threshold:
             candidates.append({
                 "candle_time": stamp,
                 "close_log_return_pct": (math.exp(raw_return) - 1.0) * 100.0,
                 "robust_z": robust_z,
+                "scale_method": scale_method,
             })
     return sorted(candidates, key=lambda x: abs(x["robust_z"]), reverse=True)
 
