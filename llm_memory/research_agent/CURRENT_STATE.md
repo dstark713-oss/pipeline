@@ -1,6 +1,6 @@
 # Current Research State
 
-**As of:** 2026-12-07
+**As of:** 2026-12-08
 
 ## Active operational object
 
@@ -175,3 +175,31 @@ Execution costs must also be modeled honestly. If historical slippage/execution 
 Multiple-testing correction and slippage correction are separate controls: the former adjusts statistical inference for a family of tests; the latter adjusts economic/portfolio results for execution friction. Both belong in the research process, at their relevant stages.
 
 Current audit remains the active gate. Finish classifying concrete source anomalies first; do not jump to processing or EDA until the audit is closed. User runs local scripts; agent must not claim tests or DB diagnostics were run unless actual output is observed.
+
+
+## Audit correction and detailed diagnostics implementation (2026-12-08)
+
+The user explicitly accepts the first-cycle daily-bar timing approximation to preserve historical depth: use fully completed daily candles on a date-based decision grid despite different actual close times/availability across MOEX, US cash indices and crypto. This is a deliberate simplification, not a claim that timestamps prove exact point-in-time availability and not an audit blocker. Preserve source timestamps and disclose the approximation. Quantify its impact later with a documented timing-lag/cutoff correction or sensitivity analysis. Do not demand intraday data now.
+
+Execution/slippage: if historical execution data are unavailable or inadequate, build a transparent scenario-based model ourselves. Where possible separate fees, spread, slippage, market impact and partial/failed fills. Use plausible scenarios and sensitivity analysis, not an arbitrary single bps figure presented as observed fact. Multiple-testing correction (statistical false-discovery control) and execution-cost/slippage modeling (economic implementation friction) are separate required controls.
+
+The prior focused report at `data/gm_dataset/audit_details.md` is superseded by the new report path:
+`docs/research/global_macro_trading/reports/data_quality_diagnostics.md`.
+
+Expanded read-only diagnostic:
+- Code: `scripts/global_macro_research/downloads/diagnose.py`.
+- Tests: `scripts/global_macro_research/downloads/tests/test_diagnose.py`.
+- Default report: `docs/research/global_macro_trading/reports/data_quality_diagnostics.md`.
+- It groups every OHLC-bound violation by constraint and includes full source_payload/candle_end; lists every commodity-futures NULL OHLC row; groups DXY NULL payload signatures and lists all non-Sunday exceptions; reports compressed absent weekday ranges for commodity futures and DXY as unconfirmed candidates; lists all MOEX weekend observations with source payload; includes US13W non-positive observations and partial MOEX proxy rows with payload; and retains corrected crypto weekend coverage.
+- SQLite is opened read-only and raw data are not changed.
+- Human-readable material belongs under `docs/research/global_macro_trading/`; machine-readable datasets/outputs and SQLite belong under `data/`.
+
+Latest implementation commits:
+- Agent CONTEXT accepted assumptions: `c8082c8662a33f34aff5827bb88f013bdc176de2`.
+- Agent CURRENT_STATE accepted assumptions: `d1874e023c215a52173a794e0cb4dfc1f24aab06`.
+- Expanded diagnostics: `9d186e23585f1c9ec5d10201c7c37b19f6692d12`.
+- Diagnostic tests: `7bb2e7bdd2a346986d32ab8bc74537382a9e8344`.
+- Download README: `7601cdd2c34158749e28a14dbbcd62f4a8533901`.
+- Research journal: `27d421e5215135e4889423b3c6212c71029286de`.
+
+The agent has inspected the implementation but has NOT executed the unit tests or the user's local SQLite diagnostic. User must pull, run tests and diagnostic, then push the generated Markdown report. Do not claim runtime verification or close the audit before inspecting that report.
