@@ -12,7 +12,7 @@ if str(DOWNLOAD_DIR) not in sys.path:
     sys.path.insert(0, str(DOWNLOAD_DIR))
 
 from diagnose import diagnose, weekday_gaps
-from downloader import connect_db, register_instrument, CRYPTO_INSTRUMENTS, MOEX_INSTRUMENTS
+from downloader import connect_db, register_instrument, CRYPTO_INSTRUMENTS, MOEX_INSTRUMENTS, YAHOO_INSTRUMENTS
 
 
 class FocusedDiagnosticsTests(unittest.TestCase):
@@ -35,6 +35,17 @@ class FocusedDiagnosticsTests(unittest.TestCase):
                         json.dumps({"begin": "2000-01-08", "end": "2000-01-08T23:59:59", "vendor": "test"}),
                     ),
                 )
+                for instrument_id, stamp in (("US10Y", "2020-01-20 05:00:00"), ("VIX", "2020-01-20 05:00:00")):
+                    item = next(x for x in YAHOO_INSTRUMENTS if x.instrument_id == instrument_id)
+                    register_instrument(conn, item)
+                    conn.execute(
+                        """INSERT INTO candles (
+                            instrument_id, timeframe, candle_time, candle_end,
+                            open, high, low, close, volume, turnover, is_partial,
+                            source_payload, fetched_at_utc
+                        ) VALUES (?, '1d', ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, ?, 'test')""",
+                        (instrument_id, stamp, json.dumps({"Open": None, "High": None, "Low": None, "Close": None, "Volume": 0.0})),
+                    )
                 conn.commit()
             finally:
                 conn.close()
@@ -51,6 +62,9 @@ class FocusedDiagnosticsTests(unittest.TestCase):
             self.assertIn('"vendor": "test"', report)
             self.assertIn("MOEX weekend observations with source payload", report)
             self.assertIn("Corrected crypto weekend coverage", report)
+            self.assertIn("US yield-index and VIX NULL OHLC rows", report)
+            self.assertIn("US10Y: 1 NULL OHLC rows", report)
+            self.assertIn("VIX: 1 NULL OHLC rows", report)
 
     def test_weekday_gaps_are_compressed_without_claiming_exchange_holidays(self):
         rows = [
