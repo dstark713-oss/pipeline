@@ -137,22 +137,19 @@ The user approved simplifying BTC/ETH historical ingestion to Yahoo Finance only
 - Test command: python -m unittest discover -s scripts/global_macro_research/downloads/tests -v.
 - Local outputs (not Git): data/gm_dataset/audit_report.md and data/gm_dataset/audit_report.json.
 - The auditor does not modify SQLite. It checks schema/universe/metadata/duplicate keys/timeframes, latest download-run statuses, coverage, timestamps, OHLCV anomalies, robust close-return outlier candidates (MAD screen), partial rows, weekend bars and candidate missing weekdays.
-- User-approved timing assumptions: different daily close times are accepted; no same-date close synchronization is required. Preserve crypto weekend bars; do not synthesize closed-market candles or zero returns. Future processing must use market decision calendars and explicit point-in-time availability cutoffs. Monday crypto features may include accumulated Friday-close-to-latest-completed-weekend-candle movement only when available before the decision.
+- User-approved timing assumptions: different daily close times are an accepted first-cycle simplification. Use fully completed daily candles on a date-based decision grid despite actual close-time mismatch, to preserve free historical depth. This is not a claim of exact availability and is not an audit blocker. Preserve raw timestamps and disclose the assumption; quantify timing-lag impact later with a separate correction/sensitivity analysis. Preserve crypto weekend bars; do not synthesize closed-market candles or zero returns. Do not impose an intraday feed or exact availability cutoff as a prerequisite for the first cycle.
 - Important limitation: Yahoo daily timestamps are stored after UTC conversion without a dedicated original exchange-timezone/session-close field. MOEX begin/end are retained as returned. Daily OHLC cannot reconstruct exact intraday synchronization.
 - Weekday gaps are review candidates, not confirmed missing sessions, because official holiday/special-session calendars are not yet integrated.
-- No local tests or real SQLite audit have been run by the Research Agent. Do not mark the audit phase complete until the user returns the local output and findings are reviewed.
+- User ran the first audit locally and pushed the detailed first-pass report to `docs/research/global_macro_trading/reports/audit_details.md`; the Research Agent reviewed it. This is user-run evidence, not agent runtime verification. A deeper source-payload diagnostic is now being prepared; do not mark the audit phase complete until that report is reviewed.
 
 
 ## Focused global macro data diagnostics (2026-12-08)
 
-A second-pass read-only diagnostic is implemented at `scripts/global_macro_research/downloads/diagnose.py`. It writes only a human-readable Markdown report to `data/gm_dataset/audit_details.md`; no JSON review is required from the user.
+The initial second-pass diagnostic implementation was superseded. The current read-only diagnostic writes the human-readable report to `docs/research/global_macro_trading/reports/data_quality_diagnostics.md`; machine data and SQLite remain under `data/`.
 
-It lists concrete OHLC-bound violations, NULL OHLC rows, US13W zero/negative levels, partial MOEX proxy rows, MOEX/DXY weekend observations, and corrected BTC/ETH weekend date-presence coverage with the denominator restricted to target-market Mondays after each crypto series begins. Treasury yield indices are explicitly treated as levels: use absolute changes in percentage points/basis points rather than percentage returns. Negative yield levels are not automatically classified as invalid.
+It now groups OHLC-bound violations by exact constraint with full source_payload/candle_end; lists all commodity-futures NULL OHLC rows; groups DXY NULL payload signatures and all non-Sunday exceptions; reports compressed weekday-gap candidates; lists all MOEX weekend rows with source payload; and includes US13W non-positive observations, partial rows and corrected BTC/ETH weekend date-presence coverage. Treasury yield indices are explicitly treated as levels: use absolute changes in percentage points/basis points rather than percentage returns. Negative yield levels are not automatically classified as invalid.
 
-The script opens SQLite read-only and never repairs or changes source candles. Unit tests were added but have not been executed by the Research Agent. User runs:
-`python -m unittest discover -s scripts/global_macro_research/downloads/tests -v`
-then
-`python scripts/global_macro_research/downloads/diagnose.py`.
+The script opens SQLite read-only and never repairs or changes source candles. Unit tests were added but have not been executed by the Research Agent. User runs the unit-test suite, then `python scripts/global_macro_research/downloads/diagnose.py`. The generated report is pushed under docs/research/global_macro_trading/reports/ for agent review.
 
 Do not mark the audit phase complete until the resulting concrete rows are classified.
 
