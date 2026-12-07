@@ -207,3 +207,23 @@ Documentation alignment commits:
 - Architecture: `1eb9b758a6c43a80a5b69c66092d1b35c4c34f1a`.
 - Program README: `b1db4a11aed64c343070a3cf20260b9e69c5d26a`.
 - Current-state stale-path correction: `b300fa123e638f0287b6382086c3bccd139a6aa2`.
+
+
+## Detailed audit report review and follow-up (2026-12-08)
+
+Reviewed pushed report `docs/research/global_macro_trading/reports/data_quality_diagnostics.md` (generated 2026-12-07). Preliminary classification:
+- BTC/ETH weekend date presence: 100% across eligible Mondays for all three target markets; this is date-presence only.
+- DXY: 1,927 identical all-null Sunday placeholders plus 48 non-Sunday NULL dates (mostly holiday/closure-like dates, including 2001-09-11 to 2001-09-13). Exclude NULL rows; never forward-fill.
+- Commodity NULL OHLC: Brent 58, Gold 83, Copper 79. All-null payloads and zero volume. Brent has a consecutive weekday NULL run 2009-04-15 through 2009-04-30 (12 weekdays); treat as source gap, not holiday or fill candidate without confirmation.
+- MOEX OHLC-bound violations: IMOEX 14, mostly tiny precision differences, but 3 >1 point and one 0.28; RGBI 50, mostly <=0.10 but 3 >1. Raw values stay unchanged. Do not rely on these rows for OHLC-range features without quality masking/tolerance; close-only use requires separate validation.
+- Yahoo continuous futures OHLC violations: Brent 69, Gold 441, Copper 300, concentrated in older data. Range-based features should not use these raw OHLC fields until source/roll anomalies are resolved. Close-only use remains subject to continuity and roll checks.
+- MOEX weekend rows are not inherently erroneous. Official MOEX sources document special weekend/holiday sessions and weekend stock trading from 2025-03-01; IMOEX2 is used for weekend index calculation from 2025-06-28, while official IMOEX close remains the 18:50 value. Preserve rows but do not merge weekend ticker semantics blindly.
+- Current-date MOEX futures-proxy rows are flagged partial by downloader rule `candle_date >= date.today()`; conservatively exclude them from completed-bar analysis until the next-day refresh.
+- US13W has nine non-positive observations in March 2020; 2020-03-25 High=3.39 is a conspicuous anomaly candidate. Do not infer the full series is invalid.
+
+Important: the first detail report did not expand NULL OHLC records for US10Y, US5Y, US13W and VIX (first-pass counts: 31, 31, 31 and 331). Follow-up implementation now includes these in the diagnostic and inventory:
+- `scripts/global_macro_research/downloads/diagnose.py` commit `e5ea38a90f750fe439705fb720726482def667d8`.
+- Tests commit `e1dbd209cf379e032b85c6d0dc9f96543024fe93`.
+- README commit `3e311bb747893936685180d1820ac42bd59be4b0`.
+
+Next action: user pulls, runs full unit tests and regenerates `docs/research/global_macro_trading/reports/data_quality_diagnostics.md`, then pushes it. Do not close the audit until the expanded US yields/VIX NULL rows are reviewed. No unit test or local SQLite run has been executed by the Research Agent.
