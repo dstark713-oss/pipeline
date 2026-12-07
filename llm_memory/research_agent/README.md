@@ -1,6 +1,6 @@
 # Research Agent Context
 
-**Last consolidated:** 2026-12-06
+**Last consolidated:** 2026-12-08
 
 This directory contains the compact operating context for the Research Agent. It is not a transcript or experiment archive. Detailed research history lives in `docs/research/RESEARCH_JOURNAL.md`; experiment designs and result reports remain beside their code.
 
