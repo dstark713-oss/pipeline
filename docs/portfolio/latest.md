@@ -1,4 +1,6 @@
-# Portfolio review — reproducible first-pass diagnostics
+# Portfolio review — superseded first-pass diagnostics
+
+> **Superseded on 2026-12-07:** the previous interim no-trade wording was not accepted as a final PM decision. The 5% sizing heuristic is retired. See `quant_candidate_marginal_review_2026-12-07.md` and the updated runner. Regenerate this report locally after pulling the latest code.
 
 - Generated locally from existing repository data. PIT latest date: **2026-12-07**.
 - Ridge model/training/monitoring is intentionally not modified in this work item.
