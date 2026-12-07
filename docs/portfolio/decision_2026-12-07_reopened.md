@@ -63,3 +63,18 @@ Fresh current quant report 7 Dec (signals, not portfolio optimizer):
 PM analysis is portfolio-first:
 macro change → transmission into held exposures and alternatives → thesis changes → candidate set → reproducible quant/fundamental tests → marginal allocation and stress → decision and falsification triggers.
 No “top movers” or “good trades” list may substitute for portfolio construction.
+
+
+## Superseding user challenge — 2026-12-07
+
+The prior interim "no immediate weight change" wording is not an accepted portfolio decision. The user explicitly rejected the decision as incomplete. This addendum supersedes any reading of that interim stance as a final PM decision.
+
+- The user accepts the reasoning protocol but does not accept the allocation decision.
+- The initial 5% SBER / 5% SBLB loading was an implementation heuristic, not a model-derived target. The 5% heuristic is retired and must not be used as a default position size, tranche, equal-weight convention or unit of allocation.
+- Existing RS validation is considered completed in the research phase. Do not rerun or rebuild it in this PM cycle. Consume its current ranks as candidate nominations.
+- SBLB's economic thesis is retained as the working baseline for this cycle. Do not reopen it absent a material change in macro/curve/ETF conditions or a portfolio-level reason.
+- Quant nominees requiring comparable fundamental work: SIBN, FESH, DOMRF, CNRU and FLOT. First-pass fundamental and marginal comparison is recorded in `docs/portfolio/quant_candidate_marginal_review_2026-12-07.md`.
+- The next decision must compare the marginal use of capital across SBMM, existing holdings, new spot candidates and futures exposures. It must compare portfolio contribution and risk, not company attractiveness in isolation.
+- Position sizing must be economically or quantitatively derived from forward excess return, scenario loss, portfolio covariance/common-factor exposure, liquidity, free collateral and stressed margin. The -15% / -25% / -30% drawdown guide is not a per-position loss budget.
+- Current actual holdings, NAV, futures, reserved/free collateral and incremental stress-loss capacity remain unconfirmed. No exact position size is approved until these are reconciled.
+- This is not a no-trade conclusion. It is an unfinished allocation decision with a defined execution path.
