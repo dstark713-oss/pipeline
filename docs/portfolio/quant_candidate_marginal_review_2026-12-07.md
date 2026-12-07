@@ -211,7 +211,7 @@ No candidate has yet been shown, on a fully synchronized forward total-return an
 
 ## 9. SBMM opportunity-cost anchor — 2026-12-07
 
-A same-date money-market comparison reports SBMM annualized price growth of **13.76% over 30 days**, **14.85% over 90 days**, and **15.45% over 12 months**. The CBR key rate was 14.0%. The 30–90 day figures are a current carry proxy, not a guaranteed forward yield; actual return will move with money-market rates and fund tracking. For this review, use approximately **13.8–14.9% gross annualized** as the current SBMM opportunity-cost range, then adjust for the user's tax situation and any collateral/liquidity value. Do not compare a stock's accounting earnings yield directly with SBMM as if they were equivalent returns.
+A same-date money-market comparison reports SBMM annualized price growth of **13.76% over 30 days**, **14.85% over 90 days**, and **15.45% over 12 months**. The CBR key rate was 14.0%. The 30–90 day figures are a current carry proxy, not a guaranteed forward yield; actual return will move with money-market rates and fund tracking. For this review, use approximately **13.8–14.9% annualized after fund costs but before personal tax** as the current SBMM opportunity-cost range, then adjust for the user's tax situation and any collateral/liquidity value. Do not compare a stock's accounting earnings yield directly with SBMM as if they were equivalent returns.
 
 ### Earnings/cash-yield sanity check versus SBMM
 
