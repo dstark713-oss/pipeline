@@ -45,3 +45,14 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 - Decision: no reallocation today. SBER already at reported 5% initial target; don't add above target without completed ROE–CoE–growth/valuation bridge and risk/margin check. Do not cut solely on one-day underperformance. SBLB not increased given persistent long-duration fiscal/inflation premium. Maintain reported 5% SBER / 5% SBLB / residual SBMM pending holdings, futures margin and valuation review.
 - Learning note: distinguish market direction from cross-sectional signal; current signal health does not validate stale OOS performance. Ranking evidence may nominate diligence candidates but does not independently authorize capital.
 - User requested an inspectable decision protocol: present evidence ledger, causal/economic interpretation, quant tool output, alternatives, assumptions, uncertainty, decision and falsification/trigger criteria before finalizing; user challenge leads to explicit correction and second-pass decision. Do not expose hidden chain-of-thought; provide this auditable rationale instead.
+
+## 2026-12-07 — PM process correction
+
+- User rejected the interim allocation conclusion as incomplete. The reasoning protocol was accepted; the decision itself was not.
+- Failure: the PM treated the initial 5% loading heuristic as if it were a valid future sizing convention, then used it as a comparison unit. This was not supported by expected return, valuation, covariance, liquidity, stress loss or portfolio optimization.
+- Correction: 5% is retired as a default position size, tranche, equal-weight convention or rank-to-weight mapping. The initial SBER/SBLB weights remain historical execution context only.
+- RS validation was already completed in the research phase. The PM runner now consumes current RS/Ridge ranks without reproducing the validation.
+- SBLB's economic thesis is retained as the working baseline; no new curve/ETF audit is prioritized absent a material macro/curve/ETF or portfolio-level trigger.
+- Quant candidates SIBN, FESH, DOMRF, CNRU and FLOT received a first-pass fundamental and marginal portfolio screen. See `docs/portfolio/quant_candidate_marginal_review_2026-12-07.md`.
+- The next allocation must be derived from marginal forward return versus SBMM, scenario loss, portfolio covariance/common-factor exposure, liquidity, free collateral and stressed margin. The -15% / -25% / -30% drawdown guide is not a per-position risk budget.
+- Missing actual holdings, futures, NAV, free/reserved collateral and explicit incremental stress-loss capacity must be stated as blockers. Do not invent a round-number weight to conceal missing inputs.
