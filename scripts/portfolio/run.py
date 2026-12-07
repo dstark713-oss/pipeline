@@ -106,10 +106,24 @@ def risk_snapshot(close: pd.DataFrame, snap: dict) -> dict:
             "return_252": float(prices.iloc[-1] / prices.iloc[0] - 1.0),
             "corr_sber": float(series.corr(returns["SBER"])) if "SBER" in returns.columns and name != "SBER" else (1.0 if name == "SBER" else None),
         }
+    focus = [name for name in names if name in {"SBER", "T", "YDEX", "BAZA", "OZPH", "LKOH", "TATN", "SIBN", "FESH", "DOMRF", "CNRU", "FLOT"}]
+    focus_returns = returns[focus]
+    corr = focus_returns.corr(min_periods=60)
+    covariance = focus_returns.cov(min_periods=60) * 252
+    corr_matrix = {
+        row: {col: (float(corr.loc[row, col]) if pd.notna(corr.loc[row, col]) else None) for col in focus}
+        for row in focus
+    }
+    covariance_matrix = {
+        row: {col: (float(covariance.loc[row, col]) if pd.notna(covariance.loc[row, col]) else None) for col in focus}
+        for row in focus
+    }
     return {
         "window_sessions": int(len(returns)),
         "metrics": metrics,
-        "note": "252-session historical estimates from adjusted closes; not forecasts, not a complete portfolio covariance model, and not a position-size recommendation.",
+        "correlation_matrix": corr_matrix,
+        "annualized_covariance_matrix": covariance_matrix,
+        "note": "252-session historical estimates from adjusted closes; not forecasts or a complete portfolio stress model. Combine with verified current positions and futures before sizing.",
     }
 
 
@@ -164,6 +178,13 @@ def render(snap: dict, ranks: dict, bridge: dict, risk: dict) -> str:
         *[f"| {ticker} | {fmt_pct(v['return_252'])} | {fmt_pct(v['annualized_volatility'])} | {fmt_pct(v['annualized_downside_deviation'])} | {fmt_pct(v['max_drawdown_252'])} | {fmt_pct(v['corr_sber'])} |" for ticker, v in risk["metrics"].items()],
         "",
         "Historical single-name risk diagnostics are not forecasts or a complete portfolio covariance/stress model. They are not mapped to target weights. No 1%, 2.5% or 5% sizing convention is used.", "",
+        "### Pairwise correlation matrix — 252 sessions",
+        "",
+        "| SECID | " + " | ".join(risk["correlation_matrix"].keys()) + " |",
+        "|---|" + "---:|" * len(risk["correlation_matrix"]),
+        *[ "| " + ticker + " | " + " | ".join("—" if risk["correlation_matrix"][ticker][other] is None else f"{risk['correlation_matrix'][ticker][other]:+.2f}" for other in risk["correlation_matrix"].keys()) + " |" for ticker in risk["correlation_matrix"].keys()],
+        "",
+        "This matrix describes historical co-movement only. It does not include SBLB, SBMM, futures or any unreported holdings.", "",
         "## SBER — valuation bridge sensitivity", "",
         "- 9M26 IFRS net profit RUB 1.5299tn, ROE 24.0%, H20.0 capital ratio 13.7% after RUB 850.2bn Q3 distribution; provider P/B range 0.68–0.76x.",
         "- Stable-growth justified P/B = (ROE − g)/(CoE − g), shown as a sensitivity only. g=5% nominal; CoE scenarios 20/23/26%; normalized ROE 16/20/24%.",
