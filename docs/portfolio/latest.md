@@ -1,30 +1,26 @@
-# Portfolio review — superseded first-pass diagnostics
-
-> **Superseded on 2026-12-07:** the previous interim no-trade wording was not accepted as a final PM decision. The 5% sizing heuristic is retired. See `quant_candidate_marginal_review_2026-12-07.md` and the updated runner. Regenerate this report locally after pulling the latest code.
+# Portfolio review — marginal allocation evidence pack
 
 - Generated locally from existing repository data. PIT latest date: **2026-12-07**.
-- Ridge model/training/monitoring is intentionally not modified in this work item.
+- Ridge model/training/monitoring is intentionally not modified.
+- Existing RS validation is consumed as completed research; this runner does not rerun it.
 - Evidence pack, not a transaction instruction. Actual holdings, futures, margin and cash flows must be confirmed by user.
 
-## Portfolio starting point (last user-confirmed; not reconfirmed)
+## Historical execution reference (2026-12-02; current state not reconfirmed)
 
-| Instrument | Weight | Portfolio role |
+| Instrument | Reported weight at initial loading | Portfolio role |
 |---|---:|---|
 | SBER | 5% | Bank equity; credit/ROE/country risk |
 | SBLB | 5% | Long-duration OFZ; rates/term-premium/fiscal risk |
-| SBMM | ~90% | Liquid carry/opportunity-cost reserve and reported collateral |
+| SBMM | ~90% residual | Liquid carry/opportunity-cost reserve and reported collateral |
 
-Marginal capital choice: SBMM, add to existing exposures, or rotate into a better risk-adjusted candidate. No fixed invested quota.
+These were initial execution weights, not a strategic target, equal-weight rule, default tranche or future sizing anchor. The 5% heuristic is retired. Current positions, NAV, futures, margin and cash flows are not reconfirmed.
 
-## H1 — PIT RS 240/60 contains H20 cross-sectional information
+Marginal capital choice: retain SBMM, add to an existing exposure, or open a new candidate. The process has no preset allocation step.
 
-- Formation dates: 2875 (2015-05-27 to 2026-11-15).
-- Each historical formation date uses its PIT TOP50 cohort; rank by adjusted-price return t-240 to t-60; outcome is t to t+20.
-- Top10 mean H20: mean +1.053%; median +0.995%; positive 56.9% (n=2875); PIT cohort equal-weight mean H20: mean +0.351%; median +0.655%; positive 55.9% (n=2875).
-- Top10 minus cohort mean: mean +0.702%; median +0.419%; positive 56.3% (n=2875).
-- Top10 minus bottom10 spread: mean +1.217%; median +1.001%; positive 57.3% (n=2875).
+## Existing quant research — consumed, not rerun
 
-Overlapping forward windows are dependent. Treat mean/median/hit-rate as descriptive, not significance or expected portfolio return. No fees, liquidity constraints, execution delay, concentration caps or SBMM carry. Cheap hypothesis screen, not proof of investable alpha.
+- Current RS 240/60 and Ridge ranks are read from the existing research report. The RS validation is considered completed in the research phase and is not recalculated by this portfolio runner.
+- Ranks nominate candidates only. They do not encode expected return, valuation, portfolio fit or position size.
 
 ## Current shortlist and quant cross-reference
 
@@ -51,45 +47,77 @@ Overlapping forward windows are dependent. Treat mean/median/hit-rate as descrip
 
 Ranks nominate diligence only. The seven-name fundamental shortlist is not a PIT historical universe; retrospective performance of these names would be selection-biased. No quant leader auto-promoted to buy.
 
-## Portfolio-linked hypotheses and decision gates
+## Historical risk profile — 252 sessions
 
-### H2 — SBER: sustainable ROE supports valuation discount narrowing
-- Existing dated valuation memo: 9M26 IFRS net profit RUB 1.5299tn, ROE 24.0%, H20.0 capital ratio 13.7% after RUB 850.2bn Q3 distribution; provider P/B range 0.68–0.76x.
-- Bridge to calculate: normalized ROE after credit-cycle adjustment → CoE decomposition (risk-free/sovereign, equity risk, structural risks) → sustainable growth from retention × ROE → justified P/B/residual-income sensitivity → implied market ROE and margin of safety.
-- Explicit sensitivity bridge (stable-growth justified P/B = (ROE − g)/(CoE − g), g=5% nominal; CoE scenarios 20/23/26%, normalized ROE 16/20/24%):
-- CoE grid is a scenario, not an observed estimate: approximately 17% long sovereign-yield reference plus 3/6/9 percentage-point equity premium. The sovereign yield itself contains inflation/term/liquidity premia and is not a clean risk-free rate.
+| SECID | 252-session return | Annualized volatility | Downside deviation | Max drawdown | Correlation with SBER |
+|---|---:|---:|---:|---:|---:|
+| BAZA | +29.73% | +37.58% | +25.14% | -41.83% | +40.29% |
+| CNRU | +36.44% | +37.84% | +24.43% | -27.77% | +21.67% |
+| DOMRF | +19.30% | +21.30% | +14.04% | -17.97% | +62.61% |
+| FESH | +34.82% | +45.45% | +26.94% | -34.56% | +23.57% |
+| FLOT | -5.42% | +32.17% | +20.83% | -31.41% | +33.41% |
+| HEAD | -16.88% | +23.67% | +17.81% | -22.96% | +41.61% |
+| HYDR | +21.11% | +39.27% | +25.60% | -47.04% | +44.47% |
+| LKOH | +0.03% | +33.07% | +22.39% | -32.33% | +39.67% |
+| MOEX | -11.25% | +25.09% | +17.54% | -28.50% | +42.91% |
+| NVTK | -23.19% | +35.84% | +24.41% | -38.86% | +53.97% |
+| OZPH | -17.20% | +27.14% | +19.61% | -32.33% | +29.87% |
+| POSI | +28.31% | +40.73% | +26.25% | -43.11% | +38.74% |
+| ROSN | -24.31% | +36.58% | +23.66% | -42.87% | +37.37% |
+| SBER | -8.90% | +17.06% | +13.06% | -20.28% | +100.00% |
+| SIBN | -2.03% | +30.46% | +21.43% | -33.80% | +41.40% |
+| T | -91.41% | +25.25% | +17.90% | -93.67% | +55.55% |
+| TATN | -13.23% | +37.65% | +25.71% | -39.49% | +36.84% |
+| YDEX | -31.41% | +28.78% | +20.75% | -38.49% | +47.51% |
+
+Historical single-name risk diagnostics are not forecasts or a complete portfolio covariance/stress model. They are not mapped to target weights. No 1%, 2.5% or 5% sizing convention is used.
+
+### Pairwise correlation matrix — 252 sessions
+
+| SECID | BAZA | CNRU | DOMRF | FESH | FLOT | LKOH | OZPH | SBER | SIBN | T | TATN | YDEX |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BAZA | +1.00 | +0.31 | +0.50 | +0.22 | +0.34 | +0.30 | +0.49 | +0.40 | +0.33 | +0.47 | +0.23 | +0.40 |
+| CNRU | +0.31 | +1.00 | +0.21 | +0.18 | +0.24 | +0.25 | +0.26 | +0.22 | +0.07 | +0.25 | +0.24 | +0.29 |
+| DOMRF | +0.50 | +0.21 | +1.00 | +0.23 | +0.29 | +0.33 | +0.46 | +0.63 | +0.35 | +0.53 | +0.27 | +0.47 |
+| FESH | +0.22 | +0.18 | +0.23 | +1.00 | +0.33 | +0.35 | +0.23 | +0.24 | +0.26 | +0.27 | +0.33 | +0.29 |
+| FLOT | +0.34 | +0.24 | +0.29 | +0.33 | +1.00 | +0.54 | +0.38 | +0.33 | +0.49 | +0.46 | +0.52 | +0.37 |
+| LKOH | +0.30 | +0.25 | +0.33 | +0.35 | +0.54 | +1.00 | +0.49 | +0.40 | +0.59 | +0.56 | +0.75 | +0.50 |
+| OZPH | +0.49 | +0.26 | +0.46 | +0.23 | +0.38 | +0.49 | +1.00 | +0.30 | +0.41 | +0.63 | +0.39 | +0.56 |
+| SBER | +0.40 | +0.22 | +0.63 | +0.24 | +0.33 | +0.40 | +0.30 | +1.00 | +0.41 | +0.56 | +0.37 | +0.48 |
+| SIBN | +0.33 | +0.07 | +0.35 | +0.26 | +0.49 | +0.59 | +0.41 | +0.41 | +1.00 | +0.53 | +0.64 | +0.40 |
+| T | +0.47 | +0.25 | +0.53 | +0.27 | +0.46 | +0.56 | +0.63 | +0.56 | +0.53 | +1.00 | +0.53 | +0.75 |
+| TATN | +0.23 | +0.24 | +0.27 | +0.33 | +0.52 | +0.75 | +0.39 | +0.37 | +0.64 | +0.53 | +1.00 | +0.47 |
+| YDEX | +0.40 | +0.29 | +0.47 | +0.29 | +0.37 | +0.50 | +0.56 | +0.48 | +0.40 | +0.75 | +0.47 | +1.00 |
+
+This matrix describes historical co-movement only. It does not include SBLB, SBMM, futures or any unreported holdings.
+
+## SBER — valuation bridge sensitivity
+
+- 9M26 IFRS net profit RUB 1.5299tn, ROE 24.0%, H20.0 capital ratio 13.7% after RUB 850.2bn Q3 distribution; provider P/B range 0.68–0.76x.
+- Stable-growth justified P/B = (ROE − g)/(CoE − g), shown as a sensitivity only. g=5% nominal; CoE scenarios 20/23/26%; normalized ROE 16/20/24%.
 | Normalized ROE | P/B at CoE 20% | P/B at CoE 23% | P/B at CoE 26% |
 |---:|---:|---:|---:|
 | 16% | 0.73x | 0.61x | 0.52x |
 | 20% | 1.00x | 0.83x | 0.71x |
 | 24% | 1.27x | 1.06x | 0.90x |
 - At observed provider P/B 0.68–0.76x, implied sustainable ROE spans approximately 14.6%–21.2% across CoE 20–26% and nominal g 3–6%.
-- Adding SBER increases single-bank and Russian equity beta. Compare incremental expected return against SBMM and correlated futures exposure, not a share-price target.
-- Runner computes price horizons and quant ranks but does not fabricate CoE or fair value. Valuation input reconciliation is assigned next.
+- CoE grid is a scenario, not an observed estimate: approximately 17% long sovereign-yield reference plus 3/6/9 percentage-point equity premium. The sovereign yield itself contains inflation/term/liquidity premia and is not a clean risk-free rate.
 
-### H3 — SBLB: original duration thesis live but unverified
-- Entry thesis: reinvestment-risk hedge and potential capital gain if market yields decline more than priced; total return must beat SBMM after costs/tax.
-- Equity panel has no reliable SBLB total-return history or synchronized OFZ curve. Carry/roll-down/duration attribution cannot be honestly tested from this dataset.
-- Gate: obtain ETF total-return history, benchmark/holdings/duration and dated OFZ curve; decompose carry, roll-down and yield-change; compare expected return vs SBMM and term-premium stress.
+## SBLB — working baseline retained
 
-### H4 — candidate rotation is portfolio-relative, not momentum chasing
-- Combine quant nomination with prior seven-name valuation/scenario/catalyst work, normalized FCF/ROE, valuation, liquidity, factor overlap and stress loss.
-- No mechanical 5% allocation to a quant leader. This is a diligence queue, not a rebalance instruction.
+- The current PM cycle does not reopen SBLB or spend priority research capacity on a full curve decomposition. The existing economic thesis is treated as sufficiently robust relative to the alternatives for this review.
+- Reopen only if inflation/fiscal/term-premium evidence materially changes, ETF structure/costs/liquidity change, or the portfolio needs to rebalance duration and liquidity risk.
 
-## Corrected interim portfolio stance
+## Marginal allocation process
 
-**No immediate weight change pending local data validation and valuation completion.** This is not a reaffirmed strategic no-trade: the previous decision was under-researched. Last confirmed weights are temporary operational reference only; SBLB and SBER theses are reopened against marginal SBMM capital.
-
-### Allocation decision gates
-- SBER add: bridge shows attractive risk-adjusted expected return vs SBMM and stress/margin/overlap checks pass.
-- SBER reduce: normalized ROE/credit/capital outlook materially worsens or valuation no longer compensates risk; not one-day price weakness.
-- SBLB add: forward curve/total-return decomposition supports excess return over SBMM with acceptable term-premium downside.
-- SBLB reduce: thesis invalidation (persistent inflation/fiscal/term-premium repricing or ETF structure/cost issue), not price weakness alone.
-- Rotate SBMM only when candidate valuation and whole-portfolio marginal risk dominate liquidity/collateral value.
+- Compare SBMM, additions to existing positions and new candidates on forward total return, scenario loss, portfolio overlap, liquidity and collateral opportunity cost.
+- No preset percentage, equal-weight rule or rank-to-weight mapping. Position size must be an output of the unified portfolio risk/capital constraints.
+- The -15% / -25% / -30% drawdown guide is an intervention protocol, not a per-position loss budget.
 
 ## Limitations and next pass
 
-- Adjusted-price history as available; corporate-action, delisting, stale-price and tradability treatment needs audit before interpreting H1 as strategy result.
-- No futures positions, broker margin, current holdings/NAV, flows or free collateral are read or inferred.
+- Adjusted-price history is used for historical risk diagnostics; corporate-action, delisting, stale-price and tradability treatment still matter.
+- The risk table is single-name only. Current spot holdings, futures notional, NAV, free/reserved collateral and an explicit incremental stress-loss budget are not available in this report.
 - Approved macro anchor: Russia stagnation with elevated recession risk, not established recession. Fiscal deficit, restrictive rates and weak civilian private activity weigh on broad risk-taking; sector/company dispersion remains material.
-- Next PM pass after user execution: validate H1 output, complete SBER bridge, obtain bond curve/SBLB data, compare marginal 5% alternatives and submit second-pass allocation decision.
+- Candidate fundamental screen: docs/portfolio/quant_candidate_marginal_review_2026-12-07.md.
+- Next PM pass: complete normalized economics for SIBN/CNRU/DOMRF/FLOT, keep FESH gated pending operating recovery, then combine portfolio stress/covariance with current holdings and futures. No preset allocation step.
