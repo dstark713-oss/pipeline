@@ -217,3 +217,18 @@ Daily PnL observations begin 2026-12-04. The initial loading day is excluded.
 - Futures are assessed at trade/trade-series frequency. Investment theses are assessed more slowly, based on events and thesis evidence; daily PnL is monitored but does not mechanically grade long-horizon investments.
 - Keep outcome and decision quality separate. Avoid a rigid scalar reward function or hard-coded coefficients; use contextual judgment, state reasons, and do not rationalize outcomes after the fact.
 - Adjust portfolio PnL for external cash flows. Measure drawdown from peak portfolio equity/NAV. Align dates and return bases for benchmark comparisons; flag incomparable or missing data.
+
+
+## 11. Superseding sizing clarification — 2026-12-07
+
+This addendum supersedes any interpretation of the initial 5% / 5% / 90% loading as a strategic target, permanent allocation, standard position size, default tranche or future sizing convention.
+
+- The 5% SBER and 5% SBLB entries were one-time initial loading decisions. The 5% figure was a heuristic accepted for initial implementation, not a result of valuation, expected-return optimization, volatility targeting, stress-loss sizing or portfolio covariance analysis.
+- The 5% heuristic is retired. No fixed percentage, equal-weight convention, 2.5% micro-entry default, or rank-to-weight mapping may be used for future allocations.
+- The reported initial weights remain historical execution context only. They must not be assumed to be current holdings without reconfirmation.
+- The PM must compare the marginal use of capital across SBMM, additions to existing positions, new spot candidates and futures exposures within the unified capital pool.
+- Position size is determined only after expected total return versus SBMM, scenario loss, portfolio covariance/common-factor overlap, liquidity, free collateral and stressed margin have been evaluated.
+- The -15% / -25% / -30% drawdown guide remains an intervention protocol, not a per-position loss budget.
+- If the required portfolio inputs or an explicit stress-loss budget are missing, report the sizing constraint as unresolved. Do not replace missing inputs with a convenient round number.
+- Existing RS validation is accepted as completed research. The portfolio runner may consume its current ranks but must not reproduce or rerun that validation.
+- SBLB's economic thesis remains the working baseline for this cycle. Reopen only on material changes to inflation/fiscal/term-premium conditions, ETF structure/costs/liquidity, or whole-portfolio duration/liquidity needs.
