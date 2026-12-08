@@ -16,7 +16,7 @@ class DecisionPanelTests(unittest.TestCase):
         conn = sqlite3.connect(path)
         conn.executescript("""
             CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-            INSERT INTO metadata VALUES ('processing_version','2026-12-09-fast-pass-v3');
+            INSERT INTO metadata VALUES ('processing_version','2026-12-09-fast-pass-v4');
             INSERT INTO metadata VALUES ('source_inventory_fingerprint','fixture');
             CREATE TABLE instruments (
                 instrument_id TEXT PRIMARY KEY, source TEXT, source_symbol TEXT,
