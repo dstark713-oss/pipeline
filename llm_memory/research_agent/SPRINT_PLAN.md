@@ -194,7 +194,7 @@ The temporal leakage gate is now implemented, replacing the earlier open design 
 2. `build_decision_panel.py` constructs per-instrument calendar states and a global daily decision grid.
 3. Decision timestamp: 00:05 UTC on D. Only observations dated strictly before D enter features. D-1 daily bars are presumed complete under the accepted date-based approximation.
 4. Feature returns retain start/end dates and observation age. Do not correlate different return intervals merely because they share a decision date.
-5. Forward labels are isolated in a separate table. Anchor is the first usable close on/after D; H-session horizon ends H usable sessions later. Labels crossing masked/quality continuity breaks are rejected.
+5. Forward labels are isolated in a separate table. Anchor is the first usable close on/after D; H-observation horizon ends H additional usable observations later. Labels crossing masked/quality continuity breaks are rejected.
 6. Weekday absences remain unresolved rather than being presumed holidays. Weekend closure labels are approximate for non-crypto instruments. This is not a full official holiday-calendar certification.
 7. Full-sample correlations are descriptive only. Predictive selection requires chronological train/validation/test splits and an untouched holdout.
 
