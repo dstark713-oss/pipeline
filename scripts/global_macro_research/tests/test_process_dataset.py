@@ -55,8 +55,11 @@ class ProcessDatasetTests(unittest.TestCase):
     def test_cutoff_and_partial_rows_excluded(self):
         self.assertEqual(classify(row(candle_time="2026-12-02"))[:2],
                          ("EXCLUDED", "AFTER_SAMPLE_CUTOFF"))
-        self.assertEqual(classify(row(is_partial=1))[:2],
+        self.assertEqual(classify(row(is_partial=1) )[0:2],
                          ("EXCLUDED", "PARTIAL_BAR"))
+        self.assertTrue(classify(row(is_partial=1))[2])
+        self.assertTrue(classify(row(open=None, high=None, low=None, close=None))[2])
+        self.assertFalse(classify(row("SP500_INDEX", "2020-01-04"))[2])
 
     def test_process_keeps_raw_immutable_and_masks_excluded_fields(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -93,7 +96,8 @@ class ProcessDatasetTests(unittest.TestCase):
             out = sqlite3.connect(out_path)
             records = out.execute("""
                 SELECT observation_date, status, close,
-                       close_return_from_prev_observation, source_payload_sha256
+                       close_return_from_prev_observation, close_return_start_date,
+                       continuity_segment, source_payload_sha256
                 FROM observations ORDER BY observation_date
             """).fetchall()
             out.close()
