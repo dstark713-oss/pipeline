@@ -54,3 +54,23 @@ python scripts/global_macro_research/process_dataset.py
 ```
 
 The processor writes the local processed database to data/gm_dataset/global_macro_processed.sqlite and generates reports/processed_dataset_report.md. Push the report, not the local SQLite database. The old MOEX diagnostic does not need another run for this handoff.
+
+
+## Point-in-time decision panel
+
+Before EDA, build the explicit calendar and decision panel. The decision clock is 00:05 UTC on date D; features may use only observations dated before D. The accepted daily-bar approximation assumes D-1 bars are complete by then. Feature returns retain their exact interval dates; correlations must not mix mismatched intervals. Forward targets are stored separately and begin from the first usable close on/after D, with the target horizon measured from that post-decision anchor.
+
+The calendar does not pretend every weekday gap is a holiday: absent weekday observations remain `NO_OBSERVATION_UNRESOLVED`. Weekend closures for non-crypto instruments are approximate; crypto weekends remain continuous. This is a conservative first-cycle status calendar, not a fully certified exchange calendar.
+
+After pulling the latest main:
+
+```bash
+python -m unittest discover -s scripts/global_macro_research/tests -v
+python -m unittest discover -s scripts/global_macro_research/downloads/tests -v
+python scripts/global_macro_research/process_dataset.py
+python scripts/global_macro_research/build_decision_panel.py
+```
+
+The processor must run first because v3 adds exact return interval starts and continuity segments. Outputs are local SQLite files under `data/gm_dataset/`; push only the human-readable `processed_dataset_report.md` and `decision_panel_report.md`, not the databases.
+
+**Correlation rule:** compare feature returns only when their start and end observation dates match. A same-decision-date row does not guarantee synchronized return intervals. Full-sample correlations are descriptive only; predictive selection requires chronological splits and an untouched holdout. The forward-target table is separate from the feature table to make the information boundary explicit.
