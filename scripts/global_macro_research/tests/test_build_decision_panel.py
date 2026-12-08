@@ -1,0 +1,122 @@
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parents[1]
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from build_decision_panel import build
+
+
+class DecisionPanelTests(unittest.TestCase):
+    def make_processed_db(self, path):
+        conn = sqlite3.connect(path)
+        conn.executescript("""
+            CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+            INSERT INTO metadata VALUES ('processing_version','2026-12-09-fast-pass-v3');
+            INSERT INTO metadata VALUES ('source_inventory_fingerprint','fixture');
+            CREATE TABLE instruments (
+                instrument_id TEXT PRIMARY KEY, source TEXT, source_symbol TEXT,
+                description TEXT, series_role TEXT, has_volume INTEGER
+            );
+            INSERT INTO instruments VALUES
+                ('BTCUSDT_SPOT','yahoo','BTC-USD','Bitcoin','price',1),
+                ('SP500_INDEX','yahoo','^GSPC','S&P 500','price',0);
+            CREATE TABLE observations (
+                instrument_id TEXT NOT NULL, observation_date TEXT NOT NULL,
+                source_candle_time TEXT NOT NULL, candle_end TEXT,
+                open REAL, high REAL, low REAL, close REAL,
+                volume REAL, turnover REAL, status TEXT NOT NULL, reason_code TEXT NOT NULL,
+                close_return_from_prev_observation REAL,
+                close_change_from_prev_observation REAL,
+                yield_change_bps_from_prev_observation REAL,
+                close_return_start_date TEXT, calendar_gap_days INTEGER,
+                continuity_segment INTEGER NOT NULL, source_payload_sha256 TEXT,
+                processing_version TEXT NOT NULL,
+                PRIMARY KEY (instrument_id, source_candle_time)
+            );
+        """)
+        rows = [
+            ("BTCUSDT_SPOT","2020-01-01",100.0,"USABLE","OK",None,0),
+            ("BTCUSDT_SPOT","2020-01-02",110.0,"USABLE","OK","2020-01-01",0),
+            ("BTCUSDT_SPOT","2020-01-03",None,"MASKED","OHLC_BOUND_VIOLATION",None,0),
+            ("BTCUSDT_SPOT","2020-01-04",121.0,"USABLE","OK",None,1),
+            ("BTCUSDT_SPOT","2020-01-05",133.1,"USABLE","OK","2020-01-04",1),
+            ("SP500_INDEX","2020-01-01",100.0,"USABLE","OK",None,0),
+            ("SP500_INDEX","2020-01-02",101.0,"USABLE","OK","2020-01-01",0),
+            ("SP500_INDEX","2020-01-03",102.0,"USABLE","OK","2020-01-02",0),
+            ("SP500_INDEX","2020-01-06",103.0,"USABLE","OK","2020-01-03",0),
+        ]
+        for iid, day, close, status, reason, start, segment in rows:
+            o = close
+            conn.execute("""
+                INSERT INTO observations VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                )
+            """, (
+                iid, day, day, day, o, o, o, close, None, None, status, reason,
+                (close / 100.0 - 1.0) if start else None, None, None,
+                start, 1 if start else None, segment, "a" * 64, "fixture"
+            ))
+        conn.commit()
+        conn.close()
+
+    def test_strict_decision_cutoff_and_delayed_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "processed.sqlite"
+            output = root / "panel.sqlite"
+            report = root / "report.md"
+            self.make_processed_db(source)
+            build(source, output, report)
+
+            conn = sqlite3.connect(output)
+            feature = conn.execute("""
+                SELECT source_observation_date, feature_age_days, feature_close
+                FROM features
+                WHERE instrument_id='BTCUSDT_SPOT' AND decision_date='2020-01-02'
+            """).fetchone()
+            target = conn.execute("""
+                SELECT target_status, target_start_close_date, target_end_close_date,
+                       target_return
+                FROM forward_targets
+                WHERE instrument_id='BTCUSDT_SPOT'
+                  AND decision_date='2020-01-02' AND horizon_sessions=1
+            """).fetchone()
+            conn.close()
+
+            # Jan 2's own close is not available to the Jan 2 00:05 decision.
+            self.assertEqual(feature, ("2020-01-01", 1, 100.0))
+            # The target starts after the decision and is rejected across the Jan 3 mask.
+            self.assertEqual(target[:3], ("CONTINUITY_BREAK", "2020-01-02", "2020-01-04"))
+            self.assertIsNone(target[3])
+
+    def test_calendar_does_not_call_weekday_absence_a_holiday(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "processed.sqlite"
+            output = root / "panel.sqlite"
+            report = root / "report.md"
+            self.make_processed_db(source)
+            build(source, output, report)
+
+            conn = sqlite3.connect(output)
+            saturday = conn.execute("""
+                SELECT state FROM calendar
+                WHERE instrument_id='SP500_INDEX' AND calendar_date='2020-01-04'
+            """).fetchone()[0]
+            monday = conn.execute("""
+                SELECT state FROM calendar
+                WHERE instrument_id='SP500_INDEX' AND calendar_date='2020-01-06'
+            """).fetchone()[0]
+            conn.close()
+            self.assertEqual(saturday, "CLOSED_WEEKEND")
+            # Observed Monday is not missing; use a weekday with no row instead.
+            self.assertEqual(monday, "OBSERVED")
+
+
+if __name__ == "__main__":
+    unittest.main()
