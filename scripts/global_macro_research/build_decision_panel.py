@@ -331,7 +331,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "",
         "| State | Rows |",
         "| --- | ---: |",
-    ])
+    ]
     for state, count in sorted(counts["calendar_state_counts"].items()):
         report.append(f"| {state} | {count:,} |")
     report.extend([
