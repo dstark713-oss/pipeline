@@ -384,7 +384,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "- No execution price, slippage, market impact or fill assumptions are included.",
         "- Full-sample correlations are descriptive only. Predictive selection requires time-ordered train/validation/test splits and a holdout not used for hypothesis selection.",
         "",
-    ]
+    ])
     report_path.write_text("\n".join(report), encoding="utf-8")
     return {**counts, "output": str(output_path), "report": str(report_path)}
 
