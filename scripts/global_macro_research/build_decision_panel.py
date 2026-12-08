@@ -15,6 +15,7 @@ CUTOFF = date(2026, 12, 1)
 HORIZONS = (1, 5, 20)  # additional usable observations, not certified exchange sessions
 CRYPTO = {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}
 YIELDS = {"US10Y", "US5Y", "US13W"}
+VOLUME_PROXY_IDS = {"CNYRUBF", "IMOEXF"}
 YAHOO_CONTINUOUS_FUTURES = {"BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO"}
 
 
@@ -109,6 +110,8 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             source_observation_date TEXT,
             feature_age_days INTEGER,
             feature_close REAL,
+            feature_volume REAL,
+            feature_turnover REAL,
             feature_return REAL,
             feature_yield_change_bps REAL,
             feature_change_start_date TEXT,
@@ -134,6 +137,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         CREATE INDEX idx_targets_instrument_date ON forward_targets(instrument_id, decision_date);
     """)
 
+    roles = {item["instrument_id"]: item["series_role"] for item in instruments}
     obs_by_day = {}
     usable_by_instrument = {}
     usable_dates_by_instrument = {}
@@ -178,7 +182,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             usable_dates = usable_dates_by_instrument.get(iid, [])
             prior_index = bisect_left(usable_dates, decision_day) - 1
             if prior_index < 0:
-                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
+                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
                             (decision_date, iid, "NO_PRIOR_USABLE_OBSERVATION",
                              "UNVALIDATED_VENDOR_ROLL" if iid in YAHOO_CONTINUOUS_FUTURES else "DATE_BASED_APPROXIMATION"))
             else:
@@ -195,13 +199,22 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                 has_change = ret is not None or yield_change is not None
                 interval_days = ((obs_day - iso_day(start_date)).days
                                  if start_date and has_change else None)
-                pit_eligibility = ("UNVALIDATED_VENDOR_ROLL" if iid in YAHOO_CONTINUOUS_FUTURES
-                                   else "DATE_BASED_APPROXIMATION")
-                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+                is_volume_proxy = roles.get(iid) == "volume_proxy" or iid in VOLUME_PROXY_IDS
+                if is_volume_proxy:
+                    pit_eligibility = "VOLUME_PROXY_ONLY"
+                elif iid in YAHOO_CONTINUOUS_FUTURES:
+                    pit_eligibility = "UNVALIDATED_VENDOR_ROLL"
+                else:
+                    pit_eligibility = "DATE_BASED_APPROXIMATION"
+                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
                     decision_date, iid, feature_status, pit_eligibility, feature["observation_date"], age,
-                    feature["close"], ret, yield_change,
-                    start_date, feature["observation_date"] if has_change else None,
-                    interval_days,
+                    None if is_volume_proxy else feature["close"],
+                    feature["volume"], feature["turnover"],
+                    None if is_volume_proxy else ret,
+                    None if is_volume_proxy else yield_change,
+                    None if is_volume_proxy else start_date,
+                    None if is_volume_proxy or not has_change else feature["observation_date"],
+                    None if is_volume_proxy else interval_days,
                 ))
 
             # Targets are deliberately isolated from features. The first target anchor is
@@ -209,6 +222,10 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             future_index = bisect_left(usable_dates, decision_day)
             future_count = len(usable) - future_index
             for horizon in HORIZONS:
+                if roles.get(iid) == "volume_proxy" or iid in VOLUME_PROXY_IDS:
+                    out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL)",
+                                (decision_date, iid, horizon, "VOLUME_PROXY_NO_PRICE_TARGET"))
+                    continue
                 if future_count <= horizon:
                     out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL)",
                                 (decision_date, iid, horizon, "NO_FUTURE_HORIZON"))
@@ -257,6 +274,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "target_alignment_rule": "Target anchor is first usable close on/after D; H-observation target ends H additional usable observations later; target tables are isolated from feature tables",
         "same_date_close_leakage": "PREVENTED_BY_STRICT_DATE_CUTOFF",
         "calendar_policy": "Observed/masked/excluded rows are explicit; non-crypto weekends are approximate closures; weekday absences and crypto absences remain unresolved, never silently called holidays",
+        "volume_proxy_policy": "CNYRUBF and IMOEXF expose volume/turnover only; no close-price return features or forward price targets are generated",
         "correlation_policy": "Do not correlate feature changes unless their feature_change_start_date and feature_change_end_date match; otherwise intervals differ. Full-sample correlations are descriptive only, not predictive validation.",
         "execution_policy": "No execution price, slippage, or fill model is implied. Targets are delayed close-to-close research labels, not executable PnL.",
         "source_inventory_fingerprint": metadata.get("source_inventory_fingerprint", "UNKNOWN"),
@@ -312,6 +330,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "## Important limitations",
         "",
         "- Decision timestamps are a documented daily-bar approximation, not verified historical publication timestamps.",
+        "- CNYRUBF/IMOEXF are tagged VOLUME_PROXY_ONLY: only volume/turnover fields are exposed; close-price features and price targets are suppressed.",
         "- Yahoo continuous-futures features are tagged UNVALIDATED_VENDOR_ROLL and their predictive targets are suppressed until roll construction is validated.",
         "- No execution price, slippage, market impact or fill assumptions are included.",
         "- Full-sample correlations are descriptive only. Predictive selection requires time-ordered train/validation/test splits and a holdout not used for hypothesis selection.",
