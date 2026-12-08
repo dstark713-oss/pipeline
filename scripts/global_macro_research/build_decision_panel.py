@@ -174,7 +174,6 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                 age = (decision_day - obs_day).days
                 feature_status = "FRESH_PREVIOUS_CALENDAR_DAY" if age == 1 else "STALE_ASOF"
                 start_date = feature.get("close_return_start_date")
-                end_date = feature["observation_date"] if feature["close_return"] if False else None
                 # Processed schema v3 stores the exact interval start; v2 fallback is intentionally rejected.
                 if "close_return_start_date" not in feature:
                     raise ValueError("Processed DB lacks close_return_start_date. Re-run process_dataset.py v3.")
