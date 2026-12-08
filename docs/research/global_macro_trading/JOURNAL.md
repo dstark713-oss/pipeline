@@ -263,3 +263,17 @@ The existing pushed report did not include close-to-close discontinuity candidat
 Code commit: cf4023eb070732fd7b04544af073cc884bbb4c00; test commit: 12766219af3feebb66c3989cfcdb3c6930550fb7; README commit: 85b51bc6beca001e3b2a1199943406e2ca924d1f; report section-number correction: 0534f0b40aef241f7d822ec1e9a0da2b0314fc22.
 
 **Not yet verified:** no tests or local SQLite diagnostic were run by the Research Agent. Next action is to pull the commits, run the focused/full unit tests and regenerate/push the detailed report. Then review the actual discontinuity candidates and classify commodity continuity limitations. Raw SQLite remains unchanged; no processing layer or EDA has started.
+
+
+## 2026-12-09 — Добавлена read-only диагностика сессий MOEX
+
+Добавлен `scripts/global_macro_research/downloads/moex_sessions.py` и unit-тесты `tests/test_moex_sessions.py`. Скрипт читает только существующую SQLite и формирует `docs/research/global_macro_trading/reports/moex_session_diagnostics.md`.
+
+Охват:
+- Все weekend-labelled строки пяти MOEX-инструментов: CNYRUB_TOM, IMOEX, RGBI, CNYRUBF, IMOEXF.
+- Классификация выходных IMOEX по согласованным режимам: до 2025-03-01; 2025-03-01—2025-06-27; IMOEX2 с 2025-06-28; all-session index с 2026-09-26.
+- Отдельный quarantine для IMOEX 2025-11-01. Скрипт проверяет наличие symbol/secid/session identity в source_payload, но не делает вид, что OHLC может доказать идентичность ряда.
+- Для IMOEX weekend events с 2026-09-26 выводится кандидат research date как следующая наблюдаемая будняя строка IMOEX. Это не сертифицированный торговый календарь.
+- Выводятся partial proxy rows и сжатые кандидаты пропущенных будних дат по каждому из пяти рядов.
+
+Никакие свечи не меняются, не удаляются, не дополняются и не перемаркируются. Официальные календари не скачиваются. Локальные тесты и генерация отчёта ожидают запуска пользователем; до получения результата не объявлять MOEX audit закрытым.
