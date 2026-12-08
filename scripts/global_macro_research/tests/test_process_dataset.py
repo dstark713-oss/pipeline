@@ -156,5 +156,42 @@ class ProcessDatasetTests(unittest.TestCase):
             self.assertEqual(jan5, ("USABLE", None, None, 1))
 
 
+    def test_volume_proxy_does_not_generate_close_returns(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw_path = Path(temp) / "raw.sqlite"
+            out_path = Path(temp) / "processed.sqlite"
+            raw = sqlite3.connect(raw_path)
+            raw.executescript("""
+                CREATE TABLE instruments (
+                    instrument_id TEXT PRIMARY KEY, source TEXT, source_symbol TEXT,
+                    description TEXT, series_role TEXT, has_volume INTEGER
+                );
+                CREATE TABLE candles (
+                    instrument_id TEXT, timeframe TEXT, candle_time TEXT, candle_end TEXT,
+                    open REAL, high REAL, low REAL, close REAL, volume REAL, turnover REAL,
+                    is_partial INTEGER, source_payload TEXT, fetched_at_utc TEXT
+                );
+                INSERT INTO instruments VALUES
+                    ('CNYRUBF','moex','CNYRUBF','Volume proxy','volume_proxy',1);
+                INSERT INTO candles VALUES
+                    ('CNYRUBF','1d','2020-01-02','2020-01-02',100,105,95,102,1000,10000,0,'{}','now'),
+                    ('CNYRUBF','1d','2020-01-03','2020-01-03',102,108,100,106,1200,12000,0,'{}','now');
+            """)
+            raw.commit()
+            raw.close()
+
+            process(raw_path, out_path)
+
+            out = sqlite3.connect(out_path)
+            values = out.execute("""
+                SELECT close_return_from_prev_observation,
+                       close_change_from_prev_observation,
+                       close_return_start_date, volume, turnover
+                FROM observations WHERE observation_date='2020-01-03'
+            """).fetchone()
+            out.close()
+            self.assertEqual(values, (None, None, None, 1200.0, 12000.0))
+
+
 if __name__ == "__main__":
     unittest.main()
