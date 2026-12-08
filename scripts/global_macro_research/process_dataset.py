@@ -43,14 +43,16 @@ def classify(row) -> tuple[str, str, bool]:
     if instrument == "GOLD_FUT_YAHOO" and day < date(2012, 1, 1):
         return "EXCLUDED", "GOLD_PRE_2012_CUTOFF", True
 
-    if all(row[k] is None for k in ("open", "high", "low", "close")):
-        return "EXCLUDED", "EMPTY_PLACEHOLDER", True
-
     if instrument in MOEX and day.weekday() >= 5 and day != date(2025, 11, 1):
-        return "EXCLUDED", "MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE", False
+        # Excluded MOEX weekend observations may represent extra sessions; do not
+        # bridge an ordinary daily-close return across them.
+        return "EXCLUDED", "MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE", True
 
     if instrument not in CRYPTO and day.weekday() >= 5 and instrument not in MOEX:
         return "EXCLUDED", "NON_CRYPTO_WEEKEND_OBSERVATION", False
+
+    if all(row[k] is None for k in ("open", "high", "low", "close")):
+        return "EXCLUDED", "EMPTY_PLACEHOLDER", True
 
     if instrument == "COPPER_FUT_YAHOO" and day == date(2019, 5, 17):
         return "MASKED", "COPPER_APPROVED_2019_05_17_MASK", True
