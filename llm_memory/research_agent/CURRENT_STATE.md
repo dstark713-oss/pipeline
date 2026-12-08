@@ -310,3 +310,18 @@ Agent has not run local tests or processing. Next: user runs the two test suites
 The first processed report exposed a concrete future-data leak surface: post-cutoff rows remained in the processed DB and their raw payloads retained actual prices despite null feature columns. Fixed in processor v2: rows after 2026-12-01 are excluded at SQL extraction; only source-payload SHA-256 is copied, never raw payload. Regression test added. User must rerun tests and processor.
 
 Do not claim the dataset is fully point-in-time safe yet. Current output is per-instrument cleaned history, not a cross-asset decision panel or feature/label matrix. Yahoo candle timestamps are session labels, not guaranteed availability timestamps. The agreed date-based approximation is retained for first-cycle daily research. Before predictive work, define decision time after included daily bars are complete, ensure target periods begin strictly after that decision, and map BTC weekend candles only when fully completed. Yahoo vendor continuous commodity futures have unverified roll construction and remain unsuitable as PIT-validated predictive inputs.
+
+
+## Point-in-time decision panel implementation (2026-12-09)
+
+Implemented in main:
+- `scripts/global_macro_research/process_dataset.py` v3 now stores the exact start date of every close-return/yield-change interval and a continuity segment. Partial bars, empty placeholders, and masked observations break continuity; known non-trading weekend rows do not.
+- `scripts/global_macro_research/build_decision_panel.py` creates a separate calendar/decision database at `data/gm_dataset/global_macro_decision_panel.sqlite`.
+- Decision timestamp is 00:05 UTC on date D. Features use only usable observations with observation_date < D. This uses the approved first-cycle approximation that all D-1 daily bars are complete by then; it is not exact historical publication-time proof.
+- Calendar states include OBSERVED, MASKED, CLOSED_WEEKEND, SPECIAL_SESSION_EXCLUDED, EXCLUDED_QUALITY, EXCLUDED_POLICY and NO_OBSERVATION_UNRESOLVED. Weekday absences are not silently labelled holidays.
+- Feature table stores as-of source date, age, exact return interval, close, return and yield change. Stale features remain explicitly age-tagged.
+- Forward targets are stored in a separate table. Anchor = first usable close on/after D; H-session target ends H usable sessions later. A target crossing a masked/quality continuity break is rejected. This deliberately does not use the return into the first post-decision close.
+- Correlations may only compare returns with identical start/end observation dates. Same decision date does not imply synchronized intervals. Full-sample correlations are descriptive only; predictive feature selection needs chronological splits and an untouched holdout.
+- Yahoo continuous futures remain unvalidated for point-in-time roll integrity. No execution, fill, slippage or market-impact model is implied.
+
+Next: pull main; run both research test suites; run processor v3; then build decision panel; push the two Markdown reports only. Agent has not run local tests or either script. Do not start EDA until the generated panel report is reviewed for structural correctness and the user confirms the run completed.
