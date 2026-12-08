@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro.sqlite"
 OUT_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro_processed.sqlite"
 CUTOFF = date(2026, 12, 1)
-PROCESSING_VERSION = "2026-12-09-fast-pass-v1"
+PROCESSING_VERSION = "2026-12-09-fast-pass-v2"
 CRYPTO = {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}
 YIELDS = {"US10Y", "US5Y", "US13W"}
 MOEX = {"CNYRUB_TOM", "IMOEX", "RGBI", "CNYRUBF", "IMOEXF"}
@@ -93,9 +93,10 @@ def process(raw_path: Path, output_path: Path) -> dict:
             for r in raw.execute("SELECT * FROM instruments ORDER BY instrument_id")
         }
         rows = raw.execute("""
-            SELECT * FROM candles WHERE timeframe='1d'
+            SELECT * FROM candles
+            WHERE timeframe='1d' AND candle_time < ?
             ORDER BY instrument_id, candle_time
-        """).fetchall()
+        """, ((CUTOFF.replace(day=CUTOFF.day + 1)).isoformat(),)).fetchall()
         raw_count = len(rows)
     finally:
         raw.close()
@@ -181,13 +182,15 @@ def process(raw_path: Path, output_path: Path) -> dict:
             values["open"], values["high"], values["low"], values["close"],
             values["volume"], values["turnover"], status, reason,
             ret, change if instrument in YIELDS else None, yield_bps, gap,
-            row["source_payload"], PROCESSING_VERSION,
+            hashlib.sha256((row["source_payload"] or "").encode("utf-8")).hexdigest(),
+            PROCESSING_VERSION,
         ))
 
     metadata = {
         "processing_version": PROCESSING_VERSION,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "source_database": str(raw_path),
+        "source_payload_policy": "Only SHA-256 fingerprints are copied; raw payloads remain in the read-only source database.",
         "source_inventory_fingerprint": fingerprint,
         "sample_upper_bound_inclusive": CUTOFF.isoformat(),
         "raw_rows_read": str(raw_count),
@@ -251,6 +254,8 @@ def main():
         "## Processing rules",
         "",
         "- Raw SQLite was opened read-only; no raw rows were changed.",
+        "- Rows after the sample cutoff are not copied into the processed database.",
+        "- Raw source payloads are not copied; only SHA-256 fingerprints are retained.",
         "- No prices were forward-filled, interpolated, or synthesized.",
         "- BTC/ETH weekend observations are retained.",
         "- Non-crypto weekend observations are excluded from the ordinary daily series, except the official MOEX working Saturday 2025-11-01.",
@@ -267,10 +272,6 @@ def main():
     print("GLOBAL MACRO PROCESSING COMPLETE")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     print(f"Human report: {report_path}")
-
-
-if __name__ == "__main__":
-    main()
 
 
 if __name__ == "__main__":
