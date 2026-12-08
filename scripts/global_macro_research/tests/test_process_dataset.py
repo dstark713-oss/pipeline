@@ -107,8 +107,10 @@ class ProcessDatasetTests(unittest.TestCase):
             self.assertEqual(records[0][1], "USABLE")
             self.assertEqual(records[1][1], "USABLE")
             self.assertAlmostEqual(records[1][3], 106 / 102 - 1)
+            self.assertEqual(records[1][4], "2020-01-03")
+            self.assertEqual(records[1][5], 0)
             self.assertEqual(len(records), 2)
-            self.assertEqual(len(records[0][4]), 64)
+            self.assertEqual(len(records[0][6]), 64)
             columns = {r[1] for r in sqlite3.connect(out_path).execute(
                 "PRAGMA table_info(observations)"
             ).fetchall()}
