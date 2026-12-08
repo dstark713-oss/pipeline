@@ -161,13 +161,14 @@ def process(raw_path: Path, output_path: Path) -> dict:
                 else:
                     ret = values["close"] / prior_close - 1.0
 
-        if status == "MASKED":
+        if status != "USABLE":
+            # Excluded and masked observations remain in the audit table, but
+            # their price/volume fields cannot leak into research features.
             values = {k: None for k in values}
-            previous.pop(instrument, None)
-        elif usable and values["close"] is not None:
+            if status == "MASKED" or break_chain:
+                previous.pop(instrument, None)
+        elif values["close"] is not None:
             previous[instrument] = (day, values["close"])
-        elif break_chain:
-            previous.pop(instrument, None)
 
         out.execute("""
             INSERT INTO observations VALUES (
