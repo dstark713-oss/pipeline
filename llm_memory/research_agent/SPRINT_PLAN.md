@@ -154,3 +154,20 @@ For the first historical research dataset, apply a common upper date bound of **
 ### 2025-11-01 session identity resolved (2026-12-09)
 
 MOEX official schedule: 2025-11-01 was a working Saturday with normal trading on all markets (`https://www.moex.com/n94472`; `https://www.moex.com/n94881`). The raw IMOEX close 2532.66 matches the Bank of Russia daily index table (`https://cbr.ru/collection/collection/file/59579/bbs2512e.pdf#page=97`). Therefore the IMOEX row is a regular official main-session observation, not IMOEX2. Apply the same regular-working-session calendar classification to the other four MOEX series for that date. `moex_sessions.py` and tests updated; user test rerun/report refresh pending.
+
+
+## Fast-pass processing sprint (2026-12-09)
+
+The user rejected prolonged row-by-row dataset archaeology and authorized moving quickly toward research. The latest pushed MOEX report confirms the corrected 2025-11-01 working-Saturday classification. The earlier detailed calendar certification exit conditions are no longer blockers for the first cycle.
+
+Use scripts/global_macro_research/process_dataset.py as the conservative first-pass processor. It:
+- reads the raw SQLite database read-only and writes data/gm_dataset/global_macro_processed.sqlite;
+- applies the approved 2026-12-01 inclusive cutoff;
+- retains BTC/ETH weekends;
+- retains 2025-11-01 as a normal MOEX working session and excludes other MOEX weekend-labelled rows from ordinary daily-close features;
+- applies approved Brent/Gold/Copper handling, masks invalid OHLC rows and US13W March 2020 anomalies;
+- excludes empty placeholders and partial rows;
+- records status/reason codes and does not forward-fill or synthesize data;
+- writes docs/research/global_macro_trading/reports/processed_dataset_report.md.
+
+Next handoff: user pulls main, runs tests and processor, pushes the human report. No further detailed historical calendar review before EDA unless the processed report exposes a material issue. Agent has not run the tests or processor.
