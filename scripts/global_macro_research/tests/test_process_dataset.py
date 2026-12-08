@@ -1,8 +1,12 @@
 import sqlite3
+import sys
 import tempfile
 import unittest
-from datetime import date
 from pathlib import Path
+
+PROCESS_DIR = Path(__file__).resolve().parents[1]
+if str(PROCESS_DIR) not in sys.path:
+    sys.path.insert(0, str(PROCESS_DIR))
 
 from process_dataset import classify, is_ohlc_valid, process
 
