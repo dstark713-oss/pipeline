@@ -4,6 +4,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -116,8 +117,8 @@ def run() -> tuple[str, int]:
     if scope.empty:
         errors.append("No rows found for Ridge / Target B / H20 / wf1–wf4.")
     invalid_dates = int(scope["formation_date"].isna().sum())
-    invalid_predictions = int(scope["prediction"].isna().sum())
-    invalid_targets = int(scope["target_value"].isna().sum())
+    invalid_predictions = int((~np.isfinite(scope["prediction"].to_numpy(dtype="float64"))).sum())
+    invalid_targets = int((~np.isfinite(scope["target_value"].to_numpy(dtype="float64"))).sum())
     duplicate_keys = int(scope.duplicated(KEY).sum())
     if invalid_dates:
         errors.append(f"Invalid formation dates: {invalid_dates:,}.")
@@ -128,6 +129,9 @@ def run() -> tuple[str, int]:
     if invalid_targets:
         warnings.append(f"Missing target values: {invalid_targets:,}; these are outcomes, not prediction inputs.")
 
+    bad_fold_type = sorted(scope.loc[~scope["fold_type"].astype(str).eq("walk_forward"), "fold_type"].astype(str).unique().tolist())
+    if bad_fold_type:
+        errors.append("Unexpected fold_type in walk-forward slice: " + ", ".join(bad_fold_type))
     observed_folds = sorted(scope["fold_id"].dropna().unique().tolist())
     missing_folds = sorted(set(FOLDS) - set(observed_folds))
     if missing_folds:
