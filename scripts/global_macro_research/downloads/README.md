@@ -44,6 +44,22 @@ Optional paths:
 
 The script is strictly read-only and writes a human-readable Markdown report into docs/research/global_macro_trading/reports/. It includes complete source_payload and candle_end for OHLC-bound violations, all commodity-futures NULL OHLC rows, grouped DXY NULL payload signatures plus every non-Sunday NULL date, NULL OHLC rows for US10Y/US5Y/US13W/VIX, compressed candidate missing weekdays for commodity futures and DXY, all MOEX weekend observations with source payload, US13W non-positive observations, partial rows and corrected BTC/ETH weekend coverage, and robust close-return discontinuity candidates for Yahoo commodity continuous series. Discontinuity flags are review candidates, not proof of a roll; pairs touching NULL or OHLC-invalid rows are skipped, so the report never bridges a masked close. The user does not need to inspect machine-readable JSON.
 
+## MOEX session and calendar diagnostics
+
+After the general detailed diagnostics, run:
+
+    python scripts/global_macro_research/downloads/moex_sessions.py
+
+Optional paths:
+
+    python scripts/global_macro_research/downloads/moex_sessions.py --db-path data/gm_dataset/global_macro.sqlite --output docs/research/global_macro_trading/reports/moex_session_diagnostics.md
+
+This separate read-only report inventories weekend-labelled observations for all five MOEX instruments, classifies IMOEX rows against the approved 2025/2026 session-regime boundaries, surfaces source-payload identity fields, proposes (but does not certify) the next observed weekday mapping for all-session IMOEX weekend events from 2026-09-26, lists partial proxy rows and compresses candidate weekday gaps. It does not infer an instrument's identity from OHLC values, download an exchange calendar, or modify SQLite. In particular, 2025-11-01 remains quarantined unless source/session identity can be established independently.
+
+Tests:
+
+    python -m unittest discover -s scripts/global_macro_research/downloads/tests -v
+
 ## Audit scope
 
 - Database/schema integrity, expected 17-instrument universe, metadata, duplicate keys and timeframe inventory.
