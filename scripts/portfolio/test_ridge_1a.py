@@ -180,7 +180,7 @@ def _load_inputs():
     return panel, predictions, features, close, calendar
 
 
-def _prepare_sample(panel, predictions, features, close, calendar):
+def _prepare_sample(panel, predictions, features, close, calendar, targets=None):
     pred_required = {
         "formation_date", "secid", "horizon", "target", "fold_id",
         "fold_type", "algorithm", "target_value", "prediction",
@@ -252,10 +252,11 @@ def _prepare_sample(panel, predictions, features, close, calendar):
 
     # Target B is a future cross-sectional percentile, not a raw return.
     # Rebuild it and the primary relative-return outcome from the frozen PIT cohort.
-    targets = build_targets(panel, close, calendar, horizons=(HORIZON,))
-    labels = targets[
-        ["formation_date", "secid", "target_relative_return", "target_future_percentile",
-         "forward_log_return", "endpoint_date", "outcome_status"]
+    if targets is None:
+        targets = build_targets(panel, close, calendar, horizons=(HORIZON,))
+    labels = targets.loc[targets["horizon"].eq(HORIZON), [
+        "formation_date", "secid", "target_relative_return", "target_future_percentile",
+        "forward_log_return", "endpoint_date", "outcome_status"
     ].copy()
     sample = sample.merge(labels, on=["formation_date", "secid"], how="left", validate="one_to_one")
     if sample["target_relative_return"].isna().any():
