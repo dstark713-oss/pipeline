@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sqlite3
+import statistics
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -148,6 +150,68 @@ def payload_signature(row):
     return row["source_payload"] or "(empty source_payload)"
 
 
+def _linear_quantile(values, fraction):
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * fraction
+    lower = math.floor(position)
+    upper = math.ceil(position)
+    if lower == upper:
+        return ordered[lower]
+    weight = position - lower
+    return ordered[lower] * (1.0 - weight) + ordered[upper] * weight
+
+
+def commodity_close_discontinuities(rows, threshold=8.0):
+    """Find robust close-return outliers without bridging null or OHLC-invalid rows."""
+    values = []
+    for previous, current in zip(rows, rows[1:]):
+        if bad_bounds(previous) or bad_bounds(current):
+            continue
+        p0, p1 = previous["close"], current["close"]
+        d0, d1 = date_of(previous["candle_time"]), date_of(current["candle_time"])
+        if p0 is None or p1 is None or p0 <= 0 or p1 <= 0 or d0 is None or d1 is None:
+            continue
+        elapsed = max((d1 - d0).days, 1)
+        log_return = math.log(p1 / p0)
+        values.append({
+            "previous_timestamp": previous["candle_time"],
+            "candle_time": current["candle_time"],
+            "previous_close": p0,
+            "close": p1,
+            "elapsed_days": elapsed,
+            "scaled_return": log_return / math.sqrt(elapsed),
+            "log_return": log_return,
+        })
+    if len(values) < 100:
+        return []
+    scaled = [item["scaled_return"] for item in values]
+    center = statistics.median(scaled)
+    mad = statistics.median(abs(value - center) for value in scaled)
+    if mad > 1e-12:
+        robust_scale = mad / 0.67448975
+        scale_method = "MAD"
+    else:
+        iqr = _linear_quantile(scaled, 0.75) - _linear_quantile(scaled, 0.25)
+        if iqr <= 1e-12:
+            return []
+        robust_scale = iqr / 1.3489795
+        scale_method = "IQR_FALLBACK"
+    candidates = []
+    for item in values:
+        robust_z = (item["scaled_return"] - center) / robust_scale
+        if abs(robust_z) >= threshold:
+            candidates.append({
+                "previous_timestamp": item["previous_timestamp"],
+                "candle_time": item["candle_time"],
+                "previous_close": item["previous_close"],
+                "close": item["close"],
+                "elapsed_days": item["elapsed_days"],
+                "close_log_return_pct": (math.exp(item["log_return"]) - 1.0) * 100.0,
+                "robust_z": robust_z,
+                "scale_method": scale_method,
+            })
+    return sorted(candidates, key=lambda item: abs(item["robust_z"]), reverse=True)
+
 def diagnose(db_path: Path) -> str:
     conn = open_readonly(db_path)
     try:
@@ -226,7 +290,28 @@ def diagnose(db_path: Path) -> str:
             out.append("")
 
         out += [
-            "## 3. DXY NULL OHLC: payload signatures and exceptional dates", "",
+            "## 3. Commodity continuous-series close discontinuities", "",
+            "Robust close-to-close return candidates use the same 8-sigma MAD/IQR fallback convention as the first-pass audit. Pairs touching NULL or OHLC-bound-invalid rows are skipped, so a return is never bridged across an excluded close. These are large-move review candidates, not proof of a futures roll; Yahoo continuous-series data do not expose the underlying contract transition here.", "",
+        ]
+        for instrument_id in COMMODITY_SERIES:
+            candidates = commodity_close_discontinuities(rows_for(conn, instrument_id))
+            out.append(f"### {instrument_id}: {len(candidates)} candidates")
+            if candidates:
+                out += table(
+                    ["Previous timestamp", "Timestamp", "Previous close", "Close",
+                     "Elapsed calendar days", "Close return %", "Robust z", "Scale"],
+                    [[item["previous_timestamp"], item["candle_time"],
+                      fmt(item["previous_close"]), fmt(item["close"]),
+                      item["elapsed_days"], fmt(item["close_log_return_pct"]),
+                      fmt(item["robust_z"]), item["scale_method"]]
+                     for item in candidates],
+                )
+            else:
+                out.append("No candidates at the configured threshold or insufficient valid adjacent observations.")
+            out.append("")
+
+        out += [
+            "## 10. DXY NULL OHLC: payload signatures and exceptional dates", ""
             "DXY has many Sunday rows. To avoid repeating an identical empty payload thousands of times, rows are grouped by weekday and exact source_payload signature. Every non-Sunday NULL row is listed individually; Sunday groups show count, date range and boundary examples.",
             "",
         ]
