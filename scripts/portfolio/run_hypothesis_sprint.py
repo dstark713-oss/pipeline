@@ -291,6 +291,7 @@ def _run_1b(features: pd.DataFrame, targets: pd.DataFrame, calendar: pd.Datetime
         verdict = "REJECT"
     else:
         verdict = "INCONCLUSIVE"
+    transition_frame = current.drop_duplicates(["formation_date", "secid"])
     return {
         "verdict": verdict, "results": results, "daily": daily,
         "band_summary": band_frame,
@@ -301,11 +302,11 @@ def _run_1b(features: pd.DataFrame, targets: pd.DataFrame, calendar: pd.Datetime
         "movement_counts": current.groupby("movement").size().to_dict(),
         "band_counts": current.groupby("rank_band").size().to_dict(),
         "top10_transitions": {
-            "current_top10": int(current["top10_current"].sum()),
-            "prior_top10": int(current["top10_t_minus_5"].sum()),
-            "persistent": int((current["top10_current"] & current["top10_t_minus_5"]).sum()),
-            "entries": int((current["top10_current"] & ~current["top10_t_minus_5"]).sum()),
-            "exits": int((~current["top10_current"] & current["top10_t_minus_5"]).sum()),
+            "current_top10": int(transition_frame["top10_current"].sum()),
+            "prior_top10": int(transition_frame["top10_t_minus_5"].sum()),
+            "persistent": int((transition_frame["top10_current"] & transition_frame["top10_t_minus_5"]).sum()),
+            "entries": int((transition_frame["top10_current"] & ~transition_frame["top10_t_minus_5"]).sum()),
+            "exits": int((~transition_frame["top10_current"] & transition_frame["top10_t_minus_5"]).sum()),
         },
         "mean_bands_matched": float(daily.loc[daily["horizon"].eq(20), "bands_matched"].mean()),
     }
