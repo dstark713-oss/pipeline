@@ -277,3 +277,8 @@ The current detailed report lacked the close-return discontinuity evidence neede
 Relevant commits: diagnostic cf4023eb070732fd7b04544af073cc884bbb4c00, tests 12766219af3feebb66c3989cfcdb3c6930550fb7, README 85b51bc6beca001e3b2a1199943406e2ca924d1f, section numbering fix 0534f0b40aef241f7d822ec1e9a0da2b0314fc22.
 
 **Next:** user pulls, runs tests, regenerates and pushes docs/research/global_macro_trading/reports/data_quality_diagnostics.md. Agent reviews discontinuity candidates and roll/continuity caveats. No local test/runtime result is claimed. After commodity audit, continue with MOEX session identity, then RGBI/IMOEX/US13W masks and calendars. Processing and EDA remain gated.
+
+
+## MOEX session report reviewed (2026-12-09)
+
+The pushed report leaves 2025-11-01 IMOEX identity unresolved because the source payload has no symbol/secid/session fields. Weekend IMOEX events from 2026-09-26 through 2026-11-22 map to observed following weekdays; 2026-12-05/06 do not because the database has no later weekday IMOEX row. Official MOEX reports the 2026-12-07 main-session IMOEX close as 2247.59, while the report inventory ends 2026-12-06. Thus the raw dataset has a trailing coverage gap. The diagnostic gap function originally omitted all trailing gaps by stopping at the last stored observation; fix it to check through an explicit coverage-end date. Stored CNYRUBF/IMOEXF `is_partial` flags are ingestion-time flags and may be stale; do not treat them as current truth without checking session timestamps/refresh. No tests are claimed as passed; no CI run was found for the report commit. Audit remains open; processing/EDA remain blocked.
