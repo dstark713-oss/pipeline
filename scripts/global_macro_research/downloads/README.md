@@ -125,3 +125,8 @@ Commodity futures are retained as vendor series; no local quarterly-contract rol
 ## Tests
 
     python -m unittest discover -s scripts/global_macro_research/downloads/tests -v
+
+
+### MOEX session diagnostics
+
+Run `python scripts/global_macro_research/downloads/moex_sessions.py` to inventory MOEX weekend-labelled rows and candidate weekday gaps. The report checks through yesterday by default, including trailing dates after the last stored candle; override with `--coverage-end YYYY-MM-DD` for a reproducible cutoff. Candidate gaps are not confirmed missing sessions until checked against instrument-specific official calendars. Stored `is_partial` flags are reported as ingestion metadata and are not recalculated by this read-only diagnostic.
