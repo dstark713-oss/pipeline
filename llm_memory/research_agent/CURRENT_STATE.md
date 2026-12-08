@@ -287,3 +287,10 @@ The pushed report leaves 2025-11-01 IMOEX identity unresolved because the source
 ## MOEX diagnostic correction committed (2026-12-09)
 
 Fixed trailing weekday-gap detection: `weekday_gap_ranges` now accepts an explicit coverage end and includes dates after the last stored candle. Default cutoff is yesterday; CLI supports `--coverage-end YYYY-MM-DD`. Report wording now clarifies that stored `is_partial` is ingestion-time metadata that can become stale, and non-IMOEX weekend labels require instrument-specific verification. Commits: script `12dd06c2e72dd5ed27505a8fd14525d6149ea1a6`; tests `354bf988af1cea16b7599ca545c16aab9f874123`; README `5d06a5f99e44202d96459374d8baa0c42e6dcbf4`. Next: user runs tests and regenerates report with `--coverage-end 2026-12-08`; no downloader, no new data download. Tests/CI not yet verified. Audit remains open.
+
+
+## 2025-11-01 MOEX identity resolved (2026-12-09)
+
+The earlier `IDENTITY_UNRESOLVED_QUARANTINE` was wrong. MOEX officially designated 2025-11-01 a working Saturday with normal trading on all markets (`https://www.moex.com/n94472`; reminder `https://www.moex.com/n94881`). The raw IMOEX close 2532.66 exactly matches the Bank of Russia daily table for 2025-11-01 (`https://cbr.ru/collection/collection/file/59579/bbs2512e.pdf#page=97`). This is the regular official IMOEX main-session observation, not IMOEX2 or a date-label artifact. All five MOEX instruments' 2025-11-01 rows should be treated as normal working-session observations, not additional weekend sessions. The session diagnostic and tests are updated to `OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION`; tests still need user execution.
+
+User approved a common historical processed-panel upper cutoff of 2026-12-01 inclusive. Do not truncate or modify raw SQLite. Preserve each instrument's own calendar and missingness; do not synthesize rows. Current-data freshness checks and incremental downloads belong to the later production-tool stage.
