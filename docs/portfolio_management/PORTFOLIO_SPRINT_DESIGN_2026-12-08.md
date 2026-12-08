@@ -1,6 +1,6 @@
 # Portfolio Agent — quantitative hypothesis checks (2026-12-08)
 
-**Status:** User-approved design, 2026-12-08. Current authorized work: audit historical Ridge OOS predictions for hypothesis 1A only. No other hypothesis test or portfolio action is authorized in this step.
+**Status:** User-approved design, 2026-12-08. Ridge OOS artifact audit passed. Current authorized work: implement and run the residual hypothesis test for 1A only. No other hypothesis test or portfolio action is authorized in this step.
 
 ## Decision rule
 
@@ -118,13 +118,17 @@ Remain rejected by the user's decision. Do not revive them under renamed specifi
 
 **No new tool, model, data vendor or Ridge retraining is required for the proposed checks.** Use existing PIT TOP50 adjusted panel and existing historical research artifacts.
 
-1. First and only current task: audit the historical per-security OOS Ridge predictions for 1A, including fold/date coverage, unique security-date keys, finite predictions, and join compatibility with the historical frozen RS 240/60 ranks.
-   - Existing indirect evidence: the prior Ridge portfolio report records 88,880 Ridge H20 OOS prediction rows across 1,904 signal dates in wf1–wf4, ending 2024-10-10. This does not prove the local source Parquet still exists or that the exact-date RS join is complete.
-   - Runner: `python scripts/portfolio/audit_ridge_oos.py`.
-   - Output: `docs/portfolio_management/ridge_oos_audit_2026-12-08.md`.
-2. User reviews and pushes the audit result. Do not start 2A, 1B, or the 1A residual hypothesis test before that review.
-3. If predictions are absent or incomplete, determine whether to regenerate Stage 4 predictions using existing Stage 1–3 artifacts or restrict the check to the available walk-forward period ending 2024-10-10 (wf4). Do not use final_lockbox as OOS evidence.
-4. After the user pushes the resulting artifact/report, perform the remaining 1A audit and residual checks in one consolidated run.
+1. Historical per-security OOS Ridge prediction audit: **PASS**, user-run report committed at `docs/portfolio_management/ridge_oos_audit_2026-12-08.md`.
+   - 88,880 Ridge H20 OOS rows, 1,904 signal dates, 116 securities, wf1–wf4, 2016-01-13 through 2024-10-10.
+   - No duplicate prediction keys, no rows outside declared test windows, and 0 missing exact-date RS joins. The 23,611 final_lockbox rows remain excluded.
+2. Current task: run the residual 1A hypothesis test using `python scripts/portfolio/test_ridge_1a.py`.
+   - Unit tests: `python -m unittest scripts.portfolio.test_ridge_1a_unit -v`.
+   - Output: `docs/portfolio_management/ridge_1a_hypothesis_test_2026-12-08.md`.
+   - The runner reconstructs Target B percentiles and verifies them against Stage 4 labels; the primary economic outcome is H20 relative log return against the full valid PIT TOP50 cohort median.
+   - Both selectors are ranked inside the common complete-case OOS cohort. The test reports BOTH, RS-only, Ridge-only and neither, with the two predeclared paired contrasts.
+   - Inference uses Newey–West with 20-session lags and circular 20-session block bootstrap separately within each chronological fold.
+3. User runs the unit tests and hypothesis runner, then pushes the Markdown result for review. Do not start 2A or 1B before reviewing the 1A result. Do not use final_lockbox as OOS evidence.
+4. No Ridge retraining, refit or model changes are part of this test. If the run is blocked by data/schema mismatches, diagnose only the minimum issue within `scripts/portfolio/` and `docs/portfolio_management/`; do not expand scope.
 
 No completed RS validation is rerun. No current Ridge model/folds/features/OOS are modified. No portfolio backtest, position sizing or allocation is part of these tests. The normal sprint target is approximately two hours; if a check cannot be completed and interpreted within that budget, report the blocker and stop rather than expand the pipeline.
 
