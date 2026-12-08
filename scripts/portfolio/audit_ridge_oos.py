@@ -119,9 +119,14 @@ def run() -> tuple[str, int]:
     invalid_dates = int(scope["formation_date"].isna().sum())
     invalid_predictions = int((~np.isfinite(scope["prediction"].to_numpy(dtype="float64"))).sum())
     invalid_targets = int((~np.isfinite(scope["target_value"].to_numpy(dtype="float64"))).sum())
+    invalid_secid = int(scope["secid"].isin(["", "NAN", "NONE"]).sum())
+    scope.loc[~np.isfinite(scope["prediction"].to_numpy(dtype="float64")), "prediction"] = float("nan")
+    scope.loc[~np.isfinite(scope["target_value"].to_numpy(dtype="float64")), "target_value"] = float("nan")
     duplicate_keys = int(scope.duplicated(KEY).sum())
     if invalid_dates:
         errors.append(f"Invalid formation dates: {invalid_dates:,}.")
+    if invalid_secid:
+        errors.append(f"Blank/invalid SECID values: {invalid_secid:,}.")
     if invalid_predictions:
         errors.append(f"Missing/non-finite prediction values: {invalid_predictions:,}.")
     if duplicate_keys:
