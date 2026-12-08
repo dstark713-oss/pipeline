@@ -215,8 +215,8 @@ def _prepare_sample(panel, predictions, features, close, calendar):
     if feat.duplicated(["formation_date", "secid"]).any():
         raise ValueError("Stage 2 feature artifact has duplicate date/SECID keys.")
     sample = pred.merge(feat, on=["formation_date", "secid"], how="left", validate="one_to_one")
-    if sample["reference_rs_240_60_rank"].isna().any():
-        raise ValueError("Some OOS rows have no exact-date frozen RS 240/60 rank.")
+    if not np.isfinite(sample["reference_rs_240_60_rank"].to_numpy(dtype="float64")).all():
+        raise ValueError("Some OOS rows have a missing or non-finite exact-date frozen RS 240/60 rank.")
 
     pit = panel[["tradedate", "secid"]].copy()
     pit["tradedate"] = pd.to_datetime(pit["tradedate"], errors="coerce")
@@ -231,6 +231,10 @@ def _prepare_sample(panel, predictions, features, close, calendar):
     if sample["_pit_member"].isna().any():
         raise ValueError("Some Ridge OOS rows are not members of the PIT TOP50 on their signal date.")
     sample = sample.drop(columns="_pit_member")
+    source_dates = set(pd.DatetimeIndex(pd.to_datetime(calendar)))
+    missing_calendar_dates = sorted(set(sample["formation_date"]) - source_dates)
+    if missing_calendar_dates:
+        raise ValueError(f"OOS formation dates absent from adjusted source calendar: {missing_calendar_dates[:5]}")
 
     # Target B is a future cross-sectional percentile, not a raw return.
     # Rebuild it and the primary relative-return outcome from the frozen PIT cohort.
