@@ -24,7 +24,8 @@ class DecisionPanelTests(unittest.TestCase):
             );
             INSERT INTO instruments VALUES
                 ('BTCUSDT_SPOT','yahoo','BTC-USD','Bitcoin','price',1),
-                ('SP500_INDEX','yahoo','^GSPC','S&P 500','price',0);
+                ('SP500_INDEX','yahoo','^GSPC','S&P 500','price',0),
+                ('CNYRUBF','moex','CNYRUBF','CNY/RUB volume proxy','volume_proxy',1);
             CREATE TABLE observations (
                 instrument_id TEXT NOT NULL, observation_date TEXT NOT NULL,
                 source_candle_time TEXT NOT NULL, candle_end TEXT,
@@ -49,6 +50,9 @@ class DecisionPanelTests(unittest.TestCase):
             ("SP500_INDEX","2020-01-02",101.0,"USABLE","OK","2020-01-01",0),
             ("SP500_INDEX","2020-01-03",102.0,"USABLE","OK","2020-01-02",0),
             ("SP500_INDEX","2020-01-06",103.0,"USABLE","OK","2020-01-03",0),
+            ("CNYRUBF","2020-01-01",50.0,"USABLE","OK",None,0),
+            ("CNYRUBF","2020-01-02",51.0,"USABLE","OK","2020-01-01",0),
+            ("CNYRUBF","2020-01-03",52.0,"USABLE","OK","2020-01-02",0),
         ]
         for iid, day, close, status, reason, start, segment in rows:
             o = close
@@ -57,7 +61,14 @@ class DecisionPanelTests(unittest.TestCase):
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                 )
             """, (
-                iid, day, day, day, o, o, o, close, None, None, status, reason,
+                iid, day, day, day, o, o, o, close,
+                (100.0 if iid == "CNYRUBF" and day == "2020-01-01" else
+                 110.0 if iid == "CNYRUBF" and day == "2020-01-02" else
+                 120.0 if iid == "CNYRUBF" and day == "2020-01-03" else None),
+                (1000.0 if iid == "CNYRUBF" and day == "2020-01-01" else
+                 1100.0 if iid == "CNYRUBF" and day == "2020-01-02" else
+                 1200.0 if iid == "CNYRUBF" and day == "2020-01-03" else None),
+                status, reason,
                 (close / 100.0 - 1.0) if start else None, None, None,
                 start, 1 if start else None, segment, "a" * 64, "fixture"
             ))
@@ -115,6 +126,32 @@ class DecisionPanelTests(unittest.TestCase):
             conn.close()
             self.assertEqual(saturday, "CLOSED_WEEKEND")
             self.assertEqual(monday, "NO_OBSERVATION_UNRESOLVED")
+
+
+    def test_volume_proxy_never_becomes_a_price_predictor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "processed.sqlite"
+            output = root / "panel.sqlite"
+            report = root / "report.md"
+            self.make_processed_db(source)
+            build(source, output, report)
+
+            conn = sqlite3.connect(output)
+            feature = conn.execute("""
+                SELECT pit_eligibility, feature_close, feature_volume, feature_return
+                FROM features
+                WHERE instrument_id='CNYRUBF' AND decision_date='2020-01-02'
+            """).fetchone()
+            target = conn.execute("""
+                SELECT target_status, target_return
+                FROM forward_targets
+                WHERE instrument_id='CNYRUBF'
+                  AND decision_date='2020-01-02' AND horizon_observations=1
+            """).fetchone()
+            conn.close()
+            self.assertEqual(feature, ("VOLUME_PROXY_ONLY", None, 100.0, None))
+            self.assertEqual(target, ("VOLUME_PROXY_NO_PRICE_TARGET", None))
 
 
 if __name__ == "__main__":
