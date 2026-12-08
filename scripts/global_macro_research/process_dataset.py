@@ -1,0 +1,223 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sqlite3
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RAW_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro.sqlite"
+OUT_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro_processed.sqlite"
+CUTOFF = date(2026, 12, 1)
+PROCESSING_VERSION = "2026-12-09-fast-pass-v1"
+CRYPTO = {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}
+YIELDS = {"US10Y", "US5Y", "US13W"}
+MOEX = {"CNYRUB_TOM", "IMOEX", "RGBI", "CNYRUBF", "IMOEXF"}
+COMMODITIES = {"BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO"}
+
+
+def parse_day(value: str) -> date:
+    return date.fromisoformat(str(value)[:10])
+
+
+def is_ohlc_valid(row) -> bool:
+    values = [row[k] for k in ("open", "high", "low", "close")]
+    if any(v is None for v in values):
+        return False
+    o, h, l, c = values
+    return h >= max(o, c, l) and l <= min(o, c, h)
+
+
+def classify(row) -> tuple[str, str, bool]:
+    """Return status, reason code, and whether a bad row breaks return continuity."""
+    instrument = row["instrument_id"]
+    day = parse_day(row["candle_time"])
+
+    if day > CUTOFF:
+        return "EXCLUDED", "AFTER_SAMPLE_CUTOFF", False
+    if row["is_partial"]:
+        return "EXCLUDED", "PARTIAL_BAR", False
+
+    if instrument == "GOLD_FUT_YAHOO" and day < date(2012, 1, 1):
+        return "EXCLUDED", "GOLD_PRE_2012_CUTOFF", False
+
+    if all(row[k] is None for k in ("open", "high", "low", "close")):
+        return "EXCLUDED", "EMPTY_PLACEHOLDER", False
+
+    if instrument in MOEX and day.weekday() >= 5 and day != date(2025, 11, 1):
+        return "EXCLUDED", "MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE", False
+
+    if instrument not in CRYPTO and day.weekday() >= 5 and instrument not in MOEX:
+        return "EXCLUDED", "NON_CRYPTO_WEEKEND_OBSERVATION", False
+
+    if instrument == "COPPER_FUT_YAHOO" and day == date(2019, 5, 17):
+        return "MASKED", "COPPER_APPROVED_2019_05_17_MASK", True
+
+    if instrument == "US13W" and (
+        day == date(2020, 3, 25)
+        or any(row[k] is not None and row[k] <= 0 for k in ("open", "high", "low", "close"))
+    ):
+        return "MASKED", "US13W_MARCH_2020_ANOMALY", True
+
+    if not is_ohlc_valid(row):
+        return "MASKED", "OHLC_BOUND_VIOLATION", True
+
+    return "USABLE", "OK", False
+
+
+def connect_readonly(path: Path):
+    conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA query_only=ON")
+    return conn
+
+
+def source_fingerprint(conn) -> str:
+    rows = conn.execute("""
+        SELECT instrument_id, timeframe, COUNT(*), MIN(candle_time), MAX(candle_time)
+        FROM candles GROUP BY instrument_id, timeframe ORDER BY instrument_id, timeframe
+    """).fetchall()
+    return hashlib.sha256(json.dumps([tuple(r) for r in rows], sort_keys=True).encode()).hexdigest()
+
+
+def process(raw_path: Path, output_path: Path) -> dict:
+    raw = connect_readonly(raw_path)
+    try:
+        fingerprint = source_fingerprint(raw)
+        instruments = {
+            r["instrument_id"]: dict(r)
+            for r in raw.execute("SELECT * FROM instruments ORDER BY instrument_id")
+        }
+        rows = raw.execute("""
+            SELECT * FROM candles WHERE timeframe='1d'
+            ORDER BY instrument_id, candle_time
+        """).fetchall()
+        raw_count = len(rows)
+    finally:
+        raw.close()
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if output_path.exists():
+        output_path.unlink()
+    out = sqlite3.connect(output_path)
+    out.row_factory = sqlite3.Row
+    out.executescript("""
+        CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE instruments (
+            instrument_id TEXT PRIMARY KEY, source TEXT, source_symbol TEXT,
+            description TEXT, series_role TEXT, has_volume INTEGER
+        );
+        CREATE TABLE observations (
+            instrument_id TEXT NOT NULL, observation_date TEXT NOT NULL,
+            source_candle_time TEXT NOT NULL, candle_end TEXT,
+            open REAL, high REAL, low REAL, close REAL,
+            volume REAL, turnover REAL,
+            status TEXT NOT NULL, reason_code TEXT NOT NULL,
+            close_return_from_prev_observation REAL,
+            close_change_from_prev_observation REAL,
+            yield_change_bps_from_prev_observation REAL,
+            calendar_gap_days INTEGER,
+            source_payload TEXT,
+            processing_version TEXT NOT NULL,
+            PRIMARY KEY (instrument_id, source_candle_time)
+        );
+        CREATE INDEX idx_observations_date ON observations(observation_date);
+        CREATE INDEX idx_observations_instrument_date
+            ON observations(instrument_id, observation_date);
+    """)
+    out.executemany("""
+        INSERT INTO instruments VALUES (?, ?, ?, ?, ?, ?)
+    """, [
+        (k, v["source"], v["source_symbol"], v["description"],
+         v["series_role"], v["has_volume"])
+        for k, v in instruments.items()
+    ])
+
+    counts = {}
+    previous = {}
+    for row in rows:
+        instrument = row["instrument_id"]
+        day = parse_day(row["candle_time"])
+        status, reason, break_chain = classify(row)
+        counts.setdefault(instrument, {})
+        counts[instrument][status] = counts[instrument].get(status, 0) + 1
+
+        values = {k: row[k] for k in ("open", "high", "low", "close", "volume", "turnover")}
+        usable = status == "USABLE"
+        prior = previous.get(instrument)
+        ret = change = yield_bps = gap = None
+
+        if usable and values["close"] is not None and prior is not None:
+            prior_day, prior_close = prior
+            gap = (day - prior_day).days
+            if prior_close not in (None, 0):
+                change = values["close"] - prior_close
+                if instrument in YIELDS:
+                    # Yahoo ^TNX/^FVX/^IRX values are conventionally yield x10:
+                    # one index-point change equals ten basis points.
+                    yield_bps = change * 10.0
+                else:
+                    ret = values["close"] / prior_close - 1.0
+
+        if status == "MASKED":
+            values = {k: None for k in values}
+            previous.pop(instrument, None)
+        elif usable and values["close"] is not None:
+            previous[instrument] = (day, values["close"])
+        elif break_chain:
+            previous.pop(instrument, None)
+
+        out.execute("""
+            INSERT INTO observations VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            )
+        """, (
+            instrument, day.isoformat(), row["candle_time"], row["candle_end"],
+            values["open"], values["high"], values["low"], values["close"],
+            values["volume"], values["turnover"], status, reason,
+            ret, change if instrument in YIELDS else None, yield_bps, gap,
+            row["source_payload"], PROCESSING_VERSION,
+        ))
+
+    metadata = {
+        "processing_version": PROCESSING_VERSION,
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source_database": str(raw_path),
+        "source_inventory_fingerprint": fingerprint,
+        "sample_upper_bound_inclusive": CUTOFF.isoformat(),
+        "raw_rows_read": str(raw_count),
+        "rules": (
+            "No forward-fill or synthetic observations. Raw SQLite is read-only. "
+            "Crypto weekend observations are retained. Non-crypto weekend observations "
+            "are excluded except MOEX 2025-11-01, an official working Saturday. "
+            "Other MOEX weekend events are retained in raw data but excluded from the "
+            "ordinary daily-close series. Invalid OHLC rows are fully masked. "
+            "Gold starts 2012-01-01. Yield changes are reported in basis points."
+        ),
+        "counts_by_instrument": json.dumps(counts, sort_keys=True),
+    }
+    out.executemany("INSERT INTO metadata VALUES (?, ?)", metadata.items())
+    out.commit()
+    out.close()
+    return {
+        "output": str(output_path),
+        "raw_rows_read": raw_count,
+        "counts_by_instrument": counts,
+        "source_inventory_fingerprint": fingerprint,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Build the first conservative processed macro dataset.")
+    parser.add_argument("--raw-db", default=str(RAW_DEFAULT))
+    parser.add_argument("--output-db", default=str(OUT_DEFAULT))
+    args = parser.parse_args()
+    result = process(Path(args.raw_db), Path(args.output_db))
+    print("GLOBAL MACRO PROCESSING COMPLETE")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
