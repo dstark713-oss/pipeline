@@ -465,7 +465,7 @@ def _render_report(sample, metadata, overlap, date_groups, full_contrasts, infer
         )
     lines += [
         "", "## Primary paired date-level contrasts", "",
-        "Both contrasts use the same matched set of dates: each of BOTH, RS-only and Ridge-only must contain at least one security on that date. The HAC calculation preserves within-fold calendar positions and does not bridge the long gap between wf3 and wf4. Circular block bootstrap resamples 20-session blocks independently within each chronological fold, then combines fold estimates using matched-date counts.", "",
+        "Both contrasts use the same matched set of dates: each of BOTH, RS-only and Ridge-only must contain at least one security on that date. Newey–West uses 20-session lags on the full source-session calendar within each fold and does not bridge the long gap between wf3 and wf4. Circular block bootstrap uses 5,000 replicates of 20-session blocks independently within each chronological fold, then combines fold estimates using matched-date counts.", "",
         "| Contrast | Matched dates | Mean difference | Newey–West 95% CI | HAC p | Holm p (2 tests) | Circular block 95% CI | Bootstrap share > 0 |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
