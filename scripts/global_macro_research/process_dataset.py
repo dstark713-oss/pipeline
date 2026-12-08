@@ -187,7 +187,8 @@ def process(raw_path: Path, output_path: Path) -> dict:
             instrument, day.isoformat(), row["candle_time"], row["candle_end"],
             values["open"], values["high"], values["low"], values["close"],
             values["volume"], values["turnover"], status, reason,
-            ret, change if instrument in YIELDS else None, yield_bps, gap,
+            ret, change if instrument in YIELDS else None, yield_bps,
+            return_start_date, gap, segment,
             hashlib.sha256((row["source_payload"] or "").encode("utf-8")).hexdigest(),
             PROCESSING_VERSION,
         ))
