@@ -124,9 +124,20 @@ def _combined_inference(by_fold: dict[str, np.ndarray], *, seed: int) -> dict:
                 by_fold[fold], reps=BOOTSTRAP_REPS,
                 block_length=BLOCK_LENGTH, rng=rng,
             )
-    bootstrap = np.zeros(BOOTSTRAP_REPS, dtype="float64")
+    bootstrap_numerator = np.zeros(BOOTSTRAP_REPS, dtype="float64")
+    bootstrap_denominator = np.zeros(BOOTSTRAP_REPS, dtype="float64")
     for fold, weight in weights.items():
-        bootstrap += weight * np.nan_to_num(boot_by_fold[fold], nan=0.0)
+        draws = boot_by_fold[fold]
+        available = np.isfinite(draws)
+        bootstrap_numerator += weight * np.where(available, draws, 0.0)
+        bootstrap_denominator += weight * available
+    bootstrap = np.divide(
+        bootstrap_numerator, bootstrap_denominator,
+        out=np.full(BOOTSTRAP_REPS, np.nan), where=bootstrap_denominator > 0,
+    )
+    bootstrap = bootstrap[np.isfinite(bootstrap)]
+    if len(bootstrap) < int(BOOTSTRAP_REPS * 0.95):
+        raise ValueError("Too many circular-bootstrap replicates had no matched observations.")
     lower, upper = np.quantile(bootstrap, [0.025, 0.975])
     fold_means = {
         fold: fold_stats[fold]["mean"] if fold_stats[fold]["n"] else np.nan
@@ -401,7 +412,10 @@ def _render_report(sample, metadata, overlap, date_groups, full_contrasts, infer
     supported = all(
         result["hac_lower"] > 0 and result["bootstrap_lower"] > 0
         for result in inference.values()
-    ) and all_folds_positive and all(row["matched_dates"] > 0 for row in fold_rows)
+    ) and all_folds_positive and all(
+        result["fold_stats"][fold]["n"] >= 2
+        for result in inference.values() for fold in FOLDS
+    ) and all(row["matched_dates"] > 0 for row in fold_rows)
     verdict = "PASS" if supported else (
         "REJECT" if any(result["mean"] <= 0 for result in inference.values()) else "INCONCLUSIVE"
     )
