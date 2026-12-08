@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from bisect import bisect_left
 import sqlite3
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
@@ -131,8 +132,15 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
     """)
 
     obs_by_day = {}
+    usable_by_instrument = {}
+    usable_dates_by_instrument = {}
+    positions_by_instrument = {}
     for instrument, series in by_instrument.items():
         obs_by_day[instrument] = {iso_day(o["observation_date"]): o for o in series}
+        usable = [o for o in series if o["status"] == "USABLE" and o["close"] is not None]
+        usable_by_instrument[instrument] = usable
+        usable_dates_by_instrument[instrument] = [iso_day(o["observation_date"]) for o in usable]
+        positions_by_instrument[instrument] = {o["source_candle_time"]: i for i, o in enumerate(series)}
 
     calendar_counts = {}
     for instrument in instruments:
@@ -163,13 +171,14 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         for instrument in instruments:
             iid = instrument["instrument_id"]
             series = by_instrument.get(iid, [])
-            prior = [o for o in series if iso_day(o["observation_date"]) < decision_day
-                     and o["status"] == "USABLE" and o["close"] is not None]
-            if not prior:
+            usable = usable_by_instrument.get(iid, [])
+            usable_dates = usable_dates_by_instrument.get(iid, [])
+            prior_index = bisect_left(usable_dates, decision_day) - 1
+            if prior_index < 0:
                 out.execute("INSERT INTO features VALUES (?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
                             (decision_date, iid, "NO_PRIOR_USABLE_OBSERVATION"))
             else:
-                feature = prior[-1]
+                feature = usable[prior_index]
                 obs_day = iso_day(feature["observation_date"])
                 age = (decision_day - obs_day).days
                 feature_status = "FRESH_PREVIOUS_CALENDAR_DAY" if age == 1 else "STALE_ASOF"
@@ -189,18 +198,19 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
 
             # Targets are deliberately isolated from features. The first target anchor is
             # the first usable close on/after the decision date; horizon H ends H sessions later.
-            usable = [o for o in series if o["status"] == "USABLE" and o["close"] is not None]
-            future = [o for o in usable if iso_day(o["observation_date"]) >= decision_day]
+            future_index = bisect_left(usable_dates, decision_day)
+            future_count = len(usable) - future_index
             for horizon in HORIZONS:
-                if len(future) <= horizon:
+                if future_count <= horizon:
                     out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL)",
                                 (decision_date, iid, horizon, "NO_FUTURE_HORIZON"))
                     continue
-                start_obs = future[0]
-                end_obs = future[horizon]
+                start_obs = usable[future_index]
+                end_obs = usable[future_index + horizon]
                 # A target cannot cross a masked or known quality break.
-                start_idx = series.index(start_obs)
-                end_idx = series.index(end_obs)
+                positions = positions_by_instrument[iid]
+                start_idx = positions[start_obs["source_candle_time"]]
+                end_idx = positions[end_obs["source_candle_time"]]
                 between = series[start_idx:end_idx + 1]
                 broken = (
                     start_obs["continuity_segment"] != end_obs["continuity_segment"]
