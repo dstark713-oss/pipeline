@@ -25,6 +25,10 @@ def parse_args():
     )
     parser.add_argument("--db-path", default=str(DB_PATH))
     parser.add_argument(
+        "--coverage-end",
+        help="Last date to check for candidate weekday gaps (YYYY-MM-DD; default: yesterday).",
+    )
+    parser.add_argument(
         "--output",
         default="docs/research/global_macro_trading/reports/moex_session_diagnostics.md",
     )
@@ -78,7 +82,7 @@ def classify_weekend_row(instrument_id: str, day: date):
         if day >= WEEKEND_STOCK_TRADING_START:
             return (
                 "WEEKEND_SESSION_SEMANTICS_UNVERIFIED",
-                "Weekend trading exists in the modern period, but this instrument's official session and date-label rules are not established here.",
+                "Weekend trading status and date-label rules for this specific instrument are unverified; do not infer them from other MOEX markets.",
             )
         return (
             "HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW",
@@ -116,14 +120,17 @@ def next_observed_weekday(day: date, observed_dates):
     return candidates[0] if candidates else None
 
 
-def weekday_gap_ranges(observed_dates):
+def weekday_gap_ranges(observed_dates, coverage_end=None):
     dates = sorted(set(observed_dates))
-    if len(dates) < 2:
+    if not dates:
+        return []
+    end_date = coverage_end or dates[-1]
+    if end_date <= dates[0]:
         return []
     present = set(dates)
     missing = []
     cursor = dates[0] + timedelta(days=1)
-    while cursor < dates[-1]:
+    while cursor <= end_date:
         if cursor.weekday() < 5 and cursor not in present:
             missing.append(cursor)
         cursor += timedelta(days=1)
@@ -147,7 +154,8 @@ def load_rows(conn, instrument_id):
     ).fetchall()
 
 
-def diagnose(db_path: Path) -> str:
+def diagnose(db_path: Path, coverage_end=None) -> str:
+    coverage_end = coverage_end or (date.today() - timedelta(days=1))
     conn = open_readonly(db_path)
     try:
         rows_by_id = {instrument_id: load_rows(conn, instrument_id) for instrument_id in MOEX_INSTRUMENTS}
@@ -183,6 +191,7 @@ def diagnose(db_path: Path) -> str:
             "# MOEX Session and Calendar Diagnostics",
             "",
             f"- Generated UTC: {datetime.utcnow().isoformat(timespec='seconds')}Z",
+            f"- Candidate-gap coverage checked through: {coverage_end.isoformat()}",
             f"- Database: {db_path}",
             "- Read-only: true",
             "- Scope: five MOEX instruments; weekend-labelled rows, session-regime classification, candidate next-date mapping and weekday-gap inventory.",
@@ -197,7 +206,7 @@ def diagnose(db_path: Path) -> str:
             weekends = [item for item in weekend_rows if item["instrument_id"] == instrument_id]
             partials = [row for row in rows if row["is_partial"]]
             dates = sorted(dates_by_id[instrument_id])
-            gaps = weekday_gap_ranges(dates)
+            gaps = weekday_gap_ranges(dates, coverage_end)
             summary.append([
                 instrument_id,
                 len(rows),
@@ -213,7 +222,7 @@ def diagnose(db_path: Path) -> str:
         )
         out += [
             "",
-            "Counts are descriptive. A weekday gap is only a candidate until checked against the instrument-specific official calendar and source coverage.",
+            "Counts are descriptive. Candidate weekday gaps include dates after the last stored candle through the coverage-end date. They are not confirmed missing sessions until checked against the instrument-specific official calendar and source coverage.",
             "",
             "## Session regime rules used for IMOEX weekend labels",
             "",
@@ -263,7 +272,7 @@ def diagnose(db_path: Path) -> str:
         out += [
             "## Partial MOEX proxy rows",
             "",
-            "Current/incomplete proxy candles are not eligible for completed-history features until a later refresh confirms completion.",
+            "These rows carry the stored is_partial=1 ingestion flag. The downloader sets it using candle_time date versus the download date; this diagnostic does not recompute it. The flag can become stale, and weekend-session rows may be assigned to the next trading date. Check candle_end and refresh status before interpreting the flag as current incompleteness.",
             "",
         ]
         if partial_rows:
@@ -279,7 +288,7 @@ def diagnose(db_path: Path) -> str:
 
         out += ["## Candidate missing weekday ranges", ""]
         for instrument_id in MOEX_INSTRUMENTS:
-            ranges = weekday_gap_ranges(dates_by_id[instrument_id])
+            ranges = weekday_gap_ranges(dates_by_id[instrument_id], coverage_end)
             out.append(f"### {instrument_id}: {len(ranges)} ranges")
             if ranges:
                 out += table(
@@ -290,7 +299,7 @@ def diagnose(db_path: Path) -> str:
                      for start, end in ranges],
                 )
             else:
-                out.append("No candidate weekday gaps inside observed coverage.")
+                out.append("No candidate weekday gaps through the coverage-end date.")
             out.append("")
 
         out += [
@@ -325,7 +334,10 @@ def main():
     if not output.is_absolute():
         output = PROJECT_ROOT / output
     output.parent.mkdir(parents=True, exist_ok=True)
-    report = diagnose(db_path)
+    coverage_end = parse_date(args.coverage_end) if args.coverage_end else (date.today() - timedelta(days=1))
+    if coverage_end is None:
+        raise SystemExit("--coverage-end must use YYYY-MM-DD")
+    report = diagnose(db_path, coverage_end=coverage_end)
     output.write_text(report + "\n", encoding="utf-8")
     print("MOEX SESSION DIAGNOSTICS COMPLETE")
     print(f"Report: {output}")
