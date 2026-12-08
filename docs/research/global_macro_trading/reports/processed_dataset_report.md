@@ -1,7 +1,7 @@
 # Processed Global Macro Dataset
 
-- Generated UTC: 2026-12-08T20:16:44.380558+00:00
-- Processing version: 2026-12-09-fast-pass-v2
+- Generated UTC: 2026-12-08T20:47:04.724005+00:00
+- Processing version: 2026-12-09-fast-pass-v4
 - Raw rows read: 112,219
 - Processed SQLite: C:\Users\Danil\Desktop\pipeline\data\gm_dataset\global_macro_processed.sqlite
 - Sample upper bound: 2026-12-01 inclusive
@@ -41,6 +41,7 @@
 - Gold processed history starts 2012-01-01; Brent and Copper use the approved anomaly masks.
 - Invalid OHLC rows and the approved US13W/Copper anomalies are fully masked.
 - Yield changes are represented in basis points; yield levels are not converted into asset returns.
-- Returns are close changes versus the previous usable observation, with calendar gap recorded. Masked observations break the return chain.
+- CNYRUBF and IMOEXF retain separate volume/turnover observations; no close-price returns are derived for these volume-proxy series.
+- Returns/changes retain their exact prior-close date and calendar gap. Masked rows, partial bars, empty placeholders and excluded MOEX weekend-labelled events break continuity; ordinary non-trading weekend closures do not.
 
 This is a conservative first-pass processing output, not a calendar certification or a research result.
