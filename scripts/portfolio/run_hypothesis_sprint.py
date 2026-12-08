@@ -508,8 +508,8 @@ def _render_1b(result: dict) -> list[str]:
     lines = [
         f"**Verdict: {result['verdict']}**",
         f"- Sample: {result['sample_rows']:,} security-date-horizon rows; {result['unique_securities']} securities; {result['rank_start']} to {result['rank_end']}.",
-        f"- Movement counts: {result['movement_counts']}.",
-        f"- Current rank bands: {result['band_counts']}.",
+        f"- Movement counts (security-date-horizon rows): {result['movement_counts']}.",
+        f"- Current rank bands (security-date-horizon rows): {result['band_counts']}.",
         f"- TOP10 transitions over 5 sessions: {result['top10_transitions']}.",
         f"- Mean number of rank bands with all three movement classes on a date: {result['mean_bands_matched']:.2f}.",
         "- Rank01 is ordered so 1.0 is strongest. Ordinal rank is reconstructed cross-sectionally; displacement = rank(t−5) − rank(t), so positive means improving.",
