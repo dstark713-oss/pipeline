@@ -110,12 +110,11 @@ class DecisionPanelTests(unittest.TestCase):
             """).fetchone()[0]
             monday = conn.execute("""
                 SELECT state FROM calendar
-                WHERE instrument_id='SP500_INDEX' AND calendar_date='2020-01-06'
+                WHERE instrument_id='SP500_INDEX' AND calendar_date='2020-01-07'
             """).fetchone()[0]
             conn.close()
             self.assertEqual(saturday, "CLOSED_WEEKEND")
-            # Observed Monday is not missing; use a weekday with no row instead.
-            self.assertEqual(monday, "OBSERVED")
+            self.assertEqual(monday, "NO_OBSERVATION_UNRESOLVED")
 
 
 if __name__ == "__main__":
