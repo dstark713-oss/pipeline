@@ -303,3 +303,10 @@ The first macro processing pass is now implemented in scripts/global_macro_resea
 The old exhaustive audit checklist is superseded for the first cycle by a conservative disposition policy: known OHLC anomalies are masked, approved commodity cutoffs are applied, empty/partial rows are excluded, BTC/ETH weekends are retained, and all MOEX weekend labels other than the confirmed 2025-11-01 working session are excluded from ordinary daily-close features. The historical sample cutoff is 2026-12-01 inclusive. Unknown calendar gaps remain natural missingness; no synthetic observations or forward-fill.
 
 Agent has not run local tests or processing. Next: user runs the two test suites and processor, pushes processed_dataset_report.md; agent reviews the summary and then opens EDA.
+
+
+## Temporal leakage status (2026-12-09)
+
+The first processed report exposed a concrete future-data leak surface: post-cutoff rows remained in the processed DB and their raw payloads retained actual prices despite null feature columns. Fixed in processor v2: rows after 2026-12-01 are excluded at SQL extraction; only source-payload SHA-256 is copied, never raw payload. Regression test added. User must rerun tests and processor.
+
+Do not claim the dataset is fully point-in-time safe yet. Current output is per-instrument cleaned history, not a cross-asset decision panel or feature/label matrix. Yahoo candle timestamps are session labels, not guaranteed availability timestamps. The agreed date-based approximation is retained for first-cycle daily research. Before predictive work, define decision time after included daily bars are complete, ensure target periods begin strictly after that decision, and map BTC weekend candles only when fully completed. Yahoo vendor continuous commodity futures have unverified roll construction and remain unsuitable as PIT-validated predictive inputs.
