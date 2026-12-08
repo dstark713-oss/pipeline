@@ -127,7 +127,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             target_interval_calendar_days INTEGER,
             target_return REAL,
             target_yield_change_bps REAL,
-            PRIMARY KEY (decision_date, instrument_id, horizon_sessions)
+            PRIMARY KEY (decision_date, instrument_id, horizon_observations)
         );
         CREATE INDEX idx_calendar_date ON calendar(calendar_date);
         CREATE INDEX idx_features_instrument_date ON features(instrument_id, decision_date);
