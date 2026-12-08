@@ -332,3 +332,19 @@ Implementation detail added during review: excluded MOEX weekend-labelled observ
 Target horizons are explicitly counted as additional usable observations, not certified exchange sessions. Exact start/end dates and calendar-day span are stored so unresolved market-calendar gaps are visible rather than silently converted into session counts.
 
 CNYRUBF/IMOEXF are explicitly `VOLUME_PROXY_ONLY`: processor v4 does not derive close-price returns for them; the decision panel exposes volume/turnover only and suppresses forward price targets. They remain separate from CNYRUB_TOM/IMOEX.
+
+
+## Decision-panel review and next handoff (2026-12-09)
+
+The user reran the decision-panel build after the forward-target alignment correction and pushed the report. Reviewed:
+- Report: `docs/research/global_macro_trading/reports/decision_panel_report.md`, generated `2026-12-08T21:02:46.535729+00:00`.
+- Decision dates: 13,484; instruments: 17; calendar rows: 155,571; feature rows: 229,228; forward-target rows: 687,684; valid targets: 356,226; unresolved calendar dates: 3,211.
+- Decision timestamp is 00:05 UTC on D. Features use observations strictly before D; the D-1 completed-bar assumption is the approved first-cycle date-based approximation.
+- Target alignment is corrected: anchor = last usable close strictly before D; horizon H ends at the H-th usable close on/after D. H=1 therefore includes the first post-decision close-to-close move. Regression test covers the +10% first post-decision BTC move and a masked continuity break.
+- Target statuses include 22,942 CONTINUITY_BREAK, 539 NO_FUTURE_HORIZON, 160,881 NO_PRIOR_ANCHOR, 356,226 OK, 66,192 PIT_UNVALIDATED_VENDOR_ROLL and 80,904 VOLUME_PROXY_NO_PRICE_TARGET. NO_PRIOR_ANCHOR is expected for decision dates before an instrument's first usable close; do not treat it as a failure without checking the instrument's history.
+- Calendar states preserve unresolved weekdays rather than silently treating them as holidays. Crypto weekend observations are available to features; traditional markets remain as-of their latest prior close with age.
+- CNYRUBF/IMOEXF remain volume-only. Yahoo continuous commodity futures remain ineligible for PIT-validated predictive targets. Daily timestamps remain an approximation, not proof of historical publication time. No execution-cost/fill model is included.
+
+**Remaining focused blocker before EDA:** Monday crypto features currently expose the latest completed daily return (e.g. Saturday-to-Sunday), but do not expose a distinct cumulative return from the last ordinary trading-day close (Friday) to the latest fully completed weekend crypto close. This can hide the accumulated weekend move when comparing crypto with traditional markets. Add a separate, explicitly interval-labelled feature; preserve exact start/end dates and do not overwrite the ordinary one-day return. Add a regression test for Monday decision-time availability and interval calculation, regenerate the panel/report, then review. This is a narrow panel enhancement, not a reopening of the full calendar audit.
+
+EDA is not yet approved. Once the Monday cumulative crypto feature is implemented and its report reviewed, record panel acceptance and start EDA. Agent has not run local tests or the user's local database pipeline; do not claim otherwise.
