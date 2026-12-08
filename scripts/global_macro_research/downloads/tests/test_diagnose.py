@@ -79,13 +79,29 @@ class FocusedDiagnosticsTests(unittest.TestCase):
                 "open": price, "high": price * 1.01,
                 "low": price * 0.99, "close": price,
             })
-            price *= 1.001
+            # Small deterministic variation keeps the robust scale estimable;
+            # the +25% jump at index 70 remains an unmistakable outlier.
+            price *= (1.0005, 1.0010, 1.0015)[index % 3]
         rows[50]["high"] = rows[50]["close"] * 0.5
         candidates = commodity_close_discontinuities(rows)
         candidate_dates = {item["candle_time"][:10] for item in candidates}
         self.assertNotIn(rows[50]["candle_time"][:10], candidate_dates)
         self.assertNotIn(rows[51]["candle_time"][:10], candidate_dates)
         self.assertIn(rows[70]["candle_time"][:10], candidate_dates)
+
+    def test_commodity_discontinuities_return_no_candidates_when_robust_scale_is_degenerate(self):
+        rows = []
+        price = 100.0
+        first = date(2020, 1, 1)
+        for index in range(130):
+            stamp = date.fromordinal(first.toordinal() + index).isoformat()
+            rows.append({
+                "candle_time": f"{stamp} 00:00:00",
+                "open": price, "high": price * 1.01,
+                "low": price * 0.99, "close": price,
+            })
+            price *= 1.001
+        self.assertEqual(commodity_close_discontinuities(rows), [])
 
     def test_weekday_gaps_are_compressed_without_claiming_exchange_holidays(self):
         rows = [
