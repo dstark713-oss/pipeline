@@ -119,6 +119,7 @@ Remain rejected by the user's decision. Do not revive them under renamed specifi
 **No new tool, model, data vendor or Ridge retraining is required for the proposed checks.** Use existing PIT TOP50 adjusted panel and existing historical research artifacts.
 
 1. First and only current task: audit the historical per-security OOS Ridge predictions for 1A, including fold/date coverage, unique security-date keys, finite predictions, and join compatibility with the historical frozen RS 240/60 ranks.
+   - Existing indirect evidence: the prior Ridge portfolio report records 88,880 Ridge H20 OOS prediction rows across 1,904 signal dates in wf1–wf4, ending 2024-10-10. This does not prove the local source Parquet still exists or that the exact-date RS join is complete.
    - Runner: `python scripts/portfolio/audit_ridge_oos.py`.
    - Output: `docs/portfolio_management/ridge_oos_audit_2026-12-08.md`.
 2. User reviews and pushes the audit result. Do not start 2A, 1B, or the 1A residual hypothesis test before that review.
