@@ -17,6 +17,7 @@ CRYPTO = {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}
 YIELDS = {"US10Y", "US5Y", "US13W"}
 VOLUME_PROXY_IDS = {"CNYRUBF", "IMOEXF"}
 YAHOO_CONTINUOUS_FUTURES = {"BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO"}
+EXPECTED_PROCESSING_VERSION = "2026-12-09-fast-pass-v4"
 
 
 def connect_readonly(path: Path):
@@ -58,6 +59,11 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
     source = connect_readonly(input_path)
     try:
         metadata = {r["key"]: r["value"] for r in source.execute("SELECT key, value FROM metadata")}
+        if metadata.get("processing_version") != EXPECTED_PROCESSING_VERSION:
+            raise ValueError(
+                f"Expected processed dataset {EXPECTED_PROCESSING_VERSION}; "
+                "run process_dataset.py again before building the decision panel."
+            )
         instruments = [dict(r) for r in source.execute(
             "SELECT * FROM instruments ORDER BY instrument_id"
         )]
