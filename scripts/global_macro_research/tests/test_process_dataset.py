@@ -51,6 +51,7 @@ class ProcessDatasetTests(unittest.TestCase):
         self.assertEqual(classify(row("IMOEX", "2025-11-01"))[0], "USABLE")
         self.assertEqual(classify(row("IMOEX", "2026-10-03"))[:2],
                          ("EXCLUDED", "MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE"))
+        self.assertTrue(classify(row("IMOEX", "2026-10-03"))[2])
 
     def test_cutoff_and_partial_rows_excluded(self):
         self.assertEqual(classify(row(candle_time="2026-12-02"))[:2],
@@ -60,6 +61,8 @@ class ProcessDatasetTests(unittest.TestCase):
         self.assertTrue(classify(row(is_partial=1))[2])
         self.assertTrue(classify(row(open=None, high=None, low=None, close=None))[2])
         self.assertFalse(classify(row("SP500_INDEX", "2020-01-04"))[2])
+        self.assertFalse(classify(row("DXY", "2020-01-05",
+                                      open=None, high=None, low=None, close=None))[2])
 
     def test_process_keeps_raw_immutable_and_masks_excluded_fields(self):
         with tempfile.TemporaryDirectory() as temp:
