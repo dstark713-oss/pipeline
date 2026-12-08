@@ -34,3 +34,22 @@ The existing RS validation is completed upstream and is not recalculated by this
 - Historical 5% / 5% / residual SBMM weights are shown only as the last reported initial loading reference, not as targets or sizing rules. The 5% heuristic is retired.
 - No fixed percentage, equal-weight rule or rank-to-weight mapping is used. Position size must follow marginal expected return, portfolio covariance/stress, liquidity and margin constraints.
 - No orders or allocation changes.
+
+
+## Historical Ridge / RS agreement test (hypothesis 1A)
+
+Run after the Ridge OOS artifact audit has passed:
+
+\`\`\`powershell
+python -m unittest scripts.portfolio.test_ridge_1a_unit -v
+python scripts/portfolio/test_ridge_1a.py
+\`\`\`
+
+The runner reads the existing Stage 4 per-security OOS Ridge predictions, Stage 2 frozen RS 240/60 ranks, the PIT TOP50 panel and adjusted-price SQLite database. It reconstructs the Stage 1 H20 labels to verify every stored Target B percentile and calculate the primary H20 relative-log-return outcome.
+
+It partitions each signal-date common complete-case cohort into BOTH, RS-only, Ridge-only and neither. The two primary paired contrasts are BOTH minus RS-only and BOTH minus Ridge-only. Inference uses Newey-West with 20-session lags and a circular 20-session block bootstrap performed separately within each chronological fold.
+
+Output:
+- Tracked report: \`docs/portfolio_management/ridge_1a_hypothesis_test_2026-12-08.md\`
+
+The runner excludes final_lockbox, does not retrain or modify Ridge, and writes no machine artifacts. The result is historical selector evidence only; it is not a portfolio construction or sizing instruction.
