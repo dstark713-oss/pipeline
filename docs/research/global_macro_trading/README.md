@@ -74,3 +74,5 @@ python scripts/global_macro_research/build_decision_panel.py
 The processor must run first because v3 adds exact return interval starts and continuity segments. Outputs are local SQLite files under `data/gm_dataset/`; push only the human-readable `processed_dataset_report.md` and `decision_panel_report.md`, not the databases. The decision panel tags Brent/Gold/Copper as `UNVALIDATED_VENDOR_ROLL`; their predictive targets are suppressed until Yahoo continuous-contract construction is validated.
 
 **Correlation rule:** compare feature returns only when their start and end observation dates match. A same-decision-date row does not guarantee synchronized return intervals. Full-sample correlations are descriptive only; predictive selection requires chronological splits and an untouched holdout. The forward-target table is separate from the feature table to make the information boundary explicit.
+
+The two MOEX perpetual-futures instruments CNYRUBF and IMOEXF remain separate `VOLUME_PROXY_ONLY` series: their volume/turnover fields are available, but close-price features and forward price targets are suppressed. They are never merged into CNYRUB_TOM or IMOEX.
