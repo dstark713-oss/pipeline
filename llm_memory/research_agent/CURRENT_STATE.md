@@ -100,6 +100,9 @@ Temporary diagnostics and one-off working outputs may be removed after key findi
 
 ## Next action
 
+MOEX session diagnostics script is committed at `scripts/global_macro_research/downloads/moex_sessions.py`; after the user's local test and report run, review `docs/research/global_macro_trading/reports/moex_session_diagnostics.md`. The script is read-only and intentionally leaves 2025-11-01 identity unresolved pending source/session evidence.
+
+
 The first-stage universe and source policy were approved on 2026-12-07. Brent, Gold and Copper are included as Yahoo vendor futures series (BZ=F, GC=F, HG=F), downloaded as-is for a later quarterly-seam audit. The initial historical candle downloader is implemented at `scripts/global_macro_research/downloads/`. Crypto history was switched from Bybit Spot to Yahoo BTC-USD/ETH-USD; the existing crypto SQL IDs are retained and their candle rows are fully replaced when the dedicated crypto download is run.
 
 Approved first-stage series:
