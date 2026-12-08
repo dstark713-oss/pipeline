@@ -557,4 +557,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Backward-compatible entry point: direct execution now runs the full approved sprint.
+    from scripts.portfolio.run_hypothesis_sprint import main as sprint_main
+    raise SystemExit(sprint_main())
