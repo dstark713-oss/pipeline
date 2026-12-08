@@ -30,6 +30,8 @@ Audit tasks:
 
 ### A2. MOEX sessions and calendars
 
+Read-only inventory/classification script added at `scripts/global_macro_research/downloads/moex_sessions.py`; user execution and report review are pending. It deliberately leaves official-calendar certification and the 2025-11-01 source identity unresolved.
+
 1. Resolve the 2025-11-01 row currently labelled IMOEX: verify whether it is official IMOEX, IMOEX2/additional-session data, or a date-label artifact. Do not silently merge series.
 2. Encode the documented session regimes:
    - special/shifted working days and weekend stock trading from 2025-03-01;
