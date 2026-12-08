@@ -190,7 +190,7 @@ Do not reopen the full historical calendar audit. This is a focused temporal con
 
 The temporal leakage gate is now implemented, replacing the earlier open design task.
 
-1. Processor v3 stores exact return interval start dates and continuity segment IDs. Partial/empty placeholders and masked rows break the chain; known weekend closures do not.
+1. Processor v4 stores exact return interval start dates and continuity segment IDs. Partial/empty placeholders and masked rows break the chain; known weekend closures do not.
 2. `build_decision_panel.py` constructs per-instrument calendar states and a global daily decision grid.
 3. Decision timestamp: 00:05 UTC on D. Only observations dated strictly before D enter features. D-1 daily bars are presumed complete under the accepted date-based approximation.
 4. Feature returns retain start/end dates and observation age. Do not correlate different return intervals merely because they share a decision date.
