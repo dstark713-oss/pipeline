@@ -57,6 +57,9 @@ class UnifiedHypothesisSprintTests(unittest.TestCase):
         self.assertAlmostEqual(result.loc[dates[1], "panel_return"], np.log(1.01))
         self.assertAlmostEqual(result.loc[dates[2], "panel_return"], np.log(1.01))
         self.assertAlmostEqual(result.loc[dates[2], "coverage"], 1.0)
+        self.assertEqual(int(result.loc[dates[1], "valid_names"]), 50)
+        self.assertEqual(int(result.loc[dates[1], "cohort_n"]), 50)
+        self.assertEqual(int(result.loc[dates[2], "valid_names"]), 50)
 
 
 if __name__ == "__main__":
