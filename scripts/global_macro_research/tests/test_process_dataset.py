@@ -1,0 +1,102 @@
+import sqlite3
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+
+from process_dataset import classify, is_ohlc_valid, process
+
+
+def row(instrument_id="SP500_INDEX", candle_time="2020-01-02", **overrides):
+    data = {
+        "instrument_id": instrument_id,
+        "candle_time": candle_time,
+        "is_partial": 0,
+        "open": 100.0,
+        "high": 105.0,
+        "low": 95.0,
+        "close": 102.0,
+        "volume": None,
+        "turnover": None,
+    }
+    data.update(overrides)
+    return data
+
+
+class ProcessDatasetTests(unittest.TestCase):
+    def test_valid_ohlc(self):
+        self.assertTrue(is_ohlc_valid(row()))
+        self.assertFalse(is_ohlc_valid(row(high=99.0)))
+
+    def test_approved_cutoffs_and_masks(self):
+        self.assertEqual(
+            classify(row("GOLD_FUT_YAHOO", "2011-12-30"))[:2],
+            ("EXCLUDED", "GOLD_PRE_2012_CUTOFF"),
+        )
+        self.assertEqual(
+            classify(row("COPPER_FUT_YAHOO", "2019-05-17"))[:2],
+            ("MASKED", "COPPER_APPROVED_2019_05_17_MASK"),
+        )
+        self.assertEqual(
+            classify(row("US13W", "2020-03-25"))[:2],
+            ("MASKED", "US13W_MARCH_2020_ANOMALY"),
+        )
+
+    def test_crypto_weekends_retained_moex_weekends_excluded_except_working_saturday(self):
+        self.assertEqual(classify(row("BTCUSDT_SPOT", "2020-01-04"))[0], "USABLE")
+        self.assertEqual(classify(row("IMOEX", "2025-11-01"))[0], "USABLE")
+        self.assertEqual(classify(row("IMOEX", "2026-10-03"))[:2],
+                         ("EXCLUDED", "MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE"))
+
+    def test_cutoff_and_partial_rows_excluded(self):
+        self.assertEqual(classify(row(candle_time="2026-12-02"))[:2],
+                         ("EXCLUDED", "AFTER_SAMPLE_CUTOFF"))
+        self.assertEqual(classify(row(is_partial=1))[:2],
+                         ("EXCLUDED", "PARTIAL_BAR"))
+
+    def test_process_keeps_raw_immutable_and_masks_excluded_fields(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw_path = Path(temp) / "raw.sqlite"
+            out_path = Path(temp) / "processed.sqlite"
+            raw = sqlite3.connect(raw_path)
+            raw.executescript("""
+                CREATE TABLE instruments (
+                    instrument_id TEXT PRIMARY KEY, source TEXT, source_symbol TEXT,
+                    description TEXT, series_role TEXT, has_volume INTEGER
+                );
+                CREATE TABLE candles (
+                    instrument_id TEXT, timeframe TEXT, candle_time TEXT, candle_end TEXT,
+                    open REAL, high REAL, low REAL, close REAL, volume REAL, turnover REAL,
+                    is_partial INTEGER, source_payload TEXT, fetched_at_utc TEXT
+                );
+                INSERT INTO instruments VALUES
+                    ('BTCUSDT_SPOT','yahoo','BTC-USD','Bitcoin','price',1);
+                INSERT INTO candles VALUES
+                    ('BTCUSDT_SPOT','1d','2020-01-03','2020-01-03',100,105,95,102,1,NULL,0,'{}','now'),
+                    ('BTCUSDT_SPOT','1d','2020-01-04','2020-01-04',102,108,100,106,1,NULL,0,'{}','now');
+            """)
+            raw.commit()
+            before = raw.execute("SELECT COUNT(*) FROM candles").fetchone()[0]
+            raw.close()
+
+            process(raw_path, out_path)
+
+            raw = sqlite3.connect(raw_path)
+            self.assertEqual(raw.execute("SELECT COUNT(*) FROM candles").fetchone()[0], before)
+            raw.close()
+
+            out = sqlite3.connect(out_path)
+            records = out.execute("""
+                SELECT observation_date, status, close,
+                       close_return_from_prev_observation
+                FROM observations ORDER BY observation_date
+            """).fetchall()
+            out.close()
+            self.assertEqual(records[0][1], "USABLE")
+            self.assertEqual(records[1][1], "USABLE")
+            self.assertAlmostEqual(records[1][3], 106 / 102 - 1)
+            self.assertEqual(len(records), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
