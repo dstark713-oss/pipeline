@@ -171,3 +171,16 @@ Use scripts/global_macro_research/process_dataset.py as the conservative first-p
 - writes docs/research/global_macro_trading/reports/processed_dataset_report.md.
 
 Next handoff: user pulls main, runs tests and processor, pushes the human report. No further detailed historical calendar review before EDA unless the processed report exposes a material issue. Agent has not run the tests or processor.
+
+
+### Temporal leakage gate before predictive research
+
+The first processed report revealed and the processor v2 closes a concrete future-data surface: post-cutoff rows are no longer copied into the processed database, and raw payload values are replaced by SHA-256 fingerprints. The user must regenerate the output after pulling v2.
+
+The processed series are not yet a point-in-time feature panel. Before predictive tests or backtests, implement and test:
+1. A decision timestamp/date convention after all included daily bars for a date are complete under the approved date-based approximation.
+2. Strict target alignment: forward returns begin only after the decision point; same-date close-to-close returns may be features only if the decision is explicitly after that close.
+3. BTC weekend aggregation from fully completed weekend candles only.
+4. A separate status for Yahoo vendor continuous futures until roll construction and potential retroactive adjustment are understood; do not treat these as PIT-validated predictors.
+
+Do not reopen the full historical calendar audit. This is a focused temporal contract, not another date-by-date cleanup exercise.
