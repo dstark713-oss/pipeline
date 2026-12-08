@@ -1,6 +1,6 @@
 # Point-in-Time Decision Panel
 
-- Generated UTC: 2026-12-08T20:50:02.101073+00:00
+- Generated UTC: 2026-12-08T21:02:46.535729+00:00
 - Input processing version: 2026-12-09-fast-pass-v4
 - Sample upper bound: 2026-12-01 inclusive
 - Decision dates: 13,484
@@ -9,7 +9,7 @@
 - Calendar rows: 155,571
 - Feature rows: 229,228
 - Forward target rows: 687,684
-- Valid target rows: 450,843
+- Valid target rows: 356,226
 - Unresolved calendar dates: 3,211
 
 ## Calendar states
@@ -36,10 +36,11 @@
 
 | Status | Rows |
 | --- | ---: |
-| CONTINUITY_BREAK | 34,120 |
-| NO_FUTURE_HORIZON | 584 |
-| OK | 450,843 |
-| PIT_UNVALIDATED_VENDOR_ROLL | 121,233 |
+| CONTINUITY_BREAK | 22,942 |
+| NO_FUTURE_HORIZON | 539 |
+| NO_PRIOR_ANCHOR | 160,881 |
+| OK | 356,226 |
+| PIT_UNVALIDATED_VENDOR_ROLL | 66,192 |
 | VOLUME_PROXY_NO_PRICE_TARGET | 80,904 |
 
 ## Decision-time contract
@@ -48,7 +49,7 @@
 - Daily bars labelled D-1 are assumed complete by 00:05 UTC on D under the accepted date-based approximation.
 - For Monday decisions, completed weekend crypto candles can enter features; traditional-market features remain as-of the latest prior close and carry an explicit age.
 - Feature returns and yield changes retain their exact start/end observation dates. Correlations are comparable only when the feature-change intervals match; do not pair mismatched stale intervals as if synchronized.
-- Forward targets are stored separately. Their anchor is the first usable close on/after D; horizon H ends H additional usable observations later (not a certified exchange-session count). This deliberately avoids using the return into that first post-decision close.
+- Forward targets are stored separately. Their anchor is the last usable close strictly before D; horizon H ends at the H-th usable close on/after D. Thus H=1 includes the first complete post-decision close-to-close move. H counts usable observations, not certified exchange sessions.
 - Yield targets are changes in basis points; other series use close-to-close returns.
 
 ## Calendar interpretation
