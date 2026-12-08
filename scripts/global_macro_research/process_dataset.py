@@ -83,6 +83,8 @@ def source_fingerprint(conn) -> str:
 
 
 def process(raw_path: Path, output_path: Path) -> dict:
+    if raw_path.resolve() == output_path.resolve():
+        raise ValueError("Processed output must not overwrite the raw SQLite database.")
     raw = connect_readonly(raw_path)
     try:
         fingerprint = source_fingerprint(raw)
