@@ -86,6 +86,7 @@ class MoexSessionDiagnosticsTests(unittest.TestCase):
             self.assertIn("no symbol/secid/session identity fields", report)
             self.assertIn("2026-09-28", report)
             self.assertIn("ALL_SESSION_INDEX_EVENT_MAP_FORWARD", report)
+            self.assertIn("first following observed weekday IMOEX row", report)
             self.assertIn("Raw SQLite candles and source payloads are not modified.", report)
 
 
