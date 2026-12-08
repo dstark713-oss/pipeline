@@ -325,3 +325,6 @@ Implemented in main:
 - Yahoo continuous futures remain unvalidated for point-in-time roll integrity. No execution, fill, slippage or market-impact model is implied.
 
 Next: pull main; run both research test suites; run processor v3; then build decision panel; push the two Markdown reports only. Agent has not run local tests or either script. Do not start EDA until the generated panel report is reviewed for structural correctness and the user confirms the run completed.
+
+
+Implementation detail added during review: excluded MOEX weekend-labelled observations are treated as potential extra sessions and break ordinary daily-close return continuity. Ordinary non-crypto weekend closures do not break continuity; all-null weekend placeholders are classified as closures before generic empty-placeholder logic. In the decision panel, Brent/Gold/Copper features carry `pit_eligibility=UNVALIDATED_VENDOR_ROLL`; their forward predictive targets are suppressed until continuous-contract roll construction is validated.
