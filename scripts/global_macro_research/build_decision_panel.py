@@ -203,7 +203,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                 ))
 
             # Targets are deliberately isolated from features. The first target anchor is
-            # the first usable close on/after the decision date; horizon H ends H sessions later.
+            # the first usable close on/after the decision date; horizon H ends H additional usable observations later.
             future_index = bisect_left(usable_dates, decision_day)
             future_count = len(usable) - future_index
             for horizon in HORIZONS:
