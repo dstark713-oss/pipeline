@@ -181,10 +181,16 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             usable = usable_by_instrument.get(iid, [])
             usable_dates = usable_dates_by_instrument.get(iid, [])
             prior_index = bisect_left(usable_dates, decision_day) - 1
+            is_volume_proxy = roles.get(iid) == "volume_proxy" or iid in VOLUME_PROXY_IDS
             if prior_index < 0:
+                if is_volume_proxy:
+                    pit_eligibility = "VOLUME_PROXY_ONLY"
+                elif iid in YAHOO_CONTINUOUS_FUTURES:
+                    pit_eligibility = "UNVALIDATED_VENDOR_ROLL"
+                else:
+                    pit_eligibility = "DATE_BASED_APPROXIMATION"
                 out.execute("INSERT INTO features VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
-                            (decision_date, iid, "NO_PRIOR_USABLE_OBSERVATION",
-                             "UNVALIDATED_VENDOR_ROLL" if iid in YAHOO_CONTINUOUS_FUTURES else "DATE_BASED_APPROXIMATION"))
+                            (decision_date, iid, "NO_PRIOR_USABLE_OBSERVATION", pit_eligibility))
             else:
                 feature = usable[prior_index]
                 obs_day = iso_day(feature["observation_date"])
@@ -199,7 +205,6 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                 has_change = ret is not None or yield_change is not None
                 interval_days = ((obs_day - iso_day(start_date)).days
                                  if start_date and has_change else None)
-                is_volume_proxy = roles.get(iid) == "volume_proxy" or iid in VOLUME_PROXY_IDS
                 if is_volume_proxy:
                     pit_eligibility = "VOLUME_PROXY_ONLY"
                 elif iid in YAHOO_CONTINUOUS_FUTURES:
