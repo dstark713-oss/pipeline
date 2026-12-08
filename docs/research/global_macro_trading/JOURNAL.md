@@ -314,3 +314,19 @@ User action: pull, run the full downloads unit-test suite, then regenerate the M
 Прежняя `IDENTITY_UNRESOLVED_QUARANTINE` была ошибочной классификацией: она применила общий IMOEX2 weekend regime к официальной рабочей субботе. Исправлен `moex_sessions.py` и тесты: `2025-11-01` теперь `OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION`; для IMOEX candidate research date равна самой дате события. README и текущий план обновлены. Unit tests после правки не запускались агентом; пользовательский прогон остаётся обязательным.
 
 Пользователь также согласовал исторический cutoff для первого исследовательского набора: `2026-12-01` включительно как общий верхний предел processed panel. Raw SQLite не обрезать и не менять. У каждого инструмента остаётся собственный календарь; не синтезировать строки на отсутствующие даты. Проверку актуальности и докачку вынести на этап разработки production tool.
+
+
+## 2026-12-09 — Fast-pass dataset decision
+
+The user explicitly asked to stop prolonging low-value historical calendar inspection and move toward research. The MOEX diagnostic push was reviewed: 2025-11-01 is now correctly classified as an official working Saturday. No further row-by-row review of old weekend labels or candidate weekday gaps is required for the first cycle.
+
+Adopt a conservative first-pass rule set and document limitations instead of blocking on perfect calendars:
+- historical sample ends 2026-12-01 inclusive; raw SQLite remains untouched;
+- retain BTC/ETH weekend candles;
+- retain MOEX 2025-11-01 as a regular working session; exclude other weekend-labelled MOEX observations from the ordinary daily-close series, while retaining them in raw history;
+- apply already approved Brent/Gold/Copper rules;
+- mask full OHLC fields on invalid OHLC rows; exclude empty placeholders and partial rows;
+- mask the March 2020 US13W anomalies;
+- no forward-fill, interpolation, synthetic bars, or return bridging over masked closes.
+
+Added scripts/global_macro_research/process_dataset.py and focused tests. The processor writes a separate SQLite output and a human-readable report. Tests and local processing have not been run by the agent; user execution and report review are the next handoff. The next research stage after processing review is EDA, not more calendar archaeology.
