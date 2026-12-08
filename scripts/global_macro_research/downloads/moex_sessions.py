@@ -48,7 +48,7 @@ def open_readonly(path: Path):
 
 
 def safe_cell(value):
-    return str(value).replace("|", r"\\|").replace("\n", " ").replace("\r", " ")
+    return str(value).replace("|", r"\|").replace("\n", " ").replace("\r", " ")
 
 
 def table(headers, rows):
@@ -248,13 +248,14 @@ def diagnose(db_path: Path) -> str:
                     row["candle_end"] or "NULL",
                     row["open"], row["high"], row["low"], row["close"],
                     item["regime"],
+                    item["interpretation"],
                     mapped,
                     payload_identity(row["source_payload"]),
                     row["source_payload"] or "(empty)",
                 ])
             out += table(
                 ["Event date", "Weekday", "Candle end", "Open", "High", "Low", "Close",
-                 "Regime", "Candidate research date", "Payload identity", "Full source payload"],
+                 "Regime", "Interpretation", "Candidate research date", "Payload identity", "Full source payload"],
                 rendered,
             )
             out.append("")
