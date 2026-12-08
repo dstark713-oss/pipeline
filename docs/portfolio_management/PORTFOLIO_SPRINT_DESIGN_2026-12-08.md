@@ -119,6 +119,8 @@ Remain rejected by the user's decision. Do not revive them under renamed specifi
 **No new tool, model, data vendor or Ridge retraining is required for the proposed checks.** Use existing PIT TOP50 adjusted panel and existing historical research artifacts.
 
 1. First and only current task: audit the historical per-security OOS Ridge predictions for 1A, including fold/date coverage, unique security-date keys, finite predictions, and join compatibility with the historical frozen RS 240/60 ranks.
+   - Runner: `python scripts/portfolio/audit_ridge_oos.py`.
+   - Output: `docs/portfolio_management/ridge_oos_audit_2026-12-08.md`.
 2. User reviews and pushes the audit result. Do not start 2A, 1B, or the 1A residual hypothesis test before that review.
 3. If predictions are absent or incomplete, determine whether to regenerate Stage 4 predictions using existing Stage 1–3 artifacts or restrict the check to the available walk-forward period ending 2024-10-10 (wf4). Do not use final_lockbox as OOS evidence.
 4. After the user pushes the resulting artifact/report, perform the remaining 1A audit and residual checks in one consolidated run.
