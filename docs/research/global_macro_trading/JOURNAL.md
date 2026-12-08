@@ -300,3 +300,17 @@ Committed the follow-up correction to `moex_sessions.py`: `weekday_gap_ranges` n
 Commits: script `12dd06c2e72dd5ed27505a8fd14525d6149ea1a6`; tests `354bf988af1cea16b7599ca545c16aab9f874123`; README `5d06a5f99e44202d96459374d8baa0c42e6dcbf4`; journal `2726dadd86497c2ad7f9834ae2b95bd047aa465e`; current state `3f629ecc66576fd7284baf2801fe65b927a66d99`; sprint plan `18797dc94e74418ae56c515fae4645a1e8672aa5`.
 
 User action: pull, run the full downloads unit-test suite, then regenerate the MOEX report with `python scripts/global_macro_research/downloads/moex_sessions.py --coverage-end 2026-12-08`. Do not run the downloader. The corrected tests have not been executed by the agent; no CI run is present for the two code commits. Review the refreshed trailing gaps and keep the 2025-11-01 identity unresolved unless independent source evidence is found.
+
+
+## 2026-12-09 — Исправлена классификация 2025-11-01
+
+Проверка официальных источников закрыла вопрос, ради которого создавалась отдельная IMOEX identity-проверка:
+
+- MOEX в расписании ноября 2025 прямо указала, что 1 ноября — рабочая суббота и торги на всех рынках проходят в обычном режиме: `https://www.moex.com/n94472` и отдельное напоминание от 30.10.2025 `https://www.moex.com/n94881`.
+- В строке IMOEX SQLite Close=2532.66. Банк России в статистическом бюллетене приводит за 01.11.2025 MICEX index=2,532.66: `https://cbr.ru/collection/collection/file/59579/bbs2512e.pdf#page=97`.
+- Следовательно, IMOEX row 2025-11-01 является обычным официальным IMOEX main-session observation, а не IMOEX2 и не date-label artifact. Отсутствие symbol/secid в payload здесь не блокирует идентификацию: календарный режим и независимое совпадение значения дают подтверждение.
+- Та же дата — обычная рабочая сессия для всех пяти MOEX-инструментов из-за формулировки MOEX «на всех рынках». Не применять к ней правила дополнительной сессии выходного дня.
+
+Прежняя `IDENTITY_UNRESOLVED_QUARANTINE` была ошибочной классификацией: она применила общий IMOEX2 weekend regime к официальной рабочей субботе. Исправлен `moex_sessions.py` и тесты: `2025-11-01` теперь `OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION`; для IMOEX candidate research date равна самой дате события. README и текущий план обновлены. Unit tests после правки не запускались агентом; пользовательский прогон остаётся обязательным.
+
+Пользователь также согласовал исторический cutoff для первого исследовательского набора: `2026-12-01` включительно как общий верхний предел processed panel. Raw SQLite не обрезать и не менять. У каждого инструмента остаётся собственный календарь; не синтезировать строки на отсутствующие даты. Проверку актуальности и докачку вынести на этап разработки production tool.
