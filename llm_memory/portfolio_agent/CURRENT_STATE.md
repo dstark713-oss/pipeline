@@ -128,3 +128,18 @@ Portfolio construction/test design and sizing always require user approval. No a
 - Each hypothesis has an independent PASS / REJECT / INCONCLUSIVE / BLOCKED verdict. A PASS in one cannot mask a failure in another. No portfolio weights, trading instructions, or sizing are produced.
 - A direct-run import failure in the earlier standalone 1A script was caused by the repository root not being added to `sys.path` before importing `scripts.experiments`. The standalone script now bootstraps the root before project imports; the unified runner does the same.
 - Repository boundaries: this agent's durable PM memory belongs under `llm_memory/portfolio_agent/`; project documentation only under `docs/portfolio_management/`; implementation only under `scripts/portfolio/`. Do not modify unrelated paths.
+
+## Unified quantitative hypothesis sprint — results reviewed 2026-12-08
+
+The user-run unified report is committed at `docs/portfolio_management/quant_hypothesis_sprint_2026-12-08.md`. All three pre-approved hypotheses were evaluated in one run and rejected for signal use:
+
+- **1A — RS/Ridge agreement: REJECT.** Historical OOS Ridge H20 sample: 88,880 rows, 1,904 dates, 116 securities; 1,899 matched dates. BOTH−RS-only was +0.025% (HAC p=0.95975; 95% CI [-0.950%, +1.000%]); BOTH−Ridge-only was -0.823% (HAC 95% CI [-1.608%, -0.038%], Holm p=0.07994). Date-weighted means: BOTH +0.892%, RS-only +0.864%, Ridge-only +1.712%. The intersection did not add value over either single selector. Ridge evidence is historical only and ends 2024-10-10.
+- **1B — five-session RS rank displacement: REJECT.** Improving versus stable H20 return difference was -0.603% (Newey–West 95% CI [-0.908%, -0.298%]; block-bootstrap CI [-0.914%, -0.311%]). Improving versus deteriorating was -0.138% (CI crosses zero). Rank improvement did not add information beyond current rank bands.
+- **2A — broad selloff rebound: REJECT for signal use.** For trailing-5 selloffs, forward H5 extreme-state mean was -0.164%; difference versus ordinary negative states +0.037% (HAC 95% CI [-0.514%, +0.588%]) and versus unconditional +0.082% was -0.247% (CI [-0.751%, +0.258%]). For trailing-20/H20, comparisons were inconclusive with wide intervals. Correct conclusion: rebound effect not established; continued decline is not established either.
+- Combined disposition: no hypothesis promoted to portfolio use; no portfolio construction, sizing or trading action follows from this report. Do not rerun these same hypotheses with alternative windows/thresholds or revive rejected 1C/2B.
+
+### Required close-out check and next sequence
+
+Before archiving the sprint, perform only a technical reporting audit of 2A: clarify the actual date range represented by valid observations/chronological buckets and explain why Q1/Q2 entries are blank in the subperiod contrast tables. Do not change the hypothesis, threshold, sample definition or rerun parameter variants. Preserve the verdict as "effect not confirmed", not "continued decline proven".
+
+After this narrow reporting audit, close 1A/1B/2A as tested without a supported signal. The next PM step is to resume the approved daily PM operating protocol: review current pipeline/evidence and new macro/information changes, then formulate the next economically grounded market/security hypothesis from live opportunities and the standing watchlist. Do not invent a replacement hypothesis before that evidence review, and do not treat the three REJECT results as a reason to change portfolio weights automatically. Any portfolio test, construction or sizing still requires explicit user approval.
