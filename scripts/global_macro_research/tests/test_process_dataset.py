@@ -77,7 +77,8 @@ class ProcessDatasetTests(unittest.TestCase):
                     ('BTCUSDT_SPOT','yahoo','BTC-USD','Bitcoin','price',1);
                 INSERT INTO candles VALUES
                     ('BTCUSDT_SPOT','1d','2020-01-03','2020-01-03',100,105,95,102,1,NULL,0,'{}','now'),
-                    ('BTCUSDT_SPOT','1d','2020-01-04','2020-01-04',102,108,100,106,1,NULL,0,'{}','now');
+                    ('BTCUSDT_SPOT','1d','2020-01-04','2020-01-04',102,108,100,106,1,NULL,0,'{}','now'),
+                    ('BTCUSDT_SPOT','1d','2026-12-02','2026-12-02',106,110,104,108,1,NULL,0,'{"future_price":108}','now');
             """)
             raw.commit()
             before = raw.execute("SELECT COUNT(*) FROM candles").fetchone()[0]
@@ -92,7 +93,7 @@ class ProcessDatasetTests(unittest.TestCase):
             out = sqlite3.connect(out_path)
             records = out.execute("""
                 SELECT observation_date, status, close,
-                       close_return_from_prev_observation
+                       close_return_from_prev_observation, source_payload_sha256
                 FROM observations ORDER BY observation_date
             """).fetchall()
             out.close()
@@ -100,6 +101,13 @@ class ProcessDatasetTests(unittest.TestCase):
             self.assertEqual(records[1][1], "USABLE")
             self.assertAlmostEqual(records[1][3], 106 / 102 - 1)
             self.assertEqual(len(records), 2)
+            self.assertEqual(len(records[0][4]), 64)
+            columns = {r[1] for r in sqlite3.connect(out_path).execute(
+                "PRAGMA table_info(observations)"
+            ).fetchall()}
+            self.assertIn("source_payload_sha256", columns)
+            self.assertNotIn("source_payload", columns)
+            self.assertNotIn("2026-12-02", [r[0] for r in records])
 
 
 if __name__ == "__main__":
