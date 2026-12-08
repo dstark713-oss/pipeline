@@ -209,7 +209,8 @@ def process(raw_path: Path, output_path: Path) -> dict:
             "are excluded except MOEX 2025-11-01, an official working Saturday. "
             "Other MOEX weekend events are retained in raw data but excluded from the "
             "ordinary daily-close series. Invalid OHLC rows are fully masked. "
-            "Gold starts 2012-01-01. Yield changes are reported in basis points."
+            "Gold starts 2012-01-01. Yield changes are reported in basis points. "
+            "Excluded MOEX weekend-labelled events, masked rows, partial bars and empty placeholders break return continuity; ordinary non-crypto weekend closures do not."
         ),
         "counts_by_instrument": json.dumps(counts, sort_keys=True),
     }
@@ -272,7 +273,7 @@ def main():
         "- Gold processed history starts 2012-01-01; Brent and Copper use the approved anomaly masks.",
         "- Invalid OHLC rows and the approved US13W/Copper anomalies are fully masked.",
         "- Yield changes are represented in basis points; yield levels are not converted into asset returns.",
-        "- Returns/changes retain their exact prior-close date and calendar gap. Masked rows, partial bars and empty placeholders break continuity; known non-trading weekend rows do not.",
+        "- Returns/changes retain their exact prior-close date and calendar gap. Masked rows, partial bars, empty placeholders and excluded MOEX weekend-labelled events break continuity; ordinary non-trading weekend closures do not.",
         "",
         "This is a conservative first-pass processing output, not a calendar certification or a research result.",
         "",
