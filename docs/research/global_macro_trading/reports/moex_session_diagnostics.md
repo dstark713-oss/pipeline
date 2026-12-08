@@ -1,7 +1,7 @@
 # MOEX Session and Calendar Diagnostics
 
-- Generated UTC: 2026-12-08T19:59:33Z
-- Candidate-gap coverage checked through: 2026-12-08
+- Generated UTC: 2026-12-08T20:04:58Z
+- Candidate-gap coverage checked through: 2026-12-01
 - Database: C:\Users\Danil\Desktop\pipeline\data\gm_dataset\global_macro.sqlite
 - Read-only: true
 - Scope: five MOEX instruments; weekend-labelled rows, session-regime classification, candidate next-date mapping and weekday-gap inventory.
@@ -11,11 +11,11 @@
 
 | Instrument | Rows | First date | Last date | Weekend labels | Partial rows | Weekday-gap ranges |
 | --- | --- | --- | --- | --- | --- | --- |
-| CNYRUB_TOM | 3432 | 2013-04-15 | 2026-12-04 | 9 | 0 | 107 |
-| IMOEX | 7330 | 1997-09-22 | 2026-12-06 | 60 | 0 | 236 |
-| RGBI | 6041 | 2002-12-30 | 2026-12-06 | 82 | 0 | 191 |
-| CNYRUBF | 1173 | 2022-04-26 | 2026-12-07 | 4 | 1 | 30 |
-| IMOEXF | 782 | 2023-11-14 | 2026-12-07 | 6 | 1 | 20 |
+| CNYRUB_TOM | 3432 | 2013-04-15 | 2026-12-04 | 9 | 0 | 106 |
+| IMOEX | 7330 | 1997-09-22 | 2026-12-06 | 60 | 0 | 235 |
+| RGBI | 6041 | 2002-12-30 | 2026-12-06 | 82 | 0 | 190 |
+| CNYRUBF | 1173 | 2022-04-26 | 2026-12-07 | 4 | 1 | 29 |
+| IMOEXF | 782 | 2023-11-14 | 2026-12-07 | 6 | 1 | 19 |
 
 Counts are descriptive. Candidate weekday gaps include dates after the last stored candle through the coverage-end date. They are not confirmed missing sessions until checked against the instrument-specific official calendar and source coverage.
 
@@ -25,15 +25,15 @@ Counts are descriptive. Candidate weekday gaps include dates after the last stor
 | --- | --- | --- |
 | Before 2025-03-01 | Historical special/shifted day or label artifact | Manual review; do not infer a standard weekend close. |
 | 2025-03-01 to 2025-06-27 | Weekend stock trading existed; index semantics unresolved | Quarantine weekend IMOEX rows pending source/session identity. |
-| 2025-06-28 to 2026-09-25 | IMOEX2 additional-session regime | Do not merge weekend observations into official IMOEX close. |
-| 2025-11-01 | Explicit identity exception | Quarantine; inspect source identity. The stored payload may not identify IMOEX vs IMOEX2. |
+| 2025-06-28 to 2026-09-25 | IMOEX2 additional-session regime | Quarantine ordinary weekend additional-session observations from official IMOEX close. |
+| 2025-11-01 | Official working Saturday | Treat as regular main-session IMOEX; not IMOEX2 or a weekend additional session. |
 | From 2026-09-26 | All-session index calculation regime | Preserve event date; candidate mapping to first following observed weekday IMOEX row. |
 
 The dates above encode the already documented MOEX regime decisions. This script does not fetch or certify an official exchange calendar.
 
 ## Weekend-labelled observations
 
-Every Saturday/Sunday row from CNYRUB_TOM, IMOEX, RGBI, CNYRUBF and IMOEXF is listed. Source payload identity fields are surfaced when present. A payload without symbol/secid/session fields cannot prove which index/session produced the row.
+Every Saturday/Sunday-labelled row from CNYRUB_TOM, IMOEX, RGBI, CNYRUBF and IMOEXF is listed. Official working Saturdays are distinguished from additional weekend sessions. Source payload identity fields are surfaced when present.
 
 ### CNYRUB_TOM: 9 rows
 | Event date | Weekday | Candle end | Open | High | Low | Close | Regime | Interpretation | Candidate research date | Payload identity | Full source payload |
@@ -46,7 +46,7 @@ Every Saturday/Sunday row from CNYRUB_TOM, IMOEX, RGBI, CNYRUBF and IMOEXF is li
 | 2024-04-27 | Saturday | 2024-04-27 23:59:59 | 12.574 | 12.702 | 12.5375 | 12.7 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":12.574,"close":12.7,"high":12.702,"low":12.5375,"value":null,"volume":null,"begin":"2024-04-27 00:00:00","end":"2024-04-27 23:59:59"} |
 | 2024-11-02 | Saturday | 2024-11-02 23:59:59 | 13.66 | 13.7065 | 13.6165 | 13.668 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":13.66,"close":13.668,"high":13.7065,"low":13.6165,"value":null,"volume":null,"begin":"2024-11-02 00:00:00","end":"2024-11-02 23:59:59"} |
 | 2024-12-28 | Saturday | 2024-12-28 23:59:59 | 13.4435 | 13.6995 | 13.335 | 13.6735 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":13.4435,"close":13.6735,"high":13.6995,"low":13.335,"value":null,"volume":null,"begin":"2024-12-28 00:00:00","end":"2024-12-28 23:59:59"} |
-| 2025-11-01 | Saturday | 2025-11-01 23:59:59 | 11.25 | 11.32 | 11.196 | 11.3 | WEEKEND_SESSION_SEMANTICS_UNVERIFIED | Weekend trading status and date-label rules for this specific instrument are unverified; do not infer them from other MOEX markets. | UNRESOLVED | no symbol/secid/session identity fields | {"open":11.25,"close":11.3,"high":11.32,"low":11.196,"value":null,"volume":null,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
+| 2025-11-01 | Saturday | 2025-11-01 23:59:59 | 11.25 | 11.32 | 11.196 | 11.3 | OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION | MOEX officially designated 2025-11-01 a working Saturday with normal trading on all markets; this is not an additional weekend session. | 2025-11-01 | no symbol/secid/session identity fields | {"open":11.25,"close":11.3,"high":11.32,"low":11.196,"value":null,"volume":null,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
 
 ### IMOEX: 60 rows
 | Event date | Weekday | Candle end | Open | High | Low | Close | Regime | Interpretation | Candidate research date | Payload identity | Full source payload |
@@ -92,7 +92,7 @@ Every Saturday/Sunday row from CNYRUB_TOM, IMOEX, RGBI, CNYRUBF and IMOEXF is li
 | 2024-04-27 | Saturday | 2024-04-27 23:59:59 | 3453.63 | 3467.23 | 3453.4 | 3465.85 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":3453.63,"close":3465.85,"high":3467.23,"low":3453.4,"value":49604766719.62,"volume":0,"begin":"2024-04-27 00:00:00","end":"2024-04-27 23:59:59"} |
 | 2024-11-02 | Saturday | 2024-11-02 23:59:59 | 2579.11 | 2603.1 | 2579.11 | 2594.38 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":2579.11,"close":2594.38,"high":2603.1,"low":2579.11,"value":35242560105.29,"volume":0,"begin":"2024-11-02 00:00:00","end":"2024-11-02 23:59:59"} |
 | 2024-12-28 | Saturday | 2024-12-28 23:59:59 | 2763.48 | 2798.49 | 2763.48 | 2786.67 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":2763.48,"close":2786.67,"high":2798.49,"low":2763.48,"value":78817484706.07,"volume":0,"begin":"2024-12-28 00:00:00","end":"2024-12-28 23:59:59"} |
-| 2025-11-01 | Saturday | 2025-11-01 23:59:59 | 2524.01 | 2534.73 | 2520.57 | 2532.66 | IDENTITY_UNRESOLVED_QUARANTINE | The stored row is labelled IMOEX during the IMOEX2 additional-session regime. Payload identity must be checked; do not admit it to the official IMOEX close series. | UNRESOLVED | no symbol/secid/session identity fields | {"open":2524.01,"close":2532.66,"high":2534.73,"low":2520.57,"value":12293466422.52,"volume":0,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
+| 2025-11-01 | Saturday | 2025-11-01 23:59:59 | 2524.01 | 2534.73 | 2520.57 | 2532.66 | OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION | MOEX officially designated 2025-11-01 a working Saturday with normal trading on all markets. The stored IMOEX close 2532.66 independently matches the Bank of Russia daily index table; classify as the regular official IMOEX session, not IMOEX2. | 2025-11-01 | no symbol/secid/session identity fields | {"open":2524.01,"close":2532.66,"high":2534.73,"low":2520.57,"value":12293466422.52,"volume":0,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
 | 2026-09-26 | Saturday | 2026-09-26 23:59:58 | 2276.94 | 2279.38 | 2273.99 | 2279.01 | ALL_SESSION_INDEX_EVENT_MAP_FORWARD | MOEX all-session index calculation regime. Keep the event date and map to the first following observed weekday IMOEX row as a candidate research date. | 2026-09-28 | no symbol/secid/session identity fields | {"open":2276.94,"close":2279.01,"high":2279.38,"low":2273.99,"value":3885399415.41,"volume":0,"begin":"2026-09-26 00:00:00","end":"2026-09-26 23:59:58"} |
 | 2026-09-27 | Sunday | 2026-09-27 23:59:58 | 2280.1 | 2281.88 | 2278.82 | 2279.86 | ALL_SESSION_INDEX_EVENT_MAP_FORWARD | MOEX all-session index calculation regime. Keep the event date and map to the first following observed weekday IMOEX row as a candidate research date. | 2026-09-28 | no symbol/secid/session identity fields | {"open":2280.1,"close":2279.86,"high":2281.88,"low":2278.82,"value":3245131348.44,"volume":0,"begin":"2026-09-27 00:00:00","end":"2026-09-27 23:59:58"} |
 | 2026-10-03 | Saturday | 2026-10-03 23:59:58 | 2281.06 | 2291.14 | 2279.48 | 2290.18 | ALL_SESSION_INDEX_EVENT_MAP_FORWARD | MOEX all-session index calculation regime. Keep the event date and map to the first following observed weekday IMOEX row as a candidate research date. | 2026-10-05 | no symbol/secid/session identity fields | {"open":2281.06,"close":2290.18,"high":2291.14,"low":2279.48,"value":5869086602.42,"volume":0,"begin":"2026-10-03 00:00:00","end":"2026-10-03 23:59:58"} |
@@ -144,7 +144,7 @@ Every Saturday/Sunday row from CNYRUB_TOM, IMOEX, RGBI, CNYRUBF and IMOEXF is li
 | 2024-04-27 | Saturday | 2024-04-27 23:59:59 | 113.94 | 113.96 | 113.76 | 113.81 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":113.94,"close":113.81,"high":113.96,"low":113.76,"value":2874873283.8,"volume":0,"begin":"2024-04-27 00:00:00","end":"2024-04-27 23:59:59"} |
 | 2024-11-02 | Saturday | 2024-11-02 23:59:59 | 96.68 | 96.68 | 96.54 | 96.56 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":96.68,"close":96.56,"high":96.68,"low":96.54,"value":2255852252.91,"volume":0,"begin":"2024-11-02 00:00:00","end":"2024-11-02 23:59:59"} |
 | 2024-12-28 | Saturday | 2024-12-28 23:59:59 | 106.57 | 106.78 | 106.57 | 106.71 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":106.57,"close":106.71,"high":106.78,"low":106.57,"value":24843617922.56,"volume":0,"begin":"2024-12-28 00:00:00","end":"2024-12-28 23:59:59"} |
-| 2025-11-01 | Saturday | 2025-11-01 23:59:59 | 115.64 | 115.66 | 115.56 | 115.61 | WEEKEND_SESSION_SEMANTICS_UNVERIFIED | Weekend trading status and date-label rules for this specific instrument are unverified; do not infer them from other MOEX markets. | UNRESOLVED | no symbol/secid/session identity fields | {"open":115.64,"close":115.61,"high":115.66,"low":115.56,"value":3540667224.55,"volume":0,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
+| 2025-11-01 | Saturday | 2025-11-01 23:59:59 | 115.64 | 115.66 | 115.56 | 115.61 | OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION | MOEX officially designated 2025-11-01 a working Saturday with normal trading on all markets; this is not an additional weekend session. | 2025-11-01 | no symbol/secid/session identity fields | {"open":115.64,"close":115.61,"high":115.66,"low":115.56,"value":3540667224.55,"volume":0,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
 | 2026-04-25 | Saturday | 2026-04-25 23:59:56 | 119.79 | 119.81 | 119.69 | 119.71 | WEEKEND_SESSION_SEMANTICS_UNVERIFIED | Weekend trading status and date-label rules for this specific instrument are unverified; do not infer them from other MOEX markets. | UNRESOLVED | no symbol/secid/session identity fields | {"open":119.79,"close":119.71,"high":119.81,"low":119.69,"value":897678009.43,"volume":0,"begin":"2026-04-25 00:00:00","end":"2026-04-25 23:59:56"} |
 | 2026-04-26 | Sunday | 2026-04-26 23:59:57 | 120.08 | 120.08 | 119.94 | 119.94 | WEEKEND_SESSION_SEMANTICS_UNVERIFIED | Weekend trading status and date-label rules for this specific instrument are unverified; do not infer them from other MOEX markets. | UNRESOLVED | no symbol/secid/session identity fields | {"open":120.08,"close":119.94,"high":120.08,"low":119.94,"value":790254386.67,"volume":0,"begin":"2026-04-26 00:00:00","end":"2026-04-26 23:59:57"} |
 | 2026-05-02 | Saturday | 2026-05-02 23:59:57 | 119.96 | 119.96 | 119.9 | 119.92 | WEEKEND_SESSION_SEMANTICS_UNVERIFIED | Weekend trading status and date-label rules for this specific instrument are unverified; do not infer them from other MOEX markets. | UNRESOLVED | no symbol/secid/session identity fields | {"open":119.96,"close":119.92,"high":119.96,"low":119.9,"value":601339152.43,"volume":0,"begin":"2026-05-02 00:00:00","end":"2026-05-02 23:59:57"} |
@@ -204,7 +204,7 @@ Every Saturday/Sunday row from CNYRUB_TOM, IMOEX, RGBI, CNYRUBF and IMOEXF is li
 | 2024-04-27 | Saturday | 2024-04-27 23:59:59 | 12.563 | 12.676 | 12.543 | 12.676 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":12.563,"close":12.676,"high":12.676,"low":12.543,"value":0,"volume":376737,"begin":"2024-04-27 00:00:00","end":"2024-04-27 23:59:59"} |
 | 2024-11-02 | Saturday | 2024-11-02 23:59:59 | 13.65 | 13.699 | 13.615 | 13.659 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":13.65,"close":13.659,"high":13.699,"low":13.615,"value":0,"volume":758524,"begin":"2024-11-02 00:00:00","end":"2024-11-02 23:59:59"} |
 | 2024-12-28 | Saturday | 2024-12-28 19:30:22 | 13.43 | 13.696 | 13.35 | 13.656 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":13.43,"close":13.656,"high":13.696,"low":13.35,"value":0,"volume":1788914,"begin":"2024-12-28 00:00:00","end":"2024-12-28 19:30:22"} |
-| 2025-11-01 | Saturday | 2025-11-01 23:59:59 | 11.272 | 11.326 | 11.204 | 11.305 | WEEKEND_SESSION_SEMANTICS_UNVERIFIED | Weekend trading status and date-label rules for this specific instrument are unverified; do not infer them from other MOEX markets. | UNRESOLVED | no symbol/secid/session identity fields | {"open":11.272,"close":11.305,"high":11.326,"low":11.204,"value":0,"volume":1134589,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
+| 2025-11-01 | Saturday | 2025-11-01 23:59:59 | 11.272 | 11.326 | 11.204 | 11.305 | OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION | MOEX officially designated 2025-11-01 a working Saturday with normal trading on all markets; this is not an additional weekend session. | 2025-11-01 | no symbol/secid/session identity fields | {"open":11.272,"close":11.305,"high":11.326,"low":11.204,"value":0,"volume":1134589,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
 
 ### IMOEXF: 6 rows
 | Event date | Weekday | Candle end | Open | High | Low | Close | Regime | Interpretation | Candidate research date | Payload identity | Full source payload |
@@ -214,7 +214,7 @@ Every Saturday/Sunday row from CNYRUB_TOM, IMOEX, RGBI, CNYRUBF and IMOEXF is li
 | 2024-12-28 | Saturday | 2024-12-28 19:30:22 | 2771.5 | 2799.5 | 2767.0 | 2796.5 | HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW | Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied. | UNRESOLVED | no symbol/secid/session identity fields | {"open":2771.5,"close":2796.5,"high":2799.5,"low":2767,"value":0,"volume":177121,"begin":"2024-12-28 00:00:00","end":"2024-12-28 19:30:22"} |
 | 2025-08-16 | Saturday | 2025-08-16 23:59:59 | 2966.5 | 2970.0 | 2922.0 | 2949.5 | WEEKEND_SESSION_SEMANTICS_UNVERIFIED | Weekend trading status and date-label rules for this specific instrument are unverified; do not infer them from other MOEX markets. | UNRESOLVED | no symbol/secid/session identity fields | {"open":2966.5,"close":2949.5,"high":2970,"low":2922,"value":0,"volume":221697,"begin":"2025-08-16 00:00:00","end":"2025-08-16 23:59:59"} |
 | 2025-08-17 | Sunday | 2025-08-17 23:59:59 | 2947.0 | 2954.5 | 2932.0 | 2934.0 | WEEKEND_SESSION_SEMANTICS_UNVERIFIED | Weekend trading status and date-label rules for this specific instrument are unverified; do not infer them from other MOEX markets. | UNRESOLVED | no symbol/secid/session identity fields | {"open":2947,"close":2934,"high":2954.5,"low":2932,"value":0,"volume":74103,"begin":"2025-08-17 00:00:00","end":"2025-08-17 23:59:59"} |
-| 2025-11-01 | Saturday | 2025-11-01 23:59:59 | 2524.0 | 2539.0 | 2502.5 | 2530.5 | WEEKEND_SESSION_SEMANTICS_UNVERIFIED | Weekend trading status and date-label rules for this specific instrument are unverified; do not infer them from other MOEX markets. | UNRESOLVED | no symbol/secid/session identity fields | {"open":2524,"close":2530.5,"high":2539,"low":2502.5,"value":0,"volume":528649,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
+| 2025-11-01 | Saturday | 2025-11-01 23:59:59 | 2524.0 | 2539.0 | 2502.5 | 2530.5 | OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION | MOEX officially designated 2025-11-01 a working Saturday with normal trading on all markets; this is not an additional weekend session. | 2025-11-01 | no symbol/secid/session identity fields | {"open":2524,"close":2530.5,"high":2539,"low":2502.5,"value":0,"volume":528649,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
 
 ## Partial MOEX proxy rows
 
@@ -227,7 +227,7 @@ These rows carry the stored is_partial=1 ingestion flag. The downloader sets it 
 
 ## Candidate missing weekday ranges
 
-### CNYRUB_TOM: 107 ranges
+### CNYRUB_TOM: 106 ranges
 | From | To | Candidate weekdays |
 | --- | --- | --- |
 | 2013-04-18 | 2013-04-18 | 1 |
@@ -336,9 +336,8 @@ These rows carry the stored is_partial=1 ingestion flag. The downloader sets it 
 | 2026-05-01 | 2026-05-01 | 1 |
 | 2026-06-12 | 2026-06-12 | 1 |
 | 2026-11-04 | 2026-11-04 | 1 |
-| 2026-12-07 | 2026-12-08 | 2 |
 
-### IMOEX: 236 ranges
+### IMOEX: 235 ranges
 | From | To | Candidate weekdays |
 | --- | --- | --- |
 | 1997-11-07 | 1997-11-07 | 1 |
@@ -576,9 +575,8 @@ These rows carry the stored is_partial=1 ingestion flag. The downloader sets it 
 | 2026-02-23 | 2026-02-23 | 1 |
 | 2026-05-01 | 2026-05-01 | 1 |
 | 2026-06-12 | 2026-06-12 | 1 |
-| 2026-12-07 | 2026-12-08 | 2 |
 
-### RGBI: 191 ranges
+### RGBI: 190 ranges
 | From | To | Candidate weekdays |
 | --- | --- | --- |
 | 2002-12-31 | 2003-01-03 | 4 |
@@ -771,9 +769,8 @@ These rows carry the stored is_partial=1 ingestion flag. The downloader sets it 
 | 2026-01-07 | 2026-01-07 | 1 |
 | 2026-02-23 | 2026-02-23 | 1 |
 | 2026-05-01 | 2026-05-01 | 1 |
-| 2026-12-07 | 2026-12-08 | 2 |
 
-### CNYRUBF: 30 ranges
+### CNYRUBF: 29 ranges
 | From | To | Candidate weekdays |
 | --- | --- | --- |
 | 2022-05-02 | 2022-05-03 | 2 |
@@ -805,9 +802,8 @@ These rows carry the stored is_partial=1 ingestion flag. The downloader sets it 
 | 2026-05-01 | 2026-05-01 | 1 |
 | 2026-06-12 | 2026-06-12 | 1 |
 | 2026-11-04 | 2026-11-04 | 1 |
-| 2026-12-08 | 2026-12-08 | 1 |
 
-### IMOEXF: 20 ranges
+### IMOEXF: 19 ranges
 | From | To | Candidate weekdays |
 | --- | --- | --- |
 | 2024-01-01 | 2024-01-02 | 2 |
@@ -829,13 +825,12 @@ These rows carry the stored is_partial=1 ingestion flag. The downloader sets it 
 | 2026-05-01 | 2026-05-01 | 1 |
 | 2026-06-12 | 2026-06-12 | 1 |
 | 2026-11-04 | 2026-11-04 | 1 |
-| 2026-12-08 | 2026-12-08 | 1 |
 
 ## Interpretation boundaries
 
 - Weekend labels before the modern weekend-trading regimes are not automatically errors; they may reflect historical special/shifted working days or date-label conventions.
 - From 2025-06-28 through 2026-09-25, weekend IMOEX-labelled rows are quarantined from the official IMOEX close series because additional-session index calculation used IMOEX2.
-- The 2025-11-01 row is explicitly unresolved. Its OHLC payload alone does not establish whether the source row is IMOEX, IMOEX2 or a date-label artifact.
+- 2025-11-01 was an official working Saturday: MOEX announced normal trading on all markets, and the IMOEX close 2532.66 matches the Bank of Russia daily index table. It is a regular official IMOEX observation, not an IMOEX2 additional-session value.
 - From 2026-09-26, weekend index values are event observations. The candidate research date shown is the next observed weekday IMOEX row, not a calendar-certified first working day. Preserve both dates and confirm against the official session calendar before processing.
 - For CNYRUB_TOM, RGBI, CNYRUBF and IMOEXF, the IMOEX index regime must not be blindly applied. Their weekend rows remain individually classified as requiring instrument-specific session confirmation.
 - The script does not infer special weekday sessions, certify holidays, or turn absent weekdays into confirmed missing sessions.
