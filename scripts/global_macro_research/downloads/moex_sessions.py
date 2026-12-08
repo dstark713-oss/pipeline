@@ -78,6 +78,17 @@ def payload_identity(payload):
 
 
 def classify_weekend_row(instrument_id: str, day: date):
+    if day == date(2025, 11, 1):
+        if instrument_id == "IMOEX":
+            return (
+                "OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION",
+                "MOEX officially designated 2025-11-01 a working Saturday with normal trading on all markets. The stored IMOEX close 2532.66 independently matches the Bank of Russia daily index table; classify as the regular official IMOEX session, not IMOEX2.",
+            )
+        return (
+            "OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION",
+            "MOEX officially designated 2025-11-01 a working Saturday with normal trading on all markets; this is not an additional weekend session.",
+        )
+
     if instrument_id != "IMOEX":
         if day >= WEEKEND_STOCK_TRADING_START:
             return (
@@ -89,11 +100,6 @@ def classify_weekend_row(instrument_id: str, day: date):
             "Could be a historical special/shifted working day or a source date-label artifact; no calendar is applied.",
         )
 
-    if day == date(2025, 11, 1):
-        return (
-            "IDENTITY_UNRESOLVED_QUARANTINE",
-            "The stored row is labelled IMOEX during the IMOEX2 additional-session regime. Payload identity must be checked; do not admit it to the official IMOEX close series.",
-        )
     if day >= ALL_SESSION_INDEX_START:
         return (
             "ALL_SESSION_INDEX_EVENT_MAP_FORWARD",
@@ -174,7 +180,9 @@ def diagnose(db_path: Path, coverage_end=None) -> str:
                     continue
                 regime, interpretation = classify_weekend_row(instrument_id, day)
                 mapped = (
-                    next_observed_weekday(day, dates_by_id["IMOEX"])
+                    day
+                    if day == date(2025, 11, 1)
+                    else next_observed_weekday(day, dates_by_id["IMOEX"])
                     if instrument_id == "IMOEX" and day >= ALL_SESSION_INDEX_START
                     else None
                 )
@@ -230,15 +238,15 @@ def diagnose(db_path: Path, coverage_end=None) -> str:
             "| --- | --- | --- |",
             "| Before 2025-03-01 | Historical special/shifted day or label artifact | Manual review; do not infer a standard weekend close. |",
             "| 2025-03-01 to 2025-06-27 | Weekend stock trading existed; index semantics unresolved | Quarantine weekend IMOEX rows pending source/session identity. |",
-            "| 2025-06-28 to 2026-09-25 | IMOEX2 additional-session regime | Do not merge weekend observations into official IMOEX close. |",
-            "| 2025-11-01 | Explicit identity exception | Quarantine; inspect source identity. The stored payload may not identify IMOEX vs IMOEX2. |",
+            "| 2025-06-28 to 2026-09-25 | IMOEX2 additional-session regime | Quarantine ordinary weekend additional-session observations from official IMOEX close. |",
+            "| 2025-11-01 | Official working Saturday | Treat as regular main-session IMOEX; not IMOEX2 or a weekend additional session. |",
             "| From 2026-09-26 | All-session index calculation regime | Preserve event date; candidate mapping to first following observed weekday IMOEX row. |",
             "",
             "The dates above encode the already documented MOEX regime decisions. This script does not fetch or certify an official exchange calendar.",
             "",
             "## Weekend-labelled observations",
             "",
-            "Every Saturday/Sunday row from CNYRUB_TOM, IMOEX, RGBI, CNYRUBF and IMOEXF is listed. Source payload identity fields are surfaced when present. A payload without symbol/secid/session fields cannot prove which index/session produced the row.",
+            "Every Saturday/Sunday-labelled row from CNYRUB_TOM, IMOEX, RGBI, CNYRUBF and IMOEXF is listed. Official working Saturdays are distinguished from additional weekend sessions. Source payload identity fields are surfaced when present.",
             "",
         ]
         for instrument_id in MOEX_INSTRUMENTS:
@@ -307,7 +315,7 @@ def diagnose(db_path: Path, coverage_end=None) -> str:
             "",
             "- Weekend labels before the modern weekend-trading regimes are not automatically errors; they may reflect historical special/shifted working days or date-label conventions.",
             "- From 2025-06-28 through 2026-09-25, weekend IMOEX-labelled rows are quarantined from the official IMOEX close series because additional-session index calculation used IMOEX2.",
-            "- The 2025-11-01 row is explicitly unresolved. Its OHLC payload alone does not establish whether the source row is IMOEX, IMOEX2 or a date-label artifact.",
+            "- 2025-11-01 was an official working Saturday: MOEX announced normal trading on all markets, and the IMOEX close 2532.66 matches the Bank of Russia daily index table. It is a regular official IMOEX observation, not an IMOEX2 additional-session value.",
             "- From 2026-09-26, weekend index values are event observations. The candidate research date shown is the next observed weekday IMOEX row, not a calendar-certified first working day. Preserve both dates and confirm against the official session calendar before processing.",
             "- For CNYRUB_TOM, RGBI, CNYRUBF and IMOEXF, the IMOEX index regime must not be blindly applied. Their weekend rows remain individually classified as requiring instrument-specific session confirmation.",
             "- The script does not infer special weekday sessions, certify holidays, or turn absent weekdays into confirmed missing sessions.",
