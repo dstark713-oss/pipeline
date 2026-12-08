@@ -184,3 +184,27 @@ The processed series are not yet a point-in-time feature panel. Before predictiv
 4. A separate status for Yahoo vendor continuous futures until roll construction and potential retroactive adjustment are understood; do not treat these as PIT-validated predictors.
 
 Do not reopen the full historical calendar audit. This is a focused temporal contract, not another date-by-date cleanup exercise.
+
+
+## Point-in-time calendar and decision panel (2026-12-09)
+
+The temporal leakage gate is now implemented, replacing the earlier open design task.
+
+1. Processor v3 stores exact return interval start dates and continuity segment IDs. Partial/empty placeholders and masked rows break the chain; known weekend closures do not.
+2. `build_decision_panel.py` constructs per-instrument calendar states and a global daily decision grid.
+3. Decision timestamp: 00:05 UTC on D. Only observations dated strictly before D enter features. D-1 daily bars are presumed complete under the accepted date-based approximation.
+4. Feature returns retain start/end dates and observation age. Do not correlate different return intervals merely because they share a decision date.
+5. Forward labels are isolated in a separate table. Anchor is the first usable close on/after D; H-session horizon ends H usable sessions later. Labels crossing masked/quality continuity breaks are rejected.
+6. Weekday absences remain unresolved rather than being presumed holidays. Weekend closure labels are approximate for non-crypto instruments. This is not a full official holiday-calendar certification.
+7. Full-sample correlations are descriptive only. Predictive selection requires chronological train/validation/test splits and an untouched holdout.
+
+Run order after pulling main:
+
+```bash
+python -m unittest discover -s scripts/global_macro_research/tests -v
+python -m unittest discover -s scripts/global_macro_research/downloads/tests -v
+python scripts/global_macro_research/process_dataset.py
+python scripts/global_macro_research/build_decision_panel.py
+```
+
+User runs locally and pushes `processed_dataset_report.md` and `decision_panel_report.md`. Agent must not claim tests or processing succeeded without logs/reports. Review report counts, feature cutoff, target start dates, continuity-break behavior and unresolved calendar counts before opening EDA.
