@@ -1,6 +1,6 @@
 # Portfolio Agent — quantitative hypothesis checks (2026-12-08)
 
-**Status:** Stage 5 design proposal; awaiting user approval. No experiments executed and no portfolio action authorized.
+**Status:** User-approved design, 2026-12-08. Current authorized work: audit historical Ridge OOS predictions for hypothesis 1A only. No other hypothesis test or portfolio action is authorized in this step.
 
 ## Decision rule
 
@@ -118,13 +118,13 @@ Remain rejected by the user's decision. Do not revive them under renamed specifi
 
 **No new tool, model, data vendor or Ridge retraining is required for the proposed checks.** Use existing PIT TOP50 adjusted panel and existing historical research artifacts.
 
-1. First perform a narrow artifact-availability audit for 1A: locate raw per-security historical OOS Ridge predictions and verify join keys/date coverage. If absent or invalid, close 1A as blocked without building a replacement.
-2. Run 2A on the existing PIT panel. This has the clearest data path and a directly falsifiable market-state outcome.
-3. Run 1B using reconstructed frozen RS 240/60 ranks from the same PIT panel.
-4. Run 1A only if step 1 passes.
+1. First and only current task: audit the historical per-security OOS Ridge predictions for 1A, including fold/date coverage, unique security-date keys, finite predictions, and join compatibility with the historical frozen RS 240/60 ranks.
+2. User reviews and pushes the audit result. Do not start 2A, 1B, or the 1A residual hypothesis test before that review.
+3. If predictions are absent or incomplete, determine whether to regenerate Stage 4 predictions using existing Stage 1–3 artifacts or restrict the check to the available walk-forward period ending 2024-10-10 (wf4). Do not use final_lockbox as OOS evidence.
+4. After the user pushes the resulting artifact/report, perform the remaining 1A audit and residual checks in one consolidated run.
 
 No completed RS validation is rerun. No current Ridge model/folds/features/OOS are modified. No portfolio backtest, position sizing or allocation is part of these tests. The normal sprint target is approximately two hours; if a check cannot be completed and interpreted within that budget, report the blocker and stop rather than expand the pipeline.
 
 ## Approval boundary
 
-This document is a test-design proposal only. After user approval, execute the artifact audit and approved tests. Report results and falsification status before proposing any portfolio construction or sizing. Any portfolio test/construction remains a separate user-approval gate.
+The design is approved. The current execution gate is limited to the historical Ridge OOS prediction audit for 1A. The user will run/push the audit result for review before any residual 1A test. 2A and 1B remain approved hypotheses but are not part of this current run. Any portfolio construction or sizing remains a separate user-approval gate.
