@@ -114,5 +114,42 @@ class ProcessDatasetTests(unittest.TestCase):
             self.assertNotIn("2026-12-02", [r[0] for r in records])
 
 
+    def test_quality_placeholder_breaks_return_chain(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw_path = Path(temp) / "raw.sqlite"
+            out_path = Path(temp) / "processed.sqlite"
+            raw = sqlite3.connect(raw_path)
+            raw.executescript("""
+                CREATE TABLE instruments (
+                    instrument_id TEXT PRIMARY KEY, source TEXT, source_symbol TEXT,
+                    description TEXT, series_role TEXT, has_volume INTEGER
+                );
+                CREATE TABLE candles (
+                    instrument_id TEXT, timeframe TEXT, candle_time TEXT, candle_end TEXT,
+                    open REAL, high REAL, low REAL, close REAL, volume REAL, turnover REAL,
+                    is_partial INTEGER, source_payload TEXT, fetched_at_utc TEXT
+                );
+                INSERT INTO instruments VALUES
+                    ('BTCUSDT_SPOT','yahoo','BTC-USD','Bitcoin','price',1);
+                INSERT INTO candles VALUES
+                    ('BTCUSDT_SPOT','1d','2020-01-03','2020-01-03',100,105,95,102,1,NULL,0,'{}','now'),
+                    ('BTCUSDT_SPOT','1d','2020-01-04','2020-01-04',NULL,NULL,NULL,NULL,0,NULL,0,'{}','now'),
+                    ('BTCUSDT_SPOT','1d','2020-01-05','2020-01-05',110,115,105,112,1,NULL,0,'{}','now');
+            """)
+            raw.commit()
+            raw.close()
+
+            process(raw_path, out_path)
+
+            out = sqlite3.connect(out_path)
+            jan5 = out.execute("""
+                SELECT status, close_return_from_prev_observation,
+                       close_return_start_date, continuity_segment
+                FROM observations WHERE observation_date='2020-01-05'
+            """).fetchone()
+            out.close()
+            self.assertEqual(jan5, ("USABLE", None, None, 1))
+
+
 if __name__ == "__main__":
     unittest.main()
