@@ -257,7 +257,7 @@ def _prepare_sample(panel, predictions, features, close, calendar, targets=None)
     labels = targets.loc[targets["horizon"].eq(HORIZON), [
         "formation_date", "secid", "target_relative_return", "target_future_percentile",
         "forward_log_return", "endpoint_date", "outcome_status"
-    ].copy()
+    ]].copy()
     sample = sample.merge(labels, on=["formation_date", "secid"], how="left", validate="one_to_one")
     if sample["target_relative_return"].isna().any():
         raise ValueError("Some OOS rows lack a valid reconstructed H20 relative-return outcome.")
