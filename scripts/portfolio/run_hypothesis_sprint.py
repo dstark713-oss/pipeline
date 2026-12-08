@@ -429,10 +429,17 @@ def _run_2a(panel: pd.DataFrame, close: pd.DataFrame, calendar: pd.DatetimeIndex
         episode_outcomes = outcome.loc[event]
         quartiles = _chronological_quartiles(aligned_calendar)
         period = pd.Series(aligned_calendar.map(quartiles), index=aligned_calendar)
-        period_means = {}
+        period_contrasts = {"vs_ordinary": {}, "vs_unconditional": {}}
         for label in ("Q1", "Q2", "Q3", "Q4"):
-            mask = state & period.eq(label)
-            period_means[label] = _safe_mean(outcome.loc[mask])
+            in_period = period.eq(label)
+            state_period = state & in_period
+            ordinary_period = ordinary & in_period
+            valid_period = valid & in_period
+            mean_extreme = _safe_mean(outcome.loc[state_period])
+            mean_ordinary = _safe_mean(outcome.loc[ordinary_period])
+            mean_unconditional = _safe_mean(outcome.loc[valid_period])
+            period_contrasts["vs_ordinary"][label] = mean_extreme - mean_ordinary
+            period_contrasts["vs_unconditional"][label] = mean_extreme - mean_unconditional
         results[state_horizon] = {
             "status": "OK",
             "state_distribution": _distribution(outcome.loc[state]),
@@ -456,7 +463,7 @@ def _run_2a(panel: pd.DataFrame, close: pd.DataFrame, calendar: pd.DatetimeIndex
                 "bootstrap_upper": boot_unconditional["upper"],
                 "bootstrap_positive_share": boot_unconditional["positive_share"],
             },
-            "period_means": period_means,
+            "period_contrasts": period_contrasts,
         }
 
     primary = results.get(5, {})
@@ -466,9 +473,12 @@ def _run_2a(panel: pd.DataFrame, close: pd.DataFrame, calendar: pd.DatetimeIndex
         and primary.get(key, {}).get("bootstrap_lower", np.nan) > 0
         for key in ("vs_ordinary", "vs_unconditional")
     )
-    periods_positive = len(primary.get("period_means", {})) == 4 and all(
-        value > 0 for value in primary.get("period_means", {}).values() if np.isfinite(value)
-    ) and all(np.isfinite(value) for value in primary.get("period_means", {}).values())
+    periods_positive = all(
+        len(primary.get("period_contrasts", {}).get(key, {})) == 4
+        and all(np.isfinite(value) and value > 0
+                for value in primary["period_contrasts"][key].values())
+        for key in ("vs_ordinary", "vs_unconditional")
+    )
     if primary.get("status") != "OK" or not enough_events:
         verdict = "INCONCLUSIVE"
     elif positive_inference and periods_positive:
@@ -575,10 +585,14 @@ def _render_2a(result: dict) -> list[str]:
                 f"[{_fmt_pct(s['bootstrap_lower'])}, {_fmt_pct(s['bootstrap_upper'])}] | "
                 f"{_fmt_num(s['bootstrap_positive_share'] * 100, 1)}% |"
             )
-        lines += ["", "Chronological extreme-state forward means:", "",
-                  "| Q1 | Q2 | Q3 | Q4 |", "|---:|---:|---:|---:|"]
-        p = item["period_means"]
-        lines.append("| " + " | ".join(_fmt_pct(p.get(q, np.nan)) for q in ("Q1", "Q2", "Q3", "Q4")) + " |")
+        lines += ["", "Chronological period contrasts:", "",
+                  "| Contrast | Q1 | Q2 | Q3 | Q4 |", "|---|---:|---:|---:|---:|"]
+        for key, label in (("vs_ordinary", "Extreme − ordinary negative"),
+                           ("vs_unconditional", "Extreme − unconditional")):
+            p = item["period_contrasts"][key]
+            lines.append("| " + label + " | " + " | ".join(
+                _fmt_pct(p.get(q, np.nan)) for q in ("Q1", "Q2", "Q3", "Q4")
+            ) + " |")
     return lines
 
 
