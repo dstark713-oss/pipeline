@@ -84,7 +84,7 @@ class DecisionPanelTests(unittest.TestCase):
                        target_return
                 FROM forward_targets
                 WHERE instrument_id='BTCUSDT_SPOT'
-                  AND decision_date='2020-01-02' AND horizon_sessions=1
+                  AND decision_date='2020-01-02' AND horizon_observations=1
             """).fetchone()
             conn.close()
 
