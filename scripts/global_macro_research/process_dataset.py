@@ -214,10 +214,61 @@ def main():
     parser = argparse.ArgumentParser(description="Build the first conservative processed macro dataset.")
     parser.add_argument("--raw-db", default=str(RAW_DEFAULT))
     parser.add_argument("--output-db", default=str(OUT_DEFAULT))
+    parser.add_argument("--report", default=str(
+        ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "processed_dataset_report.md"
+    ))
     args = parser.parse_args()
     result = process(Path(args.raw_db), Path(args.output_db))
+    report_path = Path(args.report)
+    if not report_path.is_absolute():
+        report_path = ROOT / report_path
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+
+    lines = [
+        "# Processed Global Macro Dataset",
+        "",
+        f"- Generated UTC: {datetime.now(timezone.utc).isoformat()}",
+        f"- Processing version: {PROCESSING_VERSION}",
+        f"- Raw rows read: {result['raw_rows_read']:,}",
+        f"- Processed SQLite: {result['output']}",
+        f"- Sample upper bound: {CUTOFF.isoformat()} inclusive",
+        f"- Source inventory fingerprint: {result['source_inventory_fingerprint']}",
+        "",
+        "## Row disposition",
+        "",
+        "| Instrument | Usable | Masked | Excluded |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for instrument, statuses in sorted(result["counts_by_instrument"].items()):
+        lines.append(
+            f"| {instrument} | {statuses.get('USABLE', 0)} | "
+            f"{statuses.get('MASKED', 0)} | {statuses.get('EXCLUDED', 0)} |"
+        )
+    lines.extend([
+        "",
+        "## Processing rules",
+        "",
+        "- Raw SQLite was opened read-only; no raw rows were changed.",
+        "- No prices were forward-filled, interpolated, or synthesized.",
+        "- BTC/ETH weekend observations are retained.",
+        "- Non-crypto weekend observations are excluded from the ordinary daily series, except the official MOEX working Saturday 2025-11-01.",
+        "- Other MOEX weekend events remain in raw history and are excluded from ordinary daily-close features.",
+        "- Gold processed history starts 2012-01-01; Brent and Copper use the approved anomaly masks.",
+        "- Invalid OHLC rows and the approved US13W/Copper anomalies are fully masked.",
+        "- Yield changes are represented in basis points; yield levels are not converted into asset returns.",
+        "- Returns are close changes versus the previous usable observation, with calendar gap recorded. Masked observations break the return chain.",
+        "",
+        "This is a conservative first-pass processing output, not a calendar certification or a research result.",
+        "",
+    ])
+    report_path.write_text("\n".join(lines), encoding="utf-8")
     print("GLOBAL MACRO PROCESSING COMPLETE")
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    print(f"Human report: {report_path}")
+
+
+if __name__ == "__main__":
+    main()
 
 
 if __name__ == "__main__":
