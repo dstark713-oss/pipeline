@@ -30,9 +30,9 @@ Audit tasks:
 
 ### A2. MOEX sessions and calendars
 
-Read-only inventory/classification script added at `scripts/global_macro_research/downloads/moex_sessions.py`; the first user-generated report has been reviewed. It leaves official-calendar certification and the 2025-11-01 source identity unresolved. Review also found a trailing-coverage blind spot in the weekday-gap function; the script has been corrected to check through an explicit coverage-end date. User rerun and report review are pending.
+Read-only inventory/classification script added at `scripts/global_macro_research/downloads/moex_sessions.py`; the first user-generated report has been reviewed. It initially left the 2025-11-01 row unresolved, but official MOEX schedule and an independent Bank of Russia index value now establish it as a regular working-Saturday session. The diagnostic has been corrected. The trailing-coverage extension remains a diagnostic aid, not a requirement that every series end on the same observed date.
 
-1. Resolve the 2025-11-01 row currently labelled IMOEX: verify whether it is official IMOEX, IMOEX2/additional-session data, or a date-label artifact. Do not silently merge series.
+1. Treat 2025-11-01 as a confirmed official working Saturday: MOEX states all markets traded normally, and IMOEX close 2532.66 matches the Bank of Russia daily table. Do not classify it as an additional weekend session.
 2. Encode the documented session regimes:
    - special/shifted working days and weekend stock trading from 2025-03-01;
    - additional-session/weekend index calculation via IMOEX2 from 2025-06-28 while official IMOEX close remains main-session close;
@@ -144,3 +144,13 @@ The report confirms 2025-11-01 identity remains unresolved; no symbol/secid/sess
 ### MOEX diagnostic correction committed (2026-12-09)
 
 The read-only MOEX diagnostic now scans candidate weekday gaps through an explicit coverage end, including trailing gaps after the last stored candle. CLI default is yesterday; use `--coverage-end YYYY-MM-DD` for reproducibility. The report describes `is_partial` as a stored ingestion flag that may be stale and no longer implies all MOEX instruments shared weekend trading status. Commits: script `12dd06c2e72dd5ed27505a8fd14525d6149ea1a6`; tests `354bf988af1cea16b7599ca545c16aab9f874123`; README `5d06a5f99e44202d96459374d8baa0c42e6dcbf4`. User must pull, run tests and regenerate report through 2026-12-08. No downloader or processing. No test/CI success is claimed.
+
+
+### Historical panel cutoff approved (2026-12-09)
+
+For the first historical research dataset, apply a common upper date bound of **2026-12-01 inclusive** in the processed panel. This is a research-sample cutoff, not a demand that every instrument have a candle on the same date. Preserve instrument-specific calendars and natural missingness; never synthesize or forward-fill observations to force matching endpoints. Do not truncate or modify raw SQLite. Current-data freshness checks and incremental downloads are deferred to the production-tool stage, when monitoring and data refresh are implemented.
+
+
+### 2025-11-01 session identity resolved (2026-12-09)
+
+MOEX official schedule: 2025-11-01 was a working Saturday with normal trading on all markets (`https://www.moex.com/n94472`; `https://www.moex.com/n94881`). The raw IMOEX close 2532.66 matches the Bank of Russia daily index table (`https://cbr.ru/collection/collection/file/59579/bbs2512e.pdf#page=97`). Therefore the IMOEX row is a regular official main-session observation, not IMOEX2. Apply the same regular-working-session calendar classification to the other four MOEX series for that date. `moex_sessions.py` and tests updated; user test rerun/report refresh pending.
