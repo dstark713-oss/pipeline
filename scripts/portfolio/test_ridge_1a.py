@@ -1,7 +1,12 @@
 from __future__ import annotations
 
 import math
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import numpy as np
 import pandas as pd
@@ -9,8 +14,6 @@ import pandas as pd
 from scripts.experiments.stock_picking.config import ADJUSTED_DB_PATH, PANEL_PATH
 from scripts.experiments.stock_picking.data import load_panel, load_price_history
 from scripts.experiments.stock_picking.targets import build_targets
-
-ROOT = Path(__file__).resolve().parents[2]
 PREDICTIONS_PATH = ROOT / "data/interim/stock_picking/models/combined_model_predictions.parquet"
 FEATURES_PATH = ROOT / "data/interim/stock_picking/features/level1_features.parquet"
 OUTPUT_PATH = ROOT / "docs/portfolio_management/ridge_1a_hypothesis_test_2026-12-08.md"
