@@ -320,7 +320,7 @@ Implemented in main:
 - Decision timestamp is 00:05 UTC on date D. Features use only usable observations with observation_date < D. This uses the approved first-cycle approximation that all D-1 daily bars are complete by then; it is not exact historical publication-time proof.
 - Calendar states include OBSERVED, MASKED, CLOSED_WEEKEND, SPECIAL_SESSION_EXCLUDED, EXCLUDED_QUALITY, EXCLUDED_POLICY and NO_OBSERVATION_UNRESOLVED. Weekday absences are not silently labelled holidays.
 - Feature table stores as-of source date, age, exact return interval, close, return and yield change. Stale features remain explicitly age-tagged.
-- Forward targets are stored in a separate table. Anchor = first usable close on/after D; H-session target ends H usable sessions later. A target crossing a masked/quality continuity break is rejected. This deliberately does not use the return into the first post-decision close.
+- Forward targets are stored in a separate table. Anchor = first usable close on/after D; H-observation target ends H additional usable observations later. A target crossing a masked/quality continuity break is rejected. This deliberately does not use the return into the first post-decision close.
 - Correlations may only compare returns with identical start/end observation dates. Same decision date does not imply synchronized intervals. Full-sample correlations are descriptive only; predictive feature selection needs chronological splits and an untouched holdout.
 - Yahoo continuous futures remain unvalidated for point-in-time roll integrity. No execution, fill, slippage or market-impact model is implied.
 
@@ -328,3 +328,5 @@ Next: pull main; run both research test suites; run processor v3; then build dec
 
 
 Implementation detail added during review: excluded MOEX weekend-labelled observations are treated as potential extra sessions and break ordinary daily-close return continuity. Ordinary non-crypto weekend closures do not break continuity; all-null weekend placeholders are classified as closures before generic empty-placeholder logic. In the decision panel, Brent/Gold/Copper features carry `pit_eligibility=UNVALIDATED_VENDOR_ROLL`; their forward predictive targets are suppressed until continuous-contract roll construction is validated.
+
+Target horizons are explicitly counted as additional usable observations, not certified exchange sessions. Exact start/end dates and calendar-day span are stored so unresolved market-calendar gaps are visible rather than silently converted into session counts.
