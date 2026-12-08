@@ -15,6 +15,7 @@ from moex_sessions import (
     classify_weekend_row,
     diagnose,
     next_observed_weekday,
+    weekday_gap_ranges,
 )
 from downloader import connect_db, register_instrument, MOEX_INSTRUMENTS
 
@@ -33,8 +34,17 @@ class MoexSessionDiagnosticsTests(unittest.TestCase):
                 self.assertEqual(classify_weekend_row("IMOEX", day)[0], expected)
 
     def test_non_imoex_series_do_not_inherit_imoex2_rules(self):
-        regime, _ = classify_weekend_row("CNYRUB_TOM", date(2026, 10, 3))
+        regime, interpretation = classify_weekend_row("CNYRUB_TOM", date(2026, 10, 3))
         self.assertEqual(regime, "WEEKEND_SESSION_SEMANTICS_UNVERIFIED")
+        self.assertIn("specific instrument", interpretation)
+        self.assertIn("do not infer", interpretation)
+
+    def test_weekday_gap_ranges_include_trailing_candidate_dates(self):
+        observed = {date(2026, 12, 4), date(2026, 12, 6)}
+        self.assertEqual(
+            weekday_gap_ranges(observed, coverage_end=date(2026, 12, 8)),
+            [(date(2026, 12, 7), date(2026, 12, 8))],
+        )
 
     def test_next_observed_weekday_mapping(self):
         observed = {
@@ -78,7 +88,7 @@ class MoexSessionDiagnosticsTests(unittest.TestCase):
                 conn.close()
 
             before = db_path.read_bytes()
-            report = diagnose(db_path)
+            report = diagnose(db_path, coverage_end=date(2026, 9, 29))
             after = db_path.read_bytes()
 
             self.assertEqual(before, after)
@@ -88,6 +98,7 @@ class MoexSessionDiagnosticsTests(unittest.TestCase):
             self.assertIn("ALL_SESSION_INDEX_EVENT_MAP_FORWARD", report)
             self.assertIn("first following observed weekday IMOEX row", report)
             self.assertIn("Raw SQLite candles and source payloads are not modified.", report)
+            self.assertIn("Candidate-gap coverage checked through: 2026-09-29", report)
 
 
 if __name__ == "__main__":
