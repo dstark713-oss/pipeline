@@ -278,9 +278,6 @@ def _run_1b(features: pd.DataFrame, targets: pd.DataFrame, calendar: pd.Datetime
     )
     if primary.get("status") != "OK":
         verdict = "INCONCLUSIVE"
-    elif all(primary[name]["difference"] <= 0 if "difference" in primary[name] else primary[name]["mean"] <= 0
-             for name in []):
-        verdict = "REJECT"
     elif positive_bounds and enough_periods:
         verdict = "PASS"
     elif any(primary[name]["mean"] <= 0 for name in contrasts):
@@ -335,7 +332,7 @@ def _expanding_bottom_decile(series: pd.Series, warmup: int = SELL_OFF_WARMUP) -
         if len(history) >= warmup and np.isfinite(value):
             threshold = float(np.quantile(history, SELL_OFF_QUANTILE))
             thresholds[i] = threshold
-            extreme[i] = value <= threshold
+            extreme[i] = value < 0 and value <= threshold
         if np.isfinite(value):
             history.append(float(value))
     return pd.Series(thresholds, index=series.index), pd.Series(extreme, index=series.index)
