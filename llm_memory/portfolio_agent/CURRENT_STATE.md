@@ -112,3 +112,14 @@ Portfolio construction/test design and sizing always require user approval. No a
 - Agent role, operating rules, current state, model/tool register, project journal and daily operating protocol are maintained under `llm_memory/portfolio_agent/`.
 - `docs/` is reserved for project documentation, research artifacts, portfolio analyses, decision records and reports. The portfolio performance log remains a project record under `docs/portfolio_management/`.
 - `llm_memory/meta_agent/` is retired; use `llm_memory/portfolio_agent/` as the sole canonical location.
+
+
+## Quantitative hypothesis sprint — 2026-12-08 (design pending approval)
+
+- User approved hypothesis candidates 1A, 1B and 2A for quantitative test design; 1C and 2B remain rejected. Do not reopen rejected branches or create endless RS/Ridge ranking variants.
+- 1A: test whether agreement between frozen RS 240/60 TOP10 and historical OOS Ridge H20 TOP10 adds H20 relative-return information versus each selector alone. Strictly requires per-security historical OOS Ridge predictions; if unavailable, mark blocked. Do not retrain Ridge or use in-sample/current predictions as historical.
+- 1B: one narrow test of 5-session RS 240/60 rank displacement conditional on current rank band; H20 primary, H5 secondary. No window/threshold/score fishing.
+- 2A: test PIT TOP50 equal-weight panel forward return distributions after expanding-history bottom-decile 5/20-session selloffs, against unconditional and ordinary-negative states. Use event cooldown and dependence-aware inference.
+- CNRU offer-success probability is excluded from quantitative hypothesis research: known ownership arithmetic and break-even scenarios do not identify tender probability; no binding commitments or defensible comparable sample. Keep factual event monitoring only; reopen only if measurable public tender-commitment/share-count data appear.
+- Proposed execution order: audit 1A artifact availability; run 2A; run 1B; run 1A only if its OOS data gate passes. Existing RS validation is consumed, not rerun. No new tools or Ridge changes.
+- Canonical design: `docs/research/hypothesis_research/designs/PORTFOLIO_SPRINT_DESIGN_2026-12-08.md`. Status: proposal awaiting user approval; no tests executed and no portfolio change authorized.
