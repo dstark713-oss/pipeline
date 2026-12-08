@@ -294,3 +294,12 @@ Fixed trailing weekday-gap detection: `weekday_gap_ranges` now accepts an explic
 The earlier `IDENTITY_UNRESOLVED_QUARANTINE` was wrong. MOEX officially designated 2025-11-01 a working Saturday with normal trading on all markets (`https://www.moex.com/n94472`; reminder `https://www.moex.com/n94881`). The raw IMOEX close 2532.66 exactly matches the Bank of Russia daily table for 2025-11-01 (`https://cbr.ru/collection/collection/file/59579/bbs2512e.pdf#page=97`). This is the regular official IMOEX main-session observation, not IMOEX2 or a date-label artifact. All five MOEX instruments' 2025-11-01 rows should be treated as normal working-session observations, not additional weekend sessions. The session diagnostic and tests are updated to `OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION`; tests still need user execution.
 
 User approved a common historical processed-panel upper cutoff of 2026-12-01 inclusive. Do not truncate or modify raw SQLite. Preserve each instrument's own calendar and missingness; do not synthesize rows. Current-data freshness checks and incremental downloads belong to the later production-tool stage.
+
+
+## Macro processing handoff (2026-12-09)
+
+The first macro processing pass is now implemented in scripts/global_macro_research/process_dataset.py, with tests in scripts/global_macro_research/tests/test_process_dataset.py.
+
+The old exhaustive audit checklist is superseded for the first cycle by a conservative disposition policy: known OHLC anomalies are masked, approved commodity cutoffs are applied, empty/partial rows are excluded, BTC/ETH weekends are retained, and all MOEX weekend labels other than the confirmed 2025-11-01 working session are excluded from ordinary daily-close features. The historical sample cutoff is 2026-12-01 inclusive. Unknown calendar gaps remain natural missingness; no synthetic observations or forward-fill.
+
+Agent has not run local tests or processing. Next: user runs the two test suites and processor, pushes processed_dataset_report.md; agent reviews the summary and then opens EDA.
