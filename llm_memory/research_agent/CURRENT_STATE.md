@@ -230,3 +230,31 @@ Next action: user pulls, runs full unit tests and regenerates `docs/research/glo
 
 
 Agent context interpretation rules were also consolidated in `llm_memory/research_agent/CONTEXT.md`, commit `da0a12c163fe59c4c0ecf744dadce3bd7806a4a8`. Current report review remains preliminary until the expanded diagnostic output is pushed.
+
+
+## Latest audit review (2026-12-08)
+
+Refreshed detailed report reviewed from main: `docs/research/global_macro_trading/reports/data_quality_diagnostics.md`, SHA `d833de9347f17779bd6c95f228342f083d030408`, generated 2026-12-07 21:47 UTC.
+
+- NULL-row expansion now complete: US10Y/US5Y/US13W each 31, VIX 331; rows are all-null/zero-volume placeholders and predominantly U.S. market holidays/closures. DXY: 1,927 Sunday placeholders + 48 non-Sunday NULL rows, overwhelmingly U.S. holidays/closures. Exclude NULL rows, never forward-fill.
+- BTC/ETH weekend date-presence coverage 100% across eligible Mondays for SP500/Nasdaq/IMOEX; date-presence only, accepted daily-bar timing approximation unchanged.
+- MOEX weekend data must be session-aware. 2026 IMOEX weekend observations from 2026-09-26 align with MOEX published schedule; MOEX states weekend index values belong to the first following working trading day. Before 2026-09-26, weekend/extra-session index calculations used IMOEX2 while official IMOEX close was the main session. 2025-11-01 row under current IMOEX SQL ID requires verification; do not silently merge IMOEX and IMOEX2.
+- IMOEX: 14 OHLC violations in 2003, only 2 affect Close. RGBI: 50 OHLC violations in 2008-2010, all affect Close.
+- Brent/Gold/Copper Yahoo continuous futures: 69/441/300 OHLC violations; most involve Close itself (Brent 69, Gold 430, Copper 275). Quarantine flagged dates from price features; validate against independent source/contract data before admitting the series. Brent also has 12 consecutive missing weekdays 2009-04-15..30.
+- US13W: 9 non-positive/anomalous observations in March 2020; 2020-03-25 High=3.39 is conspicuous. Mask pending source verification or alternate source.
+- Current-date MOEX proxy rows remain partial until next-day refresh.
+- Provisional suitability and outstanding blockers are documented in program JOURNAL.md.
+
+Audit is not closed yet. Outstanding: commodity continuous-futures validation, IMOEX/IMOEX2 session identity, explicit quality masks for RGBI and US13W, and exchange calendar tagging. Do not proceed to processing/EDA until these are resolved or explicitly accepted as exclusions.
+
+
+## 2026-12-08 — End-of-day checkpoint: commodity policy approved
+
+User approved processing-only treatment for Yahoo commodity continuous futures. No code or local SQLite changes have been made yet; this checkpoint records decisions only.
+
+- Brent: retain full history; mask all 69 OHLC-bound violation dates to NaN for price fields. Exclude all-null/zero-volume rows. Do not fill the 12-weekday source gap 2009-04-15..30.
+- Gold: model panel starts 2012-01-01; discard earlier history from the processed panel, retain raw history unchanged. Do not substitute GLDRUB_TOM or silver.
+- Copper: model panel starts 2012-01-01; mask 2019-05-17 price fields. Empty rows remain missing; no forward-fill.
+- All transformations belong in a reproducible processing layer with explicit quality flags/reasons and raw-to-processed lineage. A masked close invalidates dependent close-to-close returns; never bridge over it and call the result a one-day return.
+
+Next sprint is explicitly ordered: finish audit decisions first, then build the processed daily dataset from the existing SQLite, then validate processing invariants and coverage. EDA remains out of scope until processing is accepted. See llm_memory/research_agent/SPRINT_PLAN.md.

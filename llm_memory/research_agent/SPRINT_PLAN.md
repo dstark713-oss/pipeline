@@ -1,0 +1,134 @@
+# Sprint plan: close data audit and build processed macro dataset
+
+**Checkpoint:** 2026-12-08  
+**Status:** planned; no processing code or local SQLite changes have been made.  
+**Sprint boundary:** close the data-quality audit, then process the already downloaded history. Do not start EDA or hypothesis testing in this sprint.
+
+## Sprint outcome
+
+A reproducible, versioned processed dataset built from the existing raw SQLite database, with every exclusion/mask traceable to an explicit rule. Raw SQLite remains immutable. The sprint ends with a reviewed processing report and a clear PASS / PASS_WITH_LIMITATIONS / BLOCKED decision. EDA starts only after that review.
+
+## Part A. Finish the audit
+
+### A1. Commodity decisions and masks
+
+User-approved rules:
+
+- **Brent (BZ=F):** retain the available history. Mask all 69 OHLC-bound violation dates in processed price fields. Exclude all-null/zero-volume placeholders. Preserve the 12-weekday source gap 2009-04-15..2009-04-30 as missing. Never interpolate or bridge returns over a masked close.
+- **Gold (GC=F):** processed history starts 2012-01-01. Earlier history remains in raw SQLite but is excluded from the model dataset. No substitution with GLDRUB_TOM or silver.
+- **Copper (HG=F):** processed history starts 2012-01-01. Mask 2019-05-17. Exclude all-null/zero-volume placeholders. No interpolation.
+
+Audit tasks:
+1. Extract the exact anomaly date sets from the pushed diagnostic report, not from hand-copied summaries.
+2. Check that the Brent mask contains exactly 69 unique dates and that all flagged rows are represented.
+3. Confirm Gold has no OHLC-bound violations on/after 2012-01-01 in the current raw snapshot.
+4. Confirm Copper's only post-cutoff OHLC-bound violation is 2019-05-17.
+5. Inspect all post-cutoff commodity NULL rows and the Brent 12-weekday gap; classify as missing observations, not synthetic prices.
+6. Review continuous-futures close series around visible roll seams and large discontinuities. Do not invent roll adjustments. If contract-level validation is unavailable, document Yahoo continuous-series limitations and retain only under the approved masks/cutoffs.
+
+**Exit condition:** deterministic, machine-readable commodity quality rules and an auditable coverage summary exist. No raw row is modified.
+
+### A2. MOEX sessions and calendars
+
+1. Resolve the 2025-11-01 row currently labelled IMOEX: verify whether it is official IMOEX, IMOEX2/additional-session data, or a date-label artifact. Do not silently merge series.
+2. Encode the documented session regimes:
+   - special/shifted working days and weekend stock trading from 2025-03-01;
+   - additional-session/weekend index calculation via IMOEX2 from 2025-06-28 while official IMOEX close remains main-session close;
+   - all-session IMOEX/RTSI calculation from 2026-09-26, with weekend values assigned to the first following working trading day.
+3. Preserve original timestamps and source payloads. Create an explicit session/event-to-research-date mapping; do not treat every weekend label as a normal daily close.
+4. Add instrument-specific calendars/session tags for CNYRUB_TOM, IMOEX, RGBI, CNYRUBF and IMOEXF. Distinguish genuine closures from source gaps.
+5. Keep CNYRUBF/IMOEXF current-date partial rows excluded until a completed-bar refresh confirms them.
+
+**Exit condition:** every MOEX weekend/special-session row is classified or explicitly quarantined; no ambiguous IMOEX/IMOEX2 row enters the clean official-close series.
+
+### A3. Existing non-commodity anomalies
+
+1. **RGBI:** create an exact row-level mask for all 50 close-bound violations (2008-2010). Do not repair values in raw data.
+2. **IMOEX:** distinguish 12 violations affecting only Open/High/Low bounds from the 2 violations affecting Close. Preserve close-only usability only where the selected feature requires no invalid field; otherwise apply the row-level mask.
+3. **US13W:** inspect the nine March 2020 non-positive/anomalous observations and the 2020-03-25 High=3.39 value. Decide explicitly whether to mask individual fields, full rows, or a contiguous anomaly window. Treat yields as levels, not asset-price returns.
+4. **DXY, US10Y, US5Y, US13W, VIX:** exclude all-null/zero-volume placeholders; never forward-fill. Confirm NULL dates against the relevant calendars and preserve extraordinary closures as missing sessions.
+5. **All instruments:** review current partial rows and latest download statuses. No unfinished daily candle may enter completed-history features.
+
+**Exit condition:** every known anomaly has a field-level or row-level disposition and a documented reason. No unresolved anomaly is silently passed to processing.
+
+### A4. Calendar and coverage audit
+
+1. Define source-specific calendars/session rules for US cash indices, US futures vendor series, US yield/VIX/DXY markers, MOEX instruments and 24/7 crypto.
+2. Separate observed session, calendar closure, missing expected session, special session and partial observation.
+3. Preserve crypto weekend candles. Do not create weekend candles or zero returns for closed traditional markets.
+4. Retain the accepted first-cycle date-based daily-bar approximation. Preserve raw timestamps and disclose that same-date daily closes are not exactly synchronized; exact intraday availability is not an audit prerequisite.
+5. Produce a final audit matrix: instrument, usable start/end, expected sessions, observed sessions, exclusions, masks, unresolved limitations and decision.
+
+**Exit condition:** all 17 instruments have a documented calendar/coverage disposition. Any remaining limitations are explicitly accepted or the affected instrument is excluded.
+
+## Part B. Process the existing raw history
+
+Begin only after Part A exit conditions are met or the user explicitly accepts a remaining limitation.
+
+### B1. Processing contract
+
+- Input: existing data/gm_dataset/global_macro.sqlite, read-only.
+- Output: a separate processed SQLite dataset under data/gm_dataset/ (or an equivalently documented format); never overwrite raw candles.
+- Version the processing code, config, source snapshot/checksum and generation metadata.
+- Every output row must retain instrument ID, source timestamp/date, source symbol, processing version and quality status/reason.
+- Store masks/exclusion rules as explicit machine-readable configuration or tables, not hidden conditional logic.
+- Distinguish raw missingness, calendar closure, quality-masked observation, pre-cutoff exclusion and partial bar.
+- Do not forward-fill OHLC or manufacture prices/zero returns.
+- A masked or missing close invalidates any close-to-close return that depends on it. Do not calculate a multi-session bridged return and label it a one-day return.
+- Keep yield series as levels; derive changes in percentage points/basis points, not percentage asset returns.
+- Keep volume proxies CNYRUBF/IMOEXF separate from CNYRUB_TOM/IMOEX price series.
+
+### B2. Instrument-level clean series
+
+For each instrument:
+1. Apply calendar/session classification.
+2. Apply the approved history cutoff and exact quality masks.
+3. Exclude empty placeholders and partial bars.
+4. Preserve valid observations without smoothing, interpolation or winsorization.
+5. Generate only transparent derived fields: close-to-close changes/returns where economically appropriate, range/volatility fields only when all required OHLC fields pass quality checks, and yield changes for rate levels.
+6. Attach reason codes to every removed or masked observation.
+
+### B3. Cross-asset daily research panel
+
+1. Build the first-cycle date grid using the agreed daily-bar approximation and documented market/session calendars.
+2. Keep instrument-specific observation flags and timestamps so a missing value cannot be confused with a closed market.
+3. Preserve crypto weekend returns. For a traditional-market decision date after a weekend, represent the accumulated crypto move since the previous relevant market session explicitly; do not fabricate traditional-market weekend returns.
+4. Do not indiscriminately forward-fill closed-market prices. If an as-of level is needed later, make it a separately named feature with observation age and explicit availability rule, not a replacement candle.
+5. Keep price levels, returns/changes, yields and volume proxies in semantically distinct columns/tables.
+
+### B4. Processing validation
+
+Automated checks must establish:
+- raw SQLite row counts/checksum are unchanged;
+- no duplicate instrument/session keys in processed outputs;
+- all masks/cutoffs match the approved rules exactly;
+- no excluded or partial row leaks into usable feature fields;
+- no forward-filled or synthetic price observations exist;
+- masked closes invalidate dependent returns on both affected adjacent intervals;
+- no return crosses a market closure as if it were a one-session return unless explicitly defined as a cumulative return;
+- yield changes use pp/bps units;
+- volume proxies are never merged into price series;
+- processed coverage is internally consistent with the final audit matrix;
+- a second run from the same raw snapshot/config is deterministic.
+
+Produce a concise human-readable processing report and machine-readable manifest/quality summary. User runs local tests and processing; agent reviews the pushed outputs and does not claim runtime verification without observed logs/results.
+
+## Sprint sequence and handoffs
+
+1. Commodity exact-date extraction and source/roll review.
+2. MOEX 2025-11-01 identity and session mapping.
+3. RGBI/IMOEX/US13W field-level masks and dispositions.
+4. Calendar tagging and final audit matrix.
+5. User approval of any remaining limitations; close audit.
+6. Implement processing config/schema and deterministic transformation.
+7. User runs tests and processing locally; pushes report/manifest.
+8. Agent reviews results, reconciles counts against audit, records processing acceptance.
+9. Stop. EDA and hypothesis formation are a separate next-stage decision.
+
+## Explicit non-goals
+
+- No new market-data downloads unless an audit finding proves they are necessary and the user approves.
+- No replacement of Gold with GLDRUB_TOM or silver.
+- No arbitrary roll adjustment or interpolation.
+- No EDA, correlation mining, hypothesis testing, strategy design or backtest in this sprint.
+- No changes to the existing Russian-equities quantitative pipeline.
