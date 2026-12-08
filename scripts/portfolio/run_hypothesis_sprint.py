@@ -333,7 +333,7 @@ def _panel_daily_returns(panel: pd.DataFrame, close: pd.DataFrame, calendar: pd.
         value = float(np.log1p(simple_returns.mean())) if len(simple_returns) >= required else np.nan
         rows.append({
             "date": date, "panel_return": value, "coverage": coverage,
-            "valid_names": int(len(returns)), "cohort_n": int(len(members)),
+            "valid_names": int(len(simple_returns)), "cohort_n": int(len(members)),
         })
     return pd.DataFrame(rows).set_index("date").reindex(calendar)
 
