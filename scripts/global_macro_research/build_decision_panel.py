@@ -111,9 +111,9 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             feature_close REAL,
             feature_return REAL,
             feature_yield_change_bps REAL,
-            feature_return_start_date TEXT,
-            feature_return_end_date TEXT,
-            feature_return_interval_days INTEGER,
+            feature_change_start_date TEXT,
+            feature_change_end_date TEXT,
+            feature_change_interval_days INTEGER,
             PRIMARY KEY (decision_date, instrument_id)
         );
         CREATE TABLE forward_targets (
@@ -191,14 +191,16 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                 if "close_return_start_date" not in feature:
                     raise ValueError("Processed DB lacks close_return_start_date. Re-run process_dataset.py v3.")
                 ret = feature["close_return_from_prev_observation"]
+                yield_change = feature["yield_change_bps_from_prev_observation"]
+                has_change = ret is not None or yield_change is not None
                 interval_days = ((obs_day - iso_day(start_date)).days
-                                 if start_date and ret is not None else None)
+                                 if start_date and has_change else None)
                 pit_eligibility = ("UNVALIDATED_VENDOR_ROLL" if iid in YAHOO_CONTINUOUS_FUTURES
                                    else "DATE_BASED_APPROXIMATION")
                 out.execute("INSERT INTO features VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
                     decision_date, iid, feature_status, pit_eligibility, feature["observation_date"], age,
-                    feature["close"], ret, feature["yield_change_bps_from_prev_observation"],
-                    start_date, feature["observation_date"] if ret is not None else None,
+                    feature["close"], ret, yield_change,
+                    start_date, feature["observation_date"] if has_change else None,
                     interval_days,
                 ))
 
@@ -255,7 +257,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "target_alignment_rule": "Target anchor is first usable close on/after D; H-observation target ends H additional usable observations later; target tables are isolated from feature tables",
         "same_date_close_leakage": "PREVENTED_BY_STRICT_DATE_CUTOFF",
         "calendar_policy": "Observed/masked/excluded rows are explicit; non-crypto weekends are approximate closures; weekday absences and crypto absences remain unresolved, never silently called holidays",
-        "correlation_policy": "Do not correlate feature_return values unless their return_start_date and return_end_date match; otherwise intervals differ. Full-sample correlations are descriptive only, not predictive validation.",
+        "correlation_policy": "Do not correlate feature changes unless their change_start_date and change_end_date match; otherwise intervals differ. Full-sample correlations are descriptive only, not predictive validation.",
         "execution_policy": "No execution price, slippage, or fill model is implied. Targets are delayed close-to-close research labels, not executable PnL.",
         "source_inventory_fingerprint": metadata.get("source_inventory_fingerprint", "UNKNOWN"),
         "calendar_counts": json.dumps(calendar_counts, sort_keys=True),
@@ -297,7 +299,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "- A decision on D uses only daily observations with observation_date strictly earlier than D.",
         "- Daily bars labelled D-1 are assumed complete by 00:05 UTC on D under the accepted date-based approximation.",
         "- For Monday decisions, completed weekend crypto candles can enter features; traditional-market features remain as-of the latest prior close and carry an explicit age.",
-        "- Feature returns retain their exact start/end observation dates. Correlations are comparable only when the return intervals match; do not pair mismatched stale intervals as if synchronized.",
+        "- Feature returns and yield changes retain their exact start/end observation dates. Correlations are comparable only when the return intervals match; do not pair mismatched stale intervals as if synchronized.",
         "- Forward targets are stored separately. Their anchor is the first usable close on/after D; horizon H ends H additional usable observations later (not a certified exchange-session count). This deliberately avoids using the return into that first post-decision close.",
         "- Yield targets are changes in basis points; other series use close-to-close returns.",
         "",
