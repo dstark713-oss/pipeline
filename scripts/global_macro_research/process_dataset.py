@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro.sqlite"
 OUT_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro_processed.sqlite"
 CUTOFF = date(2026, 12, 1)
-PROCESSING_VERSION = "2026-12-09-fast-pass-v2"
+PROCESSING_VERSION = "2026-12-09-fast-pass-v3"
 CRYPTO = {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}
 YIELDS = {"US10Y", "US5Y", "US13W"}
 MOEX = {"CNYRUB_TOM", "IMOEX", "RGBI", "CNYRUBF", "IMOEXF"}
@@ -38,13 +38,13 @@ def classify(row) -> tuple[str, str, bool]:
     if day > CUTOFF:
         return "EXCLUDED", "AFTER_SAMPLE_CUTOFF", False
     if row["is_partial"]:
-        return "EXCLUDED", "PARTIAL_BAR", False
+        return "EXCLUDED", "PARTIAL_BAR", True
 
     if instrument == "GOLD_FUT_YAHOO" and day < date(2012, 1, 1):
-        return "EXCLUDED", "GOLD_PRE_2012_CUTOFF", False
+        return "EXCLUDED", "GOLD_PRE_2012_CUTOFF", True
 
     if all(row[k] is None for k in ("open", "high", "low", "close")):
-        return "EXCLUDED", "EMPTY_PLACEHOLDER", False
+        return "EXCLUDED", "EMPTY_PLACEHOLDER", True
 
     if instrument in MOEX and day.weekday() >= 5 and day != date(2025, 11, 1):
         return "EXCLUDED", "MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE", False
@@ -121,7 +121,9 @@ def process(raw_path: Path, output_path: Path) -> dict:
             close_return_from_prev_observation REAL,
             close_change_from_prev_observation REAL,
             yield_change_bps_from_prev_observation REAL,
+            close_return_start_date TEXT,
             calendar_gap_days INTEGER,
+            continuity_segment INTEGER NOT NULL,
             source_payload_sha256 TEXT,
             processing_version TEXT NOT NULL,
             PRIMARY KEY (instrument_id, source_candle_time)
@@ -140,6 +142,7 @@ def process(raw_path: Path, output_path: Path) -> dict:
 
     counts = {}
     previous = {}
+    continuity_segments = {}
     for row in rows:
         instrument = row["instrument_id"]
         day = parse_day(row["candle_time"])
@@ -150,11 +153,13 @@ def process(raw_path: Path, output_path: Path) -> dict:
         values = {k: row[k] for k in ("open", "high", "low", "close", "volume", "turnover")}
         usable = status == "USABLE"
         prior = previous.get(instrument)
-        ret = change = yield_bps = gap = None
+        ret = change = yield_bps = gap = return_start_date = None
+        segment = continuity_segments.setdefault(instrument, 0)
 
         if usable and values["close"] is not None and prior is not None:
             prior_day, prior_close = prior
             gap = (day - prior_day).days
+            return_start_date = prior_day.isoformat()
             if prior_close not in (None, 0):
                 change = values["close"] - prior_close
                 if instrument in YIELDS:
@@ -170,12 +175,13 @@ def process(raw_path: Path, output_path: Path) -> dict:
             values = {k: None for k in values}
             if status == "MASKED" or break_chain:
                 previous.pop(instrument, None)
+                continuity_segments[instrument] = segment + 1
         elif values["close"] is not None:
             previous[instrument] = (day, values["close"])
 
         out.execute("""
             INSERT INTO observations VALUES (
-                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             )
         """, (
             instrument, day.isoformat(), row["candle_time"], row["candle_end"],
@@ -263,7 +269,7 @@ def main():
         "- Gold processed history starts 2012-01-01; Brent and Copper use the approved anomaly masks.",
         "- Invalid OHLC rows and the approved US13W/Copper anomalies are fully masked.",
         "- Yield changes are represented in basis points; yield levels are not converted into asset returns.",
-        "- Returns are close changes versus the previous usable observation, with calendar gap recorded. Masked observations break the return chain.",
+        "- Returns/changes retain their exact prior-close date and calendar gap. Masked rows, partial bars and empty placeholders break continuity; known non-trading weekend rows do not.",
         "",
         "This is a conservative first-pass processing output, not a calendar certification or a research result.",
         "",
