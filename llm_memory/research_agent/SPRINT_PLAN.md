@@ -208,3 +208,5 @@ python scripts/global_macro_research/build_decision_panel.py
 ```
 
 User runs locally and pushes `processed_dataset_report.md` and `decision_panel_report.md`. Agent must not claim tests or processing succeeded without logs/reports. Review report counts, feature cutoff, target start dates, continuity-break behavior and unresolved calendar counts before opening EDA.
+
+8. CNYRUBF/IMOEXF are `VOLUME_PROXY_ONLY`: retain volume/turnover fields, suppress close-price returns and forward price targets, and never splice them into CNYRUB_TOM/IMOEX.
