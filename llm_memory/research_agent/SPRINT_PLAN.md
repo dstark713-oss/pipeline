@@ -30,7 +30,7 @@ Audit tasks:
 
 ### A2. MOEX sessions and calendars
 
-Read-only inventory/classification script added at `scripts/global_macro_research/downloads/moex_sessions.py`; user execution and report review are pending. It deliberately leaves official-calendar certification and the 2025-11-01 source identity unresolved.
+Read-only inventory/classification script added at `scripts/global_macro_research/downloads/moex_sessions.py`; the first user-generated report has been reviewed. It leaves official-calendar certification and the 2025-11-01 source identity unresolved. Review also found a trailing-coverage blind spot in the weekday-gap function; the script is being corrected to check through an explicit coverage-end date.
 
 1. Resolve the 2025-11-01 row currently labelled IMOEX: verify whether it is official IMOEX, IMOEX2/additional-session data, or a date-label artifact. Do not silently merge series.
 2. Encode the documented session regimes:
@@ -134,3 +134,8 @@ Produce a concise human-readable processing report and machine-readable manifest
 - No arbitrary roll adjustment or interpolation.
 - No EDA, correlation mining, hypothesis testing, strategy design or backtest in this sprint.
 - No changes to the existing Russian-equities quantitative pipeline.
+
+
+### MOEX report review update (2026-12-09)
+
+The report confirms 2025-11-01 identity remains unresolved; no symbol/secid/session key exists in the stored payload. Weekend IMOEX events 2026-12-05/06 cannot map to an observed next weekday because the dataset ends on 2026-12-06. Official MOEX reports the 2026-12-07 main-session IMOEX close as 2247.59; therefore at least that expected observation is absent from the raw database. The original gap function omitted trailing missing dates, so update it to scan through an explicit coverage end (default yesterday). The two CNYRUBF/IMOEXF 2026-12-07 `is_partial` flags are stored ingestion metadata based on candle_time and can be stale; keep excluded until refresh/session semantics are reconciled. No new download or processing is authorized by this finding. No tests/CI success is claimed.
