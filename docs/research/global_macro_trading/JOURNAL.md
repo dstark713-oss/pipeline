@@ -330,3 +330,12 @@ Adopt a conservative first-pass rule set and document limitations instead of blo
 - no forward-fill, interpolation, synthetic bars, or return bridging over masked closes.
 
 Added scripts/global_macro_research/process_dataset.py and focused tests. The processor writes a separate SQLite output and a human-readable report. Tests and local processing have not been run by the agent; user execution and report review are the next handoff. The next research stage after processing review is EDA, not more calendar archaeology.
+
+
+## 2026-12-09 — Temporal leakage review
+
+Review of the pushed processed-dataset report and processor found a real leakage surface: rows after the approved 2026-12-01 cutoff were copied into the processed database with numeric columns nulled, but their raw source_payload still contained original prices. This could be accidentally consumed by downstream code. Fixed in processor v2: SQL now excludes all rows after the cutoff entirely; processed output stores only a SHA-256 fingerprint of source_payload, never the payload itself. Raw SQLite remains the sole location for original payloads. Added a regression test with a post-cutoff price row.
+
+Important scope distinction: the current processed database is still a set of per-instrument observations, not a point-in-time cross-asset decision panel and not a feature/label matrix. No target is currently constructed, so target leakage has not yet been introduced by this layer. However, the Yahoo daily timestamps are session labels rather than guaranteed availability timestamps, and same-date closes across markets are not synchronized. The user-approved date-based daily-bar approximation remains explicit. Before predictive features/backtests, panel construction must set each date's decision time only after all included daily bars for that date are complete, lag any information not available by then, and begin target returns only after the decision. BTC weekend aggregation must use only fully completed weekend candles available before the next traditional-market decision. Yahoo continuous commodity futures remain roll-methodology-unverified and should not be used as PIT-validated predictive inputs until that limitation is resolved.
+
+Processor v2 commits: ff8c0a34bc37293f403b8d23b2f6b3b1446c6e63, test 522d6d304e815aabd59ebee5b17d9e594b6f722d, schema correction 5cb4eada08cf937ada09e9d2fc497b4d00be835b. User must rerun the processor and push the regenerated report. No tests or processing have been run by the agent.
