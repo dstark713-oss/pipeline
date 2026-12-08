@@ -255,9 +255,18 @@ def _prepare_sample(panel, predictions, features, close, calendar):
             f"{bad} rows differ; max abs diff={max_diff:.6g}."
         )
 
+    pit_counts = panel.groupby("tradedate")["secid"].nunique()
+    common_counts = sample.groupby("formation_date").size()
+    pit_counts_for_sample = pit_counts.reindex(common_counts.index)
+    common_coverage = common_counts / pit_counts_for_sample
+    if (common_counts > 50).any() or (pit_counts_for_sample < 10).any():
+        raise ValueError("Common-case sample or PIT cohort size is outside the expected 10-50 range.")
+
     metadata = {
         "prediction_rows": int(len(sample)),
         "signal_dates": int(sample["formation_date"].nunique()),
+        "mean_pit_cohort_size": float(pit_counts_for_sample.mean()),
+        "mean_oos_coverage": float(common_coverage.mean()),
         "securities": int(sample["secid"].nunique()),
         "date_start": str(sample["formation_date"].min().date()),
         "date_end": str(sample["formation_date"].max().date()),
@@ -316,10 +325,10 @@ def _assign_groups(sample):
     return work, date_groups, overlap
 
 
-def _build_contrasts(date_groups):
+def _build_contrasts(date_groups, calendar):
     pivot = date_groups.pivot(
         index=["formation_date", "fold_id"], columns="group", values="mean_relative_return"
-    ).reset_index()
+    ).reindex(columns=GROUPS).reset_index()
     all_dates = date_groups[["formation_date", "fold_id"]].drop_duplicates()
     full = all_dates.merge(pivot, on=["formation_date", "fold_id"], how="left", validate="one_to_one")
     common = full[["both", "rs_only", "ridge_only"]].notna().all(axis=1)
@@ -328,10 +337,20 @@ def _build_contrasts(date_groups):
     full["both_minus_ridge_only"] = full["both"] - full["ridge_only"]
     full.loc[~common, ["both_minus_rs_only", "both_minus_ridge_only"]] = np.nan
     by_contrast = {"BOTH − RS-only": {}, "BOTH − Ridge-only": {}}
+    source_calendar = pd.DatetimeIndex(pd.to_datetime(calendar)).sort_values().unique()
     for fold in FOLDS:
         frame = full.loc[full["fold_id"].eq(fold)].sort_values("formation_date")
-        by_contrast["BOTH − RS-only"][fold] = frame["both_minus_rs_only"].to_numpy(float)
-        by_contrast["BOTH − Ridge-only"][fold] = frame["both_minus_ridge_only"].to_numpy(float)
+        if frame.empty:
+            by_contrast["BOTH − RS-only"][fold] = np.array([], dtype="float64")
+            by_contrast["BOTH − Ridge-only"][fold] = np.array([], dtype="float64")
+            continue
+        first_date, last_date = frame["formation_date"].min(), frame["formation_date"].max()
+        fold_calendar = source_calendar[
+            (source_calendar >= first_date) & (source_calendar <= last_date)
+        ]
+        calendar_frame = frame.set_index("formation_date").reindex(fold_calendar)
+        by_contrast["BOTH − RS-only"][fold] = calendar_frame["both_minus_rs_only"].to_numpy(float)
+        by_contrast["BOTH − Ridge-only"][fold] = calendar_frame["both_minus_ridge_only"].to_numpy(float)
     return full, by_contrast
 
 
@@ -395,6 +414,8 @@ def _render_report(sample, metadata, overlap, date_groups, full_contrasts, infer
         f"- Unique securities: {metadata['securities']:,}",
         f"- Date range: {metadata['date_start']} to {metadata['date_end']}",
         f"- Mean common-case candidate count per date: {metadata['mean_common_case_size']:.2f}",
+        f"- Mean PIT cohort size on signal dates: {metadata['mean_pit_cohort_size']:.2f}",
+        f"- Mean OOS candidate coverage of PIT cohort: {metadata['mean_oos_coverage']:.1%}",
         f"- Reconstructed Target B percentile matches: {metadata['target_b_match_rows']:,}/{metadata['prediction_rows']:,}",
         f"- Maximum absolute Target B label difference: {metadata['target_b_max_abs_diff']:.3g}",
         f"- Dates with all three primary groups present (BOTH, RS-only, Ridge-only): {matched_dates:,}/{total_dates:,} ({matched_dates / total_dates:.1%})",
@@ -477,7 +498,7 @@ def run():
     panel, predictions, features, close, calendar = _load_inputs()
     sample, metadata = _prepare_sample(panel, predictions, features, close, calendar)
     sample, date_groups, overlap = _assign_groups(sample)
-    full_contrasts, by_contrast = _build_contrasts(date_groups)
+    full_contrasts, by_contrast = _build_contrasts(date_groups, calendar)
     inference = {
         "BOTH − RS-only": _combined_inference(by_contrast["BOTH − RS-only"], seed=BOOTSTRAP_SEED),
         "BOTH − Ridge-only": _combined_inference(by_contrast["BOTH − Ridge-only"], seed=BOOTSTRAP_SEED + 1),
@@ -497,7 +518,7 @@ def main() -> int:
         failure = (
             "# Hypothesis 1A — RS/Ridge agreement residual test\n\n"
             "**BLOCKED / INVALID RUN**\n\n"
-            f"- Error: \`{type(exc).__name__}: {exc}\`\n\n"
+            f"- Error: {type(exc).__name__}: {exc}\n\n"
             "No model was trained or modified. Inspect the error and local source artifacts before retrying.\n"
         )
         OUTPUT_PATH.write_text(failure, encoding="utf-8")
