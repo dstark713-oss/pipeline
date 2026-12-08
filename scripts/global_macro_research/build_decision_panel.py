@@ -15,6 +15,7 @@ CUTOFF = date(2026, 12, 1)
 HORIZONS = (1, 5, 20)
 CRYPTO = {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}
 YIELDS = {"US10Y", "US5Y", "US13W"}
+YAHOO_CONTINUOUS_FUTURES = {"BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO"}
 
 
 def connect_readonly(path: Path):
@@ -104,6 +105,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             decision_date TEXT NOT NULL,
             instrument_id TEXT NOT NULL,
             feature_status TEXT NOT NULL,
+            pit_eligibility TEXT NOT NULL,
             source_observation_date TEXT,
             feature_age_days INTEGER,
             feature_close REAL,
@@ -175,8 +177,9 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             usable_dates = usable_dates_by_instrument.get(iid, [])
             prior_index = bisect_left(usable_dates, decision_day) - 1
             if prior_index < 0:
-                out.execute("INSERT INTO features VALUES (?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
-                            (decision_date, iid, "NO_PRIOR_USABLE_OBSERVATION"))
+                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
+                            (decision_date, iid, "NO_PRIOR_USABLE_OBSERVATION",
+                             "UNVALIDATED_VENDOR_ROLL" if iid in YAHOO_CONTINUOUS_FUTURES else "DATE_BASED_APPROXIMATION"))
             else:
                 feature = usable[prior_index]
                 obs_day = iso_day(feature["observation_date"])
@@ -189,8 +192,10 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                 ret = feature["close_return_from_prev_observation"]
                 interval_days = ((obs_day - iso_day(start_date)).days
                                  if start_date and ret is not None else None)
-                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
-                    decision_date, iid, feature_status, feature["observation_date"], age,
+                pit_eligibility = ("UNVALIDATED_VENDOR_ROLL" if iid in YAHOO_CONTINUOUS_FUTURES
+                                   else "DATE_BASED_APPROXIMATION")
+                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+                    decision_date, iid, feature_status, pit_eligibility, feature["observation_date"], age,
                     feature["close"], ret, feature["yield_change_bps_from_prev_observation"],
                     start_date, feature["observation_date"] if ret is not None else None,
                     interval_days,
@@ -220,7 +225,10 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                         for o in between
                     )
                 )
-                if broken:
+                if iid in YAHOO_CONTINUOUS_FUTURES:
+                    target_status = "PIT_UNVALIDATED_VENDOR_ROLL"
+                    target_return = target_yield = None
+                elif broken:
                     target_status = "CONTINUITY_BREAK"
                     target_return = target_yield = None
                 else:
@@ -300,7 +308,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "## Important limitations",
         "",
         "- Decision timestamps are a documented daily-bar approximation, not verified historical publication timestamps.",
-        "- Yahoo continuous-futures roll construction is not validated by this panel.",
+        "- Yahoo continuous-futures features are tagged UNVALIDATED_VENDOR_ROLL and their predictive targets are suppressed until roll construction is validated.",
         "- No execution price, slippage, market impact or fill assumptions are included.",
         "- Full-sample correlations are descriptive only. Predictive selection requires time-ordered train/validation/test splits and a holdout not used for hypothesis selection.",
         "",
