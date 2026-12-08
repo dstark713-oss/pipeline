@@ -42,3 +42,15 @@
 A conservative processing implementation is available at scripts/global_macro_research/process_dataset.py. It uses the already approved historical cutoff (2026-12-01 inclusive), reads raw SQLite in read-only mode, and writes a separate processed SQLite database under data/gm_dataset/. It does not require another download or a row-by-row historical calendar certification.
 
 The first pass keeps BTC/ETH weekends, treats 2025-11-01 as a regular MOEX working Saturday, excludes other MOEX weekend-labelled rows from ordinary daily-close features, applies the approved commodity cutoffs/masks, masks invalid OHLC rows, excludes empty placeholders/partial bars, and never fills missing observations. The output retains row status/reason codes and previous-observation changes with the calendar gap recorded. This is intentionally a conservative research sample, not a claim that every historical session calendar is certified.
+
+### First processing run
+
+From the repository root, after pulling main:
+
+```bash
+python -m unittest discover -s scripts/global_macro_research/tests -v
+python -m unittest discover -s scripts/global_macro_research/downloads/tests -v
+python scripts/global_macro_research/process_dataset.py
+```
+
+The processor writes the local processed database to data/gm_dataset/global_macro_processed.sqlite and generates reports/processed_dataset_report.md. Push the report, not the local SQLite database. The old MOEX diagnostic does not need another run for this handoff.
