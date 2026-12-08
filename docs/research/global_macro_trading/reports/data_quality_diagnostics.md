@@ -1,6 +1,6 @@
 # Global Macro Dataset: Detailed Data-Quality Diagnostics
 
-- Generated UTC: 2026-12-07T21:47:33.851158+00:00
+- Generated UTC: 2026-12-08T19:36:04.812593+00:00
 - Database: C:\Users\Danil\Desktop\pipeline\data\gm_dataset\global_macro.sqlite
 - Read-only: true
 - Scope: full source payloads for flagged rows, calendar-gap candidates and grouped anomaly classifications.
@@ -1295,8 +1295,47 @@ All rows with at least one NULL OHLC field are listed, including weekday and wee
 | 2025-05-26 04:00:00 | NULL | NULL | NULL | NULL | NULL | Monday | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 | 2025-06-19 04:00:00 | NULL | NULL | NULL | NULL | NULL | Thursday | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 
-## 3. DXY NULL OHLC: payload signatures and exceptional dates
+## 3. Commodity continuous-series close discontinuities
 
+Robust close-to-close return candidates use the same 8-sigma MAD/IQR fallback convention as the first-pass audit. Pairs touching NULL or OHLC-bound-invalid rows are skipped, so a return is never bridged across an excluded close. These are large-move review candidates, not proof of a futures roll; Yahoo continuous-series data do not expose the underlying contract transition here.
+
+### BRENT_FUT_YAHOO: 12 candidates
+| Previous timestamp | Timestamp | Previous close | Close | Elapsed calendar days | Close return % | Robust z | Scale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2020-04-20 04:00:00 | 2020-04-21 04:00:00 | 25.56999969 | 19.32999992 | 1 | -24.40359736 | -19.21147953 | MAD |
+| 2020-04-01 04:00:00 | 2020-04-02 04:00:00 | 24.73999977 | 29.94000053 | 1 | 21.01859665 | 13.02085392 | MAD |
+| 2020-03-06 05:00:00 | 2020-03-09 04:00:00 | 45.27000046 | 34.36000061 | 3 | -24.09984479 | -10.95320577 | MAD |
+| 2026-03-31 04:00:00 | 2026-04-01 04:00:00 | 118.3499985 | 101.1600037 | 1 | -14.52471063 | -10.79823423 | MAD |
+| 2020-03-17 04:00:00 | 2020-03-18 04:00:00 | 28.72999954 | 24.87999916 | 1 | -13.40062806 | -9.903247098 | MAD |
+| 2026-04-07 04:00:00 | 2026-04-08 04:00:00 | 109.2699966 | 94.75 | 1 | -13.28818257 | -9.814358746 | MAD |
+| 2022-03-08 05:00:00 | 2022-03-09 05:00:00 | 127.9800034 | 111.1399994 | 1 | -13.15830874 | -9.711836612 | MAD |
+| 2020-03-18 04:00:00 | 2020-03-19 04:00:00 | 24.87999916 | 28.46999931 | 1 | 14.42926155 | 9.185639969 | MAD |
+| 2020-04-02 04:00:00 | 2020-04-03 04:00:00 | 29.94000053 | 34.11000061 | 1 | 13.92785572 | 8.884821255 | MAD |
+| 2020-05-04 04:00:00 | 2020-05-05 04:00:00 | 27.20000076 | 30.96999931 | 1 | 13.8602884 | 8.844183014 | MAD |
+| 2008-12-30 05:00:00 | 2008-12-31 05:00:00 | 40.15000153 | 45.59000015 | 1 | 13.5491866 | 8.656759723 | MAD |
+| 2026-03-09 04:00:00 | 2026-03-10 04:00:00 | 98.95999908 | 87.80000305 | 1 | -11.27727985 | -8.24390804 | MAD |
+
+### GOLD_FUT_YAHOO: 8 candidates
+| Previous timestamp | Timestamp | Previous close | Close | Elapsed calendar days | Close return % | Robust z | Scale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-01-29 05:00:00 | 2026-01-30 05:00:00 | 5318.399902 | 4745.100098 | 1 | -10.77955429 | -15.72186448 | MAD |
+| 2009-03-18 04:00:00 | 2009-03-19 04:00:00 | 888.7000122 | 958.2999878 | 1 | 7.831661374 | 10.30641687 | MAD |
+| 2013-06-19 04:00:00 | 2013-06-20 04:00:00 | 1373.599976 | 1285.900024 | 1 | -6.384679145 | -9.116078561 | MAD |
+| 2026-03-18 04:00:00 | 2026-03-19 04:00:00 | 4896.200195 | 4605.700195 | 1 | -5.933172428 | -8.455084538 | MAD |
+| 2011-09-22 04:00:00 | 2011-09-23 04:00:00 | 1739.199951 | 1637.5 | 1 | -5.847513456 | -8.330040167 | MAD |
+| 2008-03-18 04:00:00 | 2008-03-19 04:00:00 | 1003.200012 | 944.7000122 | 1 | -5.831339642 | -8.306442514 | MAD |
+| 2025-10-20 04:00:00 | 2025-10-21 04:00:00 | 4359.399902 | 4109.100098 | 1 | -5.741611467 | -8.175602354 | MAD |
+| 2026-02-02 05:00:00 | 2026-02-03 05:00:00 | 4652.600098 | 4935 | 1 | 6.069722229 | 8.043114497 | MAD |
+
+### COPPER_FUT_YAHOO: 4 candidates
+| Previous timestamp | Timestamp | Previous close | Close | Elapsed calendar days | Close return % | Robust z | Scale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2025-07-30 04:00:00 | 2025-07-31 04:00:00 | 5.570000172 | 4.330500126 | 1 | -22.25314197 | -22.26853647 | MAD |
+| 2025-07-07 04:00:00 | 2025-07-08 04:00:00 | 4.984499931 | 5.644999981 | 1 | 13.25107952 | 10.99240341 | MAD |
+| 2008-10-09 04:00:00 | 2008-10-10 04:00:00 | 2.424000025 | 2.156500101 | 1 | -11.03547529 | -10.35067224 | MAD |
+| 2025-04-03 04:00:00 | 2025-04-04 04:00:00 | 4.81099987 | 4.384500027 | 1 | -8.865097799 | -8.219353562 | MAD |
+
+## 4. DXY NULL OHLC: payload signatures and exceptional dates
 DXY has many Sunday rows. To avoid repeating an identical empty payload thousands of times, rows are grouped by weekday and exact source_payload signature. Every non-Sunday NULL row is listed individually; Sunday groups show count, date range and boundary examples.
 
 ### Sunday: 1927 rows; payload signature
@@ -1383,7 +1422,7 @@ PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":
 | 2002-12-25 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 | 2003-01-01 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 
-## 4. US yield-index and VIX NULL OHLC rows
+## 5. US yield-index and VIX NULL OHLC rows
 
 These rows were present in the first-pass audit but were not expanded in the previous detail report. They are grouped by instrument, weekday and exact source_payload signature. Every date is listed; empty rows are not forward-filled.
 
@@ -1915,7 +1954,7 @@ PAYLOAD SIGNATURE: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":
 | 2019-01-01 06:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 | 2023-07-04 05:00:00 | NULL | NULL | NULL | NULL | NULL | PAYLOAD: {"Open":null,"High":null,"Low":null,"Close":null,"Adj Close":null,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 
-## 5. Candidate missing weekday sessions
+## 6. Candidate missing weekday sessions
 
 These are absent Monday-Friday calendar dates between the first and last observed rows. They are NOT confirmed missing exchange sessions: holiday calendars, special sessions, source coverage and instrument-specific trading schedules have not yet been applied.
 
@@ -2639,7 +2678,7 @@ These are absent Monday-Friday calendar dates between the first and last observe
 | 2026-09-07 | 2026-09-07 | 1 |
 | 2026-11-26 | 2026-11-26 | 1 |
 
-## 6. MOEX weekend observations with source payload
+## 7. MOEX weekend observations with source payload
 
 All Saturday/Sunday labels are shown with begin timestamp, candle_end and complete source_payload. They are not assumed erroneous; classify by period and source semantics.
 
@@ -2824,7 +2863,7 @@ All Saturday/Sunday labels are shown with begin timestamp, candle_end and comple
 | 2025-08-17 00:00:00 | 2025-08-17 23:59:59 | 2947 | 2954.5 | 2932 | 2934 | PAYLOAD: {"open":2947,"close":2934,"high":2954.5,"low":2932,"value":0,"volume":74103,"begin":"2025-08-17 00:00:00","end":"2025-08-17 23:59:59"} |
 | 2025-11-01 00:00:00 | 2025-11-01 23:59:59 | 2524 | 2539 | 2502.5 | 2530.5 | PAYLOAD: {"open":2524,"close":2530.5,"high":2539,"low":2502.5,"value":0,"volume":528649,"begin":"2025-11-01 00:00:00","end":"2025-11-01 23:59:59"} |
 
-## 7. US13W non-positive observations with source payload
+## 8. US13W non-positive observations with source payload
 
 A negative yield level is not inherently invalid. The purpose here is to inspect the exact vendor records, especially any internally inconsistent OHLC candle.
 
@@ -2841,14 +2880,14 @@ A negative yield level is not inherently invalid. The purpose here is to inspect
 | 2020-03-27 05:00:00 | NULL | -0.1080000028 | -0.05799999833 | -0.1080000028 | -0.05799999833 | PAYLOAD: {"Open":-0.1080000028014183,"High":-0.057999998331069946,"Low":-0.1080000028014183,"Close":-0.057999998331069946,"Adj Close":-0.057999998331069946,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 | 2020-03-30 05:00:00 | NULL | -0.04300000146 | 0.01999999955 | -0.05299999937 | 0.01300000027 | PAYLOAD: {"Open":-0.0430000014603138,"High":0.019999999552965164,"Low":-0.05299999937415123,"Close":0.013000000268220901,"Adj Close":0.013000000268220901,"Volume":0.0,"Dividends":0.0,"Stock Splits":0.0} |
 
-## 8. Partial MOEX proxy rows with source payload
+## 9. Partial MOEX proxy rows with source payload
 
 | Instrument | Timestamp / begin | Candle end | Open | High | Low | Close | Source payload |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CNYRUBF | 2026-12-07 00:00:00 | 2026-12-06 18:59:04 | 12.398 | 12.416 | 12.383 | 12.397 | PAYLOAD: {"open":12.398,"close":12.397,"high":12.416,"low":12.383,"value":0,"volume":126710,"begin":"2026-12-07 00:00:00","end":"2026-12-06 18:59:04"} |
 | IMOEXF | 2026-12-07 00:00:00 | 2026-12-06 18:59:47 | 2277.5 | 2291.5 | 2267.5 | 2270 | PAYLOAD: {"open":2277.5,"close":2270,"high":2291.5,"low":2267.5,"value":0,"volume":136816,"begin":"2026-12-07 00:00:00","end":"2026-12-06 18:59:47"} |
 
-## 9. Corrected crypto weekend coverage
+## 10. Corrected crypto weekend coverage
 
 Denominator includes only target-market Mondays on or after the first crypto observation plus two calendar days. This checks Saturday and Sunday date presence only; it is not a test of exact close-time availability.
 
