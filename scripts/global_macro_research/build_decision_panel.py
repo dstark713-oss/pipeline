@@ -38,10 +38,10 @@ def calendar_state(instrument: str, day: date, observation):
             return "MASKED", reason
         if reason == "MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE":
             return "SPECIAL_SESSION_EXCLUDED", reason
-        if reason in {"EMPTY_PLACEHOLDER", "PARTIAL_BAR"}:
-            return "EXCLUDED_QUALITY", reason
         if day.weekday() >= 5 and instrument not in CRYPTO:
             return "CLOSED_WEEKEND", reason
+        if reason in {"EMPTY_PLACEHOLDER", "PARTIAL_BAR"}:
+            return "EXCLUDED_QUALITY", reason
         return "EXCLUDED_POLICY", reason
 
     if day.weekday() >= 5 and instrument not in CRYPTO:
