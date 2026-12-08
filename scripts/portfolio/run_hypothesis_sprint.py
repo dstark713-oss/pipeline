@@ -556,19 +556,20 @@ def _render_2a(result: dict) -> list[str]:
         f"- Extreme state: expanding historical bottom {SELL_OFF_QUANTILE:.0%} threshold, with {SELL_OFF_WARMUP} valid historical observations before classification.",
         f"- Event cooldown: {EVENT_COOLDOWN} sessions; minimum independent primary events for support: {MIN_INDEPENDENT_EVENTS}.",
         "",
-        "| State | Extreme events | Cooldown episodes | Extreme mean | Median | P(positive) | P05 | P10 | Downside frequency |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| State | Extreme days | Cooldown episodes | Episode mean | Daily-state mean | Median | P(positive) | P05 | P10 | Downside frequency |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for horizon in (5, 20):
         item = result["results"].get(horizon, {})
         if item.get("status") != "OK":
-            lines.append(f"| trailing {horizon} / forward {horizon} | {item.get('n_extreme', 0)} | 0 | — | — | — | — | — | — |")
+            lines.append(f"| trailing {horizon} / forward {horizon} | {item.get('n_extreme', 0)} | 0 | — | — | — | — | — | — | — |")
             continue
         d, e = item["state_distribution"], item["event_distribution"]
         lines.append(
             f"| trailing {horizon} / forward {horizon} | {item['extreme_count']} | {item['event_count']} | "
-            f"{_fmt_pct(d['mean'])} | {_fmt_pct(d['median'])} | {_fmt_num(d['positive'] * 100, 1)}% | "
-            f"{_fmt_pct(d['p05'])} | {_fmt_pct(d['p10'])} | {_fmt_num(d['downside'] * 100, 1)}% |"
+            f"{_fmt_pct(e['mean'])} | {_fmt_pct(d['mean'])} | {_fmt_pct(d['median'])} | "
+            f"{_fmt_num(d['positive'] * 100, 1)}% | {_fmt_pct(d['p05'])} | {_fmt_pct(d['p10'])} | "
+            f"{_fmt_num(d['downside'] * 100, 1)}% |"
         )
     for horizon in (5, 20):
         item = result["results"].get(horizon, {})
