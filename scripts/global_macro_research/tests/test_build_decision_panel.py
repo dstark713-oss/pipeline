@@ -101,13 +101,23 @@ class DecisionPanelTests(unittest.TestCase):
                 WHERE instrument_id='BTCUSDT_SPOT'
                   AND decision_date='2020-01-02' AND horizon_observations=1
             """).fetchone()
+            broken_target = conn.execute("""
+                SELECT target_status, target_start_close_date, target_end_close_date,
+                       target_return
+                FROM forward_targets
+                WHERE instrument_id='BTCUSDT_SPOT'
+                  AND decision_date='2020-01-03' AND horizon_observations=1
+            """).fetchone()
             conn.close()
 
-            # Jan 2's own close is not available to the Jan 2 00:05 decision.
+            # Jan 2's own close is not available to the Jan 2 00:05 decision,
+            # but it is the first future close and must be included in H=1.
             self.assertEqual(feature, ("2020-01-01", 1, 100.0))
-            # The target starts after the decision and is rejected across the Jan 3 mask.
-            self.assertEqual(target[:3], ("CONTINUITY_BREAK", "2020-01-02", "2020-01-04"))
-            self.assertIsNone(target[3])
+            self.assertEqual(target[:3], ("OK", "2020-01-01", "2020-01-02"))
+            self.assertAlmostEqual(target[3], 0.1)
+            # A mask between the last known close and first future close breaks the target.
+            self.assertEqual(broken_target[:3], ("CONTINUITY_BREAK", "2020-01-02", "2020-01-04"))
+            self.assertIsNone(broken_target[3])
 
     def test_calendar_does_not_call_weekday_absence_a_holiday(self):
         with tempfile.TemporaryDirectory() as tmp:
