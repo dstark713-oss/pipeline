@@ -58,7 +58,7 @@ The processor writes the local processed database to data/gm_dataset/global_macr
 
 ## Point-in-time decision panel
 
-Before EDA, build the explicit calendar and decision panel. The decision clock is 00:05 UTC on date D; features may use only observations dated before D. The accepted daily-bar approximation assumes D-1 bars are complete by then. Feature returns retain their exact interval dates; correlations must not mix mismatched intervals. Forward targets are stored separately and begin from the first usable close on/after D, with the target horizon measured from that post-decision anchor.
+Before EDA, build the explicit calendar and decision panel. The decision clock is 00:05 UTC on date D; features may use only observations dated before D. The accepted daily-bar approximation assumes D-1 bars are complete by then. Feature returns retain their exact interval dates; correlations must not mix mismatched intervals. Forward targets are stored separately and begin from the first usable close on/after D; H counts additional usable observations, not a certified exchange-session count, and exact calendar-day span is retained.
 
 The calendar does not pretend every weekday gap is a holiday: absent weekday observations remain `NO_OBSERVATION_UNRESOLVED`. Weekend closures for non-crypto instruments are approximate; crypto weekends remain continuous. This is a conservative first-cycle status calendar, not a fully certified exchange calendar.
 
