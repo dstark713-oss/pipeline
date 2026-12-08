@@ -242,3 +242,24 @@ Brent violations распределены по 2007-2011 (68 наблюдени�
 **Статус:** решение пользователя согласовано; в код и локальные данные ещё не внесено. Коммит фиксирует исследовательское решение и план, не runtime-результат.
 
 **Следующий спринт:** (1) закрыть оставшиеся audit gates по товарным рядам, MOEX session identity, RGBI/US13W masks и календарям; (2) только после фиксации аудиторских исключений собрать версионированный processed dataset из существующей SQLite; (3) проверить инварианты и покрытие; (4) остановиться перед EDA до отдельного согласования/фиксации готовности обработки.
+
+
+## 2026-12-09 — Commodity audit: exact anomaly sets and discontinuity diagnostic
+
+Reviewed the pushed detailed diagnostic report directly from main and extracted exact date sets from the report tables (not from manually copied summary counts):
+
+- Brent: 69 OHLC-bound violation rows on 69 unique dates. Only one violation is post-2012: 2015-07-17. This matches the approved full-history policy with all 69 dates masked in processed price fields.
+- Gold: 441 OHLC-bound violation rows on 441 unique dates; all are before 2012-01-01. The approved processed cutoff therefore removes the entire currently observed OHLC-violation set without requiring an extra post-cutoff mask.
+- Copper: 300 OHLC-bound violation rows on 300 unique dates; only one is post-2012, 2019-05-17. This matches the approved cutoff plus one-date mask.
+- Empty commodity rows: Brent 58, Gold 83, Copper 79. Payloads are all-null with zero volume; exclude them as missing observations. The pushed report contains 23 Brent, 6 Gold and 6 Copper empty rows on/after 2012-01-01; calendar classification remains part of the wider calendar audit.
+- Brent's 12 consecutive missing weekdays 2009-04-15..2009-04-30 are present in the NULL-row table and remain an explicit source gap.
+
+The existing pushed report did not include close-to-close discontinuity candidates for the Yahoo continuous futures, so it was insufficient to review visible large moves around possible roll seams. Added a read-only diagnostic to scripts/global_macro_research/downloads/diagnose.py:
+- robust 8-threshold MAD/IQR-fallback close-return candidate detection, aligned with the first-pass audit convention;
+- adjacent pairs touching NULL or OHLC-bound-invalid candles are skipped, so no return bridges a masked close;
+- output includes previous/current timestamps, closes, elapsed calendar days, return percentage and robust score;
+- flags are explicitly described as large-move candidates, not proof of a contract roll (Yahoo series do not expose contract identity here).
+
+Code commit: cf4023eb070732fd7b04544af073cc884bbb4c00; test commit: 12766219af3feebb66c3989cfcdb3c6930550fb7; README commit: 85b51bc6beca001e3b2a1199943406e2ca924d1f; report section-number correction: 0534f0b40aef241f7d822ec1e9a0da2b0314fc22.
+
+**Not yet verified:** no tests or local SQLite diagnostic were run by the Research Agent. Next action is to pull the commits, run the focused/full unit tests and regenerate/push the detailed report. Then review the actual discontinuity candidates and classify commodity continuity limitations. Raw SQLite remains unchanged; no processing layer or EDA has started.
