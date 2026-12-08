@@ -202,10 +202,13 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                 start_idx = series.index(start_obs)
                 end_idx = series.index(end_obs)
                 between = series[start_idx:end_idx + 1]
-                broken = any(
-                    o["status"] == "MASKED"
-                    or o["reason_code"] in {"EMPTY_PLACEHOLDER", "PARTIAL_BAR"}
-                    for o in between
+                broken = (
+                    start_obs["continuity_segment"] != end_obs["continuity_segment"]
+                    or any(
+                        o["status"] == "MASKED"
+                        or o["reason_code"] in {"EMPTY_PLACEHOLDER", "PARTIAL_BAR"}
+                        for o in between
+                    )
                 )
                 if broken:
                     target_status = "CONTINUITY_BREAK"
