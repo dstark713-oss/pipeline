@@ -112,3 +112,16 @@ Portfolio construction/test design and sizing always require user approval. No a
 - Agent role, operating rules, current state, model/tool register, project journal and daily operating protocol are maintained under `llm_memory/portfolio_agent/`.
 - `docs/` is reserved for project documentation, research artifacts, portfolio analyses, decision records and reports. The portfolio performance log remains a project record under `docs/portfolio_management/`.
 - `llm_memory/meta_agent/` is retired; use `llm_memory/portfolio_agent/` as the sole canonical location.
+
+
+## Quantitative hypothesis sprint — 2026-12-08
+
+- Current active test: hypothesis 1A only, historical incremental information from agreement between frozen RS 240/60 TOP10 and per-security Ridge Target B / H20 OOS TOP10.
+- The user-run Ridge OOS artifact audit was pushed with verdict **PASS**: 88,880 rows, 1,904 formation dates, 116 securities, wf1–wf4, 2016-01-13 through 2024-10-10; no duplicate prediction keys, no rows outside declared test windows, and 0 missing exact-date RS joins. The 23,611 final_lockbox rows are excluded from the hypothesis test.
+- Implemented runner: \`scripts/portfolio/test_ridge_1a.py\`. Focused tests: \`scripts/portfolio/test_ridge_1a_unit.py\`. Run commands are documented in \`scripts/portfolio/README.md\`.
+- Expected user-generated report: \`docs/portfolio_management/ridge_1a_hypothesis_test_2026-12-08.md\`. The user will run the unit tests and hypothesis runner, then push the Markdown report for review. The runner has not been executed against the user's local Parquet/SQLite artifacts in this session.
+- Primary outcome is H20 relative log return versus the full valid PIT TOP50 cohort median, reconstructed with the existing Stage 1 target builder. Important schema distinction: Target B is a future cross-sectional percentile, not a raw return; the runner verifies that reconstructed Target B matches every stored Stage 4 target value before testing.
+- Four-way partition: BOTH, RS-only, Ridge-only, neither. Primary paired date-level contrasts: BOTH minus RS-only and BOTH minus Ridge-only, on one common matched-date set. Selectors are ranked inside the common complete-case OOS cohort.
+- Inference: Newey–West with 20-session lags and circular 20-session block bootstrap, independently within each chronological fold so the long gap between wf3 and wf4 is not treated as adjacent observations. Fold consistency and matched-date coverage are reported.
+- Hard boundaries: no final_lockbox, no Ridge retraining/refit/model edits, no current 2026 performance claim, no portfolio sizing/action, and no 1B/2A execution until the 1A result is reviewed.
+- Repository write boundary reaffirmed: this agent's durable PM memory belongs under \`llm_memory/portfolio_agent/\`; project documentation only under \`docs/portfolio_management/\`; implementation only under \`scripts/portfolio/\`. Do not modify unrelated paths.
