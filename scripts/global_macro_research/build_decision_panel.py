@@ -132,7 +132,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             target_status TEXT NOT NULL,
             target_start_close_date TEXT,
             target_end_close_date TEXT,
-            target_start_lag_days INTEGER,
+            target_anchor_age_days INTEGER,
             target_interval_calendar_days INTEGER,
             target_return REAL,
             target_yield_change_bps REAL,
@@ -232,18 +232,25 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             # the first usable close on/after the decision date; horizon H ends H additional usable observations later.
             future_index = bisect_left(usable_dates, decision_day)
             future_count = len(usable) - future_index
+            prior_index = future_index - 1
             for horizon in HORIZONS:
                 if roles.get(iid) == "volume_proxy" or iid in VOLUME_PROXY_IDS:
                     out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL)",
                                 (decision_date, iid, horizon, "VOLUME_PROXY_NO_PRICE_TARGET"))
                     continue
-                if future_count <= horizon:
+                if prior_index < 0:
+                    out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL)",
+                                (decision_date, iid, horizon, "NO_PRIOR_ANCHOR"))
+                    continue
+                if future_count < horizon:
                     out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL)",
                                 (decision_date, iid, horizon, "NO_FUTURE_HORIZON"))
                     continue
-                start_obs = usable[future_index]
-                end_obs = usable[future_index + horizon]
-                # A target cannot cross a masked or known quality break.
+                # Anchor at the last close known before decision D. The H-th
+                # usable close on/after D is the target endpoint. Thus H=1
+                # captures the first complete post-decision close-to-close move.
+                start_obs = usable[prior_index]
+                end_obs = usable[future_index + horizon - 1]
                 positions = positions_by_instrument[iid]
                 start_idx = positions[start_obs["source_candle_time"]]
                 end_idx = positions[end_obs["source_candle_time"]]
@@ -273,7 +280,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                 out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
                     decision_date, iid, horizon, target_status,
                     start_obs["observation_date"], end_obs["observation_date"],
-                    (iso_day(start_obs["observation_date"]) - decision_day).days,
+                    (decision_day - iso_day(start_obs["observation_date"])).days,
                     (iso_day(end_obs["observation_date"]) - iso_day(start_obs["observation_date"])).days,
                     target_return, target_yield,
                 ))
@@ -366,7 +373,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "- Daily bars labelled D-1 are assumed complete by 00:05 UTC on D under the accepted date-based approximation.",
         "- For Monday decisions, completed weekend crypto candles can enter features; traditional-market features remain as-of the latest prior close and carry an explicit age.",
         "- Feature returns and yield changes retain their exact start/end observation dates. Correlations are comparable only when the feature-change intervals match; do not pair mismatched stale intervals as if synchronized.",
-        "- Forward targets are stored separately. Their anchor is the first usable close on/after D; horizon H ends H additional usable observations later (not a certified exchange-session count). This deliberately avoids using the return into that first post-decision close.",
+        "- Forward targets are stored separately. Their anchor is the last usable close strictly before D; horizon H ends at the H-th usable close on/after D. Thus H=1 includes the first complete post-decision close-to-close move. H counts usable observations, not certified exchange sessions.",
         "- Yield targets are changes in basis points; other series use close-to-close returns.",
         "",
         "## Calendar interpretation",
