@@ -621,6 +621,7 @@ def _render_report(results: dict) -> str:
     ]
     if results["1A"].get("status") == "OK":
         text = results["1A"]["report"].split("\n", 1)[1]
+        text = text.split("\n## Reproduction", 1)[0]
         lines.extend(text.replace("### ", "#### ").replace("## ", "### ").splitlines())
     else:
         lines += [f"**{results['1A'].get('status', 'BLOCKED')}**",
