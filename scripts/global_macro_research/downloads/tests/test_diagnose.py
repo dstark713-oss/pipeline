@@ -11,7 +11,7 @@ DOWNLOAD_DIR = Path(__file__).resolve().parents[1]
 if str(DOWNLOAD_DIR) not in sys.path:
     sys.path.insert(0, str(DOWNLOAD_DIR))
 
-from diagnose import diagnose, weekday_gaps
+from diagnose import diagnose, weekday_gaps, commodity_close_discontinuities
 from downloader import connect_db, register_instrument, CRYPTO_INSTRUMENTS, MOEX_INSTRUMENTS, YAHOO_INSTRUMENTS
 
 
@@ -65,6 +65,27 @@ class FocusedDiagnosticsTests(unittest.TestCase):
             self.assertIn("US yield-index and VIX NULL OHLC rows", report)
             self.assertIn("US10Y: 1 NULL OHLC rows", report)
             self.assertIn("VIX: 1 NULL OHLC rows", report)
+
+    def test_commodity_discontinuities_do_not_bridge_invalid_candles(self):
+        rows = []
+        price = 100.0
+        first = date(2020, 1, 1)
+        for index in range(130):
+            if index == 70:
+                price *= 1.25
+            stamp = date.fromordinal(first.toordinal() + index).isoformat()
+            rows.append({
+                "candle_time": f"{stamp} 00:00:00",
+                "open": price, "high": price * 1.01,
+                "low": price * 0.99, "close": price,
+            })
+            price *= 1.001
+        rows[50]["high"] = rows[50]["close"] * 0.5
+        candidates = commodity_close_discontinuities(rows)
+        candidate_dates = {item["candle_time"][:10] for item in candidates}
+        self.assertNotIn(rows[50]["candle_time"][:10], candidate_dates)
+        self.assertNotIn(rows[51]["candle_time"][:10], candidate_dates)
+        self.assertIn(rows[70]["candle_time"][:10], candidate_dates)
 
     def test_weekday_gaps_are_compressed_without_claiming_exchange_holidays(self):
         rows = [
