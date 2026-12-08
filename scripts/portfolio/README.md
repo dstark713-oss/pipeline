@@ -36,20 +36,24 @@ The existing RS validation is completed upstream and is not recalculated by this
 - No orders or allocation changes.
 
 
-## Historical Ridge / RS agreement test (hypothesis 1A)
+## Unified quantitative hypothesis sprint (1A + 1B + 2A)
 
-Run after the Ridge OOS artifact audit has passed:
+Run all three user-approved working hypotheses in one invocation:
 
-\`\`\`powershell
-python -m unittest scripts.portfolio.test_ridge_1a_unit -v
-python scripts/portfolio/test_ridge_1a.py
-\`\`\`
+```powershell
+python -m unittest scripts.portfolio.test_ridge_1a_unit scripts.portfolio.test_hypothesis_sprint_unit -v
+python scripts/portfolio/run_hypothesis_sprint.py
+```
 
-The runner reads the existing Stage 4 per-security OOS Ridge predictions, Stage 2 frozen RS 240/60 ranks, the PIT TOP50 panel and adjusted-price SQLite database. It reconstructs the Stage 1 H20 labels to verify every stored Target B percentile and calculate the primary H20 relative-log-return outcome.
+The runner loads the PIT TOP50 panel, Stage 2 frozen RS 240/60 ranks, adjusted-price SQLite history and H5/H20 target outcomes once, then evaluates:
 
-It partitions each signal-date common complete-case cohort into BOTH, RS-only, Ridge-only and neither. The two primary paired contrasts are BOTH minus RS-only and BOTH minus Ridge-only. Inference uses Newey-West with 20-session lags and a circular 20-session block bootstrap performed separately within each chronological fold.
+- **1A:** historical OOS Ridge H20 TOP10 agreement with RS 240/60 TOP10. Uses only `wf1`–`wf4`; verifies reconstructed Target B labels; partitions BOTH / RS-only / Ridge-only / neither; tests BOTH against both single-selector groups.
+- **1B:** five-session RS rank displacement within current-rank bands TOP10 / 11–25 / 26–50. Positive displacement means improvement. H20 is primary, H5 secondary; TOP10 entry/exit/persistence are descriptive only.
+- **2A:** equal-weight PIT TOP50 panel behavior after expanding-history bottom-decile 5- and 20-session selloffs. Membership is taken from the prior session; daily return requires at least 40 names and 80% coverage; 252 valid historical observations warm up the expanding threshold; 20-session cooldown identifies event episodes.
+
+Inference preserves chronological session order. 1A uses fold-separated Newey–West and circular block bootstrap. 1B uses date-level paired contrasts, HAC and circular block bootstrap with chronological-period checks. 2A reports full daily conditional estimates with HAC/block bootstrap plus cooldown episode counts and period stability.
 
 Output:
-- Tracked report: \`docs/portfolio_management/ridge_1a_hypothesis_test_2026-12-08.md\`
+- Tracked report: `docs/portfolio_management/quant_hypothesis_sprint_2026-12-08.md`
 
-The runner excludes final_lockbox, does not retrain or modify Ridge, and writes no machine artifacts. The result is historical selector evidence only; it is not a portfolio construction or sizing instruction.
+The run excludes `final_lockbox`, does not retrain/refit Ridge, does not alter source Parquet/SQLite/model artifacts, and does not produce portfolio weights or trading instructions. Each hypothesis receives its own PASS / REJECT / INCONCLUSIVE / BLOCKED result; a result for one does not override another.
