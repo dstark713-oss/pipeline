@@ -299,6 +299,15 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "unresolved_calendar_days": out.execute(
             "SELECT COUNT(*) FROM calendar WHERE state='NO_OBSERVATION_UNRESOLVED'"
         ).fetchone()[0],
+        "calendar_state_counts": dict(out.execute(
+            "SELECT state, COUNT(*) FROM calendar GROUP BY state ORDER BY state"
+        ).fetchall()),
+        "feature_eligibility_counts": dict(out.execute(
+            "SELECT pit_eligibility, COUNT(*) FROM features GROUP BY pit_eligibility ORDER BY pit_eligibility"
+        ).fetchall()),
+        "target_status_counts": dict(out.execute(
+            "SELECT target_status, COUNT(*) FROM forward_targets GROUP BY target_status ORDER BY target_status"
+        ).fetchall()),
     }
     out.close()
 
@@ -317,6 +326,33 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         f"- Forward target rows: {counts['target_rows']:,}",
         f"- Valid target rows: {counts['target_ok']:,}",
         f"- Unresolved calendar dates: {counts['unresolved_calendar_days']:,}",
+        "",
+        "## Calendar states",
+        "",
+        "| State | Rows |",
+        "| --- | ---: |",
+    ])
+    for state, count in sorted(counts["calendar_state_counts"].items()):
+        report.append(f"| {state} | {count:,} |")
+    report.extend([
+        "",
+        "## Feature eligibility",
+        "",
+        "| Eligibility | Rows |",
+        "| --- | ---: |",
+    ])
+    for status, count in sorted(counts["feature_eligibility_counts"].items()):
+        report.append(f"| {status} | {count:,} |")
+    report.extend([
+        "",
+        "## Forward target statuses",
+        "",
+        "| Status | Rows |",
+        "| --- | ---: |",
+    ])
+    for status, count in sorted(counts["target_status_counts"].items()):
+        report.append(f"| {status} | {count:,} |")
+    report.extend([
         "",
         "## Decision-time contract",
         "",
