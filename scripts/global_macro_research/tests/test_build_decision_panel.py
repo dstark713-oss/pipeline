@@ -25,7 +25,8 @@ class DecisionPanelTests(unittest.TestCase):
             INSERT INTO instruments VALUES
                 ('BTCUSDT_SPOT','yahoo','BTC-USD','Bitcoin','price',1),
                 ('SP500_INDEX','yahoo','^GSPC','S&P 500','price',0),
-                ('CNYRUBF','moex','CNYRUBF','CNY/RUB volume proxy','volume_proxy',1);
+                ('CNYRUBF','moex','CNYRUBF','CNY/RUB volume proxy','volume_proxy',1),
+                ('BRENT_FUT_YAHOO','yahoo','BZ=F','Brent continuous future','futures_vendor_series',1);
             CREATE TABLE observations (
                 instrument_id TEXT NOT NULL, observation_date TEXT NOT NULL,
                 source_candle_time TEXT NOT NULL, candle_end TEXT,
@@ -53,6 +54,9 @@ class DecisionPanelTests(unittest.TestCase):
             ("CNYRUBF","2020-01-01",50.0,"USABLE","OK",None,0),
             ("CNYRUBF","2020-01-02",51.0,"USABLE","OK","2020-01-01",0),
             ("CNYRUBF","2020-01-03",52.0,"USABLE","OK","2020-01-02",0),
+            ("BRENT_FUT_YAHOO","2020-01-01",60.0,"USABLE","OK",None,0),
+            ("BRENT_FUT_YAHOO","2020-01-02",61.0,"USABLE","OK","2020-01-01",0),
+            ("BRENT_FUT_YAHOO","2020-01-03",62.0,"USABLE","OK","2020-01-02",0),
         ]
         for iid, day, close, status, reason, start, segment in rows:
             o = close
@@ -152,6 +156,32 @@ class DecisionPanelTests(unittest.TestCase):
             conn.close()
             self.assertEqual(feature, ("VOLUME_PROXY_ONLY", None, 100.0, None))
             self.assertEqual(target, ("VOLUME_PROXY_NO_PRICE_TARGET", None))
+
+
+    def test_unvalidated_continuous_future_targets_are_suppressed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "processed.sqlite"
+            output = root / "panel.sqlite"
+            report = root / "report.md"
+            self.make_processed_db(source)
+            build(source, output, report)
+
+            conn = sqlite3.connect(output)
+            feature = conn.execute("""
+                SELECT pit_eligibility, feature_close
+                FROM features
+                WHERE instrument_id='BRENT_FUT_YAHOO' AND decision_date='2020-01-02'
+            """).fetchone()
+            target = conn.execute("""
+                SELECT target_status, target_return
+                FROM forward_targets
+                WHERE instrument_id='BRENT_FUT_YAHOO'
+                  AND decision_date='2020-01-02' AND horizon_observations=1
+            """).fetchone()
+            conn.close()
+            self.assertEqual(feature, ("UNVALIDATED_VENDOR_ROLL", 60.0))
+            self.assertEqual(target, ("PIT_UNVALIDATED_VENDOR_ROLL", None))
 
 
 if __name__ == "__main__":
