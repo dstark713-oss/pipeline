@@ -122,7 +122,7 @@ def process(raw_path: Path, output_path: Path) -> dict:
             close_change_from_prev_observation REAL,
             yield_change_bps_from_prev_observation REAL,
             calendar_gap_days INTEGER,
-            source_payload TEXT,
+            source_payload_sha256 TEXT,
             processing_version TEXT NOT NULL,
             PRIMARY KEY (instrument_id, source_candle_time)
         );
