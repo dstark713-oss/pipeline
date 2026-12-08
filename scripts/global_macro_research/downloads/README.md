@@ -54,7 +54,7 @@ Optional paths:
 
     python scripts/global_macro_research/downloads/moex_sessions.py --db-path data/gm_dataset/global_macro.sqlite --output docs/research/global_macro_trading/reports/moex_session_diagnostics.md
 
-This separate read-only report inventories weekend-labelled observations for all five MOEX instruments, classifies IMOEX rows against the approved 2025/2026 session-regime boundaries, surfaces source-payload identity fields, proposes (but does not certify) the next observed weekday mapping for all-session IMOEX weekend events from 2026-09-26, lists partial proxy rows and compresses candidate weekday gaps. It does not infer an instrument's identity from OHLC values, download an exchange calendar, or modify SQLite. In particular, 2025-11-01 remains quarantined unless source/session identity can be established independently.
+This separate read-only report inventories weekend-labelled observations for all five MOEX instruments, classifies IMOEX rows against the approved 2025/2026 session-regime boundaries, surfaces source-payload identity fields, proposes (but does not certify) the next observed weekday mapping for all-session IMOEX weekend events from 2026-09-26, lists partial proxy rows and compresses candidate weekday gaps. It does not infer an instrument's identity from OHLC values, download an exchange calendar, or modify SQLite. The official 2025-11-01 working Saturday is classified as a regular session (not an additional weekend session); the IMOEX close is cross-checked against the Bank of Russia daily index table.
 
 Tests:
 
