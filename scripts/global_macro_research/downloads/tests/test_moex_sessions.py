@@ -25,13 +25,22 @@ class MoexSessionDiagnosticsTests(unittest.TestCase):
         cases = [
             (date(2024, 12, 28), "HISTORICAL_SPECIAL_DAY_OR_LABEL_ARTIFACT_REVIEW"),
             (date(2025, 4, 5), "WEEKEND_STOCK_TRADING_INDEX_SEMANTICS_UNVERIFIED"),
-            (date(2025, 11, 1), "IDENTITY_UNRESOLVED_QUARANTINE"),
+            (date(2025, 11, 1), "OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION"),
             (date(2026, 1, 3), "IMOEX2_ADDITIONAL_SESSION_QUARANTINE"),
             (date(2026, 9, 26), "ALL_SESSION_INDEX_EVENT_MAP_FORWARD"),
         ]
         for day, expected in cases:
             with self.subTest(day=day):
                 self.assertEqual(classify_weekend_row("IMOEX", day)[0], expected)
+
+    def test_2025_working_saturday_is_regular_session_for_all_moex_series(self):
+        for instrument_id in ("CNYRUB_TOM", "IMOEX", "RGBI", "CNYRUBF", "IMOEXF"):
+            with self.subTest(instrument_id=instrument_id):
+                regime, interpretation = classify_weekend_row(instrument_id, date(2025, 11, 1))
+                self.assertEqual(regime, "OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION")
+                self.assertIn("working Saturday", interpretation)
+        imoex_interpretation = classify_weekend_row("IMOEX", date(2025, 11, 1))[1]
+        self.assertIn("2532.66", imoex_interpretation)
 
     def test_non_imoex_series_do_not_inherit_imoex2_rules(self):
         regime, interpretation = classify_weekend_row("CNYRUB_TOM", date(2026, 10, 3))
@@ -59,7 +68,7 @@ class MoexSessionDiagnosticsTests(unittest.TestCase):
         )
         self.assertIsNone(next_observed_weekday(date(2026, 9, 29), observed))
 
-    def test_diagnostic_is_read_only_and_surfaces_2025_identity_ambiguity(self):
+    def test_diagnostic_is_read_only_and_classifies_2025_working_saturday(self):
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "global_macro.sqlite"
             conn = connect_db(db_path)
@@ -92,8 +101,9 @@ class MoexSessionDiagnosticsTests(unittest.TestCase):
             after = db_path.read_bytes()
 
             self.assertEqual(before, after)
-            self.assertIn("IDENTITY_UNRESOLVED_QUARANTINE", report)
-            self.assertIn("no symbol/secid/session identity fields", report)
+            self.assertIn("OFFICIAL_WORKING_SATURDAY_REGULAR_SESSION", report)
+            self.assertIn("2532.66", report)
+            self.assertIn("regular official IMOEX session, not IMOEX2", report)
             self.assertIn("2026-09-28", report)
             self.assertIn("ALL_SESSION_INDEX_EVENT_MAP_FORWARD", report)
             self.assertIn("first following observed weekday IMOEX row", report)
