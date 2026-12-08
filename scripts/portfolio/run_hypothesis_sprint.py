@@ -160,8 +160,13 @@ def _run_1b(features: pd.DataFrame, targets: pd.DataFrame, calendar: pd.Datetime
     feat["reference_rs_240_60_rank"] = pd.to_numeric(feat["reference_rs_240_60_rank"], errors="coerce")
     if feat.duplicated(["formation_date", "secid"]).any():
         raise ValueError("1B features contain duplicate date/SECID keys.")
-    if not np.isfinite(feat["reference_rs_240_60_rank"].to_numpy(float)).all():
-        raise ValueError("1B RS ranks contain missing or non-finite values.")
+    feat = feat.loc[
+        feat["formation_date"].notna()
+        & feat["secid"].ne("")
+        & np.isfinite(feat["reference_rs_240_60_rank"].to_numpy(float))
+    ].copy()
+    if feat.empty:
+        raise ValueError("1B has no valid historical RS 240/60 ranks.")
 
     # Stage 2 rank01 is ascending: 1.0 is strongest, 0.0 is weakest.
     feat["current_rank"] = feat.groupby("formation_date")["reference_rs_240_60_rank"].rank(
@@ -183,6 +188,8 @@ def _run_1b(features: pd.DataFrame, targets: pd.DataFrame, calendar: pd.Datetime
         [current["displacement"] > 1e-12, current["displacement"] < -1e-12],
         ["improving", "deteriorating"], default="stable"
     )
+    current["top10_current"] = current["current_rank"].le(10)
+    current["top10_t_minus_5"] = current["rank_t_minus_5"].le(10)
     current["rank_band"] = np.select(
         [current["current_rank"] <= 10,
          current["current_rank"].between(10, 25, inclusive="right"),
@@ -293,6 +300,13 @@ def _run_1b(features: pd.DataFrame, targets: pd.DataFrame, calendar: pd.Datetime
         "rank_end": str(current["formation_date"].max().date()),
         "movement_counts": current.groupby("movement").size().to_dict(),
         "band_counts": current.groupby("rank_band").size().to_dict(),
+        "top10_transitions": {
+            "current_top10": int(current["top10_current"].sum()),
+            "prior_top10": int(current["top10_t_minus_5"].sum()),
+            "persistent": int((current["top10_current"] & current["top10_t_minus_5"]).sum()),
+            "entries": int((current["top10_current"] & ~current["top10_t_minus_5"]).sum()),
+            "exits": int((~current["top10_current"] & current["top10_t_minus_5"]).sum()),
+        },
         "mean_bands_matched": float(daily.loc[daily["horizon"].eq(20), "bands_matched"].mean()),
     }
 
@@ -312,10 +326,10 @@ def _panel_daily_returns(panel: pd.DataFrame, close: pd.DataFrame, calendar: pd.
         prior = close.loc[prior_date, members]
         current = close.loc[date, members]
         valid = prior.notna() & current.notna() & prior.gt(0) & current.gt(0)
-        returns = np.log(current[valid] / prior[valid])
-        coverage = len(returns) / len(members)
+        simple_returns = current[valid] / prior[valid] - 1.0
+        coverage = len(simple_returns) / len(members)
         required = max(MIN_PANEL_NAMES, int(math.ceil(MIN_PANEL_COVERAGE * len(members))))
-        value = float(returns.mean()) if len(returns) >= required else np.nan
+        value = float(np.log1p(simple_returns.mean())) if len(simple_returns) >= required else np.nan
         rows.append({
             "date": date, "panel_return": value, "coverage": coverage,
             "valid_names": int(len(returns)), "cohort_n": int(len(members)),
@@ -485,6 +499,7 @@ def _render_1b(result: dict) -> list[str]:
         f"- Sample: {result['sample_rows']:,} security-date-horizon rows; {result['unique_securities']} securities; {result['rank_start']} to {result['rank_end']}.",
         f"- Movement counts: {result['movement_counts']}.",
         f"- Current rank bands: {result['band_counts']}.",
+        f"- TOP10 transitions over 5 sessions: {result['top10_transitions']}.",
         f"- Mean number of rank bands with all three movement classes on a date: {result['mean_bands_matched']:.2f}.",
         "- Rank01 is ordered so 1.0 is strongest. Ordinal rank is reconstructed cross-sectionally; displacement = rank(t−5) − rank(t), so positive means improving.",
         "- Within each date and rank band, H20/H5 outcomes are averaged by movement class. Date-level contrasts then equally average eligible rank bands.",
