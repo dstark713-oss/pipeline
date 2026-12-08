@@ -252,7 +252,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "source_processing_version": metadata.get("processing_version", "UNKNOWN"),
         "sample_upper_bound_inclusive": CUTOFF.isoformat(),
         "decision_timestamp_rule": "00:05 UTC on D; features use only observations dated before D",
-        "target_alignment_rule": "Target anchor is first usable close on/after D; H-session target ends H usable sessions later; target tables are isolated from feature tables",
+        "target_alignment_rule": "Target anchor is first usable close on/after D; H-observation target ends H additional usable observations later; target tables are isolated from feature tables",
         "same_date_close_leakage": "PREVENTED_BY_STRICT_DATE_CUTOFF",
         "calendar_policy": "Observed/masked/excluded rows are explicit; non-crypto weekends are approximate closures; weekday absences and crypto absences remain unresolved, never silently called holidays",
         "correlation_policy": "Do not correlate feature_return values unless their return_start_date and return_end_date match; otherwise intervals differ. Full-sample correlations are descriptive only, not predictive validation.",
