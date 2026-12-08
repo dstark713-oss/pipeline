@@ -76,3 +76,5 @@ The processor must run first because v3 adds exact return interval starts and co
 **Correlation rule:** compare feature returns only when their start and end observation dates match. A same-decision-date row does not guarantee synchronized return intervals. Full-sample correlations are descriptive only; predictive selection requires chronological splits and an untouched holdout. The forward-target table is separate from the feature table to make the information boundary explicit.
 
 The two MOEX perpetual-futures instruments CNYRUBF and IMOEXF remain separate `VOLUME_PROXY_ONLY` series: their volume/turnover fields are available, but close-price features and forward price targets are suppressed. They are never merged into CNYRUB_TOM or IMOEX.
+
+The post-decision target closes are not assumed to be intraday-synchronized across MOEX, US markets and crypto. They are all strictly after the decision timestamp, but the elapsed clock time to each market's close differs. Any cross-market target comparison must retain this limitation and later test timing sensitivity.
