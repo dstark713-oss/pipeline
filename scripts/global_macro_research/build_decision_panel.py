@@ -1,0 +1,312 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+from datetime import date, datetime, time, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+INPUT_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro_processed.sqlite"
+OUTPUT_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro_decision_panel.sqlite"
+REPORT_DEFAULT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "decision_panel_report.md"
+CUTOFF = date(2026, 12, 1)
+HORIZONS = (1, 5, 20)
+CRYPTO = {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}
+YIELDS = {"US10Y", "US5Y", "US13W"}
+
+
+def connect_readonly(path: Path):
+    conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA query_only=ON")
+    return conn
+
+
+def iso_day(value: str) -> date:
+    return date.fromisoformat(str(value)[:10])
+
+
+def calendar_state(instrument: str, day: date, observation):
+    if observation is not None:
+        status = observation["status"]
+        reason = observation["reason_code"]
+        if status == "USABLE":
+            return "OBSERVED", reason
+        if status == "MASKED":
+            return "MASKED", reason
+        if reason == "MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE":
+            return "SPECIAL_SESSION_EXCLUDED", reason
+        if reason in {"EMPTY_PLACEHOLDER", "PARTIAL_BAR"}:
+            return "EXCLUDED_QUALITY", reason
+        if day.weekday() >= 5 and instrument not in CRYPTO:
+            return "CLOSED_WEEKEND", reason
+        return "EXCLUDED_POLICY", reason
+
+    if day.weekday() >= 5 and instrument not in CRYPTO:
+        return "CLOSED_WEEKEND", "WEEKEND_NON_TRADING_APPROXIMATION"
+    return "NO_OBSERVATION_UNRESOLVED", "NO_SOURCE_ROW_CALENDAR_NOT_CERTIFIED"
+
+
+def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
+    if input_path.resolve() == output_path.resolve():
+        raise ValueError("Decision panel must not overwrite the processed input database.")
+
+    source = connect_readonly(input_path)
+    try:
+        metadata = {r["key"]: r["value"] for r in source.execute("SELECT key, value FROM metadata")}
+        instruments = [dict(r) for r in source.execute(
+            "SELECT * FROM instruments ORDER BY instrument_id"
+        )]
+        observations = [dict(r) for r in source.execute("""
+            SELECT * FROM observations
+            WHERE observation_date <= ?
+            ORDER BY instrument_id, observation_date, source_candle_time
+        """, (CUTOFF.isoformat(),))]
+    finally:
+        source.close()
+
+    by_instrument = {}
+    all_days = []
+    for obs in observations:
+        by_instrument.setdefault(obs["instrument_id"], []).append(obs)
+        all_days.append(iso_day(obs["observation_date"]))
+    if not all_days:
+        raise ValueError("Processed input contains no observations.")
+    first_day = min(all_days)
+    last_decision_day = CUTOFF + timedelta(days=1)
+    decision_days = []
+    current = first_day + timedelta(days=1)
+    while current <= last_decision_day:
+        decision_days.append(current)
+        current += timedelta(days=1)
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if output_path.exists():
+        output_path.unlink()
+    out = sqlite3.connect(output_path)
+    out.executescript("""
+        CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE calendar (
+            instrument_id TEXT NOT NULL,
+            calendar_date TEXT NOT NULL,
+            state TEXT NOT NULL,
+            reason_code TEXT NOT NULL,
+            PRIMARY KEY (instrument_id, calendar_date)
+        );
+        CREATE TABLE decision_points (
+            decision_date TEXT PRIMARY KEY,
+            decision_timestamp_utc TEXT NOT NULL,
+            convention TEXT NOT NULL
+        );
+        CREATE TABLE features (
+            decision_date TEXT NOT NULL,
+            instrument_id TEXT NOT NULL,
+            feature_status TEXT NOT NULL,
+            source_observation_date TEXT,
+            feature_age_days INTEGER,
+            feature_close REAL,
+            feature_return REAL,
+            feature_yield_change_bps REAL,
+            feature_return_start_date TEXT,
+            feature_return_end_date TEXT,
+            feature_return_interval_days INTEGER,
+            PRIMARY KEY (decision_date, instrument_id)
+        );
+        CREATE TABLE forward_targets (
+            decision_date TEXT NOT NULL,
+            instrument_id TEXT NOT NULL,
+            horizon_sessions INTEGER NOT NULL,
+            target_status TEXT NOT NULL,
+            target_start_close_date TEXT,
+            target_end_close_date TEXT,
+            target_start_lag_days INTEGER,
+            target_return REAL,
+            target_yield_change_bps REAL,
+            PRIMARY KEY (decision_date, instrument_id, horizon_sessions)
+        );
+        CREATE INDEX idx_calendar_date ON calendar(calendar_date);
+        CREATE INDEX idx_features_instrument_date ON features(instrument_id, decision_date);
+        CREATE INDEX idx_targets_instrument_date ON forward_targets(instrument_id, decision_date);
+    """)
+
+    obs_by_day = {}
+    for instrument, series in by_instrument.items():
+        obs_by_day[instrument] = {iso_day(o["observation_date"]): o for o in series}
+
+    calendar_counts = {}
+    for instrument in instruments:
+        iid = instrument["instrument_id"]
+        series_map = obs_by_day.get(iid, {})
+        start = min((iso_day(o["observation_date"]) for o in by_instrument.get(iid, [])), default=first_day)
+        day = start
+        while day <= CUTOFF:
+            obs = series_map.get(day)
+            state, reason = calendar_state(iid, day, obs)
+            out.execute("INSERT INTO calendar VALUES (?, ?, ?, ?)",
+                        (iid, day.isoformat(), state, reason))
+            calendar_counts.setdefault(iid, {})
+            calendar_counts[iid][state] = calendar_counts[iid].get(state, 0) + 1
+            day += timedelta(days=1)
+
+    convention = (
+        "Decision at 00:05 UTC on date D, after daily bars labelled D-1 are presumed complete. "
+        "Only observations with observation_date < D may enter features. This is the approved "
+        "first-cycle date-based approximation, not proof of vendor/exchange publication timestamps."
+    )
+    for decision_day in decision_days:
+        decision_date = decision_day.isoformat()
+        timestamp = datetime.combine(decision_day, time(0, 5), tzinfo=timezone.utc).isoformat()
+        out.execute("INSERT INTO decision_points VALUES (?, ?, ?)",
+                    (decision_date, timestamp, convention))
+
+        for instrument in instruments:
+            iid = instrument["instrument_id"]
+            series = by_instrument.get(iid, [])
+            prior = [o for o in series if iso_day(o["observation_date"]) < decision_day
+                     and o["status"] == "USABLE" and o["close"] is not None]
+            if not prior:
+                out.execute("INSERT INTO features VALUES (?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
+                            (decision_date, iid, "NO_PRIOR_USABLE_OBSERVATION"))
+            else:
+                feature = prior[-1]
+                obs_day = iso_day(feature["observation_date"])
+                age = (decision_day - obs_day).days
+                feature_status = "FRESH_PREVIOUS_CALENDAR_DAY" if age == 1 else "STALE_ASOF"
+                start_date = feature.get("close_return_start_date")
+                end_date = feature["observation_date"] if feature["close_return"] if False else None
+                # Processed schema v3 stores the exact interval start; v2 fallback is intentionally rejected.
+                if "close_return_start_date" not in feature:
+                    raise ValueError("Processed DB lacks close_return_start_date. Re-run process_dataset.py v3.")
+                ret = feature["close_return_from_prev_observation"]
+                interval_days = ((obs_day - iso_day(start_date)).days
+                                 if start_date and ret is not None else None)
+                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+                    decision_date, iid, feature_status, feature["observation_date"], age,
+                    feature["close"], ret, feature["yield_change_bps_from_prev_observation"],
+                    start_date, feature["observation_date"] if ret is not None else None,
+                    interval_days,
+                ))
+
+            # Targets are deliberately isolated from features. The first target anchor is
+            # the first usable close on/after the decision date; horizon H ends H sessions later.
+            usable = [o for o in series if o["status"] == "USABLE" and o["close"] is not None]
+            future = [o for o in usable if iso_day(o["observation_date"]) >= decision_day]
+            for horizon in HORIZONS:
+                if len(future) <= horizon:
+                    out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL)",
+                                (decision_date, iid, horizon, "NO_FUTURE_HORIZON"))
+                    continue
+                start_obs = future[0]
+                end_obs = future[horizon]
+                # A target cannot cross a masked or known quality break.
+                start_idx = series.index(start_obs)
+                end_idx = series.index(end_obs)
+                between = series[start_idx:end_idx + 1]
+                broken = any(
+                    o["status"] == "MASKED"
+                    or o["reason_code"] in {"EMPTY_PLACEHOLDER", "PARTIAL_BAR"}
+                    for o in between
+                )
+                if broken:
+                    target_status = "CONTINUITY_BREAK"
+                    target_return = target_yield = None
+                else:
+                    target_status = "OK"
+                    if iid in YIELDS:
+                        target_return = None
+                        target_yield = (end_obs["close"] - start_obs["close"]) * 10.0
+                    else:
+                        target_return = end_obs["close"] / start_obs["close"] - 1.0
+                        target_yield = None
+                out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+                    decision_date, iid, horizon, target_status,
+                    start_obs["observation_date"], end_obs["observation_date"],
+                    (iso_day(start_obs["observation_date"]) - decision_day).days,
+                    target_return, target_yield,
+                ))
+
+    output_metadata = {
+        "source_processing_version": metadata.get("processing_version", "UNKNOWN"),
+        "sample_upper_bound_inclusive": CUTOFF.isoformat(),
+        "decision_timestamp_rule": "00:05 UTC on D; features use only observations dated before D",
+        "target_alignment_rule": "Target anchor is first usable close on/after D; H-session target ends H usable sessions later; target tables are isolated from feature tables",
+        "same_date_close_leakage": "PREVENTED_BY_STRICT_DATE_CUTOFF",
+        "calendar_policy": "Observed/masked/excluded rows are explicit; non-crypto weekends are approximate closures; weekday absences and crypto absences remain unresolved, never silently called holidays",
+        "correlation_policy": "Do not correlate feature_return values unless their return_start_date and return_end_date match; otherwise intervals differ. Full-sample correlations are descriptive only, not predictive validation.",
+        "execution_policy": "No execution price, slippage, or fill model is implied. Targets are delayed close-to-close research labels, not executable PnL.",
+        "source_inventory_fingerprint": metadata.get("source_inventory_fingerprint", "UNKNOWN"),
+        "calendar_counts": json.dumps(calendar_counts, sort_keys=True),
+    }
+    out.executemany("INSERT INTO metadata VALUES (?, ?)", output_metadata.items())
+    out.commit()
+
+    counts = {
+        "instruments": len(instruments),
+        "decision_dates": len(decision_days),
+        "calendar_rows": sum(sum(v.values()) for v in calendar_counts.values()),
+        "feature_rows": out.execute("SELECT COUNT(*) FROM features").fetchone()[0],
+        "target_rows": out.execute("SELECT COUNT(*) FROM forward_targets").fetchone()[0],
+        "target_ok": out.execute("SELECT COUNT(*) FROM forward_targets WHERE target_status='OK'").fetchone()[0],
+        "unresolved_calendar_days": out.execute(
+            "SELECT COUNT(*) FROM calendar WHERE state='NO_OBSERVATION_UNRESOLVED'"
+        ).fetchone()[0],
+    }
+    out.close()
+
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report = [
+        "# Point-in-Time Decision Panel",
+        "",
+        f"- Generated UTC: {datetime.now(timezone.utc).isoformat()}",
+        f"- Input processing version: {metadata.get('processing_version', 'UNKNOWN')}",
+        f"- Sample upper bound: {CUTOFF.isoformat()} inclusive",
+        f"- Decision dates: {len(decision_days):,}",
+        f"- Decision timestamp: 00:05 UTC on D",
+        f"- Instruments: {len(instruments)}",
+        f"- Calendar rows: {counts['calendar_rows']:,}",
+        f"- Feature rows: {counts['feature_rows']:,}",
+        f"- Forward target rows: {counts['target_rows']:,}",
+        f"- Valid target rows: {counts['target_ok']:,}",
+        f"- Unresolved calendar dates: {counts['unresolved_calendar_days']:,}",
+        "",
+        "## Decision-time contract",
+        "",
+        "- A decision on D uses only daily observations with observation_date strictly earlier than D.",
+        "- Daily bars labelled D-1 are assumed complete by 00:05 UTC on D under the accepted date-based approximation.",
+        "- For Monday decisions, completed weekend crypto candles can enter features; traditional-market features remain as-of the latest prior close and carry an explicit age.",
+        "- Feature returns retain their exact start/end observation dates. Correlations are comparable only when the return intervals match; do not pair mismatched stale intervals as if synchronized.",
+        "- Forward targets are stored separately. Their anchor is the first usable close on/after D; horizon H ends H usable sessions later. This deliberately avoids using the return into that first post-decision close.",
+        "- Yield targets are changes in basis points; other series use close-to-close returns.",
+        "",
+        "## Calendar interpretation",
+        "",
+        "- OBSERVED, MASKED, EXCLUDED_QUALITY, SPECIAL_SESSION_EXCLUDED and CLOSED_WEEKEND are explicit states.",
+        "- Weekday dates without a source row are NO_OBSERVATION_UNRESOLVED, not assumed holidays. Crypto weekend absences are also unresolved.",
+        "- This is a conservative calendar-status layer, not a fully certified exchange holiday calendar.",
+        "",
+        "## Important limitations",
+        "",
+        "- Decision timestamps are a documented daily-bar approximation, not verified historical publication timestamps.",
+        "- Yahoo continuous-futures roll construction is not validated by this panel.",
+        "- No execution price, slippage, market impact or fill assumptions are included.",
+        "- Full-sample correlations are descriptive only. Predictive selection requires time-ordered train/validation/test splits and a holdout not used for hypothesis selection.",
+        "",
+    ]
+    report_path.write_text("\n".join(report), encoding="utf-8")
+    return {**counts, "output": str(output_path), "report": str(report_path)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Build a point-in-time decision/calendar panel.")
+    parser.add_argument("--input-db", default=str(INPUT_DEFAULT))
+    parser.add_argument("--output-db", default=str(OUTPUT_DEFAULT))
+    parser.add_argument("--report", default=str(REPORT_DEFAULT))
+    args = parser.parse_args()
+    result = build(Path(args.input_db), Path(args.output_db), Path(args.report))
+    print("DECISION PANEL COMPLETE")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
