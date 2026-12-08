@@ -277,3 +277,17 @@ Code commit: cf4023eb070732fd7b04544af073cc884bbb4c00; test commit: 12766219af3f
 - Выводятся partial proxy rows и сжатые кандидаты пропущенных будних дат по каждому из пяти рядов.
 
 Никакие свечи не меняются, не удаляются, не дополняются и не перемаркируются. Официальные календари не скачиваются. Локальные тесты и генерация отчёта ожидают запуска пользователем; до получения результата не объявлять MOEX audit закрытым.
+
+
+## 2026-12-09 — MOEX session report review
+
+Reviewed `docs/research/global_macro_trading/reports/moex_session_diagnostics.md` (report SHA `4e53d54c118eeb1b1d0066bfb83e2a95f72240e1`). The script ran and produced the report; no GitHub Actions run is attached to the report commit, and local unit-test success is not independently evidenced here.
+
+- The 2025-11-01 IMOEX-labelled weekend row remains `IDENTITY_UNRESOLVED_QUARANTINE`: source payload contains OHLC/value/volume only, with no symbol/secid/session identity. OHLC alone cannot establish IMOEX versus IMOEX2 or a date-label artifact.
+- Weekend IMOEX event rows from 2026-09-26 through 2026-11-22 map to observed following weekdays. The 2026-12-05/06 rows have no following observed weekday IMOEX row in the database, so the report returns `UNRESOLVED`.
+- Independent official MOEX evidence confirms 5–6 December 2026 weekend sessions and the regular 7 December main session. MOEX published the 7 December IMOEX main-session close as 2247.59 (`https://www.moex.com/n106770`). The report inventory ends at 2026-12-06, so the raw dataset is missing at least the 7 December IMOEX observation. MOEX weekend schedule sources: `https://www.moex.com/n103931`, `https://www.moex.com/n95564`.
+- Found a diagnostic blind spot: `weekday_gap_ranges` only checked dates strictly between the first and last stored observations. It did not report trailing expected weekdays after the last stored candle. The script is being updated to accept an explicit coverage-end date (default yesterday) and include trailing candidate gaps.
+- The 2026-12-07 CNYRUBF/IMOEXF rows are marked `is_partial=1`, but the flag is assigned at ingestion using `candle_time` versus the download date and may be stale. Their candle_time is the next trading date while candle_end is on 6 December; do not interpret the stored flag without considering session assignment and refresh timing.
+- Non-IMOEX weekend labels remain instrument-specific unresolved cases. Generic wording must not imply that every MOEX instrument traded in every weekend session.
+
+No raw SQLite changes, new downloads, processing, or EDA were performed. Audit remains open. Next: rerun the corrected read-only diagnostic with a coverage end through the last known expected session, review trailing gaps and stored partial flags, then continue with RGBI/IMOEX/US13W masks and instrument-specific calendars.
