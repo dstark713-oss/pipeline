@@ -12,7 +12,7 @@ INPUT_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro_processed.sqlite"
 OUTPUT_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro_decision_panel.sqlite"
 REPORT_DEFAULT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "decision_panel_report.md"
 CUTOFF = date(2026, 12, 1)
-HORIZONS = (1, 5, 20)
+HORIZONS = (1, 5, 20)  # additional usable observations, not certified exchange sessions
 CRYPTO = {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}
 YIELDS = {"US10Y", "US5Y", "US13W"}
 YAHOO_CONTINUOUS_FUTURES = {"BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO"}
@@ -119,11 +119,12 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         CREATE TABLE forward_targets (
             decision_date TEXT NOT NULL,
             instrument_id TEXT NOT NULL,
-            horizon_sessions INTEGER NOT NULL,
+            horizon_observations INTEGER NOT NULL,
             target_status TEXT NOT NULL,
             target_start_close_date TEXT,
             target_end_close_date TEXT,
             target_start_lag_days INTEGER,
+            target_interval_calendar_days INTEGER,
             target_return REAL,
             target_yield_change_bps REAL,
             PRIMARY KEY (decision_date, instrument_id, horizon_sessions)
@@ -207,7 +208,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             future_count = len(usable) - future_index
             for horizon in HORIZONS:
                 if future_count <= horizon:
-                    out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL)",
+                    out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL)",
                                 (decision_date, iid, horizon, "NO_FUTURE_HORIZON"))
                     continue
                 start_obs = usable[future_index]
@@ -239,10 +240,11 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                     else:
                         target_return = end_obs["close"] / start_obs["close"] - 1.0
                         target_yield = None
-                out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+                out.execute("INSERT INTO forward_targets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
                     decision_date, iid, horizon, target_status,
                     start_obs["observation_date"], end_obs["observation_date"],
                     (iso_day(start_obs["observation_date"]) - decision_day).days,
+                    (iso_day(end_obs["observation_date"]) - iso_day(start_obs["observation_date"])).days,
                     target_return, target_yield,
                 ))
 
@@ -296,7 +298,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "- Daily bars labelled D-1 are assumed complete by 00:05 UTC on D under the accepted date-based approximation.",
         "- For Monday decisions, completed weekend crypto candles can enter features; traditional-market features remain as-of the latest prior close and carry an explicit age.",
         "- Feature returns retain their exact start/end observation dates. Correlations are comparable only when the return intervals match; do not pair mismatched stale intervals as if synchronized.",
-        "- Forward targets are stored separately. Their anchor is the first usable close on/after D; horizon H ends H usable sessions later. This deliberately avoids using the return into that first post-decision close.",
+        "- Forward targets are stored separately. Their anchor is the first usable close on/after D; horizon H ends H additional usable observations later (not a certified exchange-session count). This deliberately avoids using the return into that first post-decision close.",
         "- Yield targets are changes in basis points; other series use close-to-close returns.",
         "",
         "## Calendar interpretation",
