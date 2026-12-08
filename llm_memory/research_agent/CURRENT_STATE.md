@@ -258,3 +258,19 @@ User approved processing-only treatment for Yahoo commodity continuous futures. 
 - All transformations belong in a reproducible processing layer with explicit quality flags/reasons and raw-to-processed lineage. A masked close invalidates dependent close-to-close returns; never bridge over it and call the result a one-day return.
 
 Next sprint is explicitly ordered: finish audit decisions first, then build the processed daily dataset from the existing SQLite, then validate processing invariants and coverage. EDA remains out of scope until processing is accepted. See llm_memory/research_agent/SPRINT_PLAN.md.
+
+
+## 2026-12-09 — Commodity audit in progress
+
+Exact commodity anomaly dates were extracted from the pushed report:
+- Brent: 69 unique OHLC-invalid dates; only 2015-07-17 is post-2012.
+- Gold: 441 unique OHLC-invalid dates, all pre-2012.
+- Copper: 300 unique OHLC-invalid dates; only 2019-05-17 is post-2012.
+- All-null/zero-volume placeholders: Brent 58, Gold 83, Copper 79. Post-2012 counts in the report: 23, 6 and 6 respectively. Brent's 12-weekday gap 2009-04-15..30 is confirmed in the NULL table.
+- These counts are consistent with the previously approved commodity treatment; do not reopen those decisions.
+
+The current detailed report lacked the close-return discontinuity evidence needed to review Yahoo continuous-futures large moves. Added read-only 8-threshold robust discontinuity diagnostics to diagnose.py; adjacent pairs touching NULL or OHLC-invalid candles are skipped, so the diagnostic cannot bridge masked closes. These flags are not contract-roll labels because the source data do not provide underlying contract identity.
+
+Relevant commits: diagnostic cf4023eb070732fd7b04544af073cc884bbb4c00, tests 12766219af3feebb66c3989cfcdb3c6930550fb7, README 85b51bc6beca001e3b2a1199943406e2ca924d1f, section numbering fix 0534f0b40aef241f7d822ec1e9a0da2b0314fc22.
+
+**Next:** user pulls, runs tests, regenerates and pushes docs/research/global_macro_trading/reports/data_quality_diagnostics.md. Agent reviews discontinuity candidates and roll/continuity caveats. No local test/runtime result is claimed. After commodity audit, continue with MOEX session identity, then RGBI/IMOEX/US13W masks and calendars. Processing and EDA remain gated.
