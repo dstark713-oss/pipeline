@@ -199,7 +199,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                 start_date = feature.get("close_return_start_date")
                 # Processed schema v3 stores the exact interval start; v2 fallback is intentionally rejected.
                 if "close_return_start_date" not in feature:
-                    raise ValueError("Processed DB lacks close_return_start_date. Re-run process_dataset.py v3.")
+                    raise ValueError("Processed DB lacks close_return_start_date. Re-run process_dataset.py v4.")
                 ret = feature["close_return_from_prev_observation"]
                 yield_change = feature["yield_change_bps_from_prev_observation"]
                 has_change = ret is not None or yield_change is not None
