@@ -330,3 +330,5 @@ Next: pull main; run both research test suites; run processor v3; then build dec
 Implementation detail added during review: excluded MOEX weekend-labelled observations are treated as potential extra sessions and break ordinary daily-close return continuity. Ordinary non-crypto weekend closures do not break continuity; all-null weekend placeholders are classified as closures before generic empty-placeholder logic. In the decision panel, Brent/Gold/Copper features carry `pit_eligibility=UNVALIDATED_VENDOR_ROLL`; their forward predictive targets are suppressed until continuous-contract roll construction is validated.
 
 Target horizons are explicitly counted as additional usable observations, not certified exchange sessions. Exact start/end dates and calendar-day span are stored so unresolved market-calendar gaps are visible rather than silently converted into session counts.
+
+CNYRUBF/IMOEXF are explicitly `VOLUME_PROXY_ONLY`: processor v3 does not derive close-price returns for them; the decision panel exposes volume/turnover only and suppresses forward price targets. They remain separate from CNYRUB_TOM/IMOEX.
