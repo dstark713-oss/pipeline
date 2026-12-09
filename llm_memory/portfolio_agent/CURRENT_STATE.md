@@ -155,3 +155,22 @@ The Portfolio Management Agent is a portfolio decision partner, not a general-pu
 Current data checkpoint: T split correction applied and Top-50 PIT panel rebuilt successfully on 2026-12-09. The next Portfolio Management task is to design and validate a deterministic optimal position-sizing method using the completed panel and available price history. The objective is target weights across the whole capital pool, not another exploratory research branch. The method must account for conservative expected edge, uncertainty, covariance/dependence, stress losses, concentration, liquidity, leverage, collateral and user-approved portfolio drawdown constraints. SBMM and SBLB remain explicit portfolio alternatives/assets. Do not use equal weights, fixed percentages, fixed tranches or rank-to-weight shortcuts. First specify the decision objective, inputs, assumptions, constraints, validation design and deliverables; identify missing inputs precisely and do not fabricate NAV, holdings, prices or risk capacity. Submit the construction/test design for user approval before implementation or allocation changes.
 
 The next PM interaction is the compact question-led daily review using available current evidence: (1) is the fundamental map still valid, (2) what material macro/issuer/market facts changed, (3) what timing signals exist on the standing seven, (4) what new economically distinct hypotheses are worth testing, (5) is there an investment action/opportunity-cost decision, and (6) is sizing known or what exact bounded task is needed. If fresh signals/current market data are not supplied, request only the specific input that materially changes the decision; do not claim a current review has been completed.
+
+
+## Daily operating model — user-approved 2026-12-09
+
+The earlier daily protocol has been superseded by the live seven-stage portfolio cycle in `DAILY_PM_OPERATING_PROTOCOL.md`. The hard cap is 90 minutes for the entire cycle.
+
+Stages:
+0. Initialize the working macro baseline from approved global macro research at `docs/portfolio_management/CURRENT_MACRO_STATE.md`.
+1. Check global macro for material changes; update the baseline only if something changed.
+2. Review local narrative and information background.
+3. Generate live ideas and entry hypotheses using accumulated knowledge and the available dataset. The Russian-stocks-only restriction is removed.
+4. Test selected hypotheses with existing tools/scripts and bounded quantitative checks. RS/Ridge are optional, not daily rituals.
+5. Form an unsized portfolio candidate pool.
+6. Form and test sizing/allocation hypotheses.
+7. Make the final portfolio decision.
+
+The PM Agent does not conduct standalone research programmes or develop substantial reusable tools. Those belong to the Research Agent; tools are produced by research and consumed by PM. Small disposable calculations directly tied to today's decision are allowed within the 90-minute cap. If substantial new tooling is needed, hand off the exact task to Research and continue with available evidence. The daily cycle must remain fast and must not become a research sprint.
+
+The deterministic sizing engine remains a separate development task for the next long sprint; until it exists, interim heuristic sizing is permitted only when clearly labelled as provisional and not mathematically optimized.
