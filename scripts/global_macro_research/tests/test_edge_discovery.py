@@ -78,6 +78,8 @@ class EdgeDiscoveryTests(unittest.TestCase):
             {"observation_date": "2020-01-03", "close": 121.0, "continuity_segment": 1},
         ]
         self.assertIsNone(trailing_move(rows, "2020-01-04", 2, "SP500_INDEX"))
+        vectorized = trailing_moves(rows, ["2020-01-04"], 2, "SP500_INDEX")
+        self.assertTrue(np.isnan(vectorized[0]))
 
     def test_average_ranks_handle_ties(self):
         ranks = average_ranks(np.asarray([10.0, 20.0, 20.0, 30.0]))
