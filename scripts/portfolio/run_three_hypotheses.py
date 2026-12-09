@@ -79,6 +79,7 @@ def h4(panel,close,calendar):
     if req-set(p):return {"status":"BLOCKED","reason":f"Prediction columns missing: {sorted(req-set(p))}"}
     p["formation_date"]=pd.to_datetime(p.formation_date); p["secid"]=p.secid.astype(str).str.upper()
     p["prediction"]=pd.to_numeric(p.prediction,errors="coerce")
+    p["horizon"]=pd.to_numeric(p.horizon,errors="coerce")
     p=p.loc[p.horizon.eq(20)&p.target.astype(str).str.upper().eq("B")&
             p.algorithm.astype(str).str.lower().eq("ridge")&p.prediction.notna()].copy()
     if p.empty:return {"status":"BLOCKED","reason":"No Ridge Target B H20 predictions"}
@@ -202,7 +203,7 @@ def h6(targets,macro):
     for inst in UNIVERSE:
       for h in (1,5):
         y=targets.loc[targets.instrument_id.eq(inst)&targets.horizon_observations.eq(h)&targets.target_status.eq("OK"),
-                      ["decision_date","target_return"]].copy()
+                      ["decision_date","target_return","target_end_close_date"]].copy()
         y["target_return"]=pd.to_numeric(y.target_return,errors="coerce")
         y["target_end_close_date"]=pd.to_datetime(y["target_end_close_date"],errors="coerce")
         z=y.merge(macro,on="decision_date",validate="one_to_one")
@@ -239,7 +240,7 @@ def h6(targets,macro):
     for x in results:
         if x.get("status")=="OK":x["holm_p"]=x.pop("_infer")["holm_p"]
     return {"status":"OK" if infer else "BLOCKED",
-      "model":"Expanding OLS: baseline own-market lag1 + VIX lag1 + US10Y lag1; extended adds BTC/ETH lags 1-3. Train-only standardization; first 50% initial history, then four chronological test blocks; purge 3 calendar days for H1 and 7 for H5.",
+      "model":"Expanding OLS: baseline own-market lag1 + VIX lag1 + US10Y lag1; extended adds BTC/ETH lags 1-3. Train-only standardization; first 50% initial history, then four chronological test blocks; purge training labels by their actual target-end close date before each test block.",
       "results":results}
 
 def run():
