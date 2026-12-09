@@ -72,6 +72,7 @@ User handoff commands:
 ```powershell
 python -m unittest scripts.global_macro_research.tests.test_build_decision_panel scripts.global_macro_research.tests.test_edge_discovery -v
 python -m unittest discover -s scripts/global_macro_research/tests -v
+python -m unittest discover -s scripts/global_macro_research/downloads/tests -v
 python scripts/global_macro_research/build_decision_panel.py
 python scripts/global_macro_research/edge_discovery.py
 ```
