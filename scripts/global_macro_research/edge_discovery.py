@@ -425,7 +425,7 @@ def run(processed_db, panel_db, output_dir, report_path):
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines), encoding="utf-8")
     return {"instruments_analyzed": len(universe_rows), "autocorrelation_rows": len(acf_rows),
-            "momentum_relationships": len(momentum_rows), "ranked_candidates_n_ge_100": len(ranked),
+            "momentum_relationships": len(momentum_rows), "ranked_candidates_n_ge_100": len(eligible),
             "target_status_counts": status_counts, "report": str(report_path),
             "output_dir": str(output_dir)}
 
