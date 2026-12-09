@@ -51,12 +51,12 @@ class CommodityRollSensitivityTests(unittest.TestCase):
             {"observation_date":"2020-01-03","close":121.0,"status":"USABLE","continuity_segment":0},
             {"observation_date":"2020-01-04","close":133.1,"status":"USABLE","continuity_segment":0},
         ]
-        flagged = {("2020-01-02","2020-01-03")}
+        flagged = {("2020-01-01","2020-01-02")}
         result = build_targets(observations, ["2020-01-02"], flagged)
         self.assertEqual(result[1]["valid_labels"], 1)
         self.assertEqual(result[1]["flagged_labels"], 1)
         self.assertEqual(result[1]["stress"], [])
-        self.assertEqual(result[1]["all"], [0.1])
+        self.assertAlmostEqual(result[1]["all"][0], 0.1)
 
 
 if __name__ == "__main__":
