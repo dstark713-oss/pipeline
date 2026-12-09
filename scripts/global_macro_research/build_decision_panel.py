@@ -12,7 +12,7 @@ INPUT_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro_processed.sqlite"
 OUTPUT_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro_decision_panel.sqlite"
 REPORT_DEFAULT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "decision_panel_report.md"
 CUTOFF = date(2026, 12, 1)
-HORIZONS = (1, 5, 20)  # additional usable observations, not certified exchange sessions
+HORIZONS = (1, 5, 20, 60)  # additional usable observations, not certified exchange sessions
 CRYPTO = {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}
 YIELDS = {"US10Y", "US5Y", "US13W"}
 VOLUME_PROXY_IDS = {"CNYRUBF", "IMOEXF"}
@@ -323,6 +323,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "sample_upper_bound_inclusive": CUTOFF.isoformat(),
         "decision_timestamp_rule": "00:05 UTC on D; features use only observations dated before D",
         "target_alignment_rule": "Target anchor is the last usable close strictly before D; horizon H ends at the H-th usable close on/after D; target tables are isolated from feature tables",
+        "forward_horizons_observations": ",".join(map(str, HORIZONS)),
         "same_date_close_leakage": "PREVENTED_BY_STRICT_DATE_CUTOFF",
         "calendar_policy": "Observed/masked/excluded rows are explicit; non-crypto weekends are approximate closures; weekday absences and crypto absences remain unresolved, never silently called holidays",
         "volume_proxy_policy": "CNYRUBF and IMOEXF expose volume/turnover only; no close-price return features or forward price targets are generated",
@@ -379,6 +380,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         f"- Calendar rows: {counts['calendar_rows']:,}",
         f"- Feature rows: {counts['feature_rows']:,}",
         f"- Forward target rows: {counts['target_rows']:,}",
+        f"- Forward horizons (usable observations): {', '.join(map(str, HORIZONS))}",
         f"- Strictly OK target rows: {counts['target_ok']:,}",
         f"- Commodity target rows under VENDOR_CONTINUOUS_ASSUMPTION: {counts['target_vendor_assumption']:,}",
         f"- Unresolved calendar dates: {counts['unresolved_calendar_days']:,}",
