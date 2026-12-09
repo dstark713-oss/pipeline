@@ -261,3 +261,14 @@ Commits:
 - Regression test: `2120c9627f5ae4ab92410b9bb547fed9292e6662`
 
 The code fix has been inspected in GitHub. No local unit tests or full data run have been executed by the agent. The initial run is invalid/blocked and provides no empirical evidence for H4/H5/H6. User must pull, run `python -m unittest scripts.portfolio.test_three_hypotheses -v`, then `python scripts/portfolio/run_three_hypotheses.py`; inspect the next output before drawing any research conclusion.
+
+
+## 2026-12-09 — Second H4/H5/H6 runner blocker: wrong SQLite schema
+
+The second local run failed in H5/H6 with `no such table: observations`. The code opened `global_macro_decision_panel.sqlite` but queried `observations`, which belongs to the separate processed source database. This was an implementation mismatch, not a missing user data file.
+
+Corrected lag construction to read `features` from the decision panel (`source_observation_date`, `feature_change_start_date`, `feature_return`, `feature_yield_change_bps`). Continuity is reconstructed by requiring each change interval to start at the immediately preceding observed close. The unit fixture now uses the actual decision-panel schema and includes a continuity-break case.
+
+Commits: runner `f8ad7d44b31d43e77bbac6ee4ce11c30eae17b07`; initial test `bedb9668baba1c71a97eac0bf2baa154442752a3`; continuity test extension `8721f22e2d67647aab952e3b5e00f21e9d8e8a91`.
+
+The run is blocked and yields no H4/H5/H6 empirical results. Agent did not execute local tests or the full run. Next step is to pull, run the focused unittest, then rerun the combined runner.
