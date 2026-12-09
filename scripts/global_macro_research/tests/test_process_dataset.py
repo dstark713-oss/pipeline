@@ -111,9 +111,13 @@ class ProcessDatasetTests(unittest.TestCase):
             self.assertEqual(records[1][5], 0)
             self.assertEqual(len(records), 2)
             self.assertEqual(len(records[0][6]), 64)
-            columns = {r[1] for r in sqlite3.connect(out_path).execute(
-                "PRAGMA table_info(observations)"
-            ).fetchall()}
+            schema_conn = sqlite3.connect(out_path)
+            try:
+                columns = {r[1] for r in schema_conn.execute(
+                    "PRAGMA table_info(observations)"
+                ).fetchall()}
+            finally:
+                schema_conn.close()
             self.assertIn("source_payload_sha256", columns)
             self.assertNotIn("source_payload", columns)
             self.assertNotIn("2026-12-02", [r[0] for r in records])
