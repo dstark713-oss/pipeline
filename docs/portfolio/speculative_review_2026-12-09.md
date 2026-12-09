@@ -1,4 +1,7 @@
 # Russian Single-Stock Futures — Speculative Review
+
+> **Superseded on 2026-12-10.** The LR/R² entry gates below are obsolete because the user's LR experiment did not validate a usable trend indicator. Do not execute the conditional candidates using those gates. The active decision is `docs/portfolio/speculative_decision_2026-12-10.md`: SIBN-3.27 is the conditional small LONG candidate; DOMRF-3.27 is watch-only/no trade. No position is active until fresh execution inputs and user approval.
+
 Date: 2026-12-10
 Market cutoff: 2026-12-09 MOEX close
 Status: conditional trade candidates; no orders authorized or executed.
