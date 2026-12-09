@@ -388,3 +388,34 @@ Brent (`BZ=F`), Gold (`GC=F`) и Copper (`HG=F`) сохраняются в EDA �
 Покрытие, пропуски, свежесть, доступная история и общий контроль качества относятся к этапам 1–3. Не включать их повторно в EDA без конкретного материального дефекта.
 
 Детальный дизайн: `docs/research/global_macro_trading/EDA_DESIGN.md`. Общий процесс и sprint plan обновлены. Следующий шаг — реализация согласованного EDA, начиная с точного контракта доходностей и commodity target status.
+
+## 2026-12-10 — Stage 4.1 implementation started: Edge Discovery
+
+Пользователь выбрал последовательный порядок модулей: сначала поиск edge, затем отдельный риск-модуль, далее остальные блоки EDA. Вычислительную работу внутри активного модуля ускорять векторизацией NumPy и параллельным выполнением независимых расчётов, но результаты разных модулей не смешивать. Каждый модуль закрывается отдельным отчётом, выводами, ограничениями и записью в журнал до перехода к следующему.
+
+Добавлены:
+- `scripts/global_macro_research/edge_discovery.py`
+- `scripts/global_macro_research/tests/test_edge_discovery.py`
+- `build_decision_panel.py`: commodity forward targets теперь получают статус `VENDOR_CONTINUOUS_ASSUMPTION`, если путь не нарушает continuity; тест decision panel обновлён.
+
+Stage 4.1 охватывает только инструментальный поиск предсказуемости:
+- лог-доходности ценовых рядов и их автокорреляция на лагах 1/2/3/5/10/20;
+- изменения ставок/доходностей в bps и их автокорреляция;
+- trailing self-momentum на окнах 1/2/3/5/10/20 против forward targets 1/5/20;
+- Pearson/Spearman, sign continuation/reversal и N;
+- отдельный Monday Friday-to-Sunday predictor для BTC/ETH;
+- commodity targets под явным допущением VENDOR_CONTINUOUS_ASSUMPTION;
+- CNYRUBF/IMOEXF исключены из price-return анализа как volume proxies.
+
+Risk, cross-asset dependence, cross-instrument lead/lag, regimes, significance tests и backtests в этот модуль не входят.
+
+Пользователь запускает:
+```powershell
+python -m unittest scripts.global_macro_research.tests.test_build_decision_panel scripts.global_macro_research.tests.test_edge_discovery -v
+python -m unittest discover -s scripts/global_macro_research/tests -v
+python scripts/global_macro_research/build_decision_panel.py
+python scripts/global_macro_research/edge_discovery.py
+```
+
+Human report: `docs/research/global_macro_trading/reports/edge_discovery.md`. CSV outputs остаются в `data/gm_dataset/edge_discovery/`. Не начинать риск-модуль до review и закрытия Stage 4.1. Локальные тесты и расчёты агентом не запускались.
+
