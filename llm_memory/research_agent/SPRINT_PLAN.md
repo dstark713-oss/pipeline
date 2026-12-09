@@ -247,3 +247,12 @@ The user's first run exposed two test-only issues, both fixed:
 Commits: `97be51e77027e1f695cc751a9a05fa3acf22020d`, `4f56c3f595f9dd7050800824ef81176649bca925`.
 
 Next: user pulls and reruns targeted and full tests, then builds/pushes the panel report. Production logic unchanged. Do not reopen audit; if green, proceed to EDA.
+
+
+## 2026-12-10 — Next sprint: first-pass global macro EDA
+
+Decision panel reviewed and accepted from the fresh pushed report. Start Stage 4 EDA now; no further calendar archaeology. First deliverable should be a compact reproducible EDA script plus report, operating on the local decision-panel SQLite and writing machine outputs under `data/` and human-readable findings under `docs/research/global_macro_trading/reports/`.
+
+Required blocks: (1) coverage/status/age diagnostics; (2) instrument-level return/change distributions and tail summaries; (3) cross-asset dependence only on exactly matching feature interval start/end dates, with overlap N; (4) rolling volatility and dependence across broad periods; (5) descriptive lead/lag candidate map clearly labelled exploratory. Treat yield changes in bps, exclude volume proxies from price analysis, and keep Yahoo continuous commodity futures descriptive-only pending roll validation. The separate Monday crypto weekend return must remain separate from the ordinary daily return.
+
+No predictive significance, multiple-testing claims, strategy ranking, parameter search or backtest in EDA. The output is a map of data behavior and plausible economic relationships to turn into explicit, pre-registered hypotheses in Stage 5. Raw and processed databases remain untouched. User runs local scripts; agent reviews pushed reports and does not claim local runtime success without evidence.
