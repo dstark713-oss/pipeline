@@ -19,7 +19,16 @@ Read-only inputs: data/processed/top50/top50_panel.parquet; data/processed/moex_
 
 Outputs: docs/portfolio/three_hypotheses_2026-12-09.md and data/portfolio_research/three_hypotheses_2026-12-09.json (Git-ignored).
 
-The runner uses pandas/NumPy vectorization and numpy.linalg.lstsq. No C++ extension is introduced because the main operations are array and matrix calculations and compilation overhead is not justified. Missing artifacts or schema failures produce a BLOCKED diagnostic rather than a fabricated result.
+The runner vectorizes PIT volatility ranking, date-level portfolio aggregation, bootstrap sampling, and OLS matrix solves with pandas/NumPy and numpy.linalg.lstsq. No C++ extension is introduced because the remaining loops are over a small number of folds/models, not a heavy inner numerical loop; a compiled extension would add build and maintenance cost without a credible runtime win.
+
+## Deterministic decision gates
+
+- H4 fold PASS requires the cash-retaining overlay to lower annualized volatility and improve maximum drawdown versus Ridge TOP10, while the 100%-exposure control improves Sharpe versus baseline. Overall H4 PASS requires at least 3 of 4 walk-forward folds to PASS and the consumed final_lockbox not to REJECT. A failed fold is reported, not averaged away.
+- H5 PASS requires a positive stress-state return difference, positive HAC and block-bootstrap lower bounds, and Holm-adjusted p < 0.05. REJECT if the difference is non-positive or the HAC upper bound is below zero; otherwise INCONCLUSIVE.
+- H6 PASS requires positive OOS MSE improvement, positive HAC and block-bootstrap lower bounds, positive incremental OOS R², and Holm-adjusted p < 0.05. REJECT if OOS MSE improvement or incremental OOS R² is non-positive; otherwise INCONCLUSIVE.
+- H6 incremental OOS R² is calculated against the common test-sample mean reference; RMSE and paired squared-error improvement are the primary model-comparison statistics.
+
+Missing artifacts or schema failures produce a BLOCKED diagnostic rather than a fabricated result.
 
 ## Boundaries
 Macro decision timestamps are date-based approximations, not intraday publication-time certification. Forward horizons count usable observations, not certified exchange sessions. No transaction costs, slippage, market impact, or verified futures execution/roll series are modeled. No allocation, position size, or trade is generated.
