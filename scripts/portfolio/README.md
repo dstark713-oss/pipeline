@@ -57,3 +57,19 @@ Output:
 - Tracked report: `docs/portfolio_management/quant_hypothesis_sprint_2026-12-08.md`
 
 The run excludes `final_lockbox`, does not retrain/refit Ridge, does not alter source Parquet/SQLite/model artifacts, and does not produce portfolio weights or trading instructions. Each hypothesis receives its own PASS / REJECT / INCONCLUSIVE / BLOCKED result; a result for one does not override another.
+
+
+## T 1:10 split correction
+
+MOEX's adjusted-dataset builder currently has no T split entry. The 1:10 split boundary is 2026-04-17 (last old-scale session: 2026-04-10; trading resumed in new scale on 2026-04-17). Use the guarded portfolio-scoped repair utility on the derived adjusted SQLite:
+
+```powershell
+python scripts/portfolio/repair_t_split_adjustment.py
+python scripts/portfolio/repair_t_split_adjustment.py --apply
+python scripts/dataset/05_build_top50_panel.py
+python -m unittest scripts.portfolio.test_t_split_adjustment -v
+```
+
+The first command audits scale ratio and projected continuity without mutation. `--apply` creates a timestamped full SQLite backup, divides pre-effective adjusted OHLC/price fields by 10, multiplies adjusted volume by 10, records adjustment metadata, leaves raw fields and raw SQLite untouched, and checks continuity. If the postcondition fails, it restores the backup. The panel must then be rebuilt from corrected adjusted closes.
+
+Important: the canonical dataset builder under `scripts/dataset` is intentionally not modified by this PM-scoped repair. Any subsequent full adjusted-dataset rebuild (including the standard fresh refresh) will recreate the uncorrected T history until this repair is reapplied before rebuilding the TOP50 panel. Do not treat the panel produced by the uncorrected refresh as split-corrected.
