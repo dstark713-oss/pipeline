@@ -380,7 +380,7 @@ def run(processed_db, panel_db, output_dir, report_path):
     for group, heading in groups:
         lines += ["", f"## {heading}", "",
                   "Best five descriptive configurations per instrument (N ≥ 100), sorted by absolute Spearman. Full grid is in the machine CSV.", ""]
-        for instrument in sorted({r["instrument_id"] for r in eligible if r["instrument_group"] == group}):
+        for instrument in sorted(r["instrument_id"] for r in universe_rows if r["instrument_group"] == group):
             selected = sorted(
                 [r for r in eligible if r["instrument_group"] == group and r["instrument_id"] == instrument],
                 key=lambda r: abs(r["spearman"]), reverse=True
