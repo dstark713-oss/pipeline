@@ -72,7 +72,27 @@ def mdd(r):
     nav=np.cumprod(1+r); peak=np.maximum.accumulate(np.r_[1.,nav])[1:]
     return float(np.min(nav/peak-1))
 
-def h4(panel,close,calendar):
+def load_sbmm_close(calendar):
+    """Read SBMM directly across MOEX boards; the equity loader intentionally limits itself to TQBR/EQBR."""
+    conn=sqlite3.connect(ADJUSTED_DB_PATH.resolve().as_uri()+"?mode=ro",uri=True)
+    try:
+        conn.execute("PRAGMA query_only=ON")
+        bars=pd.read_sql_query(
+            """SELECT tradedate,boardid,adjusted_close FROM adjusted_daily_bars
+               WHERE secid='SBMM' ORDER BY tradedate,boardid""",conn)
+    finally:
+        conn.close()
+    if bars.empty:return pd.Series(np.nan,index=calendar,dtype=float)
+    bars["tradedate"]=pd.to_datetime(bars.tradedate,errors="coerce")
+    bars["adjusted_close"]=pd.to_numeric(bars.adjusted_close,errors="coerce")
+    priority={"TQTF":0,"TQBR":1,"EQBR":2}
+    bars["_priority"]=bars.boardid.astype(str).str.upper().map(priority).fillna(999)
+    bars=bars.dropna(subset=["tradedate","adjusted_close"]).loc[lambda x:x.adjusted_close.gt(0)]
+    bars=bars.sort_values(["tradedate","_priority","boardid"],kind="mergesort").drop_duplicates("tradedate")
+    series=bars.set_index("tradedate")["adjusted_close"].astype(float)
+    return series.reindex(calendar)
+
+def h4(panel,close,calendar,sbmm_close):
     if not PRED.exists():return {"status":"BLOCKED","reason":"Ridge predictions Parquet missing"}
     p=pd.read_parquet(PRED)
     req={"formation_date","secid","horizon","target","fold_id","algorithm","prediction"}
@@ -103,9 +123,9 @@ def h4(panel,close,calendar):
     g=g.merge(vol,on=["formation_date","secid"],how="left",validate="one_to_one")
     g=g.dropna(subset=["forward_log_return","vol_pct"])
     g["simple_return"]=np.expm1(g["forward_log_return"].astype(float))
-    sbmm_available="SBMM" in close.columns and close["SBMM"].notna().sum()>100
+    sbmm_available=sbmm_close.notna().sum()>100
     if sbmm_available:
-        sbmm_h20=close["SBMM"].shift(-20)/close["SBMM"]-1.0
+        sbmm_h20=sbmm_close.shift(-20)/sbmm_close-1.0
         g["sbmm_h20"]=g["formation_date"].map(sbmm_h20).fillna(0.0)
     else:
         g["sbmm_h20"]=0.0
@@ -286,9 +306,10 @@ def h6(targets,macro):
 def run():
     required=[PANEL_PATH,ADJUSTED_DB_PATH,PRED,MACRO]; missing=[str(x.relative_to(ROOT)) for x in required if not x.exists()]
     if missing:raise FileNotFoundError("Required local inputs missing: "+", ".join(missing))
-    panel=load_panel(PANEL_PATH); names=sorted(set(panel.secid.astype(str).str.upper().unique())|{"SBMM"})
+    panel=load_panel(PANEL_PATH); names=sorted(panel.secid.astype(str).str.upper().unique())
     close,calendar=load_price_history(ADJUSTED_DB_PATH,names,pd.Timestamp(panel.tradedate.min())-pd.Timedelta(days=400),pd.Timestamp(panel.tradedate.max()))
-    r4=h4(panel,close,calendar)
+    sbmm_close=load_sbmm_close(calendar)
+    r4=h4(panel,close,calendar,sbmm_close)
     conn=sqlite3.connect(MACRO.resolve().as_uri()+"?mode=ro",uri=True);conn.execute("PRAGMA query_only=ON")
     try:
         targets=pd.read_sql_query("SELECT decision_date,instrument_id,horizon_observations,target_status,target_return,target_end_close_date FROM forward_targets",conn)
