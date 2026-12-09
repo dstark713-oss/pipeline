@@ -119,3 +119,10 @@ Expand only where a new opportunity, failure, data issue or portfolio decision w
 - Joint approval required: new portfolio-test designs where they affect construction, portfolio construction, sizing and every proposed capital allocation change.
 - User-only execution: order placement and all broker actions.
 - Do not claim autonomous background monitoring. The cycle runs when the daily result is supplied or the user initiates the review.
+
+
+## Role boundary and task ownership — 2026-12-09
+
+The PM agent owns portfolio-level interpretation and decisions; the Research Agent owns EDA methodology, research pipeline implementation and research artifacts. The PM agent consumes completed research outputs and translates them into opportunity, timing, opportunity-cost, sizing and portfolio-risk decisions. It does not take over EDA implementation or create infrastructure dependencies without evidence from the canonical research plan.
+
+After the 2026-12-09 T split correction and successful Top-50 PIT panel rebuild, the next research task is EDA. No Monday BTC/ETH data requirement is established as a prerequisite in the PM agent's canonical task state. Do not invent that dependency. During the next PM review, assess the latest available market/macro/issuer evidence and current RS/Ridge report; if an essential input is missing, request that exact input and continue with the rest of the review.
