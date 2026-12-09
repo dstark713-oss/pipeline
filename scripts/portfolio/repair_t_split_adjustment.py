@@ -33,7 +33,7 @@ def inspect_database(path: Path) -> dict:
         cols = {r["name"].lower(): r["name"] for r in conn.execute(
             'PRAGMA table_info("adjusted_daily_bars")'
         )}
-        required = {"secid", "tradedate", "adjusted_close", "adjusted_volume",
+        required = {"secid", "tradedate", "boardid", "close", "adjusted_close", "adjusted_volume",
                     "price_adjustment_factor", "volume_adjustment_factor",
                     "corporate_action_id", "adjustment_status"}
         missing = sorted(required - set(cols))
