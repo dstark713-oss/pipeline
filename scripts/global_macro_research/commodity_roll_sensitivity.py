@@ -295,7 +295,7 @@ def run(processed_path: Path, panel_path: Path) -> dict:
                 "An 8-sigma robust outlier is a sensitivity flag, not proof of a bad observation or roll.",
                 "The stress samples deliberately remove flagged intervals only for comparison; they do not recommend deleting genuine market shocks.",
                 "No dated-contract identity is present in the Yahoo continuous series, so this cannot validate investable contract P&L or reconstruct roll yield.",
-                "No predictive model is fitted; this measures descriptive distribution, matched-interval correlation, and forward-label sensitivity only.",
+                "No predictive model is fitted; this measures descriptive distribution, matched-interval correlation, and forward-label sensitivity only. Daily decision dates and forward labels overlap, so label counts are not independent sample sizes.",
             ],
         }
     return result
@@ -327,19 +327,21 @@ def markdown_report(result: dict) -> str:
     for iid, x in result["instruments"].items():
         lines += ["", f"## {iid}", "",
                   "### Daily return distribution", "",
-                  "| Scenario | N | Mean | Std | Median | Q01 | Q05 | Q95 | Q99 | Max abs | Excluded intervals | Excluded share |",
-                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+                  "| Scenario | N | Mean | Std | Δ Std % vs base | Median | Q01 | Q05 | Q95 | Q99 | Max abs | Excluded intervals | Excluded share |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        base_std = x["daily_return_statistics"]["BASE_ALL_OBSERVED_INTERVALS"].get("std")
         for name, stats in x["daily_return_statistics"].items():
             iv = x["interval_scenarios"][name]
+            std_delta = ((stats["std"] / base_std) - 1.0) * 100 if stats.get("std") is not None and base_std else None
             lines.append(
-                f"| {name} | {stats.get('n',0)} | {fmt(stats.get('mean'))} | {fmt(stats.get('std'))} | "
+                f"| {name} | {stats.get('n',0)} | {fmt(stats.get('mean'))} | {fmt(stats.get('std'))} | {fmt(std_delta,2)}% | "
                 f"{fmt(stats.get('median'))} | {fmt(stats.get('q01'))} | {fmt(stats.get('q05'))} | "
                 f"{fmt(stats.get('q95'))} | {fmt(stats.get('q99'))} | {fmt(stats.get('max_abs'))} | "
                 f"{iv['excluded_intervals']} | {fmt(iv['excluded_share_of_return_intervals_pct'),2)}% |"
             )
         lines += ["", "### Exact-interval cross-asset correlations", "",
                   "Correlations are paired only where the commodity return and the other instrument's return or yield-change feature have identical start and end dates. Yield changes remain in bps. Values are descriptive, not predictive.", "",
-                  "| Other instrument | Base matched N | Base corr | Month-boundary stress corr | 8σ stress corr | Union stress corr |",
+                  "| Other instrument | Base N | Base corr | Month N / corr | 8σ N / corr | Union N / corr |",
                   "|---|---:|---:|---:|---:|---:|"]
         for other, entry in sorted(x["exact_interval_cross_asset_correlations"].items()):
             sc = entry["scenarios"]
@@ -348,15 +350,17 @@ def markdown_report(result: dict) -> str:
                          f"{fmt(sc['ROBUST_8SIGMA_OUTLIER_STRESS']['correlation'],3)} | "
                          f"{fmt(sc['UNION_STRESS']['correlation'],3)} |")
         lines += ["", "### Forward-label sensitivity", "",
-                  "Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. These are research labels, not executable P&L.", "",
-                  "| Scenario | Horizon | Base N | Stress N | Flagged labels | Flagged share | Base mean | Stress mean | Base std | Stress std |",
-                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+                  "Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. These are research labels, not executable P&L. Decision dates overlap and labels are not independent observations." "",
+                  "| Scenario | Horizon | Base N | Stress N | Flagged labels | Flagged share | Base mean | Stress mean | Δ mean (pp) | Base std | Stress std | Δ std % |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for scenario, horizons in x["forward_target_sensitivity"].items():
             for horizon, vals in horizons.items():
                 b, s = vals["base"], vals["stress"]
+                mean_delta_pp = (s["mean"] - b["mean"]) * 100 if s.get("mean") is not None and b.get("mean") is not None else None
+                std_delta_pct = ((s["std"] / b["std"]) - 1) * 100 if s.get("std") is not None and b.get("std") else None
                 lines.append(f"| {scenario} | {horizon} | {b.get('n',0)} | {s.get('n',0)} | {vals['flagged_labels']} | "
                              f"{fmt(vals['flagged_share_pct'],2)}% | {fmt(b.get('mean'))} | {fmt(s.get('mean'))} | "
-                             f"{fmt(b.get('std'))} | {fmt(s.get('std'))} |")
+                             f"{fmt(mean_delta_pp,3)} | {fmt(b.get('std'))} | {fmt(s.get('std'))} | {fmt(std_delta_pct,2)}% |")
         lines += ["", "### Interpretation limits", ""]
         lines.extend(f"- {item}" for item in x["limits"])
     lines += ["", "## Decision rule", "",
