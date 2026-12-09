@@ -34,6 +34,31 @@ def boot(x,seed):
     m=x[ix.reshape(REPS,-1)[:,:n]].mean(axis=1); lo,hi=np.quantile(m,[.025,.975])
     return {"lower":float(lo),"upper":float(hi),"positive_share":float((m>0).mean())}
 
+def boot_contrast(values, state, seed):
+    y=np.asarray(values,float); a=np.asarray(state,bool); n=len(y)
+    if n<20:return {"lower":np.nan,"upper":np.nan,"positive_share":np.nan}
+    rng=np.random.default_rng(seed); b=min(BLOCK,n); k=math.ceil(n/b)
+    starts=rng.integers(0,n,(REPS,k))
+    ix=(starts[:,:,None]+np.arange(b)[None,None,:])%n
+    ix=ix.reshape(REPS,-1)[:,:n]
+    yy=y[ix]; aa=a[ix]
+    na=aa.sum(axis=1); nb=n-na
+    ma=np.divide((yy*aa).sum(axis=1),na,out=np.full(REPS,np.nan),where=na>0)
+    mb=np.divide((yy*(~aa)).sum(axis=1),nb,out=np.full(REPS,np.nan),where=nb>0)
+    d=(ma-mb); d=d[np.isfinite(d)]
+    if len(d)<REPS*.95:return {"lower":np.nan,"upper":np.nan,"positive_share":np.nan}
+    lo,hi=np.quantile(d,[.025,.975])
+    return {"lower":float(lo),"upper":float(hi),"positive_share":float((d>0).mean())}
+
+def json_safe(x):
+    if isinstance(x,dict): return {str(k):json_safe(v) for k,v in x.items()}
+    if isinstance(x,(list,tuple)): return [json_safe(v) for v in x]
+    if isinstance(x,(np.integer,)): return int(x)
+    if isinstance(x,(np.floating,float)):
+        return float(x) if np.isfinite(x) else None
+    if isinstance(x,(np.bool_,)): return bool(x)
+    return x
+
 def holm(items):
     valid=sorted([(i,float(x["p"])) for i,x in enumerate(items) if np.isfinite(x.get("p",np.nan))],key=lambda z:z[1])
     out=[np.nan]*len(items); running=0.; m=len(valid)
@@ -153,9 +178,12 @@ def h5(targets,macro):
         if len(a)<20 or len(b)<100:
             results.append({"instrument":inst,"horizon":h,"status":"BLOCKED","n_state":len(a),"n_control":len(b)});continue
         pa=st.mean(); inf=np.where(st,(val-a.mean())/pa,-(val-b.mean())/(1-pa))
-        s=nw(inf); s.update({"mean_state":float(a.mean()),"mean_control":float(b.mean()),
-            "difference":float(a.mean()-b.mean()),"n_state":len(a),"n_control":len(b)})
-        item={"instrument":inst,"horizon":h,"status":"OK",**s,"bootstrap":boot(inf,SEED+len(results))}
+        s=nw(inf); difference=float(a.mean()-b.mean())
+        s.update({"mean":difference,"lower":difference-1.96*s["se"],"upper":difference+1.96*s["se"],
+            "p":math.erfc(abs(difference/s["se"])/math.sqrt(2)) if s["se"]>0 else np.nan,
+            "mean_state":float(a.mean()),"mean_control":float(b.mean()),
+            "difference":difference,"n_state":len(a),"n_control":len(b)})
+        item={"instrument":inst,"horizon":h,"status":"OK",**s,"bootstrap":boot_contrast(val,st,SEED+len(results))}
         results.append(item);infer.append(item)
     holm(infer)
     return {"status":"OK" if infer else "BLOCKED",
@@ -277,7 +305,7 @@ def main():
         REPORT.write_text("# Three-hypothesis research pass — 2026-12-09\n\n**BLOCKED / INVALID RUN**\n\n- "+type(e).__name__+": "+str(e)+"\n",encoding="utf-8")
         print(f"BLOCKED: {type(e).__name__}: {e}");return 2
     JSON_OUT.parent.mkdir(parents=True,exist_ok=True);REPORT.parent.mkdir(parents=True,exist_ok=True)
-    JSON_OUT.write_text(json.dumps(r,indent=2,allow_nan=True),encoding="utf-8")
+    JSON_OUT.write_text(json.dumps(json_safe(r),indent=2,allow_nan=False),encoding="utf-8")
     REPORT.write_text(render(r),encoding="utf-8")
     for k in ("h4_volatility_overlay","h5_macro_state","h6_crypto_lead_lag"):print(k+": "+r[k]["status"])
     print("Report:",REPORT.relative_to(ROOT));print("JSON:",JSON_OUT.relative_to(ROOT));return 0
