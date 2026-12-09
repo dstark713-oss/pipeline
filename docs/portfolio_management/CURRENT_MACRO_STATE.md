@@ -105,3 +105,46 @@ Sources: https://www.reuters.com/business/fed-poised-unveil-rate-hike-updated-po
 - Do not extrapolate the Russian slowdown/recession-risk narrative into a blanket short thesis: current CBR high-frequency evidence says growth continues, unevenly.
 - Do not treat the latest inflation evidence as an all-clear for duration or rate-sensitive equity exposure.
 - Fed outcome/guidance is a live event risk for global rates, USD, technology, commodities and cross-asset futures; wait for the actual decision and repricing rather than front-running a near-consensus headline without an identified edge.
+
+
+## Daily evidence update — 2026-12-10 (market decision date 2026-12-09)
+
+### Global: Fed outcome supersedes the pending-decision note above
+
+On 9 December the Federal Reserve raised the policy range by 25 bps to 4.00–4.25%. Reuters reports the new projections imply at least another 50 bps of tightening by end-2027, with eight of 18 officials seeing a further 75 bps. The Fed described inflation as elevated, activity as expanding strongly, and productivity/capital investment as robust. Growth projections were raised. This is a hawkish rates outcome relative to the prior baseline's pre-decision state, but it does not by itself establish global recession or a new macro regime.
+
+Immediate market response reported by AP: S&P 500 -0.5%, Nasdaq -0.3%, Dow -218 points, Treasury yields modestly higher after the decision. Treat this as a first-session reaction, not a confirmed trend.
+
+Portfolio transmission:
+- Higher-for-longer US rates increase the discount-rate hurdle for long-duration growth assets and make crowded duration exposure less attractive.
+- They can support USD carry and pressure duration-sensitive assets, but currency and commodity effects depend on relative growth, risk appetite and supply shocks.
+- Do not automatically short Nasdaq or buy USD solely because the Fed hiked: the hike was expected and the post-event move is small. Require a price/timing confirmation from the user's current cross-asset data and permitted linear-regression/R² evidence before opening futures risk.
+- Gold, oil and crypto remain conditional candidates, not current trade instructions. Oil is also driven by supply and geopolitical risk; BTC's pre-decision rally does not establish a durable risk-on signal.
+
+Sources:
+- Reuters, 9 Dec 2026: https://www.reuters.com/business/fed-poised-unveil-rate-hike-updated-policymaker-projections-2026-12-09/
+- AP, 9 Dec 2026: https://apnews.com/article/4edcac40c482ff96b1e1e8588b523aed
+
+### Russia: 9 December market snapshot
+
+TradeAlmanac's 9 Dec 19:44 MSK snapshot reports IMOEX 2,240.21 (-0.07%), RGBI 109.63 (-0.25%), USD/RUB 82.65 (-0.91%), Brent $90.42 (-0.36%). Financials and IT were positive while oil & gas was slightly negative. A separate Investing.com close report records IMOEX -0.30% and RVI 34.93 (+3.16%). These differ by index/session/timestamp methodology and are not averaged into one synthetic close.
+
+The tracked stock close data show SBER +0.17%, T +0.77%, TATN +0.21%, while LKOH fell 11.22% on its first ex-dividend session. The LKOH fall is mechanically affected by the dividend gap and must not be interpreted as a fresh fundamental collapse or clean bearish signal.
+
+The CBR 8 Dec Talking Trends update remains the latest detailed macro assessment: moderate Q3 growth and steady October–November activity led by investment/public demand, pronounced sector divergence, underlying inflation accelerating in early Q4 and above 4%, lending/money expansion and a gradually declining fiscal contribution. The approved Russia regime remains stagnation with elevated recession risk, not established recession.
+
+### Cash hurdle and OFZ duration
+
+As of 9 Dec, SBMM's trailing 30-day annualized price growth was about 14.87%, 90-day annualized about 14.86%, and 365-day actual price growth about 15.43%, according to Long/Short. The 30/90-day figures are annualized recent carry, not guaranteed forward returns. This is a meaningful opportunity-cost hurdle for spot equities and speculative futures.
+
+SBLB is explicitly a long-term OFZ fund investing in government bonds with maturities above five years. With persistent domestic inflation and RGBI down on 9 Dec, it is duration exposure, not a cash substitute. Maintain only a sized strategic allocation unless a clearer easing/term-premium thesis is established.
+
+Sources:
+- Russian market snapshot, 9 Dec 2026: https://tradealmanac.com/en/markets/ru
+- Russian stock closes, 9 Dec 2026: https://markets-today.ru/stocks/
+- SBMM returns through 9 Dec 2026: https://long-short.ru/fondy-denezhnogo-rynka
+- SBLB mandate: https://first-am.ru/individuals/etf/etf-sblb
+
+### Operational implication
+
+The prior pre-Fed event-risk note is superseded. Current global macro is still a shock-prone expansion, now with a more hawkish US rates path. Russia remains stagnation with elevated recession risk. Neither supports a blanket risk-on or blanket short stance; selectivity and sizing remain central.
