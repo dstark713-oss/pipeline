@@ -127,3 +127,31 @@ User explicitly reconfirmed that the established PM mandate is unchanged, with t
 - A bare “today without changes” conclusion is prohibited; no-reallocation requires explicit marginal comparison, risk/data reasoning and change triggers.
 
 The current state, operating protocol, role rules and benchmark learning log were updated in sequential GitHub commits. This session begins a fresh PM decision cycle; no prior recommendation from the preceding two hours is presumed valid without re-verification.
+
+
+## 2026-12-10 — PM sprint input-verification checkpoint (decision date 2026-12-09)
+
+### Verified repository artifacts
+- `docs/tools/rs_ru_stocks/latest.md` reports signal/data date 2026-12-09, generated 2026-12-09 17:49 UTC; PIT TOP50 contains 50 valid adjusted-close securities and 49 complete model candidates; overall status HEALTHY.
+- RS 240/60 TOP10: SIBN #1, TATN #2, FLOT #3, DOMRF #4, CNRU #5, POSI #6, VSEH #7, HEAD #8, SBER #9, NVTK #10.
+- Current Ridge Target B/H20 TOP10: TATN #1 (0.567128), SIBN #2 (0.562619), SBER #3 (0.548643), MOEX #4, NVTK #5, DOMRF #6, YDEX #7, POSI #8, GMKN #9, ROSN #10.
+- Ridge model identifier ridge-b-h20-8a712cce0475; 150,317 training rows; training period 2005-12-21 to 2026-11-16; latest matured label 2026-12-08; alpha 1000; 10 features.
+- The report marks the current RS and Ridge selectors HEALTHY. Historical OOS monitor is STALE: last OOS date 2024-10-10, 790 days old. Do not treat stale OOS backtest as current validation of predictive performance.
+- `docs/research/models/results/stock_picking/RIDGE_H20_PORTFOLIO_TEST_REPORT.md` is a historical OOS portfolio study through 2024-10-10, not the current 9 Dec signal. It reports high turnover and max drawdown around -31.5% at 5 bps/side; do not map it directly to current live sizing.
+- Global macro decision panel report has sample upper bound 2026-12-01 and contains known feature eligibility limitations. It is not a fresh 9 Dec cross-asset futures signal package.
+- Existing portfolio evidence pack `docs/portfolio/latest.md` is historical with PIT cutoff 2026-12-07; do not present its holdings or risk tables as current.
+
+### Fundamental screen consumed
+- Stage 10 selected-seven assessment (2026-12-02): SBER = conditional Buy candidate; T, YDEX = Hold/conditional; BAZA and OZPH = Hold/Watch; LKOH = Hold/Watch pending normalized FCF/netback/asset treatment; TATN = Hold with low confidence pending reconciliation.
+- This is a long-candidate shortlist, not a market-wide avoid/buy screen. Absence of a quant rank does not invalidate a long-horizon thesis, and a high rank does not override weak fundamental evidence.
+- SIBN is outside the seven-name fundamental shortlist and prior marginal review found unresolved cash-conversion, tax/financing and debt concerns. Do not auto-promote on RS/Ridge alone.
+- DOMRF is a strong current quant candidate but outside the completed fundamental seven; requires explicit economic/fundamental review before investment-sized spot allocation.
+
+### Current macro evidence found for 9 Dec
+- Reuters reports the Fed raised by 25 bps to 4.00–4.25% and signaled at least another 50 bps of tightening by end-2027; global growth projections were raised. This is a material hawkish rates shock versus the previous PM baseline's pending-decision status.
+- Russia market snapshots for 9 Dec are mixed by source/timestamp: TradeAlmanac reports IMOEX 2240.21 (-0.07%), RGBI 109.63 (-0.25%), USD/RUB 82.65 (-0.91%), Brent 90.42 (-0.36%), with strength in financials/IT and weakness in oil & gas; another close report records IMOEX down 0.30% and RVI at 34.93. Preserve source/timestamp differences; do not blend these as a single official close.
+- CBR 8 Dec Talking Trends addendum remains the latest local macro baseline available in repo: Q3 growth moderate, Oct-Nov activity steady but sectorally divergent, underlying inflation above 4% and accelerating in early Q4, lending/money expansion, fiscal contribution gradually declining.
+
+### Input limitations
+- The repository contains the Dec 9 RS/Ridge signal report. The raw local dataset and any newer unpushed machine artifacts on the user's computer are not accessible through GitHub. Do not claim to have inspected them. If the user-run output is not identical to the tracked `latest.md`, the newer local artifact must be pushed or attached before final verification.
+- Current broker holdings, futures positions/notional, NAV, free/reserved collateral, margin and current order state are not available. The only holdings snapshot remains SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%, historical and unconfirmed.
