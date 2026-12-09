@@ -53,6 +53,17 @@ def average_ranks(values):
     return ranks
 
 
+def deduplicate_pairs(x, y, interval_keys):
+    """Keep one observation per unique predictor/target interval combination."""
+    seen = set()
+    keep = []
+    for i, key in enumerate(interval_keys):
+        if key not in seen:
+            seen.add(key)
+            keep.append(i)
+    return np.asarray(x, dtype=float)[keep], np.asarray(y, dtype=float)[keep]
+
+
 def association(x, y):
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
     valid = np.isfinite(x) & np.isfinite(y)
@@ -183,7 +194,7 @@ def run(processed_db, panel_db, output_dir, report_path):
         )]
         targets = [dict(r) for r in panel.execute("""
             SELECT decision_date, instrument_id, horizon_observations, target_status,
-                   target_return, target_yield_change_bps
+                   target_start_date, target_end_date, target_return, target_yield_change_bps
             FROM forward_targets ORDER BY instrument_id, decision_date, horizon_observations
         """)]
         weekends = [dict(r) for r in panel.execute("""
@@ -224,7 +235,10 @@ def run(processed_db, panel_db, output_dir, report_path):
         for lookback in LOOKBACKS:
             predictor = trailing_moves(usable, decision_dates, lookback, iid)
             for horizon in HORIZONS:
-                xs, ys = [], []
+                xs, ys, interval_keys = [], [], []
+                obs_dates = np.asarray([r["observation_date"] for r in usable], dtype=str)
+                end_indices = np.searchsorted(obs_dates, np.asarray(decision_dates, dtype=str), side="left") - 1
+                start_indices = end_indices - lookback
                 for day_index, day in enumerate(decision_dates):
                     x = predictor[day_index]
                     target = target_map.get((iid, day, horizon))
@@ -242,6 +256,12 @@ def run(processed_db, panel_db, output_dir, report_path):
                     if y is not None:
                         xs.append(x)
                         ys.append(float(y))
+                        si, ei = start_indices[day_index], end_indices[day_index]
+                        interval_keys.append((
+                            usable[si]["observation_date"], usable[ei]["observation_date"],
+                            target["target_start_date"], target["target_end_date"],
+                        ))
+                xs, ys = deduplicate_pairs(xs, ys, interval_keys)
                 momentum_rows.append({
                     "instrument_id": iid,
                     "predictor": "trailing_yield_change_bps" if iid in YIELDS else "trailing_log_return",
@@ -301,6 +321,7 @@ def run(processed_db, panel_db, output_dir, report_path):
         "- Trailing cumulative movement: 1, 2, 3, 5, 10 and 20 observations versus forward horizons 1, 5 and 20.",
         "- Price targets are converted from simple to log returns. Yield targets remain in basis points.",
         "- Pearson/Spearman association and sign agreement/reversal are descriptive only, not significance tests.",
+        "- Repeated calendar decision labels mapping to the same predictor and target observation intervals are deduplicated before association statistics.",
         "- Commodity targets are included only with status VENDOR_CONTINUOUS_ASSUMPTION.",
         "- BTC/ETH Monday Friday-to-Sunday return is a separate predictor, never merged into daily returns.",
         "- Volume proxies CNYRUBF/IMOEXF are excluded.",
