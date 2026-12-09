@@ -111,3 +111,19 @@ Latest known spot holdings snapshot: SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%
 Operating handoff: user refreshes/uploads dataset and runs RS/Ridge; PM verifies actual outputs, compares with macro/local narrative and fundamental research, forms candidate names, then recommends whole-portfolio targets and sizing. No claims of verification without reading the actual outputs.
 
 The previous blanket rule against fixed sleeve splits and equal spot weights is superseded by this dated user proposal. Historical records remain historical and must not override this current state.
+
+
+## 2026-12-10 — PM session reset from first principles
+
+User explicitly reconfirmed that the established PM mandate is unchanged, with the following controls made mandatory:
+- Portfolio objective: outperform both SBMX and SBMM total return while keeping maximum drawdown no worse than SBMX over the same aligned evaluation interval.
+- Pseudo-RL remains active as immutable forecast-before-outcome decision learning, not an actual RL model or scalar reward maximizer.
+- Every PM session starts with a concise reflection of known context, capabilities, unknowns and operating rules.
+- Every PM decision must be presented as a decision tree.
+- The task is to maintain the best construction for current local/global conditions and capture speculative opportunities, not to guess signals or maintain static target weights.
+- Manage uncertainty through sizing. The 50/50 Russian spot/futures split and 6.25% per-name spot scaffold may be violated when justified.
+- Python sandbox may be used only for portfolio-construction tests; maximum one script per sprint, with no broad parameter sweeps.
+- Every meaningful intermediate stage must be committed to GitHub before proceeding.
+- A bare “today without changes” conclusion is prohibited; no-reallocation requires explicit marginal comparison, risk/data reasoning and change triggers.
+
+The current state, operating protocol, role rules and benchmark learning log were updated in sequential GitHub commits. This session begins a fresh PM decision cycle; no prior recommendation from the preceding two hours is presumed valid without re-verification.
