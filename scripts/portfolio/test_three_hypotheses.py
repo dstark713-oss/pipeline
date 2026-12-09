@@ -28,7 +28,7 @@ class ThreeHypothesisTests(unittest.TestCase):
           ("2020-01-05","BTCUSDT_SPOT","2020-01-04","2020-01-03",.03,None),
           ("2020-01-06","BTCUSDT_SPOT","2020-01-05",None,None,None),
           ("2020-01-07","BTCUSDT_SPOT","2020-01-06","2020-01-05",.04,None)])
-        out=obs_lags(c,pd.DatetimeIndex(["2020-01-02","2020-01-03","2020-01-04","2020-01-05","2020-01-08"]),"BTCUSDT_SPOT","return",2)
+        out=obs_lags(c,pd.DatetimeIndex(["2020-01-02","2020-01-03","2020-01-04","2020-01-05","2020-01-08"]),"BTCUSDT_SPOT","return",3)
         self.assertTrue(np.isnan(out.iloc[0]["BTCUSDT_SPOT_L1"]))
         self.assertAlmostEqual(out.iloc[1]["BTCUSDT_SPOT_L1"],.01)
         self.assertAlmostEqual(out.iloc[2]["BTCUSDT_SPOT_L1"],.02)
@@ -36,5 +36,6 @@ class ThreeHypothesisTests(unittest.TestCase):
         self.assertAlmostEqual(out.iloc[3]["BTCUSDT_SPOT_L2"],.02)
         self.assertAlmostEqual(out.iloc[4]["BTCUSDT_SPOT_L1"],.04)
         self.assertTrue(np.isnan(out.iloc[4]["BTCUSDT_SPOT_L2"]))
+        self.assertTrue(np.isnan(out.iloc[4]["BTCUSDT_SPOT_L3"]))
         c.close()
 if __name__=="__main__":unittest.main()
