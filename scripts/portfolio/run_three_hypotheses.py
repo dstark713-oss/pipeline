@@ -66,6 +66,10 @@ def holm(items):
         running=max(running,min(1.,(m-rank)*p)); out[i]=running
     for i,x in enumerate(items): x["holm_p"]=float(out[i]) if np.isfinite(out[i]) else np.nan
 
+def portfolio_exposure(n_kept, slots=10):
+    """Fraction of the original equal-weight TOP10 allocation still invested in equities."""
+    return np.asarray(n_kept,dtype=float)/float(slots)
+
 def mdd(r):
     r=np.asarray(r,float); r=r[np.isfinite(r)]
     if not len(r):return np.nan
@@ -139,7 +143,8 @@ def h4(panel,close,calendar,sbmm_close):
         n_top10=("simple_return","count"),n_kept=("full_piece","count"),
         base=("simple_return","mean"),cash=("cash_piece",lambda x:x.sum()/10.0),
         full=("full_piece","mean"),sbmm_h20=("sbmm_h20","first")).reset_index()
-    daily["cash"]=daily["cash"]+(1.0-daily["n_kept"]/10.0)*daily["sbmm_h20"]
+    daily["exposure"]=portfolio_exposure(daily["n_kept"],10)
+    daily["cash"]=daily["cash"]+(1.0-daily["exposure"])*daily["sbmm_h20"]
     daily=daily.loc[daily["n_top10"].ge(8)].copy()
     fold_results=[]
     for fold,z in daily.groupby("fold_id",sort=True):
