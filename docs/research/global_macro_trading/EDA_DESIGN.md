@@ -142,3 +142,16 @@ For BTC/ETH weekend predictors, deduplicate on exact Friday-to-Sunday predictor 
 - Strategy backtests, portfolio optimization, parameter optimization or final ensemble construction.
 - Mass significance testing and trading signals.
 - Claims that an exploratory pattern is a validated edge.
+
+
+## User correction — modular EDA scope (2026-12-10)
+
+The prior staged sequence is withdrawn. The next implementation is a coordinated modular EDA package over the full approved universe, not sequential narrow investigations and not a momentum-centered hypothesis sweep. EDA's deliverable is a descriptive atlas of observed data properties plus explicit implications for model design (plausible model families, feature structures, conditioning variables, and falsifiable questions). A descriptive pattern is not automatically predictive edge.
+
+Modules should cover distributional shape/tails; temporal properties and structural variation; linear, nonlinear and conditional dependence; volatility/risk characteristics; cross-asset relations; lead/lag structure; regimes/time variation; and conditional behavior. Produce module-level machine outputs and reports plus an integrated synthesis.
+
+**Excluded:** the information-structure block. Fundamental data are not used as model features. Close/availability timestamp alignment is expected to be addressed by the decision-panel builder and is not an EDA block; reopen only for a concrete panel defect. Do not repeat closed data-quality audits absent a material defect.
+
+The own-series momentum/reversal screen is closed as a limited screening pass only. It is not full EDA and does not support a conclusion that assets without self-momentum have no edge.
+
+Implementation target: scripts/global_macro_research/eda/; report target: docs/research/global_macro_trading/reports/eda/; machine output target: data/gm_dataset/eda/. These are planned paths; no implementation or run is claimed yet.
