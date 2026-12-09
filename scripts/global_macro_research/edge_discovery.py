@@ -24,6 +24,8 @@ TRADABLE_ASSET_IDS = {
     "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO",
 }
 NONTRADABLE_MARKER_IDS = {"VIX", "DXY", "US10Y", "US5Y", "US13W"}
+YIELDS = {"US10Y", "US5Y", "US13W"}
+VOLUME_PROXIES = {"CNYRUBF", "IMOEXF"}
 
 
 def instrument_group(instrument_id):
@@ -34,8 +36,6 @@ def instrument_group(instrument_id):
     if instrument_id in VOLUME_PROXIES:
         return "volume_proxy"
     raise ValueError(f"Instrument has no explicit research group: {instrument_id}")
-YIELDS = {"US10Y", "US5Y", "US13W"}
-VOLUME_PROXIES = {"CNYRUBF", "IMOEXF"}
 VALID_TARGETS = {"OK", "VENDOR_CONTINUOUS_ASSUMPTION"}
 
 
