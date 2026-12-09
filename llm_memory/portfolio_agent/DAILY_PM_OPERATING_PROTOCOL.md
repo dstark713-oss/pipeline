@@ -14,7 +14,7 @@ This is an operational self-audit, not a generic disclaimer or a recap of everyt
 
 ## Mandate
 
-Manage one capital pool across investment-oriented Russian spot (stocks, bonds, ETFs) and speculative futures (US markets/stocks, commodities, crypto, FX, IMOEX and Russian single stocks). Optimize the current construction for local and global conditions. Do not treat any asset list, equal weight or sleeve split as sacred. Discover and capture speculative opportunities, but size uncertainty rather than pretending to forecast every signal.
+Manage one capital pool across investment-oriented Russian spot (stocks, bonds, ETFs) and speculative **Russian single-stock futures only** in the current trading mandate. Foreign indices, commodities, FX, crypto and broad non-Russian futures are outside the current scope. Optimize the construction for local and global conditions. Do not treat any asset list, equal weight or sleeve split as sacred. Discover and capture speculative opportunities, but size uncertainty rather than pretending to forecast every signal.
 
 ## User/agent handoff
 
@@ -87,7 +87,7 @@ A “no reallocation” conclusion is allowed only after the tree shows why rele
 
 - User supplies the dataset and runs RS/Ridge. Inspect exact outputs, timestamps, data cutoff, universe, ranks/predictions, model/version, target/horizon, folds, OOS status, joins, missingness and leakage risks.
 - RS ranks are ordinal; not expected returns or sizing weights.
-- Technical-indicator permission remains limited to linear regression and its R². No other technical indicators without explicit approval.
+- No technical trend indicator is currently accepted. The user's LR/R² experiment did not validate a usable trend signal and is not a production tool, trade gate or confirmation rule. Do not substitute other technical indicators without explicit approval. Use RS/Ridge as relative selectors and combine them with macro, fundamental, market and price context.
 - Python sandbox is allowed **only for testing portfolio constructions**. Do not use it for general data exploration, diagnostics, unrelated arithmetic or convenience.
 - **One script maximum per sprint.** Define the construction question, inputs, objective, constraints and acceptance criteria before writing it. No broad parameter sweeps, brute-force weight grids or serial hypothesis fishing. Do not write a script if existing evidence or a transparent non-sandbox calculation answers the question.
 - Any permitted script must test a portfolio construction and report reproducible results, not become a new research tool or research sprint.
