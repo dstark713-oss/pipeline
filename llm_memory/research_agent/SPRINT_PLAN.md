@@ -236,3 +236,14 @@ User action:
 3. Push the regenerated `docs/research/global_macro_trading/reports/decision_panel_report.md`.
 
 Agent action: review the refreshed report's weekend feature counts/statuses, confirm no lookahead and confirm ordinary daily return remains separate. If clean, close panel preparation and start EDA immediately. Do not reopen historical calendar or data-quality audits absent a concrete new defect. No tests or local processing have been run by the agent.
+
+
+## Handoff update: test scaffolding fixes (2026-12-10)
+
+The user's first run exposed two test-only issues, both fixed:
+1. Decision-panel fixture now derives daily returns from the previous usable close instead of an arbitrary 100 base. This separates Saturday-to-Sunday +10% from Friday-to-Sunday +21%.
+2. Process-dataset schema-inspection SQLite connection is explicitly closed, preventing Windows TemporaryDirectory cleanup PermissionError.
+
+Commits: `97be51e77027e1f695cc751a9a05fa3acf22020d`, `4f56c3f595f9dd7050800824ef81176649bca925`.
+
+Next: user pulls and reruns targeted and full tests, then builds/pushes the panel report. Production logic unchanged. Do not reopen audit; if green, proceed to EDA.
