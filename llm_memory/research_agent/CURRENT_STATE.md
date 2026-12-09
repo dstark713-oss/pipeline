@@ -552,3 +552,16 @@ Important operating rules:
 - CNYRUBF/IMOEXF remain volume proxies only. BTC/ETH Monday Friday-to-Sunday weekend return remains separate from ordinary daily return.
 - Next: implement approved EDA modules and focused tests. User runs local tests/analysis; never claim runtime success without observed logs or pushed artifacts.
 
+## 2026-12-10 — Active execution: Edge Discovery first
+
+The user explicitly prefers sequential research modules to prevent mixing findings and contaminating later model prompts/hypotheses. Work should be accelerated within each module using NumPy vectorization and parallel execution where independent, but module conclusions remain separate.
+
+Stage 4.1 implementation is now in the repository:
+- `scripts/global_macro_research/edge_discovery.py`
+- `scripts/global_macro_research/tests/test_edge_discovery.py`
+- `build_decision_panel.py` now emits commodity forward targets as `VENDOR_CONTINUOUS_ASSUMPTION` when the target path has no continuity break; commodity regression test updated.
+
+Stage 4.1 calculates per-instrument log-return autocorrelation; yield-change autocorrelation in bps; trailing self-momentum at lookbacks 1/2/3/5/10/20 versus same-instrument forward horizons 1/5/20; Pearson/Spearman and sign continuation/reversal; and a separate Monday Friday-to-Sunday crypto predictor. It excludes volume proxies. It does not calculate risk, cross-asset dependencies, cross-instrument lead/lag, regimes, significance tests or backtests.
+
+Next: user runs focused and full tests, rebuilds decision panel, runs edge_discovery.py, then pushes the human report. Review Stage 4.1 before beginning Stage 4.2 Risk. Do not claim tests or analysis ran locally.
+
