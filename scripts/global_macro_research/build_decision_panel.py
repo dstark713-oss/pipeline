@@ -344,6 +344,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "feature_rows": out.execute("SELECT COUNT(*) FROM features").fetchone()[0],
         "target_rows": out.execute("SELECT COUNT(*) FROM forward_targets").fetchone()[0],
         "target_ok": out.execute("SELECT COUNT(*) FROM forward_targets WHERE target_status='OK'").fetchone()[0],
+        "target_vendor_assumption": out.execute("SELECT COUNT(*) FROM forward_targets WHERE target_status='VENDOR_CONTINUOUS_ASSUMPTION'").fetchone()[0],
         "unresolved_calendar_days": out.execute(
             "SELECT COUNT(*) FROM calendar WHERE state='NO_OBSERVATION_UNRESOLVED'"
         ).fetchone()[0],
@@ -378,7 +379,8 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         f"- Calendar rows: {counts['calendar_rows']:,}",
         f"- Feature rows: {counts['feature_rows']:,}",
         f"- Forward target rows: {counts['target_rows']:,}",
-        f"- Valid target rows: {counts['target_ok']:,}",
+        f"- Strictly OK target rows: {counts['target_ok']:,}",
+        f"- Commodity target rows under VENDOR_CONTINUOUS_ASSUMPTION: {counts['target_vendor_assumption']:,}",
         f"- Unresolved calendar dates: {counts['unresolved_calendar_days']:,}",
         "",
         "## Calendar states",
