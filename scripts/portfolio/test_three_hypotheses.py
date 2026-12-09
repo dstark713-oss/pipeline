@@ -1,6 +1,6 @@
 import sqlite3, unittest
 import numpy as np, pandas as pd
-from scripts.portfolio.run_three_hypotheses import nw, boot, mdd, obs_lags
+from scripts.portfolio.run_three_hypotheses import nw, boot, mdd, obs_lags, portfolio_exposure
 
 class ThreeHypothesisTests(unittest.TestCase):
     def test_hac_mean(self):
@@ -9,6 +9,9 @@ class ThreeHypothesisTests(unittest.TestCase):
     def test_bootstrap_reproducible(self):
         x=np.arange(100,dtype=float)/1000
         self.assertEqual(boot(x,123),boot(x,123))
+    def test_exposure_matches_vectorized_h4_kept_names(self):
+        np.testing.assert_allclose(portfolio_exposure(np.array([10, 8, 5, 0])),[1.0,.8,.5,0.0])
+
     def test_drawdown(self):
         self.assertAlmostEqual(mdd(np.array([.1,-.2,.05])),-.2)
     def test_lags_strictly_prior_and_segment_safe(self):
