@@ -1,6 +1,6 @@
-# Model and Quantitative Tool Register
+# Model and Quantitative Evidence Register
 
-Last updated: 2026-12-09.
+Last updated: 2026-12-10.
 
 This register distinguishes current PM inputs from historical research evidence. Code in the repository does not by itself mean a model is current, validated or live.
 
@@ -9,7 +9,8 @@ This register distinguishes current PM inputs from historical research evidence.
 - **RS selector:** current ranks may be consumed from the user's latest run. Rank is ordinal, not expected return or position size. Verify run date, data cutoff, universe, definition, coverage and joins.
 - **Ridge:** current predictions may be consumed from the user's latest run only after checking model version, target/horizon, prediction date, fold, OOS status and data freshness. Historical OOS evidence ending 2024-10-10 is stale for claims about current predictive performance.
 - **Linear regression and R²:** explicitly permitted by the user as the only technical indicator family. Do not introduce other technical indicators without approval.
-- **Portfolio risk calculations:** use available return histories and transparent calculations for covariance, stress dependence, risk contribution, drawdown and scenario losses. Do not describe a heuristic as an optimizer.
+- **Portfolio construction tests:** Python sandbox is allowed only for testing portfolio constructions. Maximum one script per sprint, with a defined question and acceptance criteria; no broad parameter sweeps or serial hypothesis fishing.
+- **Portfolio fitness:** compare aligned portfolio total return with SBMX and SBMM; maximum drawdown must be no deeper than SBMX over the same interval. Adjust for external cash flows and consistent valuation cutoffs.
 
 ## Historical research status
 
@@ -29,4 +30,4 @@ For every quantitative input record:
 - costs, slippage, liquidity and execution limitations;
 - current applicability and known failure modes.
 
-Do not invent model outputs, claim tools are connected when they are not, or treat rank as expected return.
+RS/Ridge nominate and inform; sizing is decided at portfolio level. Do not invent model outputs, claim tools are connected when they are not, or treat rank as expected return.
