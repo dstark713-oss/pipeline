@@ -25,7 +25,7 @@ Rates/yields are analyzed as changes in basis points, not log returns. Absolute/
 
 Brent (BZ=F), Gold (GC=F) and Copper (HG=F) remain in the universe as Yahoo vendor continuous-futures proxies. Use them as predictors and targets where economically relevant under explicit `VENDOR_CONTINUOUS_ASSUMPTION`. Do not describe them as verified same-contract returns or validated executable futures P&L. This limitation is not a reason to exclude them from modeling.
 
-The current decision-panel builder suppresses their forward targets under the old `PIT_UNVALIDATED_VENDOR_ROLL` status. Before target-based EDA involving these instruments, implement explicit `VENDOR_CONTINUOUS_ASSUMPTION` target support and regression tests. Do not silently relabel old outputs.
+The decision-panel builder now creates their forward targets under `VENDOR_CONTINUOUS_ASSUMPTION` when continuity is intact. Rebuild the panel whenever the horizon grid changes; do not silently reuse a panel without H=60.
 
 ## Execution sequence
 
