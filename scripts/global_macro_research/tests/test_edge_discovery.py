@@ -16,10 +16,26 @@ from edge_discovery import (
     return_series,
     trailing_move,
     trailing_moves,
+    instrument_group,
+    TRADABLE_ASSET_IDS,
+    NONTRADABLE_MARKER_IDS,
+    LOOKBACKS,
+    HORIZONS,
 )
 
 
 class EdgeDiscoveryTests(unittest.TestCase):
+    def test_expanded_research_grid_covers_long_horizons(self):
+        self.assertEqual(LOOKBACKS, (1, 2, 3, 5, 10, 20, 40, 60, 120, 240))
+        self.assertEqual(HORIZONS, (1, 5, 20, 60))
+
+    def test_tradable_assets_and_markers_are_classified_separately(self):
+        self.assertEqual(instrument_group("SP500_INDEX"), "tradable_asset")
+        self.assertEqual(instrument_group("RGBI"), "tradable_asset")
+        self.assertEqual(instrument_group("BRENT_FUT_YAHOO"), "tradable_asset")
+        self.assertEqual(instrument_group("VIX"), "nontradable_marker")
+        self.assertEqual(instrument_group("US13W"), "nontradable_marker")
+
     def test_price_returns_are_logarithmic(self):
         rows = [
             {"observation_date": "2020-01-01", "close": 100.0, "status": "USABLE", "continuity_segment": 0},
