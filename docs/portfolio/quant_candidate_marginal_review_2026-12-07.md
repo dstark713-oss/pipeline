@@ -1,3 +1,5 @@
+> **Closed historical review (2026-12-07).** SIBN and CNRU were the only candidates in that dated review; this is not today's active candidate list or a permanent universe exclusion. Reassess only from current data, current RS/Ridge outputs and updated macro/fundamental evidence.
+
 # Marginal capital review — SIBN and CNRU only
 
 As of: 2026-12-07  
