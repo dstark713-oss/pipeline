@@ -1,7 +1,7 @@
 # Sprint plan: Stage 4 global macro EDA
 
 **Checkpoint:** 2026-12-10  
-**Status:** EDA design approved. Processing and commodity roll sensitivity review are closed for this research cycle.  
+**Status:** Processing and commodity roll sensitivity review are closed. Stage 4.1 Edge Discovery remains active for the expanded horizon pass; Risk is not yet authorized.  
 **Canonical design:** `docs/research/global_macro_trading/EDA_DESIGN.md`
 
 ## Sprint boundary
@@ -12,7 +12,7 @@ Raw and processed SQLite databases remain immutable. Machine outputs go under `d
 
 ## Approved EDA modules
 
-1. **Edge discovery:** instrument-level candidate predictability, momentum, continuation, mean reversion and directional persistence. Price series use log returns as the primary return representation. Analyze autocorrelation of log returns here.
+1. **Edge discovery:** instrument-level candidate predictability, momentum, continuation, mean reversion and directional persistence. Price series use log returns as the primary return representation. Current expanded grid: lookbacks 1,2,3,5,10,20,40,60,120,240; forward horizons 1,5,20,60; return autocorrelation lags 1,2,3,5,10,20,40,60,120,240. Report tradable assets separately from non-tradable markers.
 2. **Risk profile:** instrument and market-system risk, including volatility, autocorrelation of absolute and squared log returns, volatility clustering, tails, downside behavior, drawdown depth/duration, regime-dependent risk, stress co-movement and unstable diversification.
 3. **Cross-asset relationships:** economically motivated dependencies, asymmetry, nonlinear candidates and stability. Correlations only on exact matching observation intervals.
 4. **Lead/lag:** exploratory lags 1, 2, 3, 5, 10 and 20; target horizons 1, 5 and 20; accumulated moves and reverse direction.
@@ -77,7 +77,7 @@ python scripts/global_macro_research/build_decision_panel.py
 python scripts/global_macro_research/edge_discovery.py
 ```
 
-Expected human report: `docs/research/global_macro_trading/reports/edge_discovery.md`. Machine CSVs stay under `data/gm_dataset/edge_discovery/` and are not committed. User runs local tests/builds; no runtime success is claimed until logs/report are pushed and reviewed. Do not start Risk until Stage 4.1 results are reviewed and its findings/limitations are fixed in the journal.
+Expected human report: `docs/research/global_macro_trading/reports/edge_discovery.md`. Machine CSVs stay under `data/gm_dataset/edge_discovery/` and are not committed. User runs local tests/builds; no runtime success is claimed until logs/report are pushed and reviewed. Do not start Risk until the expanded Stage 4.1 results are reviewed and accepted.
 
 
 
@@ -96,3 +96,19 @@ The existing report was generated before this correction and its momentum N/corr
 ## 2026-12-10 — Stage 4.1 closed; Stage 4.2 Risk authorized
 
 Stage 4.1 report reviewed after interval-pair deduplication and accepted as exploratory descriptive output. Findings and limitations are recorded in `docs/research/global_macro_trading/JOURNAL.md` and `llm_memory/research_agent/CURRENT_STATE.md`. Next active work package: Stage 4.2 Risk, standalone report and calculations. Do not mix risk metrics into the completed Edge report. Do not describe the four candidates as validated edges. No test-suite pass is claimed because no CI run or console log was available.
+
+
+## 2026-12-10 — Expanded Stage 4.1 own-series edge grid
+
+User clarified the taxonomy: 10 tradable asset series (CNYRUB_TOM, IMOEX, RGBI, S&P 500, Nasdaq 100, BTC, ETH, Brent, Gold, Copper) and five non-tradable markers (VIX, DXY, US10Y, US5Y, US13W). The accepted spot/index research representation is intentional; do not impose a futures-contract requirement or frame this as derivatives arbitrage. Yahoo commodity continuous series remain included under VENDOR_CONTINUOUS_ASSUMPTION. CNYRUBF/IMOEXF remain volume proxies.
+
+The first short-window pass was not sufficient for the user's several-days-to-months horizon. Expanded the own-series grid:
+- Lookbacks: 1, 2, 3, 5, 10, 20, 40, 60, 120, 240 observations.
+- Forward horizons: 1, 5, 20, 60 observations.
+- Return autocorrelation lags: 1, 2, 3, 5, 10, 20, 40, 60, 120, 240.
+- Asset and marker findings are explicitly separated in report and CSV.
+- Every asset/marker receives a per-instrument report section, including instruments with no qualifying N>=100 candidate.
+- BTC/ETH weekend predictor deduplication uses exact Friday-to-Sunday and forward target intervals.
+- Decision panel must be rebuilt because H=60 labels are new.
+
+The report must distinguish descriptive association from independent evidence. Adjacent overlapping windows remain dependent even after exact duplicate interval pairs are removed. No p-values, holdout claims, strategy P&L or risk analysis are added to this stage.
