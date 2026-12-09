@@ -391,3 +391,14 @@ Commits:
 - Additional continuity-break coverage: `8721f22e2d67647aab952e3b5e00f21e9d8e8a91`
 
 No local tests or full run have been executed by the agent. Both user runs are invalid and provide no empirical H4/H5/H6 evidence. Next action: pull main, run the focused unittest, then rerun the combined runner. Inspect the next result before any interpretation.
+
+
+## Third H4/H5/H6 debugging checkpoint: regression fixture defect (2026-12-09)
+
+The user ran the focused tests after the decision-panel schema fix. Four tests passed; test_lags_strictly_prior_and_segment_safe failed because the test expected a .04 lag at its fifth date, but its fixture did not actually insert the intended .04 feature row. An earlier attempted fixture extension also reused source_observation_date=2020-01-04 for two different feature records, creating an ambiguous duplicate date.
+
+Corrected the fixture to use unique observation dates: a valid .03 change through 2020-01-04, a continuity-breaking observation at 2020-01-05 with null change, and a valid .04 change from 2020-01-05 to 2020-01-06. The final decision date is 2020-01-08, so the latest source observation is strictly prior. Expanded the assertion to three lags: lag 1 must be .04, lag 2 is null, and lag 3 must also be null because it would cross the continuity break to .03.
+
+Commits: fixture correction c10b097b621d25dea612bcc9204b41d470952d29; explicit cross-break lag assertion 19d12ff9a253d1fbc6f919c7e34678a57b40be2f.
+
+This is a test-fixture correction, not evidence that the full macro lag implementation has passed on the user's actual database. Agent has not run local tests. Next: pull main and rerun the focused unittest; only then proceed to the full runner.
