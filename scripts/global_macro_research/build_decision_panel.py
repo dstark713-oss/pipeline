@@ -296,14 +296,14 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                         for o in between
                     )
                 )
-                if iid in YAHOO_CONTINUOUS_FUTURES:
-                    target_status = "PIT_UNVALIDATED_VENDOR_ROLL"
-                    target_return = target_yield = None
-                elif broken:
+                if broken:
                     target_status = "CONTINUITY_BREAK"
                     target_return = target_yield = None
                 else:
-                    target_status = "OK"
+                    target_status = (
+                        "VENDOR_CONTINUOUS_ASSUMPTION"
+                        if iid in YAHOO_CONTINUOUS_FUTURES else "OK"
+                    )
                     if iid in YIELDS:
                         target_return = None
                         target_yield = (end_obs["close"] - start_obs["close"]) * 10.0
@@ -330,6 +330,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "correlation_policy": "Do not correlate feature changes unless their feature_change_start_date and feature_change_end_date match; otherwise intervals differ. Full-sample correlations are descriptive only, not predictive validation.",
         "target_timing_limitation": "Daily close timestamps differ across markets. All target anchors are strictly after the decision date, but same-date cross-market target closes are not claimed to be synchronized intraday.",
         "execution_policy": "No execution price, slippage, or fill model is implied. Targets are delayed close-to-close research labels, not executable PnL.",
+        "commodity_target_policy": "BRENT_FUT_YAHOO, GOLD_FUT_YAHOO and COPPER_FUT_YAHOO forward targets are available under VENDOR_CONTINUOUS_ASSUMPTION; this is a vendor continuous-series proxy, not verified same-contract returns or validated executable futures PnL.",
         "source_inventory_fingerprint": metadata.get("source_inventory_fingerprint", "UNKNOWN"),
         "calendar_counts": json.dumps(calendar_counts, sort_keys=True),
     }
@@ -439,7 +440,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "- Decision timestamps are a documented daily-bar approximation, not verified historical publication timestamps.",
         "- Same-date target closes across MOEX, US markets and crypto are not synchronized intraday; targets are strictly post-decision but their elapsed clock time differs by market.",
         "- CNYRUBF/IMOEXF are tagged VOLUME_PROXY_ONLY: only volume/turnover fields are exposed; close-price features and price targets are suppressed.",
-        "- Yahoo continuous-futures features are tagged UNVALIDATED_VENDOR_ROLL and their predictive targets are suppressed until roll construction is validated.",
+        "- Yahoo continuous-futures features remain tagged UNVALIDATED_VENDOR_ROLL; forward targets are populated with status VENDOR_CONTINUOUS_ASSUMPTION under the accepted modeling assumption, not represented as verified same-contract returns or executable futures PnL.",
         "- No execution price, slippage, market impact or fill assumptions are included.",
         "- Full-sample correlations are descriptive only. Predictive selection requires time-ordered train/validation/test splits and a holdout not used for hypothesis selection.",
         "",
