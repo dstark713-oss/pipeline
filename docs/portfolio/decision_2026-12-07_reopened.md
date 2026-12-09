@@ -1,3 +1,5 @@
+> **Historical decision record (2026-12-07).** Its holdings snapshot, candidate shortlist and no-fixed-sleeve assumptions are superseded by the user's 2026-12-09 portfolio policy and latest known holdings in `llm_memory/portfolio_agent/CURRENT_STATE.md`. Retained for audit history only.
+
 # Portfolio decision revision — 2026-12-07 (reopened)
 
 Status: first-pass no-trade decision withdrawn as inadequately researched. This is a corrected interim decision, not a new order instruction. Ridge implementation is explicitly out of scope for this pass.
