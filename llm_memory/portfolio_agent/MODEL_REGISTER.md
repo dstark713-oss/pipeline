@@ -1,34 +1,32 @@
 # Model and Quantitative Tool Register
 
-Last updated: 2026-12-01
+Last updated: 2026-12-09.
 
-This register is for quantitative research/models/tools that may inform portfolio management. The former LLM discretionary-trading ensemble and model-role leaderboard are retired.
+This register distinguishes current PM inputs from historical research evidence. Code in the repository does not by itself mean a model is current, validated or live.
 
-## Current availability
+## PM inputs
 
-- Portfolio Management Agent currently has **no ML tools**.
-- Research Agent outputs may be considered where relevant, with their provenance and validation status distinguished.
-- No model is assumed to be live, validated or available merely because it exists in the research repository.
+- **RS selector:** current ranks may be consumed from the user's latest run. Rank is ordinal, not expected return or position size. Verify run date, data cutoff, universe, definition, coverage and joins.
+- **Ridge:** current predictions may be consumed from the user's latest run only after checking model version, target/horizon, prediction date, fold, OOS status and data freshness. Historical OOS evidence ending 2024-10-10 is stale for claims about current predictive performance.
+- **Linear regression and R²:** explicitly permitted by the user as the only technical indicator family. Do not introduce other technical indicators without approval.
+- **Portfolio risk calculations:** use available return histories and transparent calculations for covariance, stress dependence, risk contribution, drawdown and scenario losses. Do not describe a heuristic as an optimizer.
 
-## Evidence requirements for future quantitative models
+## Historical research status
 
-For a model/tool, record:
-- identity, version and implementation;
-- intended task, target, horizon and universe;
-- data provenance, point-in-time rules and snapshot;
-- training/validation protocol, including walk-forward/OOS where relevant;
-- coverage and sample size;
-- predictive metrics, calibration and uncertainty;
-- robustness, subperiod stability, sensitivity and leakage checks;
-- economic assessment only under a defined protocol, including costs and turnover;
-- runtime/operational reliability;
-- deployment status and limitations.
+- RS selector falsification and validation artifacts are maintained under `docs/research/models/results/rs_selector/`.
+- Ridge H20 portfolio and OOS audit artifacts are maintained under `docs/research/models/results/stock_picking/` and `docs/portfolio_management/ridge_oos_audit_2026-12-08.md`.
+- H4/H5/H6 results are in `docs/portfolio/three_hypotheses_2026-12-09.md`. H4 overall verdict: INCONCLUSIVE. H5 did not establish a robust stress-state effect. H6 did not establish incremental BTC/ETH lead-lag value.
+- None of these historical reports is a current trade instruction. Check the latest user-run outputs before acting.
 
-## Evidence policy
+## Evidence requirements
 
-- Keep predictive quality, economic performance, robustness and operational reliability separate.
-- Compare models using comparable samples and protocols where possible.
-- Show uncertainty and sample size.
-- Do not infer model quality from a single metric, backtest, short period or narrative alignment.
-- Do not invent model outputs or imply tools are connected when they are not.
-- No production-eligible or live portfolio ML signal source is recorded for this agent as of 2026-12-01.
+For every quantitative input record:
+- exact artifact/run and dataset cutoff;
+- instrument universe and coverage;
+- method, target and horizon;
+- point-in-time and leakage controls;
+- sample size, uncertainty and stability;
+- costs, slippage, liquidity and execution limitations;
+- current applicability and known failure modes.
+
+Do not invent model outputs, claim tools are connected when they are not, or treat rank as expected return.
