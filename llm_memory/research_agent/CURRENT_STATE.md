@@ -522,3 +522,19 @@ User pushed `commodity_roll_sensitivity.md` generated at 2026-12-09T21:27:45Z (l
 Review found a second reporting issue: forward-label sensitivity was counted once per global calendar decision date. Closed-market dates can map to the exact same start/end commodity target path (e.g. Saturday and Sunday both map Friday close -> Monday close), so the prior Base N values were decision-label counts, not unique target paths, and those repeated outcomes overweighted closed-market intervals in distribution summaries. Fixed in `commodity_roll_sensitivity.py` commit `5fdc24db0631c2fe7c461feee773bce28c98ee28`: forward-label distribution stats now deduplicate identical target paths, while report separately displays calendar decision-label count, unique base/stress paths and unique flagged paths. Added regression test commit `35eb6abbbd5ad59bb910e2edd63f9ac21db18610` for repeated Saturday/Sunday labels. These changes have not been run locally by the agent.
 
 Next user handoff: pull latest main; run `python -m unittest scripts.global_macro_research.tests.test_commodity_roll_sensitivity -v`; regenerate with `python scripts/global_macro_research/commodity_roll_sensitivity.py`; push refreshed report. Daily distribution and exact-interval correlation results from current report remain usable; forward-label tables must be regenerated before interpretation. Sensitivity test does not close actual dated-contract / expiry methodology review. EDA remains paused until each commodity has an explicit accepted disposition.
+
+
+## 2026-12-10 — Processing closed; EDA authorized
+
+The user reviewed the refreshed commodity sensitivity report and explicitly chose to stop further processing work and proceed to EDA. The journal entry in `docs/research/global_macro_trading/JOURNAL.md` is the canonical decision record.
+
+Accepted disposition:
+- Brent/BZ=F, Gold/GC=F and Copper/HG=F remain available for descriptive/exploratory EDA with `UNVALIDATED_VENDOR_ROLL`.
+- Do not claim verified contract identity, same-contract daily returns, predictive validity, carry/roll yield or executable futures P&L.
+- Keep real market shocks in the base sample; outlier flags are sensitivity diagnostics, not deletion instructions.
+- No more commodity roll archaeology, calendar audits or processing changes unless a concrete material defect is found or a later predictive/trading hypothesis depends on validated contract construction.
+- Raw SQLite remains immutable. Existing approved processed dataset and decision panel are the input to EDA.
+
+Next active stage: **Stage 4 EDA**. Produce a compact reproducible descriptive map: coverage/status/age; distributions and tails; exact-interval cross-asset dependence with overlap N; broad-period/rolling volatility and dependence; exploratory lead/lag candidate map. Keep yields in bps, volume proxies out of price analysis, and crypto weekend cumulative return separate from ordinary daily return. No significance fishing, model selection, strategy ranking, parameter search or backtest in EDA. Output should identify economically plausible candidates for explicit Stage 5 hypotheses.
+
+User runs local scripts and pushes generated reports. Agent reviews source/report; do not claim local tests or calculations were run by the agent.
