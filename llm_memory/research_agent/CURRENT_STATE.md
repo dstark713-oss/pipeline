@@ -1,6 +1,35 @@
 # Current Research State
 
-**As of:** 2026-12-08
+**As of:** 2026-12-09
+
+## Active checkpoint: H4/H5/H6 combined hypothesis pass (2026-12-09)
+
+The user approved implementing all three tests in one bounded run. Canonical implementation:
+- Runner: `scripts/portfolio/run_three_hypotheses.py`
+- Regression tests: `scripts/portfolio/test_three_hypotheses.py`
+- Design and deterministic gates: `docs/portfolio/THREE_HYPOTHESES_DESIGN_2026-12-09.md`
+- Human output: `docs/portfolio/three_hypotheses_2026-12-09.md`
+- Machine output: `data/portfolio_research/three_hypotheses_2026-12-09.json` (Git-ignored)
+
+Approved tests:
+- **H4:** Ridge Target B/H20 TOP10 with PIT TOP50 trailing-volatility top-quintile exclusion. Compare baseline, filtered strategy with residual SBMM cash, and filtered full-exposure control. Include wf1-wf4 and consume `final_lockbox` as explicitly authorized; it is no longer an untouched holdout.
+- **H5:** predefined VIX + US10Y stress state against forward H1/H5/H20 returns for the seven specified global/MOEX series; HAC, block bootstrap and Holm adjustment.
+- **H6:** incremental BTC/ETH lags 1-3 over own-market/VIX/US10Y baseline, H1/H5, four chronological OOS blocks, train-only scaling, target-end-date purge, HAC, bootstrap and Holm.
+
+First user run stopped in H4 report assembly with `AttributeError: 'DataFrame' object has no attribute 'exposure'`. Root cause: vectorized daily aggregation retained `n_kept` but did not materialize `exposure`, while fold reporting still referenced `z.exposure`. Fixed by defining vectorized exposure as `n_kept / 10` immediately after aggregation and using `1 - exposure` for the residual SBMM sleeve. Added `test_exposure_matches_vectorized_h4_kept_names`.
+
+Fix commits:
+- Runner: `2ad33824574479abd59f29080421d5f7d0f52a8b`
+- Regression test: `2120c9627f5ae4ab92410b9bb547fed9292e6662`
+
+Status: source-level fix committed and inspected. The user's first run is **BLOCKED**, not a research result. Agent has not run the local full test suite or the local Parquet/SQLite research pass. Do not claim runtime verification. Next action: user pulls latest main, reruns the unit tests and combined runner, then shares the new report/error. Do not redesign or rerun yesterday's rejected hypotheses.
+
+Commands:
+```powershell
+python -m unittest scripts.portfolio.test_three_hypotheses -v
+if ($LASTEXITCODE -eq 0) { python scripts/portfolio/run_three_hypotheses.py }
+```
+
 
 ## Active operational object
 
