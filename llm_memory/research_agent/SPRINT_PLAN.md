@@ -1,8 +1,8 @@
-# Sprint plan: close data audit and build processed macro dataset
+# Sprint plan: Stage 4 global macro EDA
 
-**Checkpoint:** 2026-12-08  
-**Status:** planned; no processing code or local SQLite changes have been made.  
-**Sprint boundary:** close the data-quality audit, then process the already downloaded history. Do not start EDA or hypothesis testing in this sprint.
+**Checkpoint:** 2026-12-10  
+**Status:** active; processing and commodity roll review closed for this research cycle.  
+**Sprint boundary:** descriptive/exploratory EDA on the accepted decision panel. Do not reopen data processing without a concrete material defect.
 
 ## Sprint outcome
 
