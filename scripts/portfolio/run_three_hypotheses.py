@@ -296,9 +296,10 @@ def render(r):
         L += [f"- Folds: {', '.join(a['folds_included'])}.",f"- Lockbox: {a['lockbox_policy']}",
           "- Remove Ridge TOP10 names in the highest 20% realized-volatility rank of the date's PIT TOP50. Cash filter retains original 10% weights; full filter renormalizes survivors.",
           "","| Fold | Dates | Non-overlap H20 | Baseline mean | Cash-filter mean | Full-filter mean | Exposure | Base Sharpe | Cash Sharpe | Full Sharpe | Baseline MDD | Cash MDD | Full MDD | Verdict |",
-          "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+          "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+        L.append(f"- H4 overall gate: **{a['verdict']}**.")
         for x in a["results"]:
-            L.append(f"| {x['fold']} | {x['n_dates']} | {x['nonoverlap_periods']} | {x['baseline_mean_h20']:.3%} | {x['filtered_cash_mean_h20']:.3%} | {x['filtered_full_mean_h20']:.3%} | {x['mean_exposure']:.1%} | {x['mdd_baseline']:.1%} | {x['mdd_filtered_cash']:.1%} | {x['mdd_filtered_full']:.1%} |")
+            L.append(f"| {x['fold']} | {x['n_dates']} | {x['nonoverlap_periods']} | {x['baseline_mean_h20']:.3%} | {x['filtered_cash_mean_h20']:.3%} | {x['filtered_full_mean_h20']:.3%} | {x['mean_exposure']:.1%} | {x['baseline_sharpe']:.3f} | {x['cash_sharpe']:.3f} | {x['full_sharpe']:.3f} | {x['mdd_baseline']:.1%} | {x['mdd_filtered_cash']:.1%} | {x['mdd_filtered_full']:.1%} | {x['verdict']} |")
         for x in a["results"]:
             s=x["cash_minus_baseline"];b=x["bootstrap"]
             L.append(f"- {x['fold']} cash-minus-baseline: {s['mean']:.3%}; HAC CI [{s['lower']:.3%}, {s['upper']:.3%}], block bootstrap [{b['lower']:.3%}, {b['upper']:.3%}].")
@@ -306,13 +307,13 @@ def render(r):
       "","| Market | H | N stress | N control | Mean stress | Mean control | Difference | HAC CI | Holm p | Verdict |",
       "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for x in r["h5_macro_state"].get("results",[]):
-        if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | — | — | — | — | — |")
+        if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | — | — | — | — | — | — |")
         else:L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | {x['mean_state']:.3%} | {x['mean_control']:.3%} | {x['difference']:.3%} | [{x['lower']:.3%}, {x['upper']:.3%}] | {x['holm_p']:.4f} | {x['verdict']} |")
     L += ["","## H6 — BTC/ETH lead-lag","",r["h6_crypto_lead_lag"].get("model",""),
       "","| Target | H | OOS N | Folds | RMSE base | RMSE extended | Δ OOS R² | MSE improvement | HAC CI | Holm p | Verdict |",
       "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for x in r["h6_crypto_lead_lag"].get("results",[]):
-        if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x.get('n',0)} | 0 | — | — | — | — | — | — |")
+        if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x.get('n',0)} | 0 | — | — | — | — | — | — | — |")
         else:
             s=x["mse_improvement"];L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_oos']} | {x['folds']} | {x['rmse_base']:.5f} | {x['rmse_extended']:.5f} | {x['delta_oos_r2']:.5f} | {s['mean']:.8f} | [{s['lower']:.8f}, {s['upper']:.8f}] | {x['holm_p']:.4f} | {x['verdict']} |")
     L += ["","## Limitations",""]+["- "+x for x in r["limitations"]]+["",
