@@ -51,6 +51,7 @@ class DecisionPanelTests(unittest.TestCase):
             ("ETHUSDT_SPOT","2020-01-03",100.0,"USABLE","OK",None,0),
             ("ETHUSDT_SPOT","2020-01-04",110.0,"USABLE","OK","2020-01-03",0),
             ("ETHUSDT_SPOT","2020-01-05",121.0,"USABLE","OK","2020-01-04",0),
+            ("ETHUSDT_SPOT","2020-01-06",200.0,"USABLE","OK","2020-01-05",0),
             ("SP500_INDEX","2020-01-01",100.0,"USABLE","OK",None,0),
             ("SP500_INDEX","2020-01-02",101.0,"USABLE","OK","2020-01-01",0),
             ("SP500_INDEX","2020-01-03",102.0,"USABLE","OK","2020-01-02",0),
@@ -134,7 +135,8 @@ class DecisionPanelTests(unittest.TestCase):
 
             conn = sqlite3.connect(output)
             row = conn.execute("""
-                SELECT feature_return, feature_change_start_date, feature_change_end_date,
+                SELECT source_observation_date, feature_close,
+                       feature_return, feature_change_start_date, feature_change_end_date,
                        crypto_weekend_return, crypto_weekend_start_date,
                        crypto_weekend_end_date, crypto_weekend_interval_days,
                        crypto_weekend_status
@@ -143,13 +145,14 @@ class DecisionPanelTests(unittest.TestCase):
             """).fetchone()
             conn.close()
 
+            # The Monday-labelled close (200) is not available at 00:05 UTC.
+            self.assertEqual(row[:2], ("2020-01-05", 121.0))
             # Ordinary daily return remains Sunday's Saturday-to-Sunday move (+10%).
-            self.assertAlmostEqual(row[0], 0.1)
-            self.assertEqual(row[1:3], ("2020-01-04", "2020-01-05"))
-            # The separate weekend feature captures Friday-to-Sunday (+21%),
-            # with no Monday candle or future observation entering the feature.
-            self.assertAlmostEqual(row[3], 0.21)
-            self.assertEqual(row[4:8], ("2020-01-03", "2020-01-05", 3, "OK"))
+            self.assertAlmostEqual(row[2], 0.1)
+            self.assertEqual(row[3:5], ("2020-01-04", "2020-01-05"))
+            # The separate weekend feature captures Friday-to-Sunday (+21%).
+            self.assertAlmostEqual(row[5], 0.21)
+            self.assertEqual(row[6:10], ("2020-01-03", "2020-01-05", 3, "OK"))
 
     def test_calendar_does_not_call_weekday_absence_a_holiday(self):
         with tempfile.TemporaryDirectory() as tmp:
