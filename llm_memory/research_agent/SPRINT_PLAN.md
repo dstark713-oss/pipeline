@@ -219,3 +219,20 @@ This section supersedes earlier sprint instructions that still describe audit/pr
 The decision panel is **not yet accepted for EDA** because Monday crypto features lack a separate cumulative weekend return from the last ordinary trading-day close (normally Friday) to the latest fully completed weekend close. Implement this as an additional feature with exact interval start/end dates; retain the existing daily return unchanged. Ensure only candles completed before the Monday 00:05 UTC decision are included. Add a regression test for the expected cumulative return and interval endpoints, regenerate `decision_panel_report.md`, and have the agent review the pushed report.
 
 After that focused fix, if the report confirms the feature and no new material issue appears, accept the panel for EDA. Do not create further calendar archaeology or data-quality gates without a concrete defect. The agent has not executed local tests or the user's local SQLite pipeline.
+
+ 
+## Handoff override: crypto weekend feature implemented (2026-12-10)
+
+This supersedes the prior "Monday crypto feature blocker" handoff. The separate Monday Friday-to-Sunday BTC/ETH return is now implemented and covered by a regression test, including strict exclusion of the Monday-labelled close. The ordinary daily return is unchanged.
+
+User action:
+1. Pull latest `main`.
+2. Run:
+   ```bash
+   python -m unittest scripts.global_macro_research.tests.test_build_decision_panel -v
+   python -m unittest discover -s scripts/global_macro_research/tests -v
+   python scripts/global_macro_research/build_decision_panel.py
+   ```
+3. Push the regenerated `docs/research/global_macro_trading/reports/decision_panel_report.md`.
+
+Agent action: review the refreshed report's weekend feature counts/statuses, confirm no lookahead and confirm ordinary daily return remains separate. If clean, close panel preparation and start EDA immediately. Do not reopen historical calendar or data-quality audits absent a concrete new defect. No tests or local processing have been run by the agent.
