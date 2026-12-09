@@ -449,3 +449,19 @@ First pass is descriptive and hypothesis-generating, not a predictive test or st
 5. Exploratory lead/lag patterns may be surfaced as candidates only; no significance claims, parameter optimization, or strategy conclusions in EDA.
 
 Keep semantic classes separate: price/return series; yield levels and bps changes; VIX/DXY context; crypto weekend cumulative return as a distinct Monday feature; CNYRUBF/IMOEXF volume-only proxies; Brent/Gold/Copper vendor continuous futures as descriptive-only pending roll validation. Full-sample correlations remain descriptive. Any predictive hypothesis must be specified later with chronological splits and a genuinely untouched holdout, or disclose that adaptive reuse has consumed it.
+
+
+## 2026-12-10 — EDA paused; commodity roll validation restored as a processing gate
+
+Correction to the prior EDA handoff: the Research Agent incorrectly demoted Brent/Gold/Copper roll validation to a descriptive-only caveat. The user explicitly requires completing the agreed processing stage, not dropping a quality gate because of sprint stress. EDA design must wait until the commodity continuous-series review is completed and the entire processed universe is accepted.
+
+The existing diagnostic report `docs/research/global_macro_trading/reports/data_quality_diagnostics.md` lists 12 Brent, 8 Gold and 4 Copper robust close-return candidates. The 8-MAD/IQR detector identifies review candidates only; it cannot label a move as a roll. The report itself states Yahoo rows do not carry underlying contract identity.
+
+Initial external cross-checks:
+- Brent 2026-03-31 to 2026-04-01: Yahoo series 118.35 -> 101.16 (-14.52%). Reuters reports the expiring May Brent contract settled 118.35 on 31 March while June futures settled 103.97; this is strong evidence of a front-contract transition across a large term-structure spread. Treat as a contract-roll/roll-yield boundary, not a same-contract daily return and not an arbitrary bad tick. Official ICE contract specifications/expiry schedule establish the contract expiry framework. Sources reviewed: Reuters 2026-03-31 report; ICE Brent expiry page; Yahoo BZ=F history.
+- Gold 2026-01-29 to 2026-01-30 (-10.78%): corroborated as a genuine broad precious-metals selloff; Reuters reports COMEX February gold settlement fell 11.4% on 30 Jan after the record peak. Do not mask as a roll based on outlier magnitude alone.
+- Copper 2025-07-07 to 2025-07-08 (+13.25%) and 2025-07-30 to 2025-07-31 (-22.25%): corroborated as genuine COMEX price moves around US tariff announcements/clarifications. S&P Global and Argus describe the July rally and subsequent >20% fall. Do not mask as rolls.
+
+This is only a first event cross-check, not closure of the roll audit. Remaining candidates and all recurring roll boundaries still need systematic review. The key distinction is between (a) same-contract market return, (b) transition from expiring to next contract / term-structure roll yield, (c) genuine event-driven market shock, and (d) bad or unexplained vendor data. Do not automatically delete, winsorize or adjust candidate returns.
+
+Next: inspect the full 12/8/4 candidate set, compare candidate dates against official expiry calendars and independent spot/contract references where available, inspect volume changes and repeated calendar patterns, and establish what Yahoo BZ=F/GC=F/HG=F actually encode. Where contract identity/roll schedule cannot be independently reconstructed, explicitly document the limitation and decide whether to retain raw vendor series as unadjusted front-month proxies, construct a validated series from individual contracts, or exclude only the affected intervals. Keep raw SQLite immutable. Regenerate processing/panel only after the policy is encoded and tested. Do not begin EDA design until this gate is closed.
