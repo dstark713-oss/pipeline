@@ -15,9 +15,25 @@ PROCESSED_DEFAULT = ROOT / "data/gm_dataset/global_macro_processed.sqlite"
 PANEL_DEFAULT = ROOT / "data/gm_dataset/global_macro_decision_panel.sqlite"
 REPORT_DEFAULT = ROOT / "docs/research/global_macro_trading/reports/edge_discovery.md"
 OUTPUT_DEFAULT = ROOT / "data/gm_dataset/edge_discovery"
-LOOKBACKS = (1, 2, 3, 5, 10, 20)
-HORIZONS = (1, 5, 20)
-LAGS = (1, 2, 3, 5, 10, 20)
+LOOKBACKS = (1, 2, 3, 5, 10, 20, 40, 60, 120, 240)
+HORIZONS = (1, 5, 20, 60)
+LAGS = (1, 2, 3, 5, 10, 20, 40, 60, 120, 240)
+TRADABLE_ASSET_IDS = {
+    "CNYRUB_TOM", "IMOEX", "RGBI", "SP500_INDEX", "NASDAQ100_INDEX",
+    "BTCUSDT_SPOT", "ETHUSDT_SPOT", "BRENT_FUT_YAHOO",
+    "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO",
+}
+NONTRADABLE_MARKER_IDS = {"VIX", "DXY", "US10Y", "US5Y", "US13W"}
+
+
+def instrument_group(instrument_id):
+    if instrument_id in TRADABLE_ASSET_IDS:
+        return "tradable_asset"
+    if instrument_id in NONTRADABLE_MARKER_IDS:
+        return "nontradable_marker"
+    if instrument_id in VOLUME_PROXIES:
+        return "volume_proxy"
+    raise ValueError(f"Instrument has no explicit research group: {instrument_id}")
 YIELDS = {"US10Y", "US5Y", "US13W"}
 VOLUME_PROXIES = {"CNYRUBF", "IMOEXF"}
 VALID_TARGETS = {"OK", "VENDOR_CONTINUOUS_ASSUMPTION"}
@@ -199,8 +215,12 @@ def run(processed_db, panel_db, output_dir, report_path):
                    target_return, target_yield_change_bps
             FROM forward_targets ORDER BY instrument_id, decision_date, horizon_observations
         """)]
+        panel_horizons = list(panel.execute(
+            "SELECT DISTINCT horizon_observations FROM forward_targets"
+        ))
         weekends = [dict(r) for r in panel.execute("""
-            SELECT decision_date, instrument_id, crypto_weekend_return, crypto_weekend_status
+            SELECT decision_date, instrument_id, crypto_weekend_return,
+                   crypto_weekend_start_date, crypto_weekend_end_date, crypto_weekend_status
             FROM features WHERE instrument_id IN ('BTCUSDT_SPOT','ETHUSDT_SPOT')
         """)]
     finally:
@@ -211,6 +231,13 @@ def run(processed_db, panel_db, output_dir, report_path):
         by_instrument.setdefault(row["instrument_id"], []).append(row)
     target_map = {(r["instrument_id"], r["decision_date"], int(r["horizon_observations"])): r for r in targets}
     weekend_map = {(r["instrument_id"], r["decision_date"]): r for r in weekends}
+    available_horizons = {int(r[0]) for r in panel_horizons}
+    missing_horizons = set(HORIZONS) - available_horizons
+    if missing_horizons:
+        raise RuntimeError(
+            f"Decision panel lacks required horizons {sorted(missing_horizons)}. "
+            "Rebuild it with the current build_decision_panel.py first."
+        )
 
     acf_rows, momentum_rows, universe_rows = [], [], []
     status_counts = {}
@@ -222,10 +249,12 @@ def run(processed_db, panel_db, output_dir, report_path):
         usable = [r for r in rows if r["status"] == "USABLE" and r["close"] is not None]
         if len(usable) < 3:
             continue
+        group = instrument_group(iid)
         values, dates, segments = return_series(rows, iid)
-        acf_rows.extend(acf_table(iid, values, segments))
+        acf_rows.extend({**r, "instrument_group": group} for r in acf_table(iid, values, segments))
         universe_rows.append({
             "instrument_id": iid,
+            "instrument_group": group,
             "description": instrument["description"],
             "series_type": "yield_change_bps" if iid in YIELDS else "log_return",
             "usable_closes": len(usable),
@@ -266,6 +295,7 @@ def run(processed_db, panel_db, output_dir, report_path):
                 xs, ys = deduplicate_pairs(xs, ys, interval_keys)
                 momentum_rows.append({
                     "instrument_id": iid,
+                    "instrument_group": group,
                     "predictor": "trailing_yield_change_bps" if iid in YIELDS else "trailing_log_return",
                     "lookback_observations": lookback,
                     "target": "forward_yield_change_bps" if iid in YIELDS else "forward_log_return",
@@ -275,7 +305,7 @@ def run(processed_db, panel_db, output_dir, report_path):
 
         if iid in {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}:
             for horizon in HORIZONS:
-                xs, ys = [], []
+                xs, ys, interval_keys = [], [], []
                 for day in decision_dates:
                     w = weekend_map.get((iid, day))
                     target = target_map.get((iid, day, horizon))
@@ -287,8 +317,14 @@ def run(processed_db, panel_db, output_dir, report_path):
                     if simple is not None and simple > -1:
                         xs.append(float(np.log1p(w["crypto_weekend_return"])))
                         ys.append(float(np.log1p(simple)))
+                        interval_keys.append((
+                            w["crypto_weekend_start_date"], w["crypto_weekend_end_date"],
+                            target["target_start_date"], target["target_end_date"],
+                        ))
+                xs, ys = deduplicate_pairs(xs, ys, interval_keys)
                 momentum_rows.append({
                     "instrument_id": iid,
+                    "instrument_group": group,
                     "predictor": "separate_monday_friday_sunday_log_return",
                     "lookback_observations": "FRI_SUN",
                     "target": "forward_log_return",
@@ -296,66 +332,92 @@ def run(processed_db, panel_db, output_dir, report_path):
                     **association(xs, ys),
                 })
 
-    acf_cols = ["instrument_id", "series_type", "lag_observations", "n_pairs", "autocorrelation"]
-    mom_cols = ["instrument_id", "predictor", "lookback_observations", "target",
+    acf_cols = ["instrument_id", "instrument_group", "series_type", "lag_observations", "n_pairs", "autocorrelation"]
+    mom_cols = ["instrument_id", "instrument_group", "predictor", "lookback_observations", "target",
                 "target_horizon_observations", "n", "pearson", "spearman",
                 "sign_agreement", "sign_reversal"]
-    universe_cols = ["instrument_id", "description", "series_type", "usable_closes",
+    universe_cols = ["instrument_id", "instrument_group", "description", "series_type", "usable_closes",
                      "return_observations", "first_return_date", "last_return_date"]
     output_dir.mkdir(parents=True, exist_ok=True)
     write_csv(output_dir / "edge_autocorrelation.csv", acf_rows, acf_cols)
     write_csv(output_dir / "edge_momentum_forward.csv", momentum_rows, mom_cols)
     write_csv(output_dir / "edge_instrument_universe.csv", universe_rows, universe_cols)
 
-    ranked = sorted(
-        [r for r in momentum_rows if r["n"] >= 100 and r["spearman"] is not None],
-        key=lambda r: abs(r["spearman"]), reverse=True
+    eligible = [r for r in momentum_rows if r["n"] >= 100 and r["spearman"] is not None]
+    groups = (
+        ("tradable_asset", "Tradable asset series"),
+        ("nontradable_marker", "Non-tradable markers"),
     )
     lines = [
-        "# Stage 4.1 — Instrument-level edge discovery", "",
+        "# Stage 4.1 — Instrument-level edge discovery (expanded horizons)", "",
         f"- Generated UTC: {datetime.now(timezone.utc).isoformat()}",
         f"- Instruments analyzed: {len(universe_rows)}",
-        "- Scope: univariate instrument behavior and self-predictability only.",
-        "- Price series use log returns; rates/yields use changes in basis points.",
-        "- No risk statistics, cross-asset correlations, cross-instrument lead/lag, regime analysis, p-values or backtests.",
+        "- Primary question: does an instrument's own past movement predict its own future movement?",
+        "- Tradable asset series and non-tradable markers are reported separately and never ranked in one combined list.",
+        "- Accepted research convention: spot/index proxy series are valid research representations for the asset; this is not a derivatives-arbitrage or contract-execution study.",
+        "- Commodity series remain Yahoo vendor continuous proxies under VENDOR_CONTINUOUS_ASSUMPTION.",
+        "- Price series use log returns; yield markers use changes in basis points.",
+        "- No risk statistics, cross-asset dependencies, lead/lag, regimes, significance tests or backtests are included.",
         "", "## Method", "",
-        "- Return autocorrelation: lags 1, 2, 3, 5, 10 and 20 usable observations; no crossing continuity breaks.",
-        "- Trailing cumulative movement: 1, 2, 3, 5, 10 and 20 observations versus forward horizons 1, 5 and 20.",
-        "- Price targets are converted from simple to log returns. Yield targets remain in basis points.",
-        "- Pearson/Spearman association and sign agreement/reversal are descriptive only, not significance tests.",
-        "- Repeated calendar decision labels mapping to the same predictor and target observation intervals are deduplicated before association statistics.",
-        "- Commodity targets are included only with status VENDOR_CONTINUOUS_ASSUMPTION.",
-        "- BTC/ETH Monday Friday-to-Sunday return is a separate predictor, never merged into daily returns.",
-        "- Volume proxies CNYRUBF/IMOEXF are excluded.",
-        "", "## Candidate momentum relationships", "",
-        "Compact descriptive shortlist (N >= 100), sorted by absolute Spearman correlation. Not a significance ranking.",
-        "",
-        "| Instrument | Predictor | Lookback | Target | Horizon | N | Pearson | Spearman | Agree | Reverse |",
-        "| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"- Lookbacks (usable-observation intervals): {', '.join(map(str, LOOKBACKS))}.",
+        f"- Forward horizons (usable observations after decision): {', '.join(map(str, HORIZONS))}.",
+        f"- Return autocorrelation lags: {', '.join(map(str, LAGS))}.",
+        "- A lookback of 240 uses 241 usable closes and measures the cumulative move between the endpoints.",
+        "- Pearson/Spearman association, sign continuation and reversal rates are descriptive. No p-values are computed.",
+        "- Repeated decision labels with identical predictor and target intervals are deduplicated. Adjacent overlapping but non-identical intervals remain dependent; N is not an independent-sample count.",
+        "- BTC/ETH Monday Friday-to-Sunday return remains a separate predictor and is deduplicated by exact weekend and target intervals.",
+        "- CNYRUBF/IMOEXF volume proxies are excluded from price prediction.",
+        "", "## Instrument inventory", "",
+        "| Group | Instrument | Series | Usable closes | Return observations | First | Last |",
+        "| --- | --- | --- | ---: | ---: | --- | --- |",
     ]
-    for r in ranked[:40]:
-        fmt = lambda x: "" if x is None else f"{x:.4f}"
+    for r in universe_rows:
         lines.append(
-            f"| {r['instrument_id']} | {r['predictor']} | {r['lookback_observations']} | "
-            f"{r['target']} | {r['target_horizon_observations']} | {r['n']} | "
-            f"{fmt(r['pearson'])} | {fmt(r['spearman'])} | {fmt(r['sign_agreement'])} | {fmt(r['sign_reversal'])} |"
+            f"| {r['instrument_group']} | {r['instrument_id']} | {r['series_type']} | "
+            f"{r['usable_closes']} | {r['return_observations']} | "
+            f"{r['first_return_date']} | {r['last_return_date']} |"
         )
-    lines += ["", "## Return autocorrelation", "",
-              "| Instrument | Series | Lag | N pairs | Autocorrelation |",
-              "| --- | --- | ---: | ---: | ---: |"]
+    for group, heading in groups:
+        lines += ["", f"## {heading}", "",
+                  "Best five descriptive configurations per instrument (N ≥ 100), sorted by absolute Spearman. Full grid is in the machine CSV.", ""]
+        for instrument in sorted({r["instrument_id"] for r in eligible if r["instrument_group"] == group}):
+            selected = sorted(
+                [r for r in eligible if r["instrument_group"] == group and r["instrument_id"] == instrument],
+                key=lambda r: abs(r["spearman"]), reverse=True
+            )[:5]
+            if not selected:
+                lines += [f"### {instrument}", "", "No configuration reached N ≥ 100.", ""]
+                continue
+            lines += [f"### {instrument}", "",
+                      "| Predictor | Lookback | Horizon | N | Pearson | Spearman | Agree | Reverse |",
+                      "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+            for r in selected:
+                fmt = lambda x: "" if x is None else f"{x:.4f}"
+                lines.append(
+                    f"| {r['predictor']} | {r['lookback_observations']} | "
+                    f"{r['target_horizon_observations']} | {r['n']} | "
+                    f"{fmt(r['pearson'])} | {fmt(r['spearman'])} | "
+                    f"{fmt(r['sign_agreement'])} | {fmt(r['sign_reversal'])} |"
+                )
+            lines.append("")
+    lines += ["## Return autocorrelation", "",
+              "Autocorrelation of log returns (assets) or basis-point changes (yield markers).",
+              "",
+              "| Group | Instrument | Series | Lag | N pairs | Autocorrelation |",
+              "| --- | --- | --- | ---: | ---: | ---: |"]
     for r in acf_rows:
         value = "" if r["autocorrelation"] is None else f"{r['autocorrelation']:.4f}"
-        lines.append(f"| {r['instrument_id']} | {r['series_type']} | {r['lag_observations']} | {r['n_pairs']} | {value} |")
-    lines += ["", "## Instrument series", "",
-              "| Instrument | Series | Usable closes | Returns | First return | Last return |",
-              "| --- | --- | ---: | ---: | --- | --- |"]
-    for r in universe_rows:
-        lines.append(f"| {r['instrument_id']} | {r['series_type']} | {r['usable_closes']} | {r['return_observations']} | {r['first_return_date']} | {r['last_return_date']} |")
+        lines.append(
+            f"| {r['instrument_group']} | {r['instrument_id']} | {r['series_type']} | "
+            f"{r['lag_observations']} | {r['n_pairs']} | {value} |"
+        )
     lines += ["", "## Interpretation boundary", "",
-              "- These are exploratory candidates, not validated edges or causal findings.",
+              "- This is an exploratory map of own-series predictability, not a validated trading edge or causal result.",
               "- The full historical sample has been viewed; this is not independent holdout evidence.",
-              "- Commodity results rely on VENDOR_CONTINUOUS_ASSUMPTION, not verified same-contract returns or executable futures P&L.",
-              "- Risk, cross-asset dependence, lead/lag and regimes belong to later modules.",
+              "- Cash/index/spot series are intentionally accepted as research proxies for the corresponding tradable asset. No futures-vs-spot equivalence or derivatives arbitrage is being claimed.",
+              "- Commodity results rely on VENDOR_CONTINUOUS_ASSUMPTION; their vendor roll construction is not verified.",
+              "- Adjacent overlapping lookback/target intervals induce dependence. The reported N is a count of unique interval pairs, not independent observations.",
+              "- Markers are not trading targets in this module. Their own-series persistence is reported separately; using markers to predict assets belongs to cross-asset/lead-lag modules.",
               "", "## Machine outputs", "",
               "- data/gm_dataset/edge_discovery/edge_autocorrelation.csv",
               "- data/gm_dataset/edge_discovery/edge_momentum_forward.csv",
