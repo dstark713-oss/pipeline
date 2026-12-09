@@ -85,31 +85,32 @@ def h4(panel,close,calendar):
     if p.empty:return {"status":"BLOCKED","reason":"No Ridge Target B H20 predictions"}
     t=build_targets(panel,close,calendar,horizons=(20,))[["formation_date","secid","forward_log_return"]]
     rv=close.pct_change(fill_method=None).rolling(60,min_periods=60).std()*np.sqrt(252)
-    cohorts={d:g.secid.astype(str).str.upper().tolist() for d,g in panel.groupby("tradedate",sort=False)}
-    volrows=[]
-    for d,names in cohorts.items():
-        if d not in rv.index:continue
-        cols=[n for n in names if n in rv.columns]
-        v=rv.loc[d,cols].dropna()
-        if len(v)>=20:
-            ranks=v.rank(pct=True)
-            volrows.extend((d,n,float(ranks[n])) for n in v.index)
-    vol=pd.DataFrame(volrows,columns=["formation_date","secid","vol_pct"])
+    members=panel[["tradedate","secid"]].drop_duplicates().rename(columns={"tradedate":"formation_date"})
+    rvlong=rv.rename_axis(index="formation_date",columns="secid").stack().rename("rv60").reset_index()
+    vol=members.merge(rvlong,on=["formation_date","secid"],how="inner",validate="one_to_one")
+    vol["vol_pct"]=vol.groupby("formation_date")["rv60"].rank(pct=True)
+    counts=vol.groupby("formation_date")["secid"].transform("count")
+    vol=vol.loc[counts.ge(20),["formation_date","secid","vol_pct"]]
+    p=p.sort_values(["fold_id","formation_date","prediction","secid"],
+                    ascending=[True,True,False,True],kind="mergesort")
+    p=p.drop_duplicates(["fold_id","formation_date","secid"])
+    p["_rank"]=p.groupby(["fold_id","formation_date"]).cumcount()
+    p=p.loc[p["_rank"].lt(10)].drop(columns="_rank")
+    g=p.merge(t,on=["formation_date","secid"],how="left",validate="one_to_one")
+    g=g.merge(vol,on=["formation_date","secid"],how="left",validate="one_to_one")
+    g=g.dropna(subset=["forward_log_return","vol_pct"])
+    g["simple_return"]=np.expm1(g["forward_log_return"].astype(float))
+    g["kept"]=g["vol_pct"].le(.80)
+    g["cash_piece"]=g["simple_return"].where(g["kept"],0.0)
+    g["full_piece"]=g["simple_return"].where(g["kept"])
+    daily=g.groupby(["fold_id","formation_date"],sort=True).agg(
+        n_top10=("simple_return","count"),n_kept=("full_piece","count"),
+        base=("simple_return","mean"),cash=("cash_piece",lambda x:x.sum()/10.0),
+        full=("full_piece","mean")).reset_index()
+    daily=daily.loc[daily["n_top10"].ge(8)].copy()
     fold_results=[]
-    for fold,g in p.groupby("fold_id",sort=True):
-        g=g.sort_values(["formation_date","prediction","secid"],ascending=[True,False,True],kind="mergesort")
-        g=g.drop_duplicates(["formation_date","secid"]).groupby("formation_date",sort=True).head(10)
-        g=g.merge(t,on=["formation_date","secid"],how="left",validate="one_to_one").merge(vol,on=["formation_date","secid"],how="left",validate="one_to_one")
-        g=g.dropna(subset=["forward_log_return","vol_pct"])
-        rows=[]
-        for d,x in g.groupby("formation_date",sort=True):
-            if len(x)<8:continue
-            kept=x.loc[x.vol_pct<=.80]; sr=np.expm1(x.forward_log_return.to_numpy(float))
-            kr=np.expm1(kept.forward_log_return.to_numpy(float))
-            base=float(sr.mean()); cash=float(kr.sum()/10); full=float(kr.mean()) if len(kr) else np.nan
-            rows.append((d,base,cash,full,len(kept)/10))
-        if not rows:continue
-        z=pd.DataFrame(rows,columns=["date","base","cash","full","exposure"])
+    for fold,z in daily.groupby("fold_id",sort=True):
+        z=z.rename(columns={"formation_date":"date"}).copy()
         dif=z.cash-z.base; stat=nw(dif); bs=boot(dif,SEED+len(fold_results))
         pos=pd.Series(np.arange(len(calendar)),index=calendar); z["pos"]=z.date.map(pos)
         z=z.dropna(subset=["pos"]).sort_values("pos"); keep=[]; last=-10**9
