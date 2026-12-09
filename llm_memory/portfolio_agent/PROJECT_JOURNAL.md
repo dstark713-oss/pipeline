@@ -64,3 +64,21 @@
 - User successfully rebuilt the Top-50 PIT panel from the corrected adjusted database. Build covered 2005-01-01 through 2026-12-08: 203,953 panel/membership rows, 5,501 dates and 215 tickers. All validations passed, including unique date-ticker keys, strict prior-session ranking, top-N limit, no excluded tickers, no infinities and no forward fill. The build did not modify raw or adjusted SQLite.
 - Data checkpoint: T split correction and PIT panel rebuild are complete. The next Portfolio Management task is deterministic optimal position sizing. Use the completed PIT panel and available price history to develop a reproducible target-weight method for the whole capital pool, including SBMM and SBLB. The design must connect conservative edge estimates and uncertainty to covariance, dependence, stress losses, concentration, liquidity, leverage, collateral and the user's drawdown constraints. No equal-weight, fixed-percentage, fixed-tranche or rank-to-weight defaults. Specify the objective, inputs, constraints, validation and deliverables; surface missing inputs rather than inventing them. Obtain user approval for the construction/test design before implementation and for any resulting allocation change.
 - Role calibration: PM agent's primary deliverable is a portfolio decision/recommendation, not pipeline maintenance. Interpret research outputs through investment map, timing, opportunity cost and sizing; maintain 20–30 minute routine reviews; deep research must be bounded and decision-linked. Be proactive in opportunity discovery while separating research aggression from risk aggression.
+
+
+## 2026-12-09 — Portfolio Agent operating model reset
+
+User approved a seven-stage live portfolio decision cycle, explicitly separate from Research Agent sprints. The full cycle has a hard 90-minute ceiling.
+
+- Stage 0: establish a working macro-state document from approved global macro research.
+- Stage 1: check global macro for changes; update the working document only when material changes exist.
+- Stage 2: review local narrative and information background.
+- Stage 3: dynamically generate ideas and entry hypotheses from current conditions, accumulated knowledge and the available dataset. The Russian-stocks-only restriction is removed.
+- Stage 4: test selected hypotheses using existing tools, scripts and bounded quantitative checks. RS/Ridge are optional and are not daily rituals.
+- Stage 5: create the unsized portfolio candidate pool.
+- Stage 6: formulate sizing hypotheses and test allocation proposals quantitatively.
+- Stage 7: produce the final portfolio decision.
+
+Boundary clarified: the Portfolio Agent owns live opportunity discovery and portfolio decisions, not standalone research programmes or substantial reusable tool development. Research Agent owns research programmes, methodology, dataset construction, model development and new reusable tools. PM consumes completed research/tools. Small disposable calculations directly supporting a current decision are allowed within the time cap.
+
+This supersedes the earlier routine/deep-research cadence for the Portfolio Agent. No independent research sprint is to be started within the PM cycle. The deterministic sizing engine remains a separate long-sprint task; temporary heuristic sizing may be used transparently until then.
