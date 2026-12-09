@@ -191,3 +191,20 @@ A provisional conservative spot sleeve is being considered: SBER 10%, TATN 5%, Y
 The tracked global macro decision panel ends 2026-12-01 and has important feature eligibility limitations. The latest user-computer dataset is not directly accessible unless its artifacts are attached or pushed. Therefore current futures directions and risk sizing cannot yet be verified. No Python script was used: the complete aligned NAV/return/position/margin package required for a portfolio-construction test is absent.
 
 This checkpoint is analytical, not an execution authorization. Benchmark fitness (SBMX and SBMM returns plus SBMX drawdown ceiling) cannot be certified without aligned portfolio NAV/cash-flow and futures position data.
+
+
+## 2026-12-10 — Provisional 9 Dec portfolio decision recorded
+
+Full decision tree, spot candidates, target construction, futures watchlist, sizing logic, unresolved inputs and immutable forecast baseline are recorded in `docs/portfolio/decision_2026-12-09.md`.
+
+Provisional target:
+- SBER 10.0%
+- TATN 5.0%
+- YDEX 2.5%
+- SBLB 2.5%
+- SBMM 80.0% total (30% spot-sleeve reserve + 50% futures capital reserve, subject to collateral terms)
+- Active futures notional 0% until current cross-asset signal and contract/margin data are verified.
+
+This is a staging construction, not a long-run claim that 80% cash is optimal. It deliberately breaks the equal 6.25% spot heuristic. The futures capital budget remains reserved because the tracked global panel ends 1 Dec and current cross-asset outputs/positions are not available in the repository. The tracked RS/Ridge Russian-equity signal report is verified through 9 Dec; raw local files on the user's computer are not directly accessible unless attached/pushed.
+
+No Python script was used because complete aligned portfolio/futures inputs are missing. Benchmark fitness is not certified. No orders were executed or authorized.
