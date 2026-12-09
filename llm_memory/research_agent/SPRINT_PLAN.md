@@ -79,3 +79,15 @@ python scripts/global_macro_research/edge_discovery.py
 
 Expected human report: `docs/research/global_macro_trading/reports/edge_discovery.md`. Machine CSVs stay under `data/gm_dataset/edge_discovery/` and are not committed. User runs local tests/builds; no runtime success is claimed until logs/report are pushed and reviewed. Do not start Risk until Stage 4.1 results are reviewed and its findings/limitations are fixed in the journal.
 
+
+
+## 2026-12-10 — Edge report review: duplicate interval labels found
+
+The first pushed `edge_discovery.md` is **not accepted as final evidence**. Review found that the momentum association loop counted multiple calendar decision dates that mapped to the same predictor observation interval and the same forward target interval. This is visible in the report itself: US13W momentum rows report N up to 12,737, while the instrument has only 9,224 return observations. The repeated weekend/closed-market labels inflate N and can reweight the association coefficients.
+
+Correction committed:
+- `edge_discovery.py` now reads the target's exact start/end close dates and deduplicates each observation by the tuple (predictor start date, predictor end date, target start date, target end date).
+- A regression test verifies that repeated calendar labels for the same interval pair are counted once, while genuinely different target intervals remain distinct.
+- Commits: implementation `d9f5a4c0e1880c6444e74ee3f0896a9b98192c31`; test `d9f54cd3fd280a78c93950fc70ca1f54215eef3b`; panel-schema field-name alignment `179488f65cae366098a09b136cc694b759d17097`.
+
+The existing report was generated before this correction and its momentum N/correlations/ranking are superseded. Return autocorrelation and instrument inventory are not affected by this specific deduplication issue. User must pull latest main, rerun focused/full tests and regenerate `edge_discovery.md`; review the new report before closing Stage 4.1. Do not start Risk yet. Agent has not run the tests or the analysis locally.
