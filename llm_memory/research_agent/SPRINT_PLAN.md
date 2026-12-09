@@ -112,3 +112,14 @@ The first short-window pass was not sufficient for the user's several-days-to-mo
 - Decision panel must be rebuilt because H=60 labels are new.
 
 The report must distinguish descriptive association from independent evidence. Adjacent overlapping windows remain dependent even after exact duplicate interval pairs are removed. No p-values, holdout claims, strategy P&L or risk analysis are added to this stage.
+
+
+## 2026-12-10 — Superseding work package: modular EDA
+
+This supersedes the prior “Stage 4.1 then Stage 4.2 Risk” sequence and the previously outlined five/six-step EDA plan. The own-series momentum/reversal work is closed as a limited screen, not as broad EDA; its findings are not a conclusion that other edge classes are absent.
+
+Next implementation: one modular EDA package under scripts/global_macro_research/eda/, covering the approved descriptive blocks across all accepted instruments, producing per-module outputs and a synthesized data atlas/model-design implications. Machine artifacts: data/gm_dataset/eda/; human reports: docs/research/global_macro_trading/reports/eda/.
+
+EDA describes distributional, temporal, dependence, volatility/risk, cross-asset, lead/lag, regime and conditional properties to inform plausible model families, feature constructions and falsifiable follow-up questions. It is not a momentum-only investigation, broad parameter search, signal ranking, mass significance testing, or strategy validation.
+
+Exclude the information-structure block. Fundamental data are not used as features. Close-time/availability alignment is handled by decision-panel construction, not duplicated in EDA; only reopen if a concrete panel defect is demonstrated. Do not repeat closed Stage 1–3 audits without a material defect. User executes locally; only report success after actual outputs/logs are pushed.
