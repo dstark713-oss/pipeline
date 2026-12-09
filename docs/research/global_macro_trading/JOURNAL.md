@@ -419,3 +419,12 @@ python scripts/global_macro_research/edge_discovery.py
 
 Human report: `docs/research/global_macro_trading/reports/edge_discovery.md`. CSV outputs остаются в `data/gm_dataset/edge_discovery/`. Не начинать риск-модуль до review и закрытия Stage 4.1. Локальные тесты и расчёты агентом не запускались.
 
+
+
+## 2026-12-10 — Stage 4.1 review: duplicate calendar labels corrected
+
+Проверен первый пользовательский отчёт `edge_discovery.md`. В momentum association обнаружено повторное взвешивание одинаковых наблюдений: несколько календарных decision dates могли отображать одну и ту же пару predictor interval / forward target interval. Диагностический признак прямо в отчёте: для US13W N достигал 12,737 при 9,224 фактических return observations. Поэтому momentum N, коэффициенты и ранжирование первой версии не принимаются.
+
+Исправление в `edge_discovery.py`: ассоциации теперь дедуплицируются по точным датам начала/конца predictor interval и target interval. Добавлен regression test, сохраняющий разные target intervals и удаляющий повтор одного и того же сочетания. Отдельно исправлены имена полей SQL под реальную схему decision panel (`target_start_close_date`, `target_end_close_date`). Commits: `d9f5a4c0e1880c6444e74ee3f0896a9b98192c31`, `d9f54cd3fd280a78c93950fc70ca1f54215eef3b`, `179488f65cae366098a09b136cc694b759d17097`.
+
+Выводы по instrument-level autocorrelation и inventory от этой ошибки не зависят. Momentum associations необходимо пересчитать. Stage 4.1 остаётся открытым; к Risk не переходить до новой версии отчёта. Тесты и расчёты локально агентом не запускались.
