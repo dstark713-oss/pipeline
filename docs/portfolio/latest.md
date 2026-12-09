@@ -1,5 +1,7 @@
 # Portfolio review — marginal allocation evidence pack
 
+> **Historical evidence pack, not a current portfolio target.** PIT data cutoff: 2026-12-07. The user-approved working construction proposal dated 2026-12-09 is 50% Russian spot / 50% futures, with an initial 6.25% NAV scaffold for each of seven fundamental equities plus one OFZ ETF. This file's holdings assumptions, candidate ranks and risk tables are a dated snapshot and must be refreshed before a live decision. See `llm_memory/portfolio_agent/CURRENT_STATE.md` and `DAILY_PM_OPERATING_PROTOCOL.md`.
+
 - Generated locally from existing repository data. PIT latest date: **2026-12-07**.
 - Ridge model/training/monitoring is intentionally not modified.
 - Existing RS validation is consumed as completed research; this runner does not rerun it.
