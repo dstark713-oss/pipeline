@@ -177,9 +177,10 @@ def apply_adjustment(path: Path, dry_run: bool = True) -> dict:
     verified = inspect_database(path)
     boundary = verified["current_adjusted_boundary_ratio"]
     if not 0.70 <= boundary <= 1.30:
+        shutil.copy2(backup, path)
         raise RuntimeError(
             f"Postcondition failed: adjusted pre/post close ratio={boundary:.4f}. "
-            f"Backup retained at {backup}; investigate before using the DB."
+            f"Original database restored from {backup}; investigate before retrying."
         )
     audit["post_adjustment_boundary_ratio"] = boundary
     audit["postcondition"] = "PASS"
