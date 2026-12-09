@@ -184,19 +184,39 @@ def h4(panel,close,calendar,sbmm_close):
             "results":fold_results}
 
 def obs_lags(conn,dates,instrument,field,maxlag=5):
-    q="""SELECT observation_date,continuity_segment,close_return_from_prev_observation,
-    yield_change_bps_from_prev_observation FROM observations
-    WHERE instrument_id=? AND status='USABLE' ORDER BY observation_date"""
-    o=pd.read_sql_query(q,conn,params=(instrument,)); o["observation_date"]=pd.to_datetime(o.observation_date)
-    col="close_return_from_prev_observation" if field=="return" else "yield_change_bps_from_prev_observation"
-    o[col]=pd.to_numeric(o[col],errors="coerce"); o=o.dropna(subset=[col]).reset_index(drop=True)
+    """Build strictly-prior lags from the decision panel's PIT feature table.
+
+    The decision panel intentionally does not copy the processed database's
+    observations table. Continuity is reconstructed from each feature's exact
+    change-start date: a change must start at the immediately prior observed
+    close, otherwise a new segment begins.
+    """
+    q="""SELECT DISTINCT source_observation_date AS observation_date,
+       feature_change_start_date,
+       feature_return,
+       feature_yield_change_bps
+       FROM features
+       WHERE instrument_id=? AND source_observation_date IS NOT NULL
+       ORDER BY source_observation_date"""
+    o=pd.read_sql_query(q,conn,params=(instrument,))
+    col="feature_return" if field=="return" else "feature_yield_change_bps"
     out=pd.DataFrame({"decision_date":pd.DatetimeIndex(dates)})
     if o.empty:
         for k in range(1,maxlag+1):
             out[f"{instrument}_L{k}"]=np.nan
             out[f"{instrument}_DATE_L{k}"]=pd.NaT
-        out[f"{instrument}_AGE"]=np.nan;out[f"{instrument}_OBS_DATE"]=pd.NaT;return out
-    od=o.observation_date.to_numpy(dtype="datetime64[ns]"); dd=out.decision_date.to_numpy(dtype="datetime64[ns]")
+        out[f"{instrument}_AGE"]=np.nan;out[f"{instrument}_OBS_DATE"]=pd.NaT
+        return out
+    o["observation_date"]=pd.to_datetime(o.observation_date)
+    o["feature_change_start_date"]=pd.to_datetime(o.feature_change_start_date,errors="coerce")
+    o[col]=pd.to_numeric(o[col],errors="coerce")
+    # A valid one-step change must begin at the immediately preceding observed close.
+    previous=o.observation_date.shift(1)
+    broken=o.feature_change_start_date.ne(previous)
+    if len(broken): broken.iloc[0]=False
+    o["continuity_segment"]=broken.cumsum().to_numpy()
+    od=o.observation_date.to_numpy(dtype="datetime64[ns]")
+    dd=out.decision_date.to_numpy(dtype="datetime64[ns]")
     ix=np.searchsorted(od,dd,side="left")-1; safe=np.maximum(ix,0)
     age=(dd-od[safe]).astype("timedelta64[D]").astype(float); valid=(ix>=0)&(age<=4)
     seg=o.continuity_segment.to_numpy(); vals=o[col].to_numpy(float)
