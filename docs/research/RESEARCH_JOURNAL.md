@@ -272,3 +272,12 @@ Corrected lag construction to read `features` from the decision panel (`source_o
 Commits: runner `f8ad7d44b31d43e77bbac6ee4ce11c30eae17b07`; initial test `bedb9668baba1c71a97eac0bf2baa154442752a3`; continuity test extension `8721f22e2d67647aab952e3b5e00f21e9d8e8a91`.
 
 The run is blocked and yields no H4/H5/H6 empirical results. Agent did not execute local tests or the full run. Next step is to pull, run the focused unittest, then rerun the combined runner.
+
+
+## 2026-12-09 — Third H4/H5/H6 debug: test fixture was inconsistent
+
+The user's focused test run showed 4/5 tests passing; the lag test failed because the expected .04 observation was not present in the fixture. The attempted extension had duplicated source observation date 2020-01-04 rather than inserting a new observation date. This created a test-data defect, not a meaningful result about the actual dataset.
+
+Corrected the fixture to use unique dates, with a null feature at 2020-01-05 marking a continuity break and .04 for the 2020-01-05→2020-01-06 interval. The test decision date is 2020-01-08, strictly after the latest source observation. It now asserts lag 1 .04, lag 2 null, and lag 3 null to ensure no lag crosses the break into the earlier .03 observation.
+
+Commits: c10b097b621d25dea612bcc9204b41d470952d29 and 19d12ff9a253d1fbc6f919c7e34678a57b40be2f. Agent has not executed tests locally; rerun the focused test suite after pulling.
