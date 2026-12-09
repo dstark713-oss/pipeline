@@ -56,14 +56,16 @@ class CommodityRollAuditTests(unittest.TestCase):
     def test_monthly_windows_do_not_bridge_invalid_rows(self):
         rows = []
         start = date(2020, 1, 1)
+        invalid_day = date(2020, 1, 28)
         for i in range(45):
             day = start + timedelta(days=i)
-            rows.append(self.make_row(day, 100 + i))
-        invalid_day = date(2020, 1, 20)
-        rows = [self.make_row(parse_day(r["candle_time"]), r["close"], valid=parse_day(r["candle_time"]) != invalid_day) for r in rows]
+            close = 100.0 if day < invalid_day else 150.0 + i * 0.1
+            rows.append(self.make_row(day, close, valid=day != invalid_day))
         windows = monthly_windows(rows)
         self.assertTrue(windows)
         self.assertGreaterEqual(windows[0]["valid_ohlc_observations"], 1)
+        # A naive filter-then-diff would fabricate a roughly 50% return across Jan 28.
+        self.assertLess(abs(windows[0]["largest_abs_return_pct"]), 1.0)
 
     def test_run_reads_database_without_mutating_it(self):
         with tempfile.TemporaryDirectory() as tmp:
