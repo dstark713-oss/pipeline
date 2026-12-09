@@ -429,3 +429,23 @@ User ran targeted and full suites. Failures were isolated to test scaffolding, n
 - Windows cleanup error came from an unclosed SQLite connection used for `PRAGMA table_info` in `test_process_dataset.py`. It now closes in a `finally` block. Commit `4f56c3f595f9dd7050800824ef81176649bca925`.
 
 No production code changed. User must pull and rerun targeted and full suites. Do not claim tests pass until output is reported.
+
+
+## 2026-12-10 — Decision panel accepted; EDA opened
+
+Reviewed the latest pushed `docs/research/global_macro_trading/reports/decision_panel_report.md`. The report was regenerated at 2026-12-09 20:38:15 UTC and committed immediately afterward in `2943279a2f515d18be024e2d1ae377e977852f10`; this is the user's 10 Dec local run, not the older 8 Dec report.
+
+Panel summary: 13,484 decision dates; 17 instruments; 155,571 calendar rows; 229,228 feature rows; 687,684 forward-target rows; 356,226 valid targets. The Monday crypto weekend feature is present: 1,110 valid Friday-to-Sunday returns, 2,742 `WEEKEND_DATA_UNAVAILABLE`, with non-crypto and non-Monday rows separately classified. Source review confirms it requires usable Friday/Saturday/Sunday closes in one continuity segment, uses only dates strictly before Monday D, stores exact interval endpoints, and does not replace the ordinary daily return. The Monday-labelled close is excluded by construction.
+
+Decision: accept point-in-time panel preparation and proceed to Stage 4 EDA. Do not reopen historical calendar or data-quality audits absent a concrete material defect. Test source fixes are committed, but no console log or CI artifact was reviewed in this handoff; do not independently claim the local test suite passed.
+
+### EDA scope and semantic boundaries
+
+First pass is descriptive and hypothesis-generating, not a predictive test or strategy validation:
+1. Coverage and usable sample by instrument, date, observation age, and feature/target status.
+2. Return/change distributions and tail behavior; yields remain changes in bps, not percentage returns.
+3. Cross-asset dependence using only matching feature interval start/end dates; report pairwise overlap counts. Never treat same decision date as proof of synchronized return intervals.
+4. Time variation: rolling volatility/dependence and broad historical subperiods, with sample-size disclosure.
+5. Exploratory lead/lag patterns may be surfaced as candidates only; no significance claims, parameter optimization, or strategy conclusions in EDA.
+
+Keep semantic classes separate: price/return series; yield levels and bps changes; VIX/DXY context; crypto weekend cumulative return as a distinct Monday feature; CNYRUBF/IMOEXF volume-only proxies; Brent/Gold/Copper vendor continuous futures as descriptive-only pending roll validation. Full-sample correlations remain descriptive. Any predictive hypothesis must be specified later with chronological splits and a genuinely untouched holdout, or disclose that adaptive reuse has consumed it.
