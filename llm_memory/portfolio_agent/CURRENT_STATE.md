@@ -52,9 +52,9 @@ The accepted investment sleeve for this checkpoint is:
 - YDEX 2.5%
 - SBLB 5.0%
 
-No investment-sleeve weights are changed by the speculative review. The latest known broker/holdings snapshot remains historical and unconfirmed: SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%; reconcile actual holdings and NAV before exact contract sizing.
+No investment-sleeve weights are changed by the speculative review. The latest known broker/holdings snapshot remains historical and unconfirmed: SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%; reconcile actual holdings and NAV before exact order sizing. The final target is SBER 7.5%, TATN 5.0%, YDEX 2.5%, SBLB 5.0%, SBMM 80.0%.
 
-See `docs/portfolio/speculative_decision_2026-12-10.md` for the full decision tree and immutable forecast record:
+See `docs/portfolio/final_construction_2026-12-10.md` for the final target construction and complete decision tree. The earlier speculative review remains the source for the SIBN/DOMRF research rationale:
 - SIBN-3.27: conditional LONG candidate, proposed starter exposure 2.5% NAV gross notional.
 - DOMRF-3.27: 0% NAV notional; active watchlist, no trade.
 - Active futures exposure remains 0% until fresh execution-time quote/order book, broker margin, NAV and current positions are checked and the user approves manual execution.
