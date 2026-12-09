@@ -1,6 +1,6 @@
 # Point-in-Time Decision Panel
 
-- Generated UTC: 2026-12-09T20:38:15.919781+00:00
+- Generated UTC: 2026-12-09T22:06:43.544404+00:00
 - Input processing version: 2026-12-09-fast-pass-v4
 - Sample upper bound: 2026-12-01 inclusive
 - Decision dates: 13,484
@@ -9,7 +9,8 @@
 - Calendar rows: 155,571
 - Feature rows: 229,228
 - Forward target rows: 687,684
-- Valid target rows: 356,226
+- Strictly OK target rows: 356,226
+- Commodity target rows under VENDOR_CONTINUOUS_ASSUMPTION: 56,591
 - Unresolved calendar dates: 3,211
 
 ## Calendar states
@@ -47,11 +48,11 @@
 
 | Status | Rows |
 | --- | ---: |
-| CONTINUITY_BREAK | 22,942 |
+| CONTINUITY_BREAK | 32,543 |
 | NO_FUTURE_HORIZON | 539 |
 | NO_PRIOR_ANCHOR | 160,881 |
 | OK | 356,226 |
-| PIT_UNVALIDATED_VENDOR_ROLL | 66,192 |
+| VENDOR_CONTINUOUS_ASSUMPTION | 56,591 |
 | VOLUME_PROXY_NO_PRICE_TARGET | 80,904 |
 
 ## Decision-time contract
@@ -75,6 +76,6 @@
 - Decision timestamps are a documented daily-bar approximation, not verified historical publication timestamps.
 - Same-date target closes across MOEX, US markets and crypto are not synchronized intraday; targets are strictly post-decision but their elapsed clock time differs by market.
 - CNYRUBF/IMOEXF are tagged VOLUME_PROXY_ONLY: only volume/turnover fields are exposed; close-price features and price targets are suppressed.
-- Yahoo continuous-futures features are tagged UNVALIDATED_VENDOR_ROLL and their predictive targets are suppressed until roll construction is validated.
+- Yahoo continuous-futures features remain tagged UNVALIDATED_VENDOR_ROLL; forward targets are populated with status VENDOR_CONTINUOUS_ASSUMPTION under the accepted modeling assumption, not represented as verified same-contract returns or executable futures PnL.
 - No execution price, slippage, market impact or fill assumptions are included.
 - Full-sample correlations are descriptive only. Predictive selection requires time-ordered train/validation/test splits and a holdout not used for hypothesis selection.
