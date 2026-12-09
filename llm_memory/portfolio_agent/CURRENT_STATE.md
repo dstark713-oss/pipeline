@@ -174,3 +174,8 @@ Stages:
 The PM Agent does not conduct standalone research programmes or develop substantial reusable tools. Those belong to the Research Agent; tools are produced by research and consumed by PM. Small disposable calculations directly tied to today's decision are allowed within the 90-minute cap. If substantial new tooling is needed, hand off the exact task to Research and continue with available evidence. The daily cycle must remain fast and must not become a research sprint.
 
 The deterministic sizing engine remains a separate development task for the next long sprint; until it exists, interim heuristic sizing is permitted only when clearly labelled as provisional and not mathematically optimized.
+
+
+## Quantitative-check execution clarification — user-approved 2026-12-09
+
+Stages 4 and 6 must use existing tools where suitable, but absence of a dedicated tool is not a reason to call a hypothesis untestable or stop. The PM Agent has access to a Python execution environment and is expected to use it for bounded, decision-specific calculations, statistical checks, event/scenario analyses and sizing comparisons. When a check needs the user's local dataset/runtime, the PM Agent writes and pushes a focused script to the authorized PM code area in GitHub; the user pulls/runs it locally and pushes the outputs/results back; the PM Agent interprets those results and continues the decision cycle. Do not turn this handoff into a research sprint. Only substantial reusable tools, new datasets or methodology programmes belong to the Research Agent. Distinguish genuine data/identification limitations from mere absence of a prebuilt tool.
