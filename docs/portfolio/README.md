@@ -1,12 +1,27 @@
 # Portfolio decision reports
 
-Generated portfolio-level evidence reports live here. The canonical local entry point is `python scripts/portfolio/run.py`; it refreshes `latest.md` from the existing local PIT panel and current quant report. Generated machine-readable artifacts belong under `data/output/portfolio_review/` and are not committed.
+This directory contains dated PM evidence packs and historical decision records. They are not automatically current merely because a file is named `latest.md`.
 
-## Current allocation work
+## Current operating source
 
-- `quant_candidate_marginal_review_2026-12-07.md`: completed the 2026-12-07 focused review of SIBN (Gazprom Neft) and CNRU. These were that day's shortlisted candidates only, not a permanent replacement universe. The standing fundamental seven (SBER, T, YDEX, BAZA, OZPH, LKOH, TATN) remains intact; RS/Ridge remain active inputs and future daily shortlists may differ. The review compares SIBN/CNRU against SBMM using external SBMM data because no SBMM price series exists in the equity dataset.
-- `decision_2026-12-07_reopened.md`: decision history, including rejection of the earlier incomplete interim no-trade wording and retirement of the 5% sizing heuristic. Its SIBN/CNRU shortlist is dated to that day's review and does not erase the standing fundamental seven.
-- `latest.md`: raw portfolio/risk snapshot from the runner. It is an evidence input, not the final candidate decision; it may retain broad watchlist and historical diagnostics.
-- The runner consumes existing RS ranks without recalculating the completed RS validation and adds 252-session historical single-name risk diagnostics. These do not alone determine position size.
-- The T series is known to contain an unadjusted reverse split. Its return and drawdown metrics are invalid; this is logged as a research-process/data-quality incident. No correction or rerun is authorized in the current sprint.
-- Ridge OOS/model/features/monitoring remain unchanged.
+The canonical PM mandate, current known holdings, user-proposed 50/50 construction and daily handoff are maintained in:
+- `llm_memory/portfolio_agent/CURRENT_STATE.md`
+- `llm_memory/portfolio_agent/DAILY_PM_OPERATING_PROTOCOL.md`
+
+Current user workflow: the user refreshes/uploads the dataset and runs RS/Ridge; the PM Agent verifies those exact outputs, checks macro/local narrative and fundamental research, then recommends names and target weights across Russian spot and futures.
+
+Working construction proposal (2026-12-09): 50% Russian spot / 50% futures; spot scaffold is 6.25% NAV each for SBER, T, YDEX, BAZA, OZPH, LKOH, TATN and one OFZ ETF (working candidate SBLB). This is a hypothesis to test, not a compulsory equal-weight rule.
+
+## Historical evidence packs
+
+- `latest.md`: generated risk/quant snapshot with PIT cutoff 2026-12-07. Historical only; not a current target allocation.
+- `quant_candidate_marginal_review_2026-12-07.md`: closed SIBN/CNRU marginal review for that date. Not today's active candidate list.
+- `decision_2026-12-07_reopened.md`: historical decision correction and audit trail.
+- `three_hypotheses_2026-12-09.md`: completed H4/H5/H6 result report. H4 overall INCONCLUSIVE; H5 did not establish a robust stress effect; H6 did not establish incremental BTC/ETH lead-lag value.
+- `THREE_HYPOTHESES_DESIGN_2026-12-09.md`: implementation contract for that completed test, retained for reproducibility.
+
+## Scripts
+
+Scripts under `scripts/portfolio/` are bounded PM diagnostics, one-off data repairs and completed hypothesis checks. They do not replace the current user-driven RS/Ridge -> PM review workflow. See that directory's README before running anything.
+
+Historical decisions and reports are retained as audit evidence. They must not override newer user instructions or current state.
