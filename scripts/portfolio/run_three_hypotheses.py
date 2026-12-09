@@ -322,7 +322,7 @@ def render(r):
         else:L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | {x['mean_state']:.3%} | {x['mean_control']:.3%} | {x['difference']:.3%} | [{x['lower']:.3%}, {x['upper']:.3%}] | [{x['bootstrap']['lower']:.3%}, {x['bootstrap']['upper']:.3%}] | {x['holm_p']:.4f} | {x['verdict']} |")
     L += ["","## H6 — BTC/ETH lead-lag","",r["h6_crypto_lead_lag"].get("model",""),
       "","| Target | H | OOS N | Folds | RMSE base | RMSE extended | Δ OOS R² | MSE improvement | HAC CI | Bootstrap CI | Holm p | Verdict |",
-      "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+      "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for x in r["h6_crypto_lead_lag"].get("results",[]):
         if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x.get('n',0)} | 0 | — | — | — | — | — | — | — | — |")
         else:
