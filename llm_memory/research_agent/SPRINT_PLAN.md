@@ -272,3 +272,19 @@ Work sequence:
 7. Only after Brent, Gold and Copper each have an explicit accepted disposition, return to EDA design.
 
 First external checks already indicate Brent 2026-03-31/2026-04-01 is a front-contract transition across a large calendar spread, while Gold 2026-01-30 and Copper July 2025 extremes are genuine event-driven market moves. These are preliminary case classifications, not audit closure. User runs local tests/builds; do not claim runtime success without their logs or pushed artifacts.
+
+### Roll-screen implementation and immediate run (2026-12-10)
+
+Implementation committed:
+- `scripts/global_macro_research/commodity_roll_audit.py`
+- `scripts/global_macro_research/tests/test_commodity_roll_audit.py`
+- Entry-point documentation in `scripts/global_macro_research/downloads/README.md`
+
+Run from repo root:
+
+```powershell
+python -m unittest scripts.global_macro_research.tests.test_commodity_roll_audit -v
+if ($LASTEXITCODE -eq 0) { python scripts/global_macro_research/commodity_roll_audit.py }
+```
+
+Then push `docs/research/global_macro_trading/reports/commodity_roll_audit.md`. JSON remains in ignored `data/gm_dataset/commodity_roll_audit.json`. This is a read-only screen, not final roll classification. Review all candidate events and monthly patterns with external dated-contract evidence before changing processing policy. EDA remains paused. Agent has not run the local test suite or script.
