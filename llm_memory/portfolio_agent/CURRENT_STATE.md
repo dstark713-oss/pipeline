@@ -1,12 +1,12 @@
 # Portfolio Management Agent — Current State
 
-Last updated: 2026-12-10
+Last updated: 2026-12-10 (PM speculative decision update)
 
 ## 1. Mandate
 
 Manage one capital pool across:
 - Russian spot: equities, bonds and ETFs. Investment-oriented, driven by business economics, valuation, macro and thesis horizon.
-- Futures: US equity markets and single stocks, commodities, crypto, FX, IMOEX and Russian single-stock futures. Speculative/trading-oriented, driven by opportunity, timing and explicit risk sizing.
+- Futures in the current speculative mandate: **Russian single-stock futures only**. Foreign indices, commodities, FX, crypto and broad non-Russian futures are outside the current trading scope. Speculative positions are driven by opportunity, timing and explicit risk sizing.
 
 The objective is to maintain the **best current portfolio construction for the local and global state**, not to acquire and hold a static list of target weights. The PM Agent must discover opportunities, rotate capital when marginal economics change, reduce risk when conditions deteriorate and exploit speculative opportunities when a defensible edge exists.
 
@@ -44,21 +44,23 @@ The daily/periodic PM feedback process remains active. It is **pseudo-RL / disci
 
 Fast feedback applies to futures trades and trade series; investment theses use slower event- and thesis-based evaluation. Daily PnL is monitored but does not mechanically grade long-horizon investments.
 
-## 5. Latest provisional decision — 2026-12-09 market state
+## 5. Latest portfolio and speculative decision — 2026-12-10
 
-See `docs/portfolio/decision_2026-12-09.md` for the full decision tree and forecast-before-outcome record.
-
-Provisional target construction:
-- SBER 10.0%
+The accepted investment sleeve for this checkpoint is:
+- SBER 5.0%
 - TATN 5.0%
 - YDEX 2.5%
-- SBLB 2.5%
-- SBMM 80.0% total: 30% spot-sleeve liquidity reserve plus 50% futures capital reserve, subject to broker collateral terms.
-- Active futures notional: 0% until current cross-asset signal, contract and margin inputs are verified.
+- SBLB 5.0%
 
-This is a temporary staging construction, not a long-run 80% cash target. The user-proposed 50/50 spot/futures capital split remains the budget framework, but current futures deployment is withheld because the tracked global panel ends 2026-12-01 and current cross-asset outputs/positions are unavailable. The 6.25% equal spot scaffold is deliberately overridden by the differentiated candidate sizing.
+No investment-sleeve weights are changed by the speculative review. The latest known broker/holdings snapshot remains historical and unconfirmed: SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%; reconcile actual holdings and NAV before exact contract sizing.
 
-Benchmark fitness is not certified: aligned NAV, external cash flows, futures positions and SBMX/SBMM total-return series are not available in the verified package. No Python script was used because complete portfolio-construction test inputs are missing.
+See `docs/portfolio/speculative_decision_2026-12-10.md` for the full decision tree and immutable forecast record:
+- SIBN-3.27: conditional LONG candidate, proposed starter exposure 2.5% NAV gross notional.
+- DOMRF-3.27: 0% NAV notional; active watchlist, no trade.
+- Active futures exposure remains 0% until fresh execution-time quote/order book, broker margin, NAV and current positions are checked and the user approves manual execution.
+- The December 2026 contracts are not preferred for a multi-session position because they approach expiry; March 2027 series are the intended candidates.
+
+The 50% futures capital budget remains a budget, not a notional quota. The current proposed SIBN notional is deliberately small. Benchmark fitness is not certified: aligned NAV, external cash flows, futures positions and SBMX/SBMM total-return series are not available in the verified package.
 
 ## 5. Latest known holdings — not a live broker read
 
@@ -76,7 +78,7 @@ This is the latest user-reported snapshot only. Reconfirm before exact current-t
 
 - RS ranks are ordinal selectors, not expected returns and not sizing rules.
 - Ridge outputs require verification of run date, dataset cutoff, model version, target/horizon, folds, OOS status, coverage, joins and leakage risks. Historical OOS evidence ending 2024-10-10 is stale for claims about current predictive performance.
-- Technical-indicator permission remains restricted to linear regression and its R². Do not introduce other technical indicators without explicit approval.
+- No technical trend indicator is currently accepted. The user's LR/R² experiment did not validate a usable trend signal; it is not a production tool, trade gate or confirmation rule. Do not substitute other technical indicators without explicit approval. Current PM decisions rely on RS/Ridge as relative selectors plus macro, fundamental, market and price context.
 - Economic reasoning is foundational. Separate business quality, valuation, macro mechanism, timing evidence and sizing.
 - No stop orders under the standing user rule. Risk is managed through exposure, sizing, liquidity, leverage, margin resilience and portfolio-level drawdown.
 - Never invent NAV, prices, holdings, fills, futures notional, contract multipliers, margin, collateral or risk capacity.
