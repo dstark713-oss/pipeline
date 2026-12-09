@@ -1,0 +1,25 @@
+# Three-hypothesis research pass — implementation contract
+
+One runner implements H4 (Ridge H20 volatility overlay), H5 (global macro stress state), and H6 (BTC/ETH lead-lag). The rejected 2026-12-08 hypotheses 1A/1B/2A are not rerun.
+
+## Ridge fold policy
+The user explicitly authorized consuming the Ridge final_lockbox. The runner includes every Ridge Target B / H20 fold present in the prediction artifact, including final_lockbox. This is a one-time historical research choice. The lockbox is no longer an untouched holdout. No model is retrained.
+
+## H4
+Select Ridge TOP10 by stored prediction within each date and fold. Compute trailing 60-observation realized volatility from adjusted closes, rank within the PIT TOP50, and remove names above the 80th percentile. Compare baseline equal-weight TOP10, a filtered strategy retaining original 10% name weights (residual cash), and a filtered strategy renormalized to full exposure. Use overlapping H20 observations for inference and a separately thinned non-overlapping H20 path for drawdown diagnostics.
+
+## H5
+Predefined stress state: VIX five-observation return and US10Y five-observation yield change are both above expanding prior-only 80th percentiles, after a 252-observation warm-up. Feature windows must stay inside one continuity segment and be no more than four calendar days stale. Compare forward H1/H5/H20 returns across seven index/crypto/MOEX series; report HAC intervals, block-bootstrap intervals, and Holm-adjusted p-values.
+
+## H6
+Baseline OLS uses the target market's own lag-1 return, VIX lag-1, and US10Y lag-1. Extended OLS adds BTC and ETH lags 1–3. Train-only standardization; expanding walk-forward with 50% initial history and four chronological test blocks; purge before each test block. Outcomes H1/H5. Report OOS RMSE, OOS R² delta, HAC inference on paired squared-error improvement, block bootstrap, and Holm adjustment.
+
+## Inputs and outputs
+Read-only inputs: data/processed/top50/top50_panel.parquet; data/processed/moex_daily_adjusted.sqlite; data/interim/stock_picking/models/combined_model_predictions.parquet; data/gm_dataset/global_macro_decision_panel.sqlite.
+
+Outputs: docs/portfolio/three_hypotheses_2026-12-09.md and data/portfolio_research/three_hypotheses_2026-12-09.json (Git-ignored).
+
+The runner uses pandas/NumPy vectorization and numpy.linalg.lstsq. No C++ extension is introduced because the main operations are array and matrix calculations and compilation overhead is not justified. Missing artifacts or schema failures produce a BLOCKED diagnostic rather than a fabricated result.
+
+## Boundaries
+Macro decision timestamps are date-based approximations, not intraday publication-time certification. Forward horizons count usable observations, not certified exchange sessions. No transaction costs, slippage, market impact, or verified futures execution/roll series are modeled. No allocation, position size, or trade is generated.

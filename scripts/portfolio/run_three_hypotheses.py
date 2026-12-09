@@ -1,0 +1,284 @@
+from __future__ import annotations
+import json, math, sqlite3, sys
+from pathlib import Path
+from datetime import datetime, timezone
+ROOT=Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
+import numpy as np
+import pandas as pd
+from scripts.experiments.stock_picking.config import ADJUSTED_DB_PATH, PANEL_PATH
+from scripts.experiments.stock_picking.data import load_panel, load_price_history
+from scripts.experiments.stock_picking.targets import build_targets
+PRED=ROOT/"data/interim/stock_picking/models/combined_model_predictions.parquet"
+MACRO=ROOT/"data/gm_dataset/global_macro_decision_panel.sqlite"
+REPORT=ROOT/"docs/portfolio/three_hypotheses_2026-12-09.md"
+JSON_OUT=ROOT/"data/portfolio_research/three_hypotheses_2026-12-09.json"
+REPS=2000; BLOCK=20; SEED=20261209
+UNIVERSE=("SP500_INDEX","NASDAQ100_INDEX","BTCUSDT_SPOT","ETHUSDT_SPOT","IMOEX","RGBI","CNYRUB_TOM")
+HORIZONS=(1,5,20)
+
+def nw(x,lags=20):
+    x=np.asarray(x,float); x=x[np.isfinite(x)]; n=len(x)
+    if n<3: return {"n":n,"mean":float(x.mean()) if n else np.nan,"se":np.nan,"p":np.nan,"lower":np.nan,"upper":np.nan}
+    z=x-x.mean(); v=float(z@z/n)
+    for k in range(1,min(lags,n-1)+1): v+=2*(1-k/(min(lags,n-1)+1))*float(z[k:]@z[:-k]/n)
+    se=math.sqrt(max(v,0)/n); t=x.mean()/se if se>0 else np.nan
+    return {"n":n,"mean":float(x.mean()),"se":se,"p":math.erfc(abs(t)/math.sqrt(2)) if np.isfinite(t) else np.nan,
+            "lower":float(x.mean()-1.96*se),"upper":float(x.mean()+1.96*se)}
+
+def boot(x,seed):
+    x=np.asarray(x,float); x=x[np.isfinite(x)]; n=len(x)
+    if n<5:return {"lower":np.nan,"upper":np.nan,"positive_share":np.nan}
+    rng=np.random.default_rng(seed); b=min(BLOCK,n); k=math.ceil(n/b)
+    ix=(rng.integers(0,n,(REPS,k))[:,:,None]+np.arange(b)[None,None,:])%n
+    m=x[ix.reshape(REPS,-1)[:,:n]].mean(axis=1); lo,hi=np.quantile(m,[.025,.975])
+    return {"lower":float(lo),"upper":float(hi),"positive_share":float((m>0).mean())}
+
+def holm(items):
+    valid=sorted([(i,float(x["p"])) for i,x in enumerate(items) if np.isfinite(x.get("p",np.nan))],key=lambda z:z[1])
+    out=[np.nan]*len(items); running=0.; m=len(valid)
+    for rank,(i,p) in enumerate(valid):
+        running=max(running,min(1.,(m-rank)*p)); out[i]=running
+    for i,x in enumerate(items): x["holm_p"]=float(out[i]) if np.isfinite(out[i]) else np.nan
+
+def mdd(r):
+    r=np.asarray(r,float); r=r[np.isfinite(r)]
+    if not len(r):return np.nan
+    nav=np.cumprod(1+r); peak=np.maximum.accumulate(np.r_[1.,nav])[1:]
+    return float(np.min(nav/peak-1))
+
+def h4(panel,close,calendar):
+    if not PRED.exists():return {"status":"BLOCKED","reason":"Ridge predictions Parquet missing"}
+    p=pd.read_parquet(PRED)
+    req={"formation_date","secid","horizon","target","fold_id","algorithm","prediction"}
+    if req-set(p):return {"status":"BLOCKED","reason":f"Prediction columns missing: {sorted(req-set(p))}"}
+    p["formation_date"]=pd.to_datetime(p.formation_date); p["secid"]=p.secid.astype(str).str.upper()
+    p["prediction"]=pd.to_numeric(p.prediction,errors="coerce")
+    p=p.loc[p.horizon.eq(20)&p.target.astype(str).str.upper().eq("B")&
+            p.algorithm.astype(str).str.lower().eq("ridge")&p.prediction.notna()].copy()
+    if p.empty:return {"status":"BLOCKED","reason":"No Ridge Target B H20 predictions"}
+    t=build_targets(panel,close,calendar,horizons=(20,))[["formation_date","secid","forward_log_return"]]
+    rv=close.pct_change(fill_method=None).rolling(60,min_periods=60).std()*np.sqrt(252)
+    cohorts={d:g.secid.astype(str).str.upper().tolist() for d,g in panel.groupby("tradedate",sort=False)}
+    volrows=[]
+    for d,names in cohorts.items():
+        if d not in rv.index:continue
+        cols=[n for n in names if n in rv.columns]
+        v=rv.loc[d,cols].dropna()
+        if len(v)>=20:
+            ranks=v.rank(pct=True)
+            volrows.extend((d,n,float(ranks[n])) for n in v.index)
+    vol=pd.DataFrame(volrows,columns=["formation_date","secid","vol_pct"])
+    fold_results=[]
+    for fold,g in p.groupby("fold_id",sort=True):
+        g=g.sort_values(["formation_date","prediction","secid"],ascending=[True,False,True],kind="mergesort")
+        g=g.drop_duplicates(["formation_date","secid"]).groupby("formation_date",sort=True).head(10)
+        g=g.merge(t,on=["formation_date","secid"],how="left",validate="one_to_one").merge(vol,on=["formation_date","secid"],how="left",validate="one_to_one")
+        g=g.dropna(subset=["forward_log_return","vol_pct"])
+        rows=[]
+        for d,x in g.groupby("formation_date",sort=True):
+            if len(x)<8:continue
+            kept=x.loc[x.vol_pct<=.80]; sr=np.expm1(x.forward_log_return.to_numpy(float))
+            kr=np.expm1(kept.forward_log_return.to_numpy(float))
+            base=float(sr.mean()); cash=float(kr.sum()/10); full=float(kr.mean()) if len(kr) else np.nan
+            rows.append((d,base,cash,full,len(kept)/10))
+        if not rows:continue
+        z=pd.DataFrame(rows,columns=["date","base","cash","full","exposure"])
+        dif=z.cash-z.base; stat=nw(dif); bs=boot(dif,SEED+len(fold_results))
+        pos=pd.Series(np.arange(len(calendar)),index=calendar); z["pos"]=z.date.map(pos)
+        z=z.dropna(subset=["pos"]).sort_values("pos"); keep=[]; last=-10**9
+        for ix,r in z.iterrows():
+            if int(r.pos)-last>=20:keep.append(ix);last=int(r.pos)
+        path=z.loc[keep]
+        fold_results.append({"fold":str(fold),"n_dates":len(z),"nonoverlap_periods":len(path),
+            "baseline_mean_h20":float(z.base.mean()),"filtered_cash_mean_h20":float(z.cash.mean()),
+            "filtered_full_mean_h20":float(z.full.mean()),"mean_exposure":float(z.exposure.mean()),
+            "cash_minus_baseline":stat,"bootstrap":bs,"mdd_baseline":mdd(path.base),
+            "mdd_filtered_cash":mdd(path.cash),"mdd_filtered_full":mdd(path.full),
+            "baseline_ann_vol":float(path.base.std(ddof=1)*np.sqrt(252/20)) if len(path)>1 else np.nan,
+            "cash_ann_vol":float(path.cash.std(ddof=1)*np.sqrt(252/20)) if len(path)>1 else np.nan,
+            "lockbox_consumed":str(fold).lower()=="final_lockbox"})
+    if not fold_results:return {"status":"BLOCKED","reason":"No complete Ridge TOP10 / volatility matched dates"}
+    return {"status":"OK","folds_included":[x["fold"] for x in fold_results],
+            "lockbox_policy":"final_lockbox explicitly included and consumed; it is no longer an untouched holdout",
+            "results":fold_results}
+
+def obs_lags(conn,dates,instrument,field,maxlag=5):
+    q="""SELECT observation_date,continuity_segment,close_return_from_prev_observation,
+    yield_change_bps_from_prev_observation FROM observations
+    WHERE instrument_id=? AND status='USABLE' ORDER BY observation_date"""
+    o=pd.read_sql_query(q,conn,params=(instrument,)); o["observation_date"]=pd.to_datetime(o.observation_date)
+    col="close_return_from_prev_observation" if field=="return" else "yield_change_bps_from_prev_observation"
+    o[col]=pd.to_numeric(o[col],errors="coerce"); o=o.dropna(subset=[col]).reset_index(drop=True)
+    out=pd.DataFrame({"decision_date":pd.DatetimeIndex(dates)})
+    if o.empty:
+        for k in range(1,maxlag+1):out[f"{instrument}_L{k}"]=np.nan
+        out[f"{instrument}_AGE"]=np.nan;return out
+    od=o.observation_date.to_numpy(dtype="datetime64[ns]"); dd=out.decision_date.to_numpy(dtype="datetime64[ns]")
+    ix=np.searchsorted(od,dd,side="left")-1; safe=np.maximum(ix,0)
+    age=(dd-od[safe]).astype("timedelta64[D]").astype(float); valid=(ix>=0)&(age<=4)
+    seg=o.continuity_segment.to_numpy(); vals=o[col].to_numpy(float)
+    for k in range(1,maxlag+1):
+        si=ix-(k-1); ok=valid&(si>=0); ss=np.maximum(si,0); ok &= seg[ss]==seg[safe]
+        out[f"{instrument}_L{k}"]=np.where(ok,vals[ss],np.nan)
+    out[f"{instrument}_AGE"]=np.where(valid,age,np.nan)
+    return out
+
+def macro_features(conn):
+    dates=pd.read_sql_query("SELECT decision_date FROM decision_points ORDER BY decision_date",conn)
+    dd=pd.DatetimeIndex(pd.to_datetime(dates.decision_date))
+    parts=[obs_lags(conn,dd,"BTCUSDT_SPOT","return",3),obs_lags(conn,dd,"ETHUSDT_SPOT","return",3),
+           obs_lags(conn,dd,"VIX","return",5),obs_lags(conn,dd,"US10Y","yield",5)]
+    f=parts[0]
+    for x in parts[1:]:f=f.merge(x,on="decision_date",validate="one_to_one")
+    f["vix_5obs"]=np.expm1(np.log1p(f[[f"VIX_L{i}" for i in range(1,6)]].clip(lower=-.999999)).sum(axis=1))
+    f["us10y_5obs_bps"]=f[[f"US10Y_L{i}" for i in range(1,6)]].sum(axis=1,min_count=5)
+    vcut=f.vix_5obs.expanding(min_periods=252).quantile(.8).shift(1)
+    ycut=f.us10y_5obs_bps.expanding(min_periods=252).quantile(.8).shift(1)
+    valid=f.vix_5obs.notna()&f.us10y_5obs_bps.notna()&vcut.notna()&ycut.notna()&f.VIX_AGE.le(4)&f.US10Y_AGE.le(4)
+    f["stress_state"]=np.nan
+    f.loc[valid,"stress_state"]=(f.loc[valid,"vix_5obs"].gt(vcut[valid])&f.loc[valid,"us10y_5obs_bps"].gt(ycut[valid])).astype(float)
+    return f
+
+def h5(targets,macro):
+    states=macro[["decision_date","stress_state"]]; results=[]; infer=[]
+    for inst in UNIVERSE:
+      for h in HORIZONS:
+        y=targets.loc[targets.instrument_id.eq(inst)&targets.horizon_observations.eq(h)&targets.target_status.eq("OK"),
+                      ["decision_date","target_return"]].copy()
+        y["target_return"]=pd.to_numeric(y.target_return,errors="coerce")
+        z=y.merge(states,on="decision_date").dropna(subset=["target_return","stress_state"]).sort_values("decision_date")
+        st=z.stress_state.astype(bool).to_numpy(); val=z.target_return.to_numpy(float)
+        a=val[st];b=val[~st]
+        if len(a)<20 or len(b)<100:
+            results.append({"instrument":inst,"horizon":h,"status":"BLOCKED","n_state":len(a),"n_control":len(b)});continue
+        pa=st.mean(); inf=np.where(st,(val-a.mean())/pa,-(val-b.mean())/(1-pa))
+        s=nw(inf); s.update({"mean_state":float(a.mean()),"mean_control":float(b.mean()),
+            "difference":float(a.mean()-b.mean()),"n_state":len(a),"n_control":len(b)})
+        item={"instrument":inst,"horizon":h,"status":"OK",**s,"bootstrap":boot(inf,SEED+len(results))}
+        results.append(item);infer.append(item)
+    holm(infer)
+    return {"status":"OK" if infer else "BLOCKED",
+      "state_definition":"VIX 5-observation return AND US10Y 5-observation yield change above their expanding prior-only 80th percentiles; 252-observation warm-up; continuity-safe lags; <=4-day feature age.",
+      "results":results}
+
+def fit_ols(tx,ty,vx):
+    mu=tx.mean(axis=0); sd=tx.std(axis=0); sd[sd<1e-12]=1
+    a=np.column_stack([np.ones(len(tx)),(tx-mu)/sd]); b=np.column_stack([np.ones(len(vx)),(vx-mu)/sd])
+    beta,*_=np.linalg.lstsq(a,ty,rcond=None);return b@beta
+
+def h6(targets,macro):
+    own={x:f"{x}_L1" for x in UNIVERSE}
+    crypto=[f"{x}_L{k}" for x in ("BTCUSDT_SPOT","ETHUSDT_SPOT") for k in range(1,4)]
+    results=[];infer=[]
+    for inst in UNIVERSE:
+      for h in (1,5):
+        y=targets.loc[targets.instrument_id.eq(inst)&targets.horizon_observations.eq(h)&targets.target_status.eq("OK"),
+                      ["decision_date","target_return"]].copy()
+        y["target_return"]=pd.to_numeric(y.target_return,errors="coerce")
+        z=y.merge(macro,on="decision_date",validate="one_to_one")
+        base=[own[inst],"VIX_L1","US10Y_L1"]; ext=base+crypto
+        if any(c not in z for c in ext):
+            results.append({"instrument":inst,"horizon":h,"status":"BLOCKED","reason":"lag features absent"});continue
+        z=z.dropna(subset=["target_return"]+ext).sort_values("decision_date")
+        ds=pd.DatetimeIndex(z.decision_date.unique())
+        if len(ds)<500:
+            results.append({"instrument":inst,"horizon":h,"status":"BLOCKED","n":len(z),"reason":"<500 complete rows"});continue
+        testdates=ds[int(.5*len(ds)):]; chunks=[a for a in np.array_split(testdates,4) if len(a)]; preds=[]
+        for fold,chunk in enumerate(chunks,1):
+            start=chunk[0]; purge=pd.Timedelta(days=7 if h==5 else 3)
+            tr=z.loc[z.decision_date<start-purge]; te=z.loc[z.decision_date.isin(chunk)]
+            if len(tr)<200 or te.empty:continue
+            pb=fit_ols(tr[base].to_numpy(float),tr.target_return.to_numpy(float),te[base].to_numpy(float))
+            pe=fit_ols(tr[ext].to_numpy(float),tr.target_return.to_numpy(float),te[ext].to_numpy(float))
+            preds.append(pd.DataFrame({"date":te.decision_date,"actual":te.target_return,"pb":pb,"pe":pe,"fold":fold}))
+        if not preds:
+            results.append({"instrument":inst,"horizon":h,"status":"BLOCKED","reason":"no valid walk-forward folds"});continue
+        o=pd.concat(preds).sort_values("date"); lb=(o.actual-o.pb)**2;le=(o.actual-o.pe)**2;imp=(lb-le).to_numpy(float)
+        s=nw(imp); b=boot(imp,SEED+len(results)); den=float(((o.actual-o.actual.mean())**2).sum())
+        item={"instrument":inst,"horizon":h,"status":"OK","n_oos":len(o),"folds":int(o.fold.nunique()),
+          "rmse_base":float(np.sqrt(lb.mean())),"rmse_extended":float(np.sqrt(le.mean())),
+          "oos_r2_base":1-float(lb.sum())/den if den else np.nan,
+          "oos_r2_extended":1-float(le.sum())/den if den else np.nan,
+          "delta_oos_r2":float((le.sum()-lb.sum())/-den) if den else np.nan,
+          "mse_improvement":s,"bootstrap":b}
+        results.append(item);infer.append({**s,"p":s["p"]})
+        # keep inference object attached to the result for Holm correction
+        item["_infer"]=infer[-1]
+    holm(infer)
+    for x in results:
+        if x.get("status")=="OK":x["holm_p"]=x.pop("_infer")["holm_p"]
+    return {"status":"OK" if infer else "BLOCKED",
+      "model":"Expanding OLS: baseline own-market lag1 + VIX lag1 + US10Y lag1; extended adds BTC/ETH lags 1-3. Train-only standardization; first 50% initial history, then four chronological test blocks; purge 3 calendar days for H1 and 7 for H5.",
+      "results":results}
+
+def run():
+    required=[PANEL_PATH,ADJUSTED_DB_PATH,PRED,MACRO]; missing=[str(x.relative_to(ROOT)) for x in required if not x.exists()]
+    if missing:raise FileNotFoundError("Required local inputs missing: "+", ".join(missing))
+    panel=load_panel(PANEL_PATH); names=sorted(panel.secid.astype(str).str.upper().unique())
+    close,calendar=load_price_history(ADJUSTED_DB_PATH,names,pd.Timestamp(panel.tradedate.min())-pd.Timedelta(days=400),pd.Timestamp(panel.tradedate.max()))
+    r4=h4(panel,close,calendar)
+    conn=sqlite3.connect(MACRO.resolve().as_uri()+"?mode=ro",uri=True);conn.execute("PRAGMA query_only=ON")
+    try:
+        targets=pd.read_sql_query("SELECT decision_date,instrument_id,horizon_observations,target_status,target_return FROM forward_targets",conn)
+        targets["decision_date"]=pd.to_datetime(targets.decision_date)
+        macro=macro_features(conn)
+        for inst in UNIVERSE:
+            if inst not in ("BTCUSDT_SPOT","ETHUSDT_SPOT"):
+                macro=macro.merge(obs_lags(conn,pd.DatetimeIndex(macro.decision_date),inst,"return",1),on="decision_date",validate="one_to_one")
+        r5=h5(targets,macro);r6=h6(targets,macro)
+    finally:conn.close()
+    return {"generated_utc":datetime.now(timezone.utc).isoformat(),"h4_volatility_overlay":r4,"h5_macro_state":r5,"h6_crypto_lead_lag":r6,
+      "limitations":["final_lockbox included by explicit user instruction and consumed; no longer an untouched holdout.",
+      "Macro decision timing is date-based at 00:05 UTC, not verified intraday publication-time certification.",
+      "Forward horizons count usable observations, not certified exchange sessions.",
+      "No transaction costs, slippage, market impact or executable futures roll model.",
+      "No allocation or trade is generated."]}
+
+def render(r):
+    L=["# Three-hypothesis research pass — 2026-12-09","",f"- Generated UTC: {r['generated_utc']}",
+       "- One invocation. Read-only Parquet/SQLite inputs. NumPy vectorization and matrix least-squares; no compiled loop justified.",
+       "","## H4 — Ridge H20 volatility overlay",""]
+    a=r["h4_volatility_overlay"]
+    if a["status"]!="OK":L += [f"**BLOCKED:** {a['reason']}"]
+    else:
+        L += [f"- Folds: {', '.join(a['folds_included'])}.",f"- Lockbox: {a['lockbox_policy']}",
+          "- Remove Ridge TOP10 names in the highest 20% realized-volatility rank of the date's PIT TOP50. Cash filter retains original 10% weights; full filter renormalizes survivors.",
+          "","| Fold | Dates | Non-overlap H20 | Baseline mean | Cash-filter mean | Full-filter mean | Exposure | Baseline MDD | Cash MDD | Full MDD |",
+          "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        for x in a["results"]:
+            L.append(f"| {x['fold']} | {x['n_dates']} | {x['nonoverlap_periods']} | {x['baseline_mean_h20']:.3%} | {x['filtered_cash_mean_h20']:.3%} | {x['filtered_full_mean_h20']:.3%} | {x['mean_exposure']:.1%} | {x['mdd_baseline']:.1%} | {x['mdd_filtered_cash']:.1%} | {x['mdd_filtered_full']:.1%} |")
+        for x in a["results"]:
+            s=x["cash_minus_baseline"];b=x["bootstrap"]
+            L.append(f"- {x['fold']} cash-minus-baseline: {s['mean']:.3%}; HAC CI [{s['lower']:.3%}, {s['upper']:.3%}], block bootstrap [{b['lower']:.3%}, {b['upper']:.3%}].")
+    L += ["","## H5 — Global macro stress state","",r["h5_macro_state"].get("state_definition",""),
+      "","| Market | H | N stress | N control | Mean stress | Mean control | Difference | HAC CI | Holm p |",
+      "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for x in r["h5_macro_state"].get("results",[]):
+        if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | — | — | — | — | — |")
+        else:L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | {x['mean_state']:.3%} | {x['mean_control']:.3%} | {x['difference']:.3%} | [{x['lower']:.3%}, {x['upper']:.3%}] | {x['holm_p']:.4f} |")
+    L += ["","## H6 — BTC/ETH lead-lag","",r["h6_crypto_lead_lag"].get("model",""),
+      "","| Target | H | OOS N | Folds | RMSE base | RMSE extended | Δ OOS R² | MSE improvement | HAC CI | Holm p |",
+      "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for x in r["h6_crypto_lead_lag"].get("results",[]):
+        if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x.get('n',0)} | 0 | — | — | — | — | — | — |")
+        else:
+            s=x["mse_improvement"];L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_oos']} | {x['folds']} | {x['rmse_base']:.5f} | {x['rmse_extended']:.5f} | {x['delta_oos_r2']:.5f} | {s['mean']:.8f} | [{s['lower']:.8f}, {s['upper']:.8f}] | {x['holm_p']:.4f} |")
+    L += ["","## Limitations",""]+["- "+x for x in r["limitations"]]+["",
+      "## Reproduction","","    python -m unittest scripts.portfolio.test_three_hypotheses -v",
+      "    python scripts/portfolio/run_three_hypotheses.py","",
+      "Machine-readable output: data/portfolio_research/three_hypotheses_2026-12-09.json (Git-ignored).",""]
+    return "\n".join(L)
+
+def main():
+    try:r=run()
+    except Exception as e:
+        REPORT.parent.mkdir(parents=True,exist_ok=True)
+        REPORT.write_text("# Three-hypothesis research pass — 2026-12-09\n\n**BLOCKED / INVALID RUN**\n\n- "+type(e).__name__+": "+str(e)+"\n",encoding="utf-8")
+        print(f"BLOCKED: {type(e).__name__}: {e}");return 2
+    JSON_OUT.parent.mkdir(parents=True,exist_ok=True);REPORT.parent.mkdir(parents=True,exist_ok=True)
+    JSON_OUT.write_text(json.dumps(r,indent=2,allow_nan=True),encoding="utf-8")
+    REPORT.write_text(render(r),encoding="utf-8")
+    for k in ("h4_volatility_overlay","h5_macro_state","h6_crypto_lead_lag"):print(k+": "+r[k]["status"])
+    print("Report:",REPORT.relative_to(ROOT));print("JSON:",JSON_OUT.relative_to(ROOT));return 0
+if __name__=="__main__":raise SystemExit(main())
