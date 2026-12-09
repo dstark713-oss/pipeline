@@ -194,7 +194,9 @@ def run(processed_db, panel_db, output_dir, report_path):
         )]
         targets = [dict(r) for r in panel.execute("""
             SELECT decision_date, instrument_id, horizon_observations, target_status,
-                   target_start_date, target_end_date, target_return, target_yield_change_bps
+                   target_start_close_date AS target_start_date,
+                   target_end_close_date AS target_end_date,
+                   target_return, target_yield_change_bps
             FROM forward_targets ORDER BY instrument_id, decision_date, horizon_observations
         """)]
         weekends = [dict(r) for r in panel.execute("""
