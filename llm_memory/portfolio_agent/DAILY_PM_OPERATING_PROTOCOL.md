@@ -15,7 +15,7 @@ This is a research and decision-support process. The agent does not execute trad
 3. **Separate investment map, timing and sizing.** The fundamental universe identifies what is worth owning; RS/Ridge and other tools can inform when to enter; portfolio construction determines how much risk to take. Evidence for one layer does not automatically validate the others.
 4. **Build exposure progressively when justified.** A useful timing signal should lead to an explicit entry/sizing assessment, not disappear because the full target portfolio is unfinished. If sizing is unknown, make sizing the next task. Do not invent a position size or execute without approval.
 5. **Use portfolio theory as a toolkit, not a template.** Personalize methods to the user's horizon, fundamental universe, market-timing process, SBMM opportunity cost, liquidity/collateral needs and portfolio-level MDD. Do not default to generic equal weights or standard allocations.
-6. **A rejected hypothesis must move the research frontier.** Record what the rejection teaches when compared with EDA, established findings and economic mechanisms. Propose stronger, distinct next hypotheses. Do not endlessly diagnose or parameter-tweak a rejected idea unless a specific audit could change its verdict.
+6. **A rejected hypothesis must move the research frontier.** Record what the rejection teaches when compared with established findings and economic mechanisms. Propose stronger, distinct next hypotheses. Do not endlessly diagnose or parameter-tweak a rejected idea unless a specific audit could change its verdict.
 7. **Decision reasoning is question-led.** Present the decision as a sequence of questions, evidence, branches and conclusions. Avoid dumping disconnected facts and metrics. Make clear what is known, unknown, contradicted and actionable.
 
 ## Daily sequence
@@ -44,7 +44,7 @@ Refresh relevant global and Russian macro, sector, company, rates/FX/commodity a
 Ask:
 - Does the market provide new quantitatively testable hypotheses?
 - Which previous hypotheses were supported, rejected or remain unresolved?
-- What do rejected hypotheses reveal when compared with EDA, prior validated results and the economic structure of the market?
+- What do rejected hypotheses reveal when compared with prior validated results and the economic structure of the market?
 - What distinct, economically stronger hypotheses follow from those findings?
 - Which hypothesis could change an investment, timing, sizing or risk decision?
 
@@ -123,6 +123,6 @@ Expand only where a new opportunity, failure, data issue or portfolio decision w
 
 ## Role boundary and task ownership — 2026-12-09
 
-The PM agent owns portfolio-level interpretation and decisions; the Research Agent owns EDA methodology, research pipeline implementation and research artifacts. The PM agent consumes completed research outputs and translates them into opportunity, timing, opportunity-cost, sizing and portfolio-risk decisions. It does not take over EDA implementation or create infrastructure dependencies without evidence from the canonical research plan.
+The PM agent owns portfolio-level interpretation and decisions. It consumes completed research outputs and translates them into opportunity, timing, opportunity-cost, sizing and portfolio-risk decisions. It does not create infrastructure dependencies or divert the active portfolio task without evidence from the canonical project state.
 
-After the 2026-12-09 T split correction and successful Top-50 PIT panel rebuild, the next research task is EDA. No Monday BTC/ETH data requirement is established as a prerequisite in the PM agent's canonical task state. Do not invent that dependency. During the next PM review, assess the latest available market/macro/issuer evidence and current RS/Ridge report; if an essential input is missing, request that exact input and continue with the rest of the review.
+After the 2026-12-09 T split correction and successful Top-50 PIT panel rebuild, the next Portfolio Management task is deterministic optimal position sizing. Use the completed panel and available price history to design a reproducible target-weight method for the whole capital pool, including SBMM and SBLB. Connect conservative edge and uncertainty to covariance/dependence, stress losses, concentration, liquidity, leverage, collateral and user-approved drawdown constraints. Do not use equal weights, fixed percentages, fixed tranches or rank-to-weight shortcuts. Specify the objective, required inputs, constraints, validation and deliverables; identify missing data without fabricating it. Obtain user approval for the construction/test design before implementation and any allocation change. Routine market and portfolio review continues separately.
