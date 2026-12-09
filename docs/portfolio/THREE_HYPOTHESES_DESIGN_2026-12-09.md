@@ -32,3 +32,10 @@ Missing artifacts or schema failures produce a BLOCKED diagnostic rather than a 
 
 ## Boundaries
 Macro decision timestamps are date-based approximations, not intraday publication-time certification. Forward horizons count usable observations, not certified exchange sessions. No transaction costs, slippage, market impact, or verified futures execution/roll series are modeled. No allocation, position size, or trade is generated.
+
+
+## First-run debugging checkpoint (2026-12-09)
+
+The first user-run attempt stopped during H4 report assembly with `AttributeError: 'DataFrame' object has no attribute 'exposure'`. The vectorized daily aggregation had `n_kept` but had not materialized the derived exposure column still used by the fold report. Fixed in runner commit `2ad33824574479abd59f29080421d5f7d0f52a8b`: `daily["exposure"] = daily["n_kept"] / 10`; the residual SBMM sleeve uses `1 - exposure`. Regression test added in `2120c9627f5ae4ab92410b9bb547fed9292e6662`.
+
+This is a code correction only. The first run remains BLOCKED/INVALID; no H4/H5/H6 result exists until the corrected local unit tests and full runner complete successfully.
