@@ -100,13 +100,20 @@ def h4(panel,close,calendar):
     g=g.merge(vol,on=["formation_date","secid"],how="left",validate="one_to_one")
     g=g.dropna(subset=["forward_log_return","vol_pct"])
     g["simple_return"]=np.expm1(g["forward_log_return"].astype(float))
+    sbmm_available="SBMM" in close.columns and close["SBMM"].notna().sum()>100
+    if sbmm_available:
+        sbmm_h20=close["SBMM"].shift(-20)/close["SBMM"]-1.0
+        g["sbmm_h20"]=g["formation_date"].map(sbmm_h20).fillna(0.0)
+    else:
+        g["sbmm_h20"]=0.0
     g["kept"]=g["vol_pct"].le(.80)
     g["cash_piece"]=g["simple_return"].where(g["kept"],0.0)
     g["full_piece"]=g["simple_return"].where(g["kept"])
     daily=g.groupby(["fold_id","formation_date"],sort=True).agg(
         n_top10=("simple_return","count"),n_kept=("full_piece","count"),
         base=("simple_return","mean"),cash=("cash_piece",lambda x:x.sum()/10.0),
-        full=("full_piece","mean")).reset_index()
+        full=("full_piece","mean"),sbmm_h20=("sbmm_h20","first")).reset_index()
+    daily["cash"]=daily["cash"]+(1.0-daily["n_kept"]/10.0)*daily["sbmm_h20"]
     daily=daily.loc[daily["n_top10"].ge(8)].copy()
     fold_results=[]
     for fold,z in daily.groupby("fold_id",sort=True):
@@ -140,7 +147,8 @@ def h4(panel,close,calendar):
     passed=sum(x["verdict"]=="PASS" for x in wf)
     lock=[x for x in fold_results if x["lockbox_consumed"]]
     overall="PASS" if len(wf)>=3 and passed>=math.ceil(.75*len(wf)) and (not lock or lock[0]["verdict"]!="REJECT") else ("REJECT" if len(wf)>=3 and all(x["verdict"]=="REJECT" for x in wf) else "INCONCLUSIVE")
-    return {"status":"OK","verdict":overall,"folds_included":[x["fold"] for x in fold_results],
+    return {"status":"OK","verdict":overall,"sbmm_carry_used":bool(sbmm_available),
+            "folds_included":[x["fold"] for x in fold_results],
             "lockbox_policy":"final_lockbox explicitly included and consumed; it is no longer an untouched holdout",
             "results":fold_results}
 
@@ -266,7 +274,7 @@ def h6(targets,macro):
 def run():
     required=[PANEL_PATH,ADJUSTED_DB_PATH,PRED,MACRO]; missing=[str(x.relative_to(ROOT)) for x in required if not x.exists()]
     if missing:raise FileNotFoundError("Required local inputs missing: "+", ".join(missing))
-    panel=load_panel(PANEL_PATH); names=sorted(panel.secid.astype(str).str.upper().unique())
+    panel=load_panel(PANEL_PATH); names=sorted(set(panel.secid.astype(str).str.upper().unique())|{"SBMM"})
     close,calendar=load_price_history(ADJUSTED_DB_PATH,names,pd.Timestamp(panel.tradedate.min())-pd.Timedelta(days=400),pd.Timestamp(panel.tradedate.max()))
     r4=h4(panel,close,calendar)
     conn=sqlite3.connect(MACRO.resolve().as_uri()+"?mode=ro",uri=True);conn.execute("PRAGMA query_only=ON")
@@ -285,6 +293,7 @@ def run():
       "Macro decision timing is date-based at 00:05 UTC, not verified intraday publication-time certification.",
       "Forward horizons count usable observations, not certified exchange sessions.",
       "No transaction costs, slippage, market impact or executable futures roll model.",
+      "H4 residual cash uses the SBMM adjusted-close H20 return when available; if SBMM history is absent, residual cash is marked at zero and the report flags the lower-bound approximation.",
       "No allocation or trade is generated."]}
 
 def render(r):
@@ -295,6 +304,7 @@ def render(r):
     if a["status"]!="OK":L += [f"**BLOCKED:** {a['reason']}"]
     else:
         L += [f"- Folds: {', '.join(a['folds_included'])}.",f"- Lockbox: {a['lockbox_policy']}",
+          f"- SBMM residual-cash carry available: {a['sbmm_carry_used']}.",
           "- Remove Ridge TOP10 names in the highest 20% realized-volatility rank of the date's PIT TOP50. Cash filter retains original 10% weights; full filter renormalizes survivors.",
           "","| Fold | Dates | Non-overlap H20 | Baseline mean | Cash-filter mean | Full-filter mean | Exposure | Base Sharpe | Cash Sharpe | Full Sharpe | Baseline MDD | Cash MDD | Full MDD | Verdict |",
           "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
