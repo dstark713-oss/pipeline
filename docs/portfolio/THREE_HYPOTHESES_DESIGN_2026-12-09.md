@@ -48,3 +48,10 @@ The second user-run attempt stopped in H5/H6 with `DatabaseError: no such table:
 Fixed in runner commit `f8ad7d44b31d43e77bbac6ee4ce11c30eae17b07`: `obs_lags` now reads the PIT `features` table, using `feature_return` / `feature_yield_change_bps` and exact interval endpoints. Continuity segments are reconstructed from `feature_change_start_date` matching the prior `source_observation_date`. Tests were migrated to the decision-panel schema and expanded to assert that a break invalidates multi-lag continuity (`bedb9668baba1c71a97eac0bf2baa154442752a3`, `8721f22e2d67647aab952e3b5e00f21e9d8e8a91`).
 
 No local tests or full data run have been performed by the agent. No H4/H5/H6 conclusions exist yet. Pull main and rerun the focused unit suite before the full pass.
+
+
+## Third debugging checkpoint: corrected test fixture (2026-12-09)
+
+The user-reported focused test run failed only in test_lags_strictly_prior_and_segment_safe: the fixture did not contain the expected .04 observation, and a prior attempted extension duplicated source date 2020-01-04. The test fixture was corrected to contain unique dates and an explicit continuity break at 2020-01-05, followed by a valid .04 change ending 2020-01-06. The final decision date 2020-01-08 tests strict prior-only availability. Assertions now check lag 1 .04, lag 2 null, and lag 3 null (the latter proves that the lag calculation does not cross the segment break).
+
+Commits: c10b097b621d25dea612bcc9204b41d470952d29; 19d12ff9a253d1fbc6f919c7e34678a57b40be2f. No local test execution by agent. User must pull and rerun tests before full runner.
