@@ -288,3 +288,30 @@ if ($LASTEXITCODE -eq 0) { python scripts/global_macro_research/commodity_roll_a
 ```
 
 Then push `docs/research/global_macro_trading/reports/commodity_roll_audit.md`. JSON remains in ignored `data/gm_dataset/commodity_roll_audit.json`. This is a read-only screen, not final roll classification. Review all candidate events and monthly patterns with external dated-contract evidence before changing processing policy. EDA remains paused. Agent has not run the local test suite or script.
+
+
+## 2026-12-10 — Commodity roll sensitivity implementation
+
+A read-only impact test has been added; this is the next user handoff, not a claim that the roll audit is closed.
+
+Files/commits:
+- `scripts/global_macro_research/commodity_roll_sensitivity.py`: `d2e541033ee66c0a64be3357eae1aad39aee745d`; follow-up adds yield-change alignment: `ee9a74067d543c36d6a49b7955fdbcd39407161c`.
+- Tests: `scripts/global_macro_research/tests/test_commodity_roll_sensitivity.py`: `5f6fd58fabc97cb5b07839d1d26b74d317a91518`.
+- Run instructions: `scripts/global_macro_research/downloads/README.md`: `0255f32030eb4d1db09237895f02d0e92d7181ba`.
+
+The script reads `global_macro_processed.sqlite` and `global_macro_decision_panel.sqlite` in read-only mode. For each of Brent/Gold/Copper it compares:
+1. Base sample: all currently usable return intervals.
+2. Calendar-month-boundary stress: remove only intervals whose start/end dates cross a month boundary. This is a deliberately broad proxy, not an expiry/roll label.
+3. Robust 8-sigma outlier stress.
+4. Union of the two stress sets.
+
+It reports sample denominators and daily-return distribution/tails; cross-asset correlations only on exact matching start/end dates (price returns and yield changes, with yields kept in bps); and H=1/5/20 forward-label sensitivity reconstructed with the decision panel's anchor convention. A label is flagged if any daily interval in its path is in the selected stress set. No source data or production processing rules are changed. Stress exclusions are diagnostic only; genuine market shocks remain in the base sample. No predictive model is fitted and this does not establish dated-contract identity, Yahoo roll methodology or executable futures P&L.
+
+User action: pull main; run:
+
+```bash
+python -m unittest scripts.global_macro_research.tests.test_commodity_roll_sensitivity -v
+python scripts/global_macro_research/commodity_roll_sensitivity.py
+```
+
+Push `docs/research/global_macro_trading/reports/commodity_roll_sensitivity.md`. Agent must review the measured effect before deciding whether the continuous series can be retained for exploratory EDA. Continue the separate evidence review of all 12/8/4 candidates and actual exchange expiry patterns; this sensitivity report does not replace it. No local tests or SQLite script execution have been performed by the agent.
