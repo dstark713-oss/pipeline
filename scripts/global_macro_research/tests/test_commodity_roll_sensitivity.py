@@ -70,7 +70,8 @@ class CommodityRollSensitivityTests(unittest.TestCase):
         result = build_targets(observations, ["2020-01-04", "2020-01-05"], set())
         self.assertEqual(result[1]["valid_labels"], 2)
         self.assertEqual(result[1]["unique_valid_labels"], 1)
-        self.assertEqual(result[1]["unique_all"], [0.1])
+        self.assertEqual(len(result[1]["unique_all"]), 1)
+        self.assertAlmostEqual(result[1]["unique_all"][0], 0.1)
 
 
 if __name__ == "__main__":
