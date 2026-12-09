@@ -109,6 +109,12 @@ def apply_adjustment(path: Path, dry_run: bool = True) -> dict:
         return audit
     if audit["already_marked_pre_rows"] != 0:
         raise RuntimeError("Partial prior application detected; refusing to risk double-adjustment.")
+    current_scale = audit["current_adjusted_boundary_ratio"]
+    if not 7.0 <= current_scale <= 13.0:
+        raise RuntimeError(
+            f"Adjusted series boundary ratio is {current_scale:.4f}, not near 10:1. "
+            "It may already be adjusted or contain mixed scales; refusing double-adjustment."
+        )
     if dry_run:
         audit["status"] = "DRY_RUN_VALIDATED"
         return audit
