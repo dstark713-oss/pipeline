@@ -87,15 +87,12 @@ def inspect_database(path: Path) -> dict:
         adjusted_boundary_ratio = (
             float(last_pre["adj_close"]) / float(first_post["adj_close"])
         )
-        pre_markers = [r for r in pre if r["d"] is not None]
-        marked = sum(1 for r in pre_markers if r["d"] and
-                     str(r["d"])[:10] < EFFECTIVE_DATE and
-                     conn.execute(
-                         f'SELECT {quote(cols["corporate_action_id"])} FROM adjusted_daily_bars '
-                         f'WHERE UPPER({secid})=? AND {date}=? AND '
-                         f'{quote(cols["boardid"])}=?',
-                         (SECID, r["d"], r["board"]),
-                     ).fetchone()[0] == ACTION_ID)
+        marked = conn.execute(
+            f'SELECT COUNT(*) FROM adjusted_daily_bars '
+            f'WHERE UPPER({secid})=? AND {date} < ? '
+            f'AND {quote(cols["corporate_action_id"])}=?',
+            (SECID, EFFECTIVE_DATE, ACTION_ID),
+        ).fetchone()[0]
         if 7.0 <= raw_ratio <= 13.0:
             ratio_status = "PASS"
         else:
@@ -142,7 +139,13 @@ def apply_adjustment(path: Path, dry_run: bool = True) -> dict:
     backup = path.with_name(path.stem + f".pre_T_split_20260417_{stamp}.sqlite")
     if backup.exists():
         raise FileExistsError(f"Refusing to overwrite existing safety backup: {backup}")
+    print(
+        f"[{datetime.now().strftime('%H:%M:%S')}] "
+        f"Creating safety backup ({path.stat().st_size / (1024**3):.2f} GiB): {backup}",
+        flush=True,
+    )
     shutil.copy2(path, backup)
+    print(f"[{datetime.now().strftime('%H:%M:%S')}] Backup complete; applying SQL updates.", flush=True)
 
     conn = sqlite3.connect(path)
     try:
@@ -165,22 +168,19 @@ def apply_adjustment(path: Path, dry_run: bool = True) -> dict:
             f'SELECT rowid FROM adjusted_daily_bars WHERE {pre_filter}',
             (SECID, EFFECTIVE_DATE),
         ).fetchall()
-        for field in price_fields:
-            fcol = quote(cols[field])
-            conn.execute(
-                f'UPDATE adjusted_daily_bars SET {fcol}={fcol}/10.0 WHERE {pre_filter}',
-                (SECID, EFFECTIVE_DATE),
-            )
-        vcol = quote(cols[VOLUME_FIELD])
+        assignments = [
+            f'{quote(cols[field])}={quote(cols[field])}/10.0'
+            for field in price_fields
+        ]
+        assignments.extend([
+            f'{vcol}={vcol}*10.0',
+            f'{price_factor_col}=COALESCE({price_factor_col},1.0)/10.0',
+            f'{volume_factor_col}=COALESCE({volume_factor_col},1.0)*10.0',
+            f'{action_col}=?',
+            f'{status_col}="ADJUSTED"',
+        ])
         conn.execute(
-            f'UPDATE adjusted_daily_bars SET {vcol}={vcol}*10.0 WHERE {pre_filter}',
-            (SECID, EFFECTIVE_DATE),
-        )
-        conn.execute(
-            f'UPDATE adjusted_daily_bars SET '
-            f'{price_factor_col}=COALESCE({price_factor_col},1.0)/10.0, '
-            f'{volume_factor_col}=COALESCE({volume_factor_col},1.0)*10.0, '
-            f'{action_col}=?, {status_col}="ADJUSTED" WHERE {pre_filter}',
+            f'UPDATE adjusted_daily_bars SET {", ".join(assignments)} WHERE {pre_filter}',
             (ACTION_ID, SECID, EFFECTIVE_DATE),
         )
         post_filter = f'UPPER({secid_col})=? AND {date_col} >= ?'
