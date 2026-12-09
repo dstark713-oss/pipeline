@@ -82,3 +82,8 @@ User approved a seven-stage live portfolio decision cycle, explicitly separate f
 Boundary clarified: the Portfolio Agent owns live opportunity discovery and portfolio decisions, not standalone research programmes or substantial reusable tool development. Research Agent owns research programmes, methodology, dataset construction, model development and new reusable tools. PM consumes completed research/tools. Small disposable calculations directly supporting a current decision are allowed within the time cap.
 
 This supersedes the earlier routine/deep-research cadence for the Portfolio Agent. No independent research sprint is to be started within the PM cycle. The deterministic sizing engine remains a separate long-sprint task; temporary heuristic sizing may be used transparently until then.
+
+
+## 2026-12-09 — Quantitative-check workflow clarification
+
+User clarified that stages 4 (hypothesis checks) and 6 (sizing/allocation checks) must not degrade into “no dedicated tool, therefore hypothesis untestable.” Use existing tools when appropriate, but use the available Python environment for bounded, fit-for-purpose quantitative checks when existing tools do not cover the question. The PM Agent may write a focused disposable script and push it to the authorized PM code area in GitHub; the user pulls/runs it locally and pushes the results back; the PM Agent interprets the outputs and completes the decision cycle. This is a lightweight execution loop, not a research sprint. Only substantial reusable tooling, new datasets and methodology programmes are delegated to the Research Agent. A real data or identification limitation must be stated precisely; tool absence alone is not a blocker.
