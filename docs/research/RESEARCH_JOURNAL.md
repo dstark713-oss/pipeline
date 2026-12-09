@@ -244,3 +244,20 @@ The T historical price series used in the portfolio/risk review contains an unad
 - The completed RS validation is not rerun. Ridge OOS, model, features and monitoring remain unchanged.
 
 This entry records a process failure, not a new research hypothesis or a request to repair the pipeline.
+
+
+## 2026-12-09 — H4/H5/H6 combined runner: first-run defect and correction
+
+The user approved one combined implementation of H4 (Ridge H20 volatility overlay), H5 (cross-asset macro stress state) and H6 (BTC/ETH incremental lead-lag). The runner and design contract are in `scripts/portfolio/run_three_hypotheses.py` and `docs/portfolio/THREE_HYPOTHESES_DESIGN_2026-12-09.md`. The user explicitly authorized including all Ridge folds, including consuming `final_lockbox`; it must no longer be described as untouched validation.
+
+The user's first local run stopped before producing research results:
+
+`AttributeError: 'DataFrame' object has no attribute 'exposure'`
+
+Root cause: H4's vectorized daily aggregation stored `n_kept` but not the derived `exposure` field, while the fold summary still calculated `mean_exposure` from `z.exposure`. Corrected the runner by deriving `exposure = n_kept / 10` after the grouped aggregation and using the same vectorized exposure for residual SBMM cash. Added a unit regression test for exposure values at 10/8/5/0 retained names.
+
+Commits:
+- Runner correction: `2ad33824574479abd59f29080421d5f7d0f52a8b`
+- Regression test: `2120c9627f5ae4ab92410b9bb547fed9292e6662`
+
+The code fix has been inspected in GitHub. No local unit tests or full data run have been executed by the agent. The initial run is invalid/blocked and provides no empirical evidence for H4/H5/H6. User must pull, run `python -m unittest scripts.portfolio.test_three_hypotheses -v`, then `python scripts/portfolio/run_three_hypotheses.py`; inspect the next output before drawing any research conclusion.
