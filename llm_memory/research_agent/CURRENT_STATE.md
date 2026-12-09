@@ -599,3 +599,20 @@ Commits:
 - Regression coverage: e171ba43ccda951cc17bdd9fe6302a5f146fc942
 
 Status: implementation committed, not locally executed by the Research Agent. User must pull, run tests, rebuild the decision panel, rerun Edge Discovery, and push the regenerated report. Stage 4.1 remains active; do not start Risk until the expanded report is reviewed and accepted.
+
+
+## 2026-12-10 — Latest user correction: broad EDA still not reached
+
+This entry supersedes the earlier lines declaring Stage 4.1 accepted as the EDA sequence and “Risk next.” The own-series momentum/reversal screen is closed only as a **limited screening exercise**. It is not full EDA and does not justify claims that momentum is the only possible source of edge or that assets without momentum lack edge. No Risk module has been started.
+
+The earlier proposed five/six-step staged EDA plan is withdrawn. Next task (planned for tomorrow): write a modular EDA package in a dedicated subdirectory, running across all approved instruments and descriptive blocks in a coordinated workflow, with block-specific outputs plus synthesis. Target code path: scripts/global_macro_research/eda/; report path: docs/research/global_macro_trading/reports/eda/; machine output path: data/gm_dataset/eda/.
+
+EDA purpose: describe data properties sufficiently to support model design and generate reasoned model-family/feature/condition hypotheses. Do not turn EDA into a parameter/hypothesis sweep, signal ranking, significance fishing, or edge validation. Include distributional shape/tails, temporal properties and structural variation, dependence (linear/nonlinear/conditional), volatility/risk characteristics, cross-asset relationships, lead/lag structure, regimes/time variation and conditional structure. Provide descriptive evidence and model-design implications, not claims of profitability.
+
+Explicit exclusions:
+- Exclude the information-structure block. Fundamental information is not used as model features in this line.
+- Timestamp/close availability alignment belongs to the decision-panel builder and was expected to be corrected there. Do not duplicate as EDA; reopen only if a concrete panel defect is found.
+- Do not repeat closed data audits absent concrete material defect.
+- No fundamental-data features.
+
+User runs local tests and analysis. Never claim execution or test success without pushed outputs/logs. Do not start a separate Risk-only stage or revert to the old five/six-stage plan.
