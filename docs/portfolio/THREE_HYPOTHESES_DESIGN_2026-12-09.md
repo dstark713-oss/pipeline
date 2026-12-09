@@ -1,3 +1,5 @@
+> **Completed historical implementation contract (2026-12-09).** The run is reported in `three_hypotheses_2026-12-09.md`. Do not rerun mechanically; this document is retained for reproducibility, not as a current PM allocation method.
+
 # Three-hypothesis research pass — implementation contract
 
 One runner implements H4 (Ridge H20 volatility overlay), H5 (global macro stress state), and H6 (BTC/ETH lead-lag). The rejected 2026-12-08 hypotheses 1A/1B/2A are not rerun.
