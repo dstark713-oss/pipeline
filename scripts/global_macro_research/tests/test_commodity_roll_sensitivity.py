@@ -57,6 +57,20 @@ class CommodityRollSensitivityTests(unittest.TestCase):
         self.assertEqual(result[1]["flagged_labels"], 1)
         self.assertEqual(result[1]["stress"], [])
         self.assertAlmostEqual(result[1]["all"][0], 0.1)
+        self.assertEqual(result[1]["unique_valid_labels"], 1)
+        self.assertEqual(result[1]["unique_flagged_labels"], 1)
+
+    def test_closed_market_decisions_deduplicate_identical_target_paths(self):
+        observations = [
+            {"observation_date":"2020-01-03","close":100.0,"status":"USABLE","continuity_segment":0},
+            {"observation_date":"2020-01-06","close":110.0,"status":"USABLE","continuity_segment":0},
+            {"observation_date":"2020-01-07","close":121.0,"status":"USABLE","continuity_segment":0},
+        ]
+        # Saturday and Sunday decisions both map to Friday-close -> Monday-close.
+        result = build_targets(observations, ["2020-01-04", "2020-01-05"], set())
+        self.assertEqual(result[1]["valid_labels"], 2)
+        self.assertEqual(result[1]["unique_valid_labels"], 1)
+        self.assertEqual(result[1]["unique_all"], [0.1])
 
 
 if __name__ == "__main__":
