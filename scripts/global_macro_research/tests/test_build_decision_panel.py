@@ -132,6 +132,28 @@ class DecisionPanelTests(unittest.TestCase):
             self.assertEqual(broken_target[:3], ("CONTINUITY_BREAK", "2020-01-02", "2020-01-04"))
             self.assertIsNone(broken_target[3])
 
+    def test_panel_includes_60_observation_forward_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "processed.sqlite"
+            output = root / "panel.sqlite"
+            report = root / "report.md"
+            self.make_processed_db(source)
+            build(source, output, report)
+
+            conn = sqlite3.connect(output)
+            horizons = {row[0] for row in conn.execute(
+                "SELECT DISTINCT horizon_observations FROM forward_targets"
+            )}
+            status = conn.execute("""
+                SELECT target_status FROM forward_targets
+                WHERE instrument_id='SP500_INDEX'
+                  AND decision_date='2020-01-02' AND horizon_observations=60
+            """).fetchone()[0]
+            conn.close()
+            self.assertEqual(horizons, {1, 5, 20, 60})
+            self.assertEqual(status, "NO_FUTURE_HORIZON")
+
     def test_monday_crypto_weekend_return_is_separate_and_interval_labelled(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
