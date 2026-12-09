@@ -22,7 +22,7 @@ Status: proposed trade plan; no order executed. User approval and a fresh execut
 
 ### Market data freshness and missing inputs
 - Latest verifiable MOEX futures snapshots found for this review are dated 2026-12-09, not a live 2026-12-10 order book.
-- Approximate last observations for SIBN-3.27 were around 5,031 RUB per lot; DOMRF-3.27 around 2,196 RUB per lot. These are reference observations only, not executable prices.
+- MOEX delayed snapshot at 2026-12-09 18:44: Moscow time: SIBN-3.27 was 5,042 RUB per lot (+1.10%), with 1,017 trades, RUB 5.11m turnover and 9,632 open contracts; DOMRF-3.27 was 2,240 RUB per lot (+1.82%), with 278 trades, RUB 2.35m turnover and 15,462 open contracts. These are reference observations only, not executable prices.
 - The March 2027 contracts are preferred over December 2026 contracts because the December series approaches expiry on 2026-12-17/18.
 - Contract-level market depth, current bid/ask, current initial margin, broker-specific collateral, portfolio NAV and current futures positions are not verified. Do not infer contract count or margin from stale third-party values.
 - No new Python script or portfolio-construction test was used. The existing one-script-per-sprint allowance remains unused by this PM decision.
@@ -69,7 +69,7 @@ SIBN wins the marginal comparison. DOMRF is not rejected as a company; it is rej
 - Instrument: SIBN-3.27 (March 2027), subject to verifying the contract specification and current order book on the trade date.
 - Starter target: **2.5% NAV gross notional**.
 - Do not interpret 2.5% as margin usage or risk capital. Futures notional, initial margin, free collateral and stress loss must be tracked separately.
-- At the last observed reference price near RUB 5,031 per lot, notional per contract is approximately RUB 5,031. The actual contract quote and lot convention must be reconfirmed on MOEX/broker before converting the NAV percentage into contracts.
+- At the last observed reference price of RUB 5,042 per lot, notional per contract is approximately RUB 5,042. The actual contract quote and lot convention must be reconfirmed on MOEX/broker before converting the NAV percentage into contracts.
 - Illustrative stress: a 30% adverse move against a 2.5% NAV notional position is approximately 0.75% NAV before slippage, fees, variation-margin timing and any gap effects. This is the reason for the small starter size; it is not a maximum-loss guarantee.
 - Entry condition: only after fresh market data are available. Use a limit order, not a market order. Do not enter if the spread/depth is poor, the contract has rolled into an illiquid series, or the quote has materially gapped away from the verified reference. Recheck current initial margin and retain a separate variation-margin liquidity buffer.
 - Review horizon: 5 and 20 trading sessions, consistent with fast speculative feedback and Ridge H20. Review the thesis earlier if there is a material oil/tax/FX or issuer event.
