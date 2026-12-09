@@ -169,7 +169,13 @@ def load_inputs(processed_path: Path, panel_path: Path) -> dict:
 def build_targets(observations: list[dict], decision_dates: list[str], flagged: set[tuple[str, str]]) -> dict:
     usable = [o for o in observations if o["status"] == "USABLE" and o["close"] is not None]
     dates = [o["observation_date"] for o in usable]
-    out = {h: {"all": [], "stress": [], "flagged_labels": 0, "valid_labels": 0} for h in HORIZONS}
+    out = {
+        h: {
+            "all": [], "stress": [], "all_by_path": {}, "stress_by_path": {},
+            "flagged_labels": 0, "valid_labels": 0, "flagged_paths": set(),
+        }
+        for h in HORIZONS
+    }
     for decision in decision_dates:
         # Last close strictly before D is the anchor; first close on/after D is future observation 1.
         lo, hi = 0, len(dates)
@@ -199,12 +205,21 @@ def build_targets(observations: list[dict], decision_dates: list[str], flagged: 
             else:
                 is_flagged = False
             value = float(end_obs["close"]) / float(start_obs["close"]) - 1.0
+            path_key = (start_obs["observation_date"], end_obs["observation_date"])
             out[horizon]["all"].append(value)
+            out[horizon]["all_by_path"].setdefault(path_key, value)
             out[horizon]["valid_labels"] += 1
             if is_flagged:
                 out[horizon]["flagged_labels"] += 1
+                out[horizon]["flagged_paths"].add(path_key)
             else:
                 out[horizon]["stress"].append(value)
+                out[horizon]["stress_by_path"].setdefault(path_key, value)
+    for horizon in HORIZONS:
+        out[horizon]["unique_all"] = list(out[horizon]["all_by_path"].values())
+        out[horizon]["unique_stress"] = list(out[horizon]["stress_by_path"].values())
+        out[horizon]["unique_valid_labels"] = len(out[horizon]["all_by_path"])
+        out[horizon]["unique_flagged_labels"] = len(out[horizon]["flagged_paths"])
     return out
 
 
@@ -272,10 +287,13 @@ def run(processed_path: Path, panel_path: Path) -> dict:
             labels = build_targets(obs, data["decision_dates"], excluded)
             target_sensitivity[name] = {
                 str(h): {
-                    "base": summarize(labels[h]["all"]),
-                    "stress": summarize(labels[h]["stress"]),
-                    "flagged_labels": labels[h]["flagged_labels"],
+                    "base": summarize(labels[h]["unique_all"]),
+                    "stress": summarize(labels[h]["unique_stress"]),
+                    "decision_label_count": labels[h]["valid_labels"],
+                    "decision_flagged_labels": labels[h]["flagged_labels"],
+                    "unique_flagged_labels": labels[h]["unique_flagged_labels"],
                     "flagged_share_pct": 100 * labels[h]["flagged_labels"] / labels[h]["valid_labels"] if labels[h]["valid_labels"] else None,
+                    "unique_flagged_share_pct": 100 * labels[h]["unique_flagged_labels"] / labels[h]["unique_valid_labels"] if labels[h]["unique_valid_labels"] else None,
                 }
                 for h in HORIZONS
             }
@@ -350,17 +368,18 @@ def markdown_report(result: dict) -> str:
                          f"{sc['ROBUST_8SIGMA_OUTLIER_STRESS']['n']} / {fmt(sc['ROBUST_8SIGMA_OUTLIER_STRESS']['correlation'],3)} | "
                          f"{sc['UNION_STRESS']['n']} / {fmt(sc['UNION_STRESS']['correlation'],3)} |")
         lines += ["", "### Forward-label sensitivity", "",
-                  "Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. These are research labels, not executable P&L. Decision dates overlap and labels are not independent observations.", "",
-                  "| Scenario | Horizon | Base N | Stress N | Flagged labels | Flagged share | Base mean | Stress mean | Δ mean (pp) | Base std | Stress std | Δ std % |",
-                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+                  "Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. The report deduplicates identical start/end target paths for distribution statistics, while also showing the number of calendar decision labels that map to them. This avoids overweighting closed-market dates that reuse the same next tradable close. These are research labels, not executable P&L.", "",
+                  "| Scenario | Horizon | Decision labels | Unique base paths | Unique stress paths | Unique flagged paths | Flagged path share | Base mean | Stress mean | Δ mean (pp) | Base std | Stress std | Δ std % |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for scenario, horizons in x["forward_target_sensitivity"].items():
             for horizon, vals in horizons.items():
                 b, s = vals["base"], vals["stress"]
                 mean_delta_pp = (s["mean"] - b["mean"]) * 100 if s.get("mean") is not None and b.get("mean") is not None else None
                 std_delta_pct = ((s["std"] / b["std"]) - 1) * 100 if s.get("std") is not None and b.get("std") else None
-                lines.append(f"| {scenario} | {horizon} | {b.get('n',0)} | {s.get('n',0)} | {vals['flagged_labels']} | "
-                             f"{fmt(vals['flagged_share_pct'],2)}% | {fmt(b.get('mean'))} | {fmt(s.get('mean'))} | "
-                             f"{fmt(mean_delta_pp,3)} | {fmt(b.get('std'))} | {fmt(s.get('std'))} | {fmt(std_delta_pct,2)}% |")
+                lines.append(f"| {scenario} | {horizon} | {vals['decision_label_count']} | {b.get('n',0)} | {s.get('n',0)} | "
+                             f"{vals['unique_flagged_labels']} | {fmt(vals['unique_flagged_share_pct'],2)}% | "
+                             f"{fmt(b.get('mean'))} | {fmt(s.get('mean'))} | {fmt(mean_delta_pp,3)} | "
+                             f"{fmt(b.get('std'))} | {fmt(s.get('std'))} | {fmt(std_delta_pct,2)}% |")
         lines += ["", "### Interpretation limits", ""]
         lines.extend(f"- {item}" for item in x["limits"])
     lines += ["", "## Decision rule", "",
