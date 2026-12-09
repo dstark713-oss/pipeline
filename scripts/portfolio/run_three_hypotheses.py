@@ -126,8 +126,11 @@ def h4(panel,close,calendar,sbmm_close):
     sbmm_available=sbmm_close.notna().sum()>100
     if sbmm_available:
         sbmm_h20=sbmm_close.shift(-20)/sbmm_close-1.0
-        g["sbmm_h20"]=g["formation_date"].map(sbmm_h20).fillna(0.0)
+        g["sbmm_h20"]=g["formation_date"].map(sbmm_h20)
+        sbmm_coverage=float(g["sbmm_h20"].notna().mean())
+        g["sbmm_h20"]=g["sbmm_h20"].fillna(0.0)
     else:
+        sbmm_coverage=0.0
         g["sbmm_h20"]=0.0
     g["kept"]=g["vol_pct"].le(.80)
     g["cash_piece"]=g["simple_return"].where(g["kept"],0.0)
@@ -170,7 +173,7 @@ def h4(panel,close,calendar,sbmm_close):
     passed=sum(x["verdict"]=="PASS" for x in wf)
     lock=[x for x in fold_results if x["lockbox_consumed"]]
     overall="PASS" if len(wf)>=3 and passed>=math.ceil(.75*len(wf)) and (not lock or lock[0]["verdict"]!="REJECT") else ("REJECT" if len(wf)>=3 and all(x["verdict"]=="REJECT" for x in wf) else "INCONCLUSIVE")
-    return {"status":"OK","verdict":overall,"sbmm_carry_used":bool(sbmm_available),
+    return {"status":"OK","verdict":overall,"sbmm_carry_used":bool(sbmm_available),"sbmm_h20_coverage":sbmm_coverage,
             "folds_included":[x["fold"] for x in fold_results],
             "lockbox_policy":"final_lockbox explicitly included and consumed; it is no longer an untouched holdout",
             "results":fold_results}
@@ -337,7 +340,7 @@ def render(r):
     if a["status"]!="OK":L += [f"**BLOCKED:** {a['reason']}"]
     else:
         L += [f"- Folds: {', '.join(a['folds_included'])}.",f"- Lockbox: {a['lockbox_policy']}",
-          f"- SBMM residual-cash carry available: {a['sbmm_carry_used']}.",
+          f"- SBMM residual-cash carry available: {a['sbmm_carry_used']}; valid H20 coverage: {a['sbmm_h20_coverage']:.1%}.",
           "- Remove Ridge TOP10 names in the highest 20% realized-volatility rank of the date's PIT TOP50. Cash filter retains original 10% weights; full filter renormalizes survivors.",
           "","| Fold | Dates | Non-overlap H20 | Baseline mean | Cash-filter mean | Full-filter mean | Exposure | Base Sharpe | Cash Sharpe | Full Sharpe | Baseline MDD | Cash MDD | Full MDD | Verdict |",
           "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
