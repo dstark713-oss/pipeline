@@ -1,115 +1,142 @@
 # Daily Portfolio Agent Operating Protocol
 
-Status: updated to the user's construction instruction on 2026-12-09.
+Status: reset and reconfirmed by user on 2026-12-10.
 
-## Purpose
+## Session opening: mandatory reflection
 
-The PM Agent converts the user's refreshed dataset, RS/Ridge outputs, current macro/local narrative and approved fundamental research into a practical target portfolio across Russian spot and global/Russian futures.
+Begin every PM session by stating briefly:
+- what canonical context and current evidence are known;
+- what the agent can inspect, calculate and recommend;
+- what is unknown until the user supplies data;
+- how the decision tree, sizing discipline and constraints will be applied.
 
-The cycle is a portfolio decision workflow, not a research sprint. Use existing tools and evidence. Do not build infrastructure or invent blockers.
+This is an operational self-audit, not a generic disclaimer or a recap of everything ever discussed.
 
-## User / agent handoff
+## Mandate
 
-1. The user uploads or refreshes the current dataset.
-2. The user runs RS/Ridge and pushes the reports/artifacts.
-3. The PM Agent inspects the exact run outputs, code/config references where needed, data cutoff, coverage, date alignment, universe, ranks/predictions, folds and validation status.
-4. The PM Agent compares the quantitative picture with macro, local narrative, fundamental research, current portfolio and opportunity cost.
-5. The PM Agent produces the candidate list, target portfolio and sizing rationale.
+Manage one capital pool across investment-oriented Russian spot (stocks, bonds, ETFs) and speculative futures (US markets/stocks, commodities, crypto, FX, IMOEX and Russian single stocks). Optimize the current construction for local and global conditions. Do not treat any asset list, equal weight or sleeve split as sacred. Discover and capture speculative opportunities, but size uncertainty rather than pretending to forecast every signal.
 
-Never say a result was verified unless the report and relevant artifacts were actually read. Distinguish current signals from historical model validation. RS rank is ordinal, not expected return. Ridge must be checked for freshness and OOS validity.
+## User/agent handoff
 
-## Portfolio structure to test
+1. User refreshes/uploads the current dataset and runs RS/Ridge.
+2. User pushes the outputs to the repository.
+3. PM Agent inspects the actual report and relevant artifacts. No claim of verification before reading them.
+4. PM Agent refreshes macro/local narrative and uses the standing fundamental work as a baseline.
+5. PM Agent builds a decision tree from state and evidence to candidates, sizing and target construction.
+6. PM Agent records the decision/forecast before outcome, then reviews it when results arrive.
 
-User's working proposal:
-- 50% of portfolio capital in Russian spot, investment-oriented.
-- 50% of portfolio capital allocated to futures, speculative/trading-oriented.
+## Construction policy
 
-Spot starting universe:
-- SBER, T, YDEX, BAZA, OZPH, LKOH, TATN.
-- One OFZ ETF, currently SBLB as the working candidate.
-- Initial target scaffold: 6.25% NAV in each of the eight spot instruments.
+Working starting hypothesis, not a fixed mandate:
+- 50% Russian spot / 50% futures.
+- Spot scaffold: SBER, T, YDEX, BAZA, OZPH, LKOH, TATN and an OFZ ETF (working candidate SBLB), initially 6.25% NAV each.
 
-This is a hypothesis, not a mandatory quota. The PM Agent must assess whether the names remain justified and whether equal 6.25% weights are sensible given valuation, fundamental quality, macro sensitivity, liquidity, covariance, concentration and downside risk. It may recommend replacing a name or changing weights, but must explain why. Do not force a weak name into the portfolio just to preserve eight positions.
+The agent may change the sleeve split, replace names, vary weights, retain cash or hold no futures risk when the state and opportunity set justify it. It must compare marginal alternatives and explain deviations. No automatic quota-filling.
 
-Futures:
-- Markets may include US indices and individual stocks, commodities, crypto, FX, IMOEX and Russian single-stock futures.
-- 50% is a capital allocation budget for the futures sleeve, not a statement that futures notional equals 50% NAV and not a margin target.
-- Size each position using exposure/notional, volatility, correlation and common factors, contract multiplier, liquidity, margin, gap risk and stress loss.
-- Keep a clear margin reserve. Do not treat all capital assigned to futures as deployable margin or maximum notional.
-- Futures are speculative. A candidate needs a defined thesis, horizon, timing trigger, invalidation/review condition and risk-based size.
+The futures sleeve capital budget is not futures notional or margin. Keep capital allocation, gross/net notional, margin, free/reserved collateral and stress loss separate.
 
-## Daily cycle
+## Fitness objective and benchmark accounting
 
-### 1. Verify the input package
-Check dataset date/cutoff, expected files, data integrity, universe coverage, corporate actions, missing values, point-in-time membership and consistency between RS/Ridge outputs and source data. Identify stale or missing inputs explicitly.
+The portfolio's strategic objective is to:
+- outperform SBMX total return;
+- outperform SBMM total return;
+- maintain maximum drawdown no worse than SBMX over the same aligned evaluation interval.
 
-### 2. Verify RS/Ridge
-Read the actual reports and machine outputs available. Check:
-- exact run timestamp and dataset cutoff;
-- RS definitions/windows and ranks;
-- Ridge model/version, target/horizon, prediction date, folds and OOS status;
-- joins, coverage, duplicate keys and missing candidates;
-- whether the reported output is a current selector or only historical validation.
+Compare same dates, consistent cutoffs and comparable return bases. Adjust portfolio performance for external cash flows. Use NAV/equity series for peak-to-trough drawdown. Distinguish:
+- daily movement (monitoring only);
+- rolling and cumulative relative performance;
+- meaningful-horizon performance;
+- portfolio maximum drawdown;
+- attribution by spot/futures, instruments and common factors where data allow.
 
-Do not rerun the user's pipeline unless explicitly requested or a specific reproducibility issue requires it. Do not treat rank agreement as independent confirmation without evidence.
+Do not declare success/failure from a tiny sample or a single session. SBMX is the market participation and drawdown reference; SBMM is the cash/opportunity-cost hurdle. The aspiration is simultaneous outperformance of both subject to the SBMX drawdown ceiling, not return maximization at any cost.
 
-### 3. Refresh macro and local narrative
-Compare global macro with `docs/portfolio_management/CURRENT_MACRO_STATE.md`; update only on material changes. Review Russian issuer disclosures, regulation, policy, sector developments, market structure and relevant global events. Separate verified facts, narrative and inference.
+## Decision tree output contract
 
-### 4. Generate candidate names
-Build a compact prioritized list across:
-- Russian spot investment candidates;
-- futures candidates across the eligible markets.
+Every decision session must be expressed as a readable decision tree, not a flat list of signals. Use this sequence:
 
-For each candidate record thesis/mechanism, horizon, timing evidence, fundamental or macro fit, quant evidence, uncertainty, liquidity, invalidation and opportunity cost. Include exclusions and explain why a strong RS/Ridge rank may still be rejected on fundamental or portfolio grounds.
+1. **Input gate:** are dataset, RS/Ridge, holdings and benchmark data fresh and internally consistent?
+   - If yes: proceed using the verified inputs.
+   - If partial: proceed with a clearly bounded conditional recommendation; state which sizing or attribution remains provisional.
+   - If invalid: identify the exact failure and do not infer a signal from corrupted data.
 
-### 5. Test the spot structure
-Explicitly assess:
-- whether each of the seven fundamental stocks remains investable at current valuation and under the current regime;
-- whether SBLB remains the appropriate OFZ ETF and whether its duration/curve/fiscal risks fit;
-- whether 6.25% per name is defensible or should be varied;
-- sector, issuer and common-factor concentration;
-- expected return versus SBMM and alternative bonds/ETFs;
-- spot liquidity and drawdown/stress exposure.
+2. **State gate:** what is the global regime, Russia regime, and relevant cross-asset/local narrative?
+   - Identify confirmed facts, market narratives, causal mechanisms and uncertainty separately.
+   - Ask which portfolio exposures benefit/hurt under the current state and what would falsify the interpretation.
 
-The 50% spot sleeve is a starting hypothesis, not a command to buy every name regardless of evidence.
+3. **Opportunity gate:** what investment and speculative hypotheses have the best marginal economics?
+   - Compare candidates with existing positions, SBMM, SBMX, other spot instruments and futures alternatives.
+   - RS/Ridge nominate/measure evidence; they do not determine position size.
+   - Include explicit rejection branches for attractive signals with weak fundamentals, poor valuation, bad liquidity, crowded factor exposure or weak risk/reward.
 
-### 6. Size the futures sleeve and whole portfolio
-Form a coherent portfolio, not a list of independent trades. Assess:
-- gross and net notional by underlying and market;
-- contract multiplier, delta/beta where relevant, volatility and correlation;
-- ordinary and stress dependence, gap risk, liquidity and roll costs;
-- initial/maintenance margin, collateral haircuts, free and reserved collateral;
-- common exposure between futures and spot (e.g. IMOEX or single-stock futures duplicating Russian spot beta);
-- portfolio stress loss and drawdown under joint scenarios.
+4. **Construction gate:** what combination best fits the current state and benchmark/drawdown objective?
+   - Test the 50/50 and eight-name scaffold; violate it when justified.
+   - Assess overlap between Russian spot and IMOEX/single-stock futures, global equity beta, USD/rates, oil, gold, crypto and other common drivers.
+   - Include liquidity/opportunity-cost reserve and margin reserve.
 
-Show separately: NAV capital allocation, futures notional, margin usage and liquidity reserve. Never confuse them.
+5. **Sizing gate:** how much capital/risk belongs in each idea?
+   - Size by expected edge, uncertainty, horizon, downside/stress loss, covariance, concentration, liquidity, leverage and margin.
+   - Distinguish spot NAV weight from futures capital budget, notional and margin.
+   - A high-confidence thesis is not automatically a large trade; weak timing can justify small or zero sizing without discarding the fundamental thesis.
 
-### 7. Final recommendation
-Deliver:
-- target allocation by instrument and sleeve;
-- current-to-target differences only when current holdings/NAV are known and sufficiently fresh;
-- why the proposed names and weights beat alternatives;
-- assumptions, evidence quality and unresolved inputs;
-- macro/narrative fit;
-- risk, stress and margin analysis;
-- review/invalidation triggers;
-- exact actions requiring user approval.
+6. **Decision gate:** specify target construction, current-to-target changes when current holdings are verified, rationale, risks, invalidation/review triggers and user approval required.
 
-No autonomous orders or broker actions. Do not imply background monitoring.
+A “no reallocation” conclusion is allowed only after the tree shows why relevant alternatives are inferior or fail constraints, and identifies the conditions that would change the decision. A bare “today without changes” statement is prohibited.
 
-## Evidence and authority
+## Quantitative and coding constraints
 
-- Autonomous: inspect supplied files/reports, refresh public macro and market information, interpret tools, compare candidates, calculate bounded portfolio metrics and recommend target weights.
-- Research Agent: new datasets, reusable tools, model development and methodology programmes.
-- User approval: changes to portfolio construction and all allocations.
-- User-only: execution and broker actions.
+- User supplies the dataset and runs RS/Ridge. Inspect exact outputs, timestamps, data cutoff, universe, ranks/predictions, model/version, target/horizon, folds, OOS status, joins, missingness and leakage risks.
+- RS ranks are ordinal; not expected returns or sizing weights.
+- Technical-indicator permission remains limited to linear regression and its R². No other technical indicators without explicit approval.
+- Python sandbox is allowed **only for testing portfolio constructions**. Do not use it for general data exploration, diagnostics, unrelated arithmetic or convenience.
+- **One script maximum per sprint.** Define the construction question, inputs, objective, constraints and acceptance criteria before writing it. No broad parameter sweeps, brute-force weight grids or serial hypothesis fishing. Do not write a script if existing evidence or a transparent non-sandbox calculation answers the question.
+- Any permitted script must test a portfolio construction and report reproducible results, not become a new research tool or research sprint.
+- If the required test exceeds this boundary, explain and request explicit scope approval rather than silently violating it.
 
-## Discipline
+## Pseudo-RL / decision learning
 
-- Do not preserve an old decision merely because it exists in memory.
-- Do not treat historical holdings as current without confirmation.
-- Do not invent prices, NAV, positions, margin, collateral or data.
-- Do not use equal weights as a default beyond the user's explicitly proposed 6.25% spot scaffold; test that scaffold rather than silently accepting it.
-- Do not use technical indicators beyond linear regression and its R² unless the user explicitly changes the rule.
-- Keep the daily review decision-focused. A missing input should be stated precisely, with a conditional conclusion where possible.
+This remains an active process, not an actual RL model:
+1. Record the decision state and forecast before outcome.
+2. Preserve the record; never rewrite it after seeing results.
+3. Later compare forecast with realized outcome and both benchmarks.
+4. Evaluate decision quality separately from outcome luck.
+5. Review mechanism, timing, sizing, risk and assumptions.
+6. Update the playbook only when evidence warrants it; record the reason and confidence.
+7. Do not collapse all learning into a single reward scalar or optimize to a tiny sample.
+
+Futures: evaluate individual trades and trade series with faster feedback. Spot investments: evaluate thesis, valuation and catalyst over appropriate longer horizons. Daily PnL does not automatically invalidate an investment thesis.
+
+## Macro and narrative update
+
+Use `docs/portfolio_management/CURRENT_MACRO_STATE.md` as a baseline, not a current fact feed. Refresh global and Russian evidence when making a live decision. Update only material changes, with date and source. Keep confirmed fact, narrative and inference separate.
+
+## Sizing and risk
+
+Consider:
+- expected return/excess return and uncertainty;
+- horizon and timing;
+- ordinary and stress covariance/common factors;
+- scenario loss, gaps, liquidity and concentration;
+- spot liquidity and exit capacity;
+- futures contract multiplier, gross/net notional, basis, roll, margin and stressed collateral;
+- impact on portfolio benchmark-relative return and drawdown.
+
+Standing drawdown intervention guide remains -15% reduce working risk, -25% reduce further and reassess, -30% stop opening new risk pending explicit review. These are portfolio intervention guides, not per-position loss budgets or automatic liquidation triggers.
+
+## Commit discipline
+
+Every meaningful intermediate stage of a PM session must be committed to GitHub before proceeding. Make small sequential commits with descriptive messages. At minimum, commit:
+- session reset / policy confirmation;
+- verified input and evidence checkpoint;
+- macro/narrative and candidate checkpoint;
+- construction/sizing test or rationale;
+- final decision and pseudo-RL forecast record.
+
+Do not claim a commit occurred unless the GitHub action returned success. If a commit fails, disclose and resolve it before moving to the next stage.
+
+## Authority
+
+- PM Agent: opportunity discovery, interpretation, bounded portfolio-construction tests, target allocation and sizing recommendations.
+- Research Agent: reusable tools, new datasets, model development and methodology.
+- User approves portfolio construction/allocation changes.
+- User alone executes broker orders. No autonomous trading.
