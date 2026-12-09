@@ -148,3 +148,17 @@ The Markdown report is intended to be reviewed and committed. The JSON output st
 Run its tests:
 
     python -m unittest scripts.global_macro_research.tests.test_commodity_roll_audit -v
+
+
+## Commodity continuous-futures impact / sensitivity check
+
+After building the processed dataset and decision panel, run the read-only sensitivity analysis:
+
+    python -m unittest scripts.global_macro_research.tests.test_commodity_roll_sensitivity -v
+    python scripts/global_macro_research/commodity_roll_sensitivity.py
+
+Optional paths:
+
+    python scripts/global_macro_research/commodity_roll_sensitivity.py --processed-db data/gm_dataset/global_macro_processed.sqlite --panel-db data/gm_dataset/global_macro_decision_panel.sqlite --report docs/research/global_macro_trading/reports/commodity_roll_sensitivity.md --json-output data/gm_dataset/commodity_roll_sensitivity.json
+
+The report compares the unfiltered usable series with three separate stress samples: returns crossing a calendar-month boundary, robust 8-sigma outlier intervals, and their union. It quantifies daily-return distributions, exact-interval cross-asset correlations (including yield changes in bps), and H=1/5/20 forward-label sensitivity. A forward label is flagged if any component daily interval is in the selected stress set. These are deliberately conservative impact screens, not inferred roll dates and not production masks. Genuine event-driven market moves remain in the base sample. Both SQLite inputs are opened read-only. The JSON stays under ignored data/; commit the Markdown report after review.
