@@ -138,7 +138,7 @@ def h4(panel,close,calendar):
     wf=[x for x in fold_results if x["fold"].lower().startswith("wf")]
     passed=sum(x["verdict"]=="PASS" for x in wf)
     lock=[x for x in fold_results if x["lockbox_consumed"]]
-    overall="PASS" if len(wf)>=3 and passed>=math.ceil(.75*len(wf)) and (not lock or lock[0]["verdict"]!="REJECT") else ("REJECT" if all(x["verdict"]=="REJECT" for x in wf) else "INCONCLUSIVE")
+    overall="PASS" if len(wf)>=3 and passed>=math.ceil(.75*len(wf)) and (not lock or lock[0]["verdict"]!="REJECT") else ("REJECT" if len(wf)>=3 and all(x["verdict"]=="REJECT" for x in wf) else "INCONCLUSIVE")
     return {"status":"OK","verdict":overall,"folds_included":[x["fold"] for x in fold_results],
             "lockbox_policy":"final_lockbox explicitly included and consumed; it is no longer an untouched holdout",
             "results":fold_results}
@@ -198,10 +198,12 @@ def h5(targets,macro):
             "p":math.erfc(abs(difference/s["se"])/math.sqrt(2)) if s["se"]>0 else np.nan,
             "mean_state":float(a.mean()),"mean_control":float(b.mean()),
             "difference":difference,"n_state":len(a),"n_control":len(b)})
-        gate="PASS" if difference>0 and s["lower"]>0 and boot_contrast(val,st,SEED+len(results))["lower"]>0 else ("REJECT" if difference<=0 or s["upper"]<0 else "INCONCLUSIVE")
-        item={"instrument":inst,"horizon":h,"status":"OK","verdict":gate,**s,"bootstrap":boot_contrast(val,st,SEED+len(results))}
+        bs=boot_contrast(val,st,SEED+len(results))
+        item={"instrument":inst,"horizon":h,"status":"OK",**s,"bootstrap":bs}
         results.append(item);infer.append(item)
     holm(infer)
+    for x in infer:
+        x["verdict"]="PASS" if x["difference"]>0 and x["lower"]>0 and x["bootstrap"]["lower"]>0 and x["holm_p"]<.05 else ("REJECT" if x["difference"]<=0 or x["upper"]<0 else "INCONCLUSIVE")
     return {"status":"OK" if infer else "BLOCKED",
       "state_definition":"VIX 5-observation return AND US10Y 5-observation yield change above their expanding prior-only 80th percentiles; 252-observation warm-up; continuity-safe lags; <=4-day feature age.",
       "results":results}
@@ -242,8 +244,7 @@ def h6(targets,macro):
             results.append({"instrument":inst,"horizon":h,"status":"BLOCKED","reason":"no valid walk-forward folds"});continue
         o=pd.concat(preds).sort_values("date"); lb=(o.actual-o.pb)**2;le=(o.actual-o.pe)**2;imp=(lb-le).to_numpy(float)
         s=nw(imp); b=boot(imp,SEED+len(results)); den=float(((o.actual-o.actual.mean())**2).sum())
-        gate="PASS" if s["mean"]>0 and s["lower"]>0 and b["lower"]>0 and (1-float(le.sum())/den)>(1-float(lb.sum())/den) and den>0 else ("REJECT" if s["mean"]<=0 or (den>0 and le.sum()>=lb.sum()) else "INCONCLUSIVE")
-        item={"instrument":inst,"horizon":h,"status":"OK","verdict":gate,"n_oos":len(o),"folds":int(o.fold.nunique()),
+        item={"instrument":inst,"horizon":h,"status":"OK","n_oos":len(o),"folds":int(o.fold.nunique()),
           "rmse_base":float(np.sqrt(lb.mean())),"rmse_extended":float(np.sqrt(le.mean())),
           "oos_r2_base":1-float(lb.sum())/den if den else np.nan,
           "oos_r2_extended":1-float(le.sum())/den if den else np.nan,
@@ -254,7 +255,9 @@ def h6(targets,macro):
         item["_infer"]=infer[-1]
     holm(infer)
     for x in results:
-        if x.get("status")=="OK":x["holm_p"]=x.pop("_infer")["holm_p"]
+        if x.get("status")=="OK":
+            x["holm_p"]=x.pop("_infer")["holm_p"]
+            x["verdict"]="PASS" if x["mse_improvement"]["mean"]>0 and x["mse_improvement"]["lower"]>0 and x["bootstrap"]["lower"]>0 and x["holm_p"]<.05 else ("REJECT" if x["mse_improvement"]["mean"]<=0 or x["delta_oos_r2"]<=0 else "INCONCLUSIVE")
     return {"status":"OK" if infer else "BLOCKED",
       "model":"Expanding OLS: baseline own-market lag1 + VIX lag1 + US10Y lag1; extended adds BTC/ETH lags 1-3. Train-only standardization; first 50% initial history, then four chronological test blocks; purge training labels by their actual target-end close date before each test block.",
       "results":results}
@@ -292,26 +295,26 @@ def render(r):
     else:
         L += [f"- Folds: {', '.join(a['folds_included'])}.",f"- Lockbox: {a['lockbox_policy']}",
           "- Remove Ridge TOP10 names in the highest 20% realized-volatility rank of the date's PIT TOP50. Cash filter retains original 10% weights; full filter renormalizes survivors.",
-          "","| Fold | Dates | Non-overlap H20 | Baseline mean | Cash-filter mean | Full-filter mean | Exposure | Baseline MDD | Cash MDD | Full MDD |",
-          "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+          "","| Fold | Dates | Non-overlap H20 | Baseline mean | Cash-filter mean | Full-filter mean | Exposure | Base Sharpe | Cash Sharpe | Full Sharpe | Baseline MDD | Cash MDD | Full MDD | Verdict |",
+          "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
         for x in a["results"]:
             L.append(f"| {x['fold']} | {x['n_dates']} | {x['nonoverlap_periods']} | {x['baseline_mean_h20']:.3%} | {x['filtered_cash_mean_h20']:.3%} | {x['filtered_full_mean_h20']:.3%} | {x['mean_exposure']:.1%} | {x['mdd_baseline']:.1%} | {x['mdd_filtered_cash']:.1%} | {x['mdd_filtered_full']:.1%} |")
         for x in a["results"]:
             s=x["cash_minus_baseline"];b=x["bootstrap"]
             L.append(f"- {x['fold']} cash-minus-baseline: {s['mean']:.3%}; HAC CI [{s['lower']:.3%}, {s['upper']:.3%}], block bootstrap [{b['lower']:.3%}, {b['upper']:.3%}].")
     L += ["","## H5 — Global macro stress state","",r["h5_macro_state"].get("state_definition",""),
-      "","| Market | H | N stress | N control | Mean stress | Mean control | Difference | HAC CI | Holm p |",
-      "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+      "","| Market | H | N stress | N control | Mean stress | Mean control | Difference | HAC CI | Holm p | Verdict |",
+      "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for x in r["h5_macro_state"].get("results",[]):
         if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | — | — | — | — | — |")
-        else:L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | {x['mean_state']:.3%} | {x['mean_control']:.3%} | {x['difference']:.3%} | [{x['lower']:.3%}, {x['upper']:.3%}] | {x['holm_p']:.4f} |")
+        else:L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | {x['mean_state']:.3%} | {x['mean_control']:.3%} | {x['difference']:.3%} | [{x['lower']:.3%}, {x['upper']:.3%}] | {x['holm_p']:.4f} | {x['verdict']} |")
     L += ["","## H6 — BTC/ETH lead-lag","",r["h6_crypto_lead_lag"].get("model",""),
-      "","| Target | H | OOS N | Folds | RMSE base | RMSE extended | Δ OOS R² | MSE improvement | HAC CI | Holm p |",
+      "","| Target | H | OOS N | Folds | RMSE base | RMSE extended | Δ OOS R² | MSE improvement | HAC CI | Holm p | Verdict |",
       "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for x in r["h6_crypto_lead_lag"].get("results",[]):
         if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x.get('n',0)} | 0 | — | — | — | — | — | — |")
         else:
-            s=x["mse_improvement"];L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_oos']} | {x['folds']} | {x['rmse_base']:.5f} | {x['rmse_extended']:.5f} | {x['delta_oos_r2']:.5f} | {s['mean']:.8f} | [{s['lower']:.8f}, {s['upper']:.8f}] | {x['holm_p']:.4f} |")
+            s=x["mse_improvement"];L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_oos']} | {x['folds']} | {x['rmse_base']:.5f} | {x['rmse_extended']:.5f} | {x['delta_oos_r2']:.5f} | {s['mean']:.8f} | [{s['lower']:.8f}, {s['upper']:.8f}] | {x['holm_p']:.4f} | {x['verdict']} |")
     L += ["","## Limitations",""]+["- "+x for x in r["limitations"]]+["",
       "## Reproduction","","    python -m unittest scripts.portfolio.test_three_hypotheses -v",
       "    python scripts/portfolio/run_three_hypotheses.py","",
