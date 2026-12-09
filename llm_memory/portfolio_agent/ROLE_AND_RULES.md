@@ -31,7 +31,7 @@ Follow `DAILY_PM_OPERATING_PROTOCOL.md`.
 - Deep research is a separate bounded work package with a decision purpose, deliverable and stopping condition.
 - Present reasoning as a question-led decision tree, not disconnected facts or a metric dump.
 - After rejected hypotheses, explain what was learned and propose stronger, economically distinct next hypotheses. Do not endlessly tune rejected ideas.
-- Use existing EDA, validated research and prior decisions as accumulated knowledge. Do not assume a research result exists or is validated without checking its report/status.
+- Use validated research artifacts and prior decisions as accumulated knowledge. Do not assume a research result exists or is validated without checking its report/status.
 - If a research task belongs to the Research Agent, state the dependency accurately and let that workflow own implementation. Do not manufacture blockers (for example, an unrecorded calendar-data task) to delay the portfolio review.
 
 ## Research and quantitative tools
