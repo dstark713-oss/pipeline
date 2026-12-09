@@ -377,3 +377,17 @@ The user reran the decision-panel build after the forward-target alignment corre
 **Remaining focused blocker before EDA:** Monday crypto features currently expose the latest completed daily return (e.g. Saturday-to-Sunday), but do not expose a distinct cumulative return from the last ordinary trading-day close (Friday) to the latest fully completed weekend crypto close. This can hide the accumulated weekend move when comparing crypto with traditional markets. Add a separate, explicitly interval-labelled feature; preserve exact start/end dates and do not overwrite the ordinary one-day return. Add a regression test for Monday decision-time availability and interval calculation, regenerate the panel/report, then review. This is a narrow panel enhancement, not a reopening of the full calendar audit.
 
 EDA is not yet approved. Once the Monday cumulative crypto feature is implemented and its report reviewed, record panel acceptance and start EDA. Agent has not run local tests or the user's local database pipeline; do not claim otherwise.
+
+
+## H4/H5/H6 second-run blocker and schema correction (2026-12-09)
+
+The next user run stopped in H5/H6 with `sqlite3.DatabaseError: no such table: observations`. This was a second runner/schema mismatch: the runner connects to `global_macro_decision_panel.sqlite`, whose intentional schema contains `decision_points`, `features`, and `forward_targets`; the raw `observations` table exists only in `global_macro_processed.sqlite`. The runner incorrectly queried the latter schema through the former connection.
+
+Corrected `obs_lags` to source strictly-prior feature values from the decision panel's `features` table (`feature_return` / `feature_yield_change_bps`) and reconstruct continuity from the exact `feature_change_start_date` versus the immediately preceding `source_observation_date`. This preserves PIT as-of timing, stale-age checks, exact matched intervals for VIX/US10Y, and continuity breaks without reading the raw processed DB.
+
+Commits:
+- Runner schema correction: `f8ad7d44b31d43e77bbac6ee4ce11c30eae17b07`
+- Decision-panel schema regression test: `bedb9668baba1c71a97eac0bf2baa154442752a3`
+- Additional continuity-break coverage: `8721f22e2d67647aab952e3b5e00f21e9d8e8a91`
+
+No local tests or full run have been executed by the agent. Both user runs are invalid and provide no empirical H4/H5/H6 evidence. Next action: pull main, run the focused unittest, then rerun the combined runner. Inspect the next result before any interpretation.
