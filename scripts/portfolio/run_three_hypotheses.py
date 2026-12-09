@@ -116,16 +116,30 @@ def h4(panel,close,calendar):
         for ix,r in z.iterrows():
             if int(r.pos)-last>=20:keep.append(ix);last=int(r.pos)
         path=z.loc[keep]
+        base_vol=float(path.base.std(ddof=1)*np.sqrt(252/20)) if len(path)>1 else np.nan
+        cash_vol=float(path.cash.std(ddof=1)*np.sqrt(252/20)) if len(path)>1 else np.nan
+        full_vol=float(path.full.std(ddof=1)*np.sqrt(252/20)) if len(path)>1 else np.nan
+        base_sharpe=float(path.base.mean()/path.base.std(ddof=1)*np.sqrt(252/20)) if len(path)>1 and path.base.std(ddof=1)>0 else np.nan
+        cash_sharpe=float(path.cash.mean()/path.cash.std(ddof=1)*np.sqrt(252/20)) if len(path)>1 and path.cash.std(ddof=1)>0 else np.nan
+        full_sharpe=float(path.full.mean()/path.full.std(ddof=1)*np.sqrt(252/20)) if len(path)>1 and path.full.std(ddof=1)>0 else np.nan
+        base_dd=mdd(path.base); cash_dd=mdd(path.cash); full_dd=mdd(path.full)
+        risk_reduction=np.isfinite(cash_vol) and np.isfinite(base_vol) and cash_vol<base_vol and cash_dd>base_dd
+        exposure_control=np.isfinite(full_sharpe) and np.isfinite(base_sharpe) and full_sharpe>base_sharpe
+        verdict="PASS" if risk_reduction and exposure_control else ("REJECT" if not risk_reduction else "INCONCLUSIVE")
         fold_results.append({"fold":str(fold),"n_dates":len(z),"nonoverlap_periods":len(path),
             "baseline_mean_h20":float(z.base.mean()),"filtered_cash_mean_h20":float(z.cash.mean()),
             "filtered_full_mean_h20":float(z.full.mean()),"mean_exposure":float(z.exposure.mean()),
-            "cash_minus_baseline":stat,"bootstrap":bs,"mdd_baseline":mdd(path.base),
-            "mdd_filtered_cash":mdd(path.cash),"mdd_filtered_full":mdd(path.full),
-            "baseline_ann_vol":float(path.base.std(ddof=1)*np.sqrt(252/20)) if len(path)>1 else np.nan,
-            "cash_ann_vol":float(path.cash.std(ddof=1)*np.sqrt(252/20)) if len(path)>1 else np.nan,
-            "lockbox_consumed":str(fold).lower()=="final_lockbox"})
+            "cash_minus_baseline":stat,"bootstrap":bs,"mdd_baseline":base_dd,
+            "mdd_filtered_cash":cash_dd,"mdd_filtered_full":full_dd,
+            "baseline_ann_vol":base_vol,"cash_ann_vol":cash_vol,"full_ann_vol":full_vol,
+            "baseline_sharpe":base_sharpe,"cash_sharpe":cash_sharpe,"full_sharpe":full_sharpe,
+            "verdict":verdict,"lockbox_consumed":str(fold).lower()=="final_lockbox"})
     if not fold_results:return {"status":"BLOCKED","reason":"No complete Ridge TOP10 / volatility matched dates"}
-    return {"status":"OK","folds_included":[x["fold"] for x in fold_results],
+    wf=[x for x in fold_results if x["fold"].lower().startswith("wf")]
+    passed=sum(x["verdict"]=="PASS" for x in wf)
+    lock=[x for x in fold_results if x["lockbox_consumed"]]
+    overall="PASS" if len(wf)>=3 and passed>=math.ceil(.75*len(wf)) and (not lock or lock[0]["verdict"]!="REJECT") else ("REJECT" if all(x["verdict"]=="REJECT" for x in wf) else "INCONCLUSIVE")
+    return {"status":"OK","verdict":overall,"folds_included":[x["fold"] for x in fold_results],
             "lockbox_policy":"final_lockbox explicitly included and consumed; it is no longer an untouched holdout",
             "results":fold_results}
 
@@ -184,7 +198,8 @@ def h5(targets,macro):
             "p":math.erfc(abs(difference/s["se"])/math.sqrt(2)) if s["se"]>0 else np.nan,
             "mean_state":float(a.mean()),"mean_control":float(b.mean()),
             "difference":difference,"n_state":len(a),"n_control":len(b)})
-        item={"instrument":inst,"horizon":h,"status":"OK",**s,"bootstrap":boot_contrast(val,st,SEED+len(results))}
+        gate="PASS" if difference>0 and s["lower"]>0 and boot_contrast(val,st,SEED+len(results))["lower"]>0 else ("REJECT" if difference<=0 or s["upper"]<0 else "INCONCLUSIVE")
+        item={"instrument":inst,"horizon":h,"status":"OK","verdict":gate,**s,"bootstrap":boot_contrast(val,st,SEED+len(results))}
         results.append(item);infer.append(item)
     holm(infer)
     return {"status":"OK" if infer else "BLOCKED",
@@ -207,7 +222,7 @@ def h6(targets,macro):
         y["target_return"]=pd.to_numeric(y.target_return,errors="coerce")
         y["target_end_close_date"]=pd.to_datetime(y["target_end_close_date"],errors="coerce")
         z=y.merge(macro,on="decision_date",validate="one_to_one")
-        base=[own[inst],"VIX_L1","US10Y_L1"]; ext=base+crypto
+        base=[own[inst],"VIX_L1","US10Y_L1"]; ext=base+[c for c in crypto if c not in base]
         if any(c not in z for c in ext):
             results.append({"instrument":inst,"horizon":h,"status":"BLOCKED","reason":"lag features absent"});continue
         z=z.dropna(subset=["target_return"]+ext).sort_values("decision_date")
@@ -227,7 +242,8 @@ def h6(targets,macro):
             results.append({"instrument":inst,"horizon":h,"status":"BLOCKED","reason":"no valid walk-forward folds"});continue
         o=pd.concat(preds).sort_values("date"); lb=(o.actual-o.pb)**2;le=(o.actual-o.pe)**2;imp=(lb-le).to_numpy(float)
         s=nw(imp); b=boot(imp,SEED+len(results)); den=float(((o.actual-o.actual.mean())**2).sum())
-        item={"instrument":inst,"horizon":h,"status":"OK","n_oos":len(o),"folds":int(o.fold.nunique()),
+        gate="PASS" if s["mean"]>0 and s["lower"]>0 and b["lower"]>0 and (1-float(le.sum())/den)>(1-float(lb.sum())/den) and den>0 else ("REJECT" if s["mean"]<=0 or (den>0 and le.sum()>=lb.sum()) else "INCONCLUSIVE")
+        item={"instrument":inst,"horizon":h,"status":"OK","verdict":gate,"n_oos":len(o),"folds":int(o.fold.nunique()),
           "rmse_base":float(np.sqrt(lb.mean())),"rmse_extended":float(np.sqrt(le.mean())),
           "oos_r2_base":1-float(lb.sum())/den if den else np.nan,
           "oos_r2_extended":1-float(le.sum())/den if den else np.nan,
