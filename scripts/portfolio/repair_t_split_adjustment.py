@@ -113,7 +113,7 @@ def apply_adjustment(path: Path, dry_run: bool = True) -> dict:
         audit["status"] = "DRY_RUN_VALIDATED"
         return audit
 
-    backup = path.with_name(path.stem + ".pre_T_split_20260417.sqlite")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")\n    backup = path.with_name(path.stem + f".pre_T_split_20260417_{stamp}.sqlite")
     if backup.exists():
         raise FileExistsError(f"Refusing to overwrite existing safety backup: {backup}")
     shutil.copy2(path, backup)
