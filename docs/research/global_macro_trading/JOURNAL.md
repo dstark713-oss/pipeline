@@ -481,3 +481,19 @@ Stage 4.1 принят как exploratory descriptive pass и закрыт. Он
 - Tests: e171ba43ccda951cc17bdd9fe6302a5f146fc942
 
 Реализация закоммичена, но не запускалась Research Agent в локальном окружении пользователя. После pull нужно выполнить тесты, пересобрать decision panel, запустить Edge Discovery и запушить новый отчёт. Этап 4.1 остаётся активным; к Risk не переходить до проверки расширенного отчёта.
+
+
+## 2026-12-10 — EDA scope correction; momentum screening closed
+
+User challenged whether the preceding work was genuinely EDA or hypothesis screening. Review accepted the criticism: the executed pass concentrated on own-series autocorrelation and past-move→future-move continuation/reversal. It was a narrow descriptive momentum/reversal screen, not a broad characterization of the data and not a basis for concluding that other assets lack edge. The pass is closed with that limited label; it does not count as completion of EDA. No Risk module was started.
+
+The previously proposed staged EDA plan (five/six sequential stages) is withdrawn. Next work package: implement a **modular EDA package in a dedicated subdirectory**, covering the agreed descriptive blocks together in one coordinated run across the full accepted universe, with separate module outputs and a synthesized data atlas/model-design implications. It must characterize observed data properties and inform model-family/design hypotheses; it must not become a broad signal/hypothesis sweep, significance fishing, model ranking, or strategy search.
+
+Explicit exclusions/clarifications:
+- Exclude the previously named **information-structure** block. Fundamental information is not used as model features in this research line.
+- Close-time/availability alignment is a panel-construction responsibility and was supposed to be fixed in the decision panel. Do not duplicate it as an EDA module or reopen it absent a concrete panel defect.
+- Do not repeat the closed Stage 1–3 audit absent a concrete material defect.
+- Include descriptive distributions, temporal behavior/stationarity and structural variation, dependence (linear/nonlinear/conditional), volatility/risk properties, cross-asset relationships, lead/lag mapping, regime/time variation and conditional structure as modular descriptive analyses. Their findings may motivate model designs but are not presumed predictive edge.
+- Deliver module reports, machine-readable outputs, and a synthesis mapping observed properties to plausible model families/features/conditions and open falsifiable questions. No fundamental-data features.
+
+Tomorrow's implementation target: scripts/global_macro_research/eda/ (module package); reports under docs/research/global_macro_trading/reports/eda/; machine outputs under data/gm_dataset/eda/. This is a plan, not an assertion that code or calculations exist.
