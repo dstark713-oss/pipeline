@@ -56,3 +56,11 @@
 - User corrected repository ownership: agent configuration and operating instructions belong in `llm_memory/portfolio_agent/`; project documentation and portfolio records belong in `docs/`.
 - Renamed the agent-memory directory from `meta_agent` to `portfolio_agent` and moved the daily PM operating protocol into the agent-memory directory.
 - The portfolio performance log remains in `docs/portfolio_management/` as a project record. No research methodology, Ridge implementation or portfolio data was changed by this structural refactor.
+
+
+## 2026-12-09 — T split and PIT panel checkpoint
+
+- User ran the T split repair dry-run after the code fix. Audit reported 521 T rows: 350 pre-split and 171 post-split; all 350 pre-split rows were already marked with the corporate action. Raw boundary ratio was 9.795868; adjusted boundary ratio was 0.979587; status was ALREADY_APPLIED. No second mutation was performed.
+- User successfully rebuilt the Top-50 PIT panel from the corrected adjusted database. Build covered 2005-01-01 through 2026-12-08: 203,953 panel/membership rows, 5,501 dates and 215 tickers. All validations passed, including unique date-ticker keys, strict prior-session ranking, top-N limit, no excluded tickers, no infinities and no forward fill. The build did not modify raw or adjusted SQLite.
+- Data checkpoint: T split correction and PIT panel rebuild are complete. The next pipeline/research task is EDA, owned by the Research Agent. The Portfolio Management Agent must not invent a Monday BTC/ETH dependency or divert the next research task without an explicit project-state source.
+- Role calibration: PM agent's primary deliverable is a portfolio decision/recommendation, not pipeline maintenance. Interpret research outputs through investment map, timing, opportunity cost and sizing; maintain 20–30 minute routine reviews; deep research must be bounded and decision-linked. Be proactive in opportunity discovery while separating research aggression from risk aggression.
