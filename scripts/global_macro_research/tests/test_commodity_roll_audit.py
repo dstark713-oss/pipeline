@@ -67,6 +67,19 @@ class CommodityRollAuditTests(unittest.TestCase):
         # A naive filter-then-diff would fabricate a roughly 50% return across Jan 28.
         self.assertLess(abs(windows[0]["largest_abs_return_pct"]), 1.0)
 
+    def test_monthly_window_handles_missing_post_boundary_volume(self):
+        rows = []
+        start = date(2020, 1, 1)
+        for i in range(45):
+            day = start + timedelta(days=i)
+            volume = 100.0 if day.month == 1 else None
+            rows.append(self.make_row(day, 100.0 + i * 0.1, volume=volume))
+        windows = monthly_windows(rows)
+        january = next(w for w in windows if w["boundary"] == "2020-01->2020-02")
+        self.assertIsNotNone(january["pre_boundary_volume_median"])
+        self.assertIsNone(january["post_boundary_volume_median"])
+        self.assertIsNone(january["post_vs_pre_volume_median_ratio"])
+
     def test_run_reads_database_without_mutating_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "raw.sqlite"
