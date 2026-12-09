@@ -402,3 +402,21 @@ Corrected the fixture to use unique observation dates: a valid .03 change throug
 Commits: fixture correction c10b097b621d25dea612bcc9204b41d470952d29; explicit cross-break lag assertion 19d12ff9a253d1fbc6f919c7e34678a57b40be2f.
 
 This is a test-fixture correction, not evidence that the full macro lag implementation has passed on the user's actual database. Agent has not run local tests. Next: pull main and rerun the focused unittest; only then proceed to the full runner.
+
+
+## Monday crypto weekend feature implemented (2026-12-10)
+
+The previously identified final panel blocker has been implemented in `scripts/global_macro_research/build_decision_panel.py`.
+
+- Added separate feature columns: `crypto_weekend_return`, `crypto_weekend_start_date`, `crypto_weekend_end_date`, `crypto_weekend_interval_days`, `crypto_weekend_status`.
+- On Monday decisions only, calculate Friday-close to Sunday-close return for BTC/ETH.
+- Require usable Friday, Saturday and Sunday observations and one unchanged continuity segment. If any daily candle is absent/masked or the segment breaks, the feature remains null with an explicit status.
+- Uses only observations dated strictly before Monday D. Monday-labelled close is not used.
+- Ordinary `feature_return` remains unchanged and retains its own interval endpoints.
+- Report now includes crypto-weekend status counts and number of valid weekend returns.
+- Regression fixture tests +10% Saturday-to-Sunday daily return versus +21% Friday-to-Sunday weekend return, exact interval endpoints, and excludes a Monday-labelled close from the Monday 00:05 UTC feature.
+- Code commit: `89ac6d264af497bd0171972e05d33968222576c5`.
+- Test commit: `87155d5332c965b2321f7834ee8ccf9bac8bf4be`.
+- Strengthened no-lookahead regression with an explicit Monday close of 200: `01bfc3114a1ffb3b5cca0366fa8a3a9e209439e2`.
+
+Agent has reviewed the pushed source and test text but has not run the test suite or local SQLite build. Next: user pulls main, runs targeted test and full test suite/build, pushes refreshed `decision_panel_report.md`; agent reviews the report. If the weekend feature has valid counts and no material defect appears, accept the decision panel and proceed directly to EDA. No more calendar audit.
