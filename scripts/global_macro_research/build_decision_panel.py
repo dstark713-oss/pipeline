@@ -123,6 +123,11 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             feature_change_start_date TEXT,
             feature_change_end_date TEXT,
             feature_change_interval_days INTEGER,
+            crypto_weekend_return REAL,
+            crypto_weekend_start_date TEXT,
+            crypto_weekend_end_date TEXT,
+            crypto_weekend_interval_days INTEGER,
+            crypto_weekend_status TEXT NOT NULL,
             PRIMARY KEY (decision_date, instrument_id)
         );
         CREATE TABLE forward_targets (
@@ -188,6 +193,32 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
             usable_dates = usable_dates_by_instrument.get(iid, [])
             prior_index = bisect_left(usable_dates, decision_day) - 1
             is_volume_proxy = roles.get(iid) == "volume_proxy" or iid in VOLUME_PROXY_IDS
+            # Monday-only Friday-to-Sunday return, kept separate from the
+            # ordinary latest daily return. Require all three completed UTC
+            # daily closes and one intact continuity segment.
+            weekend_return = weekend_start = weekend_end = weekend_interval = None
+            if iid not in CRYPTO:
+                weekend_status = "NOT_CRYPTO"
+            elif decision_day.weekday() != 0:
+                weekend_status = "NOT_MONDAY"
+            else:
+                friday = decision_day - timedelta(days=3)
+                saturday = decision_day - timedelta(days=2)
+                sunday = decision_day - timedelta(days=1)
+                weekend_rows = [obs_by_day.get(iid, {}).get(day)
+                                for day in (friday, saturday, sunday)]
+                if any(o is None or o["status"] != "USABLE" or o["close"] is None
+                       for o in weekend_rows):
+                    weekend_status = "WEEKEND_DATA_UNAVAILABLE"
+                elif len({o["continuity_segment"] for o in weekend_rows}) != 1:
+                    weekend_status = "CONTINUITY_BREAK"
+                else:
+                    weekend_return = weekend_rows[2]["close"] / weekend_rows[0]["close"] - 1.0
+                    weekend_start = friday.isoformat()
+                    weekend_end = sunday.isoformat()
+                    weekend_interval = 3
+                    weekend_status = "OK"
+
             if prior_index < 0:
                 if is_volume_proxy:
                     pit_eligibility = "VOLUME_PROXY_ONLY"
@@ -195,8 +226,9 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                     pit_eligibility = "UNVALIDATED_VENDOR_ROLL"
                 else:
                     pit_eligibility = "DATE_BASED_APPROXIMATION"
-                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
-                            (decision_date, iid, "NO_PRIOR_USABLE_OBSERVATION", pit_eligibility))
+                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, ?, ?, ?, ?, ?)",
+                            (decision_date, iid, "NO_PRIOR_USABLE_OBSERVATION", pit_eligibility,
+                             weekend_return, weekend_start, weekend_end, weekend_interval, weekend_status))
             else:
                 feature = usable[prior_index]
                 obs_day = iso_day(feature["observation_date"])
@@ -217,7 +249,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                     pit_eligibility = "UNVALIDATED_VENDOR_ROLL"
                 else:
                     pit_eligibility = "DATE_BASED_APPROXIMATION"
-                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+                out.execute("INSERT INTO features VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
                     decision_date, iid, feature_status, pit_eligibility, feature["observation_date"], age,
                     None if is_volume_proxy else feature["close"],
                     feature["volume"], feature["turnover"],
@@ -226,6 +258,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
                     None if is_volume_proxy else start_date,
                     None if is_volume_proxy or not has_change else feature["observation_date"],
                     None if is_volume_proxy else interval_days,
+                    weekend_return, weekend_start, weekend_end, weekend_interval, weekend_status,
                 ))
 
             # Targets are deliberately isolated from features. The first target anchor is
@@ -293,6 +326,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "same_date_close_leakage": "PREVENTED_BY_STRICT_DATE_CUTOFF",
         "calendar_policy": "Observed/masked/excluded rows are explicit; non-crypto weekends are approximate closures; weekday absences and crypto absences remain unresolved, never silently called holidays",
         "volume_proxy_policy": "CNYRUBF and IMOEXF expose volume/turnover only; no close-price return features or forward price targets are generated",
+        "crypto_weekend_feature_policy": "Monday-only Friday-to-Sunday close return; requires usable Friday/Saturday/Sunday observations in one continuity segment; exact endpoints stored separately from daily return",
         "correlation_policy": "Do not correlate feature changes unless their feature_change_start_date and feature_change_end_date match; otherwise intervals differ. Full-sample correlations are descriptive only, not predictive validation.",
         "target_timing_limitation": "Daily close timestamps differ across markets. All target anchors are strictly after the decision date, but same-date cross-market target closes are not claimed to be synchronized intraday.",
         "execution_policy": "No execution price, slippage, or fill model is implied. Targets are delayed close-to-close research labels, not executable PnL.",
@@ -318,6 +352,12 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "feature_eligibility_counts": dict(out.execute(
             "SELECT pit_eligibility, COUNT(*) FROM features GROUP BY pit_eligibility ORDER BY pit_eligibility"
         ).fetchall()),
+        "crypto_weekend_status_counts": dict(out.execute(
+            "SELECT crypto_weekend_status, COUNT(*) FROM features GROUP BY crypto_weekend_status ORDER BY crypto_weekend_status"
+        ).fetchall()),
+        "crypto_weekend_valid": out.execute(
+            "SELECT COUNT(*) FROM features WHERE crypto_weekend_status='OK'"
+        ).fetchone()[0],
         "target_status_counts": dict(out.execute(
             "SELECT target_status, COUNT(*) FROM forward_targets GROUP BY target_status ORDER BY target_status"
         ).fetchall()),
@@ -358,6 +398,17 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         report.append(f"| {status} | {count:,} |")
     report.extend([
         "",
+        "## Crypto weekend feature",
+        "",
+        f"- Valid Friday-to-Sunday crypto weekend returns: {counts['crypto_weekend_valid']:,}",
+        "",
+        "| Status | Rows |",
+        "| --- | ---: |",
+    ])
+    for status, count in sorted(counts["crypto_weekend_status_counts"].items()):
+        report.append(f"| {status} | {count:,} |")
+    report.extend([
+        "",
         "## Forward target statuses",
         "",
         "| Status | Rows |",
@@ -372,6 +423,7 @@ def build(input_path: Path, output_path: Path, report_path: Path) -> dict:
         "- A decision on D uses only daily observations with observation_date strictly earlier than D.",
         "- Daily bars labelled D-1 are assumed complete by 00:05 UTC on D under the accepted date-based approximation.",
         "- For Monday decisions, completed weekend crypto candles can enter features; traditional-market features remain as-of the latest prior close and carry an explicit age.",
+        "- A separate Monday-only crypto weekend return measures Friday close to Sunday close. It is populated only when Friday, Saturday and Sunday are all usable and share one continuity segment; exact interval endpoints are stored. The ordinary daily crypto return is unchanged.",
         "- Feature returns and yield changes retain their exact start/end observation dates. Correlations are comparable only when the feature-change intervals match; do not pair mismatched stale intervals as if synchronized.",
         "- Forward targets are stored separately. Their anchor is the last usable close strictly before D; horizon H ends at the H-th usable close on/after D. Thus H=1 includes the first complete post-decision close-to-close move. H counts usable observations, not certified exchange sessions.",
         "- Yield targets are changes in basis points; other series use close-to-close returns.",
