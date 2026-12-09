@@ -1,16 +1,15 @@
 # Portfolio Agent Memory
 
-Persistent operating memory and configuration for the Portfolio Agent: role, rules, current state, forecasts, decisions, model/tool evidence and learning history.
-
-This directory is the canonical home for agent instructions and operating protocol. Project documentation, research reports and portfolio decision records remain under `docs/`.
+Canonical PM operating memory for role, portfolio policy, current holdings, daily workflow and decisions.
 
 ## Canonical sources
 
-- [Role and operating rules](ROLE_AND_RULES.md)
-- [Current state](CURRENT_STATE.md)
-- [Project journal](PROJECT_JOURNAL.md)
-- [Model and quantitative tool register](MODEL_REGISTER.md)
-- [Portfolio performance and learning log](../../docs/portfolio_management/performance_learning_log.md)
-- [Initial allocation and review framework](../../docs/portfolio_management/2026-12-02_initial_allocation_and_review_plan.md)
+- [Role and rules](ROLE_AND_RULES.md)
+- [Current state and working target portfolio](CURRENT_STATE.md)
+- [Daily operating protocol](DAILY_PM_OPERATING_PROTOCOL.md)
+- [Model/tool evidence register](MODEL_REGISTER.md)
+- [Chronological PM journal](PROJECT_JOURNAL.md)
+- [Macro operating baseline](../../docs/portfolio_management/CURRENT_MACRO_STATE.md)
+- [Portfolio evidence and decision records](../../docs/portfolio/ and ../../docs/portfolio_management/)
 
-Research methodology and scientific conclusions remain owned by the Research Agent and their canonical research documents. This directory records the PM's portfolio-level interpretation, decisions and feedback loop.
+Historical allocation snapshots and completed research reports remain in `docs/` as audit records. They do not override the current policy when superseded.
