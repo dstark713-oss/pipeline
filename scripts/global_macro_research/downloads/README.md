@@ -130,3 +130,21 @@ Commodity futures are retained as vendor series; no local quarterly-contract rol
 ### MOEX session diagnostics
 
 Run `python scripts/global_macro_research/downloads/moex_sessions.py` to inventory MOEX weekend-labelled rows and candidate weekday gaps. The report checks through yesterday by default, including trailing dates after the last stored candle; override with `--coverage-end YYYY-MM-DD` for a reproducible cutoff. Candidate gaps are not confirmed missing sessions until checked against instrument-specific official calendars. Stored `is_partial` flags are reported as ingestion metadata and are not recalculated by this read-only diagnostic.
+
+## Commodity continuous-futures roll screen
+
+After the raw history download and initial data-quality diagnostics, run the read-only roll screen from the repository root:
+
+    python scripts/global_macro_research/commodity_roll_audit.py
+
+Optional paths:
+
+    python scripts/global_macro_research/commodity_roll_audit.py --db-path data/gm_dataset/global_macro.sqlite --output docs/research/global_macro_trading/reports/commodity_roll_audit.md --json-output data/gm_dataset/commodity_roll_audit.json
+
+The script covers BRENT_FUT_YAHOO (BZ=F), GOLD_FUT_YAHOO (GC=F) and COPPER_FUT_YAHOO (HG=F) through 2026-12-01 inclusive. It screens the full daily history, robust 8-sigma return candidates, monthly boundary windows, volume spikes, close returns, previous-close-to-open gaps and intraday ranges. Invalid/missing OHLC rows break return continuity. The raw database is opened read-only; no price is adjusted, masked, interpolated or deleted.
+
+The Markdown report is intended to be reviewed and committed. The JSON output stays under ignored data/. Monthly windows are mechanical review windows, not official expiry dates. A volume crossover or large return is not proof of a roll: final classification requires dated-contract identity or independent exchange/vendor evidence. This screen does not by itself close the roll-validation gate or authorize EDA.
+
+Run its tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_commodity_roll_audit -v
