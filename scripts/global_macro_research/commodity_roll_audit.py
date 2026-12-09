@@ -149,7 +149,7 @@ def monthly_windows(rows: list[dict], before: int = 10, after: int = 5) -> list[
             "positive_volume_observations": len(volumes),
             "pre_boundary_volume_median": before_median,
             "post_boundary_volume_median": after_median,
-            "post_vs_pre_volume_median_ratio": after_median / before_median if before_median else None,
+            "post_vs_pre_volume_median_ratio": after_median / before_median if after_median is not None and before_median is not None and before_median > 0 else None,
             "max_volume_date": max_volume["candle_time"][:10] if max_volume else None,
             "max_volume": max_volume.get("volume") if max_volume else None,
             "largest_abs_return_date": largest["date"] if largest else None,
