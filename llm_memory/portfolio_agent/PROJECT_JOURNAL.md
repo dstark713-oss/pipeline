@@ -95,3 +95,19 @@ User clarified that stages 4 (hypothesis checks) and 6 (sizing/allocation checks
 - RS and Ridge were not run. User stated he will execute them on request. Do not assume fresh signal ranks or mark them failed; only request a run if an actionable candidate/timing assessment needs those outputs.
 - Strong positive SBMX day with portfolio tracking SBMM is a one-day opportunity-cost signal, not proof of alpha failure. Need same-cutoff total-return comparability and holdings/futures attribution before diagnosing exact source of divergence.
 - No automatic transaction or target-weight change from this daily PnL alone. Continue with macro/narrative review and fresh candidate/timing hypotheses; actual holdings and current futures/margin state remain unverified.
+
+
+## 2026-12-09 — Portfolio policy reset and memory cleanup
+
+User replaced the prior no-fixed-sleeves policy with a new working construction proposal:
+- 50% Russian spot, investment-oriented.
+- 50% futures, speculative/trading-oriented.
+- Spot scaffold: seven fundamental equities (SBER, T, YDEX, BAZA, OZPH, LKOH, TATN) plus an OFZ ETF (working candidate SBLB), initially 6.25% NAV each.
+
+This is a target hypothesis to test, not a binding equal-weight mandate. PM must verify the suitability of every name and weight, and may recommend a revised universe or allocation based on current fundamentals, valuation, RS/Ridge evidence, macro/narrative, concentration, liquidity and stress risk. The futures 50% is a capital budget, not notional or margin.
+
+Latest known spot holdings snapshot: SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%. Treat as last reported, not live broker data; reconfirm before exact trade deltas. Futures holdings, NAV and current margin remain unknown until supplied.
+
+Operating handoff: user refreshes/uploads dataset and runs RS/Ridge; PM verifies actual outputs, compares with macro/local narrative and fundamental research, forms candidate names, then recommends whole-portfolio targets and sizing. No claims of verification without reading the actual outputs.
+
+The previous blanket rule against fixed sleeve splits and equal spot weights is superseded by this dated user proposal. Historical records remain historical and must not override this current state.
