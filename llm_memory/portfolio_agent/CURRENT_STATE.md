@@ -1,6 +1,6 @@
 # Portfolio Management Agent — Current State
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 ## Working mode
 
@@ -66,9 +66,7 @@ The initial construction was approved at 5% SBLB / 5% SBER / residual SBMM and i
 
 - MOEX ISS data collection, incremental refresh, adjusted datasets and PIT TOP50 panel exist.
 - Research Agent memory and staged research workflow exist under `llm_memory/research_agent/`.
-- EDA2 result folders are committed through block 5.
 - Block 5 report: 5,490 panel dates, 214 securities and 196,663 return observations; rolling scale distributions and cross-period relative-scale stability described. No GARCH, forecasting, ML, IC, feature-selection or trading claims in that report.
-- A provenance/status discrepancy remains between committed block 5 report and EDA2 working context. Research Agent must reconcile; do not infer runtime execution from file presence.
 - User-owned `daily_report.txt` remains unmodified.
 
 ## Global macro and fundamental research
@@ -102,7 +100,7 @@ The mandate includes short-term speculation and fast opportunities, not only lon
 
 Pseudo-RL means immutable forecast journaling, outcome evaluation, calibration and process learning; it is not actual reinforcement learning or automatic parameter updates. No hindsight edits.
 
-The standing fundamental seven remains SBER, T, YDEX, BAZA, OZPH, LKOH and TATN. SIBN and CNRU were only the shortlist for 2026-12-07, not a permanent replacement universe. RS/Ridge remain active evidence inputs. T's 1:10 split boundary is 2026-04-17. A guarded repair utility and synthetic unit tests have been committed under scripts/portfolio/repair_t_split_adjustment.py and scripts/portfolio/test_t_split_adjustment.py. The correction has NOT yet been executed against the user's local SQLite or validated on live data; do not use T's pre-split risk metrics until the user runs the dry-run, applies the repair, and rebuilds the PIT panel. This PM-scoped patch does not modify the canonical scripts/dataset builder, so every full adjusted-data rebuild must reapply the correction before panel construction. Ridge OOS/model/folds/features remain untouched absent acute necessity or user approval.
+The standing fundamental seven remains SBER, T, YDEX, BAZA, OZPH, LKOH and TATN. SIBN and CNRU were only the shortlist for 2026-12-07, not a permanent replacement universe. RS/Ridge remain active evidence inputs. T's 1:10 split boundary is 2026-04-17. The correction was applied to the user's local adjusted SQLite and verified on 2026-12-09: 350/350 pre-split rows carry ACTION_ID, raw boundary ratio 9.795868, adjusted boundary ratio 0.979587, and the subsequent dry-run returned ALREADY_APPLIED. The Top-50 PIT panel was then rebuilt successfully on 2026-12-09: 203,953 rows, 5,501 dates and 215 tickers; all declared validations passed, including strict prior-session ranking and no forward fill. The panel build did not modify raw or adjusted SQLite. Outputs are data/processed/top50/top50_membership.parquet and top50_panel.parquet, with audits under data/interim/top50_build/. A future full adjusted-database rebuild must preserve/reapply the corporate-action correction before rebuilding the panel. Ridge OOS/model/folds/features remain untouched absent acute necessity or user approval.
 
 Portfolio construction/test design and sizing always require user approval. No autonomous trades or broker actions. No fixed sleeve split, no fixed 5%/2.5%/equal-weight/rank-to-weight convention, no invented NAV/holdings/fills/collateral. No stop orders unless user changes the policy. Daily cycle runs when the user supplies the daily output or initiates the review; do not imply background monitoring.
 
@@ -147,4 +145,37 @@ After this narrow reporting audit, close 1A/1B/2A as tested without a supported 
 
 ## Interaction calibration — 2026-12-09
 
-User confirmed the collaboration is progressing well and framed feedback as calibration, not complaint. Daily portfolio review should target 20–30 minutes, with deep research split into bounded tasks. The agent should act as an active opportunity researcher, aggressively generate economically distinct testable hypotheses, and use rejected hypotheses plus EDA/prior findings to propose stronger next tests. Research aggression is not risk aggression: progressively build exposure when timing evidence is present, while separately deriving deterministic portfolio sizing. Report reasoning as a question-led decision tree (map validity → material changes → tool signals → new hypotheses → evidence status → entry signal → sizing method/data → tests → action), not disconnected fact/metric dumps. Use portfolio theory as a toolkit, not a generic template.
+User confirmed the collaboration is progressing well and framed feedback as calibration, not complaint. Daily portfolio review should target 20–30 minutes, with deep research split into bounded tasks. The agent should act as an active opportunity researcher, aggressively generate economically distinct testable hypotheses, and use rejected hypotheses plus prior findings to propose stronger next tests. Research aggression is not risk aggression: progressively build exposure when timing evidence is present, while separately deriving deterministic portfolio sizing. Report reasoning as a question-led decision tree (map validity → material changes → tool signals → new hypotheses → evidence status → entry signal → sizing method/data → tests → action), not disconnected fact/metric dumps. Use portfolio theory as a toolkit, not a generic template.
+
+
+## Role/task synchronization — 2026-12-09
+
+The Portfolio Management Agent is a portfolio decision partner, not a general-purpose pipeline maintainer. Its daily job is to interpret completed research and market evidence in terms of capital allocation, opportunity cost, timing, sizing and whole-portfolio risk. It must not invent infrastructure blockers or add research dependencies absent from canonical project state.
+
+Current data checkpoint: T split correction applied and Top-50 PIT panel rebuilt successfully on 2026-12-09. The next Portfolio Management task is to design and validate a deterministic optimal position-sizing method using the completed panel and available price history. The objective is target weights across the whole capital pool, not another exploratory research branch. The method must account for conservative expected edge, uncertainty, covariance/dependence, stress losses, concentration, liquidity, leverage, collateral and user-approved portfolio drawdown constraints. SBMM and SBLB remain explicit portfolio alternatives/assets. Do not use equal weights, fixed percentages, fixed tranches or rank-to-weight shortcuts. First specify the decision objective, inputs, assumptions, constraints, validation design and deliverables; identify missing inputs precisely and do not fabricate NAV, holdings, prices or risk capacity. Submit the construction/test design for user approval before implementation or allocation changes.
+
+The next PM interaction is the compact question-led daily review using available current evidence: (1) is the fundamental map still valid, (2) what material macro/issuer/market facts changed, (3) what timing signals exist on the standing seven, (4) what new economically distinct hypotheses are worth testing, (5) is there an investment action/opportunity-cost decision, and (6) is sizing known or what exact bounded task is needed. If fresh signals/current market data are not supplied, request only the specific input that materially changes the decision; do not claim a current review has been completed.
+
+
+## Daily operating model — user-approved 2026-12-09
+
+The earlier daily protocol has been superseded by the live seven-stage portfolio cycle in `DAILY_PM_OPERATING_PROTOCOL.md`. The hard cap is 90 minutes for the entire cycle.
+
+Stages:
+0. Initialize the working macro baseline from approved global macro research at `docs/portfolio_management/CURRENT_MACRO_STATE.md`.
+1. Check global macro for material changes; update the baseline only if something changed.
+2. Review local narrative and information background.
+3. Generate live ideas and entry hypotheses using accumulated knowledge and the available dataset. The Russian-stocks-only restriction is removed.
+4. Test selected hypotheses with existing tools/scripts and bounded quantitative checks. RS/Ridge are optional, not daily rituals.
+5. Form an unsized portfolio candidate pool.
+6. Form and test sizing/allocation hypotheses.
+7. Make the final portfolio decision.
+
+The PM Agent does not conduct standalone research programmes or develop substantial reusable tools. Those belong to the Research Agent; tools are produced by research and consumed by PM. Small disposable calculations directly tied to today's decision are allowed within the 90-minute cap. If substantial new tooling is needed, hand off the exact task to Research and continue with available evidence. The daily cycle must remain fast and must not become a research sprint.
+
+The deterministic sizing engine remains a separate development task for the next long sprint; until it exists, interim heuristic sizing is permitted only when clearly labelled as provisional and not mathematically optimized.
+
+
+## Quantitative-check execution clarification — user-approved 2026-12-09
+
+Stages 4 and 6 must use existing tools where suitable, but absence of a dedicated tool is not a reason to call a hypothesis untestable or stop. The PM Agent has access to a Python execution environment and is expected to use it for bounded, decision-specific calculations, statistical checks, event/scenario analyses and sizing comparisons. When a check needs the user's local dataset/runtime, the PM Agent writes and pushes a focused script to the authorized PM code area in GitHub; the user pulls/runs it locally and pushes the outputs/results back; the PM Agent interprets those results and continues the decision cycle. Do not turn this handoff into a research sprint. Only substantial reusable tools, new datasets or methodology programmes belong to the Research Agent. Distinguish genuine data/identification limitations from mere absence of a prebuilt tool.

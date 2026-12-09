@@ -22,19 +22,19 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 | 2026-12-03 | +0.03% | +0.04% | +0.29% | −0.01 pp vs SBMM; −0.26 pp vs SBMX | Not established | One observation only. No action trigger. |
 | 2026-12-04 | +0.06% | +0.11% | −0.61% | −0.05 pp vs SBMM; +0.67 pp vs SBMX | Not established | Second observation. Portfolio retained liquidity and avoided most equity-market decline; no action trigger. |
 | 2026-12-07 | −0.04% | +0.04% | −1.00% | −0.08 pp vs SBMM; +0.96 pp vs SBMX | Not established | Third valid observation. Broad market drawdown; no automatic add/reduce trigger. RS/Ridge refreshed and reviewed. |
+| 2026-12-09 | +0.04% | +0.04% | +1.18% | 0.00 pp vs SBMM; −1.14 pp vs SBMX | Not established | Portfolio tracks SBMM on the day while sharply lagging equity benchmark. No holdings/attribution data supplied; do not infer cause. |
 
 ## Running assessment
 
 - Starting observation date: 2026-12-03 (first reported daily observation).
-- Starting portfolio composition (user-reported): 5% SBER, 5% SBLB, approximately 90% SBMM.
-- Cumulative portfolio return since start, compounded: **+0.0500%**.
-- Cumulative SBMM return since start, compounded: **+0.1901%**.
-- Cumulative SBMX return since start, compounded: **−1.3185%**.
-- Cumulative relative gap: portfolio −0.1401 pp vs SBMM; portfolio +1.3685 pp vs SBMX.
-- Peak-to-trough drawdown: not meaningfully estimable from two daily return observations without a verified NAV/equity series and aligned valuation cutoffs.
-- Decision-quality assessment: insufficient evidence; two days are not a meaningful strategy sample. The 2026-12-04 relative outperformance vs SBMX is largely explained by the portfolio's low equity beta and should not be mistaken for alpha.
-- External cash flows: none reported for the tracking start; ask/flag if a later PnL figure may include them.
-
+- Starting portfolio composition (user-reported): 5% SBER, 5% SBLB, approximately 90% SBMM; subsequent holdings may differ and are not confirmed here.
+- Compounded across the four reported observations (12-03, 12-04, 12-07, 12-09; not a continuous interval because 12-08 is missing): portfolio **+0.0900%**.
+- Same four-observation compound: SBMM **+0.2302%**.
+- Same four-observation compound: SBMX **−0.1540%**.
+- Relative difference between these four-observation compounds: portfolio −0.1401 pp vs SBMM; portfolio −0.2440 pp vs SBMX. This is not a continuous cumulative series: the 2026-12-08 daily return is missing.
+- Peak-to-trough drawdown: not meaningfully estimable without verified NAV/equity series and aligned valuation cutoffs.
+- Decision-quality assessment: sample remains tiny; daily benchmark-relative movements reflect exposure differences and are not alpha evidence.
+- External cash flows: none reported for tracking start; flag if any daily PnL includes them.
 
 ## 2026-12-07 — Decision review / explainability protocol
 
@@ -57,7 +57,6 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 - The next allocation must be derived from marginal forward return versus SBMM, scenario loss, portfolio covariance/common-factor exposure, liquidity, free collateral and stressed margin. The -15% / -25% / -30% drawdown guide is not a per-position risk budget.
 - Missing actual holdings, futures, NAV, free/reserved collateral and explicit incremental stress-loss capacity must be stated as blockers. Do not invent a round-number weight to conceal missing inputs.
 
-
 ## 2026-12-07 — Approved daily PM learning protocol
 
 - User approved the daily PM operating cycle documented in `../../llm_memory/portfolio_agent/DAILY_PM_OPERATING_PROTOCOL.md`.
@@ -66,3 +65,12 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 - Pseudo-RL is a disciplined feedback/calibration journal, not actual RL. Forecasts are recorded before outcomes and never retrospectively rewritten.
 - Preserve the standing fundamental seven and RS/Ridge as continuing inputs. The 2026-12-07 SIBN/CNRU shortlist is not a permanent universe change.
 - Portfolio construction, test design and sizing require user approval. No autonomous execution.
+
+## 2026-12-09 — Daily performance review
+
+- User-reported daily returns: portfolio **+0.04%**, SBMM **+0.04%**, SBMX **+1.18%**. Portfolio matched the cash benchmark and lagged SBMX by **1.14 percentage points**.
+- Compounded from the first valid observation (2026-12-03), using the reported 2026-12-03, 12-04, 12-07 and 12-09 daily observations: portfolio **+0.0900%**, SBMM **+0.2302%**, SBMX **−0.1540%**. This assumes comparable return cutoffs and no external flows; missing dates are not interpolated.
+- Interpretation: today was a strong relative-equity day while the portfolio's reported return was cash-like. This is an opportunity-cost observation, not proof of persistent underinvestment or a mandate to chase. No holdings-level attribution, current holdings, futures exposures or margin/collateral snapshot was supplied.
+- RS and Ridge were **not run today**. User stated they will run them on request. Do not mark the pipeline unhealthy or assume fresh ranks; request execution only if a candidate/timing decision materially depends on them.
+- No trade or target-weight change is recommended solely from this daily snapshot. Today's return does not establish thesis invalidation, signal quality or sizing adequacy. Continue the approved daily cycle with macro/narrative review and live candidate hypotheses separately.
+- Pending data for a stronger attribution: confirm whether today's SBMX figure is same-cutoff total return comparable with portfolio PnL; actual current holdings/weights; and any futures positions or external cash flows.

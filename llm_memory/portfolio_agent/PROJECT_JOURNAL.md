@@ -41,13 +41,12 @@
 - SBLB remains exposed to inflation expectations, OFZ supply and long-end term premium; no fresh evidence justifies increasing duration.
 - **Recommendation submitted for user approval: no transactions; maintain 5% SBER, 5% SBLB and residual SBMM.** No autonomous execution. Current futures positions/free collateral were not verified in this pass; do not infer margin availability from the nominal SBMM balance.
 
-
 ## 2026-12-07 — Daily PnL, signal review and decision
 
 - User-reported: portfolio −0.04%, SBMM +0.04%, SBMX −1.00%; daily gaps −0.08 pp vs SBMM, +0.96 pp vs SBMX.
 - Compounded since 2026-12-03: portfolio +0.0500%, SBMM +0.1901%, SBMX −1.3185%. Three observations only; no inference about alpha or drawdown quality.
 - Fresh repo report 2026-12-07: RS and Ridge current statuses HEALTHY; historical OOS STALE 788 days. SBER RS #9 / Ridge #4; TATN RS #5 / Ridge #1; LKOH Ridge #3; SIBN RS #1 / Ridge #2; FLOT #6 both; DOMRF #3/#5. Do not confuse rank with expected return or calibrated probability.
-- Market breadth snapshot 18:32 MSK: IMOEX −1.01%, 72.8% decliners, SBER −2.09%, RGBI −0.15%, RVI +5.02%. Broad risk-off session; one-day price action is not thesis invalidation.
+- Market breadth snapshot 18:32 MSK: IMOEX −1.01%, 72.8% decliners, SBER −2.09%, RGBI price −0.15%, RVI +5.02%. Broad risk-off session; one-day price action is not thesis invalidation.
 - Decision: no trade. Maintain reported 5% SBER / 5% SBLB / residual SBMM. SBER is already at initial target; adding requires completed valuation bridge and verified portfolio/futures margin. No trim solely on one-day underperformance. Long-duration SBLB not increased amid fiscal/inflation term-premium risk.
 - Process improvement explicitly requested by user: transparent, reviewable evidence/rationale/assumption/decision/trigger record; user challenges first pass; agent produces a second-pass revision and records substantive corrections. No claim of model-weight retraining or magical self-learning; persistent adaptation is via explicit GitHub decision/learning records and applying corrected rules.
 
@@ -56,3 +55,43 @@
 - User corrected repository ownership: agent configuration and operating instructions belong in `llm_memory/portfolio_agent/`; project documentation and portfolio records belong in `docs/`.
 - Renamed the agent-memory directory from `meta_agent` to `portfolio_agent` and moved the daily PM operating protocol into the agent-memory directory.
 - The portfolio performance log remains in `docs/portfolio_management/` as a project record. No research methodology, Ridge implementation or portfolio data was changed by this structural refactor.
+
+
+## 2026-12-09 — T split and PIT panel checkpoint
+
+- User ran the T split repair dry-run after the code fix. Audit reported 521 T rows: 350 pre-split and 171 post-split; all 350 pre-split rows were already marked with the corporate action. Raw boundary ratio was 9.795868; adjusted boundary ratio was 0.979587; status was ALREADY_APPLIED. No second mutation was performed.
+- User successfully rebuilt the Top-50 PIT panel from the corrected adjusted database. Build covered 2005-01-01 through 2026-12-08: 203,953 panel/membership rows, 5,501 dates and 215 tickers. All validations passed, including unique date-ticker keys, strict prior-session ranking, top-N limit, no excluded tickers, no infinities and no forward fill. The build did not modify raw or adjusted SQLite.
+- Data checkpoint: T split correction and PIT panel rebuild are complete. The next Portfolio Management task is deterministic optimal position sizing. Use the completed PIT panel and available price history to develop a reproducible target-weight method for the whole capital pool, including SBMM and SBLB. The method must connect conservative edge estimates and uncertainty to covariance, dependence, stress losses, concentration, liquidity, leverage, collateral and the user's drawdown constraints. No equal-weight, fixed-percentage, fixed-tranche or rank-to-weight defaults. Specify the objective, inputs, constraints, validation and deliverables; surface missing inputs rather than inventing them. Obtain user approval for the construction/test design before implementation and for any resulting allocation change.
+- Role calibration: PM agent's primary deliverable is a portfolio decision/recommendation, not pipeline maintenance. Interpret research outputs through investment map, timing, opportunity cost and sizing; maintain 20–30 minute routine reviews; deep research must be bounded and decision-linked. Be proactive in opportunity discovery while separating research aggression from risk aggression.
+
+
+## 2026-12-09 — Portfolio Agent operating model reset
+
+User approved a seven-stage live portfolio decision cycle, explicitly separate from Research Agent sprints. The full cycle has a hard 90-minute ceiling.
+
+- Stage 0: establish a working macro-state document from approved global macro research.
+- Stage 1: check global macro for changes; update the working document only when material changes exist.
+- Stage 2: review local narrative and information background.
+- Stage 3: dynamically generate ideas and entry hypotheses from current conditions, accumulated knowledge and the available dataset. The Russian-stocks-only restriction is removed.
+- Stage 4: test selected hypotheses using existing tools, scripts and bounded quantitative checks. RS/Ridge are optional and are not daily rituals.
+- Stage 5: create the unsized portfolio candidate pool.
+- Stage 6: formulate sizing hypotheses and test allocation proposals quantitatively.
+- Stage 7: produce the final portfolio decision.
+
+Boundary clarified: the Portfolio Agent owns live opportunity discovery and portfolio decisions, not standalone research sprints or substantial reusable tool development. Research Agent owns research programmes, methodology, dataset construction, model development and new reusable tools. PM consumes completed research/tools. Small disposable calculations directly supporting a current decision are allowed within the time cap.
+
+This supersedes the earlier routine/deep-research cadence for the Portfolio Agent. No independent research sprint is to be started within the PM cycle. The deterministic sizing engine remains a separate long-sprint task; temporary heuristic sizing may be used transparently until then.
+
+
+## 2026-12-09 — Quantitative-check workflow clarification
+
+User clarified that stages 4 (hypothesis checks) and 6 (sizing/allocation checks) must not degrade into “no dedicated tool, therefore hypothesis untestable.” Use existing tools when appropriate, but use the available Python environment for bounded, fit-for-purpose quantitative checks when existing tools do not cover the question. The PM Agent may write a focused disposable script and push it to the authorized PM code area in GitHub; the user pulls/runs it locally and pushes the results back; the PM Agent interprets the outputs and completes the decision cycle. This is a lightweight execution loop, not a research sprint. Only substantial reusable tooling, new datasets and methodology programmes are delegated to the Research Agent. A real data or identification limitation must be stated precisely; tool absence alone is not a blocker.
+
+## 2026-12-09 — Daily PM cycle (user-provided returns)
+
+- Daily returns received: portfolio +0.04%, SBMM +0.04%, SBMX +1.18%.
+- Relative gaps: 0.00 percentage points versus SBMM; −1.14 pp versus SBMX. Cumulative compounded record updated in `docs/portfolio_management/performance_learning_log.md`.
+- Macro baseline file fetched and used as reference; this review must compare against it and distinguish confirmed fresh events from stale baseline assertions. Do not claim a new macro regime without current corroborating data.
+- RS and Ridge were not run. User stated he will execute them on request. Do not assume fresh signal ranks or mark them failed; only request a run if an actionable candidate/timing assessment needs those outputs.
+- Strong positive SBMX day with portfolio tracking SBMM is a one-day opportunity-cost signal, not proof of alpha failure. Need same-cutoff total-return comparability and holdings/futures attribution before diagnosing exact source of divergence.
+- No automatic transaction or target-weight change from this daily PnL alone. Continue with macro/narrative review and fresh candidate/timing hypotheses; actual holdings and current futures/margin state remain unverified.
