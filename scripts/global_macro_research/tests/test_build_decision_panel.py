@@ -24,6 +24,7 @@ class DecisionPanelTests(unittest.TestCase):
             );
             INSERT INTO instruments VALUES
                 ('BTCUSDT_SPOT','yahoo','BTC-USD','Bitcoin','price',1),
+                ('ETHUSDT_SPOT','yahoo','ETH-USD','Ethereum','price',1),
                 ('SP500_INDEX','yahoo','^GSPC','S&P 500','price',0),
                 ('CNYRUBF','moex','CNYRUBF','CNY/RUB volume proxy','volume_proxy',1),
                 ('BRENT_FUT_YAHOO','yahoo','BZ=F','Brent continuous future','futures_vendor_series',1);
@@ -47,6 +48,9 @@ class DecisionPanelTests(unittest.TestCase):
             ("BTCUSDT_SPOT","2020-01-03",None,"MASKED","OHLC_BOUND_VIOLATION",None,0),
             ("BTCUSDT_SPOT","2020-01-04",121.0,"USABLE","OK",None,1),
             ("BTCUSDT_SPOT","2020-01-05",133.1,"USABLE","OK","2020-01-04",1),
+            ("ETHUSDT_SPOT","2020-01-03",100.0,"USABLE","OK",None,0),
+            ("ETHUSDT_SPOT","2020-01-04",110.0,"USABLE","OK","2020-01-03",0),
+            ("ETHUSDT_SPOT","2020-01-05",121.0,"USABLE","OK","2020-01-04",0),
             ("SP500_INDEX","2020-01-01",100.0,"USABLE","OK",None,0),
             ("SP500_INDEX","2020-01-02",101.0,"USABLE","OK","2020-01-01",0),
             ("SP500_INDEX","2020-01-03",102.0,"USABLE","OK","2020-01-02",0),
@@ -118,6 +122,34 @@ class DecisionPanelTests(unittest.TestCase):
             # A mask between the last known close and first future close breaks the target.
             self.assertEqual(broken_target[:3], ("CONTINUITY_BREAK", "2020-01-02", "2020-01-04"))
             self.assertIsNone(broken_target[3])
+
+    def test_monday_crypto_weekend_return_is_separate_and_interval_labelled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "processed.sqlite"
+            output = root / "panel.sqlite"
+            report = root / "report.md"
+            self.make_processed_db(source)
+            build(source, output, report)
+
+            conn = sqlite3.connect(output)
+            row = conn.execute("""
+                SELECT feature_return, feature_change_start_date, feature_change_end_date,
+                       crypto_weekend_return, crypto_weekend_start_date,
+                       crypto_weekend_end_date, crypto_weekend_interval_days,
+                       crypto_weekend_status
+                FROM features
+                WHERE instrument_id='ETHUSDT_SPOT' AND decision_date='2020-01-06'
+            """).fetchone()
+            conn.close()
+
+            # Ordinary daily return remains Sunday's Saturday-to-Sunday move (+10%).
+            self.assertAlmostEqual(row[0], 0.1)
+            self.assertEqual(row[1:3], ("2020-01-04", "2020-01-05"))
+            # The separate weekend feature captures Friday-to-Sunday (+21%),
+            # with no Monday candle or future observation entering the feature.
+            self.assertAlmostEqual(row[3], 0.21)
+            self.assertEqual(row[4:8], ("2020-01-03", "2020-01-05", 3, "OK"))
 
     def test_calendar_does_not_call_weekday_absence_a_holiday(self):
         with tempfile.TemporaryDirectory() as tmp:
