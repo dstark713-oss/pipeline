@@ -574,3 +574,28 @@ Latest reviewed report: `docs/research/global_macro_trading/reports/edge_discove
 Exploratory candidates only: VIX 20→20 mean-reversion (Spearman -0.3310, N=854); US13W 20→20 yield-change persistence (+0.2826, N=8,137); CNYRUB_TOM 20→20 self-momentum (+0.2310, N=3,074); RGBI 1→1 rank effect (+0.2175) with Pearson nearly zero (-0.0025), requiring nonlinear/distributional explanation. BTC/ETH showed no similarly strong self-momentum in this narrow specification. No significance tests, multiple-testing correction, holdout, backtest or P&L. Full sample already viewed. Commodity continuous-futures assumptions unchanged.
 
 Stage 4.1 is closed as an exploratory descriptive pass, not as validated edge discovery. Next: Stage 4.2 Risk module only. Keep its output separate from Stage 4.1. No test-suite pass is claimed: no CI run or console log was available in reviewed repository state.
+
+
+## Global macro EDA — expanded Stage 4.1 active (2026-12-10)
+
+User clarified that the research universe is split into:
+- Tradable asset series: CNYRUB_TOM, IMOEX, RGBI, SP500_INDEX, NASDAQ100_INDEX, BTCUSDT_SPOT, ETHUSDT_SPOT, BRENT_FUT_YAHOO, GOLD_FUT_YAHOO, COPPER_FUT_YAHOO.
+- Non-tradable markers: VIX, DXY, US10Y, US5Y, US13W.
+- CNYRUBF/IMOEXF are volume proxies only.
+
+Spot/index series are intentionally accepted as research representations for their corresponding assets. Do not impose a futures-contract requirement or keep caveating that a series is not a future; this is predictive research, not derivatives arbitrage. Commodity Yahoo continuous series remain included under VENDOR_CONTINUOUS_ASSUMPTION.
+
+The first Stage 4.1 pass was too short for the intended multi-day-to-monthly horizon. Expanded own-series edge grid implemented:
+- Lookbacks: 1,2,3,5,10,20,40,60,120,240 usable-observation intervals.
+- Forward horizons: 1,5,20,60 usable observations.
+- Return autocorrelation lags: 1,2,3,5,10,20,40,60,120,240.
+- Asset and marker results are separated in output; all 15 series receive a report section.
+- Weekend crypto predictor uses exact Friday-to-Sunday plus target interval deduplication.
+- Decision panel must be rebuilt to generate H=60 targets before running edge discovery.
+
+Commits:
+- Decision panel H=60 support: 47d8ee62a11dacd85c4f534ee2e062b0d13bff65
+- Expanded Edge Discovery: 0693837b558fef0e276fe858b083bc8c9ac73dc8
+- Regression coverage: e171ba43ccda951cc17bdd9fe6302a5f146fc942
+
+Status: implementation committed, not locally executed by the Research Agent. User must pull, run tests, rebuild the decision panel, rerun Edge Discovery, and push the regenerated report. Stage 4.1 remains active; do not start Risk until the expanded report is reviewed and accepted.
