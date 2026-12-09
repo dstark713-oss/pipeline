@@ -59,9 +59,9 @@ Implemented on main:
 - Trailing momentum calculations use vectorized NumPy arrays and as-of search, not repeated Python scans.
 
 Scope of Stage 4.1:
-1. Price-series log-return autocorrelation at lags 1, 2, 3, 5, 10, 20.
+1. Price-series log-return autocorrelation at lags 1, 2, 3, 5, 10, 20, 40, 60, 120, 240.
 2. Yield-change autocorrelation in bps.
-3. Per-instrument trailing cumulative log move / yield change over 1, 2, 3, 5, 10, 20 observations versus same-instrument forward horizons 1, 5, 20.
+3. Per-instrument trailing cumulative log move / yield change over 1, 2, 3, 5, 10, 20, 40, 60, 120, 240 observations versus same-instrument forward horizons 1, 5, 20, 60.
 4. Pearson/Spearman association plus sign continuation/reversal rates, with N always reported; no p-values or significance claims.
 5. BTC/ETH Monday Friday-to-Sunday return tested as a separate predictor.
 6. Commodity targets included only with explicit `VENDOR_CONTINUOUS_ASSUMPTION`; volume proxies excluded.
