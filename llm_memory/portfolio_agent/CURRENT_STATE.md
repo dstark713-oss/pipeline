@@ -1,6 +1,6 @@
 # Portfolio Management Agent — Current State
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 ## Working mode
 
@@ -102,7 +102,7 @@ The mandate includes short-term speculation and fast opportunities, not only lon
 
 Pseudo-RL means immutable forecast journaling, outcome evaluation, calibration and process learning; it is not actual reinforcement learning or automatic parameter updates. No hindsight edits.
 
-The standing fundamental seven remains SBER, T, YDEX, BAZA, OZPH, LKOH and TATN. SIBN and CNRU were only the shortlist for 2026-12-07, not a permanent replacement universe. RS/Ridge remain active evidence inputs. T's 1:10 split boundary is 2026-04-17. A guarded repair utility and synthetic unit tests have been committed under scripts/portfolio/repair_t_split_adjustment.py and scripts/portfolio/test_t_split_adjustment.py. The correction has NOT yet been executed against the user's local SQLite or validated on live data; do not use T's pre-split risk metrics until the user runs the dry-run, applies the repair, and rebuilds the PIT panel. This PM-scoped patch does not modify the canonical scripts/dataset builder, so every full adjusted-data rebuild must reapply the correction before panel construction. Ridge OOS/model/folds/features remain untouched absent acute necessity or user approval.
+The standing fundamental seven remains SBER, T, YDEX, BAZA, OZPH, LKOH and TATN. SIBN and CNRU were only the shortlist for 2026-12-07, not a permanent replacement universe. RS/Ridge remain active evidence inputs. T's 1:10 split boundary is 2026-04-17. The correction was applied to the user's local adjusted SQLite and verified on 2026-12-09: 350/350 pre-split rows carry ACTION_ID, raw boundary ratio 9.795868, adjusted boundary ratio 0.979587, and the subsequent dry-run returned ALREADY_APPLIED. The Top-50 PIT panel was then rebuilt successfully on 2026-12-09: 203,953 rows, 5,501 dates and 215 tickers; all declared validations passed, including strict prior-session ranking and no forward fill. The panel build did not modify raw or adjusted SQLite. Outputs are data/processed/top50/top50_membership.parquet and top50_panel.parquet, with audits under data/interim/top50_build/. A future full adjusted-database rebuild must preserve/reapply the corporate-action correction before rebuilding the panel. Ridge OOS/model/folds/features remain untouched absent acute necessity or user approval.
 
 Portfolio construction/test design and sizing always require user approval. No autonomous trades or broker actions. No fixed sleeve split, no fixed 5%/2.5%/equal-weight/rank-to-weight convention, no invented NAV/holdings/fills/collateral. No stop orders unless user changes the policy. Daily cycle runs when the user supplies the daily output or initiates the review; do not imply background monitoring.
 
@@ -148,3 +148,12 @@ After this narrow reporting audit, close 1A/1B/2A as tested without a supported 
 ## Interaction calibration — 2026-12-09
 
 User confirmed the collaboration is progressing well and framed feedback as calibration, not complaint. Daily portfolio review should target 20–30 minutes, with deep research split into bounded tasks. The agent should act as an active opportunity researcher, aggressively generate economically distinct testable hypotheses, and use rejected hypotheses plus EDA/prior findings to propose stronger next tests. Research aggression is not risk aggression: progressively build exposure when timing evidence is present, while separately deriving deterministic portfolio sizing. Report reasoning as a question-led decision tree (map validity → material changes → tool signals → new hypotheses → evidence status → entry signal → sizing method/data → tests → action), not disconnected fact/metric dumps. Use portfolio theory as a toolkit, not a generic template.
+
+
+## Role/task synchronization — 2026-12-09
+
+The Portfolio Management Agent is a portfolio decision partner, not the owner of the Research Agent's EDA/pipeline implementation. Its daily job is to interpret completed research and market evidence in terms of capital allocation, opportunity cost, timing, sizing and whole-portfolio risk. It must not invent infrastructure blockers or add research dependencies absent from canonical project state.
+
+Current research/data checkpoint: T split correction applied and Top-50 PIT panel rebuilt successfully on 2026-12-09. The next research workflow task is EDA, owned by the Research Agent. The PM agent should use resulting EDA findings when available; it should not redirect the task into an unrecorded Monday BTC/ETH data requirement. No Monday BTC/ETH dependency is established in the current PM memory.
+
+The next PM interaction is the compact question-led daily review using available current evidence: (1) is the fundamental map still valid, (2) what material macro/issuer/market facts changed, (3) what timing signals exist on the standing seven, (4) what new economically distinct hypotheses are worth testing, (5) is there an investment action/opportunity-cost decision, and (6) is sizing known or what exact bounded task is needed. If fresh signals/current market data are not supplied, request only the specific input that materially changes the decision; do not claim a current review has been completed.
