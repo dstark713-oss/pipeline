@@ -420,3 +420,12 @@ The previously identified final panel blocker has been implemented in `scripts/g
 - Strengthened no-lookahead regression with an explicit Monday close of 200: `01bfc3114a1ffb3b5cca0366fa8a3a9e209439e2`.
 
 Agent has reviewed the pushed source and test text but has not run the test suite or local SQLite build. Next: user pulls main, runs targeted test and full test suite/build, pushes refreshed `decision_panel_report.md`; agent reviews the report. If the weekend feature has valid counts and no material defect appears, accept the decision panel and proceed directly to EDA. No more calendar audit.
+
+
+## Test failure triage (2026-12-10)
+
+User ran targeted and full suites. Failures were isolated to test scaffolding, not production feature code:
+- Weekend feature test fixture had fabricated `close_return_from_prev_observation` as `close / 100 - 1`, so Sunday's ordinary daily return was incorrectly encoded as +21% rather than Saturday-to-Sunday +10%. Fixture now computes returns from each instrument's actual previous usable close and resets the prior close on non-usable rows. Commit `97be51e77027e1f695cc751a9a05fa3acf22020d`.
+- Windows cleanup error came from an unclosed SQLite connection used for `PRAGMA table_info` in `test_process_dataset.py`. It now closes in a `finally` block. Commit `4f56c3f595f9dd7050800824ef81176649bca925`.
+
+No production code changed. User must pull and rerun targeted and full suites. Do not claim tests pass until output is reported.
