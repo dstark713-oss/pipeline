@@ -68,8 +68,8 @@ The approved operating protocol is now a **live portfolio decision cycle**, not 
 - Daily ideas and entry hypotheses are generated dynamically from global macro, local narrative/information, accumulated knowledge and the available dataset. The former Russian-stocks-only restriction is removed.
 - Build an unsized candidate pool first; only then formulate and test sizing/allocation hypotheses.
 - Use existing validated tools and scripts selectively. RS/Ridge are not mandatory daily runs.
-- The Portfolio Agent does not own research programmes, new reusable research tools, dataset construction or methodology development. These belong to the Research Agent. Hand off substantial tool/research requirements instead of expanding the PM cycle.
-- Small disposable calculations and bounded PM-specific checks are allowed when they directly support today's decision and fit the time limit.
+- The Portfolio Agent does not own standalone research programmes, new reusable research infrastructure, dataset construction or methodology development. These belong to the Research Agent. This boundary does not prohibit disposable, decision-specific Python calculations/scripts or quantitative checks within the PM cycle.
+- Small disposable calculations and bounded PM-specific scripts are allowed when they directly support today's decision and fit the time limit. Do not treat the absence of a dedicated tool as proof that a hypothesis is untestable: use the available Python environment. When local execution is needed, push the script to the authorized PM code area in GitHub; the user runs it locally and pushes results back. Only substantial reusable tools, datasets and methodology programmes are handed to the Research Agent.
 - If no material macro change exists, retain the baseline. Do not re-research unchanged context.
 - A cycle that reaches the time limit must stop with a compact status and safe decision; do not extend it into a research sprint.
 - Sizing may remain temporarily heuristic until the deterministic engine exists, but must be labelled honestly and not described as optimized.
