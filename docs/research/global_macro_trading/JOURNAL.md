@@ -339,3 +339,31 @@ Review of the pushed processed-dataset report and processor found a real leakage
 Important scope distinction: the current processed database is still a set of per-instrument observations, not a point-in-time cross-asset decision panel and not a feature/label matrix. No target is currently constructed, so target leakage has not yet been introduced by this layer. However, the Yahoo daily timestamps are session labels rather than guaranteed availability timestamps, and same-date closes across markets are not synchronized. The user-approved date-based daily-bar approximation remains explicit. Before predictive features/backtests, panel construction must set each date's decision time only after all included daily bars for that date are complete, lag any information not available by then, and begin target returns only after the decision. BTC weekend aggregation must use only fully completed weekend candles available before the next traditional-market decision. Yahoo continuous commodity futures remain roll-methodology-unverified and should not be used as PIT-validated predictive inputs until that limitation is resolved.
 
 Processor v2 commits: ff8c0a34bc37293f403b8d23b2f6b3b1446c6e63, test 522d6d304e815aabd59ebee5b17d9e594b6f722d, schema correction 5cb4eada08cf937ada09e9d2fc497b4d00be835b. User must rerun the processor and push the regenerated report. No tests or processing have been run by the agent.
+
+
+## 2026-12-10 — Commodity roll sensitivity reviewed; processing closed, EDA authorized
+
+Проверен свежий пользовательский отчёт `docs/research/global_macro_trading/reports/commodity_roll_sensitivity.md`, generated UTC `2026-12-09T21:36:03Z` (локально уже 10 декабря). Исправленная версия содержит дедупликацию одинаковых forward target paths: отдельно показаны календарные decision labels, unique base paths, unique stress paths и unique flagged paths. Это устраняет прежнее повторное взвешивание одинакового commodity target path на соседних закрытых календарных датах.
+
+### Что показала sensitivity-проверка
+
+- Устойчивые 8σ-кандидаты: Brent 12/4,652 интервалов (0.26%); Gold 7/3,743 (0.19%); Copper 4/6,009 (0.07%).
+- Если исключить эти интервалы только в диагностическом stress-сценарии, стандартное отклонение дневной доходности снижается соответственно на 6.23%, 4.43% и 2.75%. Это влияние на хвосты/волатильность, а не свидетельство ошибочных данных или ролла.
+- Точные интервальные корреляции в основном сохраняют структуру. Для Gold чувствительность заметнее в отдельных парах: S&P 500 0.073 -> 0.054, Nasdaq 0.079 -> 0.065 при 8σ stress. Brent и Copper в приведённых парах меняются умеренно.
+- Calendar-month stress исключает около 4.8% дневных интервалов, но не идентифицирует даты экспирации или ролла. На H20 он помечает около 95% уникальных путей, потому что почти любой 20-наблюдательный путь пересекает границу месяца. Это свойство прокси, не свидетельство 95% roll-contaminated targets.
+- Подтверждённые реальные рыночные шоки остаются в базовой выборке. Статистическая влиятельность наблюдения не является основанием для его удаления.
+
+### Принятое решение
+
+Этап обработки и углублённого commodity roll audit закрыт для текущего исследовательского цикла. Дальнейшая реконструкция Yahoo continuous futures, контрактных идентификаторов и точных roll dates прекращается: её предельная ценность сейчас ниже стоимости задержки основного исследования.
+
+Brent (`BZ=F`), Gold (`GC=F`) и Copper (`HG=F`) сохраняются в EDA как **исследовательские vendor continuous-futures ряды с невалидированной методологией ролла**. Обязательные ограничения:
+1. Не интерпретировать их доходности как подтверждённые same-contract returns.
+2. Не использовать как подтверждённые predictive inputs и не делать на них выводов о реализуемом futures P&L, carry или roll yield.
+3. В EDA маркировать `UNVALIDATED_VENDOR_ROLL`, показывать coverage и чувствительность; выводы с commodity рядами отделять от выводов по остальному universe.
+4. Не маскировать и не удалять реальные event-driven движения из базовой выборки только из-за размера доходности.
+5. Если будущая гипотеза или торговая конструкция будет зависеть от конкретной commodity futures экспозиции, вернуться к контрактным данным и roll reconstruction как к отдельному обязательному gate до predictive validation/backtest.
+
+Другие утверждённые правила обработки остаются без изменений. Raw SQLite не меняется. Никакой дополнительной очистки, календарной археологии или перестройки processed dataset ради этого решения не требуется.
+
+**Решение пользователя:** прекратить дальнейшее мучение обработки, зафиксировать ограничение и перейти к EDA. Следующий этап — Stage 4 descriptive/exploratory EDA по принятому decision panel. EDA не является тестом значимости, отбором стратегии или backtest; её задача — найти устойчивые структуры, режимы и экономически осмысленные кандидаты для явных гипотез Stage 5.
