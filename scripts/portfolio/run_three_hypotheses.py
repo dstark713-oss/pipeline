@@ -170,7 +170,7 @@ def h5(targets,macro):
     for inst in UNIVERSE:
       for h in HORIZONS:
         y=targets.loc[targets.instrument_id.eq(inst)&targets.horizon_observations.eq(h)&targets.target_status.eq("OK"),
-                      ["decision_date","target_return"]].copy()
+                      ["decision_date","target_return","target_end_close_date"]].copy()
         y["target_return"]=pd.to_numeric(y.target_return,errors="coerce")
         z=y.merge(states,on="decision_date").dropna(subset=["target_return","stress_state"]).sort_values("decision_date")
         st=z.stress_state.astype(bool).to_numpy(); val=z.target_return.to_numpy(float)
@@ -204,6 +204,7 @@ def h6(targets,macro):
         y=targets.loc[targets.instrument_id.eq(inst)&targets.horizon_observations.eq(h)&targets.target_status.eq("OK"),
                       ["decision_date","target_return"]].copy()
         y["target_return"]=pd.to_numeric(y.target_return,errors="coerce")
+        y["target_end_close_date"]=pd.to_datetime(y["target_end_close_date"],errors="coerce")
         z=y.merge(macro,on="decision_date",validate="one_to_one")
         base=[own[inst],"VIX_L1","US10Y_L1"]; ext=base+crypto
         if any(c not in z for c in ext):
@@ -214,8 +215,9 @@ def h6(targets,macro):
             results.append({"instrument":inst,"horizon":h,"status":"BLOCKED","n":len(z),"reason":"<500 complete rows"});continue
         testdates=ds[int(.5*len(ds)):]; chunks=[a for a in np.array_split(testdates,4) if len(a)]; preds=[]
         for fold,chunk in enumerate(chunks,1):
-            start=chunk[0]; purge=pd.Timedelta(days=7 if h==5 else 3)
-            tr=z.loc[z.decision_date<start-purge]; te=z.loc[z.decision_date.isin(chunk)]
+            start=chunk[0]
+            # Purge any training label whose actual forward endpoint reaches the test block.
+            tr=z.loc[z.target_end_close_date<start]; te=z.loc[z.decision_date.isin(chunk)]
             if len(tr)<200 or te.empty:continue
             pb=fit_ols(tr[base].to_numpy(float),tr.target_return.to_numpy(float),te[base].to_numpy(float))
             pe=fit_ols(tr[ext].to_numpy(float),tr.target_return.to_numpy(float),te[ext].to_numpy(float))
@@ -248,8 +250,9 @@ def run():
     r4=h4(panel,close,calendar)
     conn=sqlite3.connect(MACRO.resolve().as_uri()+"?mode=ro",uri=True);conn.execute("PRAGMA query_only=ON")
     try:
-        targets=pd.read_sql_query("SELECT decision_date,instrument_id,horizon_observations,target_status,target_return FROM forward_targets",conn)
+        targets=pd.read_sql_query("SELECT decision_date,instrument_id,horizon_observations,target_status,target_return,target_end_close_date FROM forward_targets",conn)
         targets["decision_date"]=pd.to_datetime(targets.decision_date)
+        targets["target_end_close_date"]=pd.to_datetime(targets.target_end_close_date,errors="coerce")
         macro=macro_features(conn)
         for inst in UNIVERSE:
             if inst not in ("BTCUSDT_SPOT","ETHUSDT_SPOT"):
