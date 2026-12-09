@@ -256,3 +256,19 @@ Decision panel reviewed and accepted from the fresh pushed report. Start Stage 4
 Required blocks: (1) coverage/status/age diagnostics; (2) instrument-level return/change distributions and tail summaries; (3) cross-asset dependence only on exactly matching feature interval start/end dates, with overlap N; (4) rolling volatility and dependence across broad periods; (5) descriptive lead/lag candidate map clearly labelled exploratory. Treat yield changes in bps, exclude volume proxies from price analysis, and keep Yahoo continuous commodity futures descriptive-only pending roll validation. The separate Monday crypto weekend return must remain separate from the ordinary daily return.
 
 No predictive significance, multiple-testing claims, strategy ranking, parameter search or backtest in EDA. The output is a map of data behavior and plausible economic relationships to turn into explicit, pre-registered hypotheses in Stage 5. Raw and processed databases remain untouched. User runs local scripts; agent reviews pushed reports and does not claim local runtime success without evidence.
+
+
+## 2026-12-10 — Next sprint: complete commodity continuous-futures validation before EDA
+
+EDA is paused. The prior instruction to treat Brent/Gold/Copper as descriptive-only and proceed was incorrect and is superseded. Complete the approved commodity roll review as part of data processing.
+
+Work sequence:
+1. Re-open the existing discontinuity table in `data_quality_diagnostics.md`: Brent 12 candidates, Gold 8, Copper 4. Preserve exact dates, prices, returns and volume.
+2. For every candidate, classify evidence as genuine same-contract market move, contract transition/roll-yield boundary, vendor/data defect, or unresolved. Use official exchange expiry calendars/specifications and independent spot or dated-contract data; news corroborates event-driven moves but does not prove contract identity.
+3. Systematically inspect regular roll windows across the whole sample, not only MAD outliers. Compare close, OHLC ranges, volume and available open-interest/contract metadata. Identify whether Yahoo =F history is front-month, volume-selected, adjusted, or another construction; do not assume.
+4. Quantify the effect of roll boundaries on daily returns and all dependent features/targets. Distinguish investable futures P&L (including roll/curve effects) from a same-contract price return. Do not blanket-mask genuine macro shocks.
+5. Choose and document an instrument-specific policy: validated contract-level reconstruction; explicit roll-boundary/roll-yield feature with price-return continuity treatment; retain raw series only with a clearly stated limitation; or exclude a series if it cannot support the research question. No arbitrary additive/back adjustment without contract-level evidence.
+6. Encode the final rule in processing config/code and regression tests; preserve raw SQLite. Re-run processing and decision-panel builds, then review reports and exact coverage/continuity changes.
+7. Only after Brent, Gold and Copper each have an explicit accepted disposition, return to EDA design.
+
+First external checks already indicate Brent 2026-03-31/2026-04-01 is a front-contract transition across a large calendar spread, while Gold 2026-01-30 and Copper July 2025 extremes are genuine event-driven market moves. These are preliminary case classifications, not audit closure. User runs local tests/builds; do not claim runtime success without their logs or pushed artifacts.
