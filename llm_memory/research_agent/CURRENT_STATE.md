@@ -538,3 +538,17 @@ Accepted disposition:
 Next active stage: **Stage 4 EDA**. Produce a compact reproducible descriptive map: coverage/status/age; distributions and tails; exact-interval cross-asset dependence with overlap N; broad-period/rolling volatility and dependence; exploratory lead/lag candidate map. Keep yields in bps, volume proxies out of price analysis, and crypto weekend cumulative return separate from ordinary daily return. No significance fishing, model selection, strategy ranking, parameter search or backtest in EDA. Output should identify economically plausible candidates for explicit Stage 5 hypotheses.
 
 User runs local scripts and pushes generated reports. Agent reviews source/report; do not claim local tests or calculations were run by the agent.
+
+## 2026-12-10 — Current macro EDA approval override
+
+The user approved Stage 4 EDA design with a separate edge-discovery module and a separate risk module. Canonical detailed design: `docs/research/global_macro_trading/EDA_DESIGN.md`. Current sprint plan: `llm_memory/research_agent/SPRINT_PLAN.md`.
+
+Important operating rules:
+- Stage 1–3 data audit is closed. Do not put coverage, missingness, freshness, history depth or general data-quality checks into every EDA module. Reopen only for a concrete material defect.
+- Price-series primary return representation is log returns. Autocorrelation of log returns belongs to edge discovery. Autocorrelation of absolute and squared log returns belongs to risk analysis.
+- Rates/yields use first differences in basis points, not log returns.
+- Risk is a dedicated module: volatility, volatility clustering, tails, downside behavior, drawdowns, regime-dependent risk, stress co-movement and unstable diversification. This is instrument/system risk, not strategy VaR before a strategy exists.
+- Brent/Gold/Copper Yahoo continuous-futures series are retained as both predictors and targets under explicit `VENDOR_CONTINUOUS_ASSUMPTION`. Do not exclude them because roll methodology is unvalidated; do not claim verified same-contract returns or validated executable futures P&L. Current panel builder suppresses their forward targets under the old status and must be updated before target-based EDA.
+- CNYRUBF/IMOEXF remain volume proxies only. BTC/ETH Monday Friday-to-Sunday weekend return remains separate from ordinary daily return.
+- Next: implement approved EDA modules and focused tests. User runs local tests/analysis; never claim runtime success without observed logs or pushed artifacts.
+
