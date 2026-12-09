@@ -91,3 +91,8 @@ Correction committed:
 - Commits: implementation `d9f5a4c0e1880c6444e74ee3f0896a9b98192c31`; test `d9f54cd3fd280a78c93950fc70ca1f54215eef3b`; panel-schema field-name alignment `179488f65cae366098a09b136cc694b759d17097`.
 
 The existing report was generated before this correction and its momentum N/correlations/ranking are superseded. Return autocorrelation and instrument inventory are not affected by this specific deduplication issue. User must pull latest main, rerun focused/full tests and regenerate `edge_discovery.md`; review the new report before closing Stage 4.1. Do not start Risk yet. Agent has not run the tests or the analysis locally.
+
+
+## 2026-12-10 — Stage 4.1 closed; Stage 4.2 Risk authorized
+
+Stage 4.1 report reviewed after interval-pair deduplication and accepted as exploratory descriptive output. Findings and limitations are recorded in `docs/research/global_macro_trading/JOURNAL.md` and `llm_memory/research_agent/CURRENT_STATE.md`. Next active work package: Stage 4.2 Risk, standalone report and calculations. Do not mix risk metrics into the completed Edge report. Do not describe the four candidates as validated edges. No test-suite pass is claimed because no CI run or console log was available.
