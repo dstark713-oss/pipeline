@@ -3,12 +3,6 @@
 Date: 2026-12-10
 Status: analytical checkpoint; not an execution instruction and not a final approved target.
 
-## Operating scope
-- No futures are used in the current portfolio cycle.
-- Search for speculative opportunities only in Russian listed equities.
-- Do not commit the no-futures operating reminder as a permanent rule; user will restate it when needed.
-- No current non-Russian cross-asset datasets or quantitative tools are available. Reopen those markets only when current datasets and quantitative tools are supplied.
-
 ## Review of previous target
 
 ### SBER
