@@ -47,3 +47,34 @@ The current decision-panel builder suppresses their forward targets under the ol
 - Changes to the existing Russian-equities quantitative pipeline.
 
 User runs local scripts/tests. Do not claim runtime success without observed logs or pushed artifacts.
+
+## 2026-12-10 — Active work package: Stage 4.1 Edge Discovery
+
+The user explicitly chose sequential research modules: finish and review Edge Discovery before starting the separate Risk module. Computational work inside the active module should be aggressively vectorized/parallelized; module boundaries and conclusions must remain separate.
+
+Implemented on main:
+- `scripts/global_macro_research/edge_discovery.py`
+- `scripts/global_macro_research/tests/test_edge_discovery.py`
+- Decision-panel commodity forward targets now use `VENDOR_CONTINUOUS_ASSUMPTION` when continuity is intact; the regression test was updated.
+- Trailing momentum calculations use vectorized NumPy arrays and as-of search, not repeated Python scans.
+
+Scope of Stage 4.1:
+1. Price-series log-return autocorrelation at lags 1, 2, 3, 5, 10, 20.
+2. Yield-change autocorrelation in bps.
+3. Per-instrument trailing cumulative log move / yield change over 1, 2, 3, 5, 10, 20 observations versus same-instrument forward horizons 1, 5, 20.
+4. Pearson/Spearman association plus sign continuation/reversal rates, with N always reported; no p-values or significance claims.
+5. BTC/ETH Monday Friday-to-Sunday return tested as a separate predictor.
+6. Commodity targets included only with explicit `VENDOR_CONTINUOUS_ASSUMPTION`; volume proxies excluded.
+
+No risk statistics, cross-asset correlations, cross-instrument lead/lag, regime analysis, or strategy tests in this work package.
+
+User handoff commands:
+```powershell
+python -m unittest scripts.global_macro_research.tests.test_build_decision_panel scripts.global_macro_research.tests.test_edge_discovery -v
+python -m unittest discover -s scripts/global_macro_research/tests -v
+python scripts/global_macro_research/build_decision_panel.py
+python scripts/global_macro_research/edge_discovery.py
+```
+
+Expected human report: `docs/research/global_macro_trading/reports/edge_discovery.md`. Machine CSVs stay under `data/gm_dataset/edge_discovery/` and are not committed. User runs local tests/builds; no runtime success is claimed until logs/report are pushed and reviewed. Do not start Risk until Stage 4.1 results are reviewed and its findings/limitations are fixed in the journal.
+
