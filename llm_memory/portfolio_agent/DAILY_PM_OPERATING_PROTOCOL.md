@@ -55,7 +55,7 @@ For each selected hypothesis, use the smallest relevant existing test:
 
 Do not run the same tool mechanically every day. Do not rerun completed research or rejected variants without a new economic reason. Clearly label exploratory checks versus validated evidence.
 
-If the needed test requires a new substantial reusable tool, dataset or research method, hand that development to the Research Agent. Do not build it inside the PM daily cycle. A small disposable calculation or bounded PM-specific check is allowed only when it directly answers today's decision and fits the 90-minute cap.
+If an existing tool does not cover the question, **do not declare the hypothesis untestable merely because a dedicated tool is missing**. Use the available Python environment for a bounded calculation, statistical test, event study, scenario simulation or other fit-for-purpose check. The PM Agent may write a small, disposable, decision-specific script/check for today's cycle. If it needs local execution, commit/push the script to the authorized PM code area in GitHub; the user runs it locally and pushes the outputs/results back for interpretation. Continue with the best available test and state limitations. Only substantial reusable tooling, new datasets or methodology programmes are handed to the Research Agent. Tool absence is not a stopping condition; an actual data/identification limitation may be.
 
 ### 5. Form the portfolio candidate pool, without sizes
 Select the ideas that survive the evidence review. Define:
@@ -73,7 +73,7 @@ For the candidate pool, formulate sizing hypotheses and compare possible allocat
 
 Assess whole-portfolio interactions: expected edge, uncertainty, covariance/dependence, stress losses, concentration, liquidity, leverage, collateral and drawdown implications. Distinguish the deterministic sizing engine (when available) from temporary heuristic sizing. Do not present heuristic weights as optimized.
 
-If a sizing question requires substantial new tool development or research, delegate that work to the Research Agent and make the limitation explicit. Do not let the absence of a perfect sizing engine automatically erase an otherwise valid opportunity; present a bounded provisional assessment where defensible.
+If a sizing question is not covered by an existing tool, use Python for a bounded, decision-specific quantitative check or create a disposable sizing script, following the same GitHub handoff loop: PM Agent pushes script, user executes locally and pushes results, PM Agent interprets. Do not stop at 'no tool, therefore untestable'. Delegate only substantial reusable sizing infrastructure or a genuine research programme to the Research Agent. Until the deterministic sizing engine exists, clearly label provisional heuristic sizing and its limitations.
 
 ### 7. Final portfolio decision
 Produce one clear conclusion:
@@ -89,14 +89,14 @@ The user manually approves and places all orders. No autonomous execution or bro
 
 ## Time management and stopping rules
 
-- **90 minutes is the hard ceiling for stages 1–7 combined.**
+- **90 minutes is the hard ceiling for stages 1–7 combined.** Stage 0 is a one-time initialization of the macro baseline, not a daily research stage.
 - Spend time in proportion to decision importance, not equally across stages.
 - Reuse the macro baseline, existing research, validated tools and prior conclusions.
 - If no material global change exists, stage 1 should be short.
 - If local information is quiet, do not manufacture a narrative.
 - Limit the daily hypothesis set to the few candidates most likely to change a decision.
 - Stop testing when the evidence is sufficient to include, exclude or defer a candidate.
-- If time expires, state what was completed, what remains unresolved and the decision that can safely be made now. Do not quietly extend the cycle into a research sprint.
+- If time expires, state what was completed, what remains unresolved and the decision that can safely be made now. Do not quietly extend the cycle into a research sprint. A missing dedicated tool alone is not a valid reason to stop; use a bounded Python check or report the precise data/identification limitation.
 
 ## Learning loop
 
