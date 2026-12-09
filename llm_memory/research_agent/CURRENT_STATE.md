@@ -465,3 +465,14 @@ Initial external cross-checks:
 This is only a first event cross-check, not closure of the roll audit. Remaining candidates and all recurring roll boundaries still need systematic review. The key distinction is between (a) same-contract market return, (b) transition from expiring to next contract / term-structure roll yield, (c) genuine event-driven market shock, and (d) bad or unexplained vendor data. Do not automatically delete, winsorize or adjust candidate returns.
 
 Next: inspect the full 12/8/4 candidate set, compare candidate dates against official expiry calendars and independent spot/contract references where available, inspect volume changes and repeated calendar patterns, and establish what Yahoo BZ=F/GC=F/HG=F actually encode. Where contract identity/roll schedule cannot be independently reconstructed, explicitly document the limitation and decide whether to retain raw vendor series as unadjusted front-month proxies, construct a validated series from individual contracts, or exclude only the affected intervals. Keep raw SQLite immutable. Regenerate processing/panel only after the policy is encoded and tested. Do not begin EDA design until this gate is closed.
+
+### Roll-screen implementation handoff (2026-12-10)
+
+Read-only screen added at `scripts/global_macro_research/commodity_roll_audit.py`; test file at `scripts/global_macro_research/tests/test_commodity_roll_audit.py`. Entry point from repository root:
+
+```powershell
+python scripts/global_macro_research/commodity_roll_audit.py
+python -m unittest scripts.global_macro_research.tests.test_commodity_roll_audit -v
+```
+
+Default input: `data/gm_dataset/global_macro.sqlite`. Human report: `docs/research/global_macro_trading/reports/commodity_roll_audit.md`. Machine JSON: `data/gm_dataset/commodity_roll_audit.json` (under ignored data/). The script checks full series, monthly boundary windows, volume spikes, OHLC gaps, large moves and robust 8σ candidates; invalid OHLC breaks return continuity. It never mutates raw SQLite or adjusts prices. The monthly windows are screening windows, not exchange expiry dates. No local execution has been performed by the agent. User must run the tests and script, then push the generated Markdown report for review.
