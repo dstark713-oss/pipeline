@@ -1,6 +1,6 @@
 # Point-in-Time Decision Panel
 
-- Generated UTC: 2026-12-08T21:02:46.535729+00:00
+- Generated UTC: 2026-12-09T20:38:15.919781+00:00
 - Input processing version: 2026-12-09-fast-pass-v4
 - Sample upper bound: 2026-12-01 inclusive
 - Decision dates: 13,484
@@ -32,6 +32,17 @@
 | UNVALIDATED_VENDOR_ROLL | 40,452 |
 | VOLUME_PROXY_ONLY | 26,968 |
 
+## Crypto weekend feature
+
+- Valid Friday-to-Sunday crypto weekend returns: 1,110
+
+| Status | Rows |
+| --- | ---: |
+| NOT_CRYPTO | 202,260 |
+| NOT_MONDAY | 23,116 |
+| OK | 1,110 |
+| WEEKEND_DATA_UNAVAILABLE | 2,742 |
+
 ## Forward target statuses
 
 | Status | Rows |
@@ -48,6 +59,7 @@
 - A decision on D uses only daily observations with observation_date strictly earlier than D.
 - Daily bars labelled D-1 are assumed complete by 00:05 UTC on D under the accepted date-based approximation.
 - For Monday decisions, completed weekend crypto candles can enter features; traditional-market features remain as-of the latest prior close and carry an explicit age.
+- A separate Monday-only crypto weekend return measures Friday close to Sunday close. It is populated only when Friday, Saturday and Sunday are all usable and share one continuity segment; exact interval endpoints are stored. The ordinary daily crypto return is unchanged.
 - Feature returns and yield changes retain their exact start/end observation dates. Correlations are comparable only when the feature-change intervals match; do not pair mismatched stale intervals as if synchronized.
 - Forward targets are stored separately. Their anchor is the last usable close strictly before D; horizon H ends at the H-th usable close on/after D. Thus H=1 includes the first complete post-decision close-to-close move. H counts usable observations, not certified exchange sessions.
 - Yield targets are changes in basis points; other series use close-to-close returns.
