@@ -76,3 +76,32 @@ At each daily cycle:
 - `docs/global_macro_research/02_country_context.md`
 - `docs/global_macro_research/03_sector_opportunity.md`
 - Further company-level details and the seven-name fundamental assessment remain in Stages 4–11 under `docs/global_macro_research/`.
+
+## Daily evidence update — 2026-12-09
+
+This is a dated operational addendum. It does not rewrite the approved research classification.
+
+### Russia: latest CBR assessment
+
+The Bank of Russia's 8 December *Talking Trends* bulletin reports:
+- moderate GDP growth in Q3 and continued steady growth in October–November according to high-frequency and survey data;
+- growth led by investment and public-demand sectors, with sectoral divergence;
+- underlying inflation accelerating in early Q4 and remaining notably above 4%, partly through fuel and regulated-tariff second-round effects;
+- weak intermediate-goods demand and renewed logistics/external-trade difficulties for some export-oriented industries;
+- monetary aggregates and lending still expanding, while fiscal contribution is gradually declining.
+
+Implication: the approved label “stagnation with elevated recession risk” remains a risk characterization, not a statement that contraction is underway. Current evidence argues against declaring an imminent generalized recession; it reinforces the split between supported/investment activity and weaker exposed private/export sectors. Inflation persistence makes rapid rate relief less assured. Monitor broadening private demand and capacity recovery before changing the regime.
+
+Source: https://cbr.ru/eng/press/event/?id=33062 ; bulletin: https://www.cbr.ru/Collection/Collection/File/64591/bulletin_26-08_e.pdf
+
+### Global: Fed event risk
+
+On 9 December, markets widely price a 25 bp Fed hike, while October PCE inflation (3.8% headline, 3.3% core) and strong Q3 growth compete with softer November payrolls and concerns about over-tightening. The decision and updated projections/press conference are still pending at the evidence cutoff used for this daily review. This is a material near-term catalyst, but not yet a confirmed policy outcome or global-regime change.
+
+Sources: https://www.reuters.com/business/fed-poised-unveil-rate-hike-updated-policymaker-projections-2026-12-09/ ; https://www.reuters.com/business/wall-street-sees-fed-walking-tightrope-rates-after-hikes-2026-12-09/
+
+### Portfolio implication
+
+- Do not extrapolate the Russian slowdown/recession-risk narrative into a blanket short thesis: current CBR high-frequency evidence says growth continues, unevenly.
+- Do not treat the latest inflation evidence as an all-clear for duration or rate-sensitive equity exposure.
+- Fed outcome/guidance is a live event risk for global rates, USD, technology, commodities and cross-asset futures; wait for the actual decision and repricing rather than front-running a near-consensus headline without an identified edge.
