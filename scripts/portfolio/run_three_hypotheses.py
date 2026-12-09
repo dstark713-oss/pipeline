@@ -165,7 +165,7 @@ def obs_lags(conn,dates,instrument,field,maxlag=5):
     out=pd.DataFrame({"decision_date":pd.DatetimeIndex(dates)})
     if o.empty:
         for k in range(1,maxlag+1):out[f"{instrument}_L{k}"]=np.nan
-        out[f"{instrument}_AGE"]=np.nan;return out
+        out[f"{instrument}_AGE"]=np.nan;out[f"{instrument}_OBS_DATE"]=pd.NaT;return out
     od=o.observation_date.to_numpy(dtype="datetime64[ns]"); dd=out.decision_date.to_numpy(dtype="datetime64[ns]")
     ix=np.searchsorted(od,dd,side="left")-1; safe=np.maximum(ix,0)
     age=(dd-od[safe]).astype("timedelta64[D]").astype(float); valid=(ix>=0)&(age<=4)
@@ -174,6 +174,7 @@ def obs_lags(conn,dates,instrument,field,maxlag=5):
         si=ix-(k-1); ok=valid&(si>=0); ss=np.maximum(si,0); ok &= seg[ss]==seg[safe]
         out[f"{instrument}_L{k}"]=np.where(ok,vals[ss],np.nan)
     out[f"{instrument}_AGE"]=np.where(valid,age,np.nan)
+    out[f"{instrument}_OBS_DATE"]=pd.to_datetime(np.where(valid,od[safe],np.datetime64("NaT")))
     return out
 
 def macro_features(conn):
@@ -185,8 +186,12 @@ def macro_features(conn):
     for x in parts[1:]:f=f.merge(x,on="decision_date",validate="one_to_one")
     f["vix_5obs"]=np.expm1(np.log1p(f[[f"VIX_L{i}" for i in range(1,6)]].clip(lower=-.999999)).sum(axis=1))
     f["us10y_5obs_bps"]=f[[f"US10Y_L{i}" for i in range(1,6)]].sum(axis=1,min_count=5)
-    vcut=f.vix_5obs.expanding(min_periods=252).quantile(.8).shift(1)
-    ycut=f.us10y_5obs_bps.expanding(min_periods=252).quantile(.8).shift(1)
+    vh=f[["VIX_OBS_DATE","vix_5obs"]].dropna().drop_duplicates("VIX_OBS_DATE").sort_values("VIX_OBS_DATE")
+    yh=f[["US10Y_OBS_DATE","us10y_5obs_bps"]].dropna().drop_duplicates("US10Y_OBS_DATE").sort_values("US10Y_OBS_DATE")
+    vh["cut"]=vh.vix_5obs.expanding(min_periods=252).quantile(.8).shift(1)
+    yh["cut"]=yh.us10y_5obs_bps.expanding(min_periods=252).quantile(.8).shift(1)
+    vmap=vh.set_index("VIX_OBS_DATE")["cut"]; ymap=yh.set_index("US10Y_OBS_DATE")["cut"]
+    vcut=f["VIX_OBS_DATE"].map(vmap); ycut=f["US10Y_OBS_DATE"].map(ymap)
     valid=f.vix_5obs.notna()&f.us10y_5obs_bps.notna()&vcut.notna()&ycut.notna()&f.VIX_AGE.le(4)&f.US10Y_AGE.le(4)
     f["stress_state"]=np.nan
     f.loc[valid,"stress_state"]=(f.loc[valid,"vix_5obs"].gt(vcut[valid])&f.loc[valid,"us10y_5obs_bps"].gt(ycut[valid])).astype(float)
