@@ -147,10 +147,11 @@ def load_inputs(processed_path: Path, panel_path: Path) -> dict:
             "SELECT decision_date FROM decision_points WHERE decision_date<=? ORDER BY decision_date", (CUTOFF,)
         )]
         features = [dict(r) for r in panel.execute("""
-            SELECT decision_date, instrument_id, feature_return,
+            SELECT decision_date, instrument_id, feature_return, feature_yield_change_bps,
                    feature_change_start_date, feature_change_end_date, pit_eligibility
             FROM features
-            WHERE decision_date<=? AND feature_return IS NOT NULL
+            WHERE decision_date<=?
+              AND (feature_return IS NOT NULL OR feature_yield_change_bps IS NOT NULL)
               AND feature_change_start_date IS NOT NULL AND feature_change_end_date IS NOT NULL
         """, (CUTOFF,))]
     finally:
@@ -246,7 +247,9 @@ def run(processed_path: Path, panel_path: Path) -> dict:
         # with stress samples after removing commodity intervals flagged by each screen.
         feature_by_key = defaultdict(dict)
         for f in data["features"]:
-            feature_by_key[(f["instrument_id"], f["feature_change_start_date"], f["feature_change_end_date"])] = f["feature_return"]
+            feature_by_key[(f["instrument_id"], f["feature_change_start_date"], f["feature_change_end_date"])] = (
+                f["feature_return"] if f["feature_return"] is not None else f["feature_yield_change_bps"]
+            )
         cross_asset = {}
         for other in sorted({f["instrument_id"] for f in data["features"]} - {iid} - YAHOO_CONTINUOUS):
             aligned = []
@@ -335,7 +338,7 @@ def markdown_report(result: dict) -> str:
                 f"{iv['excluded_intervals']} | {fmt(iv['excluded_share_of_return_intervals_pct'),2)}% |"
             )
         lines += ["", "### Exact-interval cross-asset correlations", "",
-                  "Correlations are paired only where the commodity return and the other instrument's feature return have identical start and end dates. Values are descriptive, not predictive.", "",
+                  "Correlations are paired only where the commodity return and the other instrument's return or yield-change feature have identical start and end dates. Yield changes remain in bps. Values are descriptive, not predictive.", "",
                   "| Other instrument | Base matched N | Base corr | Month-boundary stress corr | 8σ stress corr | Union stress corr |",
                   "|---|---:|---:|---:|---:|---:|"]
         for other, entry in sorted(x["exact_interval_cross_asset_correlations"].items()):
