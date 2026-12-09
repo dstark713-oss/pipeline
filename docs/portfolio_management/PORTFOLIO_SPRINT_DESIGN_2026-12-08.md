@@ -1,3 +1,5 @@
+> **Closed historical design (2026-12-08).** The 1A/1B/2A sprint was executed and reported in `quant_hypothesis_sprint_2026-12-08.md`; all three hypotheses were rejected for signal use. Retained for reproducibility, not as an active PM agenda.
+
 # Portfolio Agent — quantitative hypothesis checks (2026-12-08)
 
 **Status:** User-approved design, 2026-12-08. Ridge OOS artifact audit passed. The current execution is one unified run of all three accepted hypotheses: 1A, 1B and 2A. No portfolio action is authorized by these tests.
