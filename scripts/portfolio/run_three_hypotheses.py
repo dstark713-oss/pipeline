@@ -164,7 +164,9 @@ def obs_lags(conn,dates,instrument,field,maxlag=5):
     o[col]=pd.to_numeric(o[col],errors="coerce"); o=o.dropna(subset=[col]).reset_index(drop=True)
     out=pd.DataFrame({"decision_date":pd.DatetimeIndex(dates)})
     if o.empty:
-        for k in range(1,maxlag+1):out[f"{instrument}_L{k}"]=np.nan
+        for k in range(1,maxlag+1):
+            out[f"{instrument}_L{k}"]=np.nan
+            out[f"{instrument}_DATE_L{k}"]=pd.NaT
         out[f"{instrument}_AGE"]=np.nan;out[f"{instrument}_OBS_DATE"]=pd.NaT;return out
     od=o.observation_date.to_numpy(dtype="datetime64[ns]"); dd=out.decision_date.to_numpy(dtype="datetime64[ns]")
     ix=np.searchsorted(od,dd,side="left")-1; safe=np.maximum(ix,0)
@@ -173,6 +175,7 @@ def obs_lags(conn,dates,instrument,field,maxlag=5):
     for k in range(1,maxlag+1):
         si=ix-(k-1); ok=valid&(si>=0); ss=np.maximum(si,0); ok &= seg[ss]==seg[safe]
         out[f"{instrument}_L{k}"]=np.where(ok,vals[ss],np.nan)
+        out[f"{instrument}_DATE_L{k}"]=pd.to_datetime(np.where(ok,od[ss],np.datetime64("NaT")))
     out[f"{instrument}_AGE"]=np.where(valid,age,np.nan)
     out[f"{instrument}_OBS_DATE"]=pd.to_datetime(np.where(valid,od[safe],np.datetime64("NaT")))
     return out
@@ -192,7 +195,8 @@ def macro_features(conn):
     yh["cut"]=yh.us10y_5obs_bps.expanding(min_periods=252).quantile(.8).shift(1)
     vmap=vh.set_index("VIX_OBS_DATE")["cut"]; ymap=yh.set_index("US10Y_OBS_DATE")["cut"]
     vcut=f["VIX_OBS_DATE"].map(vmap); ycut=f["US10Y_OBS_DATE"].map(ymap)
-    valid=f.vix_5obs.notna()&f.us10y_5obs_bps.notna()&vcut.notna()&ycut.notna()&f.VIX_AGE.le(4)&f.US10Y_AGE.le(4)
+    matched_intervals=np.logical_and.reduce([f[f"VIX_DATE_L{k}"].eq(f[f"US10Y_DATE_L{k}"]) for k in range(1,6)])
+    valid=f.vix_5obs.notna()&f.us10y_5obs_bps.notna()&vcut.notna()&ycut.notna()&f.VIX_AGE.le(4)&f.US10Y_AGE.le(4)&matched_intervals
     f["stress_state"]=np.nan
     f.loc[valid,"stress_state"]=(f.loc[valid,"vix_5obs"].gt(vcut[valid])&f.loc[valid,"us10y_5obs_bps"].gt(ycut[valid])).astype(float)
     return f
