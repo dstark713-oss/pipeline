@@ -63,8 +63,13 @@ class DecisionPanelTests(unittest.TestCase):
             ("BRENT_FUT_YAHOO","2020-01-02",61.0,"USABLE","OK","2020-01-01",0),
             ("BRENT_FUT_YAHOO","2020-01-03",62.0,"USABLE","OK","2020-01-02",0),
         ]
+        previous_close = {}
         for iid, day, close, status, reason, start, segment in rows:
             o = close
+            prior_close = previous_close.get(iid)
+            close_return = (close / prior_close - 1.0
+                            if start and close is not None and prior_close not in (None, 0)
+                            else None)
             conn.execute("""
                 INSERT INTO observations VALUES (
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
@@ -77,10 +82,13 @@ class DecisionPanelTests(unittest.TestCase):
                 (1000.0 if iid == "CNYRUBF" and day == "2020-01-01" else
                  1100.0 if iid == "CNYRUBF" and day == "2020-01-02" else
                  1200.0 if iid == "CNYRUBF" and day == "2020-01-03" else None),
-                status, reason,
-                (close / 100.0 - 1.0) if start else None, None, None,
+                status, reason, close_return, None, None,
                 start, 1 if start else None, segment, "a" * 64, "fixture"
             ))
+            if status != "USABLE" or close is None:
+                previous_close.pop(iid, None)
+            else:
+                previous_close[iid] = close
         conn.commit()
         conn.close()
 
