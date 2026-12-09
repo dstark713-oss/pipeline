@@ -155,3 +155,39 @@ The current state, operating protocol, role rules and benchmark learning log wer
 ### Input limitations
 - The repository contains the Dec 9 RS/Ridge signal report. The raw local dataset and any newer unpushed machine artifacts on the user's computer are not accessible through GitHub. Do not claim to have inspected them. If the user-run output is not identical to the tracked `latest.md`, the newer local artifact must be pushed or attached before final verification.
 - Current broker holdings, futures positions/notional, NAV, free/reserved collateral, margin and current order state are not available. The only holdings snapshot remains SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%, historical and unconfirmed.
+
+
+## 2026-12-10 — 9 Dec decision-tree candidate checkpoint
+
+### State
+- Global: shock-prone expansion, with a material hawkish shift after the 9 Dec Fed hike to 4.00–4.25% and projections implying at least another 50 bps of hikes by end-2027.
+- Russia: stagnation with elevated recession risk, not established recession; high-frequency activity remains positive but uneven and underlying inflation is persistent.
+- 9 Dec MOEX close: source-dependent snapshot around 2,240 and roughly flat/down modestly; RGBI -0.25%; USD/RUB -0.91%; Brent around $90. Sector strength in financials/IT versus mild oil/gas weakness. LKOH's 11.22% decline is ex-dividend affected.
+- SBMM trailing 30-day annualized price return around 14.87%; 90-day annualized around 14.86%; 365-day actual return around 15.43%. Recent annualized carry is variable, not guaranteed.
+- SBLB is a long-duration OFZ fund (>5-year maturities), not a cash proxy.
+
+### Quant candidates
+- Strongest convergence: TATN (RS #2, Ridge #1), SIBN (RS #1, Ridge #2), SBER (RS #9, Ridge #3).
+- DOMRF (RS #4, Ridge #6) and POSI (RS #6, Ridge #8) also converge.
+- YDEX is Ridge #7 only; no RS TOP10.
+- Current Ridge scores estimate cross-sectional Target B/H20 percentile, not absolute expected returns. TATN 0.567128, SIBN 0.562619, SBER 0.548643; the gap is modest. Ranks are not weights.
+- The current selector report is generated 2026-12-09 17:49 UTC, before the Fed announcement later that day. It does not incorporate the Fed outcome.
+- Historical OOS evidence ends 2024-10-10 and is STALE. Direct Ridge TOP10 historical test had ~-31.6% max drawdown at 10 bps/side, so it cannot be used as an unscaled live portfolio.
+
+### Fundamental overlay
+- SBER remains the strongest relative fundamental candidate (conditional Buy candidate), with strong 9M ROE/profit but capital headroom and credit-cycle risks.
+- TATN has strong operating quality and balance sheet, but Stage 10 assessment remains Hold / low confidence due to incomplete comparable cash-flow/capitalization reconciliation. Quant convergence justifies a small position, not a large one.
+- YDEX is a high-quality diversified platform, but Stage 10 remains Hold because normalized FCF and infrastructure/capex risks are unresolved.
+- T is Hold/conditional; high CoR and earnings-basis reconciliation prevent promotion.
+- BAZA Hold/Watch; negative 9M FCF, large receivables and low liquidity.
+- OZPH Hold/Watch; pack volumes fell, working capital high, reported FCF includes seasonal release.
+- LKOH Hold/Watch; high quality and apparent cheapness but normalized FCF/netback/foreign asset treatment unresolved; 9 Dec price decline was ex-dividend affected.
+- SIBN has strong signals but is outside the seven-name fundamental shortlist and the prior review found unresolved cash conversion, debt and profit-quality issues. No automatic promotion.
+- DOMRF/POSI have quant signals but no completed fundamental re-underwriting in the selected-seven work; no investment-sized allocation yet.
+
+### Construction hypothesis for user review
+A provisional conservative spot sleeve is being considered: SBER 10%, TATN 5%, YDEX 2.5%, SBLB 2.5%, SBMM 30% = 50% of NAV. This deliberately breaks equal 6.25% weights and leaves T, BAZA, OZPH and LKOH at 0% new target weight pending specific fundamental gates. The 50% futures capital budget is reserved pending current cross-asset price/position data; it is not permission to open a contract without timing/risk evidence.
+
+The tracked global macro decision panel ends 2026-12-01 and has important feature eligibility limitations. The latest user-computer dataset is not directly accessible unless its artifacts are attached or pushed. Therefore current futures directions and risk sizing cannot yet be verified. No Python script was used: the complete aligned NAV/return/position/margin package required for a portfolio-construction test is absent.
+
+This checkpoint is analytical, not an execution authorization. Benchmark fitness (SBMX and SBMM returns plus SBMX drawdown ceiling) cannot be certified without aligned portfolio NAV/cash-flow and futures position data.
