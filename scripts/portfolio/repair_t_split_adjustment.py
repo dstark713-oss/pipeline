@@ -87,7 +87,7 @@ def inspect_database(path: Path) -> dict:
             "last_pre_raw_close": last_pre["raw_close"],
             "first_post_raw_close": first_post["raw_close"],
             "raw_price_ratio_pre_over_post": raw_ratio,
-            "adjusted_boundary_ratio_if_factor_applied": adjusted_boundary_ratio,
+            "current_adjusted_boundary_ratio": float(last_pre["adj_close"]) / float(first_post["adj_close"]),\n            "projected_boundary_ratio_after_factor": adjusted_boundary_ratio,
             "raw_ratio_validation": ratio_status,
             "already_marked_pre_rows": marked,
             "columns": cols,
@@ -174,7 +174,7 @@ def apply_adjustment(path: Path, dry_run: bool = True) -> dict:
 
     # Postcondition: the scale-adjusted adjacent boundary should be economically continuous.
     verified = inspect_database(path)
-    boundary = verified["adjusted_boundary_ratio_if_factor_applied"]
+    boundary = verified["current_adjusted_boundary_ratio"]
     if not 0.70 <= boundary <= 1.30:
         raise RuntimeError(
             f"Postcondition failed: adjusted pre/post close ratio={boundary:.4f}. "
