@@ -14,6 +14,7 @@ from edge_discovery import (
     average_ranks,
     return_series,
     trailing_move,
+    trailing_moves,
 )
 
 
@@ -58,6 +59,17 @@ class EdgeDiscoveryTests(unittest.TestCase):
         ]
         value = trailing_move(rows, "2020-01-03", 1, "SP500_INDEX")
         self.assertAlmostEqual(value, np.log(1.1))
+
+    def test_vectorized_trailing_momentum_matches_scalar_and_respects_asof(self):
+        rows = [
+            {"observation_date": "2020-01-01", "close": 100.0, "continuity_segment": 0},
+            {"observation_date": "2020-01-02", "close": 110.0, "continuity_segment": 0},
+            {"observation_date": "2020-01-03", "close": 121.0, "continuity_segment": 0},
+        ]
+        values = trailing_moves(rows, ["2020-01-02", "2020-01-03", "2020-01-04"], 1, "SP500_INDEX")
+        self.assertTrue(np.isnan(values[0]))
+        self.assertAlmostEqual(values[1], np.log(1.1))
+        self.assertAlmostEqual(values[2], np.log(1.1))
 
     def test_trailing_momentum_does_not_cross_segments(self):
         rows = [
