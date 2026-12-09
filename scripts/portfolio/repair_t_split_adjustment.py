@@ -57,8 +57,6 @@ def inspect_database(path: Path) -> dict:
             raise RuntimeError("Need both pre-split and post-split T observations to validate.")
         pre_dates = sorted({str(r["d"])[:10] for r in pre})
         post_dates = sorted({str(r["d"])[:10] for r in post})
-        # Select nearest observations with valid raw AND adjusted closes.
-        # A date can contain duplicate boards/rows, some with NULL close fields.
         valid_pre = [r for r in pre if r["raw_close"] is not None
                      and r["adj_close"] is not None
                      and float(r["raw_close"]) > 0 and float(r["adj_close"]) > 0]
@@ -73,7 +71,6 @@ def inspect_database(path: Path) -> dict:
                 f"pair on both sides (NULL raw_close pre={null_raw_pre}/{len(pre)}, "
                 f"post={null_raw_post}/{len(post)})."
             )
-        # Prefer TQBR among rows on the nearest valid date; never select NULL prices.
         def choose_valid(rows, nearest_date):
             day = [r for r in rows if str(r["d"])[:10] == nearest_date]
             day.sort(key=lambda r: (str(r["board"] or "") != "TQBR",
@@ -93,10 +90,7 @@ def inspect_database(path: Path) -> dict:
             f'AND {quote(cols["corporate_action_id"])}=?',
             (SECID, EFFECTIVE_DATE, ACTION_ID),
         ).fetchone()[0]
-        if 7.0 <= raw_ratio <= 13.0:
-            ratio_status = "PASS"
-        else:
-            ratio_status = "BLOCK"
+        ratio_status = "PASS" if 7.0 <= raw_ratio <= 13.0 else "BLOCK"
         return {
             "rows": len(ticker_rows), "pre_rows": len(pre), "post_rows": len(post),
             "last_pre_date": pre_dates[-1], "first_post_date": post_dates[0],
@@ -162,6 +156,7 @@ def apply_adjustment(path: Path, dry_run: bool = True) -> dict:
         action_col = quote(cols["corporate_action_id"])
         status_col = quote(cols["adjustment_status"])
         secid_col, date_col = quote(cols["secid"]), quote(cols["tradedate"])
+        volume_col = quote(cols[VOLUME_FIELD])
 
         pre_filter = f'UPPER({secid_col})=? AND {date_col} < ?'
         pre_rows = conn.execute(
@@ -173,7 +168,7 @@ def apply_adjustment(path: Path, dry_run: bool = True) -> dict:
             for field in price_fields
         ]
         assignments.extend([
-            f'{vcol}={vcol}*10.0',
+            f'{volume_col}={volume_col}*10.0',
             f'{price_factor_col}=COALESCE({price_factor_col},1.0)/10.0',
             f'{volume_factor_col}=COALESCE({volume_factor_col},1.0)*10.0',
             f'{action_col}=?',
@@ -199,7 +194,6 @@ def apply_adjustment(path: Path, dry_run: bool = True) -> dict:
     finally:
         conn.close()
 
-    # Postcondition: the scale-adjusted adjacent boundary should be economically continuous.
     verified = inspect_database(path)
     boundary = verified["current_adjusted_boundary_ratio"]
     if not 0.70 <= boundary <= 1.30:
