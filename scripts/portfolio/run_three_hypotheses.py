@@ -315,18 +315,18 @@ def render(r):
             s=x["cash_minus_baseline"];b=x["bootstrap"]
             L.append(f"- {x['fold']} cash-minus-baseline: {s['mean']:.3%}; HAC CI [{s['lower']:.3%}, {s['upper']:.3%}], block bootstrap [{b['lower']:.3%}, {b['upper']:.3%}].")
     L += ["","## H5 — Global macro stress state","",r["h5_macro_state"].get("state_definition",""),
-      "","| Market | H | N stress | N control | Mean stress | Mean control | Difference | HAC CI | Holm p | Verdict |",
-      "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+      "","| Market | H | N stress | N control | Mean stress | Mean control | Difference | HAC CI | Bootstrap CI | Holm p | Verdict |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for x in r["h5_macro_state"].get("results",[]):
-        if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | — | — | — | — | — | — |")
-        else:L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | {x['mean_state']:.3%} | {x['mean_control']:.3%} | {x['difference']:.3%} | [{x['lower']:.3%}, {x['upper']:.3%}] | {x['holm_p']:.4f} | {x['verdict']} |")
+        if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | — | — | — | — | — | — | — |")
+        else:L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_state']} | {x['n_control']} | {x['mean_state']:.3%} | {x['mean_control']:.3%} | {x['difference']:.3%} | [{x['lower']:.3%}, {x['upper']:.3%}] | [{x['bootstrap']['lower']:.3%}, {x['bootstrap']['upper']:.3%}] | {x['holm_p']:.4f} | {x['verdict']} |")
     L += ["","## H6 — BTC/ETH lead-lag","",r["h6_crypto_lead_lag"].get("model",""),
-      "","| Target | H | OOS N | Folds | RMSE base | RMSE extended | Δ OOS R² | MSE improvement | HAC CI | Holm p | Verdict |",
+      "","| Target | H | OOS N | Folds | RMSE base | RMSE extended | Δ OOS R² | MSE improvement | HAC CI | Bootstrap CI | Holm p | Verdict |",
       "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for x in r["h6_crypto_lead_lag"].get("results",[]):
-        if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x.get('n',0)} | 0 | — | — | — | — | — | — | — |")
+        if x["status"]!="OK":L.append(f"| {x['instrument']} | {x['horizon']} | {x.get('n',0)} | 0 | — | — | — | — | — | — | — | — |")
         else:
-            s=x["mse_improvement"];L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_oos']} | {x['folds']} | {x['rmse_base']:.5f} | {x['rmse_extended']:.5f} | {x['delta_oos_r2']:.5f} | {s['mean']:.8f} | [{s['lower']:.8f}, {s['upper']:.8f}] | {x['holm_p']:.4f} | {x['verdict']} |")
+            s=x["mse_improvement"];L.append(f"| {x['instrument']} | {x['horizon']} | {x['n_oos']} | {x['folds']} | {x['rmse_base']:.5f} | {x['rmse_extended']:.5f} | {x['delta_oos_r2']:.5f} | {s['mean']:.8f} | [{s['lower']:.8f}, {s['upper']:.8f}] | [{x['bootstrap']['lower']:.8f}, {x['bootstrap']['upper']:.8f}] | {x['holm_p']:.4f} | {x['verdict']} |")
     L += ["","## Limitations",""]+["- "+x for x in r["limitations"]]+["",
       "## Reproduction","","    python -m unittest scripts.portfolio.test_three_hypotheses -v",
       "    python scripts/portfolio/run_three_hypotheses.py","",
