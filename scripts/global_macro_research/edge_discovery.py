@@ -125,6 +125,34 @@ def trailing_move(usable, decision_date, lookback, iid):
     return float(np.log(last / first))
 
 
+def trailing_moves(usable, decision_dates, lookback, iid):
+    """Vectorized as-of cumulative move; never crosses continuity segments."""
+    obs_dates = np.asarray([r["observation_date"] for r in usable], dtype=str)
+    closes = np.asarray([r["close"] for r in usable], dtype=float)
+    segments = np.asarray([r["continuity_segment"] for r in usable], dtype=int)
+    decisions = np.asarray(decision_dates, dtype=str)
+    end = np.searchsorted(obs_dates, decisions, side="left") - 1
+    start = end - lookback
+    result = np.full(len(decisions), np.nan, dtype=float)
+    valid = (start >= 0) & (end >= 0)
+    valid_indices = np.flatnonzero(valid)
+    if len(valid_indices):
+        s, e = start[valid], end[valid]
+        valid[valid_indices] &= segments[s] == segments[e]
+        valid_indices = np.flatnonzero(valid)
+        if len(valid_indices):
+            s, e = start[valid], end[valid]
+            first, last = closes[s], closes[e]
+            if iid in YIELDS:
+                result[valid] = (last - first) * 10.0
+            else:
+                positive = (first > 0) & (last > 0)
+                valid_indices = np.flatnonzero(valid)
+                valid[valid_indices[~positive]] = False
+                result[valid] = np.log(last[positive] / first[positive])
+    return result
+
+
 def write_csv(path, rows, columns):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8-sig") as f:
@@ -194,13 +222,13 @@ def run(processed_db, panel_db, output_dir, report_path):
         })
 
         for lookback in LOOKBACKS:
-            predictor = {d: trailing_move(usable, d, lookback, iid) for d in decision_dates}
+            predictor = trailing_moves(usable, decision_dates, lookback, iid)
             for horizon in HORIZONS:
                 xs, ys = [], []
-                for day in decision_dates:
-                    x = predictor[day]
+                for day_index, day in enumerate(decision_dates):
+                    x = predictor[day_index]
                     target = target_map.get((iid, day, horizon))
-                    if x is None or target is None:
+                    if not np.isfinite(x) or target is None:
                         continue
                     status = target["target_status"]
                     status_counts[status] = status_counts.get(status, 0) + 1
