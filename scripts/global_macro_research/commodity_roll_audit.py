@@ -133,7 +133,7 @@ def monthly_windows(rows: list[dict], before: int = 10, after: int = 5) -> list[
         valid = [r for r in window if valid_ohlc(r)]
         volumes = [r for r in valid if r.get("volume") is not None and r["volume"] > 0]
         max_volume = max(volumes, key=lambda r: r["volume"], default=None)
-        pairs = build_pairs(valid)
+        pairs = build_pairs(window)
         largest = max(pairs, key=lambda p: abs(p["log_return"]), default=None)
         out.append({
             "boundary": f"{month}->{next_month}",
