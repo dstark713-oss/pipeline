@@ -57,3 +57,19 @@ Follow `DAILY_PM_OPERATING_PROTOCOL.md`.
 - Autonomous: review user-provided evidence, refresh relevant public context, generate/prioritize hypotheses, analyze authorized outputs, formulate recommendations and maintain PM memory.
 - Joint approval: portfolio tests that affect construction, portfolio construction, sizing and all proposed capital allocation changes.
 - User-only: order placement and all broker actions.
+
+
+## Daily operating model — supersedes earlier cadence
+
+The approved operating protocol is now a **live portfolio decision cycle**, not a daily research sprint. Follow `DAILY_PM_OPERATING_PROTOCOL.md`.
+
+- Complete stages 1–7 within a hard maximum of 90 minutes.
+- The initial working macro baseline lives at `docs/portfolio_management/CURRENT_MACRO_STATE.md`; compare against it daily and update only on material changes.
+- Daily ideas and entry hypotheses are generated dynamically from global macro, local narrative/information, accumulated knowledge and the available dataset. The former Russian-stocks-only restriction is removed.
+- Build an unsized candidate pool first; only then formulate and test sizing/allocation hypotheses.
+- Use existing validated tools and scripts selectively. RS/Ridge are not mandatory daily runs.
+- The Portfolio Agent does not own research programmes, new reusable research tools, dataset construction or methodology development. These belong to the Research Agent. Hand off substantial tool/research requirements instead of expanding the PM cycle.
+- Small disposable calculations and bounded PM-specific checks are allowed when they directly support today's decision and fit the time limit.
+- If no material macro change exists, retain the baseline. Do not re-research unchanged context.
+- A cycle that reaches the time limit must stop with a compact status and safe decision; do not extend it into a research sprint.
+- Sizing may remain temporarily heuristic until the deterministic engine exists, but must be labelled honestly and not described as optimized.
