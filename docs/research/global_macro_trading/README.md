@@ -78,3 +78,8 @@ The processor must run first because v4 adds exact return interval starts and co
 The two MOEX perpetual-futures instruments CNYRUBF and IMOEXF remain separate `VOLUME_PROXY_ONLY` series: their volume/turnover fields are available, but close-price features and forward price targets are suppressed. They are never merged into CNYRUB_TOM or IMOEX.
 
 The post-decision target closes are not assumed to be intraday-synchronized across MOEX, US markets and crypto. They are all strictly after the decision timestamp, but the elapsed clock time to each market's close differs. Any cross-market target comparison must retain this limitation and later test timing sensitivity.
+
+
+## Commodity continuous futures: EDA limitation
+
+Brent (`BZ=F`), Gold (`GC=F`) and Copper (`HG=F`) are retained for exploratory descriptive analysis under status `UNVALIDATED_VENDOR_ROLL`. Yahoo contract identity and continuous-series roll construction were not independently established. Do not treat these as validated same-contract returns, predictive inputs, carry/roll-yield measures or executable futures P&L. Preserve genuine market shocks in the base sample. Any later predictive or trading hypothesis materially dependent on these futures must reopen contract-level validation before validation/backtesting.
