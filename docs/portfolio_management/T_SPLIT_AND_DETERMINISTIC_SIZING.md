@@ -1,3 +1,5 @@
+> **Status correction (2026-12-09):** the T 1:10 correction was applied to the derived adjusted SQLite and the PIT TOP50 panel was rebuilt successfully on 2026-12-09. The deterministic optimizer proposal below is historical design groundwork, not the current PM operating mandate. The current user-approved working portfolio proposal is documented in `llm_memory/portfolio_agent/CURRENT_STATE.md`; the PM Agent should use existing tools and evidence rather than start an optimizer-development sprint.
+
 # T Split Correction and Deterministic Portfolio Sizing
 
 Status: implementation groundwork committed 2026-12-09; local database correction and sizing calculation remain pending user-run data validation.
