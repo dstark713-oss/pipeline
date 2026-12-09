@@ -565,3 +565,12 @@ Stage 4.1 calculates per-instrument log-return autocorrelation; yield-change aut
 
 Next: user runs focused and full tests, rebuilds decision panel, runs edge_discovery.py, then pushes the human report. Review Stage 4.1 before beginning Stage 4.2 Risk. Do not claim tests or analysis ran locally.
 
+
+
+## 2026-12-10 — Current checkpoint: Stage 4.1 closed, Risk next
+
+Latest reviewed report: `docs/research/global_macro_trading/reports/edge_discovery.md`, generated UTC 2026-12-09T22:11:49.714190+00:00. Duplicate predictor/target interval pairs are deduplicated. US13W max momentum N is now 8,482 versus 9,224 return observations (previous erroneous N=12,737). Exact duplicates fixed; overlapping windows remain dependent, so N is not independent sample size.
+
+Exploratory candidates only: VIX 20→20 mean-reversion (Spearman -0.3310, N=854); US13W 20→20 yield-change persistence (+0.2826, N=8,137); CNYRUB_TOM 20→20 self-momentum (+0.2310, N=3,074); RGBI 1→1 rank effect (+0.2175) with Pearson nearly zero (-0.0025), requiring nonlinear/distributional explanation. BTC/ETH showed no similarly strong self-momentum in this narrow specification. No significance tests, multiple-testing correction, holdout, backtest or P&L. Full sample already viewed. Commodity continuous-futures assumptions unchanged.
+
+Stage 4.1 is closed as an exploratory descriptive pass, not as validated edge discovery. Next: Stage 4.2 Risk module only. Keep its output separate from Stage 4.1. No test-suite pass is claimed: no CI run or console log was available in reviewed repository state.
