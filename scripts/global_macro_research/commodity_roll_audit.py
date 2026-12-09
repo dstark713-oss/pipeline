@@ -129,9 +129,14 @@ def monthly_windows(rows: list[dict], before: int = 10, after: int = 5) -> list[
         right = by_month.get(next_month, [])
         if not right:
             continue
-        window = left[-before:] + right[:after]
+        before_rows, after_rows = left[-before:], right[:after]
+        window = before_rows + after_rows
         valid = [r for r in window if valid_ohlc(r)]
         volumes = [r for r in valid if r.get("volume") is not None and r["volume"] > 0]
+        before_volumes = [r["volume"] for r in before_rows if r.get("volume") is not None and r["volume"] > 0]
+        after_volumes = [r["volume"] for r in after_rows if r.get("volume") is not None and r["volume"] > 0]
+        before_median = statistics.median(before_volumes) if before_volumes else None
+        after_median = statistics.median(after_volumes) if after_volumes else None
         max_volume = max(volumes, key=lambda r: r["volume"], default=None)
         pairs = build_pairs(window)
         largest = max(pairs, key=lambda p: abs(p["log_return"]), default=None)
@@ -142,6 +147,9 @@ def monthly_windows(rows: list[dict], before: int = 10, after: int = 5) -> list[
             "observations": len(window),
             "valid_ohlc_observations": len(valid),
             "positive_volume_observations": len(volumes),
+            "pre_boundary_volume_median": before_median,
+            "post_boundary_volume_median": after_median,
+            "post_vs_pre_volume_median_ratio": after_median / before_median if before_median else None,
             "max_volume_date": max_volume["candle_time"][:10] if max_volume else None,
             "max_volume": max_volume.get("volume") if max_volume else None,
             "largest_abs_return_date": largest["date"] if largest else None,
@@ -264,17 +272,21 @@ def markdown_report(result: dict) -> str:
                 "- Source payload keys: " + ", ".join(f"{k} ({v})" for k,v in list(x["payload_metadata"]["payload_key_frequency"].items())[:20]) + ".",
                 "", "### Monthly boundary screen", "",
                 "Mechanical month-end windows, not official expiry dates. Values are screening evidence, not roll labels.", "",
-                "| Boundary | Window | Bars | Valid OHLC | Max-volume date | Max volume | Largest abs return date | Return % |",
-                "|---|---|---:|---:|---|---:|---|---:|"]
+                "| Boundary | Window | Bars | Valid OHLC | Pre vol median | Post vol median | Post/pre vol | Max-volume date | Max volume | Largest abs return date | Return % |",
+                "|---|---|---:|---:|---:|---:|---:|---|---:|---|---:|"]
         for w in x["monthly_windows"]:
-            out.append(f"| {w['boundary']} | {w['window_start']}–{w['window_end']} | {w['observations']} | {w['valid_ohlc_observations']} | {w['max_volume_date'] or '—'} | {w['max_volume'] if w['max_volume'] is not None else '—'} | {w['largest_abs_return_date'] or '—'} | {w['largest_abs_return_pct'] if w['largest_abs_return_pct'] is not None else '—'} |")
+            pre_vol = f"{w['pre_boundary_volume_median']:.2f}" if w["pre_boundary_volume_median"] is not None else "—"
+            post_vol = f"{w['post_boundary_volume_median']:.2f}" if w["post_boundary_volume_median"] is not None else "—"
+            ratio = f"{w['post_vs_pre_volume_median_ratio']:.2f}x" if w["post_vs_pre_volume_median_ratio"] is not None else "—"
+            out.append(f"| {w['boundary']} | {w['window_start']}–{w['window_end']} | {w['observations']} | {w['valid_ohlc_observations']} | {pre_vol} | {post_vol} | {ratio} | {w['max_volume_date'] or '—'} | {w['max_volume'] if w['max_volume'] is not None else '—'} | {w['largest_abs_return_date'] or '—'} | {w['largest_abs_return_pct'] if w['largest_abs_return_pct'] is not None else '—'} |")
         out += ["", "### Flagged daily observations", "",
                 "Flags: volume at least 3x trailing 20-observation median, absolute close return/open gap/intraday range at least 2.5%, or robust 8σ return candidate.", "",
-                "| Date | Close return % | Open gap % | Intraday range % | Volume | vs prior 20 median | Flags |",
-                "|---|---:|---:|---:|---:|---:|---|"]
+                "| Date | Close return % | Open gap % | Intraday range % | Volume | vs prior 20 median | vs next 20 median | Flags |",
+                "|---|---:|---:|---:|---:|---:|---:|---|"]
         for r in x["flagged_observations"]:
             ratio = f"{r['volume_vs_prior20_median']:.2f}x" if r["volume_vs_prior20_median"] is not None else "—"
-            out.append(f"| {r['date']} | {r['return_pct']:.3f} | {r['open_gap_pct']:.3f} | {r['intraday_range_pct']:.3f} | {r['volume'] if r['volume'] is not None else '—'} | {ratio} | {', '.join(r['flags'])} |")
+            next_ratio = f"{r['volume_vs_next20_median']:.2f}x" if r["volume_vs_next20_median"] is not None else "—"
+            out.append(f"| {r['date']} | {r['return_pct']:.3f} | {r['open_gap_pct']:.3f} | {r['intraday_range_pct']:.3f} | {r['volume'] if r['volume'] is not None else '—'} | {ratio} | {next_ratio} | {', '.join(r['flags'])} |")
         out += ["", "### Robust return candidates (8σ)", "",
                 "| Previous date | Date | Previous close | Close | Return % | Robust z |",
                 "|---|---|---:|---:|---:|---:|"]
