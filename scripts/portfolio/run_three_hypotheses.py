@@ -77,12 +77,15 @@ def h4(panel,close,calendar):
     p=pd.read_parquet(PRED)
     req={"formation_date","secid","horizon","target","fold_id","algorithm","prediction"}
     if req-set(p):return {"status":"BLOCKED","reason":f"Prediction columns missing: {sorted(req-set(p))}"}
-    p["formation_date"]=pd.to_datetime(p.formation_date); p["secid"]=p.secid.astype(str).str.upper()
+    p["formation_date"]=pd.to_datetime(p.formation_date); p["secid"]=p.secid.astype(str).str.upper(); p["fold_id"]=p.fold_id.astype(str)
     p["prediction"]=pd.to_numeric(p.prediction,errors="coerce")
     p["horizon"]=pd.to_numeric(p.horizon,errors="coerce")
     p=p.loc[p.horizon.eq(20)&p.target.astype(str).str.upper().eq("B")&
             p.algorithm.astype(str).str.lower().eq("ridge")&p.prediction.notna()].copy()
     if p.empty:return {"status":"BLOCKED","reason":"No Ridge Target B H20 predictions"}
+    expected={"wf1","wf2","wf3","wf4","final_lockbox"}
+    missing_folds=expected-set(p["fold_id"].unique())
+    if missing_folds:return {"status":"BLOCKED","reason":f"Ridge artifact missing required folds: {sorted(missing_folds)}"}
     t=build_targets(panel,close,calendar,horizons=(20,))[["formation_date","secid","forward_log_return"]]
     rv=close.pct_change(fill_method=None).rolling(60,min_periods=60).std()*np.sqrt(252)
     members=panel[["tradedate","secid"]].drop_duplicates().rename(columns={"tradedate":"formation_date"})
