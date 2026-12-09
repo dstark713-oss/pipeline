@@ -115,7 +115,20 @@ This is an accepted modeling assumption, not a claim that the observations are v
 
 CNYRUBF and IMOEXF remain volume proxies only and are not price predictors or price targets.
 
-The current decision-panel builder suppresses commodity forward targets under the old PIT_UNVALIDATED_VENDOR_ROLL status. Before target-based EDA involving these instruments, update the panel/target construction to support VENDOR_CONTINUOUS_ASSUMPTION explicitly. Do not silently relabel old outputs or treat suppressed target rows as valid.
+The decision-panel builder now creates commodity forward targets with status VENDOR_CONTINUOUS_ASSUMPTION when continuity is intact. Rebuild the decision panel after changes to the target-horizon grid; do not silently reuse a panel that lacks the requested horizons.
+
+## Expanded instrument-level edge grid (2026-12-10)
+
+The user clarified the asset taxonomy and accepted research representation:
+- Tradable asset series: CNYRUB_TOM, IMOEX, RGBI, S&P 500, Nasdaq 100, BTC, ETH, Brent, Gold and Copper.
+- Non-tradable markers: VIX, DXY, US10Y, US5Y and US13W.
+- Spot/index series are intentionally used as research proxies for the corresponding assets. Do not reject or downgrade a finding merely because the data series is not a futures contract; this program seeks predictive structure, not derivatives arbitrage.
+- Brent, Gold and Copper remain Yahoo vendor continuous series under the already accepted assumption.
+- CNYRUBF and IMOEXF remain volume-only proxies.
+
+The expanded own-series grid uses lookbacks 1, 2, 3, 5, 10, 20, 40, 60, 120 and 240 usable-observation intervals; forward horizons 1, 5, 20 and 60 usable observations; and return autocorrelation lags 1, 2, 3, 5, 10, 20, 40, 60, 120 and 240. The 1/5/20 short windows remain for continuity with the first pass. Asset and marker results must be shown in separate groups. Marker persistence is not itself a trading edge; marker-to-asset prediction belongs to later cross-asset and lead/lag modules.
+
+For BTC/ETH weekend predictors, deduplicate on exact Friday-to-Sunday predictor interval plus exact forward target interval. For all other predictors, deduplicate on exact predictor start/end and target start/end. Report the count as unique interval pairs, not independent samples; overlapping but non-identical intervals remain dependent.
 
 ## Two-pass execution
 
