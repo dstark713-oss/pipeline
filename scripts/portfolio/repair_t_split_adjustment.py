@@ -57,16 +57,35 @@ def inspect_database(path: Path) -> dict:
             raise RuntimeError("Need both pre-split and post-split T observations to validate.")
         pre_dates = sorted({str(r["d"])[:10] for r in pre})
         post_dates = sorted({str(r["d"])[:10] for r in post})
-        # Prefer TQBR if duplicate boards; use the last pre-date and first post-date.
-        def chosen(rows, target_date):
-            day = [r for r in rows if str(r["d"])[:10] == target_date]
-            day.sort(key=lambda r: (str(r["board"] or "") != "TQBR", str(r["board"] or "")))
+        # Select nearest observations with valid raw AND adjusted closes.
+        # A date can contain duplicate boards/rows, some with NULL close fields.
+        valid_pre = [r for r in pre if r["raw_close"] is not None
+                     and r["adj_close"] is not None
+                     and float(r["raw_close"]) > 0 and float(r["adj_close"]) > 0]
+        valid_post = [r for r in post if r["raw_close"] is not None
+                      and r["adj_close"] is not None
+                      and float(r["raw_close"]) > 0 and float(r["adj_close"]) > 0]
+        if not valid_pre or not valid_post:
+            null_raw_pre = sum(1 for r in pre if r["raw_close"] is None)
+            null_raw_post = sum(1 for r in post if r["raw_close"] is None)
+            raise RuntimeError(
+                "Cannot validate T split: no positive non-NULL raw_close/adjusted_close "
+                f"pair on both sides (NULL raw_close pre={null_raw_pre}/{len(pre)}, "
+                f"post={null_raw_post}/{len(post)})."
+            )
+        # Prefer TQBR among rows on the nearest valid date; never select NULL prices.
+        def choose_valid(rows, nearest_date):
+            day = [r for r in rows if str(r["d"])[:10] == nearest_date]
+            day.sort(key=lambda r: (str(r["board"] or "") != "TQBR",
+                                   str(r["board"] or "")))
             return day[0]
-        last_pre = chosen(pre, pre_dates[-1])
-        first_post = chosen(post, post_dates[0])
+        last_valid_pre_date = max(str(r["d"])[:10] for r in valid_pre)
+        first_valid_post_date = min(str(r["d"])[:10] for r in valid_post)
+        last_pre = choose_valid(valid_pre, last_valid_pre_date)
+        first_post = choose_valid(valid_post, first_valid_post_date)
         raw_ratio = float(last_pre["raw_close"]) / float(first_post["raw_close"])
         adjusted_boundary_ratio = (
-            float(last_pre["adj_close"]) / 10.0 / float(first_post["adj_close"])
+            float(last_pre["adj_close"]) / float(first_post["adj_close"])
         )
         pre_markers = [r for r in pre if r["d"] is not None]
         marked = sum(1 for r in pre_markers if r["d"] and
