@@ -1,6 +1,6 @@
 # Commodity Continuous-Futures Sensitivity Check
 
-- Generated UTC: 2026-12-09T21:27:45.045061+00:00
+- Generated UTC: 2026-12-09T21:36:03.140768+00:00
 - Sample cutoff: 2026-12-01 inclusive
 - Processed DB: C:\Users\Danil\Desktop\pipeline\data\gm_dataset\global_macro_processed.sqlite
 - Decision panel DB: C:\Users\Danil\Desktop\pipeline\data\gm_dataset\global_macro_decision_panel.sqlite
@@ -52,22 +52,22 @@ Correlations are paired only where the commodity return and the other instrument
 
 ### Forward-label sensitivity
 
-Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. These are research labels, not executable P&L. Decision dates overlap and labels are not independent observations.
+Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. The report deduplicates identical start/end target paths for distribution statistics, while also showing the number of calendar decision labels that map to them. This avoids overweighting closed-market dates that reuse the same next tradable close. These are research labels, not executable P&L.
 
-| Scenario | Horizon | Base N | Stress N | Flagged labels | Flagged share | Base mean | Stress mean | Δ mean (pp) | Base std | Stress std | Δ std % |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| BASE_ALL_OBSERVED_INTERVALS | 1 | 6739 | 6739 | 0 | 0.00% | -0.0001 | -0.0001 | 0.000 | 0.0248 | 0.0248 | 0.00% |
-| BASE_ALL_OBSERVED_INTERVALS | 5 | 6330 | 6330 | 0 | 0.00% | 0.0020 | 0.0020 | 0.000 | 0.0529 | 0.0529 | 0.00% |
-| BASE_ALL_OBSERVED_INTERVALS | 20 | 5398 | 5398 | 0 | 0.00% | 0.0088 | 0.0088 | 0.000 | 0.1082 | 0.1082 | 0.00% |
-| CALENDAR_MONTH_BOUNDARY_STRESS | 1 | 6739 | 6290 | 449 | 6.66% | -0.0001 | 0.0002 | 0.032 | 0.0248 | 0.0243 | -2.09% |
-| CALENDAR_MONTH_BOUNDARY_STRESS | 5 | 6330 | 4706 | 1624 | 25.66% | 0.0020 | 0.0030 | 0.099 | 0.0529 | 0.0484 | -8.49% |
-| CALENDAR_MONTH_BOUNDARY_STRESS | 20 | 5398 | 255 | 5143 | 95.28% | 0.0088 | 0.0094 | 0.067 | 0.1082 | 0.1039 | -3.97% |
-| ROBUST_8SIGMA_OUTLIER_STRESS | 1 | 6739 | 6725 | 14 | 0.21% | -0.0001 | -0.0000 | 0.013 | 0.0248 | 0.0235 | -5.38% |
-| ROBUST_8SIGMA_OUTLIER_STRESS | 5 | 6330 | 6260 | 70 | 1.11% | 0.0020 | 0.0021 | 0.009 | 0.0529 | 0.0479 | -9.41% |
-| ROBUST_8SIGMA_OUTLIER_STRESS | 20 | 5398 | 5223 | 175 | 3.24% | 0.0088 | 0.0077 | -0.101 | 0.1082 | 0.0916 | -15.40% |
-| UNION_STRESS | 1 | 6739 | 6277 | 462 | 6.86% | -0.0001 | 0.0003 | 0.043 | 0.0248 | 0.0229 | -7.72% |
-| UNION_STRESS | 5 | 6330 | 4657 | 1673 | 26.43% | 0.0020 | 0.0040 | 0.198 | 0.0529 | 0.0445 | -15.86% |
-| UNION_STRESS | 20 | 5398 | 246 | 5152 | 95.44% | 0.0088 | 0.0099 | 0.118 | 0.1082 | 0.0830 | -23.33% |
+| Scenario | Horizon | Decision labels | Unique base paths | Unique stress paths | Unique flagged paths | Flagged path share | Base mean | Stress mean | Δ mean (pp) | Base std | Stress std | Δ std % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BASE_ALL_OBSERVED_INTERVALS | 1 | 6739 | 4652 | 4652 | 0 | 0.00% | 0.0004 | 0.0004 | 0.000 | 0.0239 | 0.0239 | 0.00% |
+| BASE_ALL_OBSERVED_INTERVALS | 5 | 6330 | 4354 | 4354 | 0 | 0.00% | 0.0023 | 0.0023 | 0.000 | 0.0533 | 0.0533 | 0.00% |
+| BASE_ALL_OBSERVED_INTERVALS | 20 | 5398 | 3723 | 3723 | 0 | 0.00% | 0.0090 | 0.0090 | 0.000 | 0.1079 | 0.1079 | 0.00% |
+| CALENDAR_MONTH_BOUNDARY_STRESS | 1 | 6739 | 4652 | 4428 | 224 | 4.82% | 0.0004 | 0.0007 | 0.026 | 0.0239 | 0.0235 | -1.48% |
+| CALENDAR_MONTH_BOUNDARY_STRESS | 5 | 6330 | 4354 | 3278 | 1076 | 24.71% | 0.0023 | 0.0030 | 0.071 | 0.0533 | 0.0493 | -7.60% |
+| CALENDAR_MONTH_BOUNDARY_STRESS | 20 | 5398 | 3723 | 202 | 3521 | 94.57% | 0.0090 | 0.0054 | -0.362 | 0.1079 | 0.1080 | 0.11% |
+| ROBUST_8SIGMA_OUTLIER_STRESS | 1 | 6739 | 4652 | 4640 | 12 | 0.26% | 0.0004 | 0.0005 | 0.008 | 0.0239 | 0.0224 | -6.23% |
+| ROBUST_8SIGMA_OUTLIER_STRESS | 5 | 6330 | 4354 | 4305 | 49 | 1.13% | 0.0023 | 0.0024 | 0.012 | 0.0533 | 0.0481 | -9.87% |
+| ROBUST_8SIGMA_OUTLIER_STRESS | 20 | 5398 | 3723 | 3603 | 120 | 3.22% | 0.0090 | 0.0079 | -0.119 | 0.1079 | 0.0910 | -15.61% |
+| UNION_STRESS | 1 | 6739 | 4652 | 4417 | 235 | 5.05% | 0.0004 | 0.0008 | 0.031 | 0.0239 | 0.0221 | -7.71% |
+| UNION_STRESS | 5 | 6330 | 4354 | 3244 | 1110 | 25.49% | 0.0023 | 0.0040 | 0.172 | 0.0533 | 0.0452 | -15.27% |
+| UNION_STRESS | 20 | 5398 | 3723 | 193 | 3530 | 94.82% | 0.0090 | 0.0059 | -0.317 | 0.1079 | 0.0819 | -24.05% |
 
 ### Interpretation limits
 
@@ -109,22 +109,22 @@ Correlations are paired only where the commodity return and the other instrument
 
 ### Forward-label sensitivity
 
-Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. These are research labels, not executable P&L. Decision dates overlap and labels are not independent observations.
+Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. The report deduplicates identical start/end target paths for distribution statistics, while also showing the number of calendar decision labels that map to them. This avoids overweighting closed-market dates that reuse the same next tradable close. These are research labels, not executable P&L.
 
-| Scenario | Horizon | Base N | Stress N | Flagged labels | Flagged share | Base mean | Stress mean | Δ mean (pp) | Base std | Stress std | Δ std % |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| BASE_ALL_OBSERVED_INTERVALS | 1 | 5424 | 5424 | 0 | 0.00% | 0.0004 | 0.0004 | 0.000 | 0.0110 | 0.0110 | 0.00% |
-| BASE_ALL_OBSERVED_INTERVALS | 5 | 5389 | 5389 | 0 | 0.00% | 0.0016 | 0.0016 | 0.000 | 0.0233 | 0.0233 | 0.00% |
-| BASE_ALL_OBSERVED_INTERVALS | 20 | 5240 | 5240 | 0 | 0.00% | 0.0052 | 0.0052 | 0.000 | 0.0441 | 0.0441 | 0.00% |
-| CALENDAR_MONTH_BOUNDARY_STRESS | 1 | 5424 | 5065 | 359 | 6.62% | 0.0004 | 0.0001 | -0.026 | 0.0110 | 0.0108 | -1.32% |
-| CALENDAR_MONTH_BOUNDARY_STRESS | 5 | 5389 | 4053 | 1336 | 24.79% | 0.0016 | 0.0009 | -0.068 | 0.0233 | 0.0236 | 1.29% |
-| CALENDAR_MONTH_BOUNDARY_STRESS | 20 | 5240 | 244 | 4996 | 95.34% | 0.0052 | 0.0053 | 0.006 | 0.0441 | 0.0400 | -9.13% |
-| ROBUST_8SIGMA_OUTLIER_STRESS | 1 | 5424 | 5415 | 9 | 0.17% | 0.0004 | 0.0005 | 0.008 | 0.0110 | 0.0105 | -4.32% |
-| ROBUST_8SIGMA_OUTLIER_STRESS | 5 | 5389 | 5343 | 46 | 0.85% | 0.0016 | 0.0019 | 0.033 | 0.0233 | 0.0221 | -4.93% |
-| ROBUST_8SIGMA_OUTLIER_STRESS | 20 | 5240 | 5079 | 161 | 3.07% | 0.0052 | 0.0057 | 0.045 | 0.0441 | 0.0420 | -4.58% |
-| UNION_STRESS | 1 | 5424 | 5056 | 368 | 6.78% | 0.0004 | 0.0002 | -0.017 | 0.0110 | 0.0103 | -6.00% |
-| UNION_STRESS | 5 | 5389 | 4014 | 1375 | 25.51% | 0.0016 | 0.0013 | -0.029 | 0.0233 | 0.0222 | -4.62% |
-| UNION_STRESS | 20 | 5240 | 233 | 5007 | 95.55% | 0.0052 | 0.0067 | 0.148 | 0.0441 | 0.0382 | -13.24% |
+| Scenario | Horizon | Decision labels | Unique base paths | Unique stress paths | Unique flagged paths | Flagged path share | Base mean | Stress mean | Δ mean (pp) | Base std | Stress std | Δ std % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BASE_ALL_OBSERVED_INTERVALS | 1 | 5424 | 3743 | 3743 | 0 | 0.00% | 0.0003 | 0.0003 | 0.000 | 0.0108 | 0.0108 | 0.00% |
+| BASE_ALL_OBSERVED_INTERVALS | 5 | 5389 | 3715 | 3715 | 0 | 0.00% | 0.0014 | 0.0014 | 0.000 | 0.0234 | 0.0234 | 0.00% |
+| BASE_ALL_OBSERVED_INTERVALS | 20 | 5240 | 3614 | 3614 | 0 | 0.00% | 0.0051 | 0.0051 | 0.000 | 0.0440 | 0.0440 | 0.00% |
+| CALENDAR_MONTH_BOUNDARY_STRESS | 1 | 5424 | 3743 | 3565 | 178 | 4.76% | 0.0003 | 0.0001 | -0.016 | 0.0108 | 0.0107 | -0.95% |
+| CALENDAR_MONTH_BOUNDARY_STRESS | 5 | 5389 | 3715 | 2833 | 882 | 23.74% | 0.0014 | 0.0009 | -0.054 | 0.0234 | 0.0237 | 1.12% |
+| CALENDAR_MONTH_BOUNDARY_STRESS | 20 | 5240 | 3614 | 190 | 3424 | 94.74% | 0.0051 | 0.0039 | -0.117 | 0.0440 | 0.0399 | -9.28% |
+| ROBUST_8SIGMA_OUTLIER_STRESS | 1 | 5424 | 3743 | 3736 | 7 | 0.19% | 0.0003 | 0.0004 | 0.007 | 0.0108 | 0.0103 | -4.43% |
+| ROBUST_8SIGMA_OUTLIER_STRESS | 5 | 5389 | 3715 | 3683 | 32 | 0.86% | 0.0014 | 0.0018 | 0.038 | 0.0234 | 0.0221 | -5.54% |
+| ROBUST_8SIGMA_OUTLIER_STRESS | 20 | 5240 | 3614 | 3502 | 112 | 3.10% | 0.0051 | 0.0057 | 0.056 | 0.0440 | 0.0421 | -4.41% |
+| UNION_STRESS | 1 | 5424 | 3743 | 3558 | 185 | 4.94% | 0.0003 | 0.0002 | -0.009 | 0.0108 | 0.0102 | -5.65% |
+| UNION_STRESS | 5 | 5389 | 3715 | 2806 | 909 | 24.47% | 0.0014 | 0.0013 | -0.012 | 0.0234 | 0.0222 | -5.42% |
+| UNION_STRESS | 20 | 5240 | 3614 | 181 | 3433 | 94.99% | 0.0051 | 0.0059 | 0.079 | 0.0440 | 0.0374 | -14.95% |
 
 ### Interpretation limits
 
@@ -166,22 +166,22 @@ Correlations are paired only where the commodity return and the other instrument
 
 ### Forward-label sensitivity
 
-Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. These are research labels, not executable P&L. Decision dates overlap and labels are not independent observations.
+Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. The report deduplicates identical start/end target paths for distribution statistics, while also showing the number of calendar decision labels that map to them. This avoids overweighting closed-market dates that reuse the same next tradable close. These are research labels, not executable P&L.
 
-| Scenario | Horizon | Base N | Stress N | Flagged labels | Flagged share | Base mean | Stress mean | Δ mean (pp) | Base std | Stress std | Δ std % |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| BASE_ALL_OBSERVED_INTERVALS | 1 | 8622 | 8622 | 0 | 0.00% | 0.0003 | 0.0003 | 0.000 | 0.0161 | 0.0161 | 0.00% |
-| BASE_ALL_OBSERVED_INTERVALS | 5 | 7576 | 7576 | 0 | 0.00% | 0.0009 | 0.0009 | 0.000 | 0.0343 | 0.0343 | 0.00% |
-| BASE_ALL_OBSERVED_INTERVALS | 20 | 5873 | 5873 | 0 | 0.00% | 0.0043 | 0.0043 | 0.000 | 0.0629 | 0.0629 | 0.00% |
-| CALENDAR_MONTH_BOUNDARY_STRESS | 1 | 8622 | 8054 | 568 | 6.59% | 0.0003 | 0.0002 | -0.010 | 0.0161 | 0.0161 | -0.18% |
-| CALENDAR_MONTH_BOUNDARY_STRESS | 5 | 7576 | 5717 | 1859 | 24.54% | 0.0009 | 0.0011 | 0.018 | 0.0343 | 0.0332 | -3.21% |
-| CALENDAR_MONTH_BOUNDARY_STRESS | 20 | 5873 | 289 | 5584 | 95.08% | 0.0043 | 0.0008 | -0.344 | 0.0629 | 0.0551 | -12.34% |
-| ROBUST_8SIGMA_OUTLIER_STRESS | 1 | 8622 | 8618 | 4 | 0.05% | 0.0003 | 0.0004 | 0.003 | 0.0161 | 0.0158 | -1.94% |
-| ROBUST_8SIGMA_OUTLIER_STRESS | 5 | 7576 | 7550 | 26 | 0.34% | 0.0009 | 0.0013 | 0.036 | 0.0343 | 0.0329 | -4.05% |
-| ROBUST_8SIGMA_OUTLIER_STRESS | 20 | 5873 | 5804 | 69 | 1.17% | 0.0043 | 0.0053 | 0.102 | 0.0629 | 0.0611 | -2.86% |
-| UNION_STRESS | 1 | 8622 | 8050 | 572 | 6.63% | 0.0003 | 0.0003 | -0.006 | 0.0161 | 0.0158 | -2.26% |
-| UNION_STRESS | 5 | 7576 | 5701 | 1875 | 24.75% | 0.0009 | 0.0013 | 0.031 | 0.0343 | 0.0323 | -5.71% |
-| UNION_STRESS | 20 | 5873 | 285 | 5588 | 95.15% | 0.0043 | 0.0010 | -0.325 | 0.0629 | 0.0539 | -14.27% |
+| Scenario | Horizon | Decision labels | Unique base paths | Unique stress paths | Unique flagged paths | Flagged path share | Base mean | Stress mean | Δ mean (pp) | Base std | Stress std | Δ std % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BASE_ALL_OBSERVED_INTERVALS | 1 | 8622 | 6009 | 6009 | 0 | 0.00% | 0.0003 | 0.0003 | 0.000 | 0.0163 | 0.0163 | 0.00% |
+| BASE_ALL_OBSERVED_INTERVALS | 5 | 7576 | 5256 | 5256 | 0 | 0.00% | 0.0011 | 0.0011 | 0.000 | 0.0342 | 0.0342 | 0.00% |
+| BASE_ALL_OBSERVED_INTERVALS | 20 | 5873 | 4060 | 4060 | 0 | 0.00% | 0.0043 | 0.0043 | 0.000 | 0.0628 | 0.0628 | 0.00% |
+| CALENDAR_MONTH_BOUNDARY_STRESS | 1 | 8622 | 6009 | 5720 | 289 | 4.81% | 0.0003 | 0.0002 | -0.005 | 0.0163 | 0.0162 | -0.11% |
+| CALENDAR_MONTH_BOUNDARY_STRESS | 5 | 7576 | 5256 | 4014 | 1242 | 23.63% | 0.0011 | 0.0011 | -0.000 | 0.0342 | 0.0334 | -2.41% |
+| CALENDAR_MONTH_BOUNDARY_STRESS | 20 | 5873 | 4060 | 222 | 3838 | 94.53% | 0.0043 | -0.0002 | -0.446 | 0.0628 | 0.0570 | -9.21% |
+| ROBUST_8SIGMA_OUTLIER_STRESS | 1 | 8622 | 6009 | 6005 | 4 | 0.07% | 0.0003 | 0.0003 | 0.005 | 0.0163 | 0.0158 | -2.75% |
+| ROBUST_8SIGMA_OUTLIER_STRESS | 5 | 7576 | 5256 | 5238 | 18 | 0.34% | 0.0011 | 0.0014 | 0.034 | 0.0342 | 0.0329 | -3.78% |
+| ROBUST_8SIGMA_OUTLIER_STRESS | 20 | 5873 | 4060 | 4011 | 49 | 1.21% | 0.0043 | 0.0054 | 0.110 | 0.0628 | 0.0609 | -3.04% |
+| UNION_STRESS | 1 | 8622 | 6009 | 5716 | 293 | 4.88% | 0.0003 | 0.0003 | -0.000 | 0.0163 | 0.0158 | -3.00% |
+| UNION_STRESS | 5 | 7576 | 5256 | 4002 | 1254 | 23.86% | 0.0011 | 0.0012 | 0.014 | 0.0342 | 0.0326 | -4.82% |
+| UNION_STRESS | 20 | 5873 | 4060 | 218 | 3842 | 94.63% | 0.0043 | 0.0000 | -0.424 | 0.0628 | 0.0555 | -11.60% |
 
 ### Interpretation limits
 
