@@ -1,6 +1,6 @@
 # Stage 4.1 — Instrument-level edge discovery
 
-- Generated UTC: 2026-12-09T22:07:00.142004+00:00
+- Generated UTC: 2026-12-09T22:11:49.714190+00:00
 - Instruments analyzed: 15
 - Scope: univariate instrument behavior and self-predictability only.
 - Price series use log returns; rates/yields use changes in basis points.
@@ -12,6 +12,7 @@
 - Trailing cumulative movement: 1, 2, 3, 5, 10 and 20 observations versus forward horizons 1, 5 and 20.
 - Price targets are converted from simple to log returns. Yield targets remain in basis points.
 - Pearson/Spearman association and sign agreement/reversal are descriptive only, not significance tests.
+- Repeated calendar decision labels mapping to the same predictor and target observation intervals are deduplicated before association statistics.
 - Commodity targets are included only with status VENDOR_CONTINUOUS_ASSUMPTION.
 - BTC/ETH Monday Friday-to-Sunday return is a separate predictor, never merged into daily returns.
 - Volume proxies CNYRUBF/IMOEXF are excluded.
@@ -22,46 +23,46 @@ Compact descriptive shortlist (N >= 100), sorted by absolute Spearman correlatio
 
 | Instrument | Predictor | Lookback | Target | Horizon | N | Pearson | Spearman | Agree | Reverse |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| VIX | trailing_log_return | 20 | forward_log_return | 20 | 1180 | -0.2986 | -0.3523 | 0.3817 | 0.6183 |
-| US13W | trailing_yield_change_bps | 20 | forward_yield_change_bps | 20 | 11825 | 0.2531 | 0.2826 | 0.5785 | 0.4215 |
-| CNYRUB_TOM | trailing_log_return | 20 | forward_log_return | 20 | 4457 | 0.1004 | 0.2345 | 0.5727 | 0.4273 |
-| US13W | trailing_yield_change_bps | 10 | forward_yield_change_bps | 20 | 12155 | 0.1658 | 0.2216 | 0.5538 | 0.4462 |
-| CNYRUB_TOM | trailing_log_return | 10 | forward_log_return | 20 | 4576 | 0.0454 | 0.2088 | 0.5538 | 0.4462 |
-| VIX | trailing_log_return | 5 | forward_log_return | 5 | 8737 | -0.2170 | -0.2073 | 0.4366 | 0.5634 |
-| RGBI | trailing_log_return | 1 | forward_log_return | 1 | 8283 | -0.1301 | 0.2008 | 0.5681 | 0.4319 |
-| RGBI | trailing_log_return | 2 | forward_log_return | 1 | 8168 | 0.3655 | 0.1888 | 0.5649 | 0.4351 |
-| VIX | trailing_log_return | 3 | forward_log_return | 5 | 9744 | -0.1752 | -0.1757 | 0.4494 | 0.5506 |
-| RGBI | trailing_log_return | 3 | forward_log_return | 1 | 8054 | 0.3510 | 0.1689 | 0.5566 | 0.4434 |
-| VIX | trailing_log_return | 20 | forward_log_return | 5 | 3737 | -0.1870 | -0.1686 | 0.4470 | 0.5530 |
-| VIX | trailing_log_return | 10 | forward_log_return | 5 | 6860 | -0.1632 | -0.1683 | 0.4503 | 0.5497 |
-| US13W | trailing_yield_change_bps | 20 | forward_yield_change_bps | 5 | 12331 | 0.1005 | 0.1674 | 0.5531 | 0.4469 |
-| VIX | trailing_log_return | 10 | forward_log_return | 20 | 2712 | -0.1106 | -0.1655 | 0.4423 | 0.5577 |
-| CNYRUB_TOM | trailing_log_return | 5 | forward_log_return | 20 | 4647 | 0.0090 | 0.1592 | 0.5427 | 0.4573 |
-| US13W | trailing_yield_change_bps | 5 | forward_yield_change_bps | 20 | 12328 | 0.0832 | 0.1587 | 0.5422 | 0.4578 |
-| RGBI | trailing_log_return | 2 | forward_log_return | 5 | 7821 | 0.0440 | 0.1523 | 0.5591 | 0.4409 |
-| RGBI | trailing_log_return | 10 | forward_log_return | 20 | 6723 | -0.1351 | 0.1493 | 0.5536 | 0.4464 |
-| RGBI | trailing_log_return | 20 | forward_log_return | 20 | 6425 | -0.0706 | 0.1487 | 0.5600 | 0.4400 |
-| RGBI | trailing_log_return | 1 | forward_log_return | 20 | 7059 | 0.1690 | 0.1486 | 0.5552 | 0.4448 |
-| VIX | trailing_log_return | 2 | forward_log_return | 5 | 10061 | -0.1392 | -0.1454 | 0.4589 | 0.5411 |
-| RGBI | trailing_log_return | 5 | forward_log_return | 1 | 7852 | 0.3302 | 0.1430 | 0.5476 | 0.4524 |
-| RGBI | trailing_log_return | 3 | forward_log_return | 20 | 6975 | -0.1506 | 0.1374 | 0.5585 | 0.4415 |
-| RGBI | trailing_log_return | 2 | forward_log_return | 20 | 7018 | -0.1461 | 0.1369 | 0.5611 | 0.4389 |
-| RGBI | trailing_log_return | 5 | forward_log_return | 20 | 6894 | -0.1465 | 0.1354 | 0.5552 | 0.4448 |
-| RGBI | trailing_log_return | 1 | forward_log_return | 5 | 7895 | 0.0242 | 0.1350 | 0.5479 | 0.4521 |
-| CNYRUB_TOM | trailing_log_return | 20 | forward_log_return | 5 | 4630 | 0.0338 | 0.1309 | 0.5496 | 0.4504 |
-| RGBI | trailing_log_return | 3 | forward_log_return | 5 | 7750 | 0.0336 | 0.1303 | 0.5488 | 0.4512 |
-| RGBI | trailing_log_return | 10 | forward_log_return | 1 | 7522 | 0.3064 | 0.1287 | 0.5413 | 0.4587 |
+| VIX | trailing_log_return | 20 | forward_log_return | 20 | 854 | -0.2796 | -0.3310 | 0.3892 | 0.6108 |
+| US13W | trailing_yield_change_bps | 20 | forward_yield_change_bps | 20 | 8137 | 0.2536 | 0.2826 | 0.5793 | 0.4207 |
+| CNYRUB_TOM | trailing_log_return | 20 | forward_log_return | 20 | 3074 | 0.1274 | 0.2310 | 0.5711 | 0.4289 |
+| US13W | trailing_yield_change_bps | 10 | forward_yield_change_bps | 20 | 8367 | 0.1606 | 0.2176 | 0.5542 | 0.4458 |
+| RGBI | trailing_log_return | 1 | forward_log_return | 1 | 5716 | -0.0025 | 0.2175 | 0.5751 | 0.4249 |
+| CNYRUB_TOM | trailing_log_return | 10 | forward_log_return | 20 | 3153 | 0.0807 | 0.2065 | 0.5526 | 0.4474 |
+| VIX | trailing_log_return | 5 | forward_log_return | 5 | 6245 | -0.2161 | -0.2033 | 0.4384 | 0.5616 |
+| VIX | trailing_log_return | 10 | forward_log_return | 5 | 4916 | -0.1731 | -0.1771 | 0.4492 | 0.5508 |
+| RGBI | trailing_log_return | 2 | forward_log_return | 1 | 5627 | 0.0583 | 0.1749 | 0.5614 | 0.4386 |
+| US13W | trailing_yield_change_bps | 20 | forward_yield_change_bps | 5 | 8482 | 0.1060 | 0.1716 | 0.5541 | 0.4459 |
+| VIX | trailing_log_return | 3 | forward_log_return | 5 | 6816 | -0.1757 | -0.1712 | 0.4485 | 0.5515 |
+| VIX | trailing_log_return | 20 | forward_log_return | 5 | 2713 | -0.1932 | -0.1692 | 0.4481 | 0.5519 |
+| US13W | trailing_yield_change_bps | 5 | forward_yield_change_bps | 20 | 8482 | 0.0887 | 0.1647 | 0.5471 | 0.4529 |
+| RGBI | trailing_log_return | 3 | forward_log_return | 1 | 5542 | 0.0210 | 0.1625 | 0.5610 | 0.4390 |
+| RGBI | trailing_log_return | 10 | forward_log_return | 20 | 4613 | -0.0071 | 0.1624 | 0.5566 | 0.4434 |
+| VIX | trailing_log_return | 10 | forward_log_return | 20 | 1962 | -0.1096 | -0.1604 | 0.4452 | 0.5548 |
+| RGBI | trailing_log_return | 20 | forward_log_return | 20 | 4403 | 0.0161 | 0.1558 | 0.5629 | 0.4371 |
+| CNYRUB_TOM | trailing_log_return | 5 | forward_log_return | 20 | 3196 | 0.0492 | 0.1490 | 0.5403 | 0.4597 |
+| RGBI | trailing_log_return | 5 | forward_log_return | 20 | 4731 | 0.0164 | 0.1484 | 0.5570 | 0.4430 |
+| VIX | trailing_log_return | 2 | forward_log_return | 5 | 7109 | -0.1481 | -0.1444 | 0.4578 | 0.5422 |
+| RGBI | trailing_log_return | 3 | forward_log_return | 20 | 4783 | 0.0164 | 0.1386 | 0.5592 | 0.4408 |
+| RGBI | trailing_log_return | 5 | forward_log_return | 1 | 5408 | 0.0107 | 0.1363 | 0.5521 | 0.4479 |
+| RGBI | trailing_log_return | 1 | forward_log_return | 5 | 5408 | 0.0132 | 0.1363 | 0.5495 | 0.4505 |
+| CNYRUB_TOM | trailing_log_return | 20 | forward_log_return | 5 | 3196 | 0.0458 | 0.1307 | 0.5484 | 0.4516 |
+| RGBI | trailing_log_return | 2 | forward_log_return | 5 | 5355 | 0.0239 | 0.1293 | 0.5516 | 0.4484 |
 | ETHUSDT_SPOT | trailing_log_return | 20 | forward_log_return | 20 | 3270 | 0.0885 | 0.1278 | 0.5566 | 0.4434 |
-| VIX | trailing_log_return | 3 | forward_log_return | 1 | 11188 | -0.1094 | -0.1269 | 0.4465 | 0.5535 |
-| RGBI | trailing_log_return | 20 | forward_log_return | 1 | 7045 | 0.2358 | 0.1246 | 0.5373 | 0.4627 |
-| VIX | trailing_log_return | 10 | forward_log_return | 1 | 8169 | -0.1079 | -0.1233 | 0.4661 | 0.5339 |
-| VIX | trailing_log_return | 3 | forward_log_return | 20 | 4459 | -0.0962 | -0.1232 | 0.4494 | 0.5506 |
-| US13W | trailing_yield_change_bps | 10 | forward_yield_change_bps | 5 | 12737 | 0.0542 | 0.1222 | 0.5276 | 0.4724 |
-| CNYRUB_TOM | trailing_log_return | 3 | forward_log_return | 20 | 4680 | 0.0327 | 0.1172 | 0.5353 | 0.4647 |
-| RGBI | trailing_log_return | 20 | forward_log_return | 5 | 6914 | 0.0158 | 0.1160 | 0.5483 | 0.4517 |
-| VIX | trailing_log_return | 5 | forward_log_return | 20 | 3737 | -0.0889 | -0.1145 | 0.4685 | 0.5315 |
-| RGBI | trailing_log_return | 10 | forward_log_return | 5 | 7332 | 0.0198 | 0.1135 | 0.5359 | 0.4641 |
-| VIX | trailing_log_return | 20 | forward_log_return | 1 | 4704 | -0.1254 | -0.1122 | 0.4672 | 0.5328 |
+| RGBI | trailing_log_return | 2 | forward_log_return | 20 | 4811 | 0.0231 | 0.1273 | 0.5539 | 0.4461 |
+| RGBI | trailing_log_return | 1 | forward_log_return | 20 | 4839 | 0.0217 | 0.1217 | 0.5519 | 0.4481 |
+| US13W | trailing_yield_change_bps | 10 | forward_yield_change_bps | 5 | 8768 | 0.0453 | 0.1213 | 0.5311 | 0.4689 |
+| RGBI | trailing_log_return | 3 | forward_log_return | 5 | 5305 | 0.0194 | 0.1209 | 0.5474 | 0.4526 |
+| VIX | trailing_log_return | 10 | forward_log_return | 1 | 5971 | -0.1126 | -0.1185 | 0.4744 | 0.5256 |
+| RGBI | trailing_log_return | 10 | forward_log_return | 1 | 5170 | 0.0225 | 0.1161 | 0.5459 | 0.4541 |
+| VIX | trailing_log_return | 5 | forward_log_return | 20 | 2713 | -0.0947 | -0.1160 | 0.4681 | 0.5319 |
+| CNYRUB_TOM | trailing_log_return | 3 | forward_log_return | 20 | 3214 | 0.0477 | 0.1123 | 0.5378 | 0.4622 |
+| RGBI | trailing_log_return | 10 | forward_log_return | 5 | 5022 | 0.0225 | 0.1107 | 0.5356 | 0.4644 |
+| RGBI | trailing_log_return | 5 | forward_log_return | 5 | 5210 | 0.0286 | 0.1106 | 0.5493 | 0.4507 |
+| VIX | trailing_log_return | 3 | forward_log_return | 1 | 7992 | -0.1044 | -0.1081 | 0.4665 | 0.5335 |
+| VIX | trailing_log_return | 5 | forward_log_return | 1 | 7402 | -0.1073 | -0.1079 | 0.4764 | 0.5236 |
+| RGBI | trailing_log_return | 20 | forward_log_return | 5 | 4731 | -0.0069 | 0.1055 | 0.5473 | 0.4527 |
+| VIX | trailing_log_return | 3 | forward_log_return | 20 | 3083 | -0.0842 | -0.1046 | 0.4597 | 0.5403 |
 
 ## Return autocorrelation
 
