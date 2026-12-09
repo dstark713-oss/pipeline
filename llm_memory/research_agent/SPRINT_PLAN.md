@@ -334,3 +334,19 @@ User pushed `commodity_roll_sensitivity.md` generated at 2026-12-09T21:27:45Z (l
 Review found a second reporting issue: forward-label sensitivity was counted once per global calendar decision date. Closed-market dates can map to the exact same start/end commodity target path (e.g. Saturday and Sunday both map Friday close -> Monday close), so the prior Base N values were decision-label counts, not unique target paths, and those repeated outcomes overweighted closed-market intervals in distribution summaries. Fixed in `commodity_roll_sensitivity.py` commit `5fdc24db0631c2fe7c461feee773bce28c98ee28`: forward-label distribution stats now deduplicate identical target paths, while report separately displays calendar decision-label count, unique base/stress paths and unique flagged paths. Added regression test commit `35eb6abbbd5ad59bb910e2edd63f9ac21db18610` for repeated Saturday/Sunday labels. These changes have not been run locally by the agent.
 
 Next user handoff: pull latest main; run `python -m unittest scripts.global_macro_research.tests.test_commodity_roll_sensitivity -v`; regenerate with `python scripts/global_macro_research/commodity_roll_sensitivity.py`; push refreshed report. Daily distribution and exact-interval correlation results from current report remain usable; forward-label tables must be regenerated before interpretation. Sensitivity test does not close actual dated-contract / expiry methodology review. EDA remains paused until each commodity has an explicit accepted disposition.
+
+
+## 2026-12-10 — Active sprint: Stage 4 EDA
+
+Commodity sensitivity report reviewed; user approved stopping further processing and moving to EDA. Canonical decision and limitations are recorded in `docs/research/global_macro_trading/JOURNAL.md`.
+
+Do not continue commodity roll reconstruction or unrelated data/calendar audits in this cycle. Use the accepted processed dataset and decision panel as-is. Brent/Gold/Copper are descriptive-only under `UNVALIDATED_VENDOR_ROLL`; no predictive or executable futures-P&L claims.
+
+First EDA deliverable:
+1. Coverage, statuses, observation ages and usable sample sizes by instrument.
+2. Return/change distributions and tails; rates/yields represented as changes in bps.
+3. Cross-asset dependence on exact matching feature interval start/end dates, with overlap N.
+4. Rolling volatility and dependence across broad historical periods, with minimum sample disclosure.
+5. Exploratory lead/lag candidate map, explicitly descriptive and not significance-tested.
+
+Keep BTC/ETH Monday Friday-to-Sunday weekend return separate from ordinary daily return. Keep CNYRUBF/IMOEXF volume-only and exclude them from price-return analysis. Keep raw/processed SQLite immutable. Write human report under `docs/research/global_macro_trading/reports/`, machine outputs under `data/`. No predictive significance claims, multiple-testing claims, parameter optimization, strategy ranking or backtest in this stage. Convert economically plausible findings into explicit Stage 5 hypotheses only after EDA review.
