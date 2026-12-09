@@ -337,7 +337,7 @@ def markdown_report(result: dict) -> str:
                 f"| {name} | {stats.get('n',0)} | {fmt(stats.get('mean'))} | {fmt(stats.get('std'))} | {fmt(std_delta,2)}% | "
                 f"{fmt(stats.get('median'))} | {fmt(stats.get('q01'))} | {fmt(stats.get('q05'))} | "
                 f"{fmt(stats.get('q95'))} | {fmt(stats.get('q99'))} | {fmt(stats.get('max_abs'))} | "
-                f"{iv['excluded_intervals']} | {fmt(iv['excluded_share_of_return_intervals_pct'),2)}% |"
+                f"{iv['excluded_intervals']} | {fmt(iv['excluded_share_of_return_intervals_pct'],2)}% |"
             )
         lines += ["", "### Exact-interval cross-asset correlations", "",
                   "Correlations are paired only where the commodity return and the other instrument's return or yield-change feature have identical start and end dates. Yield changes remain in bps. Values are descriptive, not predictive.", "",
