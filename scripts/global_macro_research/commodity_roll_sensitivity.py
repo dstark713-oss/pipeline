@@ -345,10 +345,10 @@ def markdown_report(result: dict) -> str:
                   "|---|---:|---:|---:|---:|---:|"]
         for other, entry in sorted(x["exact_interval_cross_asset_correlations"].items()):
             sc = entry["scenarios"]
-            lines.append(f"| {other} | {entry['matched_interval_n']} | {fmt(entry['base_correlation'),3)} | "
-                         f"{fmt(sc['CALENDAR_MONTH_BOUNDARY_STRESS']['correlation'],3)} | "
-                         f"{fmt(sc['ROBUST_8SIGMA_OUTLIER_STRESS']['correlation'],3)} | "
-                         f"{fmt(sc['UNION_STRESS']['correlation'],3)} |")
+            lines.append(f"| {other} | {entry['matched_interval_n']} | {fmt(entry['base_correlation'],3)} | "
+                         f"{sc['CALENDAR_MONTH_BOUNDARY_STRESS']['n']} / {fmt(sc['CALENDAR_MONTH_BOUNDARY_STRESS']['correlation'],3)} | "
+                         f"{sc['ROBUST_8SIGMA_OUTLIER_STRESS']['n']} / {fmt(sc['ROBUST_8SIGMA_OUTLIER_STRESS']['correlation'],3)} | "
+                         f"{sc['UNION_STRESS']['n']} / {fmt(sc['UNION_STRESS']['correlation'],3)} |")
         lines += ["", "### Forward-label sensitivity", "",
                   "Labels are reconstructed from processed closes: anchor is the last usable close strictly before decision date; H ends at the H-th usable close on/after decision date. A stress label is removed if any one-day interval inside its path is flagged. These are research labels, not executable P&L. Decision dates overlap and labels are not independent observations." "",
                   "| Scenario | Horizon | Base N | Stress N | Flagged labels | Flagged share | Base mean | Stress mean | Δ mean (pp) | Base std | Stress std | Δ std % |",
