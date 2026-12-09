@@ -11,6 +11,7 @@ if str(SCRIPT_DIR) not in sys.path:
 from edge_discovery import (
     acf_table,
     association,
+    deduplicate_pairs,
     average_ranks,
     return_series,
     trailing_move,
@@ -90,6 +91,20 @@ class EdgeDiscoveryTests(unittest.TestCase):
         self.assertAlmostEqual(result["spearman"], -1.0)
         self.assertAlmostEqual(result["sign_agreement"], 0.0)
         self.assertAlmostEqual(result["sign_reversal"], 1.0)
+
+    def test_repeated_calendar_labels_for_same_intervals_are_deduplicated(self):
+        x, y = deduplicate_pairs(
+            [0.1, 0.1, 0.2, 0.1],
+            [0.3, 0.3, 0.4, 0.5],
+            [
+                ("p0", "p1", "t0", "t1"),
+                ("p0", "p1", "t0", "t1"),
+                ("p1", "p2", "t1", "t2"),
+                ("p0", "p1", "t0", "t3"),
+            ],
+        )
+        self.assertTrue(np.allclose(x, [0.1, 0.2, 0.1]))
+        self.assertTrue(np.allclose(y, [0.3, 0.4, 0.5]))
 
     def test_acf_lag_pairs_do_not_cross_segments(self):
         rows = acf_table("SP500_INDEX", np.asarray([1.0, 2.0, 3.0, 4.0]),
