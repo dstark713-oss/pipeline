@@ -47,10 +47,11 @@ Fast feedback applies to futures trades and trade series; investment theses use 
 ## 5. Latest portfolio and speculative decision — 2026-12-10
 
 The accepted investment sleeve for this checkpoint is:
-- SBER 5.0%
+- **SBER 7.5%** (user-approved moderated size; the earlier 10.0% proposal was reduced; 5.0% in the prior state was an error)
 - TATN 5.0%
 - YDEX 2.5%
 - SBLB 5.0%
+- SBMM residual target 80.0%
 
 No investment-sleeve weights are changed by the speculative review. The latest known broker/holdings snapshot remains historical and unconfirmed: SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%; reconcile actual holdings and NAV before exact order sizing. The final target is SBER 7.5%, TATN 5.0%, YDEX 2.5%, SBLB 5.0%, SBMM 80.0%.
 
