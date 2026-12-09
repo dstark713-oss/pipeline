@@ -74,3 +74,41 @@ Status: active from 2026-12-03. Initial portfolio loading was excluded; first va
 - RS and Ridge were **not run today**. User stated they will run them on request. Do not mark the pipeline unhealthy or assume fresh ranks; request execution only if a candidate/timing decision materially depends on them.
 - No trade or target-weight change is recommended solely from this daily snapshot. Today's return does not establish thesis invalidation, signal quality or sizing adequacy. Continue the approved daily cycle with macro/narrative review and live candidate hypotheses separately.
 - Pending data for a stronger attribution: confirm whether today's SBMX figure is same-cutoff total return comparable with portfolio PnL; actual current holdings/weights; and any futures positions or external cash flows.
+
+
+## 2026-12-10 — Reconfirmed portfolio fitness and pseudo-RL contract
+
+The user reconfirmed that the performance-learning process remains active. This is a portfolio fitness objective, distinct from the separate physical-exercise tracking.
+
+### Strategic fitness constraint
+
+Target is simultaneous:
+1. Portfolio total return greater than SBMX.
+2. Portfolio total return greater than SBMM.
+3. Portfolio maximum drawdown no deeper than SBMX over the same aligned evaluation interval.
+
+Use comparable valuation cutoffs and return bases, adjust for external cash flows, and calculate drawdown from portfolio NAV/equity peaks. SBMX is the market participation/drawdown reference; SBMM is the cash/opportunity-cost hurdle. Daily observations are monitoring, not proof of skill. The existing aspiration of approximately 1.5x the stronger benchmark remains contextual, not a hard pass/fail threshold.
+
+### Pseudo-RL remains active
+
+This is a disciplined feedback and calibration loop, not an actual reinforcement-learning model:
+- Record the decision state, evidence, forecast, expected mechanism, horizon, sizing and falsification/review conditions before outcome.
+- Never rewrite the original forecast after observing the result.
+- Later compare realized outcome with forecast and both benchmarks.
+- Separate decision quality from outcome luck.
+- Update reasoning/playbook only when evidence supports a change; do not optimize a rigid scalar reward or overfit to a small sample.
+
+### Decision discipline
+
+All PM recommendations must use a decision tree. A no-reallocation decision is acceptable only after explicitly comparing relevant alternatives and explaining why they are inferior or violate constraints, plus stating what evidence would change the decision. A bare “today without changes” conclusion is prohibited.
+
+The PM Agent is not a signal-guessing machine. It must manage uncertainty primarily through sizing, exposure, liquidity, leverage and portfolio construction. The 50/50 spot/futures split and 6.25% spot scaffold are hypotheses that may be broken when local/global conditions and marginal opportunity economics justify it.
+
+### Process controls
+
+- Python sandbox only for portfolio-construction tests.
+- Maximum one script per sprint; no broad parameter sweeps.
+- Every meaningful intermediate session stage must be committed to GitHub before proceeding.
+- Every session starts with a concise reflection of known context, capabilities, unknowns and operating constraints.
+
+No new daily benchmark observation was supplied in this session. The last logged observation remains 2026-12-09; no current performance conclusion is inferred from this policy update.
