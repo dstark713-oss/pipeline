@@ -211,7 +211,7 @@ class DecisionPanelTests(unittest.TestCase):
             self.assertEqual(target, ("VOLUME_PROXY_NO_PRICE_TARGET", None))
 
 
-    def test_unvalidated_continuous_future_targets_are_suppressed(self):
+    def test_continuous_future_targets_use_vendor_assumption_status(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "processed.sqlite"
@@ -234,7 +234,8 @@ class DecisionPanelTests(unittest.TestCase):
             """).fetchone()
             conn.close()
             self.assertEqual(feature, ("UNVALIDATED_VENDOR_ROLL", 60.0))
-            self.assertEqual(target, ("PIT_UNVALIDATED_VENDOR_ROLL", None))
+            self.assertEqual(target[0], "VENDOR_CONTINUOUS_ASSUMPTION")
+            self.assertAlmostEqual(target[1], 61.0 / 60.0 - 1.0)
 
 
 if __name__ == "__main__":
