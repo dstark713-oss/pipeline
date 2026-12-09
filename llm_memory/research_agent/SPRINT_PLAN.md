@@ -315,3 +315,8 @@ python scripts/global_macro_research/commodity_roll_sensitivity.py
 ```
 
 Push `docs/research/global_macro_trading/reports/commodity_roll_sensitivity.md`. Agent must review the measured effect before deciding whether the continuous series can be retained for exploratory EDA. Continue the separate evidence review of all 12/8/4 candidates and actual exchange expiry patterns; this sensitivity report does not replace it. No local tests or SQLite script execution have been performed by the agent.
+
+
+### Sensitivity implementation review correction (2026-12-10)
+
+The sensitivity runner's report rendering and regression fixture were reviewed and corrected after source inspection. Current runner head includes the follow-up formatting fixes: `203c84de7097f2a959a22fd972c79c3d76b1a568` (plus earlier calculation/correlation changes). Test fixture correction: `93a1891542e7056aed8f7346da1c8b23f97452ee`. These are source-level corrections only. The agent has still not run Python tests or the SQLite calculation. User must run the documented test and script commands before treating any output as evidence.
