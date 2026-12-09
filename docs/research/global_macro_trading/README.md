@@ -63,7 +63,7 @@ The processor writes the local processed database to data/gm_dataset/global_macr
 
 ## Point-in-time decision panel
 
-Before EDA, build the explicit calendar and decision panel. The decision clock is 00:05 UTC on date D; features may use only observations dated before D. The accepted daily-bar approximation assumes D-1 bars are complete by then. Feature returns retain their exact interval dates; correlations must not mix mismatched intervals. Forward targets are stored separately and begin from the first usable close on/after D; H counts additional usable observations, not a certified exchange-session count, and exact calendar-day span is retained.
+Before EDA, build the explicit calendar and decision panel. The decision clock is 00:05 UTC on date D; features may use only observations dated before D. The accepted daily-bar approximation assumes D-1 bars are complete by then. Feature returns retain their exact interval dates; correlations must not mix mismatched intervals. Forward targets are stored separately: anchor at the last usable close strictly before D; horizon H ends at the H-th usable close on/after D. H counts usable observations, not certified exchange sessions. The current panel includes H=1,5,20,60.
 
 The calendar does not pretend every weekday gap is a holiday: absent weekday observations remain `NO_OBSERVATION_UNRESOLVED`. Weekend closures for non-crypto instruments are approximate; crypto weekends remain continuous. This is a conservative first-cycle status calendar, not a fully certified exchange calendar.
 
@@ -76,7 +76,7 @@ python scripts/global_macro_research/process_dataset.py
 python scripts/global_macro_research/build_decision_panel.py
 ```
 
-The processor must run first because v4 adds exact return interval starts and continuity segments. Outputs are local SQLite files under `data/gm_dataset/`; push only the human-readable `processed_dataset_report.md` and `decision_panel_report.md`, not the databases. The decision panel tags Brent/Gold/Copper as `UNVALIDATED_VENDOR_ROLL`; their predictive targets are suppressed until Yahoo continuous-contract construction is validated.
+The processor must run first because v4 adds exact return interval starts and continuity segments. Outputs are local SQLite files under `data/gm_dataset/`; push only the human-readable `processed_dataset_report.md` and `decision_panel_report.md`, not the databases. The decision panel retains Brent/Gold/Copper as Yahoo vendor continuous-series proxies. Their forward targets are available under `VENDOR_CONTINUOUS_ASSUMPTION` when continuity is intact; this accepted research assumption is not verified same-contract construction.
 
 **Correlation rule:** compare feature returns only when their start and end observation dates match. A same-decision-date row does not guarantee synchronized return intervals. Full-sample correlations are descriptive only; predictive selection requires chronological splits and an untouched holdout. The forward-target table is separate from the feature table to make the information boundary explicit.
 
@@ -87,4 +87,11 @@ The post-decision target closes are not assumed to be intraday-synchronized acro
 
 ## Commodity continuous futures: EDA limitation
 
-Brent (`BZ=F`), Gold (`GC=F`) and Copper (`HG=F`) are retained for exploratory descriptive analysis under status `UNVALIDATED_VENDOR_ROLL`. Yahoo contract identity and continuous-series roll construction were not independently established. Do not treat these as validated same-contract returns, predictive inputs, carry/roll-yield measures or executable futures P&L. Preserve genuine market shocks in the base sample. Any later predictive or trading hypothesis materially dependent on these futures must reopen contract-level validation before validation/backtesting.
+Brent (`BZ=F`), Gold (`GC=F`) and Copper (`HG=F`) are retained for exploratory descriptive analysis under status `UNVALIDATED_VENDOR_ROLL`. Yahoo contract identity and continuous-series roll construction were not independently established. Use these series as predictive inputs and targets under the accepted `VENDOR_CONTINUOUS_ASSUMPTION`; do not describe them as verified same-contract returns or validated executable futures P&L. Preserve genuine market shocks in the base sample. Any later predictive or trading hypothesis materially dependent on these futures must reopen contract-level validation before validation/backtesting.
+
+
+## Edge Discovery scope (2026-12-10)
+
+The research universe is split into 10 tradable asset series (CNYRUB_TOM, IMOEX, RGBI, S&P 500, Nasdaq 100, BTC, ETH, Brent, Gold, Copper) and five non-tradable markers (VIX, DXY, US10Y, US5Y, US13W). Spot/index series are intentionally accepted as research representations for their corresponding assets; this is predictive research, not derivatives arbitrage. Markers are analyzed separately and are not ranked as trading targets.
+
+Expanded own-series grid: lookbacks 1,2,3,5,10,20,40,60,120,240; forward horizons 1,5,20,60; return autocorrelation lags 1,2,3,5,10,20,40,60,120,240. After pulling main, run the full tests, rebuild the decision panel, run edge discovery, and push the generated Markdown report. Risk analysis remains a separate later module.
