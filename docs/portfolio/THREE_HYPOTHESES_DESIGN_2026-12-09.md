@@ -39,3 +39,12 @@ Macro decision timestamps are date-based approximations, not intraday publicatio
 The first user-run attempt stopped during H4 report assembly with `AttributeError: 'DataFrame' object has no attribute 'exposure'`. The vectorized daily aggregation had `n_kept` but had not materialized the derived exposure column still used by the fold report. Fixed in runner commit `2ad33824574479abd59f29080421d5f7d0f52a8b`: `daily["exposure"] = daily["n_kept"] / 10`; the residual SBMM sleeve uses `1 - exposure`. Regression test added in `2120c9627f5ae4ab92410b9bb547fed9292e6662`.
 
 This is a code correction only. The first run remains BLOCKED/INVALID; no H4/H5/H6 result exists until the corrected local unit tests and full runner complete successfully.
+
+
+## Second-run debugging checkpoint (2026-12-09)
+
+The second user-run attempt stopped in H5/H6 with `DatabaseError: no such table: observations`. The runner was connected to `global_macro_decision_panel.sqlite`, which intentionally exposes `decision_points`, `features`, and `forward_targets`; it does not contain the raw processed `observations` table. The runner was querying the wrong schema through the correct connection.
+
+Fixed in runner commit `f8ad7d44b31d43e77bbac6ee4ce11c30eae17b07`: `obs_lags` now reads the PIT `features` table, using `feature_return` / `feature_yield_change_bps` and exact interval endpoints. Continuity segments are reconstructed from `feature_change_start_date` matching the prior `source_observation_date`. Tests were migrated to the decision-panel schema and expanded to assert that a break invalidates multi-lag continuity (`bedb9668baba1c71a97eac0bf2baa154442752a3`, `8721f22e2d67647aab952e3b5e00f21e9d8e8a91`).
+
+No local tests or full data run have been performed by the agent. No H4/H5/H6 conclusions exist yet. Pull main and rerun the focused unit suite before the full pass.
