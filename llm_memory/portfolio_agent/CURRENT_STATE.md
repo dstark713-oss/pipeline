@@ -44,6 +44,22 @@ The daily/periodic PM feedback process remains active. It is **pseudo-RL / disci
 
 Fast feedback applies to futures trades and trade series; investment theses use slower event- and thesis-based evaluation. Daily PnL is monitored but does not mechanically grade long-horizon investments.
 
+## 5. Latest provisional decision — 2026-12-09 market state
+
+See `docs/portfolio/decision_2026-12-09.md` for the full decision tree and forecast-before-outcome record.
+
+Provisional target construction:
+- SBER 10.0%
+- TATN 5.0%
+- YDEX 2.5%
+- SBLB 2.5%
+- SBMM 80.0% total: 30% spot-sleeve liquidity reserve plus 50% futures capital reserve, subject to broker collateral terms.
+- Active futures notional: 0% until current cross-asset signal, contract and margin inputs are verified.
+
+This is a temporary staging construction, not a long-run 80% cash target. The user-proposed 50/50 spot/futures capital split remains the budget framework, but current futures deployment is withheld because the tracked global panel ends 2026-12-01 and current cross-asset outputs/positions are unavailable. The 6.25% equal spot scaffold is deliberately overridden by the differentiated candidate sizing.
+
+Benchmark fitness is not certified: aligned NAV, external cash flows, futures positions and SBMX/SBMM total-return series are not available in the verified package. No Python script was used because complete portfolio-construction test inputs are missing.
+
 ## 5. Latest known holdings — not a live broker read
 
 | Instrument | Weight |
