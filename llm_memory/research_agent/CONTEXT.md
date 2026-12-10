@@ -163,3 +163,45 @@ Operational rule: distinguish (a) raw timestamp facts, (b) the deliberately acce
 - Copper Yahoo continuous futures: processed history begins 2012-01-01; mask 2019-05-17. Empty rows remain missing.
 - Never alter raw SQLite to implement quality decisions. Keep explicit masks/reasons and lineage in processing outputs. Masked price observations must invalidate dependent returns rather than creating bridged multi-day returns.
 - Next sprint: close remaining audit gates before processing; then create and validate a reproducible processed daily dataset. Do not begin EDA until processing is complete and reviewed.
+
+
+## Superseding global macro research state — 2026-12-10
+
+This section supersedes earlier stale statements in this file that said EDA had not started or that the data audit/processing remained the next gate. The approved processed dataset and modular descriptive EDA have since been completed and reviewed.
+
+### Stage 4 EDA: closed as a descriptive pass
+
+- Modular package: `scripts/global_macro_research/eda/`.
+- Human reports: `docs/research/global_macro_trading/reports/eda/eda_atlas.md` and `eda_for_review.md`.
+- Machine outputs: local under `data/gm_dataset/eda/`; do not ask the user to paste CSVs.
+- Six modules: distributions/tails; temporal/rolling behavior; return and absolute/squared-return dependence; exact-interval cross-asset dependence; segment-safe lead/lag; lagged-volatility-state conditional distributions.
+- The current return's own value is excluded from the preceding-63-observation volatility estimate used to classify it. A regression test exists, but do not claim the test suite passed without runtime evidence.
+- Review digest includes continuity Segment identifiers. Full-sample state quantiles remain retrospective and are not PIT/live thresholds.
+- Key descriptive picture: heavy tails and asymmetry; changing volatility through time; weak ordinary-return ACF versus materially stronger absolute/squared-return ACF; substantial but heterogeneous cross-asset dependence; moderate exploratory lead/lag associations; larger return dispersion following high prior-volatility states.
+- This is not predictive validation, causal identification, a strategy, or P&L. No p-values, multiple-testing correction, independent holdout, fitted model or backtest were produced.
+- The previous own-series momentum/reversal screen remains a narrow exploratory screen, not broad EDA and not proof that other edge classes are absent.
+- Do not reopen Stage 1–3 audits or repeat EDA modules without a concrete material defect.
+
+### Stage 5: hypothesis map drafted, not yet approved for execution
+
+Canonical artifact: `docs/research/global_macro_trading/reports/eda/stage5_hypothesis_map.md`.
+
+Six candidate model hypotheses are documented:
+1. Realized-volatility forecasting: EWMA baseline, HAR-RV primary, GARCH(1,1) benchmark.
+2. Cross-market information transmission into IMOEX/RGBI: own-market baseline versus lagged S&P/VIX/CNYRUB features.
+3. Conditional cross-asset covariance/dependence: static rolling covariance versus one preselected dynamic covariance model.
+4. Commodity-to-IMOEX transmission: lagged Brent/Copper with own-market and global-risk controls; retain VENDOR_CONTINUOUS_ASSUMPTION.
+5. CNY/RUB medium-horizon own-series persistence.
+6. VIX/US13W as state markers, not standalone tradable assets.
+
+Each candidate has an economic mechanism, bounded initial specification, target/horizon, model family, baseline, falsification conditions and limitations. The suggested first batch is H1 volatility forecasting plus H2 cross-market transmission, with separate objectives/metrics/reports. This is the Research Agent's recommendation, not yet user approval to implement or run. Wait for the user's explicit selection or modification before coding Stage 5.
+
+Do not turn RGBI's rank-vs-Pearson anomaly into a standard momentum hypothesis. It requires separate diagnosis of distribution shape, outliers and temporal stability before model inclusion.
+
+### Immediate operating state
+
+- Stage 4 descriptive EDA: **closed / reviewed**.
+- Stage 5 hypothesis map: **drafted / awaiting user selection**.
+- Stage 5 code, tests, statistical inference, OOS forecast checks and backtests: **not started**.
+- No local EDA or unit-test runtime is claimed by the assistant. Reports were user-generated and reviewed from GitHub; code/test changes were inspected, but no successful test log was observed.
+- Preserve the accepted daily-bar date-grid simplification and vendor continuous commodity-series caveat. Do not silently convert either into a blocker or claim exact intraday availability.
