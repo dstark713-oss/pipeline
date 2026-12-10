@@ -60,7 +60,7 @@ def run(input_dir=DEFAULT_INPUT, report=DEFAULT_REPORT):
        mdtable(["Instrument","Window","Windows","Median","q10","q90","Max"],[[r.get("instrument"),r.get("window"),r.get("n_windows"),f(val(r,"median"),6),f(val(r,"q10"),6),f(val(r,"q90"),6),f(val(r,"max"),6)] for r in sorted([x for x in roll if x.get("metric")=="volatility"],key=lambda x:(x.get("instrument",""),int(x.get("window",0))))]),"",
        "## Serial dependence","",
        "Largest absolute return ACF:","",
-       mdtable(["Instrument","Lag","N","ACF"],[[r.get("instrument"),r.get("lag"),r.get("n_pairs"),f(val(r,"acf"))] for r in ranked([x for x in acf if x.get("transform")=="return","acf",20)]),"",
+       mdtable(["Instrument","Lag","N","ACF"],[[r.get("instrument"),r.get("lag"),r.get("n_pairs"),f(val(r,"acf"))] for r in ranked([x for x in acf if x.get("transform")=="return"],"acf",20)]),"",
        "Largest positive ACF of absolute returns, volatility clustering candidates:","",
        mdtable(["Instrument","Lag","N","ACF |r|"],[[r.get("instrument"),r.get("lag"),r.get("n_pairs"),f(val(r,"acf"))] for r in sorted([x for x in acf if x.get("transform")=="absolute" and val(x,"acf") is not None],key=lambda x:val(x,"acf"),reverse=True)[:20]]),"",
        "Largest positive squared-return ACF:","",
@@ -98,7 +98,7 @@ def run(input_dir=DEFAULT_INPUT, report=DEFAULT_REPORT):
        "- Convert only a small economically motivated subset into Stage-5 hypotheses; then PIT timing, baselines, dependence-aware inference, multiple-testing controls and temporal validation. No brute-force parameter fishing.","",
        "## Inputs",""]
     L += ["- "+name for name in ["distribution.csv","temporal.csv","rolling_states.csv","dependence.csv","cross_asset.csv","lead_lag.csv","volatility_states.csv"]]
-    report=Path(report); report.parent.mkdir(parents=True,exist_ok=True); report.write_text("\\n".join(L)+"\\n",encoding="utf-8")
+    report=Path(report); report.parent.mkdir(parents=True,exist_ok=True); report.write_text("\n".join(L)+"\n",encoding="utf-8")
     return report
 
 def main():
