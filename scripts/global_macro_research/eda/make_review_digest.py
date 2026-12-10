@@ -50,7 +50,7 @@ def run(input_dir=DEFAULT_INPUT, report=DEFAULT_REPORT):
         "## Distribution / tails", "",
         "Highest excess kurtosis (descriptive flags, not automatic outlier removal):", "",
         mdtable(["Instrument","N","Ex.kurt","Skew","q01","q99",">|3SD|"],
-            [[r.get("instrument"),r.get("n"),f(val(r,"excess_kurtosis")),f(val(r,"skew")),f(val(r,"q01"),6),f(val(r,"q99"),6),f(val(r,"abs_gt_3sd"))] for r in sorted([x for x in dist if val(x,"excess_kurtosis") is not None],key=lambda x:val(x,"excess_kurtosis"),reverse=True)[:15]), "",
+            [[r.get("instrument"),r.get("n"),f(val(r,"excess_kurtosis")),f(val(r,"skew")),f(val(r,"q01"),6),f(val(r,"q99"),6),f(val(r,"abs_gt_3sd"))] for r in sorted([x for x in dist if val(x,"excess_kurtosis") is not None],key=lambda x:val(x,"excess_kurtosis"),reverse=True)[:15]]), "",
         "Largest absolute skew:", "",
         mdtable(["Instrument","Skew","Ex.kurt","q05","q95"],
             [[r.get("instrument"),f(val(r,"skew")),f(val(r,"excess_kurtosis")),f(val(r,"q05"),6),f(val(r,"q95"),6)] for r in sorted([x for x in dist if val(x,"skew") is not None],key=lambda x:abs(val(x,"skew")),reverse=True)[:12]]), "",
