@@ -625,3 +625,6 @@ Implementation package: `scripts/global_macro_research/eda/` (commit chain culmi
 Generated outputs: seven CSVs under `data/gm_dataset/eda/`; synthesized report `docs/research/global_macro_trading/reports/eda/eda_atlas.md`. Reads processed SQLite read-only, checks processing_version `2026-12-09-fast-pass-v4`, excludes volume proxies. Decision panel is intentionally not an input: this EDA describes realized data properties and uses no forward targets. No fundamentals, p-values, fitted models, signal selection, backtest or P&L.
 
 Next user commands: pull main; run `python -m unittest scripts.global_macro_research.eda.tests.test_eda -v`; then `python -m scripts.global_macro_research.eda.run`. The assistant has not executed tests or calculations and does not claim success. Review generated report/CSVs before using their implications for Stage 5 model design.
+
+
+EDA synchronization refinement: core loader now preserves each realized return's exact prior-close/start and current-close/end dates. Contemporaneous cross-asset correlations require exact matching start/end intervals (not merely equal endpoint labels); lead/lag maps use the common exact-interval intersection and segment-continuity guards. Latest code commit at this refinement: 27ab170025a053b795a0e31fb5a2ec17a71a9fbf.
