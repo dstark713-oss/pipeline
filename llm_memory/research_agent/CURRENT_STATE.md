@@ -1,5 +1,18 @@
 # Current Research State
 
+
+## Authorial model-hypothesis dialogue checkpoint — 2026-12-10
+
+The user has begun a long conceptual dialogue with ChatGPT to develop a distinct **authorial model-hypothesis pool**. Do not turn the dialogue into an implementation plan, testing plan, audit, ranking exercise or forced merge while it is in progress. The purpose is independent thought and formulation of the user's own concepts.
+
+Independent source documents remain separate:
+- Research Agent's initial six-hypothesis map: `docs/research/global_macro_trading/reports/eda/stage5_hypothesis_map.md`.
+- Claude's independent ten-concept pool: `docs/research/global_macro_trading/reports/eda/claude_independent_hypotheses.md`.
+
+Claude concepts: C1 gap/intraday absorption; C2 shock composition; C3 RUB/CNY channel decomposition; C4 drift-versus-jump process; C5 joint tails/contagion; C6 nonlinear attention threshold; C7 crypto weekend information; C8 event time; C9 factor/residual coordinate system; C10 PIT cross-sectional Russian-equity response to global shocks. Claude highlighted C2, C3 and C1 as its most interesting concepts. It did not open the existing six-hypothesis map and did not run models/tests.
+
+**Return checkpoint after the dialogue:** Stage 4 EDA closed; both independent concept documents preserved; original six hypotheses remain unchanged; authorial pool is a separate developing artifact/conversation; no Stage 5 implementation or experiment has been approved or started. Restore this checkpoint directly after the dialogue, without asking the user to repeat prior context.
+
 ## Active global macro research state — 2026-12-10
 
 **This is the current state of the global macro research program and supersedes older global-macro next-action notes below.** Other research tracks in this file remain separate.
