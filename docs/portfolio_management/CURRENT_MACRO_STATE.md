@@ -148,3 +148,43 @@ Sources:
 ### Operational implication
 
 The prior pre-Fed event-risk note is superseded. Current global macro is still a shock-prone expansion, now with a more hawkish US rates path. Russia remains stagnation with elevated recession risk. Neither supports a blanket risk-on or blanket short stance; selectivity and sizing remain central.
+
+
+## Daily evidence update — 2026-12-10 (macro and sector reassessment)
+
+Information cut-off: 2026-12-10. This addendum updates the operating evidence; it does not silently rewrite the approved regime labels.
+
+### Global
+
+The OECD's 4 December 2026 Economic Outlook projects global growth at 3.2% in 2026 and 3.3% in 2027–2028. It describes resilience supported by AI-related investment and trade, while energy supply disruption raises inflation and squeezes real incomes; higher long-term yields raise financing costs and fiscal buffers are thinning. This supports retaining **shock-prone expansion**, with a somewhat stronger supply-inflation and rates-risk emphasis. It does not support a global recession or confirmed classical stagflation.
+
+### Russia
+
+Latest Bank of Russia December macro survey (published 9 December) shows:
+- 2026 GDP growth median 0.7%; 2027 1.1%.
+- CPI December-to-December 7.4% in 2026; 5.2% in 2027.
+- Average key rate 14.6% in 2026; 13.5% in 2027.
+- 2027 real key rate estimate 8.1%.
+- Oil price for tax purposes: USD 72/bbl average in 2026, USD 60 in 2027.
+The November 2026 policy rate remains 14.0%; no later policy decision is assumed in this update.
+
+Rosstat weekly data reported 0.31% CPI growth for 1–7 December; the year-on-year estimate calculated from weekly data rose to about 7.54%. This is a short-window signal with seasonal food and fuel effects, not by itself proof of a new inflation regime. November household one-year inflation expectations rose to 13.5%, while firms' price expectations eased. The combination does not support assuming rapid, smooth monetary easing.
+
+The 4 December CBR Financial Stability Review says the corporate sector and banks remain resilient overall, but dispersion is widening. Loss-making firms' share of the financial result rose; corporate loans under closer bank monitoring increased from 22.3% to 25.4%. Banking-sector profits were RUB 3.6tn in 9M26, ROE 21.3%, NIM 5.4% in Q3, but October banking profit fell 25% m/m as provisions increased. This is deterioration in risk distribution, not evidence of systemic banking stress.
+
+November oil-and-gas budget revenue rose 45% y/y to RUB 769bn, helped by a high October tax Urals price of USD 101.5/bbl. The November tax price fell to USD 70.82/bbl. Therefore the strong November receipt is lagged and should not be extrapolated; lower subsequent tax prices and a reduced FX purchase flow are relevant near-term fiscal/FX headwinds.
+
+### Operating classification
+
+- Global: **shock-prone expansion retained**, with stronger evidence of energy-driven inflation pressure and high-for-longer financing risk.
+- Russia: **stagnation with elevated recession risk retained**. December CBR consensus still expects weak positive growth, not contraction. Inflation/rate path looks more restrictive than a smooth easing narrative would imply.
+- Sector dispersion remains central. Do not convert the country-level risk label into a blanket bearish view on all Russian issuers.
+
+### Sources
+
+- OECD Economic Outlook, 4 Dec 2026: https://www.oecd.org/en/publications/2026/12/oecd-economic-outlook-volume-2026-issue-2_a0662bef.html
+- Bank of Russia Macroeconomic Survey, December 2026 (updated 9 Dec): https://www.cbr.ru/eng/statistics/ddkp/mo_br/
+- Bank of Russia Financial Stability Review, 4 Dec 2026: https://www.cbr.ru/eng/analytics/finstab/ofs/2q_3q_2026/
+- Bank of Russia inflation expectations, November 2026: https://cbr.ru/analytics/dkp/inflationary_expectations/Infl_exp_26-11/
+- Interfax/Rosstat weekly inflation, 9 Dec 2026: https://www.interfax.ru/business/1134493
+- Kommersant, November oil-and-gas budget revenues, 4 Dec 2026: https://www.kommersant.ru/doc/9149168
