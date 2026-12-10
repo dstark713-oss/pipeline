@@ -497,3 +497,12 @@ Explicit exclusions/clarifications:
 - Deliver module reports, machine-readable outputs, and a synthesis mapping observed properties to plausible model families/features/conditions and open falsifiable questions. No fundamental-data features.
 
 Tomorrow's implementation target: scripts/global_macro_research/eda/ (module package); reports under docs/research/global_macro_trading/reports/eda/; machine outputs under data/gm_dataset/eda/. This is a plan, not an assertion that code or calculations exist.
+
+
+## 2026-12-10 — Modular EDA implementation committed
+
+Implemented package `scripts/global_macro_research/eda/` with six concurrent descriptive modules: distribution/tails, temporal/rolling states, return and absolute/squared-return dependence, exact-date cross-asset dependence, segment-safe lead/lag mapping, and rolling-volatility-conditioned return states. NumPy vectorized reductions and sliding-window views are used; independent modules run in a ThreadPoolExecutor over shared read-only in-memory series. CSV outputs target `data/gm_dataset/eda/`; synthesis report targets `docs/research/global_macro_trading/reports/eda/eda_atlas.md`.
+
+The loader reads processed SQLite read-only and requires processing version 2026-12-09-fast-pass-v4. EDA does not require the decision panel or forward targets: it characterizes realized processed observation series. It excludes volume proxies from price-return blocks and has no fundamental/information features, p-values, model fit, signal selection, backtest or P&L.
+
+Code, README and smoke/unit tests were committed. **No tests or EDA calculations were executed by the assistant**: GitHub network cloning was unavailable in the runtime. User should pull, run focused tests, then run the module and inspect generated outputs. This implementation commit is not evidence that local runtime or dataset compatibility has passed.
