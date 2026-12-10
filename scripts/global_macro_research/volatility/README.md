@@ -36,6 +36,7 @@ This reads the CSV/JSON artifacts and writes docs/research/global_macro_trading/
 - Expanding Window is primary; fixed five-year Rolling Window is robustness. Monthly OOS blocks and monthly refit.
 - Equal total training weight per instrument is primary; natural row weights are robustness.
 - No model baseline, as explicitly agreed for H3-A. Brier and Log Loss are primary metrics; Balanced Accuracy and MCC are diagnostics.
+- PIT market-state stratification and neutral-zone robustness are not part of this initial run because their exact rules were not separately approved.
 - Training rows whose target interval reaches the validation/test start are purged.
 - Features require a complete 63-return history. No imputation: incomplete rows are retained in the feature/target panel with an explicit status and excluded from fitting.
 - Vendor continuous futures labels remain marked; they are not executable P&L.

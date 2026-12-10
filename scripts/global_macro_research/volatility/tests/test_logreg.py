@@ -7,7 +7,7 @@ import pandas as pd
 
 from scripts.global_macro_research.volatility.logreg import (
     ASSET_IDS, InstrumentSeries, _holm, _purged_training,
-    _sample_weights, build_feature_target_panel,
+    _sample_weights, _metrics, build_feature_target_panel,
 )
 
 
@@ -91,6 +91,12 @@ class LogRegResearchTests(unittest.TestCase):
         kept = _purged_training(frame, pd.Timestamp("2020-01-04"))
         self.assertEqual(len(kept), 2)
         self.assertTrue((kept.target_end_close_date < pd.Timestamp("2020-01-04")).all())
+
+    def test_balanced_accuracy_is_undefined_for_single_class_oos_sample(self):
+        frame = pd.DataFrame({"actual_class": [0, 0, 0], "prob_increase": [0.1, 0.2, 0.3]})
+        metrics = _metrics(frame)
+        self.assertTrue(np.isnan(metrics["balanced_accuracy"]))
+        self.assertTrue(np.isnan(metrics["mcc"]))
 
     def test_holm_correction_uses_full_confirmatory_family_size(self):
         adjusted = _holm([0.001, 0.02, np.nan], family_size=20)

@@ -318,8 +318,8 @@ def _metrics(frame: pd.DataFrame) -> dict:
         "brier": float(brier_score_loss(y, p)),
         "log_loss": float(log_loss(y, p, labels=[0, 1])),
         "accuracy": float(accuracy_score(y, pred)),
-        "balanced_accuracy": float(balanced_accuracy_score(y, pred)),
-        "mcc": float(matthews_corrcoef(y, pred)) if len(np.unique(pred)) > 1 else 0.0,
+        "balanced_accuracy": float(balanced_accuracy_score(y, pred)) if len(np.unique(y)) == 2 else np.nan,
+        "mcc": float(matthews_corrcoef(y, pred)) if len(np.unique(y)) == 2 else np.nan,
         "precision": float(precision_score(y, pred, zero_division=0)),
         "recall": float(recall_score(y, pred, zero_division=0)),
         "tn": int(cm[0, 0]), "fp": int(cm[0, 1]),
@@ -359,11 +359,11 @@ def _block_bootstrap_intervals(
         negatives = ~positives
         tpr = float(np.mean(pred[positives])) if positives.any() else np.nan
         tnr = float(np.mean(~pred[negatives])) if negatives.any() else np.nan
-        balanced = float(np.nanmean([tpr, tnr]))
+        balanced = float((tpr + tnr) / 2.0) if positives.any() and negatives.any() else np.nan
         tp = int(np.sum(pred & positives)); fp = int(np.sum(pred & negatives))
         fn = int(np.sum((~pred) & positives)); tn = int(np.sum((~pred) & negatives))
         denom = np.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
-        mcc = float((tp * tn - fp * fn) / denom) if denom else 0.0
+        mcc = float((tp * tn - fp * fn) / denom) if denom and positives.any() and negatives.any() else np.nan
         for name, value in zip(metric_names, (brier, logloss, balanced, mcc)):
             if np.isfinite(value):
                 values[name].append(value)
@@ -634,6 +634,8 @@ def run_experiment(
         "weight_schemes": ["equal_asset", "natural_rows"],
         "missing_features": "no imputation; rows lacking complete 63-return history are excluded and counted in panel",
         "baseline": "none, per explicit experiment design decision",
+        "state_diagnostics": "not included in this initial H3-A pass; PIT state definition remains a separate diagnostic",
+        "neutral_zone": "not included; no neutral-zone threshold was approved",
         "primary_metrics": ["Brier Score", "Log Loss"],
         "diagnostics": [
             "Balanced Accuracy", "MCC", "Accuracy", "Precision", "Recall",
