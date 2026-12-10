@@ -121,7 +121,7 @@ def run(input_dir=DEFAULT_INPUT, report=DEFAULT_REPORT):
     lines += ["- " + name for name in ["distribution.csv","temporal.csv","rolling_states.csv","dependence.csv","cross_asset.csv","lead_lag.csv","volatility_states.csv"]]
     report = Path(report)
     report.parent.mkdir(parents=True,exist_ok=True)
-    report.write_text("\\n".join(lines)+"\\n",encoding="utf-8")
+    report.write_text("\n".join(lines)+"\n",encoding="utf-8")
     return report
 
 def main():
