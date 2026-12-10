@@ -616,3 +616,12 @@ Explicit exclusions:
 - No fundamental-data features.
 
 User runs local tests and analysis. Never claim execution or test success without pushed outputs/logs. Do not start a separate Risk-only stage or revert to the old five/six-stage plan.
+
+
+## 2026-12-10 — Modular EDA code committed; awaiting local execution
+
+Implementation package: `scripts/global_macro_research/eda/` (commit chain culminates in `4bc0c15010eb71b044613a06c1592977f3a09c20`). Modules: distribution/tails; temporal half-sample and segment-aware rolling states; ACF of returns/absolute/squared returns; exact-date cross-asset Pearson/Spearman and conditional associations; lead/lag across common observed dates with continuity-segment guards; 63-observation rolling-volatility states. Independent modules run concurrently (6 workers) and NumPy vectorization/sliding_window_view handles numerical kernels.
+
+Generated outputs: seven CSVs under `data/gm_dataset/eda/`; synthesized report `docs/research/global_macro_trading/reports/eda/eda_atlas.md`. Reads processed SQLite read-only, checks processing_version `2026-12-09-fast-pass-v4`, excludes volume proxies. Decision panel is intentionally not an input: this EDA describes realized data properties and uses no forward targets. No fundamentals, p-values, fitted models, signal selection, backtest or P&L.
+
+Next user commands: pull main; run `python -m unittest scripts.global_macro_research.eda.tests.test_eda -v`; then `python -m scripts.global_macro_research.eda.run`. The assistant has not executed tests or calculations and does not claim success. Review generated report/CSVs before using their implications for Stage 5 model design.
