@@ -1,0 +1,1 @@
+"""Descriptive global-macro EDA package."""
