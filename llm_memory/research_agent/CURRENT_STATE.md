@@ -15,7 +15,7 @@
 - H3-A: one pooled Logistic Regression per horizon, instrument identity categorical, EDA-grounded base features, expanding primary / rolling 5y robustness, equal-asset training weights primary / natural-row robustness. No baseline model by explicit user decision. Brier and Log Loss primary; Balanced Accuracy/MCC and calibration diagnostics additional.
 - H3-B proposed families remain EWMA, HAR-RV-style regression and GARCH(1,1), with pooled-first design principle; H3-B design is not yet closed.
 - Design: `docs/research/global_macro_trading/reports/eda/stage1_h3_volatility_design.md`. Code: `scripts/global_macro_research/volatility/`.
-- Assistant-side verification: 7 unit tests passed and synthetic end-to-end smoke test passed. This is code verification only; the user's real processed SQLite has not been run, and there are no real OOS forecasts/results.
+- Assistant-side verification: 8 unit tests passed and synthetic end-to-end smoke test passed. This is code verification only; the user's real processed SQLite has not been run, and there are no real OOS forecasts/results.
 - Do not repeat accepted data audits or EDA without a concrete material defect.
 
 ## Independent hypothesis pools

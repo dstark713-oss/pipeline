@@ -10,7 +10,7 @@ From the repository root, with the processed SQLite database available locally:
 
 Optional arguments:
 
-    python -m scripts.global_macro_research.volatility.logreg --input-db data/gm_dataset/global_macro_processed.sqlite --output-dir data/gm_dataset/h3_a_logreg --min-train-years 3 --rolling-years 5 --bootstrap-repetitions 300
+    python -m scripts.global_macro_research.volatility.logreg --input-db data/gm_dataset/global_macro_processed.sqlite --decision-panel-db data/gm_dataset/global_macro_decision_panel.sqlite --output-dir data/gm_dataset/h3_a_logreg --min-train-years 3 --rolling-years 5 --bootstrap-repetitions 300
 
 The run writes machine-readable outputs to data/gm_dataset/h3_a_logreg/. It does not modify the source SQLite database.
 
@@ -28,7 +28,7 @@ This reads the CSV/JSON artifacts and writes docs/research/global_macro_trading/
 
 ## H3-A specification
 
-- Ten tradable instruments, pooled model per horizon (H5/H20).
+- Ten tradable instruments, pooled model per horizon (H5/H20). The official decision_points calendar is read from global_macro_decision_panel.sqlite and validated against the processed DB version and source fingerprint.
 - Binary target: future H-observation sum of squared daily log returns is greater than the trailing H-observation sum; equality is class 0.
 - Features: absolute and squared latest return; log RV5/RV20/RV63; log RV5/RV20 and RV20/RV63 ratios.
 - Instrument identity is one-hot encoded. Numeric scaling and one-hot vocabulary are fit inside each training fold.

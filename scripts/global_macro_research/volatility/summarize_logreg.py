@@ -129,6 +129,7 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
         "- Calibration error — ECE по десяти фиксированным равным интервалам вероятности; Brier и Log Loss остаются основными proper scoring rules.",
         "- Дневные close-to-close данные дают proxy, а не intraday Realized Volatility.",
         "- H означает число пригодных наблюдений каждого инструмента; одинаковый H не означает одинаковое календарное время.",
+        "- Decision dates берутся из канонического global_macro_decision_panel.sqlite; fingerprint/version сверяются с processed DB.",
         "- Повторные календарные решения с тем же последним известным close удалены внутри инструмента; в обучении/оценке остаётся первое состояние после нового close, чтобы не считать один и тот же прогноз многократно.",
         "- Brent, Gold и Copper сохраняют VENDOR_CONTINUOUS_ASSUMPTION; результат не подтверждает same-contract futures returns или исполнимый P&L.",
         "- Baseline-модель не использовалась по отдельному решению для H3-A. Поэтому метрики характеризуют абсолютное OOS-качество классификатора, но не дают сравнительного uplift относительно простого прогноза.",

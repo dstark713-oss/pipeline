@@ -21,6 +21,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DB = ROOT / "data" / "gm_dataset" / "global_macro_processed.sqlite"
+DEFAULT_DECISION_DB = ROOT / "data" / "gm_dataset" / "global_macro_decision_panel.sqlite"
 DEFAULT_OUT = ROOT / "data" / "gm_dataset" / "h3_a_logreg"
 ASSETS = {
     "IMOEX": "IMOEX", "BTC": "BTCUSDT_SPOT", "ETH": "ETHUSDT_SPOT",
@@ -109,6 +110,36 @@ def load_processed(path: Path) -> tuple[dict, dict[str, InstrumentSeries], np.nd
         )
     decision_dates = np.unique(np.asarray(all_dates, dtype="datetime64[D]"))
     return metadata, series, decision_dates
+
+
+
+def load_decision_dates(path: Path, processed_metadata: dict) -> np.ndarray:
+    """Use the canonical PIT decision calendar and reject a stale/mismatched panel."""
+    if not path.exists():
+        raise FileNotFoundError(f"Decision panel SQLite not found: {path}")
+    conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA query_only=ON")
+    try:
+        metadata = dict(conn.execute("SELECT key, value FROM metadata"))
+        expected = {
+            "source_processing_version": processed_metadata.get("processing_version"),
+            "source_inventory_fingerprint": processed_metadata.get("source_inventory_fingerprint"),
+            "sample_upper_bound_inclusive": processed_metadata.get("sample_upper_bound_inclusive"),
+        }
+        mismatches = {
+            key: (metadata.get(key), value)
+            for key, value in expected.items()
+            if value is not None and metadata.get(key) != value
+        }
+        if mismatches:
+            raise RuntimeError(f"Decision panel does not match processed database: {mismatches}")
+        rows = conn.execute("SELECT decision_date FROM decision_points ORDER BY decision_date").fetchall()
+    finally:
+        conn.close()
+    if not rows:
+        raise RuntimeError("Decision panel contains no decision_points")
+    return np.asarray([row["decision_date"] for row in rows], dtype="datetime64[D]")
 
 
 def _window_rv(returns: np.ndarray, end_index: int, window: int) -> float | None:
@@ -421,8 +452,10 @@ def run_experiment(
     input_db: Path = DEFAULT_DB, output_dir: Path = DEFAULT_OUT,
     min_train_years: int = 3, rolling_years: int = 5,
     min_train_rows: int = 500, bootstrap_repetitions: int = 300,
+    decision_panel_db: Path = DEFAULT_DECISION_DB,
 ) -> dict:
-    metadata, series, decision_dates = load_processed(input_db)
+    metadata, series, _ = load_processed(input_db)
+    decision_dates = load_decision_dates(decision_panel_db, metadata)
     panel = build_feature_target_panel(series, decision_dates)
     output_dir.mkdir(parents=True, exist_ok=True)
     panel_path = output_dir / "feature_target_panel.csv"
@@ -633,7 +666,8 @@ def run_experiment(
         "model": "L2 LogisticRegression, lbfgs, instrument one-hot, train-only StandardScaler",
         "C_grid": list(C_GRID), "class_weight": None,
         "target": "1 iff future sum of H squared daily log returns > trailing H sum; equality=0",
-        "decision_calendar": "union of observed dates across the ten tradable instruments; repeated stale rows deduplicated by instrument and last-known close date, keeping the first decision state",
+        "decision_calendar": "canonical decision_points from global_macro_decision_panel.sqlite, validated against processed database fingerprint/version; repeated stale rows deduplicated by instrument and last-known close date, keeping the first decision state",
+        "decision_panel_db": str(decision_panel_db),
         "min_train_years": min_train_years, "rolling_years": rolling_years,
         "oos_fold": "monthly; refit monthly; expanding primary; rolling_5y robustness",
         "purge": "training target_end_close_date must be strictly before validation/test start date",
@@ -667,6 +701,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run pooled H3-A Logistic Regression walk-forward experiment.")
     parser.add_argument("--input-db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--decision-panel-db", type=Path, default=DEFAULT_DECISION_DB)
     parser.add_argument("--min-train-years", type=int, default=3)
     parser.add_argument("--rolling-years", type=int, default=5)
     parser.add_argument("--min-train-rows", type=int, default=500)
@@ -675,6 +710,7 @@ def main() -> None:
     result = run_experiment(
         args.input_db, args.output_dir, args.min_train_years,
         args.rolling_years, args.min_train_rows, args.bootstrap_repetitions,
+        args.decision_panel_db,
     )
     print("H3-A LOGISTIC REGRESSION COMPLETE")
     print(json.dumps(result, ensure_ascii=False, indent=2))

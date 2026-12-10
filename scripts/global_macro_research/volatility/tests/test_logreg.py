@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import unittest
+import sqlite3
+import tempfile
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -31,6 +34,33 @@ class LogRegResearchTests(unittest.TestCase):
             )
         return out, dates
 
+    def test_official_decision_calendar_requires_matching_processed_fingerprint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "decision.sqlite"
+            conn = sqlite3.connect(path)
+            conn.execute("CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            conn.execute("CREATE TABLE decision_points (decision_date TEXT PRIMARY KEY, decision_timestamp_utc TEXT, convention TEXT)")
+            conn.executemany("INSERT INTO metadata VALUES (?, ?)", [
+                ("source_processing_version", "2026-12-09-fast-pass-v4"),
+                ("source_inventory_fingerprint", "fingerprint-a"),
+                ("sample_upper_bound_inclusive", "2026-12-01"),
+            ])
+            conn.executemany("INSERT INTO decision_points VALUES (?, ?, ?)", [
+                ("2020-01-02", "2020-01-02T00:05:00+00:00", "test"),
+                ("2020-01-03", "2020-01-03T00:05:00+00:00", "test"),
+            ])
+            conn.commit()
+            conn.close()
+            metadata = {
+                "processing_version": "2026-12-09-fast-pass-v4",
+                "source_inventory_fingerprint": "fingerprint-a",
+                "sample_upper_bound_inclusive": "2026-12-01",
+            }
+            dates = load_decision_dates(path, metadata)
+            self.assertEqual(dates.tolist(), [np.datetime64("2020-01-02"), np.datetime64("2020-01-03")])
+            metadata["source_inventory_fingerprint"] = "fingerprint-b"
+            with self.assertRaises(RuntimeError):
+                load_decision_dates(path, metadata)
     def test_features_are_point_in_time_and_future_label_uses_path(self):
         series, dates = self.make_series()
         panel = build_feature_target_panel(series, dates)
