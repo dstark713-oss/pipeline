@@ -70,6 +70,12 @@ def lead_lag(data,out):
      xx=x[valid];yy=y[valid]
      rows.append(dict(pair=a+"|"+b,direction=direction,lag_common_observations=lag,n=len(xx),pearson=corr(xx,yy),spearman=rho(xx,yy)))
  write(out/"lead_lag.csv",rows);return rows
+def _lagged_realized_volatility(x,window=63):
+ """Volatility known before each aligned return; current return is excluded."""
+ x=np.asarray(x,float)
+ if len(x)<=window:return np.array([]),x[len(x):]
+ rv=np.sqrt(sliding_window_view(x[:-1]*x[:-1],window).mean(axis=-1))
+ return rv,x[window:]
 def regimes(data,out):
  rows=[]
  for iid,s in data.items():
@@ -78,7 +84,9 @@ def regimes(data,out):
   for sid in np.unique(seg):
    z=x[seg==sid];w=63
    if len(z)<w+20:continue
-   rv=np.sqrt(sliding_window_view(z*z,w).mean(axis=-1));aligned=z[w-1:];cuts=np.quantile(rv,[.25,.75])
+   rv,aligned=_lagged_realized_volatility(z,w)
+   if len(rv)!=len(aligned):raise RuntimeError(f"Lagged volatility alignment failed for {iid}, segment {sid}")
+   cuts=np.quantile(rv,[.25,.75])
    for state,m in (("low",rv<=cuts[0]),("mid",(rv>cuts[0])&(rv<=cuts[1])),("high",rv>cuts[1])):
     v=aligned[m]
     if len(v)<20:continue
