@@ -8,8 +8,10 @@
 
 - **Data stages 1–3:** first-cycle cross-asset data acquisition, processing and point-in-time decision panel are complete and accepted.
 - **Stage 4 EDA:** closed as a descriptive pass. The modular EDA and human-readable reports are committed. This is not predictive validation, causal identification, a strategy or P&L.
-- **Stage 5:** the research roadmap is approved. No Stage 5 model experiment, statistical inference, OOS forecast test or backtest has started.
-- **Next action:** begin **Stage 0** of `docs/research/global_macro_trading/reports/eda/stage5_research_roadmap.md`: agree and freeze the common research protocol before any model test.
+- **Stage 5 roadmap:** approved; independent hypothesis pools remain separate.
+- **Stage 0:** closed 2026-12-11. The common protocol is `docs/research/global_macro_trading/STAGE_0_RESEARCH_PROTOCOL.md`.
+- **Stage 1:** started. First focus is user H3 plus Research Agent volatility forecasting. Initial task is to specify separate volatility-direction and volatility-level targets before implementation.
+- No Stage 1 model experiment, statistical inference or OOS forecast test has started.
 - Do not repeat accepted data audits or EDA without a concrete material defect.
 
 ## Independent hypothesis pools

@@ -1056,3 +1056,13 @@ Claude's highlighted concepts were C2, C3 and C1. It also identified C2/C4/C5/C9
 The document is conceptual only. Claude reports that it did not open `stage5_hypothesis_map.md`, did not run calculations/tests/models, and used the EDA reports and repository context as its basis. Its ten concepts are preserved separately and do not replace the Research Agent's six-hypothesis map.
 
 User explicitly requested a long dialogue with ChatGPT to formulate a separate authorial model-hypothesis pool. This is not authorization to audit, rank, merge or implement either independent pool. After the dialogue, restore the checkpoint with Stage 4 EDA closed, both independent pools intact, and Stage 5 still unimplemented/unapproved. No further plan is being made in this entry.
+
+
+
+## 2026-12-11 — Stage 0 protocol approved and closed; Stage 1 opened
+
+Пользователь согласовал единый протокол Stage 0. Зафиксированы горизонты H1/H5/H20/H60; targets и определение направления через знак будущей доходности; отдельная нейтральная зона как robustness; запрет SMA/EMA цены и традиционных TA-индикаторов; разрешение линейной регрессии цены, R², ARIMA и обоснованных статистических/Data Science/ML-признаков; обязательные релевантные baseline; хронологическая walk-forward OOS-валидация; purge/embargo для пересекающихся target intervals; метрики под тип задачи; доверительные интервалы и bootstrap с учётом временной зависимости; обязательная поправка на множественные проверки (Holm-Bonferroni для подтверждающих семейств, Benjamini-Hochberg для исследовательского FDR); проверка устойчивости по рыночным состояниям; заранее фиксируемые pass/kill thresholds; статусы Survived / Conditionally Survived / Killed.
+
+Для alpha-гипотез до Selector/Sizing портфельные метрики не применяются. Risk Module выделен в отдельный контур: MDD лучше бенчмарка, критический уровень просадки оценивается через маржинальные требования фьючерса Сбера, Margin Call в тестовом сценарии означает провал; обязательны генеративные тесты; сравнение с Buy & Hold и с той же базовой стратегией без Risk Module. Универсальная базовая стратегия не назначается: RS и Momentum20 не утверждены. Детали окон, конкретных тестов, генераторов и точного маржинального расчёта фиксируются до соответствующих экспериментов.
+
+Спецификация: `docs/research/global_macro_trading/STAGE_0_RESEARCH_PROTOCOL.md`. Stage 0 закрыт. Stage 1 начат с пользовательской H3 и гипотезы Research Agent по прогнозированию волатильности. Первый шаг — определить раздельные targets/постановки для (а) направления изменения волатильности и (б) уровня/масштаба волатильности. Никакие модели и OOS-тесты ещё не запускались.
