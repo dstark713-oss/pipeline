@@ -44,7 +44,7 @@ def run(input_dir=DEFAULT_INPUT, report=DEFAULT_REPORT):
         "Generated UTC: " + datetime.now(timezone.utc).isoformat(), "",
         "Automated descriptive navigation aid. Not inference, alpha validation or causality. Correlations are unadjusted for multiple testing and temporal dependence.", "",
         "## Coverage", "",
-        f"Series: {len(dist)}; cross-asset rows: {len(cross)}; lead/lag rows: {len(lag)}.", "",
+        f"Priced/market series: {len(dist)} (volume-proxy instruments are intentionally excluded); cross-asset rows: {len(cross)}; lead/lag rows: {len(lag)}.", "",
         mdtable(["Instrument","Group","N","First","Last","Mean","SD","Skew","Ex.kurtosis","Positive"],
             [[r.get("instrument"),r.get("group"),r.get("n"),tmap.get(r.get("instrument"),{}).get("first","NA"),tmap.get(r.get("instrument"),{}).get("last","NA"),f(val(r,"mean"),6),f(val(r,"std"),6),f(val(r,"skew")),f(val(r,"excess_kurtosis")),f(val(r,"positive"),3)] for r in sorted(dist,key=lambda z:z.get("instrument",""))]), "",
         "## Distribution / tails", "",
@@ -66,9 +66,9 @@ def run(input_dir=DEFAULT_INPUT, report=DEFAULT_REPORT):
     lines += [
         mdtable(["Instrument","N","SD1","SD2","Ratio","Mean1","Mean2"],
             [[r.get("instrument"),r.get("n"),f(val(r,"std_first_half"),6),f(val(r,"std_second_half"),6),f(q,2),f(val(r,"mean_first_half"),6),f(val(r,"mean_second_half"),6)] for r,q in ratios[:15]]), "",
-        "Rolling volatility (overlapping windows are dependent):", "",
+        "Rolling volatility (overlapping windows are dependent; Segment is the processed continuity segment):", "",
         mdtable(["Instrument","Segment","Window","Windows","Median","q10","q90","Max"],
-            [[r.get("instrument"),r.get("segment"),r.get("window"),r.get("n_windows"),f(val(r,"median"),6),f(val(r,"q10"),6),f(val(r,"q90"),6),f(val(r,"max"),6)] for r in sorted([x for x in rolling if x.get("metric")=="volatility"],key=lambda x:(x.get("instrument",""),int(x.get("window",0))))]), "",
+            [[r.get("instrument"),r.get("segment"),r.get("window"),r.get("n_windows"),f(val(r,"median"),6),f(val(r,"q10"),6),f(val(r,"q90"),6),f(val(r,"max"),6)] for r in sorted([x for x in rolling if x.get("metric")=="volatility"],key=lambda x:(x.get("instrument",""),int(x.get("segment",0)),int(x.get("window",0))))]), "",
         "## Serial dependence", "",
         "Largest absolute return ACF:", "",
         mdtable(["Instrument","Lag","N","ACF"],[[r.get("instrument"),r.get("lag"),r.get("n_pairs"),f(val(r,"acf"))] for r in ranked([x for x in acf if x.get("transform")=="return"],"acf",20)]), "",
@@ -95,7 +95,7 @@ def run(input_dir=DEFAULT_INPUT, report=DEFAULT_REPORT):
         "Lag is successive common observations, not a universal session/calendar duration. Extensive pair/lags search means these are exploratory candidates only.", "",
         mdtable(["Direction","Lag","N","Pearson","Spearman"],[[r.get("direction"),r.get("lag_common_observations"),r.get("n"),f(val(r,"pearson")),f(val(r,"spearman"))] for r in ranked(lag,"spearman",35)]), "",
         "## Volatility-state contrasts", "",
-        "Full-sample retrospective states, not PIT thresholds. High-minus-low SD contrasts by segment:", ""
+        "Volatility state for return t uses only the preceding 63 returns; the return being classified is excluded. Quantile thresholds are full-sample retrospective within each continuity segment, not PIT thresholds. High-minus-low SD contrasts by segment:", ""
     ]
     grouped = defaultdict(dict)
     for r in states:
