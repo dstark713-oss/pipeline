@@ -23,14 +23,14 @@ def load(path):
  data={}
  for iid,rs in grouped.items():
   u=[r for r in rs if r["status"]=="USABLE" and r["close"] is not None];cl=np.asarray([r["close"] for r in u],float);dt=np.asarray([r["observation_date"] for r in u],dtype="datetime64[D]");sg=np.asarray([r["continuity_segment"] for r in u],int)
-  if iid in VOLUME or len(cl)<2: ret=np.array([]);rd=np.array([],dtype="datetime64[D]");rseg=np.array([],int)
+  if iid in VOLUME or len(cl)<2: ret=np.array([]);rd=np.array([],dtype="datetime64[D]");rstart=np.array([],dtype="datetime64[D]");rseg=np.array([],int)
   else:
    ok=sg[1:]==sg[:-1]
    if iid in YIELDS: rawret=(cl[1:]-cl[:-1])*10.
    else:
     ok &= (cl[1:]>0)&(cl[:-1]>0);rawret=np.full(len(cl)-1,np.nan);p=(cl[1:]>0)&(cl[:-1]>0);rawret[p]=np.log(cl[1:][p]/cl[:-1][p])
-   ret=rawret[ok];rd=dt[1:][ok];rseg=sg[1:][ok]
-  data[iid]={"id":iid,"group":GROUP.get(iid,"unclassified"),"description":ins.get(iid,{}).get("description",""),"dates":dt,"closes":cl,"segments":sg,"returns":ret,"return_dates":rd,"return_segments":rseg,"series_type":"yield_change_bps" if iid in YIELDS else "log_return"}
+   ret=rawret[ok];rd=dt[1:][ok];rstart=dt[:-1][ok];rseg=sg[1:][ok]
+  data[iid]={"id":iid,"group":GROUP.get(iid,"unclassified"),"description":ins.get(iid,{}).get("description",""),"dates":dt,"closes":cl,"segments":sg,"returns":ret,"return_dates":rd,"return_start_dates":rstart,"return_segments":rseg,"series_type":"yield_change_bps" if iid in YIELDS else "log_return"}
  return meta,data
 def corr(x,y):
  x=np.asarray(x,float);y=np.asarray(y,float);ok=np.isfinite(x)&np.isfinite(y);x=x[ok];y=y[ok]
