@@ -9,7 +9,7 @@ def distribution(data,out):
   x=s["returns"];n=len(x)
   if s["group"]=="volume_proxy" or n<3:continue
   sd=np.std(x,ddof=1);z=x-x.mean();q=np.quantile(x,[.001,.01,.05,.25,.5,.75,.95,.99,.999])
- rows.append(dict(instrument=iid,group=s["group"],type=s["series_type"],n=n,mean=x.mean(),median=np.median(x),std=sd,skew=np.mean(z**3)/(np.std(x)**3) if sd else None,excess_kurtosis=np.mean(z**4)/(np.std(x)**4)-3 if sd else None,min=x.min(),max=x.max(),positive=np.mean(x>0),negative=np.mean(x<0),q001=q[0],q01=q[1],q05=q[2],q25=q[3],q50=q[4],q75=q[5],q95=q[6],q99=q[7],q999=q[8],abs_gt_3sd=np.mean(np.abs(x)>3*sd) if sd else 0))
+  rows.append(dict(instrument=iid,group=s["group"],type=s["series_type"],n=n,mean=x.mean(),median=np.median(x),std=sd,skew=np.mean(z**3)/(np.std(x)**3) if sd else None,excess_kurtosis=np.mean(z**4)/(np.std(x)**4)-3 if sd else None,min=x.min(),max=x.max(),positive=np.mean(x>0),negative=np.mean(x<0),q001=q[0],q01=q[1],q05=q[2],q25=q[3],q50=q[4],q75=q[5],q95=q[6],q99=q[7],q999=q[8],abs_gt_3sd=np.mean(np.abs(x)>3*sd) if sd else 0))
  write(out/"distribution.csv",rows);return rows
 def temporal(data,out):
  rows=[];roll=[]
