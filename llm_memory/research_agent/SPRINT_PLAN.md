@@ -123,3 +123,8 @@ Next implementation: one modular EDA package under scripts/global_macro_research
 EDA describes distributional, temporal, dependence, volatility/risk, cross-asset, lead/lag, regime and conditional properties to inform plausible model families, feature constructions and falsifiable follow-up questions. It is not a momentum-only investigation, broad parameter search, signal ranking, mass significance testing, or strategy validation.
 
 Exclude the information-structure block. Fundamental data are not used as features. Close-time/availability alignment is handled by decision-panel construction, not duplicated in EDA; only reopen if a concrete panel defect is demonstrated. Do not repeat closed Stage 1–3 audits without a material defect. User executes locally; only report success after actual outputs/logs are pushed.
+
+
+## 2026-12-10 — Implementation handoff
+
+The modular descriptive EDA package is committed on main. Pull and run the focused unittest module, then run `python -m scripts.global_macro_research.eda.run`. Inspect the Data Atlas plus seven machine CSV outputs. Do not treat generated retrospective associations as validated edge; only after user review should a compact falsifiable Stage-5 hypothesis backlog be prepared. No Risk-only stage and no old sequential EDA plan.
