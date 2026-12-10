@@ -506,3 +506,6 @@ Implemented package `scripts/global_macro_research/eda/` with six concurrent des
 The loader reads processed SQLite read-only and requires processing version 2026-12-09-fast-pass-v4. EDA does not require the decision panel or forward targets: it characterizes realized processed observation series. It excludes volume proxies from price-return blocks and has no fundamental/information features, p-values, model fit, signal selection, backtest or P&L.
 
 Code, README and smoke/unit tests were committed. **No tests or EDA calculations were executed by the assistant**: GitHub network cloning was unavailable in the runtime. User should pull, run focused tests, then run the module and inspect generated outputs. This implementation commit is not evidence that local runtime or dataset compatibility has passed.
+
+
+Implementation refinement: cross-asset matching was tightened to exact return interval (start close date AND end close date), rather than endpoint-date equality. Lead/lag runs over the intersection of exact interval keys and checks continuity-segment equality across lag endpoints.
