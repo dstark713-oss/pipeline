@@ -94,7 +94,7 @@ A user-run local execution is not an agent-run execution. Report exactly who ran
 
 The user may ask for direct implementation without a separate design phase; follow the explicit scope, but do not silently expand it.
 
-## Data and PIT invariants
+## Historical Russian-equity research invariants (separate track)
 
 The current research substrate is the MOEX adjusted daily history and daily-reconstructed PIT TOP50 panel.
 
@@ -231,3 +231,10 @@ Important scope facts:
 - The independent concept document does not supersede or modify the existing six-hypothesis Stage 5 map.
 - The user is now entering a long dialogue with ChatGPT to develop a separate **authorial hypothesis pool**. That dialogue is an active thinking/concept-development thread, not an approved Stage 5 implementation or test plan. Do not prematurely rank, merge, audit, code or schedule the pools.
 - After that dialogue, restore this exact research checkpoint: Stage 4 EDA remains closed; the original six-hypothesis map and Claude's ten-concept document both remain preserved as independent inputs; no Stage 5 hypothesis has been approved for implementation and no Stage 5 experiment has started. Resume without asking the user to reconstruct the context.
+
+
+## Current Global Macro research data contract
+
+The active research substrate is the first-cycle cross-asset daily dataset and point-in-time decision panel documented in `docs/research/global_macro_trading/`. It contains 10 tradable research instruments (IMOEX, RGBI, CNY/RUB, S&P 500, Nasdaq 100, BTC, ETH, Brent, Gold, Copper), five context markers (VIX, DXY, US10Y, US5Y, US13W) and two volume-only MOEX proxies (CNYRUBF, IMOEXF).
+
+The historical MOEX adjusted-price/PIT TOP50 rules below apply to the separate Russian-equity stock-selection track. They must not be mistaken for the current Global Macro dataset specification. The active program's timing, instrument and processing rules are maintained in `docs/research/global_macro_trading/README.md`, `PROCESS.md` and the canonical reports.
