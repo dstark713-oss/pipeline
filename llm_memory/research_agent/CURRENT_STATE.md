@@ -1,5 +1,20 @@
 # Current Research State
 
+## Active global macro research state — 2026-12-10
+
+**This is the current state of the global macro research program and supersedes older global-macro next-action notes below.** Other research tracks in this file remain separate.
+
+- **Stage 4 EDA: CLOSED / reviewed as descriptive research.** The modular EDA package and user-generated reports are in `scripts/global_macro_research/eda/` and `docs/research/global_macro_trading/reports/eda/`.
+- Canonical reports: `eda_atlas.md`, `eda_for_review.md`. Full human-readable interpretation has been copied into `docs/research/global_macro_trading/JOURNAL.md`.
+- EDA covered distributions/tails, temporal behavior, serial dependence, exact-interval cross-asset dependence, lead/lag and lagged-volatility-state contrasts. Findings are descriptive only; no predictive validation, causal identification, p-values, independent holdout, fitted strategy or P&L.
+- Volatility-state alignment was corrected: state for return t uses only the prior 63 returns, excluding return t itself. A regression test was added. Assistant did not run local tests; no passing test suite is claimed.
+- **Stage 5 hypothesis map drafted:** `docs/research/global_macro_trading/reports/eda/stage5_hypothesis_map.md`.
+- Six candidates: (1) realized-volatility forecasting (EWMA/HAR-RV/GARCH benchmark family); (2) cross-market information transmission into IMOEX/RGBI; (3) conditional cross-asset covariance/dependence; (4) commodity-to-IMOEX transmission; (5) CNY/RUB medium-horizon persistence; (6) VIX/US13W as state markers.
+- Suggested first batch is H1 volatility forecasting + H2 cross-market transmission, with separate target definitions, metrics and reports. This is a Research Agent recommendation only. **Await user selection before implementing Stage 5.**
+- Do not turn the RGBI rank-vs-Pearson anomaly into ordinary momentum without separate distribution/outlier/time-stability diagnosis.
+- Keep the agreed date-based daily-bar simplification and Yahoo vendor-continuous commodity caveat explicit. Do not reopen completed data audits absent a concrete material defect.
+
+
 **As of:** 2026-12-10
 
 ## Active checkpoint: H4/H5/H6 combined hypothesis pass (2026-12-09)
