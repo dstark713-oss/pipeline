@@ -1,103 +1,79 @@
 # Pipeline
 
-Research and data infrastructure for quantitative and data-science research. The current implemented data foundation is focused on Russian equities and MOEX ISS; the longer-term research direction is global macroeconomics and cross-asset market relationships.
+**Pipeline is a quantitative research project focused on a Global Macro Tool.** Its purpose is to study decision-useful opportunities across global markets and asset classes, then build a research tool that produces transparent recommendations and maintains its own virtual portfolio.
 
-The repository separates data acquisition, dataset construction, research experiments, and agent context. It is not a monolithic trading bot or an autonomous execution system.
+This is not a Russian-stock-picking project anymore. Earlier Russian-equity research infrastructure remains in the repository as a separate, preserved track, not the primary direction of current development.
 
-## Current implementation
+## Current project status (2026-12-11)
 
-- Historical Russian-equity universe and MOEX ISS data collection.
-- Incremental daily market-data refresh.
-- Adjusted datasets and point-in-time TOP50 equity panel.
-- Reproducible statistical and machine-learning research experiments.
-- Research-agent memory and methodology under `llm_memory/research_agent/`.
-- Portfolio-management agent context under `llm_memory/meta_agent/`.
+- **Data stages 1–3:** first-cycle cross-asset data acquisition, processing and point-in-time decision panel are complete and accepted.
+- **Stage 4 EDA:** broad descriptive EDA is complete and closed. It is not predictive validation, causal identification, a strategy or P&L.
+- **Stage 5:** independent hypothesis pools are documented and the research roadmap is approved.
+- **Next action:** Stage 0 of the Stage 5 roadmap, freeze the common research protocol before testing hypotheses.
+- **Not started:** Stage 5 model experiments, OOS inference, strategy backtests and the assembled Global Macro Tool.
 
-The current MOEX data foundation is a concrete implemented capability, not a claim that global macro or multi-asset data infrastructure already exists.
+Canonical status: [Research Agent current state](llm_memory/research_agent/CURRENT_STATE.md). Roadmap: [Stage 5 research roadmap](docs/research/global_macro_trading/reports/eda/stage5_research_roadmap.md).
 
-## Strategic research direction
+## First-cycle Global Macro universe
 
-The longer-term research universe is global macroeconomics and global financial markets. The core interest is the transmission of macroeconomic and market impulses across rates, FX, equities, commodities, volatility, regions, sectors, and individual instruments.
+The decision panel contains 17 series:
 
-Russia is one regional component of the global system, not the center of the intended research framework.
+**10 tradable research instruments:** IMOEX, RGBI, CNY/RUB, S&P 500, Nasdaq 100, BTC, ETH, Brent, Gold, Copper.
 
-The current repository does not yet implement this global research scope. New data sources, asset coverage, methods, and experiments require separate research design and approval.
+**5 non-tradable context markers:** VIX, DXY, US10Y, US5Y, US13W.
 
-## Portfolio mandate
+**2 volume-only proxies:** CNYRUBF and IMOEXF. They are not price instruments.
 
-The Portfolio Management Agent operates in the current chat; GitHub stores persistent context and decisions.
+Spot and index series are research proxies for market behavior. This is cross-asset predictive research, not derivatives arbitrage. Brent, Gold and Copper retain the explicit Yahoo vendor-continuous-series limitation; results do not establish same-contract futures returns or executable futures P&L.
 
-- **Investing:** Russian-market spot instruments only — stocks, bonds, and exchange-traded funds.
-- **Trading:** futures only; the underlying market may be global.
-- **Options:** an area of secondary interest, not a current requirement.
-- **Holding horizon:** typically several days to several months.
-- **No fixed capital split** between investing and trading.
-- Futures trading is quantitative by default; narrative-driven futures trades are exceptional.
-- No ML tools are currently available to the Portfolio Management Agent.
-- The user approves portfolio changes and manually places orders. No autonomous execution.
-- Do not revive the retired LLM discretionary-trading ensemble or assign models roles as discretionary traders.
+## Intended tool architecture
 
-See [Meta-Agent current state](llm_memory/meta_agent/CURRENT_STATE.md), [role and rules](llm_memory/meta_agent/ROLE_AND_RULES.md), and [project roadmap](docs/PROJECT_ROADMAP.md).
+Independent H-modules produce standardized outputs. A Selector evaluates conditional usefulness, redundancy, conflicts and reliability. A separate Sizing & Portfolio layer forms a target **virtual** portfolio using forecasts, risk, covariance, turnover and constraints.
 
-## Repository layout
+- The virtual portfolio belongs to the tool and need not match the user's real portfolio.
+- No broker API, automated order placement or real-account management.
+- Execution costs and slippage are modeled during research and evaluation only.
+- Real portfolio decisions and execution remain under the user's control.
+
+See the [user-authored Global Macro Tool architecture](docs/research/global_macro_trading/reports/eda/user_authored_architecture.md).
+
+## Repository map
 
 ```text
 pipeline/
-├── data/                         # local datasets and databases; never commit
-├── scripts/
-│   ├── dataset/                  # raw collection, refresh, and dataset building
-│   ├── tools/                    # command-line entry points and utilities
-│   └── experiments/              # isolated research experiments
-├── docs/                         # project documentation
-└── llm_memory/                   # concise context for research/work agents
+├── scripts/global_macro_research/   # current cross-asset data, panel and EDA code
+├── docs/research/global_macro_trading/ # current program docs, journal and evidence
+├── llm_memory/research_agent/       # compact agent context and current checkpoint
+├── scripts/tools/01_rs_ru_stocks/   # earlier Russian-equity signal tool, separate track
+├── docs/portfolio/                  # real-portfolio research/decision records
+└── data/                            # local datasets and databases; not committed
 ```
 
-Experiment outputs, downloaded data, SQLite databases, Parquet files, logs, caches, API responses, and other generated artifacts belong in local data/output locations and must remain out of Git.
+## Source of truth and evidence rules
 
-## Data principles
+- The active Global Macro program is documented under `docs/research/global_macro_trading/`.
+- Current operating context is in `llm_memory/research_agent/`; detailed chronology belongs in the research journal.
+- Code and committed reports establish what exists in the repository, not that a local run succeeded.
+- Distinguish committed, user-run, reviewed, runtime-verified and hypothetical results.
+- Do not claim tests passed or experiments ran unless actual output was observed.
+- Preserve independent hypothesis pools. Similar themes do not authorize silently merging them.
 
-- Keep source collection, transformations, and analytical panels as separate stages.
-- Retain source identifiers such as SECID and BOARDID, trading dates, and source metadata.
-- Make collection and refresh operations resumable and safe to rerun.
-- Treat the original provider as the source of truth for downloaded observations.
-- Keep refresh behavior explicit and deterministic; do not silently introduce forward-filling or synthetic observations.
-- Preserve metadata and logs needed to assess collection coverage and failures.
-- Never commit raw databases, Parquet datasets, API responses/caches, or generated experiment outputs.
+## Separate preserved tracks
 
-## Existing research tracks
+The repository retains earlier Russian-equity feature research, stock-selection experiments and portfolio records. These remain useful as prior work and independent tools, but are not the current primary Global Macro roadmap. `docs/global_macro_research/` contains older Russian-equity fundamental research; the active cross-asset quantitative program is `docs/research/global_macro_trading/`.
 
-### ML Direction Prediction
+## Data and reproducibility
 
-The repository contains a feature-research program using daily OHLCV data from the Russian-equity panel as a practical domain for developing statistical learning and time-series analysis skills.
-
-Current task definition:
-- Historical point-in-time TOP50 Russian equities.
-- Five-session prediction horizon.
-- Binary target: adjusted Close at signal date (t) versus adjusted Close at (t+5).
-- Features use information available no later than the close of (t).
-- Planned final evaluation: expanding-window walk-forward validation, initial three-year training window, monthly retraining, and purging of training labels that extend beyond the training cutoff.
-
-Feature research is conducted one family at a time. Individual IC is a diagnostic, not an automatic feature-selection rule. Coverage, temporal stability, redundancy, and conditional information matter.
-
-Completed feature-research stages:
-- Log Returns: base representation.
-- Rolling Statistical Moments: 16 candidates across four statistics and four windows; **closed on 2026-11-25** by explicit user decision. Do not reopen without a concrete new reason or user request.
-
-The ML research track follows a DS-first approach. Trader-style technical indicators and price-action heuristics are excluded. Its current status and boundaries are maintained in [Research Agent memory](llm_memory/research_agent/06_ML_DIRECTION_FEATURE_RESEARCH.md).
+- Keep raw source data immutable and separate from processed research data.
+- Preserve timestamps, availability assumptions, source identifiers and transformation lineage.
+- Never forward-fill missing prices or invent synthetic observations.
+- Keep large raw/processed databases, Parquet files, caches and machine run outputs local and out of Git.
+- Commit code, tests, schemas, configurations and compact human-readable evidence.
 
 ## Running locally
 
-Run commands from the repository root using the project's configured Python environment. For example:
+Use the repository's configured Python environment from the repository root. Each active module has its own README and tests. Do not rerun historical audits or completed EDA stages without a concrete reason.
 
-```powershell
-python scripts/tools/00_refresh_ds.py
-```
+## Research discipline
 
-Individual experiment READMEs document their own commands, inputs, parameters, and outputs.
-
-## Reproducibility
-
-- Record assumptions before execution.
-- Keep feature definitions, target construction, universe rules, and evaluation protocols explicit.
-- Respect project-specific evaluation firewalls.
-- Do not claim a local experiment or refresh succeeded unless execution output confirms it.
+Freeze the question, target, horizon, baselines, validation scheme and decision criteria before running a test. Preserve negative results. A descriptive association is not a forecast; a forecast is not a strategy; a backtest is not live performance.
