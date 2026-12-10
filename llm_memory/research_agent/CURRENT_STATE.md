@@ -10,7 +10,10 @@
 - **Stage 4 EDA:** closed as a descriptive pass. The modular EDA and human-readable reports are committed. This is not predictive validation, causal identification, a strategy or P&L.
 - **Stage 5 roadmap:** approved; independent hypothesis pools remain separate.
 - **Stage 0:** closed 2026-12-11. The common protocol is `docs/research/global_macro_trading/STAGE_0_RESEARCH_PROTOCOL.md`.
-- **Stage 1:** started. First focus is user H3 plus Research Agent volatility forecasting. Initial task is to specify separate volatility-direction and volatility-level targets before implementation.
+- **Stage 1:** active; H3 volatility design is in progress for all ten tradable instruments and H5/H20.
+- H3 is split into (A) probability of volatility increase versus a matched trailing window and (B) quantitative forecast of future realized variance proxy.
+- Proposed first-pass models: logistic regression for H3-A; EWMA baseline, HAR-RV-style regression and GARCH(1,1) benchmark for H3-B. Per-instrument/per-horizon evaluation is proposed.
+- Design draft: `docs/research/global_macro_trading/reports/eda/stage1_h3_volatility_design.md`. Open design choices must be closed before model implementation.
 - No Stage 1 model experiment, statistical inference or OOS forecast test has started.
 - Do not repeat accepted data audits or EDA without a concrete material defect.
 
