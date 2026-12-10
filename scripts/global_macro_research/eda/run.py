@@ -42,7 +42,7 @@ def run(db=DB_DEFAULT,out=OUT_DEFAULT,report=REPORT_DEFAULT):
  "","## Boundaries and caveats","",
  "- No p-values, multiple-testing correction, holdout, causality claims, fitted models, trading signals, backtests or P&L.",
  "- Return series are constructed only within processed continuity segments; rolling windows and autocorrelation do not bridge masked/broken chains.",
- "- Cross-asset matches use identical observation dates and never forward-fill stale closes. This does not certify intraday close ordering; that is the upstream decision-panel timing convention.",
+ "- Cross-asset matches require identical return start/end intervals and never forward-fill stale closes. This does not certify intraday close ordering; that is the upstream decision-panel timing convention.",
  "- Lead/lag lags are successive common observed dates, not universal exchange sessions or calendar-day durations.",
  "- Regime cutoffs use full-sample quantiles for descriptive visualization only; not deployable PIT thresholds.",
  "- Commodity continuous series retain VENDOR_CONTINUOUS_ASSUMPTION, not verified same-contract returns.",
