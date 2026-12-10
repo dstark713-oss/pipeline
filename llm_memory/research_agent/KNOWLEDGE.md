@@ -1,8 +1,8 @@
-# Reusable Research Knowledge
+# Reusable Research Knowledge — Russian Equities Track
 
 **Last consolidated:** 2026-12-06
 
-This file contains short reusable conclusions. The detailed chronology and numbers are in [docs/research/RESEARCH_JOURNAL.md](../../docs/research/RESEARCH_JOURNAL.md), with canonical reports linked there.
+This file contains reusable conclusions from the separate Russian-equity stock-selection research track. These findings are not results of the current Global Macro program. The detailed chronology and numbers are in [docs/research/RESEARCH_JOURNAL.md](../../docs/research/RESEARCH_JOURNAL.md), with canonical reports linked there.
 
 ## Market/data properties
 
