@@ -205,3 +205,29 @@ Do not turn RGBI's rank-vs-Pearson anomaly into a standard momentum hypothesis. 
 - Stage 5 code, tests, statistical inference, OOS forecast checks and backtests: **not started**.
 - No local EDA or unit-test runtime is claimed by the assistant. Reports were user-generated and reviewed from GitHub; code/test changes were inspected, but no successful test log was observed.
 - Preserve the accepted daily-bar date-grid simplification and vendor continuous commodity-series caveat. Do not silently convert either into a blocker or claim exact intraday availability.
+
+
+## 2026-12-10 — Claude independent concept generation; authorial hypothesis dialogue checkpoint
+
+Claude's independent concept document is committed at `docs/research/global_macro_trading/reports/eda/claude_independent_hypotheses.md`. It was read as a separate concept pool, not as an audit or replacement of the Research Agent's six-hypothesis map.
+
+Claude generated ten concepts:
+- **C1 — Speed of information absorption:** decompose Russian-market daily moves into overnight gap and intraday drift to distinguish true delayed transmission from close-time/calendar effects. Requires usable, unmasked OHLC.
+- **C2 — Shock composition:** classify joint equity/rate moves by sign (equities up/down × yields up/down), then study cross-asset responses and changes in equity-bond dependence. This models the type/composition of shock, not simply volatility level.
+- **C3 — Russian asset channels:** decompose nominal RUB returns of IMOEX/RGBI into CNY-denominated component and CNY/RUB currency component; study which channel carries external relationships and how exposures shift. CNY is an imperfect hard-currency proxy; USD/RUB is absent.
+- **C4 — Drift versus jumps:** two-part/event-intensity models for ordinary small moves versus rare large events in RGBI, CNY/RUB and IMOEX. Effective event count is small and may be dominated by a few episodes.
+- **C5 — Joint tails / contagion:** test whether joint extremes exceed a heteroskedasticity-adjusted constant-dependence null and whether joint events cluster. Tail-event sample is limited.
+- **C6 — Attention threshold / nonlinear transmission:** test whether cross-market transmission is nonlinear and activates beyond a pre-specified normalized shock size, rather than relying on selected high/low conditional correlations.
+- **C7 — Crypto weekend thermometer:** use 24/7 BTC/ETH weekend moves to explain Monday reactions in markets closed over the weekend; sample size is limited.
+- **C8 — Event time:** model risk and transmission relative to known event calendars (FOMC, CPI, NFP, CBR, OPEC+ and expiries). Requires a timestamped event calendar not currently in the dataset.
+- **C9 — Factor/residual coordinate system:** compare predictability of common risk-factor and idiosyncratic return components with raw returns; requires a pre-defined, point-in-time factor decomposition.
+- **C10 — Cross-sectional Russian equity response to global shocks:** use PIT TOP50 stock exposures to global shocks to explain relative returns, rather than only aggregate IMOEX. Requires joining the existing PIT equity panel with macro shocks and controlling market exposure.
+
+Claude's three highlighted concepts: C2 shock composition, C3 Russian asset channels, C1 gap-versus-intraday absorption. Paradigm shifts highlighted: shock-composition states (C2), event-process modeling (C4/C5), factor/residual coordinate system (C9), and channel decomposition (C3).
+
+Important scope facts:
+- Claude states it read EDA atlas/digest, journal, context, part of current state and decision-panel builder; it did **not** open `stage5_hypothesis_map.md`. It knew the existing candidate themes from the journal and marked overlaps in its own document.
+- Claude did not run calculations, tests or models. Its concepts are proposals, not evidence.
+- The independent concept document does not supersede or modify the existing six-hypothesis Stage 5 map.
+- The user is now entering a long dialogue with ChatGPT to develop a separate **authorial hypothesis pool**. That dialogue is an active thinking/concept-development thread, not an approved Stage 5 implementation or test plan. Do not prematurely rank, merge, audit, code or schedule the pools.
+- After that dialogue, restore this exact research checkpoint: Stage 4 EDA remains closed; the original six-hypothesis map and Claude's ten-concept document both remain preserved as independent inputs; no Stage 5 hypothesis has been approved for implementation and no Stage 5 experiment has started. Resume without asking the user to reconstruct the context.
