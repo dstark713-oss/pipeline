@@ -8,7 +8,7 @@ from eda.modules import distribution,temporal,dependence,regimes
 class EDATests(unittest.TestCase):
  def sample(self):
   x=np.sin(np.arange(400)/13)+np.arange(400)*.001
-  return {"TEST":{"id":"TEST","group":"asset","series_type":"log_return","returns":x,"return_dates":np.arange(400).astype("datetime64[D]"),"return_segments":np.zeros(400,int),"dates":np.array([]),"closes":np.array([]),"segments":np.array([])}}
+  return {"TEST":{"id":"TEST","group":"asset","series_type":"log_return","returns":x,"return_dates":np.arange(400).astype("datetime64[D]"),"return_start_dates":(np.arange(400)-1).astype("datetime64[D]"),"return_segments":np.zeros(400,int),"dates":np.array([]),"closes":np.array([]),"segments":np.array([])}}
  def test_correlation_helpers(self):
   x=np.arange(20,dtype=float);self.assertAlmostEqual(corr(x,x),1);self.assertAlmostEqual(rho(x,x),1)
  def test_modules_emit_and_respect_segmented_input(self):
