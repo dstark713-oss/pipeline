@@ -58,6 +58,23 @@ class LogRegResearchTests(unittest.TestCase):
         self.assertAlmostEqual(row.log_rv_20, row2.log_rv_20)
         self.assertNotEqual(row.target_5, row2.target_5)
 
+    def test_stale_calendar_decisions_are_deduplicated_by_last_known_close(self):
+        series, dates = self.make_series()
+        iid = ASSET_IDS[1]
+        original = series[iid]
+        take = np.arange(0, len(original.dates), 3)
+        sparse_dates = original.dates[take]
+        sparse_closes = original.closes[take]
+        sparse_returns = np.full(len(take), np.nan)
+        sparse_returns[1:] = np.log(sparse_closes[1:] / sparse_closes[:-1])
+        series[iid] = InstrumentSeries(
+            iid, sparse_dates, sparse_closes, original.segments[take],
+            sparse_returns, original.statuses[take],
+        )
+        panel = build_feature_target_panel(series, dates)
+        sub = panel[panel.instrument_id == iid]
+        self.assertFalse(sub.source_close_date.duplicated().any())
+
     def test_continuity_break_invalidates_future_label(self):
         series, dates = self.make_series()
         iid = ASSET_IDS[0]

@@ -204,6 +204,13 @@ def build_feature_target_panel(
 
     panel = pd.DataFrame.from_records(records)
     panel["decision_date"] = pd.to_datetime(panel["decision_date"])
+    panel["source_close_date"] = pd.to_datetime(panel["source_close_date"])
+    # A market may be closed for several calendar decision dates. The same last-known
+    # close then produces an identical feature/target interval. Keep only the first
+    # decision state after each new close so stale repeats do not overweight that asset.
+    panel = panel.sort_values(["instrument_id", "decision_date"])
+    panel = panel.drop_duplicates(subset=["instrument_id", "source_close_date"], keep="first")
+    panel = panel.reset_index(drop=True)
     for h in HORIZONS:
         for col in (f"target_start_close_date_h{h}", f"target_end_close_date_h{h}"):
             panel[col] = pd.to_datetime(panel[col])
@@ -626,7 +633,7 @@ def run_experiment(
         "model": "L2 LogisticRegression, lbfgs, instrument one-hot, train-only StandardScaler",
         "C_grid": list(C_GRID), "class_weight": None,
         "target": "1 iff future sum of H squared daily log returns > trailing H sum; equality=0",
-        "decision_calendar": "union of observed dates across the ten tradable instruments",
+        "decision_calendar": "union of observed dates across the ten tradable instruments; repeated stale rows deduplicated by instrument and last-known close date, keeping the first decision state",
         "min_train_years": min_train_years, "rolling_years": rolling_years,
         "oos_fold": "monthly; refit monthly; expanding primary; rolling_5y robustness",
         "purge": "training target_end_close_date must be strictly before validation/test start date",
@@ -642,7 +649,7 @@ def run_experiment(
             "confusion counts", "positive rate", "10-bin calibration error",
             "mean forecast probability",
         ],
-        "uncertainty": f"{bootstrap_repetitions}-rep moving circular block bootstrap, 40 calendar decision dates per block",
+        "uncertainty": f"{bootstrap_repetitions}-rep moving circular block bootstrap, 40 decision-state dates per block",
         "multiple_testing": "circular-shift Spearman association permutation test on primary expanding/equal-weight forecasts; 499 permutations; Holm correction across the full 20 instrument-horizon family",
         "random_seed": 17,
         "sample_upper_bound_inclusive": metadata.get("sample_upper_bound_inclusive"),
