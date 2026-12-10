@@ -4,7 +4,7 @@ import numpy as np
 P=Path(__file__).resolve().parents[2]
 if str(P) not in sys.path:sys.path.insert(0,str(P))
 from eda.core import corr,rho
-from eda.modules import distribution,temporal,dependence,regimes
+from eda.modules import distribution,temporal,dependence,regimes,_lagged_realized_volatility
 class EDATests(unittest.TestCase):
  def sample(self):
   x=np.sin(np.arange(400)/13)+np.arange(400)*.001
@@ -21,6 +21,15 @@ class EDATests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    rows=distribution(s,Path(d))
    self.assertEqual({r["instrument"] for r in rows},{"TEST","TEST_2"})
+ def test_volatility_state_uses_only_prior_returns(self):
+  x=np.ones(70,dtype=float)*.01
+  x[-1]=1.0
+  rv,aligned=_lagged_realized_volatility(x,63)
+  self.assertEqual(len(rv),7)
+  self.assertEqual(len(aligned),7)
+  # The final shock is an outcome, not an input to its own state estimate.
+  self.assertAlmostEqual(rv[-1],.01)
+  self.assertEqual(aligned[-1],1.0)
  def test_segment_boundary_is_not_rolled_across(self):
   from numpy.lib.stride_tricks import sliding_window_view
   x=np.arange(8,dtype=float);seg=np.array([0,0,0,0,1,1,1,1])
