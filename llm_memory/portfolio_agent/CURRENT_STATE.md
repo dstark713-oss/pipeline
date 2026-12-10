@@ -1,6 +1,6 @@
 # Portfolio Management Agent — Current State
 
-Last updated: 2026-12-10 (PM speculative decision update)
+Last updated: 2026-12-10 (risk sizing and accepted trade decisions)
 
 ## 1. Mandate
 
@@ -46,22 +46,25 @@ Fast feedback applies to futures trades and trade series; investment theses use 
 
 ## 5. Latest portfolio and speculative decision — 2026-12-10
 
-The accepted investment sleeve for this checkpoint is:
-- **SBER 7.5%** (user-approved moderated size; the earlier 10.0% proposal was reduced; 5.0% in the prior state was an error)
-- TATN 5.0%
-- YDEX 2.5%
-- SBLB 5.0%
-- SBMM residual target 80.0%
+The accepted investment sleeve target following the user's latest approvals is:
+- **SBER 7.5%**
+- TATN 5.0% (hold, no add; reduction only if thesis/operational deterioration is confirmed)
+- YDEX 2.5% (add accepted, target remains 2.5% until updated valuation and broker holdings reconcile)
+- SBLB 2.5% (reduction accepted from previous 5.0% target)
+- SBMM residual 82.5%
 
-No investment-sleeve weights are changed by the speculative review. The latest known broker/holdings snapshot remains historical and unconfirmed: SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%; reconcile actual holdings and NAV before exact order sizing. The final target is SBER 7.5%, TATN 5.0%, YDEX 2.5%, SBLB 5.0%, SBMM 80.0%.
+Latest reported broker snapshot remains historical/unconfirmed: SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%; YDEX not recorded in that snapshot. Reconcile actual holdings and NAV before exact quantities. Target changes are decisions, not confirmation of fills.
 
-See `docs/portfolio/final_construction_2026-12-10.md` for the final target construction and complete decision tree. The earlier speculative review remains the source for the SIBN/DOMRF research rationale:
-- SIBN-3.27: conditional LONG candidate, proposed starter exposure 2.5% NAV gross notional.
-- DOMRF-3.27: 0% NAV notional; active watchlist, no trade.
-- Active futures exposure remains 0% until fresh execution-time quote/order book, broker margin, NAV and current positions are checked and the user approves manual execution.
+See `docs/portfolio/final_construction_2026-12-10.md` for the final target construction and complete decision tree. Latest user-approved speculative decisions and sizing proposal:
+- SIBN speculative LONG: close/realize profit; target 0% after manual execution.
+- ROSN LONG: 1.0% NAV gross notional starter, max 1.5% absent fresh evidence.
+- POSI LONG: 0.75% NAV gross notional starter, max 1.0% absent fresh evidence.
+- Aggregate speculative long futures overlay: 1.75% starter, 2.5% ceiling, gross notional not margin cash.
+- DOMRF: 0%, no trade.
+- User manually executes. Fresh quote, contract multiplier, NAV, broker GO, liquidity and margin buffer must be checked; no contract counts inferred without them.
 - The December 2026 contracts are not preferred for a multi-session position because they approach expiry; March 2027 series are the intended candidates.
 
-The 50% futures capital budget remains a budget, not a notional quota. The current proposed SIBN notional is deliberately small. Benchmark fitness is not certified: aligned NAV, external cash flows, futures positions and SBMX/SBMM total-return series are not available in the verified package.
+The 50% futures capital budget remains a budget, not a notional quota. Risk-sizing scenario ceilings and historical Russian crash corrections are documented in `docs/portfolio/risk_sizing_russian_crashes_2026-12-10.md`. Benchmark fitness is not certified: aligned NAV, external cash flows, futures positions and SBMX/SBMM total-return series are not available in the verified package.
 
 ## 5. Latest known holdings — not a live broker read
 
