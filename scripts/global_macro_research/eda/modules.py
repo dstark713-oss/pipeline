@@ -43,7 +43,7 @@ def dependence(data,out):
  write(out/"dependence.csv",rows);return rows
 def cross_asset(data,out):
  ids=[i for i,s in data.items() if s["group"]!="volume_proxy" and len(s["returns"])>=100]
- maps={i:{str(d):v for d,v in zip(data[i]["return_dates"],data[i]["returns"])} for i in ids};rows=[]
+ maps={i:{(str(st),str(en)):v for st,en,v in zip(data[i]["return_start_dates"],data[i]["return_dates"],data[i]["returns"])} for i in ids};rows=[]
  for ix,a in enumerate(ids):
   for b in ids[ix+1:]:
    days=sorted(set(maps[a])&set(maps[b]))
@@ -56,7 +56,7 @@ def cross_asset(data,out):
  write(out/"cross_asset.csv",rows);return rows
 def lead_lag(data,out):
  ids=[i for i,s in data.items() if s["group"]!="volume_proxy" and len(s["returns"])>=150]
- maps={i:{str(d):(v,int(seg)) for d,v,seg in zip(data[i]["return_dates"],data[i]["returns"],data[i]["return_segments"])} for i in ids};rows=[]
+ maps={i:{(str(st),str(en)):(v,int(seg)) for st,en,v,seg in zip(data[i]["return_start_dates"],data[i]["return_dates"],data[i]["returns"],data[i]["return_segments"])} for i in ids};rows=[]
  for ix,a in enumerate(ids):
   for b in ids[ix+1:]:
    days=sorted(set(maps[a])&set(maps[b]))
