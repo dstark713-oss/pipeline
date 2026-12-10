@@ -7,8 +7,9 @@
 - **Этапы 1–3:** загрузка, контроль качества, обработка и point-in-time decision panel выполнены для первого исследовательского цикла и приняты.
 - **Stage 4 EDA:** завершена и закрыта как описательный этап. Результаты не являются predictive validation, причинной идентификацией, стратегией или P&L.
 - **Stage 0:** единый исследовательский протокол согласован, сохранён в [STAGE_0_RESEARCH_PROTOCOL.md](STAGE_0_RESEARCH_PROTOCOL.md) и закрыт 2026-12-11.
-- **Stage 1:** в работе дизайн H3 по всем десяти торгуемым инструментам на H5/H20; отдельно проектируются классификация роста волатильности и количественный прогноз её уровня.
-- **Модельные эксперименты:** ещё не запускались; гипотезы не имеют OOS-подтверждения.
+- **Stage 1 / H3-A:** pooled Logistic Regression реализована для всех десяти инструментов на H5/H20. Код и тесты готовы; локальный прогон на пользовательской базе ожидается.
+- **H3-B:** дизайн количественного прогноза уровня волатильности остаётся отдельной следующей задачей.
+- **Реальные OOS-результаты:** отсутствуют. Синтетический smoke test проверяет только работоспособность конвейера и не является исследовательским свидетельством.
 - **Global Macro Tool:** архитектура верхнего уровня описана, сам инструмент ещё не собран.
 
 ## Канонические документы
@@ -18,7 +19,8 @@
 - [ARCHITECTURE.md](ARCHITECTURE.md) — архитектура исследовательского контура и технические контракты.
 - [JOURNAL.md](JOURNAL.md) — хронология решений, согласований, запусков и результатов.
 - [Stage 5 roadmap](reports/eda/stage5_research_roadmap.md) — утверждённая очередность исследования.
-- [H3 volatility design](reports/eda/stage1_h3_volatility_design.md) — текущий дизайн первого эксперимента Stage 1.
+- [H3 volatility design](reports/eda/stage1_h3_volatility_design.md) — спецификация H3-A и открытые вопросы H3-B.
+- [H3-A Logistic Regression modules](../../../scripts/global_macro_research/volatility/README.md) — запуск, выходные артефакты и тесты.
 - [Авторская архитектура Global Macro Tool](reports/eda/user_authored_architecture.md) — H-модули, Selector, Sizing и виртуальный портфель.
 - [Research Agent hypothesis map](reports/eda/stage5_hypothesis_map.md) — отдельный пул из шести кандидатов.
 - [Claude independent concepts](reports/eda/claude_independent_hypotheses.md) — независимый пул из десяти концепций.

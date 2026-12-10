@@ -1075,3 +1075,12 @@ User explicitly requested a long dialogue with ChatGPT to formulate a separate a
 H3 разделена на две самостоятельные задачи: (A) вероятность роста будущей реализованной дисперсии относительно сопоставимого trailing окна; (B) количественный прогноз будущей realized variance proxy. Дневные close-to-close данные не являются intraday realized volatility. Для H3-A предложена логистическая регрессия с train-only prevalence baseline и Brier/LogLoss как основными метриками. Для H3-B предложены EWMA baseline, HAR-RV-style regression и GARCH(1,1) benchmark с QLIKE как основной метрикой. Основной дизайн предлагает отдельную оценку по инструменту и горизонту, без предположения об общей модели для всех активов.
 
 Создан draft: `docs/research/global_macro_trading/reports/eda/stage1_h3_volatility_design.md`. В нём зафиксированы approved scope и предложенная постановка; открыты вопросы трансформации RV для HAR, multi-step aggregation, GARCH forecast, EWMA decay, walk-forward geometry, minimum sample, state diagnostics и pass thresholds. Эти вопросы нужно закрыть до заморозки протокола; реализация, обучение и OOS-тесты не запускались.
+
+
+## 2026-12-11 — H3-A pooled Logistic Regression implementation prepared
+
+Пользователь утвердил реализацию H3-A: pooled-first на десяти торгуемых инструментах; H5/H20; базовый набор признаков с опорой на EDA; Expanding Window основной и Rolling 5y robustness; equal_asset weighting основной и natural_rows robustness; идентификатор инструмента как категориальный признак. Для H3-A baseline-модель не используется по отдельному решению пользователя. Основные метрики — Brier Score и Log Loss; Balanced Accuracy/MCC, confusion matrix, ECE и доля классов — диагностика.
+
+Реализован переиспользуемый модуль scripts/global_macro_research/volatility/: построение PIT feature-target panel из close-path, pooled Logistic Regression, WF с purge по фактическому target-end date, сохранение OOS прогнозов/метрик/coverage/fold metadata в data/gm_dataset/h3_a_logreg/, отдельный скрипт-расшифровщик Markdown-отчёта в docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md.
+
+Тесты выполнены в изолированной среде ассистента: 5 unit tests passed; synthetic end-to-end smoke test построил 19,310 panel rows, 61,160 OOS prediction rows, 204 folds и 96 metric rows. Это подтверждает только работоспособность кода на синтетической базе. Реальная processed SQLite пользователя не запускалась, OOS-результатов по рынкам нет. Пользователь запускает локально, затем пушит результаты для анализа.

@@ -10,11 +10,12 @@
 - **Stage 4 EDA:** closed as a descriptive pass. The modular EDA and human-readable reports are committed. This is not predictive validation, causal identification, a strategy or P&L.
 - **Stage 5 roadmap:** approved; independent hypothesis pools remain separate.
 - **Stage 0:** closed 2026-12-11. The common protocol is `docs/research/global_macro_trading/STAGE_0_RESEARCH_PROTOCOL.md`.
-- **Stage 1:** active; H3 volatility design is in progress for all ten tradable instruments and H5/H20.
-- H3 is split into (A) probability of volatility increase versus a matched trailing window and (B) quantitative forecast of future realized variance proxy.
-- Proposed first-pass models: logistic regression for H3-A; EWMA baseline, HAR-RV-style regression and GARCH(1,1) benchmark for H3-B. Per-instrument/per-horizon evaluation is proposed.
-- Design draft: `docs/research/global_macro_trading/reports/eda/stage1_h3_volatility_design.md`. Open design choices must be closed before model implementation.
-- No Stage 1 model experiment, statistical inference or OOS forecast test has started.
+- **Stage 1:** active. H3-A pooled Logistic Regression code is implemented for all ten tradable instruments and H5/H20; user local run is pending.
+- H3 remains split into (A) probability of volatility increase versus a matched trailing window and (B) quantitative forecast of future realized variance proxy.
+- H3-A: one pooled Logistic Regression per horizon, instrument identity categorical, EDA-grounded base features, expanding primary / rolling 5y robustness, equal-asset training weights primary / natural-row robustness. No baseline model by explicit user decision. Brier and Log Loss primary; Balanced Accuracy/MCC and calibration diagnostics additional.
+- H3-B proposed families remain EWMA, HAR-RV-style regression and GARCH(1,1), with pooled-first design principle; H3-B design is not yet closed.
+- Design: `docs/research/global_macro_trading/reports/eda/stage1_h3_volatility_design.md`. Code: `scripts/global_macro_research/volatility/`.
+- Assistant-side verification: 5 unit tests passed and synthetic end-to-end smoke test passed. This is code verification only; the user's real processed SQLite has not been run, and there are no real OOS forecasts/results.
 - Do not repeat accepted data audits or EDA without a concrete material defect.
 
 ## Independent hypothesis pools

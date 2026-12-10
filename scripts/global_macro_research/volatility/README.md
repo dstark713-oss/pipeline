@@ -1,0 +1,41 @@
+# Volatility research modules
+
+Reusable components for Stage 1 volatility hypotheses. H3-A provides a pooled Logistic Regression walk-forward experiment; shared data, feature and validation utilities are kept in this package for later H3 modules.
+
+## H3-A: run
+
+From the repository root, with the processed SQLite database available locally:
+
+    python -m scripts.global_macro_research.volatility.logreg
+
+Optional arguments:
+
+    python -m scripts.global_macro_research.volatility.logreg --input-db data/gm_dataset/global_macro_processed.sqlite --output-dir data/gm_dataset/h3_a_logreg --min-train-years 3 --rolling-years 5 --bootstrap-repetitions 300
+
+The run writes machine-readable outputs to data/gm_dataset/h3_a_logreg/. It does not modify the source SQLite database.
+
+## Build the human-readable report
+
+After the experiment completes:
+
+    python -m scripts.global_macro_research.volatility.summarize_logreg
+
+This reads the CSV/JSON artifacts and writes docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md. It does not rerun training or alter machine outputs.
+
+## Tests
+
+    python -m unittest scripts.global_macro_research.volatility.tests.test_logreg -v
+
+## H3-A specification
+
+- Ten tradable instruments, pooled model per horizon (H5/H20).
+- Binary target: future H-observation sum of squared daily log returns is greater than the trailing H-observation sum; equality is class 0.
+- Features: absolute and squared latest return; log RV5/RV20/RV63; log RV5/RV20 and RV20/RV63 ratios.
+- Instrument identity is one-hot encoded. Numeric scaling and one-hot vocabulary are fit inside each training fold.
+- L2 Logistic Regression, LBFGS, C selected from {0.01, 0.1, 1, 10} using one contiguous last-three-month chronological validation block inside the initial pre-OOS expanding/equal-weight train. C is frozen for OOS and reused across robustness variants.
+- Expanding Window is primary; fixed five-year Rolling Window is robustness. Monthly OOS blocks and monthly refit.
+- Equal total training weight per instrument is primary; natural row weights are robustness.
+- No model baseline, as explicitly agreed for H3-A. Brier and Log Loss are primary metrics; Balanced Accuracy and MCC are diagnostics.
+- Training rows whose target interval reaches the validation/test start are purged.
+- Features require a complete 63-return history. No imputation: incomplete rows are retained in the feature/target panel with an explicit status and excluded from fitting.
+- Vendor continuous futures labels remain marked; they are not executable P&L.

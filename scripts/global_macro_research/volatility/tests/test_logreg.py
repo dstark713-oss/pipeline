@@ -1,0 +1,103 @@
+from __future__ import annotations
+
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from scripts.global_macro_research.volatility.logreg import (
+    ASSET_IDS, InstrumentSeries, _holm, _purged_training,
+    _sample_weights, build_feature_target_panel,
+)
+
+
+class LogRegResearchTests(unittest.TestCase):
+    def make_series(self, n=100):
+        dates = np.arange(
+            np.datetime64("2020-01-01"),
+            np.datetime64("2020-01-01") + np.timedelta64(n, "D"),
+        )
+        out = {}
+        for j, iid in enumerate(ASSET_IDS):
+            returns = np.full(n, np.nan)
+            returns[1:] = 0.001 * (j + 1)
+            closes = np.ones(n) * (100 + j)
+            for k in range(1, n):
+                closes[k] = closes[k - 1] * np.exp(returns[k])
+            segments = np.zeros(n, dtype=int)
+            out[iid] = InstrumentSeries(
+                iid, dates, closes, segments, returns,
+                np.full(n, "USABLE", dtype=object),
+            )
+        return out, dates
+
+    def test_features_are_point_in_time_and_future_label_uses_path(self):
+        series, dates = self.make_series()
+        panel = build_feature_target_panel(series, dates)
+        row = panel[
+            (panel.instrument_id == ASSET_IDS[0])
+            & (panel.decision_date == pd.Timestamp(dates[70]))
+        ].iloc[0]
+        self.assertEqual(row.feature_status, "OK")
+        self.assertAlmostEqual(row.abs_return_1, 0.001)
+        self.assertEqual(row.target_status_h5, "OK")
+        self.assertEqual(row.target_5, 0)
+        changed = dict(series)
+        original = series[ASSET_IDS[0]]
+        altered_returns = original.returns.copy()
+        altered_returns[71:76] = 0.2
+        changed[ASSET_IDS[0]] = InstrumentSeries(
+            original.instrument_id, original.dates, original.closes,
+            original.segments, altered_returns, original.statuses,
+        )
+        panel2 = build_feature_target_panel(changed, dates)
+        row2 = panel2[
+            (panel2.instrument_id == ASSET_IDS[0])
+            & (panel2.decision_date == pd.Timestamp(dates[70]))
+        ].iloc[0]
+        self.assertAlmostEqual(row.log_rv_20, row2.log_rv_20)
+        self.assertNotEqual(row.target_5, row2.target_5)
+
+    def test_continuity_break_invalidates_future_label(self):
+        series, dates = self.make_series()
+        iid = ASSET_IDS[0]
+        original = series[iid]
+        segments = original.segments.copy()
+        segments[72:] = 1
+        series[iid] = InstrumentSeries(
+            iid, original.dates, original.closes, segments,
+            original.returns, original.statuses,
+        )
+        panel = build_feature_target_panel(series, dates)
+        row = panel[
+            (panel.instrument_id == iid)
+            & (panel.decision_date == pd.Timestamp(dates[70]))
+        ].iloc[0]
+        self.assertEqual(row.target_status_h5, "CONTINUITY_BREAK")
+        self.assertTrue(pd.isna(row.target_5))
+
+    def test_equal_asset_weights_equalize_total_contribution(self):
+        frame = pd.DataFrame({"instrument_id": ["A"] * 8 + ["B"] * 2})
+        weights = _sample_weights(frame, "equal_asset")
+        self.assertAlmostEqual(weights[:8].sum(), weights[8:].sum())
+        natural = _sample_weights(frame, "natural_rows")
+        self.assertTrue(np.all(natural == 1.0))
+
+    def test_purge_removes_targets_reaching_validation_start(self):
+        frame = pd.DataFrame({
+            "decision_date": pd.to_datetime(["2020-01-01", "2020-01-02", "2020-01-03"]),
+            "target_end_close_date": pd.to_datetime(["2020-01-02", "2020-01-03", "2020-01-04"]),
+        })
+        kept = _purged_training(frame, pd.Timestamp("2020-01-04"))
+        self.assertEqual(len(kept), 2)
+        self.assertTrue((kept.target_end_close_date < pd.Timestamp("2020-01-04")).all())
+
+    def test_holm_correction_uses_full_confirmatory_family_size(self):
+        adjusted = _holm([0.001, 0.02, np.nan], family_size=20)
+        self.assertAlmostEqual(adjusted[0], 0.02)
+        self.assertAlmostEqual(adjusted[1], 0.38)
+        self.assertTrue(np.isnan(adjusted[2]))
+
+
+if __name__ == "__main__":
+    unittest.main()

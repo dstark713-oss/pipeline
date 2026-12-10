@@ -2,7 +2,7 @@
 
 Основная схема показывает не линейный конвейер, где каждая гипотеза обязана дойти до продакшена, а последовательность контрольных ворот. Ранний отказ — штатный исход.
 
-**Текущая позиция:** Stage 4 EDA закрыта; Stage 0 протокол согласован и закрыт; Stage 1 начат с H3/volatility forecasting. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [Stage 0 protocol](STAGE_0_RESEARCH_PROTOCOL.md) и [roadmap](reports/eda/stage5_research_roadmap.md).
+**Текущая позиция:** Stage 4 EDA закрыта; Stage 0 протокол согласован и закрыт; H3-A pooled Logistic Regression реализована, локальный пользовательский прогон ожидается; H3-B ещё не реализована. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [Stage 0 protocol](STAGE_0_RESEARCH_PROTOCOL.md) и [roadmap](reports/eda/stage5_research_roadmap.md).
 
 ```mermaid
 flowchart TD
