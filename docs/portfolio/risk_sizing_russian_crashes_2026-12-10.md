@@ -64,3 +64,32 @@ Under the 2008-style -73.9% market stress, spot equities 15% plus futures overla
 - 2014 historical index drawdown comparison: https://elib.pnzgu.ru/files/eb/doc/x5YxSwNy16gP.pdf
 - Bank of Russia, foreign-securities access restrictions: https://cbr.ru/press/event/?id=14137
 - NSD explanation of Euroclear/Clearstream blocking: https://www.nsd.ru/en/faq/
+
+
+## Probability-weighted model requested by user (revision)
+
+User explicitly requests that the 2022 access/infrastructure event be treated as a **100% impairment of the equity sleeve** in risk calculations, not merely a freeze. This is a conservative imposed scenario assumption, not a claim that Russian domestic shares actually became worthless.
+
+For a deliberately simple empirical prior over the selected 21-year window:
+- Probability of one of the five selected Russian stress episodes in a year: p = 5/21 = 23.81%.
+- Conditional scenario severities for equity sleeve: 2008 73.9%; 2014 approx. 17.9% (IMOEX peak-to-trough; not RTS USD); 2020 34.4%; 2022 user-imposed 100% equity-sleeve impairment; 2026 approx. 32.2%.
+- Conditional average severity = (73.9 + 17.9 + 34.4 + 100 + 32.2)/5 = 51.68%.
+- Probability-weighted annual stress loss per 100% equity exposure = (5/21) × 51.68% = 12.30% of that exposure, or 12.30% NAV for a 100%-equity portfolio under this crude model.
+
+For equity exposure E as a fraction of NAV, the model's annual expected stress-loss proxy is:
+EL_proxy = E × 12.30%.
+
+At current approximate equity-like exposure 15% spot equities + 1.75% gross futures overlay = 16.75% (assuming futures beta≈1 and excluding SBLB), proxy = 2.06% NAV/year. Spot-only 15% gives 1.85% NAV/year. These are probability-weighted scenario-loss proxies, not forecasts and not expected total return.
+
+If the user's 15/25/30% limits are reinterpreted as **annual expected stress-loss budgets**, maximum equity exposure solves E <= D/12.30%, giving:
+- 15% budget: 100% (mathematical cap after clipping at 100%; raw result 122.0%).
+- 25% budget: 100% (raw 203.3%).
+- 30% budget: 100% (raw 243.9%).
+
+This result is not useful for a maximum-drawdown constraint: the annual expected-loss proxy is too low to constrain exposure. It illustrates why expected loss cannot be substituted for maximum drawdown.
+
+If 15/25/30% remain **conditional portfolio drawdown limits**, the 2022 user-imposed 100%-equity-sleeve impairment scenario directly yields maximum equity-sleeve weights of 15%, 25%, and 30%, respectively, regardless of its assigned frequency. Probability is then used to report likelihood/expected loss, not to relax the conditional loss limit.
+
+Important: the 5/21 prior is an event frequency from a hand-selected episode list, not a calibrated annual crash probability. Episode clustering, definitions, non-stationarity and selection bias mean it should be used as a transparent subjective/empirical prior only. It is not appropriate to claim a precise 23.81% future annual probability.
+
+If “zeroing” means the entire portfolio including SBMM, not just equity holdings, then equity share cannot hedge that scenario: it is a separate whole-account operational tail risk and requires explicit recovery/liquidity planning rather than equity allocation math.
