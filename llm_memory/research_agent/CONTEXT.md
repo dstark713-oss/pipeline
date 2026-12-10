@@ -1,10 +1,10 @@
 # Research Agent: Core Context
 
-**Last consolidated:** 2026-12-08
+**Last consolidated:** 2026-12-11
 
 ## Mission
 
-Develop rigorous, economically meaningful research on financial markets, initially using the existing MOEX equity dataset. The long-term research universe is global macro and cross-asset markets; Russia is one market within that universe, not the strategic endpoint.
+Develop rigorous, economically meaningful research for the Global Macro Tool across global markets and asset classes. The current primary program is cross-asset research; Russia is one regional component, not the center or limit of the research universe. Earlier MOEX equity stock-selection work remains a separate preserved track.
 
 The purpose is to discover and validate information that can support valuable research products or better capital decisions. A statistically significant relationship is not automatically an economically useful signal.
 
