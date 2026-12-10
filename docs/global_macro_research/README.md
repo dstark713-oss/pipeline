@@ -1,3 +1,5 @@
+ > **Архивная/отдельная ветка:** материалы этой папки относятся к фундаментальному анализу российских публичных компаний и не описывают текущую программу Global Macro Tool. Актуальная кросс-рыночная количественная программа находится в [docs/research/global_macro_trading](../research/global_macro_trading/README.md).
+
 # Global Macro & Fundamental Investment Research
 
 Status: active research project  
