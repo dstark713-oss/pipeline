@@ -16,6 +16,11 @@ class EDATests(unittest.TestCase):
    s=self.sample();self.assertEqual(len(distribution(s,Path(d))),1)
    t,r=temporal(s,Path(d));self.assertTrue(t);self.assertTrue(r)
    self.assertTrue(dependence(s,Path(d)));self.assertTrue(regimes(s,Path(d)))
+ def test_distribution_emits_every_instrument(self):
+  s=self.sample();s["TEST_2"]={**s["TEST"],"id":"TEST_2","returns":s["TEST"]["returns"]*2}
+  with tempfile.TemporaryDirectory() as d:
+   rows=distribution(s,Path(d))
+   self.assertEqual({r["instrument"] for r in rows},{"TEST","TEST_2"})
  def test_segment_boundary_is_not_rolled_across(self):
   from numpy.lib.stride_tricks import sliding_window_view
   x=np.arange(8,dtype=float);seg=np.array([0,0,0,0,1,1,1,1])
