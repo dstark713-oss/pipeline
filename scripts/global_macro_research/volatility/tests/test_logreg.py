@@ -132,6 +132,8 @@ class LogRegResearchTests(unittest.TestCase):
         self.assertAlmostEqual(equal_weights[:8].sum(), equal_weights[8:].sum())
         natural_weights = _sample_weights(frame, "natural_rows")
         self.assertTrue(np.all(natural_weights == 1.0))
+        with self.assertRaises(ValueError):
+            _sample_weights(frame, "unknown_mode")
 
     def test_purge_removes_targets_reaching_validation_start(self):
         frame = pd.DataFrame({

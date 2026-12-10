@@ -14,6 +14,8 @@ from sklearn.metrics import (
 def _sample_weights(frame: pd.DataFrame, mode: str) -> np.ndarray:
     if mode in {"natural", "natural_rows"}:
         return np.ones(len(frame), dtype=float)
+    if mode != "equal_asset":
+        raise ValueError(f"Unknown instrument weighting mode: {mode}")
     counts = frame.groupby("instrument_id")["instrument_id"].transform("count").to_numpy(float)
     weights = 1.0 / counts
     return weights / weights.mean()

@@ -56,8 +56,8 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
         "",
         "Основные метрики — Brier Score и Log Loss. Меньше означает лучше. Balanced Accuracy и MCC — диагностические показатели классификации.",
         "",
-        "| Горизонт | Инструмент | N | Доля класса 1 | Brier (95% CI) | Log Loss (95% CI) | Balanced Acc. | MCC | Spearman ρ | Holm p |",
-        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Горизонт | Инструмент | N | Доля класса 1 | Brier (95% CI) | Log Loss (95% CI) | Balanced Acc. | MCC | ECE | Mean P | Spearman ρ | Holm p |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     primary = metrics[
         (metrics["wf_scheme"] == "expanding")
@@ -71,6 +71,7 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
             f"| H{int(row['horizon'])} | {row['instrument_id']} | {int(row['n'])} | "
             f"{_fmt(row['positive_rate'])} | {brier_ci} | {loss_ci} | "
             f"{_fmt(row['balanced_accuracy'])} | {_fmt(row['mcc'])} | "
+            f"{_fmt(row['calibration_error_10bin'])} | {_fmt(row['mean_probability'])} | "
             f"{_fmt(row['association_spearman_rho'])} | {_fmt(row['association_p_holm_20'])} |"
         )
 
