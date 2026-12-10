@@ -1,6 +1,6 @@
 # Global Macro EDA — Data Atlas
 
-Generated UTC: 2026-12-10T13:28:02.933897+00:00
+Generated UTC: 2026-12-10T13:46:35.826589+00:00
 
 - Processing version: 2026-12-09-fast-pass-v4
 - Instruments: 17
@@ -30,8 +30,8 @@ Generated UTC: 2026-12-10T13:28:02.933897+00:00
 
 ## Descriptive implications for model design
 
-- 1 series with excess kurtosis above 3: examine robust/quantile objectives and tail-aware evaluation; don't assume Gaussian errors.
-- 1 series with |skew| above 0.75: consider asymmetric loss/conditional tail treatment.
+- 13 series with excess kurtosis above 3: examine robust/quantile objectives and tail-aware evaluation; don't assume Gaussian errors.
+- 6 series with |skew| above 0.75: consider asymmetric loss/conditional tail treatment.
 - 11 series flagged for absolute-return dependence (ACF >0.15 at lag 1/5/20): volatility-state or conditional-risk models may be relevant; this is not directional alpha.
 - 29 rolling-volatility summaries have coefficient of variation >0.5: investigate state-dependent normalization/adaptation, with walk-forward validation.
 - Pearson/Spearman divergence in matched cross-asset relationships motivates checking nonlinear transforms/conditional models, not causal interpretation.
