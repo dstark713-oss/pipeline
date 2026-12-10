@@ -1,9 +1,9 @@
  > **Архивная/отдельная ветка:** материалы этой папки относятся к фундаментальному анализу российских публичных компаний и не описывают текущую программу Global Macro Tool. Актуальная кросс-рыночная количественная программа находится в [docs/research/global_macro_trading](../research/global_macro_trading/README.md).
 
-# Global Macro & Fundamental Investment Research
+# Legacy Russian-Equity Fundamental Research
 
-Status: active research project  
-Owner: Portfolio Management Agent  
+Status: historical / separate track; not the active Global Macro Tool program  
+Original owner: Portfolio Management Agent  
 As of: 2026-12-02  
 Scope: Russian listed spot equities, bonds and ETFs initially; methodology designed to extend to the United States later.
 
