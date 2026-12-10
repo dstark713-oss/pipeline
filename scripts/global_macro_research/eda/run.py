@@ -36,7 +36,7 @@ def run(db=DB_DEFAULT,out=OUT_DEFAULT,report=REPORT_DEFAULT):
  "| Distribution | distribution.csv | Quantiles, skew, kurtosis, tail frequency |",
  "| Temporal | temporal.csv; rolling_states.csv | Half-sample comparison and segment-aware rolling mean/volatility |",
  "| Dependence | dependence.csv | Return, absolute-return and squared-return ACF |",
- "| Cross asset | cross_asset.csv | Exact-date matched Pearson/Spearman and conditional association |",
+ "| Cross asset | cross_asset.csv | Exact start/end interval matched Pearson/Spearman and conditional association |",
  "| Lead/lag | lead_lag.csv | Directional lag maps, segment-safe over common dates |",
  "| Regimes | volatility_states.csv | Return distributions by rolling-volatility state |",
  "","## Boundaries and caveats","",
