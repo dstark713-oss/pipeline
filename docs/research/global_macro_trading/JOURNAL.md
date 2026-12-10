@@ -510,7 +510,7 @@ Code, README and smoke/unit tests were committed. **No tests or EDA calculations
 
 Implementation refinement: cross-asset matching was tightened to exact return interval (start close date AND end close date), rather than endpoint-date equality. Lead/lag runs over the intersection of exact interval keys and checks continuity-segment equality across lag endpoints.
 
-## 2026-12-10 — Stage 4 EDA: human-readable interpretation (verbatim assistant report)
+## 2026-12-10 — Stage 4 EDA: full human-readable report copied from the assistant response
 
 Ниже сохранена полная человеческая расшифровка EDA, выданная пользователю после review отчётов. Это описание результатов, а не формирование торговых гипотез.
 
