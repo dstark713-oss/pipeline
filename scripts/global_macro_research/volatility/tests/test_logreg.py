@@ -8,9 +8,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from scripts.global_macro_research.volatility.logreg import (
-    ASSET_IDS, InstrumentSeries, _holm, _purged_training,
-    _sample_weights, _metrics, build_feature_target_panel,
+from scripts.global_macro_research.volatility.data import (
+    ASSET_IDS, InstrumentSeries, build_feature_target_panel, load_decision_dates,
+)
+from scripts.global_macro_research.volatility.validation import (
+    _holm, _metrics, _purged_training, _sample_weights,
 )
 
 
@@ -61,6 +63,7 @@ class LogRegResearchTests(unittest.TestCase):
             metadata["source_inventory_fingerprint"] = "fingerprint-b"
             with self.assertRaises(RuntimeError):
                 load_decision_dates(path, metadata)
+
     def test_features_are_point_in_time_and_future_label_uses_path(self):
         series, dates = self.make_series()
         panel = build_feature_target_panel(series, dates)
@@ -123,12 +126,12 @@ class LogRegResearchTests(unittest.TestCase):
         self.assertEqual(row.target_status_h5, "CONTINUITY_BREAK")
         self.assertTrue(pd.isna(row.target_5))
 
-    def test_equal_asset_weights_equalize_total_contribution(self):
+    def test_equal_asset_and_natural_row_weights(self):
         frame = pd.DataFrame({"instrument_id": ["A"] * 8 + ["B"] * 2})
-        weights = _sample_weights(frame, "equal_asset")
-        self.assertAlmostEqual(weights[:8].sum(), weights[8:].sum())
-        natural = _sample_weights(frame, "natural_rows")
-        self.assertTrue(np.all(natural == 1.0))
+        equal_weights = _sample_weights(frame, "equal_asset")
+        self.assertAlmostEqual(equal_weights[:8].sum(), equal_weights[8:].sum())
+        natural_weights = _sample_weights(frame, "natural_rows")
+        self.assertTrue(np.all(natural_weights == 1.0))
 
     def test_purge_removes_targets_reaching_validation_start(self):
         frame = pd.DataFrame({

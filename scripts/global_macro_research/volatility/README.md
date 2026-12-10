@@ -1,6 +1,11 @@
 # Volatility research modules
 
-Reusable components for Stage 1 volatility hypotheses. H3-A provides a pooled Logistic Regression walk-forward experiment; shared data, feature and validation utilities are kept in this package for later H3 modules. Runtime dependencies: NumPy, pandas and scikit-learn.
+Reusable components for Stage 1 volatility hypotheses. H3-A provides a pooled Logistic Regression walk-forward experiment. Runtime dependencies: NumPy, pandas and scikit-learn.
+
+- data.py: processed/decision-panel readers, PIT feature-target construction and data-coverage statuses.
+- validation.py: instrument weighting, purged chronological training, scoring, block bootstrap and multiple-testing utilities.
+- logreg.py: Logistic Regression pipeline, initial C selection and monthly WF orchestration.
+- summarize_logreg.py: machine-output to human-readable Markdown report.
 
 ## H3-A: run
 
