@@ -1045,3 +1045,14 @@ Spearman показывает, насколько согласованно ме�
 Предложенный первый ограниченный batch: H1 volatility forecasting + H2 cross-market transmission, с раздельными целями, метриками и отчётами. Перед реализацией требуется согласование состава первого batch. Ни одна Stage 5 гипотеза ещё не тестировалась; нет результатов прогнозной проверки, статистического подтверждения или P&L.
 
 Stage 4 EDA закрыт как descriptive pass. Следующий исследовательский этап — Stage 5 hypothesis testing, не новый EDA и не массовый перебор моделей.
+
+
+## 2026-12-10 — Claude independent model concepts received; authorial dialogue checkpoint
+
+User pushed Claude's independent concept document: `docs/research/global_macro_trading/reports/eda/claude_independent_hypotheses.md`. Reviewed the full document. Claude generated ten concepts independently of the existing Stage 5 map: (C1) overnight gap versus intraday absorption; (C2) shock composition; (C3) RUB/CNY channel decomposition for Russian assets; (C4) ordinary drift versus rare jumps; (C5) joint-tail dependence/contagion; (C6) nonlinear attention thresholds in cross-market transmission; (C7) crypto weekend information; (C8) event-time modeling; (C9) factor/residual coordinate system; (C10) cross-sectional PIT Russian-equity response to global shocks.
+
+Claude's highlighted concepts were C2, C3 and C1. It also identified C2/C4/C5/C9/C3 as ideas that change the modeling perspective. Several concepts have explicit data constraints: C1 needs usable OHLC; C2 lacks real-rate/inflation-expectation decomposition; C3 lacks USD/RUB and uses CNY as an imperfect proxy; C4/C5 face sparse extreme-event samples; C7 has limited weekend observations; C8 needs a timestamped event calendar; C9 needs a fixed PIT factor basis; C10 needs a careful join to the existing PIT TOP50 panel.
+
+The document is conceptual only. Claude reports that it did not open `stage5_hypothesis_map.md`, did not run calculations/tests/models, and used the EDA reports and repository context as its basis. Its ten concepts are preserved separately and do not replace the Research Agent's six-hypothesis map.
+
+User explicitly requested a long dialogue with ChatGPT to formulate a separate authorial model-hypothesis pool. This is not authorization to audit, rank, merge or implement either independent pool. After the dialogue, restore the checkpoint with Stage 4 EDA closed, both independent pools intact, and Stage 5 still unimplemented/unapproved. No further plan is being made in this entry.
