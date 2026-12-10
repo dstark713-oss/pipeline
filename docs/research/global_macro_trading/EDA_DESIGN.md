@@ -1,6 +1,6 @@
 # Stage 4 — EDA design
 
-**Status:** approved by the user on 2026-12-10. This is the design for the first EDA pass over the accepted global macro decision panel.
+**Status:** executed and closed on 2026-12-10/11. This document records the approved design for the completed descriptive Stage 4 EDA pass; it is retained as the historical specification, not an open task.
 
 ## Purpose
 
