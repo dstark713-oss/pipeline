@@ -27,7 +27,7 @@ def ranked(rows,key,n=15,min_n=100):
     return sorted(rows,key=lambda r:abs(val(r,key)),reverse=True)[:n]
 
 def mdtable(head,rows):
-    return "| "+" | ".join(head)+" |\\n| "+" | ".join(["---"]*len(head))+" |\\n"+"\\n".join("| "+" | ".join(str(x).replace("|","\\\\|") for x in row)+" |" for row in rows)
+    return "| "+" | ".join(head)+" |\n| "+" | ".join(["---"]*len(head))+" |\n"+"\n".join("| "+" | ".join(str(x).replace("|","\\\\|") for x in row)+" |" for row in rows)
 
 def run(input_dir=DEFAULT_INPUT, report=DEFAULT_REPORT):
     d=Path(input_dir)
