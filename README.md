@@ -43,7 +43,8 @@ See the [user-authored Global Macro Tool architecture](docs/research/global_macr
 pipeline/
 ├── scripts/global_macro_research/   # current cross-asset data, panel and EDA code
 ├── docs/research/global_macro_trading/ # current program docs, journal and evidence
-├── llm_memory/research_agent/       # compact agent context and current checkpoint
+├── llm_memory/research_agent/       # Global Macro research context and checkpoint
+├── llm_memory/portfolio_agent/      # separate real-portfolio decision context
 ├── scripts/tools/01_rs_ru_stocks/   # earlier Russian-equity signal tool, separate track
 ├── docs/portfolio/                  # real-portfolio research/decision records
 └── data/                            # local datasets and databases; not committed
