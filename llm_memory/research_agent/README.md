@@ -1,22 +1,22 @@
 # Research Agent Context
 
-**Last consolidated:** 2026-12-08
+**Last consolidated:** 2026-12-11
 
-This directory contains the compact operating context for the Research Agent. It is not a transcript or experiment archive. Detailed research history lives in `docs/research/RESEARCH_JOURNAL.md`; experiment designs and result reports remain beside their code.
+This directory contains the compact operating context for the Research Agent. It is not a transcript or experiment archive. The active program is Global Macro Tool research; earlier Russian-equity research findings remain explicitly separate.
 
 ## Read order
 
-1. [CONTEXT.md](CONTEXT.md) — role, authority, workflow, data and methodological invariants.
-2. [KNOWLEDGE.md](KNOWLEDGE.md) — reusable findings, frozen conclusions and interpretation boundaries.
-3. [CURRENT_STATE.md](CURRENT_STATE.md) — active tool, current checkpoint and next action.
-4. [Research Journal](../../docs/research/RESEARCH_JOURNAL.md) — chronological research record.
+1. [CONTEXT.md](CONTEXT.md) — role, authority, workflow and methodological invariants.
+2. [CURRENT_STATE.md](CURRENT_STATE.md) — active program, checkpoint and next action.
+3. [KNOWLEDGE.md](KNOWLEDGE.md) — reusable findings, primarily from the separate Russian-equity research track.
+4. [Global Macro Research Journal](../../docs/research/global_macro_trading/JOURNAL.md) — chronological decisions and results.
 
 ## Source of truth
 
 - Code and committed reports define repository state.
 - User-run outputs are not independently reproduced unless an execution record says so.
-- Distinguish: GitHub verified, user-run/user-reported, code-inspected-not-run, and hypothesis.
-- Do not infer successful runtime validation from code inspection.
-- Keep raw databases, parquet files, caches and generated machine outputs local and out of Git.
+- Distinguish committed, user-run, reviewed, runtime-verified and hypothetical evidence.
+- Never infer successful runtime validation from code inspection.
+- Keep raw databases, Parquet files, caches and generated machine outputs local and out of Git.
 
-Only maintain these four files in this context directory. Rewrite them when the project state changes; do not create a new Markdown file for every checkpoint or discussion.
+Maintain these four context files only. Do not create a new Markdown file for every checkpoint or discussion; update CURRENT_STATE and record durable history in the appropriate journal.
