@@ -2,8 +2,8 @@
 
 - Сформировано UTC: 2026-12-11T19:36:11.839793+00:00
 - Источник processing version: 2026-12-09-fast-pass-v4
-- OOS prediction rows across all WF/weight configurations: 118,632
-- The primary expanding/equal_asset configuration is reported separately below; the total above includes all four predefined WF/weight combinations.
+- Строк OOS-прогнозов по всем конфигурациям WF/весов: 118,632
+- Основная конфигурация expanding/equal_asset показана отдельно ниже; общий счётчик включает все четыре заранее заданные комбинации WF и весов.
 - Fold-записей: 568
 - Инструментов: 10
 - Горизонты: 5, 20
