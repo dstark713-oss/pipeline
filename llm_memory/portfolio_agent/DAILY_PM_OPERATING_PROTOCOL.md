@@ -140,3 +140,21 @@ Do not claim a commit occurred unless the GitHub action returned success. If a c
 - Research Agent: reusable tools, new datasets, model development and methodology.
 - User approves portfolio construction/allocation changes.
 - User alone executes broker orders. No autonomous trading.
+
+
+## Cumulative decision-learning ledger (mandatory)
+
+The canonical append-only learning record is `docs/portfolio/CUMULATIVE_DECISION_LEARNING.md`.
+
+Every daily session must:
+1. Read the cumulative ledger and the prior immutable owner/PM decision trees before forming a new view.
+2. Preserve the owner's logic separately and before outcome.
+3. Build the PM decision tree independently from the shared evidence, not by auditing or restating owner weights.
+4. Record agreements, disagreements and the exact decision-rule/evidence causing each divergence.
+5. Record consensus separately from both source trees, including approval and execution status.
+6. When outcomes arrive, append aligned portfolio/SBMM/SBMX results and compare with the relevant forecast horizon. Do not attribute without actual holdings, fills and position-level data.
+7. Separate decision quality from outcome luck. Maintain cumulative sample counts and label emerging patterns as hypotheses until repeated evidence supports them.
+8. Never overwrite prior forecasts or infer a result for a decision cycle before its outcome window. Append dated corrections/amendments instead.
+9. If data are missing, mark the field pending/unattributed and continue only within the supported scope. Never invent holdings, fills, returns, weights or causal explanations.
+
+The daily user-facing output must follow the established stages: input verification -> owner tree -> independent PM tree -> agreements/disagreements -> consensus -> execution status -> outcome/attribution when available -> cumulative learning update. Monday is not a special one-off audit; it is a scheduled checkpoint for comparing accumulated owner and PM decision paths and their realized outcomes over aligned horizons.
