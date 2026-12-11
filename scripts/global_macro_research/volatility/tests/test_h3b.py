@@ -8,7 +8,6 @@ import pandas as pd
 from scripts.global_macro_research.volatility.data import ASSET_IDS, InstrumentSeries
 from scripts.global_macro_research.volatility.h3b import (
     _ewma_forecast, _garch_forecast, _garch_filter, _har_design,
-    _har_fit if False else _har_design,
 )
 from scripts.global_macro_research.volatility.h3b_data import build_h3b_panel
 
