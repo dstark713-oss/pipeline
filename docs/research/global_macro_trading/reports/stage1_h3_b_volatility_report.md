@@ -252,7 +252,7 @@ LOW/MID/HIGH определяются по прошлой RV каждого ин
 ## Coverage и диагностика выполнения
 
 - OOS folds: 288 строк в реестре; успешных: 288.
-- GARCH fit records: 288; успешных: 250.
+- Unique GARCH optimizer fits: 144 (the 288 parameter rows repeat each cached fit for H5 and H20); successful: 125, failed: 19. Thus 19 of 144 unique fold fits (13.2%) did not produce a GARCH forecast.
 - Coverage rows: 20.
 - GARCH-параметры и статус оптимизатора сохранены в garch_parameters.csv; неуспешная оптимизация не подменяется прогнозом.
 - Отсутствие прогноза, низкое качество прогноза и отсутствие валидной истории — разные состояния.
