@@ -41,7 +41,7 @@ def _garch_filter(
         return np.asarray([], dtype=float)
     squared = np.square(r)
     x = np.empty(len(r), dtype=float)
-    x[0] = (1.0 - beta) * initial_variance
+    x[0] = initial_variance
     if len(r) > 1:
         x[1:] = omega + alpha * squared[:-1]
     return lfilter([1.0], [1.0, -beta], x)
