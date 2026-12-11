@@ -14,7 +14,8 @@
 - Robustness: four WF/weight configurations close in aggregate; positive annual aggregate MCC across 2021–2026; PIT volatility-state performance materially weaker and heterogeneous; one-feature ablations change metrics negligibly; 9,999 circular-shift permutations, Holm family 20, adjusted p at resolution floor 0.002. These support conditional, not unconditional, survival.
 - Report: `docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md`.
 - H3-A implementation: `scripts/global_macro_research/volatility/`. The report's total 118,632 prediction rows count all four WF/weight configurations; primary expanding/equal-asset rows are H5=14,994 and H20=14,664.
-- Next: design H3-B quantitative forecast of future realized variance. Preliminary framing is in `docs/research/global_macro_trading/reports/eda/stage1_h3_volatility_design.md`; full design is not yet approved. Do not code H3-B until target aggregation, model parameterization, pooled-vs-per-asset fitting, walk-forward details and pass/kill criteria are agreed.
+- H3-B design is approved and implementation is committed. It forecasts cumulative future squared daily log returns at H5/H20 for all ten tradable instruments. Models: strict pooled GARCH(1,1) first (one global omega/alpha/beta and one pooled initialization, no ticker parameters), fixed-lambda EWMA(0.94), pooled HAR-RV regression using log RV1/RV5/RV22 plus instrument intercepts. Monthly expanding WF primary; rolling 5Y robustness; QLIKE primary, MAE/RMSE secondary; paired block-bootstrap model comparisons and Holm correction. Local tests and OOS run have not yet been observed. Canonical run instructions: `scripts/global_macro_research/volatility/README.md`; outputs under `data/gm_dataset/h3_b_volatility/`; report `docs/research/global_macro_trading/reports/stage1_h3_b_volatility_report.md`.
+- Next: user pulls the implementation, runs H3-B unit tests, then runs the single experiment. Interpret only the committed machine outputs and report; do not claim runtime success before they are pushed.
 
 ## Independent hypothesis pools
 
@@ -66,7 +67,8 @@ Do not claim tests passed or local runs succeeded without observed runtime outpu
 - Stage 5 roadmap: `docs/research/global_macro_trading/reports/eda/stage5_research_roadmap.md`
 - H3-A/H3-B design: `docs/research/global_macro_trading/reports/eda/stage1_h3_volatility_design.md`
 - H3-A results: `docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md`
-- H3-A code/run instructions: `scripts/global_macro_research/volatility/README.md`
+- H3-B implementation/results: `scripts/global_macro_research/volatility/h3b.py`, `docs/research/global_macro_trading/reports/stage1_h3_b_volatility_report.md` (generated after local run)
+- H3-A/H3-B code and run instructions: `scripts/global_macro_research/volatility/README.md`
 - User-authored Tool architecture: `docs/research/global_macro_trading/reports/eda/user_authored_architecture.md`
 - Agent role/invariants: `llm_memory/research_agent/CONTEXT.md`
 - Reusable findings from historical Russian-equity track: `llm_memory/research_agent/KNOWLEDGE.md`
