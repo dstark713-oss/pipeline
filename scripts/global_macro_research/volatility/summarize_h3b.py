@@ -56,7 +56,7 @@ def build_report(input_dir: Path = DEFAULT_INPUT, report_path: Path = DEFAULT_RE
         "- Expanding Window — основной вариант; rolling 5Y — robustness.",
         "- Месячные OOS-блоки; train target должен завершаться строго раньше начала тестового месяца.",
         "- Все модели сравниваются попарно на одинаковых датах и инструментах; пропуски прогнозов сохраняются со статусом, а не превращаются в ноль.",
-        "- Основная метрика: QLIKE = mean(actual / forecast − log(actual / forecast) − 1), actual и forecast ограничиваются снизу 1e-12; ниже — лучше. Дополнительные: MAE и RMSE.",
+        "- Основная метрика: QLIKE = mean(actual / forecast − log(actual / forecast) − 1), отношение actual/forecast ограничивается снизу 1e-12, forecast также имеет нижний floor 1e-12; ниже — лучше. Дополнительные: MAE и RMSE.",
         "- Доверительные интервалы и сравнения моделей используют circular moving-block bootstrap по decision dates, блок 40 дат.",
         "- Confirmatory family: GARCH vs EWMA и HAR vs GARCH на H5/H20 в expanding WF; Holm correction применяется к четырём сравнениям. Rolling 5Y — robustness, не расширяет confirmatory family.",
         "",
