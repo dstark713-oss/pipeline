@@ -492,6 +492,24 @@ def run_experiment(
                     "rmse_ci95_low": ci["rmse"][0], "rmse_ci95_high": ci["rmse"][1],
                 })
     metrics = pd.DataFrame(metric_rows)
+    if not metrics.empty:
+        macro_rows = []
+        for (h, wf, model), group in metrics.loc[
+            metrics.instrument_id.isin(ASSET_IDS)
+        ].groupby(["horizon", "wf_scheme", "model"]):
+            macro_rows.append({
+                "horizon": int(h), "wf_scheme": wf, "model": model,
+                "instrument_id": "MACRO_AVERAGE",
+                "n": int(group["n"].sum()), "n_instruments": int(group["instrument_id"].nunique()),
+                "qlike": float(group["qlike"].mean()),
+                "mae": float(group["mae"].mean()),
+                "rmse": float(group["rmse"].mean()),
+                "mean_forecast_realized_ratio": float(group["mean_forecast_realized_ratio"].mean()),
+                "qlike_ci95_low": np.nan, "qlike_ci95_high": np.nan,
+                "mae_ci95_low": np.nan, "mae_ci95_high": np.nan,
+                "rmse_ci95_low": np.nan, "rmse_ci95_high": np.nan,
+            })
+        metrics = pd.concat([metrics, pd.DataFrame(macro_rows)], ignore_index=True)
     metrics.to_csv(output_dir / "metrics.csv", index=False)
 
     comparisons = []
