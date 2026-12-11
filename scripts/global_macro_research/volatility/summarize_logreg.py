@@ -194,7 +194,7 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
         "- FFT ускоряет вычисление корреляций по всем циклическим сдвигам; Monte Carlo-выборка и plus-one p-value correction сохраняют смысл исходного теста. Это не меняет ограничений circular-shift null при структурных сдвигах режима.",
         "- Block-bootstrap интервалы учитывают группировку по датам, но остаются приближёнными; перекрывающиеся H20 targets и неодинаковые календари ограничивают независимость наблюдений.",
         "- Ни один агрегированный результат не заменяет инструментальную таблицу. Отсутствие прогноза, низкое качество прогноза и отсутствие валидной истории — разные состояния.",
-        "- PIT market-state stratification и neutral-zone robustness в этот первый прогон не включены: правило состояния и граница нейтральной зоны не были отдельно утверждены. Следовательно, state-robustness этим отчётом не подтверждается.",
+        "- PIT volatility-state robustness included: LOW/MID/HIGH uses per-instrument rolling 756-observation RV_past quantiles (minimum 252 prior observations), shifted one row. Neutral-zone robustness remains excluded because no threshold was pre-approved.",
         "- Этот отчёт не присваивает итоговый исследовательский статус. Решение принимается после анализа OOS-результатов и robustness-проверок.",
         "",
         "## Машиночитаемые артефакты",
