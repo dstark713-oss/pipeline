@@ -48,3 +48,34 @@ The experiment already rebuilds the report automatically. This command can be us
 - Training rows whose target interval reaches the validation/test start are purged.
 - Features require a complete 63-return history. No imputation: incomplete rows are retained in the feature/target panel with an explicit status and excluded from fitting.
 - Vendor continuous futures labels remain marked; they are not executable P&L.
+
+
+## H3-B: pooled quantitative volatility forecast
+
+Run from the repository root:
+
+    python -m scripts.global_macro_research.volatility.h3b
+
+The run uses the processed SQLite database and canonical decision panel read-only. It writes machine-readable outputs to \`data/gm_dataset/h3_b_volatility/\` and automatically builds \`docs/research/global_macro_trading/reports/stage1_h3_b_volatility_report.md\`.
+
+Models and order:
+1. **GARCH(1,1)** — one strict pooled model across all ten instruments. A single shared \`omega\`, \`alpha\`, \`beta\` and common pooled initialization; no instrument-specific parameters, scale factors or separate ticker models. Likelihood is evaluated across separate instrument sequences, never by concatenating unrelated return streams.
+2. **EWMA** — fixed common \`lambda=0.94\`; no per-instrument tuning.
+3. **HAR-RV** — pooled linear regression with common coefficients for log RV1/RV5/RV22 and instrument intercepts. The cumulative H5/H20 target is modeled in log-space with a train-only smearing correction.
+
+Expanding monthly WF is primary; rolling 5Y is robustness. All models forecast the same cumulative future variance target and are evaluated on matched OOS instrument/date rows. QLIKE is primary; MAE/RMSE are secondary. Paired circular moving-block bootstrap comparisons are made for GARCH vs EWMA and HAR vs GARCH at H5/H20; Holm correction covers those four primary comparisons.
+
+Optional arguments:
+
+    python -m scripts.global_macro_research.volatility.h3b --input-db data/gm_dataset/global_macro_processed.sqlite --decision-panel-db data/gm_dataset/global_macro_decision_panel.sqlite --output-dir data/gm_dataset/h3_b_volatility --min-train-years 3 --rolling-years 5 --bootstrap-repetitions 300
+
+Rebuild the report without rerunning the experiment:
+
+    python -m scripts.global_macro_research.volatility.summarize_h3b
+
+Tests:
+
+    python -m unittest scripts.global_macro_research.volatility.tests.test_h3b -v
+    python -m unittest scripts.global_macro_research.volatility.tests.test_logreg -v
+
+Outputs include \`feature_target_panel.csv\`, \`oos_predictions.csv\`, \`metrics.csv\`, \`paired_model_comparisons.csv\`, \`garch_parameters.csv\`, \`folds.csv\`, \`coverage.csv\`, \`pit_state_metrics.csv\`, \`run_metadata.json\` and \`run_summary.json\`. A poor numeric forecast remains numeric and is assessed by OOS metrics; a forecast that could not be generated carries an explicit status. H3-B is a volatility forecast experiment, not a portfolio backtest or completed Risk Module.
