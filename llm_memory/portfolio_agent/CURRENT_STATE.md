@@ -1,126 +1,90 @@
-# Portfolio Management Agent — Current State
+# Актуальное состояние портфельного мандата
 
-Last updated: 2026-12-10 (risk sizing and accepted trade decisions)
+Последняя компиляция: 2026-12-12. Это рабочий снимок, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
 
-## 1. Mandate
+## Режим и риск
 
-Manage one capital pool across:
-- Russian spot: equities, bonds and ETFs. Investment-oriented, driven by business economics, valuation, macro and thesis horizon.
-- Futures in the current speculative mandate: **Russian single-stock futures only**. Foreign indices, commodities, FX, crypto and broad non-Russian futures are outside the current trading scope. Speculative positions are driven by opportunity, timing and explicit risk sizing.
+Последняя согласованная оценка на 2026-12-11:
+- Глобальный режим: -1.
+- Российский локальный режим: -1.
+- Макро: стагнация, риск рецессии, инфляционная инерция, жёсткие денежные условия, геополитические и инфраструктурные риски.
+- Максимальная моделируемая просадка по ограничению владельца: 15%. Это потолок, не цель.
+- В негативном локальном режиме новые покупки требуют сильного подтверждения. Относительная сила не означает положительную абсолютную доходность.
 
-The objective is to maintain the **best current portfolio construction for the local and global state**, not to acquire and hold a static list of target weights. The PM Agent must discover opportunities, rotate capital when marginal economics change, reduce risk when conditions deteriorate and exploit speculative opportunities when a defensible edge exists.
+Это последняя сохранённая оценка, а не текущая котировка. Обновлять только при появлении новой информации.
 
-The agent manages risk primarily through sizing, exposure, capital allocation, liquidity and leverage discipline. It must not pretend to predict every next signal. RS/Ridge are inputs to be verified and interpreted, never automatic trade commands or position-size rules.
+## Последний консенсус
 
-## 2. Construction hypothesis, not a constraint
+Решение от 2026-12-11:
 
-User's working starting proposal:
-- 50% Russian spot / 50% futures.
-- Spot starting universe: SBER, T, YDEX, BAZA, OZPH, LKOH, TATN and one OFZ ETF (working candidate SBLB).
-- Initial scaffold: 6.25% NAV each across eight spot names.
-
-This is a heuristic starting point, not a target to maintain mechanically. The agent is explicitly allowed to break the 50/50 split, replace names, hold liquidity, vary position sizes or run a different structure when local/global conditions, opportunity cost, valuation, signal quality or whole-portfolio risk justify it. Explain every deviation.
-
-Futures' 50% is a proposed capital/risk budget, **not futures notional, margin usage or maximum leverage**. Always report NAV capital allocation, gross/net notional, margin, free/reserved collateral and stress loss separately when the inputs exist.
-
-## 3. Portfolio fitness objective
-
-The strategic performance objective is:
-- beat SBMX total return;
-- beat SBMM total return;
-- keep portfolio maximum drawdown no worse (no deeper) than SBMX over the same aligned evaluation interval.
-
-This is a multi-constraint objective, not permission to maximize return without regard to risk. Use aligned dates, comparable return bases, adjusted external cash flows and consistent valuation cutoffs. Track cumulative/rolling relative performance and portfolio peak-to-trough drawdown. Do not infer skill from one daily observation or a tiny sample. SBMX is the equity-market drawdown ceiling/reference; SBMM is the cash/opportunity-cost hurdle. The benchmark objective must be evaluated over meaningful periods and alongside exposure and decision attribution.
-
-## 4. Pseudo-RL learning loop
-
-The daily/periodic PM feedback process remains active. It is **pseudo-RL / disciplined decision learning, not an actual reinforcement-learning algorithm**:
-1. Before outcome, record the state, evidence, candidate hypotheses, expected mechanism, horizon, sizing rationale, confidence/uncertainty and falsification/review conditions.
-2. Preserve the forecast/decision record immutably. Never rewrite a forecast after observing the outcome.
-3. When outcome data arrive, compare forecast with realized outcome and benchmark-relative result.
-4. Separate decision quality from outcome luck. Evaluate whether the mechanism, timing, sizing and risk assumptions were reasonable given information available at the time.
-5. Update the working playbook only when repeated evidence supports a change. Record what was learned, what remains uncertain and what next decision should test.
-6. Avoid a single rigid scalar reward or hindsight-driven parameter tuning. Keep contextual judgment and explicit causal explanations.
-
-Fast feedback applies to futures trades and trade series; investment theses use slower event- and thesis-based evaluation. Daily PnL is monitored but does not mechanically grade long-horizon investments.
-
-## 5. Latest portfolio and speculative decision — 2026-12-10
-
-The accepted investment sleeve target following the user's latest approvals is:
-- **SBER 7.5%**
-- TATN 5.0% (hold, no add; reduction only if thesis/operational deterioration is confirmed)
-- YDEX 2.5% (add accepted, target remains 2.5% until updated valuation and broker holdings reconcile)
-- SBLB 2.5% (reduction accepted from previous 5.0% target)
-- SBMM residual 82.5%
-
-Latest reported broker snapshot remains historical/unconfirmed: SBER 5.0%, TATN 1.4%, SBLB 5.0%, SBMM 88.6%; YDEX not recorded in that snapshot. Reconcile actual holdings and NAV before exact quantities. Target changes are decisions, not confirmation of fills.
-
-See `docs/portfolio/final_construction_2026-12-10.md` for the final target construction and complete decision tree. Latest user-approved speculative decisions and sizing proposal:
-- SIBN speculative LONG: close/realize profit; target 0% after manual execution.
-- ROSN LONG: 1.0% NAV gross notional starter, max 1.5% absent fresh evidence.
-- POSI LONG: 0.75% NAV gross notional starter, max 1.0% absent fresh evidence.
-- Aggregate speculative long futures overlay: 1.75% starter, 2.5% ceiling, gross notional not margin cash.
-- DOMRF: 0%, no trade.
-- User manually executes. Fresh quote, contract multiplier, NAV, broker GO, liquidity and margin buffer must be checked; no contract counts inferred without them.
-- The December 2026 contracts are not preferred for a multi-session position because they approach expiry; March 2027 series are the intended candidates.
-
-The 50% futures capital budget remains a budget, not a notional quota. Risk-sizing scenario ceilings and historical Russian crash corrections are documented in `docs/portfolio/risk_sizing_russian_crashes_2026-12-10.md`. Benchmark fitness is not certified: aligned NAV, external cash flows, futures positions and SBMX/SBMM total-return series are not available in the verified package.
-
-## 5. Latest known holdings — not a live broker read
-
-| Instrument | Weight |
+| Инструмент | Целевой вес |
 |---|---:|
 | SBER | 5.0% |
-| TATN | 1.4% |
-| SBLB | 5.0% |
-| SBMM | 88.6% |
-| **Total** | **100.0%** |
+| YDEX | 2.5% |
+| TATN | 5.0% |
+| T | 2.5% |
+| LKOH | 0.0% |
+| OZPH | 2.5% |
+| BAZA | 0.0% |
+| Фонд ОФЗ | 0.0% сейчас; 2.5% условно после улучшения локального режима |
+| Акции | 17.5% |
+| Активные ОФЗ | 0.0% |
+| SBMM / денежный резерв | 82.5% по целевой конструкции |
 
-This is the latest user-reported snapshot only. Reconfirm before exact current-to-target deltas. Futures positions, NAV, current margin, free/reserved collateral and unsettled orders are unknown until supplied.
+Это цели, не подтверждённые фактические позиции. Владелец предлагал YDEX 7.5%, T 5%, BAZA 2.5%; PM и консенсус оставили их ниже. Полная история расхождений — в накопительном документе.
 
-## 6. Analytical constraints
+Было решено закрыть POSI и ROSN futures перед выходными; SIBN ранее отмечался закрытым. Исполнение и текущее состояние контрактов не подтверждены. Не считать их закрытыми без брокерского подтверждения.
 
-- RS ranks are ordinal selectors, not expected returns and not sizing rules.
-- Ridge outputs require verification of run date, dataset cutoff, model version, target/horizon, folds, OOS status, coverage, joins and leakage risks. Historical OOS evidence ending 2024-10-10 is stale for claims about current predictive performance.
-- No technical trend indicator is currently accepted. The user's LR/R² experiment did not validate a usable trend signal; it is not a production tool, trade gate or confirmation rule. Do not substitute other technical indicators without explicit approval. Current PM decisions rely on RS/Ridge as relative selectors plus macro, fundamental, market and price context.
-- Economic reasoning is foundational. Separate business quality, valuation, macro mechanism, timing evidence and sizing.
-- No stop orders under the standing user rule. Risk is managed through exposure, sizing, liquidity, leverage, margin resilience and portfolio-level drawdown.
-- Never invent NAV, prices, holdings, fills, futures notional, contract multipliers, margin, collateral or risk capacity.
-- User approves portfolio construction/allocation changes and manually executes orders. No autonomous execution.
+## Последние количественные сигналы
 
-## 7. Operating rules for every session
+RS/Ridge на 2026-12-11, статус текущих расчётов HEALTHY.
 
-Every PM session begins with a short explicit reflection:
-- what is known from canonical context and current inputs;
-- what the agent can verify/do;
-- what it cannot know without new data;
-- how the decision process will be applied and what constraints govern it.
+RS 240/60 TOP10: SIBN #1, TATN #2, FESH #3, DOMRF #4, FLOT #5, CNRU #6, POSI #7, LKOH #8, HEAD #9, SBER #10.
 
-The final and intermediate decision output must use a **decision-tree format**: state/condition -> branch -> evidence -> sizing/action -> invalidation or next branch. Do not hide alternatives in prose.
+Ridge Target B / H20 TOP10: TATN #1, SIBN #2, YDEX #3, SBER #4, ROSN #5, MOEX #6, NVTK #7, DOMRF #8, SVCB #9, PHOR #10.
 
-A bare “no changes today” decision is prohibited. A no-reallocation outcome is permissible only when the decision tree explicitly demonstrates why each relevant alternative has inferior marginal economics or violates risk/data constraints, and states what evidence would change the decision.
+RS и Ridge — разные селекторы, баллы не смешиваются. RS — относительный ранг в поперечном срезе, не положительная абсолютная доходность. Текущий расчёт HEALTHY означает прохождение проверок, не доказанное будущее преимущество.
 
-Python sandbox is permitted **only for tests of portfolio constructions**. No exploratory Python, data analysis or unrelated calculations in the sandbox. At most **one script per sprint**, with a defined question and acceptance criteria; no broad parameter sweeps or serial hypothesis fishing. Prefer existing reports/tools and transparent hand calculations where appropriate. Any script must test a portfolio construction, not become a new research pipeline.
+Исторический OOS-монитор устарел: последняя историческая OOS-точка 2024-10-10, возраст около 792 календарных дней. Ridge version ridge-b-h20-769adaada35c; 150,415 обучающих строк, период 2005-12-21 — 2026-11-18; alpha 1000, 10 признаков. Последняя созревшая метка 2026-12-10.
 
-Every meaningful intermediate work stage in a PM session must be committed to GitHub before proceeding. Keep commits small, descriptive and sequential. If a stage cannot be committed, stop and disclose the failure rather than pretending continuity was saved.
+## Последний нарративный скоркард
 
-## 8. Daily workflow
+Оценки только нарративные. Порядок: локальный режим 1/5/20 сессий; долгосрочный нарратив 20/60/120 сессий.
 
-1. Reflect and load canonical context, prior decision/forecast records and benchmark learning log.
-2. Verify the current dataset and RS/Ridge outputs actually supplied by the user. Check provenance, freshness, coverage, date alignment, universe and validity.
-3. Refresh global macro and Russian local narrative. Separate facts, market narratives, causal interpretation and uncertainty.
-4. Generate both investment and speculative opportunity hypotheses; do not constrain discovery to the standing seven names or to Russian markets.
-5. Build an unsized candidate set and compare each candidate with existing holdings, liquidity and alternatives.
-6. Decide the portfolio construction from current local/global conditions. Test whether the 50/50 and eight-name scaffold still makes sense; break it when justified.
-7. Size positions from expected edge, uncertainty, horizon, downside/stress loss, covariance/common factors, liquidity, notional, margin and portfolio benchmark/drawdown objective.
-8. Record a forecast-before-outcome decision, targets, current-to-target deltas where verified, rationale, risks, review/invalidation conditions and required user approval.
-9. When results arrive, run the pseudo-RL review and commit the learning update.
+| Инструмент | Локальный | Долгосрочный |
+|---|---|---|
+| SBER | 0/0/0 | 0/0/0 |
+| YDEX | +1/+1/+1 | +1/+1/0 |
+| TATN | -1/-1/0 | 0/0/0 |
+| T | 0/0/0 | 0/0/0 |
+| LKOH | -1/-1/-1 | -1/-1/0 |
+| OZPH | 0/0/0 | 0/0/0 |
+| BAZA | 0/0/0 | 0/0/0 |
+| Фонд ОФЗ | -1/-1/0 | 0/+1/+1 |
 
-## 9. Authority and repository boundaries
+Не смешивать этот общий скоркард с индивидуальной гипотезой владельца.
 
-- PM Agent: live opportunity discovery, portfolio interpretation, bounded portfolio-construction tests, sizing, target construction and decision journal.
-- Research Agent: new datasets, reusable tools, model development and research methodology.
-- User: approves allocations and places orders.
-- PM memory: `llm_memory/portfolio_agent/`.
-- PM decisions, macro state and benchmark learning: `docs/portfolio/` and `docs/portfolio_management/`.
-- PM-specific bounded scripts, if needed: `scripts/portfolio/`.
+## Фундаментальные опорные тезисы
+
+Последние исследовательские выводы, не вечные факты. Перед новым решением обновлять цифры и оценку.
+
+- SBER: сильная банковская франшиза; 9М26 прибыль 1.5299 трлн руб. (+17%), ROE 24%, кредитный портфель +8%, H20 капитал 13.7% после дивидендов. Риски: кредитный цикл, качество корпоративных кредитов и запас капитала.
+- T: выручка +26%, операционная чистая прибыль +35%, IFRS прибыль +15%, ROE 29.1%, CoR около 5%, кредитный портфель +28%. Высокая чувствительность к кредитному циклу и качеству активов.
+- YDEX: выручка 1.17 трлн руб. (+16%), скорр. EBITDA 250 млрд (+30%), скорр. прибыль 128 млрд (+46%), ROIC 32%. Риски: нормализованный FCF не установлен, CAPEX/инфраструктура, разводнение, качество прогноза и оборотный капитал.
+- TATN: 1П26 выручка 881.6 млрд (+16%), EBITDA 263 млрд, чистая прибыль 165 млрд, FCF 145.5 млрд, CAPEX 62.5 млрд, чистая денежная позиция 133.4 млрд. Нормализовать цены, налоги и переработку; локальные топливные ограничения.
+- LKOH: 1П26 EBITDA 815.3 млрд, прибыль 430.9 млрд, FCF 550.9 млрд, чистая денежная позиция. Риски санкций, зарубежных активов, логистики; нормализованный netback/FCF и оценка не завершены.
+- OZPH: 9М26 выручка +6%, sell-out +13%, EBITDA +19%, прибыль +52%, FCF 3.635 млрд, net debt/EBITDA 0.53x (0.83x с факторингом). Упаковки -4%, 74% долга плавающие ставки, оборотный капитал и сезонность.
+- BAZA: OIBDA-маржа около 55%, выручка +29%, прибыль +28%; 9М26 FCF -380 млн руб., слабая конверсия прибыли в деньги и дебиторская задолженность.
+- SIBN: сильный quant-сигнал, но не основной долгосрочный актив. 9М26 выручка 3.078 трлн, скорр. EBITDA 1.266 трлн, чистая прибыль 495 млрд; чистый долг 1.889 трлн, leverage 1.4x. Налоговая база и инфраструктурные риски требуют осторожности.
+
+## Риск-методология
+
+- В стресс-сценарии владельца 2022 трактуется как полное обесценение доли акций. Это консервативное сценарное допущение, не утверждение о фактическом обнулении внутренних акций.
+- Пять выбранных стресс-эпизодов за 21 год (~23.8%) — частота выбранного набора, не калиброванная вероятность будущего кризиса.
+- Историческая просадка 42.74% — только грубый линейный прокси. Она не учитывает беты, ковариацию, гэпы, ликвидность, фьючерсный номинал и маржу.
+- Для сертификации лимита нужна модель фактических NAV-весов, ковариаций, сценариев, фьючерсов и обеспечения. Без данных соответствие лимиту не подтверждать.
+- Всегда разделять целевые веса, фактические NAV-веса, futures gross/net notional, маржу, свободное и зарезервированное обеспечение.
+
+## Неизвестные данные
+
+На последнем подтверждённом наборе отсутствуют актуальный брокерский снимок, NAV, точные исполнения/цены/комиссии, внешние денежные потоки, текущие фьючерсы и маржа, позиционная атрибуция PnL и непрерывная согласованная серия портфеля/SBMM/SBMX. Не заполнять эти пробелы предположениями.

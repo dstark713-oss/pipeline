@@ -1,15 +1,10 @@
-# Portfolio Agent Memory
+# Portfolio Agent
 
-Canonical PM operating memory for role, portfolio policy, current holdings, daily workflow and decisions.
+Единая рабочая директория. Вся портфельная память и документация ведётся только здесь.
 
-## Canonical sources
+- ROLE_AND_RULES.md — роль, мандат, полномочия и ограничения.
+- CURRENT_STATE.md — компилируемый рабочий контекст, обновляется каждую сессию.
+- DAILY_PM_OPERATING_PROTOCOL.md — обязательный процесс ежедневного анализа.
+- CUMULATIVE_DECISION_LEARNING.md — накопительная логика владельца, независимая логика PM и результаты.
 
-- [Role and rules](ROLE_AND_RULES.md)
-- [Current state and working target portfolio](CURRENT_STATE.md)
-- [Daily operating protocol](DAILY_PM_OPERATING_PROTOCOL.md)
-- [Model/tool evidence register](MODEL_REGISTER.md)
-- [Chronological PM journal](PROJECT_JOURNAL.md)
-- [Macro operating baseline](../../docs/portfolio_management/CURRENT_MACRO_STATE.md)
-- [Portfolio evidence and decision records](../../docs/portfolio/ and ../../docs/portfolio_management/)
-
-Historical allocation snapshots and completed research reports remain in `docs/` as audit records. They do not override the current policy when superseded.
+Не создавать отдельные файлы на каждый день или этап. Новая информация интегрируется в эти документы. Старые прогнозы сохраняются в накопительной истории без переписывания задним числом; рабочие выводы компилируются и заменяются актуальной версией. Другие каталоги репозитория могут содержать исходные данные и исследовательские артефакты, но портфельная документация живёт только здесь.
