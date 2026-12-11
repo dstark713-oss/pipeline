@@ -100,18 +100,45 @@ def _fit_pooled_garch(
     )
     active_assets = observation_counts > 0
 
-    def objective(params: np.ndarray) -> float:
+    def objective(params: np.ndarray) -> tuple[float, np.ndarray]:
         omega, alpha, beta = map(float, params)
         innovations = np.empty_like(returns_matrix)
         innovations[:, 0] = initial_variance
         innovations[:, 1:] = omega + alpha * squared[:, :-1]
-        variance = lfilter([1.0], [1.0, -beta], innovations, axis=1)
-        variance = np.maximum(variance[:, 1:], 1e-12)
-        losses = np.log(variance) + squared[:, 1:] / variance
+        variance_full = lfilter([1.0], [1.0, -beta], innovations, axis=1)
+        variance = np.maximum(variance_full[:, 1:], 1e-12)
+        actual_sq = squared[:, 1:]
+        losses = np.log(variance) + actual_sq / variance
         segment_sums = np.sum(np.where(observation_mask, losses, 0.0), axis=1)
         asset_sums = np.bincount(asset_codes, weights=segment_sums, minlength=len(ASSET_IDS))
         asset_means = asset_sums[active_assets] / observation_counts[active_assets]
-        return float(np.mean(asset_means)) if len(asset_means) else 1e12
+        value = float(np.mean(asset_means)) if len(asset_means) else 1e12
+
+        # Exact gradient of Gaussian quasi-likelihood through the GARCH recursion.
+        d_omega_input = np.zeros_like(innovations)
+        d_omega_input[:, 1:] = 1.0
+        d_alpha_input = np.zeros_like(innovations)
+        d_alpha_input[:, 1:] = squared[:, :-1]
+        d_beta_input = np.zeros_like(innovations)
+        d_beta_input[:, 1:] = variance_full[:, :-1]
+        derivatives = (
+            lfilter([1.0], [1.0, -beta], d_omega_input, axis=1)[:, 1:],
+            lfilter([1.0], [1.0, -beta], d_alpha_input, axis=1)[:, 1:],
+            lfilter([1.0], [1.0, -beta], d_beta_input, axis=1)[:, 1:],
+        )
+        loss_gradient = (1.0 / variance) - (actual_sq / np.square(variance))
+        gradient = []
+        for derivative in derivatives:
+            segment_gradient = np.sum(
+                np.where(observation_mask, loss_gradient * derivative, 0.0), axis=1
+            )
+            asset_gradient = np.bincount(
+                asset_codes, weights=segment_gradient, minlength=len(ASSET_IDS)
+            )
+            gradient.append(float(np.mean(
+                asset_gradient[active_assets] / observation_counts[active_assets]
+            )))
+        return value, np.asarray(gradient, dtype=float)
 
     x0 = np.asarray([max(scale * 0.05, 1e-12), 0.05, 0.90])
     bounds = [
@@ -120,7 +147,7 @@ def _fit_pooled_garch(
         (1e-6, 0.998),
     ]
     result = minimize(
-        objective, x0, method="SLSQP", bounds=bounds,
+        objective, x0, method="SLSQP", jac=True, bounds=bounds,
         constraints=[{"type": "ineq", "fun": lambda p: 0.999 - p[1] - p[2]}],
         options={"maxiter": 250, "ftol": 1e-9},
     )
