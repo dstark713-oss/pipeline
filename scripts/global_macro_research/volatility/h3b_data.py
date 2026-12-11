@@ -38,7 +38,8 @@ def build_h3b_panel(
                 "feature_status": "OK",
                 "source_close_date": pd.NaT,
             }
-            for window in HAR_WINDOWS:
+            # HAR predictors plus horizon-matched RV used only for PIT state diagnostics.
+            for window in sorted(set(HAR_WINDOWS) | {20}):
                 row[f"rv_past_{window}"] = np.nan
             for horizon in HORIZONS:
                 row[f"rv_future_{horizon}"] = np.nan
@@ -52,7 +53,7 @@ def build_h3b_panel(
                 continue
 
             row["source_close_date"] = pd.Timestamp(s.dates[prior])
-            for window in HAR_WINDOWS:
+            for window in sorted(set(HAR_WINDOWS) | {20}):
                 row[f"rv_past_{window}"] = _rv(s.returns, prior, window)
             if not all(np.isfinite(row[f"rv_past_{w}"]) for w in HAR_WINDOWS):
                 row["feature_status"] = "INSUFFICIENT_OR_BROKEN_22_RETURN_HISTORY"
