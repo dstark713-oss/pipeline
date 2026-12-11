@@ -4,7 +4,8 @@ Reusable components for Stage 1 volatility hypotheses. H3-A provides a pooled Lo
 
 - data.py: processed/decision-panel readers, PIT feature-target construction and data-coverage statuses.
 - validation.py: instrument weighting, purged chronological training, scoring, block bootstrap and multiple-testing utilities.
-- logreg.py: Logistic Regression pipeline, initial C selection and monthly WF orchestration.
+- logreg.py: Logistic Regression pipeline, initial C selection, monthly WF and one-pass diagnostics orchestration.
+- diagnostics.py: temporal stability, PIT volatility states, walk-forward feature ablation and coefficient summaries.
 - summarize_logreg.py: machine-output to human-readable Markdown report.
 
 ## H3-A: run
@@ -19,15 +20,13 @@ Optional arguments:
 
     python -m scripts.global_macro_research.volatility.logreg --input-db data/gm_dataset/global_macro_processed.sqlite --decision-panel-db data/gm_dataset/global_macro_decision_panel.sqlite --output-dir data/gm_dataset/h3_a_logreg --min-train-years 3 --rolling-years 5 --bootstrap-repetitions 300 --permutation-repetitions 9999
 
-The run writes machine-readable outputs to data/gm_dataset/h3_a_logreg/. It does not modify the source SQLite database.
+The single run writes the main experiment plus all robustness diagnostics to data/gm_dataset/h3_a_logreg/ and regenerates docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md automatically. Diagnostics include year/half-year OOS stability, PIT LOW/MID/HIGH volatility states, leave-one-feature-out expanding WF refits, and fold-level standardized coefficients. The PIT state thresholds use only prior observations (rolling 756, minimum 252, shifted one row). Feature ablation reuses the frozen C and primary expanding/equal-weight OOS months. It does not modify the source SQLite database.
 
-## Build the human-readable report
-
-After the experiment completes:
+## Rebuild the human-readable report (optional)
 
     python -m scripts.global_macro_research.volatility.summarize_logreg
 
-This reads the CSV/JSON artifacts and writes docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md. It does not rerun training or alter machine outputs.
+The experiment already rebuilds the report automatically. This command can be used to regenerate it from existing machine outputs. It does not rerun training or alter machine outputs.
 
 ## Tests
 
