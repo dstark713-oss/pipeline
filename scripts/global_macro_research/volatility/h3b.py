@@ -400,27 +400,17 @@ def run_experiment(
                     })
                     continue
 
-                # All three forecasts share the same OOS timestamps. HAR is fitted only
-                # on purged, pre-test labels; GARCH sees only returns observed before test_start.
-                try:
-                    har_model = _fit_har(har_train)
-                    har_values = _har_predict(har_model, test)
-                except (ValueError, FloatingPointError, np.linalg.LinAlgError) as exc:
-                    har_model = None
-                    har_values = np.full(len(test), np.nan)
-                    har_status = f"HAR_FIT_FAILED:{type(exc).__name__}"
-                else:
-                    har_status = "OK"
-
+                # Execute the approved model order: pooled GARCH benchmark, fixed EWMA,
+                # then HAR-RV challenger. All forecasts share identical OOS rows.
                 garch_params = _fit_pooled_garch(series, test_start, rolling)
                 garch_parameter_rows.append({
                     "horizon": horizon, "wf_scheme": wf_scheme, "fold_month": str(month),
                     **{k: v for k, v in garch_params.items() if k != "optimizer_message"},
                 })
 
-                for row_index, row in test.reset_index(drop=True).iterrows():
-                    iid = row.instrument_id
-                    history = _history_for_forecast(series[iid], row.source_close_date, rolling)
+                garch_values, garch_statuses, ewma_values, ewma_statuses = [], [], [], []
+                for _, row in test.iterrows():
+                    history = _history_for_forecast(series[row.instrument_id], row.source_close_date, rolling)
                     garch_value, garch_status = (
                         _garch_forecast(history, garch_params, horizon)
                         if garch_params.get("status") == "OK"
@@ -429,19 +419,34 @@ def run_experiment(
                     ewma_value, ewma_status = _ewma_forecast(
                         history, float(garch_params.get("initial_variance", np.nan)), horizon
                     )
+                    garch_values.append(garch_value)
+                    garch_statuses.append(garch_status)
+                    ewma_values.append(ewma_value)
+                    ewma_statuses.append(ewma_status)
+
+                try:
+                    har_model = _fit_har(har_train)
+                    har_values = _har_predict(har_model, test)
+                except (ValueError, FloatingPointError, np.linalg.LinAlgError) as exc:
+                    har_values = np.full(len(test), np.nan)
+                    har_status = f"HAR_FIT_FAILED:{type(exc).__name__}"
+                else:
+                    har_status = "OK"
+
+                for row_index, row in test.reset_index(drop=True).iterrows():
                     common = {
                         "decision_date": row.decision_date, "source_close_date": row.source_close_date,
                         "target_start_close_date": row[f"target_start_close_date_h{horizon}"],
                         "target_end_close_date": row[end_col],
-                        "instrument_id": iid, "horizon": horizon, "wf_scheme": wf_scheme,
+                        "instrument_id": row.instrument_id, "horizon": horizon, "wf_scheme": wf_scheme,
                         "actual_rv": float(row.target),
                         "target_status": row[status_col],
                         "vendor_assumption": row[status_col] == "VENDOR_CONTINUOUS_ASSUMPTION",
                         "fold_month": str(month),
                     }
                     predictions_all.extend([
-                        {**common, "model": "GARCH_1_1", "forecast_rv": garch_value, "forecast_status": garch_status},
-                        {**common, "model": "EWMA_0_94", "forecast_rv": ewma_value, "forecast_status": ewma_status},
+                        {**common, "model": "GARCH_1_1", "forecast_rv": garch_values[row_index], "forecast_status": garch_statuses[row_index]},
+                        {**common, "model": "EWMA_0_94", "forecast_rv": ewma_values[row_index], "forecast_status": ewma_statuses[row_index]},
                         {**common, "model": "HAR_RV", "forecast_rv": har_values[row_index], "forecast_status": har_status},
                     ])
                 fold_rows.append({
