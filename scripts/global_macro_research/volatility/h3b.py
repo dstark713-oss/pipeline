@@ -72,7 +72,13 @@ def _fit_pooled_garch(
     pooled = np.concatenate(all_values)
     if len(pooled) < 100 or not np.isfinite(pooled).all():
         return {"status": "INSUFFICIENT_TRAIN_RETURNS", "n_returns": int(len(pooled))}
-    initial_variance = max(float(np.mean(np.square(pooled))), 1e-12)
+    # One common initialization, with each instrument contributing equally
+    # regardless of its history length.
+    asset_variances = [
+        float(np.mean(np.square(np.concatenate(samples[iid]))))
+        for iid in ASSET_IDS if samples[iid]
+    ]
+    initial_variance = max(float(np.mean(asset_variances)), 1e-12)
     scale = initial_variance
 
     def objective(params: np.ndarray) -> float:
