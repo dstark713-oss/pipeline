@@ -91,6 +91,7 @@ def run_experiment(
     min_train_years: int = 3, rolling_years: int = 5,
     min_train_rows: int = 500, bootstrap_repetitions: int = 300,
     decision_panel_db: Path = DEFAULT_DECISION_DB,
+    permutation_repetitions: int = 9999,
 ) -> dict:
     metadata, series, _ = load_processed(input_db)
     decision_dates = load_decision_dates(decision_panel_db, metadata)
@@ -243,7 +244,9 @@ def run_experiment(
                     "weight_scheme": weight_mode, "instrument_id": iid,
                 })
                 if wf_scheme == "expanding" and weight_mode == "equal_asset" and iid not in ("ALL", "MACRO_AVERAGE"):
-                    values["association_permutation_p"] = _permutation_pvalue(subset)
+                    values["association_permutation_p"] = _permutation_pvalue(
+                        subset, permutations=permutation_repetitions
+                    )
                 else:
                     values["association_permutation_p"] = np.nan
                 metric_rows.append(values)
@@ -344,11 +347,12 @@ def main() -> None:
     parser.add_argument("--rolling-years", type=int, default=5)
     parser.add_argument("--min-train-rows", type=int, default=500)
     parser.add_argument("--bootstrap-repetitions", type=int, default=300)
+    parser.add_argument("--permutation-repetitions", type=int, default=9999)
     args = parser.parse_args()
     result = run_experiment(
         args.input_db, args.output_dir, args.min_train_years,
         args.rolling_years, args.min_train_rows, args.bootstrap_repetitions,
-        args.decision_panel_db,
+        args.decision_panel_db, args.permutation_repetitions,
     )
     print("H3-A LOGISTIC REGRESSION COMPLETE")
     print(json.dumps(result, ensure_ascii=False, indent=2))
