@@ -1,77 +1,76 @@
 # Current Research State
 
-**Last consolidated:** 2026-12-11  
+**Last consolidated:** 2026-12-12  
 **Primary active program:** Global Macro Tool research  
 **Repository:** `dstark713-oss/pipeline`, branch `main`
 
 ## Current checkpoint
 
-- **Data stages 1–3:** first-cycle cross-asset data acquisition, processing and point-in-time decision panel are complete and accepted.
-- **Stage 4 EDA:** closed as a descriptive pass. The modular EDA and human-readable reports are committed. This is not predictive validation, causal identification, a strategy or P&L.
-- **Stage 5 roadmap:** approved; independent hypothesis pools remain separate.
-- **Stage 0:** closed 2026-12-11. The common protocol is `docs/research/global_macro_trading/STAGE_0_RESEARCH_PROTOCOL.md`.
-- **Stage 1:** active. H3-A pooled Logistic Regression code is implemented for all ten tradable instruments and H5/H20; user local run is pending.
-- H3 remains split into (A) probability of volatility increase versus a matched trailing window and (B) quantitative forecast of future realized variance proxy.
-- H3-A: one pooled Logistic Regression per horizon, instrument identity categorical, EDA-grounded base features, expanding primary / rolling 5y robustness, equal-asset training weights primary / natural-row robustness. No baseline model by explicit user decision. Brier and Log Loss primary; Balanced Accuracy/MCC and calibration diagnostics additional.
-- H3-B proposed families remain EWMA, HAR-RV-style regression and GARCH(1,1), with pooled-first design principle; H3-B design is not yet closed.
-- Design: `docs/research/global_macro_trading/reports/eda/stage1_h3_volatility_design.md`. Code: `scripts/global_macro_research/volatility/`.
-- Assistant-side verification: 8 unit tests passed and synthetic end-to-end smoke test passed. This is code verification only; the user's real processed SQLite has not been run, and there are no real OOS forecasts/results.
-- Do not repeat accepted data audits or EDA without a concrete material defect.
+- Data stages 1–3: first-cycle cross-asset data acquisition, processing and point-in-time decision panel accepted.
+- Stage 4 EDA: closed; descriptive only, not predictive validation, causal identification, strategy or P&L.
+- Stage 0: common research protocol approved and closed. Canonical file: `docs/research/global_macro_trading/STAGE_0_RESEARCH_PROTOCOL.md`.
+- Stage 1 is active. H3-A is complete on the user's local dataset; generated OOS report and robustness diagnostics are committed. Current research assessment: **Conditionally Survived**.
+- H3-A result: pooled L2 Logistic Regression across all 10 tradable instruments, H5/H20. Primary expanding/equal-asset results: H5 Brier 0.1950, Log Loss 0.5733, Balanced Accuracy 69.97%, MCC 0.402; H20 Brier 0.2133, Log Loss 0.6147, Balanced Accuracy 66.27%, MCC 0.326. No baseline by explicit user decision; do not describe these as uplift.
+- Robustness: four WF/weight configurations close in aggregate; positive annual aggregate MCC across 2021–2026; PIT volatility-state performance materially weaker and heterogeneous; one-feature ablations change metrics negligibly; 9,999 circular-shift permutations, Holm family 20, adjusted p at resolution floor 0.002. These support conditional, not unconditional, survival.
+- Report: `docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md`.
+- H3-A implementation: `scripts/global_macro_research/volatility/`. The report's total 118,632 prediction rows count all four WF/weight configurations; primary expanding/equal-asset rows are H5=14,994 and H20=14,664.
+- Next: design H3-B quantitative forecast of future realized variance. Preliminary framing is in `docs/research/global_macro_trading/reports/eda/stage1_h3_volatility_design.md`; full design is not yet approved. Do not code H3-B until target aggregation, model parameterization, pooled-vs-per-asset fitting, walk-forward details and pass/kill criteria are agreed.
 
 ## Independent hypothesis pools
 
-Keep all pools separate. Similar themes do not authorize merging or treating them as independent confirmations.
+Keep all pools separate; thematic similarity does not authorize merging or treating them as independent confirmations.
 
-1. **Research Agent pool:** six candidates in `reports/eda/stage5_hypothesis_map.md`.
-2. **Claude pool:** ten concepts in `reports/eda/claude_independent_hypotheses.md`; Claude did not run models/tests.
-3. **User-authored pool:** H1–H6 in `reports/eda/user_authored_architecture.md`; conceptual hypotheses remain distinct from the other pools.
+1. Research Agent pool: six candidates in `docs/research/global_macro_trading/reports/eda/stage5_hypothesis_map.md`.
+2. Claude pool: ten concepts C1–C10 in `docs/research/global_macro_trading/reports/eda/claude_independent_hypotheses.md`; proposals only, not empirical evidence.
+3. User-authored pool: H1–H6 in `docs/research/global_macro_trading/reports/eda/user_authored_architecture.md`; conceptual hypotheses distinct from the other pools.
 
-The approved roadmap orders research across these pools without merging their authorship or claims: `reports/eda/stage5_research_roadmap.md`.
+Approved sequence: `docs/research/global_macro_trading/reports/eda/stage5_research_roadmap.md`.
 
 ## Global Macro Tool architecture
 
-The user's upper-level concept is fixed as a research tool with:
-- independent H modules producing standardized outputs;
-- a Selector evaluating conditional usefulness, redundancy, conflict, reliability and abstention;
-- a transparent Sizing & Portfolio layer constructing a joint target allocation;
-- its own persistent virtual portfolio, which need not match the user's real portfolio.
-
-The first-cycle tradable research universe is IMOEX, BTC, ETH, Nasdaq 100, S&P 500, Copper, Brent, Gold, RGBI and CNY/RUB. Maximum five simultaneous virtual positions is a fixed ex-ante cap; zero to five positions are allowed. Selector baseline is Ridge/Elastic Net; Sizing begins as a transparent optimizer, not PPO/RL or a black-box weight model.
-
-No broker API, automated execution or real-account management. Execution costs are modeled only for research/evaluation. The tool has not yet been assembled.
+- H-modules produce standardized forecasts/state/risk outputs.
+- Selector evaluates conditional usefulness, redundancy, conflicts, reliability and abstention.
+- Transparent Sizing & Portfolio layer constructs a joint target allocation.
+- Tool maintains its own persistent virtual portfolio; it need not match the user's real portfolio.
+- Fixed tradable universe: IMOEX, BTC, ETH, Nasdaq 100, S&P 500, Copper, Brent, Gold, RGBI, CNY/RUB.
+- Maximum five simultaneous virtual positions; zero to five allowed.
+- Selector starts with Ridge/Elastic Net baseline; Sizing starts as a transparent optimizer, not PPO/RL or black-box weight prediction.
+- No broker API, automated execution or real-account management. Execution costs are modeled only for research.
 
 ## Data and methodological invariants
 
-- First-cycle panel: 17 series, consisting of 10 tradable research instruments, 5 non-tradable context markers and 2 volume-only MOEX proxies.
-- Decision timestamp approximation: 00:05 UTC on date D; features use observations dated strictly before D under the explicitly accepted daily-bar approximation.
-- Exact feature-return intervals must match for cross-asset comparisons.
-- Forward targets are stored separately from features. H counts usable observations, not certified exchange sessions.
-- BTC/ETH weekends remain; no synthetic bars, forward filling or zero-return imputation.
+- First-cycle panel: 17 series = 10 tradable instruments, 5 non-tradable context markers, 2 volume-only MOEX proxies.
+- Decision timestamp approximation: 00:05 UTC on date D; features use observations dated strictly before D.
+- H means usable observations, not identical calendar days or certified exchange sessions.
+- Crypto weekends remain; no synthetic bars, forward fill or zero-return imputation.
 - CNYRUBF and IMOEXF are volume proxies only.
-- Brent/Gold/Copper retain `VENDOR_CONTINUOUS_ASSUMPTION`; do not call them verified same-contract futures returns or executable P&L.
-- Raw and processed databases and machine outputs remain local and out of Git.
+- Brent, Gold and Copper retain `VENDOR_CONTINUOUS_ASSUMPTION`; not verified same-contract returns or executable futures P&L.
+- Raw/processed databases and machine run outputs remain local and out of Git.
 
 ## Evidence language
 
 - **Committed:** code/report exists in Git.
-- **User-run:** the user reports execution or commits generated outputs.
-- **Reviewed:** the assistant inspected committed code/reports but did not reproduce execution.
+- **User-run:** user reports execution or commits generated outputs.
+- **Reviewed:** assistant inspected committed code/report, without reproducing execution.
 - **Runtime-verified:** actual execution output was observed.
 - **Hypothesis:** not empirically tested.
 
 Do not claim tests passed or local runs succeeded without observed runtime output.
 
-## Separate preserved tracks
-
-The repository retains earlier Russian-equity stock-selection research, a stock signal tool and portfolio records. They are separate historical/operational workstreams, not the current primary Global Macro research roadmap. Their evidence should be preserved and not silently rewritten as Global Macro results.
-
 ## Canonical navigation
 
 - Program overview: `docs/research/global_macro_trading/README.md`
-- Research process: `docs/research/global_macro_trading/PROCESS.md`
+- Research protocol: `docs/research/global_macro_trading/STAGE_0_RESEARCH_PROTOCOL.md`
 - Workflow: `docs/research/global_macro_trading/WORKFLOW.md`
-- Architecture: `docs/research/global_macro_trading/ARCHITECTURE.md`
-- Chronological record: `docs/research/global_macro_trading/JOURNAL.md`
+- Research journal: `docs/research/global_macro_trading/JOURNAL.md`
 - Stage 5 roadmap: `docs/research/global_macro_trading/reports/eda/stage5_research_roadmap.md`
-- Agent role and invariants: `llm_memory/research_agent/CONTEXT.md`
-- Reusable findings from the separate Russian-equity track: `llm_memory/research_agent/KNOWLEDGE.md`
+- H3-A/H3-B design: `docs/research/global_macro_trading/reports/eda/stage1_h3_volatility_design.md`
+- H3-A results: `docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md`
+- H3-A code/run instructions: `scripts/global_macro_research/volatility/README.md`
+- User-authored Tool architecture: `docs/research/global_macro_trading/reports/eda/user_authored_architecture.md`
+- Agent role/invariants: `llm_memory/research_agent/CONTEXT.md`
+- Reusable findings from historical Russian-equity track: `llm_memory/research_agent/KNOWLEDGE.md`
+
+## Preserved separate tracks
+
+Earlier Russian-equity stock-selection research, signal tools and portfolio records remain separate historical/operational workstreams. Do not rewrite their evidence as Global Macro results.
