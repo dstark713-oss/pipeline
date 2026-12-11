@@ -296,14 +296,14 @@ def _paired_block_comparison(
     }
 
 
-def _holm(values: list[float]) -> list[float]:
+def _holm(values: list[float], family_size: int = 4) -> list[float]:
     arr = np.asarray(values, dtype=float)
     out = np.full(len(arr), np.nan)
     valid = np.flatnonzero(np.isfinite(arr))
     if not len(valid):
         return out.tolist()
     order = valid[np.argsort(arr[valid])]
-    adjusted = np.maximum.accumulate([(len(valid) - i) * arr[idx] for i, idx in enumerate(order)])
+    adjusted = np.maximum.accumulate([(max(family_size, len(valid)) - i) * arr[idx] for i, idx in enumerate(order)])
     for idx, value in zip(order, adjusted):
         out[idx] = min(1.0, float(value))
     return out.tolist()
