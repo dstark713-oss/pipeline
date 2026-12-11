@@ -4,13 +4,14 @@
 
 This is not a Russian-stock-picking project anymore. Earlier Russian-equity research infrastructure remains in the repository as a separate, preserved track, not the primary direction of current development.
 
-## Current project status (2026-12-11)
+## Current project status (2026-12-12)
 
 - **Data stages 1–3:** first-cycle cross-asset data acquisition, processing and point-in-time decision panel are complete and accepted.
-- **Stage 4 EDA:** broad descriptive EDA is complete and closed. It is not predictive validation, causal identification, a strategy or P&L.
-- **Stage 5:** independent hypothesis pools are documented and the research roadmap is approved.
-- **Next action:** Stage 0 of the Stage 5 roadmap, freeze the common research protocol before testing hypotheses.
-- **Not started:** Stage 5 model experiments, OOS inference, strategy backtests and the assembled Global Macro Tool.
+- **Stage 4 EDA:** broad descriptive EDA is complete and closed.
+- **Stage 0:** common research protocol approved and closed.
+- **Stage 1:** H3-A pooled Logistic Regression completed on the user's local dataset and committed with OOS results and robustness diagnostics. Current assessment: **Conditionally Survived**.
+- **Next action:** freeze the full H3-B quantitative volatility-forecasting design before implementation.
+- **Not started:** H3-B model experiments, strategy backtests and the assembled Global Macro Tool.
 
 Canonical status: [Research Agent current state](llm_memory/research_agent/CURRENT_STATE.md). Roadmap: [Stage 5 research roadmap](docs/research/global_macro_trading/reports/eda/stage5_research_roadmap.md).
 
