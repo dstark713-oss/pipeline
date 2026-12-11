@@ -131,7 +131,7 @@ HAR-RV строится на дневных close-to-close squared returns. Эт
 - Expanding Window — основной вариант; rolling window фиксированной длины 5 лет — robustness.
 - OOS-блоки месячные. GARCH переоценивается на каждом fold только по доступной к началу месяца истории. HAR обучается только на target rows, у которых фактический target end строго раньше начала тестового месяца.
 - Для всех трёх моделей сохраняются прогнозы на одинаковых instrument/date rows. Неуспешный прогноз получает NaN и явный status; числовой прогноз с плохим качеством остаётся числовым и оценивается по OOS.
-- Основная метрика — QLIKE: \`mean(actual / forecast − log(actual / forecast) − 1)\`; actual и forecast ограничиваются снизу 1e-12, меньше — лучше. Эта ratio-форма сопоставима по масштабу между инструментами. Дополнительные метрики — MAE и RMSE на той же cumulative-H шкале.
+- Основная метрика — QLIKE: \`mean(actual / forecast − log(actual / forecast) − 1)\`; отношение actual/forecast ограничивается снизу 1e-12, forecast также имеет нижний floor 1e-12; меньше — лучше. Эта ratio-форма сопоставима по масштабу между инструментами. Дополнительные метрики — MAE и RMSE на той же cumulative-H шкале.
 - Сравнения парные по совпадающим инструментам и датам, с circular moving-block bootstrap по decision dates, длина блока 40 дат.
 - Confirmatory family: GARCH vs EWMA на H5/H20 и HAR vs GARCH на H5/H20. Четыре сравнения; Holm correction применяется к этой семье. Rolling 5Y используется как robustness, а не добавляет тесты в primary family.
 - Для подтверждающего превосходства ориентируемся на направление разницы QLIKE, 95% block-bootstrap CI и Holm-adjusted p-value. До OOS-запуска нельзя менять сравниваемые модели, горизонты или семейство тестов после просмотра результатов.
