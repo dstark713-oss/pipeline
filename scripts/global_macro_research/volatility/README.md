@@ -73,6 +73,8 @@ Rebuild the report without rerunning the experiment:
 
     python -m scripts.global_macro_research.volatility.summarize_h3b
 
+Performance implementation: pooled GARCH likelihood is evaluated over independent instrument segments in a vectorized filter, with an analytic likelihood gradient (no finite-difference gradient calls). Moving-block bootstrap confidence intervals and paired comparisons aggregate losses by date and resample NumPy arrays; they do not rebuild pandas DataFrames per bootstrap draw. The run prints panel-load time and monthly fold progress, and records total elapsed time in run_summary.json.
+
 Tests:
 
     python -m unittest scripts.global_macro_research.volatility.tests.test_h3b -v
