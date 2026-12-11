@@ -203,9 +203,10 @@ def _har_predict(model: dict, test: pd.DataFrame) -> np.ndarray:
 
 
 def _qlike(actual: np.ndarray, forecast: np.ndarray) -> np.ndarray:
-    y = np.maximum(np.asarray(actual, dtype=float), 0.0)
+    y = np.maximum(np.asarray(actual, dtype=float), EPSILON)
     f = np.maximum(np.asarray(forecast, dtype=float), EPSILON)
-    return np.log(f) + y / f
+    ratio = y / f
+    return ratio - np.log(ratio) - 1.0
 
 
 def _metric_values(frame: pd.DataFrame) -> dict:
