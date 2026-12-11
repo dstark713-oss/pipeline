@@ -114,25 +114,40 @@ def _block_bootstrap_intervals(
 
 
 def _permutation_pvalue(
-    frame: pd.DataFrame, permutations: int = 499, min_shift: int = 40, seed: int = 17
+    frame: pd.DataFrame, permutations: int = 9999, min_shift: int = 40, seed: int = 17
 ) -> float:
-    """Circular-shift test of temporal alignment; no forecast baseline is fitted."""
+    """Circular-shift Spearman test using FFT-computed correlations.
+
+    All circular-shift statistics are computed once in O(n log n), then the
+    requested Monte Carlo shifts are sampled from the admissible range. This
+    avoids the former Python loop that recomputed np.roll/corrcoef per draw.
+    """
     ordered = frame.sort_values("decision_date")
     p = ordered["prob_increase"].to_numpy(float)
     y = ordered["actual_class"].to_numpy(int)
     n = len(y)
     if n < 2 * min_shift + 20 or np.std(p) == 0 or np.std(y) == 0:
         return np.nan
+
     p_rank = pd.Series(p).rank(method="average").to_numpy(float)
     y_rank = pd.Series(y).rank(method="average").to_numpy(float)
-    observed = float(np.corrcoef(p_rank, y_rank)[0, 1])
+    x_centered = p_rank - p_rank.mean()
+    y_centered = y_rank - y_rank.mean()
+    denominator = float(np.linalg.norm(x_centered) * np.linalg.norm(y_centered))
+    if denominator == 0:
+        return np.nan
+
+    # corr[s] equals corr(roll(p_rank, s), y_rank), up to FFT round-off.
+    cross_products = np.fft.ifft(
+        np.conjugate(np.fft.fft(x_centered)) * np.fft.fft(y_centered)
+    ).real
+    shift_correlations = cross_products / denominator
+    observed = float(np.dot(x_centered, y_centered) / denominator)
+
     rng = np.random.default_rng(seed)
-    exceed = 0
-    for _ in range(permutations):
-        shift = int(rng.integers(min_shift, n - min_shift))
-        statistic = float(np.corrcoef(np.roll(p_rank, shift), y_rank)[0, 1])
-        if statistic >= observed:
-            exceed += 1
+    shifts = rng.integers(min_shift, n - min_shift, size=permutations)
+    sampled_statistics = shift_correlations[shifts]
+    exceed = int(np.count_nonzero(sampled_statistics >= observed - 1e-12))
     return (exceed + 1) / (permutations + 1)
 
 
