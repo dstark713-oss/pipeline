@@ -73,6 +73,7 @@ class H3BTests(unittest.TestCase):
             returns, params["omega"], params["alpha"], params["beta"],
             params["initial_variance"],
         )
+        self.assertAlmostEqual(h[0], params["initial_variance"], places=12)
         next_h = params["omega"] + params["alpha"] * returns[-1] ** 2 + params["beta"] * h[-1]
         expected = []
         value = next_h
