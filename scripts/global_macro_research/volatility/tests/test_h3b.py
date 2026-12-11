@@ -7,7 +7,8 @@ import pandas as pd
 
 from scripts.global_macro_research.volatility.data import ASSET_IDS, InstrumentSeries
 from scripts.global_macro_research.volatility.h3b import (
-    _ewma_forecast, _garch_forecast, _garch_filter, _har_design, _holm, _qlike,
+    _block_ci, _bootstrap_date_indices, _ewma_forecast, _garch_forecast,
+    _garch_filter, _har_design, _holm, _qlike,
 )
 from scripts.global_macro_research.volatility.h3b_data import build_h3b_panel
 
@@ -106,6 +107,27 @@ class H3BTests(unittest.TestCase):
         self.assertTrue(np.isnan(adjusted[1]))
         self.assertAlmostEqual(adjusted[2], 0.06)
         self.assertTrue(np.isnan(adjusted[3]))
+
+    def test_vectorized_block_bootstrap_preserves_contiguous_40_date_blocks(self):
+        indices = _bootstrap_date_indices(120, repetitions=8, seed=7)
+        self.assertEqual(indices.shape, (8, 120))
+        for sample in indices:
+            for start in (0, 40):
+                block = sample[start:start + 40]
+                expected = (block[0] + np.arange(40)) % 120
+                np.testing.assert_array_equal(block, expected)
+
+    def test_vectorized_block_ci_returns_finite_intervals(self):
+        dates = pd.date_range("2020-01-01", periods=100, freq="D")
+        frame = pd.DataFrame({
+            "decision_date": dates,
+            "actual_rv": np.linspace(0.01, 0.03, 100),
+            "forecast_rv": np.linspace(0.012, 0.028, 100),
+        })
+        result = _block_ci(frame, repetitions=20, seed=11)
+        for key in ("qlike", "mae", "rmse"):
+            self.assertTrue(np.isfinite(result[key]).all())
+            self.assertLessEqual(result[key][0], result[key][1])
 
     def test_har_design_has_three_shared_rv_scales_and_instrument_identity(self):
         frame = pd.DataFrame({
