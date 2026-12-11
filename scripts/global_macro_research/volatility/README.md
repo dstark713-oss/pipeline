@@ -11,11 +11,13 @@ Reusable components for Stage 1 volatility hypotheses. H3-A provides a pooled Lo
 
 From the repository root, with the processed SQLite database available locally:
 
-    python -m scripts.global_macro_research.volatility.logreg
+    python -m scripts.global_macro_research.volatility.logreg --permutation-repetitions 9999
+
+The confirmatory circular-shift permutation test defaults to 9,999 Monte Carlo draws. FFT computes the full circular-correlation sequence once per instrument/horizon; Monte Carlo sampling is then an indexed array operation. The p-value resolution is 1/10,000 instead of 1/500. This keeps the same null construction, admissible shift range, seed and plus-one correction. It changes computational implementation and Monte Carlo resolution, not the underlying test.
 
 Optional arguments:
 
-    python -m scripts.global_macro_research.volatility.logreg --input-db data/gm_dataset/global_macro_processed.sqlite --decision-panel-db data/gm_dataset/global_macro_decision_panel.sqlite --output-dir data/gm_dataset/h3_a_logreg --min-train-years 3 --rolling-years 5 --bootstrap-repetitions 300
+    python -m scripts.global_macro_research.volatility.logreg --input-db data/gm_dataset/global_macro_processed.sqlite --decision-panel-db data/gm_dataset/global_macro_decision_panel.sqlite --output-dir data/gm_dataset/h3_a_logreg --min-train-years 3 --rolling-years 5 --bootstrap-repetitions 300 --permutation-repetitions 9999
 
 The run writes machine-readable outputs to data/gm_dataset/h3_a_logreg/. It does not modify the source SQLite database.
 
@@ -42,6 +44,7 @@ This reads the CSV/JSON artifacts and writes docs/research/global_macro_trading/
 - Equal total training weight per instrument is primary; natural row weights are robustness.
 - No model baseline, as explicitly agreed for H3-A. Brier and Log Loss are primary metrics; Balanced Accuracy and MCC are diagnostics.
 - PIT market-state stratification and neutral-zone robustness are not part of this initial run because their exact rules were not separately approved.
+- Circular-shift permutation test: 9,999 Monte Carlo draws by default. FFT computes all circular-shift rank correlations in O(n log n), avoiding a Python loop over shifts. The sampled p-value has minimum resolution 0.0001 before Holm adjustment.
 - Repeated calendar decisions with the same last-known close are deduplicated per instrument; the first decision state after a new close is retained, preventing stale weekend/holiday rows from overweighting an asset. Forecasts can be carried forward operationally until new data arrive.
 - Training rows whose target interval reaches the validation/test start are purged.
 - Features require a complete 63-return history. No imputation: incomplete rows are retained in the feature/target panel with an explicit status and excluded from fitting.
