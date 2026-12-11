@@ -10,14 +10,14 @@ Narrative-only directional labels, not technical indicators, price-derived momen
 ## Instrument scores
 | Instrument | Local 1/5/20 | Long 20/60/120 | Narrative |
 |---|---|---|---|
-| SBER | 0 / 0 / 0 | 0 / 0 / 0 | Large diversified bank; restrictive rates weigh on credit/demand, but no fresh company-specific adverse catalyst identified. |
-| YDEX (Yandex) | +1 / +1 / +1 | +1 / +1 / 0 | Restored 2026 adjusted EBITDA outlook (~RUB 350bn) and dividend floor narrative are positive; long 120-session neutrality due valuation/competitive and macro uncertainty. |
-| TATN (Tatneft) | -1 / -1 / 0 | 0 / 0 / 0 | Oil-price correction and supply/demand uncertainty negative locally; company-specific operational/financial thesis not shown to have structurally broken. |
-| T (T-Technologies) | 0 / 0 / +1 | +1 / +1 / 0 | Digital/financial ecosystem narrative remains constructive; current tape is mixed, with no verified fresh negative company catalyst. |
-| LKOH (Lukoil) | -1 / -1 / -1 | -1 / -1 / 0 | Dividend/ex-date technical pressure plus oil weakness and sanctions/geopolitical exposure weigh on narrative; 120-session score neutral because oil and geopolitical outcomes are two-sided. |
+| SBER | 0 / 0 / 0 | 0 / 0 / 0 | Restrictive rates weigh on credit and demand, but no fresh company-specific adverse catalyst identified; mixed narrative. |
+| YDEX (Yandex) | +1 / +1 / +1 | +1 / +1 / 0 | Restored 2026 adjusted EBITDA outlook (~RUB 350bn) and dividend floor narrative are positive; long 120-session neutrality due valuation, competition and macro uncertainty. |
+| TATN (Tatneft) | -1 / -1 / 0 | 0 / 0 / 0 | Oil-price correction and supply/demand uncertainty negative locally; no verified company-specific thesis break for longer horizons. |
+| T (T-Technologies) | 0 / 0 / 0 | 0 / 0 / 0 | No sufficiently verified fresh company-specific catalyst in this pass; avoid assigning a bullish score from broad sector assumptions. |
+| LKOH (Lukoil) | -1 / -1 / -1 | -1 / -1 / 0 | Oil weakness and sanctions/geopolitical exposure weigh on narrative; 120-session score neutral because oil and geopolitical outcomes are two-sided. Ex-dividend price adjustment itself is not treated as fundamental deterioration. |
 | OZPH (Ozon Pharma) | 0 / 0 / 0 | 0 / 0 / 0 | Insufficient fresh verified company-specific narrative; neutral rather than inventing catalysts. |
 | BAZA (Basis) | 0 / 0 / 0 | 0 / 0 / 0 | Positive single-session price leaderboard is not narrative evidence; no verified fundamental/news catalyst to score directionally. |
-| OFZ fund | -1 / -1 / 0 | 0 / +1 / +1 | High yields and likely eventual easing support medium/long horizon carry and price recovery, but near-term inflation/rate uncertainty and weak bond-index tone keep local scores negative. |
+| OFZ fund | -1 / -1 / 0 | 0 / +1 / +1 | High yields and eventual easing potential support medium/long horizon carry and price recovery, but near-term inflation/rate uncertainty and weak bond-index tone keep local scores negative. This is conditional, not a confirmed easing path. |
 
 ## Caveats
 - This is a narrative scoring layer, deliberately not price momentum or technical analysis.
@@ -27,7 +27,7 @@ Narrative-only directional labels, not technical indicators, price-derived momen
 
 ## Sources reviewed
 - Finam morning brief, 2026-12-11: index still down weekly, weak stabilization rather than confirmed reversal.
-- TradeAlmanac market snapshot, 2026-12-11: index/sector declines, prices for YDEX, SBER, T, LKOH, BAZA.
+- TradeAlmanac market snapshot, 2026-12-11: index/sector snapshot and instrument prices; price performance was not used as narrative score.
 - Ovanex daily review, 2026-12-11 (market close 2026-12-10): RGBI and yields context.
 - Reuters, 2026-12-11: Russian oil production/refining disruptions and reduced 2027 supply forecast.
 - T-Bank autumn 2026 strategy: equities' medium-term upside conditional on easing/geopolitical normalization/high oil; conservative scenario still risks weak market year.
