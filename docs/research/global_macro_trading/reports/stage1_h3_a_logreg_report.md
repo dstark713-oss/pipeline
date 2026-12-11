@@ -2,7 +2,8 @@
 
 - Сформировано UTC: 2026-12-11T19:36:11.839793+00:00
 - Источник processing version: 2026-12-09-fast-pass-v4
-- OOS прогнозов: 118,632
+- OOS prediction rows across all WF/weight configurations: 118,632
+- The primary expanding/equal_asset configuration is reported separately below; the total above includes all four predefined WF/weight combinations.
 - Fold-записей: 568
 - Инструментов: 10
 - Горизонты: 5, 20
@@ -344,8 +345,8 @@ LOW/MID/HIGH определяются по прошлому RV того же и�
 
 Каждый признак по одному исключался из pooled-модели. Модель переобучалась на каждом месячном expanding WF fold; использовались те же OOS-месяцы, purge, веса и замороженный C. Положительное ухудшение Brier относительно FULL_MODEL означает полезный вклад исключённого признака в этой спецификации.
 
-| H | Инструмент | Ablation | N | Brier | Log Loss | MCC |
-|---:|---|---|---:|---:|---:|---:|
+| H | Инструмент | Ablation | N | Brier | Δ Brier vs full | Log Loss | Δ Log Loss vs full | MCC |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
 | H5 | BRENT_FUT_YAHOO | DROP:abs_return_1 | 1399 | 0.1917 | -0.0000 | 0.5659 | 0.0001 | 0.3989 |
 | H5 | BRENT_FUT_YAHOO | DROP:log_rv_20 | 1399 | 0.1917 | 0.0000 | 0.5658 | 0.0000 | 0.4046 |
 | H5 | BRENT_FUT_YAHOO | DROP:log_rv_5 | 1399 | 0.1917 | 0.0000 | 0.5658 | 0.0000 | 0.4032 |
@@ -571,7 +572,7 @@ LOW/MID/HIGH определяются по прошлому RV того же и�
 - Brent, Gold и Copper сохраняют VENDOR_CONTINUOUS_ASSUMPTION; результат не подтверждает same-contract futures returns или исполнимый P&L.
 - Baseline-модель не использовалась по отдельному решению для H3-A. Поэтому метрики характеризуют абсолютное OOS-качество классификатора, но не дают сравнительного uplift относительно простого прогноза.
 - Holm p-value относится к circular-shift тесту временного соответствия вероятностей и классов, а не к сравнению с baseline. Предполагает достаточную временную стабильность для интерпретации циклического сдвига.
-- Permutation engine: circular-shift Spearman association permutation test on primary expanding/equal-weight forecasts; 9999 Monte Carlo draws; FFT all-shift correlation; Holm correction across the full 20 instrument-horizon family. Минимальная Monte Carlo p-value при 9,999 draws — 0.0001 до Holm; это устраняет прежний потолок разрешения 0.002.
+- Permutation engine: circular-shift Spearman association permutation test on primary expanding/equal-weight forecasts; 9999 Monte Carlo draws; FFT all-shift correlation; Holm correction across the full 20 instrument-horizon family. Минимальная Monte Carlo p-value — 0.0001 до Holm; при family size 20 минимальный Holm-adjusted уровень — 0.002. Полученное 0.002 находится на границе разрешения теста.
 - FFT ускоряет вычисление корреляций по всем циклическим сдвигам; Monte Carlo-выборка и plus-one p-value correction сохраняют смысл исходного теста. Это не меняет ограничений circular-shift null при структурных сдвигах режима.
 - Block-bootstrap интервалы учитывают группировку по датам, но остаются приближёнными; перекрывающиеся H20 targets и неодинаковые календари ограничивают независимость наблюдений.
 - Ни один агрегированный результат не заменяет инструментальную таблицу. Отсутствие прогноза, низкое качество прогноза и отсутствие валидной истории — разные состояния.
