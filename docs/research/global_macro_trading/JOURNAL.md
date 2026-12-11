@@ -1136,3 +1136,25 @@ python -m scripts.global_macro_research.volatility.h3b
 \`\`\`
 
 Machine outputs: \`data/gm_dataset/h3_b_volatility/\`. Human report: \`docs/research/global_macro_trading/reports/stage1_h3_b_volatility_report.md\`.
+
+
+## 2026-12-12 — H3-B runtime bottleneck correction
+
+Пользователь сообщил, что первый локальный H3-B запуск выполнялся около 26 минут. В коде обнаружены две вычислительно неэффективные реализации:
+1. Pooled GARCH optimizer вызывал Python-циклы и отдельные фильтры по каждому инструментальному сегменту при каждом численном вычислении likelihood; SciPy также оценивал градиент конечными разностями.
+2. Block-bootstrap CI и paired comparisons многократно собирали pandas DataFrame через \`concat\` для каждой bootstrap-репликации.
+
+Исправления:
+- GARCH likelihood теперь вычисляется одной векторизованной \`lfilter\` операцией по матрице независимых временных сегментов. Инструментальные ряды не склеиваются; pooled-параметры остаются едиными.
+- Добавлен аналитический градиент Gaussian QML по omega/alpha/beta; SLSQP получает \`jac=True\`.
+- Moving-block bootstrap теперь агрегирует QLIKE/MAE/squared error по decision date и ресемплирует NumPy-массивы блоками по 40 дат. Убраны повторные pandas DataFrame concat внутри bootstrap.
+- Добавлены тесты непрерывности 40-дневных блоков и конечности векторизованных CI.
+- Добавлен runtime progress: время загрузки/построения панели, статус и длительность каждого WF-fold, полное elapsed time в run_summary.json.
+
+Коммиты:
+- \`7cdafb5\` — vectorized GARCH likelihood and block bootstrap;
+- \`8fc5990\` — analytic GARCH gradient;
+- \`30aba5a\` — progress/runtime diagnostics;
+- \`2a94b3d\` — vectorized bootstrap tests.
+
+**Проверка:** ассистент не запускал unit-тесты и не выполнял полный H3-B на пользовательской SQLite. Аналитический градиент отдельно сверялся с центральной конечной разностью на синтетических числах в рабочем вычислительном окружении; совпадение получено с малой численной погрешностью. Это не заменяет тесты пакета или OOS-прогон. Улучшение реального runtime пока не подтверждено.
