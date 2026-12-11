@@ -162,8 +162,9 @@ def _ewma_forecast(
         [1.0 - decay], [1.0, -decay], x,
         zi=[decay * max(initial_variance, 1e-12)],
     )[0]
-    next_variance = (1.0 - decay) * last_segment[-1] ** 2 + decay * variance_path[-1]
-    return float(horizon * max(float(next_variance), 1e-12)), "OK"
+    # The final filtered value already includes the last observed return.
+    next_variance = float(variance_path[-1])
+    return float(horizon * max(next_variance, 1e-12)), "OK"
 
 
 def _har_design(frame: pd.DataFrame) -> np.ndarray:
@@ -279,10 +280,10 @@ def _paired_block_comparison(
     samples_array = np.asarray(samples)
     low, high = np.quantile(samples_array, [0.025, 0.975])
     observed = float(paired["loss_delta"].mean())
-    p_value = min(1.0, 2.0 * min(
-        (np.count_nonzero(samples_array <= 0) + 1) / (repetitions + 1),
-        (np.count_nonzero(samples_array >= 0) + 1) / (repetitions + 1),
-    ))
+    centered_null = samples_array - observed
+    p_value = min(1.0, (
+        np.count_nonzero(np.abs(centered_null) >= abs(observed)) + 1
+    ) / (repetitions + 1))
     return {
         "n": int(len(paired)), "mean_delta_qlike_a_minus_b": observed,
         "ci95_low": float(low), "ci95_high": float(high), "p_value": float(p_value),
@@ -519,9 +520,15 @@ def run_experiment(
         comparison_frame.loc[mask, "holm_p_primary_family"] = adjusted
     comparison_frame.to_csv(output_dir / "paired_model_comparisons.csv", index=False)
 
-    states = _pit_state_metrics(panel, predictions.loc[
-        predictions.forecast_status.eq("OK") & predictions.forecast_rv.notna()
-    ] if not predictions.empty else pd.DataFrame())
+    states = _pit_state_metrics(
+        panel,
+        predictions.loc[
+            predictions.forecast_status.eq("OK") & predictions.forecast_rv.notna()
+        ] if not predictions.empty else pd.DataFrame(
+            columns=["decision_date", "instrument_id", "horizon", "model",
+                     "actual_rv", "forecast_rv", "forecast_status"]
+        ),
+    )
     states.to_csv(output_dir / "pit_state_metrics.csv", index=False)
 
     run_metadata = {
@@ -566,6 +573,8 @@ def run_experiment(
     (output_dir / "run_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    from .summarize_h3b import build_report
+    build_report(output_dir, DEFAULT_REPORT)
     return summary
 
 
