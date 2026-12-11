@@ -7,7 +7,7 @@ import pandas as pd
 
 from scripts.global_macro_research.volatility.data import ASSET_IDS, InstrumentSeries
 from scripts.global_macro_research.volatility.h3b import (
-    _ewma_forecast, _garch_forecast, _garch_filter, _har_design,
+    _ewma_forecast, _garch_forecast, _garch_filter, _har_design, _holm,
 )
 from scripts.global_macro_research.volatility.h3b_data import build_h3b_panel
 
@@ -92,6 +92,13 @@ class H3BTests(unittest.TestCase):
         forecast, status = _ewma_forecast(returns, initial, 5, decay)
         self.assertEqual(status, "OK")
         self.assertAlmostEqual(forecast, 5 * h2, places=12)
+
+    def test_holm_keeps_predeclared_family_size_when_a_test_is_unavailable(self):
+        adjusted = _holm([0.01, np.nan, 0.02, np.nan], family_size=4)
+        self.assertAlmostEqual(adjusted[0], 0.04)
+        self.assertTrue(np.isnan(adjusted[1]))
+        self.assertAlmostEqual(adjusted[2], 0.06)
+        self.assertTrue(np.isnan(adjusted[3]))
 
     def test_har_design_has_three_shared_rv_scales_and_instrument_identity(self):
         frame = pd.DataFrame({
