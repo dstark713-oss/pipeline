@@ -316,7 +316,7 @@ def run_experiment(
         "weight_schemes": ["equal_asset", "natural_rows"],
         "missing_features": "no imputation; rows lacking complete 63-return history are excluded and counted in panel",
         "baseline": "none, per explicit experiment design decision",
-        "state_diagnostics": "not included in this initial H3-A pass; PIT state definition remains a separate diagnostic",
+        "state_diagnostics": "PIT LOW/MID/HIGH states from per-instrument rolling 756-observation RV_past distribution; prior-only 1/3 and 2/3 quantiles, minimum 252 prior observations; thresholds shifted one row",
         "neutral_zone": "not included; no neutral-zone threshold was approved",
         "primary_metrics": ["Brier Score", "Log Loss"],
         "diagnostics": [
@@ -325,16 +325,29 @@ def run_experiment(
             "mean forecast probability",
         ],
         "uncertainty": f"{bootstrap_repetitions}-rep moving circular block bootstrap, 40 decision-state dates per block",
-        "multiple_testing": "circular-shift Spearman association permutation test on primary expanding/equal-weight forecasts; 499 permutations; Holm correction across the full 20 instrument-horizon family",
+        "multiple_testing": f"circular-shift Spearman association permutation test on primary expanding/equal-weight forecasts; {permutation_repetitions} Monte Carlo draws; FFT all-shift correlation; Holm correction across the full 20 instrument-horizon family",
         "random_seed": 17,
         "sample_upper_bound_inclusive": metadata.get("sample_upper_bound_inclusive"),
     }
     metadata_path = output_dir / "run_metadata.json"
     metadata_path.write_text(json.dumps(run_metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Run the complete H3-A robustness pack from this same experiment invocation.
+    from .diagnostics import run_diagnostics
+    diagnostic_summary = run_diagnostics(output_dir)
+    run_metadata["robustness_diagnostics"] = diagnostic_summary
+    metadata_path.write_text(json.dumps(run_metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+
     return {
         "panel_rows": int(len(panel)), "oos_prediction_rows": int(len(predictions)),
         "fold_rows": int(len(folds)), "metric_rows": int(len(metrics)),
-        "outputs": [str(p) for p in (panel_path, predictions_path, folds_path, coverage_path, metrics_path, metadata_path)],
+        "diagnostics": diagnostic_summary,
+        "outputs": [str(p) for p in (
+            panel_path, predictions_path, folds_path, coverage_path, metrics_path,
+            output_dir / "temporal_stability.csv", output_dir / "pit_state_metrics.csv",
+            output_dir / "feature_ablation.csv", output_dir / "feature_coefficients.csv",
+            metadata_path,
+        )],
     }
 
 
