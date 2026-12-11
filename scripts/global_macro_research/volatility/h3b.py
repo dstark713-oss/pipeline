@@ -349,6 +349,7 @@ def run_experiment(
     fold_rows = []
     garch_parameter_rows = []
     coverage_rows = []
+    garch_fit_cache: dict[tuple[str, str], dict] = {}
 
     for horizon in HORIZONS:
         status_col = f"target_status_h{horizon}"
@@ -402,7 +403,10 @@ def run_experiment(
 
                 # Execute the approved model order: pooled GARCH benchmark, fixed EWMA,
                 # then HAR-RV challenger. All forecasts share identical OOS rows.
-                garch_params = _fit_pooled_garch(series, test_start, rolling)
+                cache_key = (str(month), wf_scheme)
+                if cache_key not in garch_fit_cache:
+                    garch_fit_cache[cache_key] = _fit_pooled_garch(series, test_start, rolling)
+                garch_params = garch_fit_cache[cache_key]
                 garch_parameter_rows.append({
                     "horizon": horizon, "wf_scheme": wf_scheme, "fold_month": str(month),
                     **{k: v for k, v in garch_params.items() if k != "optimizer_message"},
