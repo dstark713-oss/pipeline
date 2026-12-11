@@ -135,7 +135,7 @@ def build_report(input_dir: Path = DEFAULT_INPUT, report_path: Path = DEFAULT_RE
         "## Coverage и диагностика выполнения",
         "",
         f"- OOS folds: {len(folds)} строк в реестре; успешных: {int(folds.fold_status.eq('OK').sum()) if not folds.empty else 0}.",
-        f"- GARCH fit records: {len(params)}; успешных: {int(params.status.eq('OK').sum()) if not params.empty and 'status' in params else 0}.",
+        f"- GARCH unique optimizer fits: {len(params.drop_duplicates(['wf_scheme', 'fold_month'])) if not params.empty else 0}; successful: {int(params.drop_duplicates(['wf_scheme', 'fold_month']).status.eq('OK').sum()) if not params.empty and 'status' in params else 0}. Parameter rows are repeated by horizon because the same cached fit serves H5 and H20.",
         f"- Coverage rows: {len(coverage)}.",
         "- GARCH-параметры и статус оптимизатора сохранены в garch_parameters.csv; неуспешная оптимизация не подменяется прогнозом.",
         "- Отсутствие прогноза, низкое качество прогноза и отсутствие валидной истории — разные состояния.",
