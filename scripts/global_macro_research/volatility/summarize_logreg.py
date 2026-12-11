@@ -27,6 +27,10 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
     coverage = pd.read_csv(input_dir / "coverage.csv")
     predictions = pd.read_csv(input_dir / "oos_predictions.csv")
     metadata = json.loads((input_dir / "run_metadata.json").read_text(encoding="utf-8"))
+    temporal = pd.read_csv(input_dir / "temporal_stability.csv") if (input_dir / "temporal_stability.csv").exists() else pd.DataFrame()
+    states = pd.read_csv(input_dir / "pit_state_metrics.csv") if (input_dir / "pit_state_metrics.csv").exists() else pd.DataFrame()
+    ablation = pd.read_csv(input_dir / "feature_ablation.csv") if (input_dir / "feature_ablation.csv").exists() else pd.DataFrame()
+    coefficients = pd.read_csv(input_dir / "feature_coefficients.csv") if (input_dir / "feature_coefficients.csv").exists() else pd.DataFrame()
 
     lines = [
         "# H3-A — Pooled Logistic Regression: результат walk-forward",
@@ -122,6 +126,57 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
                 f"{row['fold_month']} | {row['fold_status']} |"
             )
 
+    lines.extend(["", "## Временная стабильность OOS", ""])
+    if temporal.empty:
+        lines.append("Диагностика отсутствует.")
+    else:
+        lines.extend([
+            "Метрики рассчитаны отдельно по календарным годам и полугодиям; строки с N<30 не включаются.",
+            "",
+            "| H | Инструмент | Период | N | Brier | Log Loss | Balanced Acc. | MCC |",
+            "|---:|---|---|---:|---:|---:|---:|---:|",
+        ])
+        chosen = temporal[temporal["period_type"].eq("calendar_year")]
+        for _, row in chosen.iterrows():
+            lines.append(f"| H{int(row['horizon'])} | {row['instrument_id']} | {row['period']} | {int(row['n'])} | {_fmt(row['brier'])} | {_fmt(row['log_loss'])} | {_fmt(row['balanced_accuracy'])} | {_fmt(row['mcc'])} |")
+
+    lines.extend(["", "## PIT volatility-state robustness", ""])
+    if states.empty:
+        lines.append("Диагностика отсутствует.")
+    else:
+        lines.extend([
+            "LOW/MID/HIGH определяются по прошлому RV того же инструмента: rolling 756 наблюдений, минимум 252 предыдущих, квантильные пороги сдвинуты на одну строку. Текущее значение не участвует в собственном пороге.",
+            "",
+            "| H | Инструмент | PIT state | N | Brier | Log Loss | Balanced Acc. | MCC |",
+            "|---:|---|---|---:|---:|---:|---:|---:|",
+        ])
+        for _, row in states.iterrows():
+            lines.append(f"| H{int(row['horizon'])} | {row['instrument_id']} | {row['pit_vol_state']} | {int(row['n'])} | {_fmt(row['brier'])} | {_fmt(row['log_loss'])} | {_fmt(row['balanced_accuracy'])} | {_fmt(row['mcc'])} |")
+
+    lines.extend(["", "## Feature ablation", ""])
+    if ablation.empty:
+        lines.append("Диагностика отсутствует.")
+    else:
+        lines.extend([
+            "Каждый признак по одному исключался из pooled-модели. Модель переобучалась на каждом месячном expanding WF fold; использовались те же OOS-месяцы, purge, веса и замороженный C. Положительное ухудшение Brier относительно FULL_MODEL означает полезный вклад исключённого признака в этой спецификации.",
+            "",
+            "| H | Инструмент | Ablation | N | Brier | Log Loss | MCC |",
+            "|---:|---|---|---:|---:|---:|---:|",
+        ])
+        for _, row in ablation.iterrows():
+            lines.append(f"| H{int(row['horizon'])} | {row['instrument_id']} | {row['ablation']} | {int(row['n'])} | {_fmt(row['brier'])} | {_fmt(row['log_loss'])} | {_fmt(row['mcc'])} |")
+    if not coefficients.empty:
+        coeff = coefficients.groupby(["horizon", "model_feature"], as_index=False).agg(
+            mean_abs_coefficient=("abs_coefficient", "mean"),
+            mean_coefficient=("coefficient_standardized", "mean"),
+            folds=("fold_month", "nunique"),
+        ).sort_values(["horizon", "mean_abs_coefficient"], ascending=[True, False])
+        lines.extend(["", "## Коэффициенты pooled-модели", "",
+                      "| H | Признак | Средний коэффициент | Средний абсолютный коэффициент | Fold |",
+                      "|---:|---|---:|---:|---:|"])
+        for _, row in coeff.iterrows():
+            lines.append(f"| H{int(row['horizon'])} | {row['model_feature']} | {_fmt(row['mean_coefficient'])} | {_fmt(row['mean_abs_coefficient'])} | {int(row['folds'])} |")
+
     lines.extend([
         "",
         "## Интерпретационные ограничения",
@@ -150,6 +205,10 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
         "- folds.csv — геометрия каждого train/test fold и выбранный C.",
         "- coverage.csv — покрытие по инструментам и горизонтам.",
         "- run_metadata.json — версия данных и параметры запуска.",
+        "- temporal_stability.csv — годовые и полугодовые OOS-метрики.",
+        "- pit_state_metrics.csv — OOS-метрики по PIT-состояниям волатильности.",
+        "- feature_ablation.csv — OOS-результат leave-one-feature-out переобучения.",
+        "- feature_coefficients.csv — коэффициенты стандартизированной pooled-модели по WF-fold.",
         "",
     ])
     report_path.parent.mkdir(parents=True, exist_ok=True)
