@@ -37,7 +37,8 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
         "",
         f"- Сформировано UTC: {datetime.now(timezone.utc).isoformat()}",
         f"- Источник processing version: {metadata.get('processing_version')}",
-        f"- OOS прогнозов: {len(predictions):,}",
+        f"- OOS prediction rows across all WF/weight configurations: {len(predictions):,}",
+        "- The primary expanding/equal_asset configuration is reported separately; the total above includes all four predefined WF/weight combinations.",
         f"- Fold-записей: {len(folds):,}",
         f"- Инструментов: {len(metadata.get('assets', []))}",
         f"- Горизонты: {', '.join(map(str, metadata.get('horizons', [])))}",
@@ -166,8 +167,8 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
         lines.extend([
             "Каждый признак по одному исключался из pooled-модели. Модель переобучалась на каждом месячном expanding WF fold; использовались те же OOS-месяцы, purge, веса и замороженный C. Положительное ухудшение Brier относительно FULL_MODEL означает полезный вклад исключённого признака в этой спецификации.",
             "",
-            "| H | Инструмент | Ablation | N | Brier | Log Loss | MCC |",
-            "|---:|---|---|---:|---:|---:|---:|",
+            "| H | Инструмент | Ablation | N | Brier | Δ Brier vs full | Log Loss | Δ Log Loss vs full | MCC |",
+            "|---:|---|---|---:|---:|---:|---:|---:|---:|",
         ])
         for _, row in ablation.iterrows():
             lines.append(f"| H{int(row['horizon'])} | {row['instrument_id']} | {row['ablation']} | {int(row['n'])} | {_fmt(row['brier'])} | {_fmt(row.get('delta_brier_vs_full', float('nan')))} | {_fmt(row['log_loss'])} | {_fmt(row.get('delta_log_loss_vs_full', float('nan')))} | {_fmt(row['mcc'])} |")
@@ -196,7 +197,7 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
         "- Brent, Gold и Copper сохраняют VENDOR_CONTINUOUS_ASSUMPTION; результат не подтверждает same-contract futures returns или исполнимый P&L.",
         "- Baseline-модель не использовалась по отдельному решению для H3-A. Поэтому метрики характеризуют абсолютное OOS-качество классификатора, но не дают сравнительного uplift относительно простого прогноза.",
         "- Holm p-value относится к circular-shift тесту временного соответствия вероятностей и классов, а не к сравнению с baseline. Предполагает достаточную временную стабильность для интерпретации циклического сдвига.",
-        f"- Permutation engine: {metadata.get('multiple_testing')}. Минимальная Monte Carlo p-value при 9,999 draws — 0.0001 до Holm; это устраняет прежний потолок разрешения 0.002.",
+        f"- Permutation engine: {metadata.get('multiple_testing')}. При 9,999 draws минимальное Monte Carlo p-value — 0.0001 до Holm; при family size 20 минимальный Holm-adjusted уровень — 0.002. Полученное 0.002 находится на границе разрешения теста.",
         "- FFT ускоряет вычисление корреляций по всем циклическим сдвигам; Monte Carlo-выборка и plus-one p-value correction сохраняют смысл исходного теста. Это не меняет ограничений circular-shift null при структурных сдвигах режима.",
         "- Block-bootstrap интервалы учитывают группировку по датам, но остаются приближёнными; перекрывающиеся H20 targets и неодинаковые календари ограничивают независимость наблюдений.",
         "- Ни один агрегированный результат не заменяет инструментальную таблицу. Отсутствие прогноза, низкое качество прогноза и отсутствие валидной истории — разные состояния.",
