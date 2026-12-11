@@ -12,7 +12,7 @@ from scripts.global_macro_research.volatility.data import (
     ASSET_IDS, InstrumentSeries, build_feature_target_panel, load_decision_dates,
 )
 from scripts.global_macro_research.volatility.validation import (
-    _holm, _metrics, _purged_training, _sample_weights,
+    _holm, _metrics, _permutation_pvalue, _purged_training, _sample_weights,
 )
 
 
@@ -149,6 +149,46 @@ class LogRegResearchTests(unittest.TestCase):
         metrics = _metrics(frame)
         self.assertTrue(np.isnan(metrics["balanced_accuracy"]))
         self.assertTrue(np.isnan(metrics["mcc"]))
+
+
+    def test_fft_permutation_matches_brute_force_circular_shift_test(self):
+        rng = np.random.default_rng(123)
+        n = 160
+        frame = pd.DataFrame({
+            "decision_date": pd.date_range("2020-01-01", periods=n, freq="D"),
+            "prob_increase": rng.uniform(0.1, 0.9, n),
+            "actual_class": rng.integers(0, 2, n),
+        })
+        repetitions, min_shift, seed = 997, 12, 31
+        observed_p = _permutation_pvalue(
+            frame, permutations=repetitions, min_shift=min_shift, seed=seed
+        )
+
+        ordered = frame.sort_values("decision_date")
+        p_rank = ordered["prob_increase"].rank(method="average").to_numpy(float)
+        y_rank = ordered["actual_class"].rank(method="average").to_numpy(float)
+        observed = float(np.corrcoef(p_rank, y_rank)[0, 1])
+        shifts = np.random.default_rng(seed).integers(
+            min_shift, n - min_shift, size=repetitions
+        )
+        stats = np.array([
+            np.corrcoef(np.roll(p_rank, int(shift)), y_rank)[0, 1]
+            for shift in shifts
+        ])
+        expected_p = (int(np.count_nonzero(stats >= observed - 1e-12)) + 1) / (repetitions + 1)
+        self.assertAlmostEqual(observed_p, expected_p, places=12)
+
+    def test_permutation_pvalue_uses_requested_resolution(self):
+        rng = np.random.default_rng(7)
+        n = 180
+        frame = pd.DataFrame({
+            "decision_date": pd.date_range("2020-01-01", periods=n, freq="D"),
+            "prob_increase": rng.uniform(size=n),
+            "actual_class": rng.integers(0, 2, n),
+        })
+        p_value = _permutation_pvalue(frame, permutations=9999, min_shift=10, seed=4)
+        self.assertGreaterEqual(p_value, 1 / 10000)
+        self.assertLessEqual(p_value, 1.0)
 
     def test_holm_correction_uses_full_confirmatory_family_size(self):
         adjusted = _holm([0.001, 0.02, np.nan], family_size=20)
