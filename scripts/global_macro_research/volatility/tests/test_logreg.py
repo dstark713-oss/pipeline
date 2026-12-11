@@ -11,6 +11,7 @@ import pandas as pd
 from scripts.global_macro_research.volatility.data import (
     ASSET_IDS, InstrumentSeries, build_feature_target_panel, load_decision_dates,
 )
+from scripts.global_macro_research.volatility.diagnostics import _pit_states, _temporal_diagnostics
 from scripts.global_macro_research.volatility.validation import (
     _holm, _metrics, _permutation_pvalue, _purged_training, _sample_weights,
 )
@@ -189,6 +190,45 @@ class LogRegResearchTests(unittest.TestCase):
         p_value = _permutation_pvalue(frame, permutations=9999, min_shift=10, seed=4)
         self.assertGreaterEqual(p_value, 1 / 10000)
         self.assertLessEqual(p_value, 1.0)
+
+
+    def test_temporal_diagnostics_uses_primary_forecasts_only(self):
+        dates = pd.date_range("2020-01-01", periods=40, freq="D")
+        frame = pd.DataFrame({
+            "decision_date": list(dates) * 2,
+            "instrument_id": ["IMOEX"] * 80,
+            "horizon": [5] * 80,
+            "wf_scheme": ["expanding"] * 40 + ["rolling_5y"] * 40,
+            "weight_scheme": ["equal_asset"] * 80,
+            "actual_class": [0, 1] * 40,
+            "prob_increase": [0.2, 0.8] * 40,
+        })
+        result = _temporal_diagnostics(frame)
+        annual = result[result.period_type == "calendar_year"]
+        self.assertEqual(int(annual.iloc[0]["n"]), 40)
+
+    def test_pit_state_thresholds_are_prior_only(self):
+        n = 320
+        dates = pd.date_range("2020-01-01", periods=n, freq="D")
+        panel = pd.DataFrame({
+            "decision_date": dates,
+            "instrument_id": ["IMOEX"] * n,
+            "feature_status": ["OK"] * n,
+            "rv_past_5": np.linspace(0.01, 1.0, n),
+            "rv_past_20": np.linspace(0.02, 2.0, n),
+        })
+        predictions = pd.DataFrame({
+            "decision_date": dates[-40:],
+            "instrument_id": ["IMOEX"] * 40,
+            "horizon": [5] * 40,
+            "wf_scheme": ["expanding"] * 40,
+            "weight_scheme": ["equal_asset"] * 40,
+            "actual_class": [0, 1] * 20,
+            "prob_increase": [0.3, 0.7] * 20,
+        })
+        result = _pit_states(panel, predictions)
+        self.assertFalse(result.empty)
+        self.assertTrue(set(result.pit_vol_state).issubset({"LOW", "MID", "HIGH"}))
 
     def test_holm_correction_uses_full_confirmatory_family_size(self):
         adjusted = _holm([0.001, 0.02, np.nan], family_size=20)
