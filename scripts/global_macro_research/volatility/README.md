@@ -42,7 +42,7 @@ The experiment already rebuilds the report automatically. This command can be us
 - Expanding Window is primary; fixed five-year Rolling Window is robustness. Monthly OOS blocks and monthly refit.
 - Equal total training weight per instrument is primary; natural row weights are robustness.
 - No model baseline, as explicitly agreed for H3-A. Brier and Log Loss are primary metrics; Balanced Accuracy and MCC are diagnostics.
-- PIT market-state stratification and neutral-zone robustness are not part of this initial run because their exact rules were not separately approved.
+- PIT state diagnostics are part of the one-pass robustness pack: instrument-specific rolling 756-observation RV_past quantiles, minimum 252 prior observations, thresholds shifted one row. Neutral-zone robustness remains excluded because no threshold was pre-approved.
 - Circular-shift permutation test: 9,999 Monte Carlo draws by default. FFT computes all circular-shift rank correlations in O(n log n), avoiding a Python loop over shifts. The sampled p-value has minimum resolution 0.0001 before Holm adjustment.
 - Repeated calendar decisions with the same last-known close are deduplicated per instrument; the first decision state after a new close is retained, preventing stale weekend/holiday rows from overweighting an asset. Forecasts can be carried forward operationally until new data arrive.
 - Training rows whose target interval reaches the validation/test start are purged.
