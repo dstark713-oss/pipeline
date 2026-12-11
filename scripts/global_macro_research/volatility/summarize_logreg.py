@@ -139,6 +139,12 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
         chosen = temporal[temporal["period_type"].eq("calendar_year")]
         for _, row in chosen.iterrows():
             lines.append(f"| H{int(row['horizon'])} | {row['instrument_id']} | {row['period']} | {int(row['n'])} | {_fmt(row['brier'])} | {_fmt(row['log_loss'])} | {_fmt(row['balanced_accuracy'])} | {_fmt(row['mcc'])} |")
+        half = temporal[(temporal["period_type"] == "calendar_halfyear") & (temporal["instrument_id"] == "ALL_ASSETS")]
+        lines.extend(["", "Half-year pooled diagnostics (all instruments):", "",
+                      "| H | Полугодие | N | Brier | Log Loss | Balanced Acc. | MCC |",
+                      "|---:|---|---:|---:|---:|---:|---:|"])
+        for _, row in half.iterrows():
+            lines.append(f"| H{int(row['horizon'])} | {row['period']} | {int(row['n'])} | {_fmt(row['brier'])} | {_fmt(row['log_loss'])} | {_fmt(row['balanced_accuracy'])} | {_fmt(row['mcc'])} |")
 
     lines.extend(["", "## PIT volatility-state robustness", ""])
     if states.empty:
