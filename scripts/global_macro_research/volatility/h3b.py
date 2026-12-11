@@ -58,44 +58,60 @@ def _fit_pooled_garch(
     )
     samples: dict[str, list[np.ndarray]] = {}
     all_values = []
-    for iid in ASSET_IDS:
+    segment_rows: list[np.ndarray] = []
+    segment_assets: list[int] = []
+    for asset_index, iid in enumerate(ASSET_IDS):
         s = series[iid]
         mask = s.dates < cutoff64
         if lower64 is not None:
             mask &= s.dates >= lower64
-        r = s.returns[mask]
-        segments = _finite_segments(r)
+        segments = _finite_segments(s.returns[mask])
         samples[iid] = segments
+        for segment in segments:
+            if len(segment) >= 2:
+                segment_rows.append(segment)
+                segment_assets.append(asset_index)
         all_values.extend(seg for seg in segments if len(seg))
     if not all_values:
         return {"status": "NO_TRAIN_RETURNS"}
     pooled = np.concatenate(all_values)
     if len(pooled) < 100 or not np.isfinite(pooled).all():
         return {"status": "INSUFFICIENT_TRAIN_RETURNS", "n_returns": int(len(pooled))}
-    # One common initialization, with each instrument contributing equally
-    # regardless of its history length.
+
+    # Keep instrument sequences independent, but evaluate them in one vectorized
+    # lfilter call per likelihood evaluation.
     asset_variances = [
         float(np.mean(np.square(np.concatenate(samples[iid]))))
         for iid in ASSET_IDS if samples[iid]
     ]
     initial_variance = max(float(np.mean(asset_variances)), 1e-12)
     scale = initial_variance
+    max_length = max(map(len, segment_rows))
+    returns_matrix = np.zeros((len(segment_rows), max_length), dtype=float)
+    valid_matrix = np.zeros((len(segment_rows), max_length), dtype=bool)
+    for row_index, segment in enumerate(segment_rows):
+        returns_matrix[row_index, :len(segment)] = segment
+        valid_matrix[row_index, :len(segment)] = True
+    squared = np.square(returns_matrix)
+    asset_codes = np.asarray(segment_assets, dtype=int)
+    observation_mask = valid_matrix[:, 1:]
+    observation_counts = np.bincount(
+        asset_codes, weights=observation_mask.sum(axis=1), minlength=len(ASSET_IDS)
+    )
+    active_assets = observation_counts > 0
 
     def objective(params: np.ndarray) -> float:
         omega, alpha, beta = map(float, params)
-        per_asset = []
-        for iid in ASSET_IDS:
-            asset_losses = []
-            for segment in samples[iid]:
-                if len(segment) < 2:
-                    continue
-                variance = _garch_filter(segment, omega, alpha, beta, initial_variance)
-                variance = np.maximum(variance, 1e-12)
-                loss = np.log(variance[1:]) + np.square(segment[1:]) / variance[1:]
-                asset_losses.extend(loss.tolist())
-            if asset_losses:
-                per_asset.append(float(np.mean(asset_losses)))
-        return float(np.mean(per_asset)) if per_asset else 1e12
+        innovations = np.empty_like(returns_matrix)
+        innovations[:, 0] = initial_variance
+        innovations[:, 1:] = omega + alpha * squared[:, :-1]
+        variance = lfilter([1.0], [1.0, -beta], innovations, axis=1)
+        variance = np.maximum(variance[:, 1:], 1e-12)
+        losses = np.log(variance) + squared[:, 1:] / variance
+        segment_sums = np.sum(np.where(observation_mask, losses, 0.0), axis=1)
+        asset_sums = np.bincount(asset_codes, weights=segment_sums, minlength=len(ASSET_IDS))
+        asset_means = asset_sums[active_assets] / observation_counts[active_assets]
+        return float(np.mean(asset_means)) if len(asset_means) else 1e12
 
     x0 = np.asarray([max(scale * 0.05, 1e-12), 0.05, 0.90])
     bounds = [
@@ -225,29 +241,46 @@ def _metric_values(frame: pd.DataFrame) -> dict:
     }
 
 
-def _block_ci(frame: pd.DataFrame, repetitions: int = BOOTSTRAP_REPETITIONS, seed: int = SEED) -> dict:
-    ordered = frame.sort_values("decision_date")
-    dates = pd.Index(ordered["decision_date"].drop_duplicates())
-    if len(dates) < 2 * BOOTSTRAP_BLOCK_DATES:
-        return {key: (np.nan, np.nan) for key in ("qlike", "mae", "rmse")}
-    groups = {date: ordered.loc[ordered["decision_date"].eq(date)] for date in dates}
+def _bootstrap_date_indices(n_dates: int, repetitions: int, seed: int) -> np.ndarray:
     rng = np.random.default_rng(seed)
-    values = {key: [] for key in ("qlike", "mae", "rmse")}
     offsets = np.arange(BOOTSTRAP_BLOCK_DATES)
-    blocks = int(np.ceil(len(dates) / BOOTSTRAP_BLOCK_DATES))
-    for _ in range(repetitions):
-        indices = np.concatenate([
-            (int(rng.integers(0, len(dates))) + offsets) % len(dates)
-            for _ in range(blocks)
-        ])[:len(dates)]
-        sample = pd.concat([groups[dates[i]] for i in indices], ignore_index=True)
-        metrics = _metric_values(sample)
-        for key in values:
-            if np.isfinite(metrics[key]):
-                values[key].append(metrics[key])
+    blocks = int(np.ceil(n_dates / BOOTSTRAP_BLOCK_DATES))
+    starts = rng.integers(0, n_dates, size=(repetitions, blocks))
+    return ((starts[:, :, None] + offsets[None, None, :]) % n_dates).reshape(
+        repetitions, -1
+    )[:, :n_dates]
+
+
+def _block_ci(frame: pd.DataFrame, repetitions: int = BOOTSTRAP_REPETITIONS, seed: int = SEED) -> dict:
+    valid = frame.loc[
+        np.isfinite(frame["actual_rv"]) & np.isfinite(frame["forecast_rv"])
+        & (frame["forecast_rv"] > 0),
+        ["decision_date", "actual_rv", "forecast_rv"],
+    ].copy()
+    if valid.empty:
+        return {key: (np.nan, np.nan) for key in ("qlike", "mae", "rmse")}
+    valid = valid.sort_values("decision_date")
+    codes, dates = pd.factorize(valid["decision_date"], sort=True)
+    n_dates = len(dates)
+    if n_dates < 2 * BOOTSTRAP_BLOCK_DATES:
+        return {key: (np.nan, np.nan) for key in ("qlike", "mae", "rmse")}
+
+    actual = valid["actual_rv"].to_numpy(float)
+    forecast = valid["forecast_rv"].to_numpy(float)
+    counts = np.bincount(codes, minlength=n_dates).astype(float)
+    qlike_sum = np.bincount(codes, weights=_qlike(actual, forecast), minlength=n_dates)
+    abs_sum = np.bincount(codes, weights=np.abs(forecast - actual), minlength=n_dates)
+    sq_sum = np.bincount(codes, weights=np.square(forecast - actual), minlength=n_dates)
+    sampled = _bootstrap_date_indices(n_dates, repetitions, seed)
+    denominator = counts[sampled].sum(axis=1)
+    values = {
+        "qlike": qlike_sum[sampled].sum(axis=1) / denominator,
+        "mae": abs_sum[sampled].sum(axis=1) / denominator,
+        "rmse": np.sqrt(sq_sum[sampled].sum(axis=1) / denominator),
+    }
     return {
-        key: tuple(np.quantile(vals, [0.025, 0.975]).astype(float)) if vals else (np.nan, np.nan)
-        for key, vals in values.items()
+        key: tuple(np.quantile(value, [0.025, 0.975]).astype(float))
+        for key, value in values.items()
     }
 
 
@@ -268,23 +301,19 @@ def _paired_block_comparison(
     paired["loss_delta"] = _qlike(paired["actual_rv"].to_numpy(), paired["forecast_rv_a"].to_numpy()) - _qlike(
         paired["actual_rv"].to_numpy(), paired["forecast_rv_b"].to_numpy()
     )
-    dates = pd.Index(paired["decision_date"].drop_duplicates().sort_values())
+    paired = paired.sort_values("decision_date")
+    codes, dates = pd.factorize(paired["decision_date"], sort=True)
     if len(dates) < 2 * BOOTSTRAP_BLOCK_DATES:
         return {"n": len(paired), "mean_delta_qlike_a_minus_b": float(paired.loss_delta.mean()),
                 "ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan}
-    groups = {date: paired.loc[paired["decision_date"].eq(date), "loss_delta"].to_numpy(float) for date in dates}
-    rng = np.random.default_rng(seed + horizon + len(model_a) + len(model_b))
-    offsets = np.arange(BOOTSTRAP_BLOCK_DATES)
-    blocks = int(np.ceil(len(dates) / BOOTSTRAP_BLOCK_DATES))
-    samples = []
-    for _ in range(repetitions):
-        idx = np.concatenate([
-            (int(rng.integers(0, len(dates))) + offsets) % len(dates)
-            for _ in range(blocks)
-        ])[:len(dates)]
-        vals = np.concatenate([groups[dates[i]] for i in idx])
-        samples.append(float(np.mean(vals)))
-    samples_array = np.asarray(samples)
+    delta_sums = np.bincount(
+        codes, weights=paired["loss_delta"].to_numpy(float), minlength=len(dates)
+    )
+    counts = np.bincount(codes, minlength=len(dates)).astype(float)
+    sampled = _bootstrap_date_indices(
+        len(dates), repetitions, seed + horizon + len(model_a) + len(model_b)
+    )
+    samples_array = delta_sums[sampled].sum(axis=1) / counts[sampled].sum(axis=1)
     low, high = np.quantile(samples_array, [0.025, 0.975])
     observed = float(paired["loss_delta"].mean())
     centered_null = samples_array - observed
