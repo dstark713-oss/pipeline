@@ -44,7 +44,9 @@ def _fit_predict(train: pd.DataFrame, test: pd.DataFrame, features: tuple[str, .
 
 def _temporal_diagnostics(predictions: pd.DataFrame) -> pd.DataFrame:
     rows = []
-    p = predictions.copy()
+    p = predictions.loc[
+        predictions["wf_scheme"].eq("expanding") & predictions["weight_scheme"].eq("equal_asset")
+    ].copy()
     p["decision_date"] = pd.to_datetime(p["decision_date"])
     p["period_year"] = p["decision_date"].dt.year.astype(str)
     p["period_halfyear"] = (
@@ -66,7 +68,9 @@ def _temporal_diagnostics(predictions: pd.DataFrame) -> pd.DataFrame:
 
 
 def _pit_states(panel: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
-    p = predictions.copy()
+    p = predictions.loc[
+        predictions["wf_scheme"].eq("expanding") & predictions["weight_scheme"].eq("equal_asset")
+    ].copy()
     p["decision_date"] = pd.to_datetime(p["decision_date"])
     rows = []
     for h in HORIZONS:
