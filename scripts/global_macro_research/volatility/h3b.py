@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -397,7 +398,13 @@ def run_experiment(
     output_dir: Path = DEFAULT_OUT, min_train_years: int = MIN_TRAIN_YEARS,
     rolling_years: int = ROLLING_YEARS, bootstrap_repetitions: int = BOOTSTRAP_REPETITIONS,
 ) -> dict:
+    run_started = time.perf_counter()
+    print("[H3-B] Loading SQLite inputs and building the PIT panel...", flush=True)
     metadata, series, decision_dates, panel = load_h3b_inputs(input_db, decision_panel_db)
+    print(
+        f"[H3-B] Panel ready: {len(panel):,} rows in {time.perf_counter() - run_started:.1f}s",
+        flush=True,
+    )
     output_dir.mkdir(parents=True, exist_ok=True)
     panel.to_csv(output_dir / "feature_target_panel.csv", index=False)
 
@@ -459,6 +466,7 @@ def run_experiment(
 
                 # Execute the approved model order: pooled GARCH benchmark, fixed EWMA,
                 # then HAR-RV challenger. All forecasts share identical OOS rows.
+                fold_started = time.perf_counter()
                 cache_key = (str(month), wf_scheme)
                 if cache_key not in garch_fit_cache:
                     garch_fit_cache[cache_key] = _fit_pooled_garch(series, test_start, rolling)
@@ -509,6 +517,13 @@ def run_experiment(
                         {**common, "model": "EWMA_0_94", "forecast_rv": ewma_values[row_index], "forecast_status": ewma_statuses[row_index]},
                         {**common, "model": "HAR_RV", "forecast_rv": har_values[row_index], "forecast_status": har_status},
                     ])
+                fold_elapsed = time.perf_counter() - fold_started
+                print(
+                    f"[H3-B] H{horizon} {wf_scheme} {month}: "
+                    f"{len(test):,} OOS rows, GARCH={garch_params.get('status')}, "
+                    f"{fold_elapsed:.1f}s",
+                    flush=True,
+                )
                 fold_rows.append({
                     "horizon": horizon, "wf_scheme": wf_scheme, "fold_month": str(month),
                     "train_rows": len(har_train), "test_rows": len(test),
@@ -665,6 +680,11 @@ def run_experiment(
     )
     from .summarize_h3b import build_report
     build_report(output_dir, DEFAULT_REPORT)
+    summary["elapsed_seconds"] = round(time.perf_counter() - run_started, 2)
+    (output_dir / "run_summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(f"[H3-B] Complete in {summary['elapsed_seconds']:.1f}s", flush=True)
     return summary
 
 
