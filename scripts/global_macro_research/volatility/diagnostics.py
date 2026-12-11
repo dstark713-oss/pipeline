@@ -186,7 +186,16 @@ def _ablation_diagnostics(panel: pd.DataFrame, predictions: pd.DataFrame) -> tup
         for (h, ablation), group in raw.groupby(["horizon", "ablation"]):
             shaped = group.rename(columns={"target": "actual_class"})
             metrics_rows.append({"horizon": h, "instrument_id": "ALL_ASSETS", "ablation": ablation, **_metrics(shaped)})
-    return pd.DataFrame(metrics_rows), pd.DataFrame(coefficient_rows)
+    metric_frame = pd.DataFrame(metrics_rows)
+    if not metric_frame.empty:
+        baseline = metric_frame.loc[metric_frame["ablation"].eq("FULL_MODEL"),
+                                    ["horizon", "instrument_id", "brier", "log_loss"]].rename(
+            columns={"brier": "full_brier", "log_loss": "full_log_loss"}
+        )
+        metric_frame = metric_frame.merge(baseline, on=["horizon", "instrument_id"], how="left", validate="many_to_one")
+        metric_frame["delta_brier_vs_full"] = metric_frame["brier"] - metric_frame["full_brier"]
+        metric_frame["delta_log_loss_vs_full"] = metric_frame["log_loss"] - metric_frame["full_log_loss"]
+    return metric_frame, pd.DataFrame(coefficient_rows)
 
 
 def run_diagnostics(output_dir: Path) -> dict:
