@@ -1,8 +1,8 @@
 # RS 240/60 + Ridge H20: актуальные сигналы
 
-- Дата сигнала: **2026-12-10**
-- Сформировано UTC: 2026-12-10T17:26:49.338473+00:00
-- Данные по: 2026-12-10
+- Дата сигнала: **2026-12-11**
+- Сформировано UTC: 2026-12-11T18:21:19.937524+00:00
+- Данные по: 2026-12-11
 - PIT TOP50: 50 бумаг; валидные adjusted close: 50
 - Полных кандидатов для моделей: 49
 - Общий статус: **HEALTHY**
@@ -14,15 +14,15 @@
 | Место | SECID | Score |
 |---:|---|---:|
 | 1 | SIBN | 1.000000 |
-| 2 | FESH | 0.979167 |
-| 3 | TATN | 0.958333 |
-| 4 | FLOT | 0.937500 |
-| 5 | DOMRF | 0.916667 |
+| 2 | TATN | 0.979167 |
+| 3 | FESH | 0.958333 |
+| 4 | DOMRF | 0.937500 |
+| 5 | FLOT | 0.916667 |
 | 6 | CNRU | 0.895833 |
 | 7 | POSI | 0.875000 |
 | 8 | LKOH | 0.854167 |
 | 9 | HEAD | 0.833333 |
-| 10 | ROSN | 0.812500 |
+| 10 | SBER | 0.812500 |
 
 ## Ridge Target B / H20 TOP10
 
@@ -30,23 +30,23 @@
 
 | Место | SECID | Score |
 |---:|---|---:|
-| 1 | TATN | 0.567792 |
-| 2 | SIBN | 0.560093 |
-| 3 | ROSN | 0.548616 |
-| 4 | YDEX | 0.546926 |
-| 5 | SBER | 0.546717 |
-| 6 | MOEX | 0.545469 |
-| 7 | DOMRF | 0.544039 |
-| 8 | POSI | 0.540825 |
-| 9 | NVTK | 0.540692 |
-| 10 | PHOR | 0.537374 |
+| 1 | TATN | 0.568806 |
+| 2 | SIBN | 0.561609 |
+| 3 | YDEX | 0.553783 |
+| 4 | SBER | 0.549502 |
+| 5 | ROSN | 0.548848 |
+| 6 | MOEX | 0.546232 |
+| 7 | NVTK | 0.545738 |
+| 8 | DOMRF | 0.543456 |
+| 9 | SVCB | 0.537653 |
+| 10 | PHOR | 0.536062 |
 
 ### Параметры актуального Ridge
 
-- Версия расчёта: ridge-b-h20-c00b917d69b8
-- Обучающих строк: 150366
-- Обучающий период: 2005-12-21 — 2026-11-17
-- Последняя дата созревшей метки: 2026-12-09
+- Версия расчёта: ridge-b-h20-769adaada35c
+- Обучающих строк: 150415
+- Обучающий период: 2005-12-21 — 2026-11-18
+- Последняя дата созревшей метки: 2026-12-10
 - Alpha: 1000.0
 - Признаков: 10
 
@@ -56,12 +56,12 @@
 - Current RS signal has at least ten valid candidates.
 
 ### Ridge: HEALTHY
-- Historical OOS evidence is stale and does not change current Ridge signal status: Latest available OOS observation is 791 calendar days old. Historical performance cannot be used as a current degradation verdict.
+- Historical OOS evidence is stale and does not change current Ridge signal status: Latest available OOS observation is 792 calendar days old. Historical performance cannot be used as a current degradation verdict.
 
 ### Исторический OOS монитор: STALE
-- Latest available OOS observation is 791 calendar days old. Historical performance cannot be used as a current degradation verdict.
+- Latest available OOS observation is 792 calendar days old. Historical performance cannot be used as a current degradation verdict.
 
-Последний исторический OOS бар: 2024-10-10 (возраст 791 календарных дней).
+Последний исторический OOS бар: 2024-10-10 (возраст 792 календарных дней).
 
 | Окно | Дат | Ridge lift | RS lift | Разница Ridge − RS |
 |---:|---:|---:|---:|---:|
