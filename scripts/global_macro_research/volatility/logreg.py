@@ -337,11 +337,14 @@ def run_experiment(
     diagnostic_summary = run_diagnostics(output_dir)
     run_metadata["robustness_diagnostics"] = diagnostic_summary
     metadata_path.write_text(json.dumps(run_metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+    from .summarize_logreg import build_report
+    report_path = Path(__file__).resolve().parents[3] / "docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md"
+    build_report(output_dir, report_path)
 
     return {
         "panel_rows": int(len(panel)), "oos_prediction_rows": int(len(predictions)),
         "fold_rows": int(len(folds)), "metric_rows": int(len(metrics)),
-        "diagnostics": diagnostic_summary,
+        "diagnostics": diagnostic_summary, "human_report": str(report_path),
         "outputs": [str(p) for p in (
             panel_path, predictions_path, folds_path, coverage_path, metrics_path,
             output_dir / "temporal_stability.csv", output_dir / "pit_state_metrics.csv",
