@@ -1,6 +1,6 @@
 # Workflow исследовательского цикла
 
-Основная схема показывает не линейный конвейер, где каждая гипотеза обязана дойти до продакшена, а последовательность контрольных ворот. Ранний отказ — штатный исход.
+**Текущая позиция:** Stage 4 EDA и Stage 0 закрыты; H3-A завершена на пользовательской базе со статусом Conditionally Survived; следующий шаг — дизайн H3-B. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [Stage 0 protocol](STAGE_0_RESEARCH_PROTOCOL.md) и [roadmap](reports/eda/stage5_research_roadmap.md).
 
 **Текущая позиция:** Stage 4 EDA закрыта; Stage 0 протокол согласован и закрыт; H3-A pooled Logistic Regression реализована, локальный пользовательский прогон ожидается; H3-B ещё не реализована. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [Stage 0 protocol](STAGE_0_RESEARCH_PROTOCOL.md) и [roadmap](reports/eda/stage5_research_roadmap.md).
 
