@@ -1,124 +1,249 @@
-# Daily PM decision — 2026-12-11
+# Daily PM decision — 2026-12-11 (revised: independent PM layer)
 
-## 1. Session context
+## 1. Session facts and constraints
 
 - Day: Friday.
 - Owner-reported daily return: portfolio 0.00%; SBMM +0.11%; SBMX -0.64%.
 - Macro regime: unchanged.
 - Global market assessment: -1.
-- Local Russian market assessment: negative.
-- Risk policy: preserve conservative risk, with a maximum modelled drawdown of 15%.
-- Target universe: unchanged, seven equities plus one OFZ fund.
-- Weekend policy: no speculative positions are to remain open unattended.
+- Local Russian market assessment: -1.
+- Risk policy: conservative exposure, maximum modelled drawdown 15%.
+- Research universe remains unchanged: SBER, YDEX, TATN, T, LKOH, OZPH, BAZA and an OFZ fund.
+- Weekend rule: do not leave speculative futures open unattended.
+- Fresh quantitative snapshot date: 2026-12-11. RS and Ridge current statuses HEALTHY; historical Ridge OOS monitor STALE (latest observation 2024-10-10, 792 calendar days old).
 
-The quantitative snapshot dated 2026-12-11 was HEALTHY for both RS and Ridge. RS TOP10 included SIBN, TATN, FESH, DOMRF, FLOT, CNRU, POSI, LKOH, HEAD, SBER. Ridge TOP10 included TATN, SIBN, YDEX, SBER, ROSN, MOEX, NVTK, DOMRF, SVCB, PHOR. Historical Ridge OOS monitoring remained STALE; current ranks are signals, not proof of persistent out-of-sample alpha.
+### Current quantitative facts
 
-## 2. Owner's decision logic (preserved)
+RS 240/60:
+1. SIBN
+2. TATN
+3. FESH
+4. DOMRF
+5. FLOT
+6. CNRU
+7. POSI
+8. LKOH
+9. HEAD
+10. SBER
 
-1. Friday: do not leave speculative positions open over the weekend without supervision.
-2. Macro background unchanged; retain the same eight target instruments.
-3. Global market regime remains -1.
-4. Maintain conservative risk up to 15% modelled drawdown.
-5. Local market background is negative. Longs are allowed only where relative strength supports them, otherwise reduce positions.
-6. SBER: neutral narrative, confirmed quantitatively. Target 5% (2.5% neutral base + 2.5% quantitative confirmation).
-7. YDEX: positive locally and over the longer horizon, with Ridge confirmation. Target 7.5% (5% positive base + 2.5% quantitative confirmation + 2.5% local positive context).
-8. TATN: negative locally, neutral globally; no adding. Strong quantitative signals. Target 5%.
-9. T (T-Technologies): neutral-to-positive locally and positive over the longer horizon, without quantitative confirmation. Target 5%.
-10. LKOH: negative locally and over the longer horizon. RS confirmation exists, but negative local market conditions argue against buying a local decline in anticipation of a rebound. Exit the position.
-11. OZPH and BAZA: neutral, without quantitative signals. Target 2.5% each.
-12. OFZ: local negative, long-horizon positive. Target 2.5%; add only after local improvement.
+Ridge Target B/H20:
+1. TATN
+2. SIBN
+3. YDEX
+4. SBER
+5. ROSN
+6. MOEX
+7. NVTK
+8. DOMRF
+9. SVCB
+10. PHOR
 
-### Owner's execution decisions
+Important interpretation:
+- RS is a cross-sectional relative ranking, not proof of positive absolute momentum. In a falling market, a top-ranked stock can still be falling, only less than peers.
+- Ridge is a separate statistical selector. YDEX has Ridge confirmation but no RS TOP10 confirmation.
+- Current HEALTHY status means the current calculation passed its checks. It does not repair the stale historical OOS evidence or establish that the strategy's historical lift will persist.
+- Neither model defines position size or trade execution.
 
+## 2. Owner's decision logic (verbatim substance, preserved separately)
+
+1. Friday: speculative positions should not be left open over the weekend without supervision.
+2. Macro background unchanged; retain the same eight names.
+3. Global assessment -1.
+4. Preserve conservative risk, up to 15% modelled drawdown.
+5. Local market negative: longs only where relative strength supports them, otherwise reduce positions.
+6. SBER neutral, quantitatively confirmed; target 5%.
+7. YDEX positive locally and longer-term, Ridge confirmed; target 7.5%.
+8. TATN locally negative, globally neutral; no adding; strong quantitative signals; target 5%.
+9. T neutral-positive locally and positive longer-term, no quantitative confirmation; target 5%.
+10. LKOH negative locally and longer-term; despite RS confirmation, local negative conditions argue against buying a decline for a rebound; exit.
+11. OZPH and BAZA neutral, no quant confirmation; target 2.5% each.
+12. OFZ locally negative but positive longer-term; target 2.5%, add only after local improvement.
+
+Owner's execution decisions:
 - Close POSI and ROSN long futures.
-- Reduce SBER to 5%.
-- Increase YDEX to 7.5%.
-- Increase T to 5%.
-- Close LKOH.
-- Increase OZPH and BAZA to 2.5% each.
-- Keep TATN at 5%.
-- Set OFZ fund target at 2.5%, with local improvement required before adding.
+- SBER 5%.
+- YDEX 7.5%.
+- T 5%.
+- LKOH 0%.
+- OZPH 2.5%.
+- BAZA 2.5%.
+- TATN 5%.
+- OFZ fund target 2.5%, conditional on local improvement.
 
-## 3. Independent PM review
+Owner target arithmetic: 27.5% equity risk assets + 2.5% OFZ = 30.0% total target allocation. The 27.5% figure excludes the OFZ fund.
 
-### Decisions supported
+## 3. Independent PM logic — built without using the owner's proposed weights
 
-- **SBER 5%:** supported. RS #10 and Ridge #4 provide dual quantitative confirmation. Neutral narrative argues for a measured weight rather than a larger overweight.
-- **TATN 5%, no add:** supported. RS #2 and Ridge #1 are strong, but the negative local narrative and operating backdrop argue against increasing exposure.
-- **LKOH exit:** supported. RS #8 is a single-selector signal; Ridge is absent, while both local and longer-horizon narrative assessments are negative. A possible rebound is not, by itself, an investment trigger.
-- **OZPH and BAZA 2.5% each:** acceptable as small fundamental positions without quantitative confirmation. Keep them capped pending stronger evidence. BAZA has cash-conversion/receivables concerns; OZPH has weaker physical-volume dynamics and substantial floating-rate debt exposure.
-- **OFZ 2.5% conditional:** supported as a target, not an instruction to buy immediately. Long-horizon carry/easing optionality does not erase near-term local weakness.
-- **Close POSI and ROSN futures:** supported by the Friday/weekend rule. The prior cycle had already recorded SIBN futures as closed; after closing POSI and ROSN, the speculative futures sleeve should be zero, subject to broker confirmation.
+### 3.1 Regime and portfolio stance
 
-### Decisions accepted with reservations
+Global -1 plus local -1 means the base case is capital preservation, not broad deployment. I would not use the 15% drawdown limit as a target to consume. A risk limit is a ceiling, not a utilization objective.
 
-- **YDEX 7.5%:** directionally supported by positive local narrative and Ridge #3, but RS is absent and the 120-session narrative score is neutral. At 7.5%, YDEX is 27.3% of the 27.5% equity sleeve. This is a material single-name concentration. The weight is an owner-directed active allocation, not a statistically optimized output.
-- **T 5%:** acceptable as an owner-directed fundamental allocation, but the previously committed narrative scorecard rated T neutral locally and over the long horizon. The new neutral-positive/positive assessment is not independently substantiated in that scorecard and should not be mislabeled as shared confirmation. There is no RS/Ridge confirmation.
+The local rule says longs only where relative strength supports them. I interpret this strictly for *new additions*: a Ridge-only signal is not a substitute for RS confirmation when the stated regime filter specifically requires relative strength. Existing fundamental holdings can be retained at small weights where the business case remains intact, but they do not earn an increase merely because they are in the selected universe.
 
-### Risk check
+This produces three distinct categories:
+- Add/retain at meaningful weight: RS support plus acceptable local/fundamental context.
+- Hold only, no add: quality business or Ridge signal, but no RS confirmation or local narrative conflict.
+- Exit/zero: negative local and longer narrative without sufficient independent signal support.
 
-- Equity risk assets: 27.5%.
-- OFZ fund: 2.5%.
-- Total allocated target weight: 30.0%.
-- If the previous 42.74% historical drawdown figure is linearly scaled by 27.5% equity exposure, the crude stress proxy is approximately 11.75%, below the 15% limit by about 3.25 percentage points.
-- This is only a rough exposure-scaled proxy, not a full portfolio drawdown forecast. It ignores asset-specific betas, correlations, gap risk, liquidity, concentration, futures basis and execution effects. A proper modelled drawdown must be recalculated on the new weights before claiming formal risk-limit compliance.
+### 3.2 Instrument-by-instrument decisions
 
-## 4. Consensus
+#### SBER — 5.0%
 
-1. Preserve the negative global and local regime labels; no broad increase in risk.
-2. Keep the eight-name target universe unchanged.
-3. Close POSI and ROSN speculative futures before the weekend. SIBN was already closed in the previous cycle. No speculative futures should remain open after execution.
-4. SBER target 5%; YDEX target 7.5%; T target 5%; TATN target 5%; OZPH target 2.5%; BAZA target 2.5%; LKOH target 0%; OFZ fund target 2.5%.
-5. Treat the OFZ 2.5% as conditional on local improvement, not an immediate market order.
-6. Treat YDEX 7.5% as a deliberate concentration decision with a monitoring requirement, not as a weight proven optimal by Ridge alone.
-7. Do not add to TATN while its local narrative remains negative.
-8. Do not buy LKOH solely in anticipation of a rebound.
-9. Keep OZPH and BAZA at small weights until cash generation/volume evidence improves.
-10. The formal 15% risk limit remains subject to a full recalculation. The rough linear proxy is 11.75%, but is not sufficient to certify model compliance.
+- RS #10 and Ridge #4: dual quantitative confirmation.
+- Narrative is neutral, not bullish.
+- Fundamental quality is the strongest bank franchise in the selected group: 9M26 net profit +17%, ROE 24%, broad funding base and diversified franchise. Capital headroom is lower after large distributions; H20.0 was 13.7%.
+- RS is only #10, so this is not a high-conviction relative-strength leader, but the dual confirmation and business quality justify a measured 5%.
+- Decision: 5%; no overweight beyond this while the market regime is negative.
 
-## 5. Final target allocation
+#### YDEX — 2.5%
 
-| Instrument | Final target weight | Status / rationale |
+- Ridge #3, but absent from RS TOP10.
+- Narrative is positive locally and over 20/60 sessions, but neutral at 120 sessions. The committed scorecard does not support describing every long horizon as positive.
+- Business quality is high, but the normalized FCF case remains incomplete; infrastructure resilience, CAPEX and dilution matter. Q3 growth slowed versus 9M and guidance had been withdrawn in the earlier fundamental review.
+- Under a strict local rule requiring RS for additions, Ridge alone does not qualify YDEX for an increase. Positive narrative is not enough to override the explicit RS filter.
+- Decision: retain a 2.5% base/watch allocation; no add until RS confirmation or a deliberate change to the regime rule.
+
+#### TATN — 5.0%
+
+- RS #2 and Ridge #1: strongest dual confirmation among the target names.
+- Local narrative is negative; long narrative neutral. Operational constraints in the refining/fuel market make the local risk real.
+- Business quality and balance sheet remain sound, but comparable consolidated IFRS evidence is older than for some peers and normalized cash generation needs care.
+- The signal is strong enough to retain the existing 5%, but the local deterioration blocks adding. A high rank does not cancel a deteriorating catalyst.
+- Decision: 5%, no add.
+
+#### T (T-Technologies) — 2.5%
+
+- No RS or Ridge TOP10 confirmation.
+- The committed narrative scorecard is neutral locally and long-term. The owner's more positive assessment is a distinct hypothesis, not currently supported by the common scorecard.
+- Business quality is high, but loan growth is fast, cost of risk is around 5%, NPL share around 7%, and funding/capital need monitoring. High ROE does not eliminate credit-cycle sensitivity.
+- In a negative regime, I do not award a 5% weight to a stock with no quantitative confirmation and no positive score in the shared narrative layer.
+- Decision: retain a smaller 2.5% core/watch allocation; no add until either RS appears or the positive thesis is documented with fresh company-specific evidence.
+
+#### LKOH — 0.0%
+
+- RS #8, no Ridge confirmation.
+- Local and long narrative are negative.
+- The ex-dividend price adjustment is not itself a fundamental deterioration, but the investment case still lacks a rebuilt normalized FCF/CAPEX/netback valuation and faces sanctions/foreign-asset risks.
+- A rebound thesis is not a reason to hold if the current local and long narrative filters are both negative. RS alone is insufficient to override them.
+- Decision: exit to 0%.
+
+#### OZPH — 2.5%
+
+- No RS/Ridge confirmation; narrative neutral.
+- Business has strong operating margins and manageable reported leverage, but physical packs fell 4%, reported FCF included a large working-capital release, and debt is predominantly floating-rate.
+- The pharmaceutical demand profile gives it a different exposure from banks, IT and oil, so a small diversifying core allocation is defensible. But there is no evidence for increasing it beyond a small weight in this regime.
+- Decision: 2.5% maximum; no add beyond this without volume/cash-flow improvement.
+
+#### BAZA — 0.0%
+
+- No RS/Ridge confirmation; narrative neutral.
+- High OIBDA margin and revenue growth are attractive, but 9M26 FCF was negative, cash fell sharply and receivables are large relative to company scale. The key issue is not product quality but conversion of accounting profit into cash.
+- With a negative local regime and no quantitative support, the risk/reward is inferior to keeping the capital liquid.
+- Decision: 0% for now. Keep BAZA in the research universe; zero weight is not removal from the target-name universe.
+
+#### OFZ fund — 0.0% now; 2.5% conditional target
+
+- Local narrative negative; 60/120-session narrative positive on carry and potential easing.
+- The long thesis is conditional on inflation/rate path and is not a near-term catalyst.
+- Buying before local improvement would violate the same timing discipline applied to equities.
+- Decision: do not add now. A 2.5% target becomes active only after a defined local improvement trigger. Until then, retain the allocation in the cash-management sleeve.
+
+### 3.3 Speculative sleeve
+
+- Close POSI and ROSN futures before the weekend.
+- SIBN was recorded as already closed in the previous cycle; verify it remains closed.
+- Do not open replacement speculative futures merely to maintain activity.
+- After execution, speculative futures exposure should be zero. This is a weekend risk-control decision, not a judgement that the underlying businesses are permanently unattractive.
+
+## 4. Independent PM target allocation
+
+| Instrument | Independent target | Decision |
 |---|---:|---|
-| SBER | 5.0% | Hold/reduce to target; dual quant confirmation, neutral narrative |
-| YDEX | 7.5% | Increase; positive local narrative, Ridge #3, no RS confirmation |
-| T (T-Technologies) | 5.0% | Increase; owner fundamental conviction, no quant confirmation |
-| TATN | 5.0% | Hold; dual quant confirmation, negative local narrative, no add |
-| LKOH | 0.0% | Exit; local and long narrative negative, RS only |
-| OZPH | 2.5% | Small neutral fundamental allocation, no quant signal |
-| BAZA | 2.5% | Small neutral fundamental allocation, no quant signal |
-| OFZ fund | 2.5% | Conditional target; add only after local improvement |
-| **Equity risk assets** | **27.5%** | |
-| **OFZ fund** | **2.5%** | |
-| **Total target allocation** | **30.0%** | Remaining 70.0% not allocated by this decision note |
+| SBER | 5.0% | Dual signal; neutral narrative; measured core |
+| YDEX | 2.5% | Ridge only, no RS; hold, no add |
+| TATN | 5.0% | Strong dual signal; local negative blocks add |
+| T | 2.5% | Quality business, but no quant or positive shared narrative |
+| LKOH | 0.0% | Exit; local and long narrative negative |
+| OZPH | 2.5% | Small diversifying core; cash/volume risks cap weight |
+| BAZA | 0.0% | Negative FCF and no quant confirmation |
+| OFZ fund | 0.0% now | 2.5% conditional target after local improvement |
+| **Equity risk assets** | **17.5%** | |
+| **Currently active OFZ allocation** | **0.0%** | Conditional target not triggered |
+| **Currently active allocation from this decision** | **17.5%** | Remaining capital stays in cash-management sleeve |
 
-## 6. Execution and verification status
+This is deliberately below the 15% modelled drawdown ceiling. The reason is the negative regime and weak breadth of qualifying signals, not an arbitrary desire to minimize exposure.
 
-This note records decisions and target weights, not verified fills. Broker-side execution, exact prices, contract identifiers, fees, actual NAV weights and margin have not been reconciled in this entry.
+## 5. Consensus after comparing both decision trees
 
-Execution checklist:
+The consensus is not the arithmetic midpoint of two sets of weights. It follows the shared regime constraints and resolves disagreements by evidence quality.
+
+1. Keep global and local regime at -1; no broad increase in risk.
+2. Keep the same eight-name research universe. A zero weight does not remove a company from research.
+3. Close POSI and ROSN futures before the weekend; verify SIBN remains closed. No speculative futures exposure should remain.
+4. SBER 5%: owner and PM agree.
+5. YDEX 2.5%: owner proposes 7.5%; PM proposes 2.5%. The current rule requires RS for new longs, while YDEX has Ridge but no RS. Keep the base 2.5%; reconsider only on RS confirmation or an explicit regime-rule change.
+6. TATN 5%: owner and PM agree; do not add while local narrative is negative.
+7. T 2.5%: owner proposes 5%; PM proposes 2.5%. Common narrative scorecard is neutral and there is no quant confirmation. Keep a smaller core allocation pending evidence for the more bullish thesis.
+8. LKOH 0%: owner and PM agree.
+9. OZPH 2.5%: owner and PM agree on a small position, with no further add.
+10. BAZA 0%: owner proposes 2.5%; PM proposes zero because negative FCF/cash conversion and no quantitative confirmation make it the weakest use of risk budget in the current regime. Keep it in the research universe.
+11. OFZ fund: no immediate purchase. Keep 2.5% as a conditional target only after local improvement.
+12. The remaining allocation stays in the cash-management sleeve rather than being forced into target names.
+
+### Consensus target
+
+| Instrument | Consensus target | Execution condition |
+|---|---:|---|
+| SBER | 5.0% | Maintain/reduce to target |
+| YDEX | 2.5% | No add without RS confirmation |
+| TATN | 5.0% | Hold; no add |
+| T | 2.5% | Hold small; no add without new evidence |
+| LKOH | 0.0% | Exit |
+| OZPH | 2.5% | Hold small; no add |
+| BAZA | 0.0% | Exit/avoid allocation; retain research coverage |
+| OFZ fund | 0.0% now | Conditional target 2.5% after local improvement |
+| **Equity risk assets** | **17.5%** | |
+| **Active OFZ allocation** | **0.0%** | |
+| **Active allocation total** | **17.5%** | Remaining 82.5% in cash-management sleeve |
+
+## 6. Risk check
+
+Using the previously discussed 42.74% historical drawdown figure only as a crude linear exposure proxy:
+
+- Owner proposal: 27.5% equity exposure × 42.74% = approximately 11.75%.
+- Independent/consensus proposal: 17.5% equity exposure × 42.74% = approximately 7.48%.
+- Both crude proxies are below 15%, but neither is a formal modelled portfolio drawdown.
+
+The 42.74% multiplier ignores asset-specific betas, covariance, concentration, gap risk, liquidity, correlations in stress, and actual execution. Formal compliance with the 15% limit cannot be certified from this shortcut. The lower consensus exposure is justified by regime and signal quality, not by pretending this proxy is a complete risk model.
+
+## 7. Execution and verification status
+
+This is a decision record, not proof of fills. Broker-side execution, exact prices, fees, actual NAV weights and margin have not been reconciled.
+
 - [ ] POSI futures closed.
 - [ ] ROSN futures closed.
-- [ ] Confirm SIBN remains closed.
-- [ ] SBER actual weight reduced to 5.0%.
-- [ ] YDEX actual weight increased to 7.5%.
-- [ ] T actual weight increased to 5.0%.
-- [ ] LKOH actual weight reduced to 0.0%.
-- [ ] OZPH actual weight increased to 2.5%.
-- [ ] BAZA actual weight increased to 2.5%.
-- [ ] TATN remains at 5.0%.
-- [ ] OFZ fund reaches 2.5% only after local improvement trigger.
-- [ ] Recalculate modelled drawdown using the new portfolio weights.
+- [ ] SIBN remains closed.
+- [ ] SBER actual weight reconciled to 5.0%.
+- [ ] YDEX actual weight reconciled to 2.5%.
+- [ ] T actual weight reconciled to 2.5%.
+- [ ] TATN actual weight reconciled to 5.0%.
+- [ ] LKOH actual weight reconciled to 0.0%.
+- [ ] OZPH actual weight reconciled to 2.5%.
+- [ ] BAZA actual weight reconciled to 0.0%.
+- [ ] OFZ purchase deferred until local improvement trigger.
+- [ ] Full modelled drawdown recalculated on actual post-trade weights.
 
-## 7. Learning notes for Monday
+## 8. Monday review — deliberately deferred
 
-- Distinguish owner conviction from independently confirmed narrative and quantitative evidence.
-- A strong quantitative rank is not sufficient to override a deteriorating local catalyst, as illustrated by TATN and LKOH.
-- Single-model confirmation (YDEX Ridge only) must not be described as dual quantitative confirmation.
-- Position-weight arithmetic must distinguish equity risk assets (27.5%) from total allocation including OFZ (30.0%).
-- A Friday risk decision should be checked against every open speculative contract, not just the two positions named for closure; the previous record confirms SIBN was already closed.
-- Target weights, actual NAV weights, gross futures notional and posted margin remain separate fields.
-- On Monday, review actual fills, actual portfolio weights, the local OFZ trigger, and the recalculated modelled drawdown before judging execution quality.
+Monday's work is not to retroactively audit today's reasoning. It is to:
+- compare cumulative owner and PM decision paths over time;
+- evaluate performance of each logic stream on a consistent basis;
+- separate allocation effects, market regime effects and execution effects;
+- inspect actual fills and realized position weights;
+- review whether each decision was rational given information available at the time, not merely whether it made money;
+- update the learning loop from cumulative evidence.
+
+Today's file records both decision trees and the consensus. The result-of-day retrospective and cumulative comparison are deferred to Monday.
 
 ---
 This is a research and portfolio-process record, not proof of execution or a guarantee of risk-limit compliance.
