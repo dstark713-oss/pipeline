@@ -42,6 +42,7 @@ class H3BTests(unittest.TestCase):
         self.assertEqual(row.feature_status, "OK")
         self.assertAlmostEqual(row.rv_past_1, 0.001 ** 2)
         self.assertAlmostEqual(row.rv_past_5, 5 * 0.001 ** 2)
+        self.assertAlmostEqual(row.rv_past_20, 20 * 0.001 ** 2)
         self.assertAlmostEqual(row.rv_past_22, 22 * 0.001 ** 2)
         self.assertAlmostEqual(row.rv_future_5, 5 * 0.001 ** 2)
         self.assertEqual(row.target_status_h5, "OK")
