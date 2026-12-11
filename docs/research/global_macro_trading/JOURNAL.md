@@ -1110,3 +1110,29 @@ H3 разделена на две самостоятельные задачи: (
 **Следующий шаг:** отдельный полный дизайн H3-B — количественный прогноз `RV_future_H` на H5/H20. Предварительный порядок: GARCH(1,1) как первый benchmark, затем EWMA, затем HAR-RV-style regression. Нужно заранее согласовать pooled-vs-per-instrument parameterization и единый способ получить cumulative H-step variance forecast. Кодирование до утверждения дизайна не начинать.
 
 Исторические записи от 2026-12-11 о pending OOS, baseline H3-A и per-instrument model proposal являются хронологией ранних вариантов; приведённые выше более поздние решения и фактический прогон их supersede.
+
+
+## 2026-12-12 — H3-B design approved and pooled implementation committed
+
+Пользователь утвердил H3-B и уточнил принципиальное ограничение для GARCH: первый проход — одна pooled-модель на все десять инструментов, полностью без индивидуализации параметров. Если pooled GARCH окажется лучшей моделью, отдельным последующим экспериментом проверяется качество GARCH по каждому тикеру. Индивидуальные GARCH не входят в текущий этап.
+
+Реализован H3-B модуль в \`scripts/global_macro_research/volatility/\`:
+- \`h3b_data.py\`: PIT-панель признаков RV1/RV5/RV22 и cumulative future RV H5/H20; continuity/status handling; dedup stale decision dates.
+- \`h3b.py\`: pooled GARCH(1,1), EWMA lambda 0.94, pooled HAR-RV; monthly expanding primary WF и rolling 5Y robustness; target-end purge; QLIKE, MAE, RMSE; paired moving-block bootstrap comparisons and Holm correction; PIT volatility-state diagnostics.
+- \`summarize_h3b.py\`: автоматическая сборка Markdown-отчёта из machine outputs.
+- \`tests/test_h3b.py\`: тесты построения PIT targets, continuity break, cumulative GARCH forecast, EWMA recursion и HAR design.
+- README и Stage 1 design обновлены; текущий checkpoint синхронизирован.
+
+Параметризация GARCH строго общая: один omega/alpha/beta и единая pooled initial variance; likelihood агрегируется по отдельным инструментальным временным последовательностям, которые не склеиваются между собой. EWMA lambda фиксирована 0.94. HAR использует общие коэффициенты log RV1/RV5/RV22 и instrument intercepts. Все три модели прогнозируют одну cumulative-H величину.
+
+**Статус исполнения:** код и тесты committed; локальный запуск unit-тестов и OOS-эксперимента не выполнялся ассистентом и пока не подтверждён пользовательским runtime output. Не присваивать H3-B исследовательский статус до получения и анализа отчёта.
+
+Run:
+\`\`\`powershell
+git pull origin main
+python -m unittest scripts.global_macro_research.volatility.tests.test_h3b -v
+python -m unittest scripts.global_macro_research.volatility.tests.test_logreg -v
+python -m scripts.global_macro_research.volatility.h3b
+\`\`\`
+
+Machine outputs: \`data/gm_dataset/h3_b_volatility/\`. Human report: \`docs/research/global_macro_trading/reports/stage1_h3_b_volatility_report.md\`.
