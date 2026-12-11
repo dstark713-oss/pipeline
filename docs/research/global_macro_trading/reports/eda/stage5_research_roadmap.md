@@ -33,7 +33,7 @@
 3. Пользовательская H4 + гипотеза Research Agent о собственной среднесрочной динамике CNY/RUB. Начинать с простых спецификаций и наивного baseline.
 4. Пользовательская H1 Relative Strength. Отдельно проверить внутриклассовое и межклассовое ранжирование; не считать инструменты разных классов экономически эквивалентными автоматически.
 
-**Текущий фокус:** H3-A pooled Logistic Regression завершена на пользовательской базе: H5/H20, десять инструментов, expanding/rolling robustness, временная и PIT-state диагностика, feature ablation, 9,999 circular-shift permutations с Holm. Итоговый статус — Conditionally Survived: общий сигнал устойчив, но качество неодинаково по инструментам и PIT-состояниям; baseline для H3-A не использовался по отдельному решению. Следующий шаг — спроектировать H3-B, количественный прогноз уровня RV. Результаты: [H3-A report](../stage1_h3_a_logreg_report.md); спецификация: [H3 volatility design](stage1_h3_volatility_design.md).
+**Текущий фокус:** H3-A pooled Logistic Regression завершена на пользовательской базе: H5/H20, десять инструментов, expanding/rolling robustness, временная и PIT-state диагностика, feature ablation, 9,999 circular-shift permutations с Holm. Итоговый статус — Conditionally Survived. H3-B: дизайн согласован и реализация добавлена; один pooled GARCH(1,1) без индивидуальных параметров, затем EWMA(0.94) и pooled HAR-RV. Следующий шаг — локальные unit-тесты и единый OOS-прогон. Результаты: [H3-A report](../stage1_h3_a_logreg_report.md); [H3 volatility design](stage1_h3_volatility_design.md); [H3-B run instructions](../../../../scripts/global_macro_research/volatility/README.md).
 
 **Результат этапа:** OOS-оценки кандидатов на alpha и risk, включая отрицательные результаты.
 
@@ -97,4 +97,4 @@ Selector и Sizing тестируются отдельно и в составе 
 
 ## Текущая точка остановки
 
-Stage 0 закрыт. H3-A завершена и интерпретирована: Conditionally Survived. Следующая точка — согласование полного дизайна H3-B. Не начинать реализацию до фиксации target, моделей, схемы pooled/asset-specific параметров, WF и критериев оценки.
+Stage 0 закрыт. H3-A завершена: Conditionally Survived. H3-B design approved and implementation committed; do not treat it as run or validated until the user executes unit tests and the OOS experiment.
