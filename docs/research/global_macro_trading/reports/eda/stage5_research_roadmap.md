@@ -2,7 +2,7 @@
 
 **Дата фиксации:** 2026-12-10  
 **Статус:** Stage 0 закрыт 2026-12-11; Stage 1 продолжается. H3-A завершена с итогом Conditionally Survived; следующий шаг — отдельный дизайн H3-B.  
-**Текущая точка:** первая проверка Stage 1 — пользовательская H3 + Research Agent volatility forecasting.
+**Текущая точка:** H3-A завершена с оценкой Conditionally Survived; проектируется H3-B quantitative volatility forecasting.
 
 ## Цель
 
