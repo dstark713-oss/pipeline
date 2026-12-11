@@ -574,7 +574,7 @@ def run_experiment(
             "GARCH_1_1 vs EWMA_0_94 for H5 and H20",
             "HAR_RV vs GARCH_1_1 for H5 and H20",
         ],
-        "primary_metric": "QLIKE = mean(log(forecast) + actual/forecast); lower is better",
+        "primary_metric": "QLIKE = mean(actual/forecast - log(actual/forecast) - 1); actual and forecast floored at 1e-12; lower is better",
         "secondary_metrics": ["MAE", "RMSE"],
         "bootstrap_repetitions": bootstrap_repetitions,
         "bootstrap_block_dates": BOOTSTRAP_BLOCK_DATES,
