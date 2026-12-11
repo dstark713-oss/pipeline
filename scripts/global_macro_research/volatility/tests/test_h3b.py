@@ -7,7 +7,7 @@ import pandas as pd
 
 from scripts.global_macro_research.volatility.data import ASSET_IDS, InstrumentSeries
 from scripts.global_macro_research.volatility.h3b import (
-    _ewma_forecast, _garch_forecast, _garch_filter, _har_design, _holm,
+    _ewma_forecast, _garch_forecast, _garch_filter, _har_design, _holm, _qlike,
 )
 from scripts.global_macro_research.volatility.h3b_data import build_h3b_panel
 
@@ -93,6 +93,12 @@ class H3BTests(unittest.TestCase):
         forecast, status = _ewma_forecast(returns, initial, 5, decay)
         self.assertEqual(status, "OK")
         self.assertAlmostEqual(forecast, 5 * h2, places=12)
+
+    def test_qlike_is_scale_invariant_and_handles_zero_realized_variance(self):
+        loss_a = _qlike(np.asarray([0.0, 0.01]), np.asarray([0.02, 0.02]))
+        loss_b = _qlike(np.asarray([0.0, 0.01]) * 100.0, np.asarray([0.02, 0.02]) * 100.0)
+        self.assertTrue(np.isfinite(loss_a).all())
+        np.testing.assert_allclose(loss_a, loss_b, rtol=1e-12, atol=1e-12)
 
     def test_holm_keeps_predeclared_family_size_when_a_test_is_unavailable(self):
         adjusted = _holm([0.01, np.nan, 0.02, np.nan], family_size=4)
