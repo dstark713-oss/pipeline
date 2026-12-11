@@ -164,7 +164,7 @@ def build_report(input_dir: Path, report_path: Path) -> Path:
             "|---:|---|---|---:|---:|---:|---:|",
         ])
         for _, row in ablation.iterrows():
-            lines.append(f"| H{int(row['horizon'])} | {row['instrument_id']} | {row['ablation']} | {int(row['n'])} | {_fmt(row['brier'])} | {_fmt(row['log_loss'])} | {_fmt(row['mcc'])} |")
+            lines.append(f"| H{int(row['horizon'])} | {row['instrument_id']} | {row['ablation']} | {int(row['n'])} | {_fmt(row['brier'])} | {_fmt(row.get('delta_brier_vs_full', float('nan')))} | {_fmt(row['log_loss'])} | {_fmt(row.get('delta_log_loss_vs_full', float('nan')))} | {_fmt(row['mcc'])} |")
     if not coefficients.empty:
         coeff = coefficients.groupby(["horizon", "model_feature"], as_index=False).agg(
             mean_abs_coefficient=("abs_coefficient", "mean"),
