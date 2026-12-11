@@ -10,8 +10,8 @@ This is not a Russian-stock-picking project anymore. Earlier Russian-equity rese
 - **Stage 4 EDA:** broad descriptive EDA is complete and closed.
 - **Stage 0:** common research protocol approved and closed.
 - **Stage 1:** H3-A pooled Logistic Regression completed on the user's local dataset and committed with OOS results and robustness diagnostics. Current assessment: **Conditionally Survived**.
-- **Next action:** freeze the full H3-B quantitative volatility-forecasting design before implementation.
-- **Not started:** H3-B model experiments, strategy backtests and the assembled Global Macro Tool.
+- **H3-B:** approved pooled GARCH/EWMA/HAR-RV implementation committed. Local unit tests and the OOS run are pending; no H3-B result has been claimed.
+- **Next action:** run H3-B unit tests, then the single OOS experiment. Strategy backtests and the assembled Global Macro Tool remain unstarted.
 
 Canonical status: [Research Agent current state](llm_memory/research_agent/CURRENT_STATE.md). Roadmap: [Stage 5 research roadmap](docs/research/global_macro_trading/reports/eda/stage5_research_roadmap.md).
 
