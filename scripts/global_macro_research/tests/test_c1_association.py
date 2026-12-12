@@ -8,6 +8,8 @@ import pandas as pd
 from scripts.global_macro_research.c1_association import (
     _bootstrap_spearman,
     _holm,
+    _regime_stability,
+    _temporal_stability,
     build_c1_panel,
 )
 from scripts.global_macro_research.volatility.data import InstrumentSeries
@@ -105,6 +107,51 @@ class C1AssociationTests(unittest.TestCase):
         self.assertTrue(np.isfinite(a["ci95_low"]))
         self.assertTrue(np.isfinite(a["ci95_high"]))
         self.assertLessEqual(a["ci95_low"], a["ci95_high"])
+
+    def test_bootstrap_preserves_missingness_on_full_timeline(self):
+        rng = np.random.default_rng(31)
+        x = rng.normal(size=240)
+        y = 0.4 * x + rng.normal(size=240)
+        valid = np.ones(240, dtype=bool)
+        valid[70:130] = False
+        result = _bootstrap_spearman(
+            x, y, repetitions=100, block_length=20, seed=19, valid_mask=valid
+        )
+        self.assertEqual(result["bootstrap_valid"], 100)
+        self.assertLess(result["bootstrap_effective_n_median"], len(x))
+        self.assertLess(result["bootstrap_effective_n_p90"], len(x))
+        self.assertGreaterEqual(result["bootstrap_effective_n_min"], 0)
+
+    def test_annual_stability_keeps_chronological_years(self):
+        series, dates = self.make_series(n=900)
+        panel = build_c1_panel(series, dates)
+        stability = _temporal_stability(panel)
+        annual = stability.loc[
+            stability.diagnostic.eq("calendar_year")
+            & stability.target_instrument.eq("IMOEX")
+            & stability.predictor_instrument.eq("SP500_INDEX")
+            & stability.horizon.eq(1)
+        ]
+        self.assertGreaterEqual(annual.year.nunique(), 2)
+        self.assertEqual(list(annual.year), sorted(annual.year.tolist()))
+        self.assertIn("sample_warning", annual.columns)
+
+    def test_regime_pre_sample_does_not_cross_cutoff(self):
+        series, dates = self.make_series(n=1800)
+        panel = build_c1_panel(series, dates)
+        regime = _regime_stability(
+            panel, repetitions=20, block_length=10, seed=23
+        )
+        row = regime.loc[
+            regime.target_instrument.eq("IMOEX")
+            & regime.predictor_instrument.eq("SP500_INDEX")
+            & regime.horizon.eq(20)
+            & regime.event_cutoff.eq("2022-01-01")
+        ].iloc[0]
+        self.assertLess(row.pre_last_target_end_date, "2022-01-01")
+        self.assertGreaterEqual(row.post_first_decision_date, "2022-01-01")
+        self.assertGreater(row.n_pre, 0)
+        self.assertGreater(row.n_post, 0)
 
 
 if __name__ == "__main__":
