@@ -9,6 +9,7 @@ from scripts.global_macro_research.c1_association import (
     _association_results,
     _bootstrap_spearman,
     _holm,
+    _own_history_diagnostics,
     _regime_stability,
     _temporal_stability,
     build_c1_panel,
@@ -168,6 +169,15 @@ class C1AssociationTests(unittest.TestCase):
         self.assertIn("max_predictor_age_days", results.columns)
         self.assertGreaterEqual(row.max_predictor_age_days, row.p90_predictor_age_days)
         self.assertGreaterEqual(row.p90_predictor_age_days, row.median_predictor_age_days)
+
+    def test_own_history_diagnostics_are_present_and_separate(self):
+        series, dates = self.make_series(n=180)
+        panel = build_c1_panel(series, dates)
+        result = _own_history_diagnostics(panel)
+        self.assertEqual(set(result.feature), {"own_return_1", "own_return_5", "own_return_20"})
+        self.assertEqual(set(result.horizon), {1, 5, 20})
+        self.assertIn("spearman_rho", result.columns)
+        self.assertTrue((result.n >= 0).all())
 
 
 if __name__ == "__main__":
