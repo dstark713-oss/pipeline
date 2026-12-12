@@ -9,7 +9,7 @@
 - **Stage 0:** единый исследовательский протокол согласован и закрыт.
 - **Stage 1 / H3-A:** pooled Logistic Regression выполнена на пользовательской базе для десяти инструментов и H5/H20. OOS-отчёт и полный robustness-пакет опубликованы. Рабочая оценка: **Conditionally Survived**.
 - **Stage 1 / H3-B:** согласованный pooled-first эксперимент реализован; локальные unit-тесты и OOS-прогон ожидаются. GARCH — одна общая модель на десять инструментов без индивидуальных параметров; EWMA и HAR сравниваются на тех же OOS-датах.
-- **Следующий шаг:** C1 Stage A association-first. Сначала статистическая связь без ML; спецификация — [C1 association design](reports/stage1_c1_association_design.md).
+- **Следующий шаг:** локальный запуск и review C1 Stage A. Реализация: `scripts/global_macro_research/c1_association.py`; дизайн — [C1 association design](reports/stage1_c1_association_design.md).
 - **Реальные OOS-результаты H3-A:** присутствуют в [отчёте](reports/stage1_h3_a_logreg_report.md). Это прогноз волатильности, не directional alpha и не готовый Risk Module.
 - **Global Macro Tool:** верхнеуровневая архитектура описана; сам инструмент ещё не собран.
 
@@ -44,3 +44,8 @@ Global Macro Tool должен формировать собственный в�
 ## Данные и воспроизводимость
 
 Большие SQLite-базы, сырые/обработанные данные и машинные результаты запусков находятся локально в `data/gm_dataset/` и не коммитятся. В Git остаются код, тесты, схемы, методология и компактные отчёты. Локальные тесты и эксперименты не считаются выполненными без фактического runtime-вывода.
+
+
+## C1 Stage A — daily association
+
+Сначала оценивается time-series Spearman association без ML и без оптимизируемых правил. Реализация и команды запуска находятся в [scripts/global_macro_research/README.md](../../../scripts/global_macro_research/README.md). Локальный запуск, тесты и review ещё не считаются выполненными только на основании коммита кода.
