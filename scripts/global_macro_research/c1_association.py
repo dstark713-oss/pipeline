@@ -177,6 +177,8 @@ def _bootstrap_spearman(
     batch_size: int = 128,
 ) -> dict:
     n = len(x)
+    if repetitions < 1 or block_length < 1:
+        raise ValueError("repetitions and block_length must be positive")
     if n < 2 * block_length:
         return {"ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan, "bootstrap_valid": 0}
     observed = float(spearmanr(x, y).statistic)
@@ -343,7 +345,8 @@ def _write_report(path: Path, metadata: dict, results: pd.DataFrame, stability: 
         "- Time-series Spearman association; no ML and no threshold/trading rule.",
         "- Features use the latest observation strictly before each decision date.",
         "- H1/H5 are primary; H20 is secondary.",
-        f"- Circular moving-block bootstrap: {repetitions:,} repetitions, {block_length} consecutive target observations, seed {BOOTSTRAP_SEED}.",
+        f"- Circular moving-block bootstrap: {repetitions:,} repetitions, {block_length} consecutive target observations; base seed {seed}, per-test seed = base + horizon + predictor-ID length.",
+        "- 95% intervals are percentile intervals; two-sided p-values use the centered bootstrap distribution with a plus-one correction.",
         "- Holm correction across the fixed six-test H1/H5 family.",
         "- Full-sample association is descriptive, not causal and not proof of incremental OOS value.",
         "- Two-sided p-values use the centered circular-block bootstrap distribution; percentile intervals are reported.", "",
@@ -424,7 +427,7 @@ def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAUL
         "runtime_status": "COMPLETED",
     }
     (output_dir / "run_metadata.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    _write_report(report_path, metadata, results, stability, own_history, bootstrap_repetitions, block_length)
+    _write_report(report_path, metadata, results, stability, own_history, bootstrap_repetitions, block_length, seed)
     print(
         f"[C1 Stage A] Completed: {len(panel):,} panel rows, {len(results)} associations, "
         f"{len(stability)} stability rows, {summary['elapsed_seconds']:.1f}s",
