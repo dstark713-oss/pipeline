@@ -20,6 +20,7 @@ Default local outputs:
 - data/gm_dataset/c1_association/c1_panel.csv
 - data/gm_dataset/c1_association/association_results.csv
 - data/gm_dataset/c1_association/temporal_stability.csv
+- data/gm_dataset/c1_association/own_history_diagnostics.csv
 - data/gm_dataset/c1_association/run_metadata.json
 - docs/research/global_macro_trading/reports/stage1_c1_association_report.md
 
