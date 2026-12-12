@@ -433,10 +433,13 @@ def _regime_stability(
                 )
                 post_valid = base_valid & post_timeline_mask
 
-                pre_x = np.where(pre_valid, x_all, np.nan)
-                pre_y = np.where(pre_valid, y_all, np.nan)
-                post_x = np.where(post_valid, x_all, np.nan)
-                post_y = np.where(post_valid, y_all, np.nan)
+                # Slice to each regime's own chronological span, but retain
+                # every row inside that span. Invalid rows remain NaN so block
+                # sampling never traverses the other regime or compresses gaps.
+                pre_x = np.where(pre_valid, x_all, np.nan)[pre_timeline_mask]
+                pre_y = np.where(pre_valid, y_all, np.nan)[pre_timeline_mask]
+                post_x = np.where(post_valid, x_all, np.nan)[post_timeline_mask]
+                post_y = np.where(post_valid, y_all, np.nan)[post_timeline_mask]
                 pre_rows = pair.loc[pre_valid]
                 post_rows = pair.loc[post_valid]
                 for block_length in block_lengths:
