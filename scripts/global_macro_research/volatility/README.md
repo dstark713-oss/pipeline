@@ -81,3 +81,15 @@ Tests:
     python -m unittest scripts.global_macro_research.volatility.tests.test_logreg -v
 
 Outputs include \`feature_target_panel.csv\`, \`oos_predictions.csv\`, \`metrics.csv\`, \`paired_model_comparisons.csv\`, \`garch_parameters.csv\`, \`folds.csv\`, \`coverage.csv\`, \`pit_state_metrics.csv\`, \`run_metadata.json\` and \`run_summary.json\`. A poor numeric forecast remains numeric and is assessed by OOS metrics; a forecast that could not be generated carries an explicit status. H3-B is a volatility forecast experiment, not a portfolio backtest or completed Risk Module.
+
+
+## H3-B next round: direct EWMA vs HAR-RV
+
+The direct comparison protocol is preregistered in `docs/research/global_macro_trading/reports/stage1_h3_b_ewma_har_design.md`. It reuses the frozen H3-B OOS forecasts and does not rerun or refit GARCH/EWMA/HAR.
+
+Run:
+
+    python -m unittest scripts.global_macro_research.volatility.tests.test_ewma_har -v
+    python -m scripts.global_macro_research.volatility.compare_ewma_har
+
+Default inference uses 9,999 circular moving-block bootstrap replications with 40-date blocks. Primary expanding WF tests H5 and H20 with Holm correction across the two-hypothesis family; rolling-5Y is robustness only. Output is `data/gm_dataset/h3_b_volatility/ewma_har_direct_comparison.csv` and report `docs/research/global_macro_trading/reports/stage1_h3_b_ewma_har_comparison.md`. This is a comparator-only run, not a model refit.
