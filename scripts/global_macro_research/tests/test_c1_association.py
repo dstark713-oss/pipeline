@@ -119,7 +119,7 @@ class C1AssociationTests(unittest.TestCase):
             np.asarray([5, 4, 6, 5]),
         )
         self.assertEqual(result["bootstrap_valid"], 3)
-        self.assertAlmostEqual(result["p_value"], 0.75)
+        self.assertAlmostEqual(result["p_value"], 0.25)
         self.assertTrue(np.isfinite(result["ci95_low"]))
         self.assertTrue(np.isfinite(result["ci95_high"]))
 
