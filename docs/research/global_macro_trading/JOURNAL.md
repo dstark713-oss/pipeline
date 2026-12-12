@@ -1255,3 +1255,16 @@ Assistant did not run tests or the comparator. No EWMA/HAR winner is declared be
 **Important boundary: forecast quality is not decision quality.** Before EWMA can be called a full sizing module, test the downstream portfolio decisions built from it. The next evaluation must preregister the mapping from volatility forecast to position/risk budget and an explicit comparator, then assess realized portfolio volatility, drawdown, turnover, transaction costs and risk-budget adherence on the same chronological OOS framework. Forecast QLIKE alone cannot establish that the resulting allocation is better or safer.
 
 **Execution provenance:** the user ran the comparison locally and pushed the generated report. The assistant reviewed the committed report; it did not independently rerun the comparator or unit tests. Rolling-5Y intervals also cross zero and are robustness evidence only.
+
+
+## 2026-12-12 — C1 feasibility failure and daily redesign
+
+Claude C1 was originally accepted with overnight-gap and intraday-reaction components even though the established research dataset contains daily bars only and no intraday dataset. This incompatibility was knowable from the existing data architecture and should have been caught before the hypothesis was accepted.
+
+**Responsibility record:** Claude proposed an attractive hypothesis without adequately constraining it to the available data; Research Agent endorsed it; the research architect failed to enforce the known data-frequency constraint. The failure is shared across all three review layers. The process mistake was allowing an appealing economic story to substitute for an explicit feasibility check.
+
+**Decision:** retain C1 as item 2 in Stage 1, but remove overnight-gap and intraday-reaction requirements. Redesign it as a daily lag-based test using the existing daily panel. Do not pretend daily data can identify intraday mechanisms. Do not expand C1 into the full cross-market economic-relations program reserved for Stage 2.
+
+**Audit boundary:** the initial dataset audit is considered completed. A repeat audit sprint is prohibited. Only a narrowly scoped, hypothesis-specific scientific check is allowed, in one script and one pass, limited to what is necessary to validate the concrete C1 specification.
+
+**Status:** concept approved; detailed daily C1 design is the next artifact and must be agreed before implementation or execution.
