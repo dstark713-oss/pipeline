@@ -77,3 +77,14 @@ Stage B is not authorized by a positive in-sample association alone. Its exact f
 Use the existing processed SQLite database and canonical decision panel. Load only the five relevant series (IMOEX, RGBI, S&P 500, VIX, CNY/RUB) for this hypothesis-specific check. Verify the processing version and decision-panel fingerprint using the existing loaders. Do not repeat the general dataset audit.
 
 The single implementation entry point builds the targeted panel, checks strict-prior feature dates and target continuity, computes Stage A statistics, and writes compact outputs/report in one pass. No broad audit sprint and no model training are part of this run.
+
+
+## Implementation entry point
+
+- Script: `scripts/global_macro_research/c1_association.py`
+- Pure-function tests: `scripts/global_macro_research/tests/test_c1_association.py`
+- Run instructions: `scripts/global_macro_research/README.md`
+- Default local output directory: `data/gm_dataset/c1_association/`
+- Generated report: `docs/research/global_macro_trading/reports/stage1_c1_association_report.md`
+
+The implementation is committed but not yet run against the user's local SQLite databases. A reduced-repetition smoke run is for plumbing only; preregistered inference requires the default 9,999 repetitions.
