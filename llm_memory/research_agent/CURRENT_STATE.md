@@ -96,3 +96,18 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 - C1 remains item 2 in Stage 1, redesigned as a daily lag-based test. It is not the full Stage 2 economic-relations program.
 - General audit sprint is prohibited. Only one narrowly scoped, hypothesis-specific scientific check in one script/pass is permitted.
 - Concept approved; detailed daily C1 design must be agreed before implementation.
+
+
+## C1 Stage A — approved, implementation in progress (2026-12-13)
+
+- Approved association-first design: `docs/research/global_macro_trading/reports/stage1_c1_association_design.md`.
+- First inspect data relationships, no if-else trading rule and no ML. Primary time-series Spearman IC:
+  - S&P 500 daily log return → IMOEX;
+  - VIX daily log change → IMOEX;
+  - CNY/RUB daily log return → RGBI.
+- H1/H5 are the six-test confirmatory family; H20 secondary. Two-sided inference, circular moving-block bootstrap (40 target observations, 9,999 repetitions, seed 29), Holm correction across fixed family size 6.
+- Report calendar-year, expanding-prefix and latest rolling-5Y stability as diagnostics only.
+- Feature observations must be strictly earlier than decision date; retain predictor source date/age. Targets are future cumulative log returns and must respect continuity.
+- No optimized thresholds, if-else rule, causal claim, or model fitting in Stage A. Full-sample association does not establish incremental OOS value.
+- Stage B Ridge own-history vs extended is deferred until Stage A results are reviewed and a separate design is approved.
+- Implementation is one hypothesis-specific script/pass over IMOEX, RGBI, SP500_INDEX, VIX, CNYRUB_TOM. No repeat general audit.
