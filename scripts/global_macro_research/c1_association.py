@@ -310,6 +310,13 @@ def _bootstrap_rho_difference(
     post_boot, post_effective_n = _bootstrap_rho_samples(
         post_x, post_y, post_mask, repetitions, block_length, seed + 100003
     )
+    # A regime shorter than two blocks returns no bootstrap samples. Align
+    # only the common replication range before applying the finite-pair mask.
+    common_repetitions = min(len(pre_boot), len(post_boot))
+    pre_boot = pre_boot[:common_repetitions]
+    post_boot = post_boot[:common_repetitions]
+    pre_effective_n = pre_effective_n[:common_repetitions]
+    post_effective_n = post_effective_n[:common_repetitions]
     paired_valid = np.isfinite(pre_boot) & np.isfinite(post_boot)
     delta_boot = post_boot[paired_valid] - pre_boot[paired_valid]
     n = len(delta_boot)
