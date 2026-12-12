@@ -115,6 +115,16 @@ def build_c1_panel(series: dict[str, InstrumentSeries], decision_dates: np.ndarr
                 else:
                     predictor_status = "LATEST_PRIOR_RETURN_INVALID"
 
+            own_features = {}
+            for window in (1, 5, 20):
+                start_index = target_prior - window + 1
+                own_values = target.returns[start_index:target_prior + 1] if start_index >= 1 else np.asarray([])
+                own_features[f"own_return_{window}"] = (
+                    float(np.sum(own_values))
+                    if len(own_values) == window and np.isfinite(own_values).all()
+                    else np.nan
+                )
+
             row = {
                 "decision_date": pd.Timestamp(decision),
                 "target_instrument": target_id,
@@ -125,6 +135,7 @@ def build_c1_panel(series: dict[str, InstrumentSeries], decision_dates: np.ndarr
                 "predictor_age_days": predictor_age,
                 "predictor_return": predictor_value,
                 "predictor_status": predictor_status,
+                **own_features,
             }
             for horizon in (1, 5, 20):
                 end_index = target_future + horizon - 1
@@ -250,6 +261,31 @@ def _association_results(panel: pd.DataFrame, repetitions: int, block_length: in
     return results
 
 
+def _own_history_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
+    """Descriptive own-lag ICs, kept outside the external six-test family."""
+    rows = []
+    for target_id, target_rows in panel.groupby("target_instrument"):
+        target_rows = target_rows.drop_duplicates("target_source_close_date")
+        for own_window in (1, 5, 20):
+            feature = f"own_return_{own_window}"
+            for horizon in (1, 5, 20):
+                valid = target_rows.loc[
+                    target_rows[feature].notna()
+                    & target_rows[f"target_status_h{horizon}"].eq("OK")
+                ]
+                rows.append({
+                    "target_instrument": target_id,
+                    "feature": feature,
+                    "horizon": horizon,
+                    "n": int(len(valid)),
+                    "spearman_rho": _rho(
+                        valid[feature], valid[f"future_return_h{horizon}"]
+                    ),
+                    "confirmatory": False,
+                })
+    return pd.DataFrame(rows)
+
+
 def _temporal_stability(panel: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for (target_id, predictor_id, feature_name), pair in panel.groupby(
@@ -298,7 +334,7 @@ def _fmt(value, digits: int = 4) -> str:
 
 
 def _write_report(path: Path, metadata: dict, results: pd.DataFrame, stability: pd.DataFrame,
-                  repetitions: int, block_length: int) -> None:
+                  own_history: pd.DataFrame, repetitions: int, block_length: int) -> None:
     primary, secondary = results[results.test_family.eq("primary")], results[results.test_family.eq("secondary")]
     lines = [
         "# Claude C1 — daily cross-market association results", "",
@@ -309,7 +345,8 @@ def _write_report(path: Path, metadata: dict, results: pd.DataFrame, stability: 
         "- H1/H5 are primary; H20 is secondary.",
         f"- Circular moving-block bootstrap: {repetitions:,} repetitions, {block_length} consecutive target observations, seed {BOOTSTRAP_SEED}.",
         "- Holm correction across the fixed six-test H1/H5 family.",
-        "- Full-sample association is descriptive, not causal and not proof of incremental OOS value.", "",
+        "- Full-sample association is descriptive, not causal and not proof of incremental OOS value.",
+        "- Two-sided p-values use the centered circular-block bootstrap distribution; percentile intervals are reported.", "",
         "## Primary H1/H5 family", "",
         "| Predictor → target | H | N | Spearman ρ | 95% block CI | raw p | Holm p | median predictor age (days) |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -329,6 +366,17 @@ def _write_report(path: Path, metadata: dict, results: pd.DataFrame, stability: 
         lines.append(
             f"| {row.predictor_instrument} → {row.target_instrument} | {row.n} "
             f"| {_fmt(row.spearman_rho)} | [{_fmt(row.ci95_low)}, {_fmt(row.ci95_high)}] | {_fmt(row.p_value)} |"
+        )
+    lines += [
+        "", "## Own-history association diagnostics (non-confirmatory)", "",
+        "These descriptive ICs use the target instrument's latest return and trailing cumulative returns. They are outside the six-test external-predictor family and do not test incremental value.",
+        "",
+        "| Target | Own feature | H | N | Spearman ρ |",
+        "|---|---|---:|---:|---:|",
+    ]
+    for row in own_history.itertuples(index=False):
+        lines.append(
+            f"| {row.target_instrument} | {row.feature} | H{row.horizon} | {row.n} | {_fmt(row.spearman_rho)} |"
         )
     lines += [
         "", "## Temporal stability", "",
@@ -357,10 +405,12 @@ def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAUL
     panel = build_c1_panel(series, decision_dates)
     results = _association_results(panel, bootstrap_repetitions, block_length, seed)
     stability = _temporal_stability(panel)
+    own_history = _own_history_diagnostics(panel)
     output_dir.mkdir(parents=True, exist_ok=True)
     panel.to_csv(output_dir / "c1_panel.csv", index=False)
     results.to_csv(output_dir / "association_results.csv", index=False)
     stability.to_csv(output_dir / "temporal_stability.csv", index=False)
+    own_history.to_csv(output_dir / "own_history_diagnostics.csv", index=False)
     summary = {
         "processing_version": metadata.get("processing_version"),
         "source_inventory_fingerprint": metadata.get("source_inventory_fingerprint"),
@@ -368,12 +418,13 @@ def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAUL
         "series_ids": list(SERIES_IDS), "decision_dates": int(len(decision_dates)),
         "panel_rows": int(len(panel)), "bootstrap_repetitions": int(bootstrap_repetitions),
         "bootstrap_block_length": int(block_length), "bootstrap_seed": int(seed),
+        "bootstrap_p_value_method": "two_sided_centered_circular_block_bootstrap",
         "primary_family_size": PRIMARY_FAMILY_SIZE,
         "elapsed_seconds": round(time.perf_counter() - started, 3),
         "runtime_status": "COMPLETED",
     }
     (output_dir / "run_metadata.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    _write_report(report_path, metadata, results, stability, bootstrap_repetitions, block_length)
+    _write_report(report_path, metadata, results, stability, own_history, bootstrap_repetitions, block_length)
     print(
         f"[C1 Stage A] Completed: {len(panel):,} panel rows, {len(results)} associations, "
         f"{len(stability)} stability rows, {summary['elapsed_seconds']:.1f}s",
