@@ -150,3 +150,13 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 - Additional defect found: regime bootstrap arrays included the opposite regime's entire timeline as masked rows. Now each regime is sliced to its own chronological span, retaining invalid rows within that span.
 - Commits: `a62d7cd`, `8f017a8`, `854062b`.
 - Runtime verification pending. No claim that tests pass until the user reruns them locally.
+
+
+## C1 bootstrap inference correction — 2026-12-13
+
+- User pushed the regenerated report in commit `222a6dd`; report includes full-sample, annual and regime diagnostics.
+- Static review found non-finite bootstrap replicates were not excluded before regime-difference percentile intervals and p-values. Some report rows therefore showed `CI = NA` with a numeric p-value; those regime inference fields are invalid and must not be interpreted.
+- Corrected general bootstrap summaries and paired pre/post regime comparisons to use finite replicates only. `bootstrap_valid` now counts finite usable replicates; effective-N summaries use the same paired-valid replicate subset.
+- Added handling for unequal bootstrap output lengths when one regime timeline is shorter than the minimum two-block threshold.
+- Regression tests added for non-finite replicate filtering and short-regime timelines. Commits: `140f04f`, `0bffabc`, `b85bf9b`, `63499e7`.
+- The pushed report predates this correction. Pull latest `main`, rerun the C1 unit tests, then regenerate the local SQLite report. Do not accept its old regime p-values/CIs. Full-sample and annual descriptive rho/N can be inspected, but C1 Stage A remains under review until corrected run outputs are available. Tests and rerun have not been executed/observed by the assistant.
