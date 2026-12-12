@@ -1,6 +1,6 @@
 # Current Research State
 
-**Last consolidated:** 2026-12-12  
+**Last consolidated:** 2026-12-13  
 **Primary active program:** Global Macro Tool research  
 **Repository:** `dstark713-oss/pipeline`, branch `main`
 
@@ -118,6 +118,6 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 - Code committed: `scripts/global_macro_research/c1_association.py`.
 - Tests committed: `scripts/global_macro_research/tests/test_c1_association.py`.
 - Run instructions: `scripts/global_macro_research/README.md`.
-- Script reads only the five approved series and writes local panel, association, temporal-stability and run-metadata outputs plus the Markdown report.
+- Script reads only the five approved series and writes local panel, external association, own-history diagnostics, temporal-stability and run-metadata outputs plus the Markdown report.
 - Default run is 9,999 circular moving-block bootstrap repetitions, 40-observation blocks, seed 29; a reduced-repetition smoke run is explicitly non-inferential.
 - Runtime status remains **not run / not verified** until the user runs unit tests and the local experiment and shares/pushes outputs.
