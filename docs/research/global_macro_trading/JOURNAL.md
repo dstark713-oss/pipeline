@@ -1235,3 +1235,23 @@ python -m scripts.global_macro_research.volatility.compare_ewma_har
 ```
 
 Assistant did not run tests or the comparator. No EWMA/HAR winner is declared before the user's local execution and report review.
+
+
+## 2026-12-12 — H3-B direct comparison closed; sizing decision gate separated
+
+Пользовательский paired comparison EWMA(0.94) vs pooled HAR-RV на замороженных OOS прогнозах завершён. Использованы совпадающие instrument/date/target строки, expanding WF как primary, row-weighted QLIKE, circular moving-block bootstrap по 40 датам и Holm correction по H5/H20. Полный отчёт: `reports/stage1_h3_b_ewma_har_comparison.md`; preregistered protocol: `reports/stage1_h3_b_ewma_har_design.md`.
+
+**Primary expanding-WF results (delta = QLIKE(EWMA) − QLIKE(HAR)):**
+- H5: 15,763 matched rows / 2,188 dates; EWMA 0.598904, HAR 0.603314; delta −0.004410; 95% CI [−0.044431, +0.030631]; Holm p=0.8171.
+- H20: 15,397 matched rows / 2,173 dates; EWMA 0.467345, HAR 0.438463; delta +0.028882; 95% CI [−0.007697, +0.065681]; Holm p=0.2436.
+- Both primary confidence intervals cross zero. The point estimate is not a survival criterion.
+
+**Decision under the preregistered rule:**
+- HAR-RV is **Killed** at both H5 and H20. It is not conditionally survived. No smoothing of the predefined CI/p-value gate.
+- EWMA(0.94) remains the sole working continuous volatility estimator/benchmark. The direct test did not establish that EWMA statistically beats HAR; retention is a practical architecture choice, not a superiority claim.
+- H3-A Logistic Regression remains **Conditionally Survived**. It predicts the binary event that future variance exceeds trailing variance; it does not estimate the continuous magnitude of risk.
+- Working architecture remains LogReg + EWMA as complementary research outputs, not a fully validated sizing stack.
+
+**Important boundary: forecast quality is not decision quality.** Before EWMA can be called a full sizing module, test the downstream portfolio decisions built from it. The next evaluation must preregister the mapping from volatility forecast to position/risk budget and an explicit comparator, then assess realized portfolio volatility, drawdown, turnover, transaction costs and risk-budget adherence on the same chronological OOS framework. Forecast QLIKE alone cannot establish that the resulting allocation is better or safer.
+
+**Execution provenance:** the user ran the comparison locally and pushed the generated report. The assistant reviewed the committed report; it did not independently rerun the comparator or unit tests. Rolling-5Y intervals also cross zero and are robustness evidence only.
