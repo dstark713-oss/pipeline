@@ -336,7 +336,7 @@ def _fmt(value, digits: int = 4) -> str:
 
 
 def _write_report(path: Path, metadata: dict, results: pd.DataFrame, stability: pd.DataFrame,
-                  own_history: pd.DataFrame, repetitions: int, block_length: int) -> None:
+                  own_history: pd.DataFrame, repetitions: int, block_length: int, seed: int) -> None:
     primary, secondary = results[results.test_family.eq("primary")], results[results.test_family.eq("secondary")]
     lines = [
         "# Claude C1 — daily cross-market association results", "",
@@ -348,8 +348,7 @@ def _write_report(path: Path, metadata: dict, results: pd.DataFrame, stability: 
         f"- Circular moving-block bootstrap: {repetitions:,} repetitions, {block_length} consecutive target observations; base seed {seed}, per-test seed = base + horizon + predictor-ID length.",
         "- 95% intervals are percentile intervals; two-sided p-values use the centered bootstrap distribution with a plus-one correction.",
         "- Holm correction across the fixed six-test H1/H5 family.",
-        "- Full-sample association is descriptive, not causal and not proof of incremental OOS value.",
-        "- Two-sided p-values use the centered circular-block bootstrap distribution; percentile intervals are reported.", "",
+        "- Full-sample association is descriptive, not causal and not proof of incremental OOS value.", "",
         "## Primary H1/H5 family", "",
         "| Predictor → target | H | N | Spearman ρ | 95% block CI | raw p | Holm p | median predictor age (days) |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
