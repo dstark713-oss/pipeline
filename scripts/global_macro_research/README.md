@@ -28,7 +28,7 @@ Default local outputs:
 
 The script reads only IMOEX, RGBI, SP500_INDEX, VIX and CNYRUB_TOM. Default inference uses 9,999 circular moving-block bootstrap repetitions with 40-observation blocks. The bootstrap samples the complete ordered target timeline and applies the predictor/target validity mask after sampling, so missing rows are not silently compressed into adjacent observations.
 
-The report now prints annual ICs chronologically (including low-N years), expanding-prefix and rolling-5Y diagnostics, and exploratory pre/post comparisons around 2022-01-01, 2022-02-24, 2022-11-30, 2024-05-13 and 2026-06-30. Pre-cutoff observations are excluded unless their entire forward target interval ends before the cutoff; post-cutoff observations require decision_date on/after the cutoff. The event comparisons are not causal tests and are not added to the six-test Holm family.
+The report now prints annual ICs chronologically (including low-N years), expanding-prefix and rolling-5Y diagnostics, and exploratory pre/post comparisons around 2022-01-01, 2022-02-24, 2022-11-30, 2024-05-13 and 2026-06-30. Pre-cutoff observations are excluded unless their entire forward target interval ends before the cutoff; post-cutoff observations require decision_date on/after the cutoff. The event comparisons are not causal tests and are not added to the six-test Holm family. Pre/post rho-difference bootstrap is run at block lengths 20/40/60, with 40 primary.
 
 Bootstrap block-length sensitivity is run at 20/40/60 observations. The primary full-sample result remains the 40-observation block; 20 and 60 are robustness diagnostics. Predictor age is reported as median, p90 and maximum. Each bootstrap result also reports the effective valid-N distribution across replicates.
 
