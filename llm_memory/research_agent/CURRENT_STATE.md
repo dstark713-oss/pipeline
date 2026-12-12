@@ -121,3 +121,13 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 - Script reads only the five approved series and writes local panel, external association, own-history diagnostics, temporal-stability and run-metadata outputs plus the Markdown report.
 - Default run is 9,999 circular moving-block bootstrap repetitions, 40-observation blocks, seed 29; a reduced-repetition smoke run is explicitly non-inferential.
 - Runtime status remains **not run / not verified** until the user runs unit tests and the local experiment and shares/pushes outputs.
+
+
+## C1 regime-stability extension — 2026-12-13
+
+- User's key concern: full-history US market → IMOEX association may be driven by older history and may weaken/disappear after 2022; recent generative-AI milestones may not have a plausible direct economic channel into IMOEX. This is a hypothesis, not a conclusion.
+- Calendar-year rho stability is now the highest-priority C1 diagnostic.
+- Fixed exploratory regime boundaries: 2022-01-01, 2022-02-24, 2022-11-30 (ChatGPT public launch), 2024-05-13 (GPT-4o), 2026-06-30 (Claude Sonnet 5). Report N and treat recent post-event slices as potentially underpowered. These are not causal event studies.
+- Correct current bootstrap gap handling: preserve the full target-observation timeline and missingness mask when resampling contiguous blocks. Keep 40 observations primary; 20/60 sensitivity only.
+- Report predictor age p90/max and effective bootstrap sample size distribution.
+- Stage B Ridge remains deferred. No broad data audit or post-hoc addition of predictors.
