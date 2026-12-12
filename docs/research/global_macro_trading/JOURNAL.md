@@ -1293,3 +1293,12 @@ Claude C1 was originally accepted with overnight-gap and intraday-reaction compo
 
 
 **Specification precision update:** primary 95% intervals are percentile circular-block bootstrap intervals; two-sided p-values use the centered bootstrap distribution (bootstrap rho minus observed rho, plus-one correction). The base seed is 29, with deterministic per-test seed equal to base + horizon + predictor-ID length. Own-history IC diagnostics (latest return, trailing 5- and 20-observation cumulative returns) are written separately and excluded from the six-test confirmatory family. These clarifications are frozen before local execution.
+
+
+## 2026-12-13 — C1: historical regime stability is the primary question
+
+The user challenged the economic interpretation of full-sample S&P 500/VIX associations with IMOEX: it is not self-evident why the recent generative-AI boom should transmit into the Russian equity index. User hypothesis: the apparent relationship may be driven by deep historical observations and may have weakened or disappeared after the 2022 Russian market/geopolitical regime break, or after major generative-AI milestones. This is explicitly recorded as a hypothesis for testing, not as a conclusion.
+
+Priority is now calendar-year stability. In addition, report pre/post estimates around fixed exploratory boundaries: 2022-01-01, 2022-02-24, 2022-11-30 (public ChatGPT launch), 2024-05-13 (GPT-4o), and 2026-06-30 (Claude Sonnet 5). The latter has a short post-event sample and must be labeled underpowered if so. These are structural-regime diagnostics, not causal event studies. Full-sample primary family remains the six predefined H1/H5 tests; do not inflate the confirmatory family with post-hoc slices.
+
+A methodological flaw was identified in the current bootstrap: invalid observations are removed before block resampling, so a 40-row block can bridge gaps in the target timeline. Correct the bootstrap to resample contiguous positions on the full target-observation timeline while preserving missingness. Keep block length 40 primary and run 20/60 as sensitivity checks. Report predictor-age p90/max and effective bootstrap N. No Ridge/model fitting until Stage A is resolved. No broad data audit.
