@@ -206,27 +206,32 @@ def _bootstrap_rho_samples(
         return np.asarray([], dtype=float), np.asarray([], dtype=int)
 
     rng = np.random.default_rng(seed)
-    estimates: list[float] = []
-    effective_ns: list[int] = []
+    estimates: list[np.ndarray] = []
+    effective_ns: list[np.ndarray] = []
     for start in range(0, repetitions, batch_size):
         count = min(batch_size, repetitions - start)
         sampled = _block_indices(timeline_n, count, block_length, rng)
-        for indices in sampled:
-            selected = mask[indices]
-            n_valid = int(selected.sum())
-            effective_ns.append(n_valid)
-            if n_valid < 3:
-                continue
-            sx, sy = x[indices][selected], y[indices][selected]
-            if np.unique(sx).size < 2 or np.unique(sy).size < 2:
-                continue
-            rx, ry = rankdata(sx), rankdata(sy)
-            rx -= rx.mean()
-            ry -= ry.mean()
-            denominator = np.sqrt(np.dot(rx, rx) * np.dot(ry, ry))
-            if denominator > 0:
-                estimates.append(float(np.dot(rx, ry) / denominator))
-    return np.asarray(estimates, dtype=float), np.asarray(effective_ns, dtype=int)
+        selected = mask[sampled]
+        n_valid = selected.sum(axis=1)
+        effective_ns.append(n_valid.astype(int))
+
+        # NaN-aware row-wise ranks preserve each replicate's missingness pattern.
+        sx = np.where(selected, x[sampled], np.nan)
+        sy = np.where(selected, y[sampled], np.nan)
+        rx = rankdata(sx, axis=1, nan_policy="omit")
+        ry = rankdata(sy, axis=1, nan_policy="omit")
+        safe_n = np.maximum(n_valid, 1)
+        rx_mean = np.nansum(rx, axis=1) / safe_n
+        ry_mean = np.nansum(ry, axis=1) / safe_n
+        rx = np.where(selected, rx - rx_mean[:, None], 0.0)
+        ry = np.where(selected, ry - ry_mean[:, None], 0.0)
+        numerator = np.sum(rx * ry, axis=1)
+        denominator = np.sqrt(np.sum(rx * rx, axis=1) * np.sum(ry * ry, axis=1))
+        estimates.append(np.divide(
+            numerator, denominator, out=np.full(count, np.nan),
+            where=(denominator > 0) & (n_valid >= 3),
+        ))
+    return np.concatenate(estimates), np.concatenate(effective_ns)
 
 
 def _bootstrap_summary(
