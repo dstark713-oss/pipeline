@@ -237,25 +237,30 @@ def _bootstrap_rho_samples(
 def _bootstrap_summary(
     observed: float, boot: np.ndarray, effective_ns: np.ndarray
 ) -> dict:
-    if not len(boot):
-        return {
-            "ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan,
-            "bootstrap_valid": 0, "bootstrap_effective_n_min": int(effective_ns.min()) if len(effective_ns) else 0,
-            "bootstrap_effective_n_p10": np.nan, "bootstrap_effective_n_median": np.nan,
-            "bootstrap_effective_n_p90": np.nan, "bootstrap_effective_n_max": int(effective_ns.max()) if len(effective_ns) else 0,
-        }
-    p_value = (np.count_nonzero(np.abs(boot - observed) >= abs(observed)) + 1) / (len(boot) + 1)
-    low, high = np.quantile(boot, [0.025, 0.975])
-    return {
-        "ci95_low": float(low), "ci95_high": float(high),
-        "p_value": float(p_value), "bootstrap_valid": int(len(boot)),
+    boot = np.asarray(boot, dtype=float)
+    effective_ns = np.asarray(effective_ns, dtype=int)
+    finite_boot = boot[np.isfinite(boot)]
+    effective_summary = {
         "bootstrap_effective_n_min": int(effective_ns.min()) if len(effective_ns) else 0,
         "bootstrap_effective_n_p10": float(np.quantile(effective_ns, .10)) if len(effective_ns) else np.nan,
         "bootstrap_effective_n_median": float(np.median(effective_ns)) if len(effective_ns) else np.nan,
         "bootstrap_effective_n_p90": float(np.quantile(effective_ns, .90)) if len(effective_ns) else np.nan,
         "bootstrap_effective_n_max": int(effective_ns.max()) if len(effective_ns) else 0,
     }
-
+    if not len(finite_boot) or not np.isfinite(observed):
+        return {
+            "ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan,
+            "bootstrap_valid": 0, **effective_summary,
+        }
+    p_value = (
+        np.count_nonzero(np.abs(finite_boot - observed) >= abs(observed)) + 1
+    ) / (len(finite_boot) + 1)
+    low, high = np.quantile(finite_boot, [0.025, 0.975])
+    return {
+        "ci95_low": float(low), "ci95_high": float(high),
+        "p_value": float(p_value), "bootstrap_valid": int(len(finite_boot)),
+        **effective_summary,
+    }
 
 def _bootstrap_spearman(
     x: np.ndarray, y: np.ndarray, repetitions: int = BOOTSTRAP_REPETITIONS,
@@ -285,39 +290,49 @@ def _bootstrap_rho_difference(
     pre_rho = _rho(pd.Series(pre_x[pre_mask]), pd.Series(pre_y[pre_mask]))
     post_rho = _rho(pd.Series(post_x[post_mask]), pd.Series(post_y[post_mask]))
     delta = post_rho - pre_rho if np.isfinite(pre_rho) and np.isfinite(post_rho) else np.nan
+    empty = {
+        "delta_ci95_low": np.nan, "delta_ci95_high": np.nan, "delta_p_value": np.nan,
+        "bootstrap_valid": 0,
+        "bootstrap_effective_n_pre_median": np.nan,
+        "bootstrap_effective_n_pre_p10": np.nan,
+        "bootstrap_effective_n_pre_p90": np.nan,
+        "bootstrap_effective_n_post_median": np.nan,
+        "bootstrap_effective_n_post_p10": np.nan,
+        "bootstrap_effective_n_post_p90": np.nan,
+    }
     if not np.isfinite(delta):
-        return {"rho_pre": pre_rho, "rho_post": post_rho, "delta_post_minus_pre": np.nan,
-                "delta_ci95_low": np.nan, "delta_ci95_high": np.nan, "delta_p_value": np.nan,
-                "bootstrap_valid": 0,
-                "bootstrap_effective_n_pre_median": np.nan,
-                "bootstrap_effective_n_pre_p10": np.nan,
-                "bootstrap_effective_n_pre_p90": np.nan,
-                "bootstrap_effective_n_post_median": np.nan,
-                "bootstrap_effective_n_post_p10": np.nan,
-                "bootstrap_effective_n_post_p90": np.nan}
+        return {"rho_pre": pre_rho, "rho_post": post_rho,
+                "delta_post_minus_pre": np.nan, **empty}
+
     pre_boot, pre_effective_n = _bootstrap_rho_samples(
         pre_x, pre_y, pre_mask, repetitions, block_length, seed
     )
     post_boot, post_effective_n = _bootstrap_rho_samples(
         post_x, post_y, post_mask, repetitions, block_length, seed + 100003
     )
-    n = min(len(pre_boot), len(post_boot))
-    if n == 0:
-        low = high = p_value = np.nan
-    else:
-        delta_boot = post_boot[:n] - pre_boot[:n]
+    paired_valid = np.isfinite(pre_boot) & np.isfinite(post_boot)
+    delta_boot = post_boot[paired_valid] - pre_boot[paired_valid]
+    n = len(delta_boot)
+    if n:
         low, high = np.quantile(delta_boot, [0.025, 0.975])
-        p_value = (np.count_nonzero(np.abs(delta_boot - delta) >= abs(delta)) + 1) / (n + 1)
+        p_value = (
+            np.count_nonzero(np.abs(delta_boot - delta) >= abs(delta)) + 1
+        ) / (n + 1)
+    else:
+        low = high = p_value = np.nan
+
+    paired_pre_n = pre_effective_n[paired_valid] if len(pre_effective_n) else np.asarray([], dtype=int)
+    paired_post_n = post_effective_n[paired_valid] if len(post_effective_n) else np.asarray([], dtype=int)
     return {
         "rho_pre": pre_rho, "rho_post": post_rho, "delta_post_minus_pre": float(delta),
         "delta_ci95_low": float(low), "delta_ci95_high": float(high),
         "delta_p_value": float(p_value), "bootstrap_valid": int(n),
-        "bootstrap_effective_n_pre_median": float(np.median(pre_effective_n)) if len(pre_effective_n) else np.nan,
-        "bootstrap_effective_n_pre_p10": float(np.quantile(pre_effective_n, .10)) if len(pre_effective_n) else np.nan,
-        "bootstrap_effective_n_pre_p90": float(np.quantile(pre_effective_n, .90)) if len(pre_effective_n) else np.nan,
-        "bootstrap_effective_n_post_median": float(np.median(post_effective_n)) if len(post_effective_n) else np.nan,
-        "bootstrap_effective_n_post_p10": float(np.quantile(post_effective_n, .10)) if len(post_effective_n) else np.nan,
-        "bootstrap_effective_n_post_p90": float(np.quantile(post_effective_n, .90)) if len(post_effective_n) else np.nan,
+        "bootstrap_effective_n_pre_median": float(np.median(paired_pre_n)) if len(paired_pre_n) else np.nan,
+        "bootstrap_effective_n_pre_p10": float(np.quantile(paired_pre_n, .10)) if len(paired_pre_n) else np.nan,
+        "bootstrap_effective_n_pre_p90": float(np.quantile(paired_pre_n, .90)) if len(paired_pre_n) else np.nan,
+        "bootstrap_effective_n_post_median": float(np.median(paired_post_n)) if len(paired_post_n) else np.nan,
+        "bootstrap_effective_n_post_p10": float(np.quantile(paired_post_n, .10)) if len(paired_post_n) else np.nan,
+        "bootstrap_effective_n_post_p90": float(np.quantile(paired_post_n, .90)) if len(paired_post_n) else np.nan,
     }
 
 def _holm(p_values: list[float], family_size: int = PRIMARY_FAMILY_SIZE) -> list[float]:
