@@ -1268,3 +1268,22 @@ Claude C1 was originally accepted with overnight-gap and intraday-reaction compo
 **Audit boundary:** the initial dataset audit is considered completed. A repeat audit sprint is prohibited. Only a narrowly scoped, hypothesis-specific scientific check is allowed, in one script and one pass, limited to what is necessary to validate the concrete C1 specification.
 
 **Status:** concept approved; detailed daily C1 design is the next artifact and must be agreed before implementation or execution.
+
+
+## 2026-12-13 — C1 Stage A: association before models
+
+Пользователь утвердил переход от первоначальной идеи простого if-else к наблюдению самой статистической связи в данных. Сначала не строим торговое правило и не обучаем модель: проверяем, есть ли устойчивое монотонное time-series association между заранее заданными внешними изменениями и будущими доходностями целевых российских инструментов.
+
+**Stage A design:** `docs/research/global_macro_trading/reports/stage1_c1_association_design.md`.
+- S&P 500 daily log return → IMOEX; VIX daily log change → IMOEX; CNY/RUB daily log return → RGBI.
+- Все признаки строго датированы раньше decision date; фиксируем source date и возраст наблюдения.
+- Targets: future cumulative log return H1/H5 (primary), H20 (secondary).
+- Primary statistic: Spearman time-series IC. Шесть primary tests (3 пары × H1/H5), two-sided, Holm family size 6.
+- Uncertainty: circular moving-block bootstrap, 40 последовательных target observations, 9,999 repetitions, seed 29.
+- Calendar-year, expanding-prefix и latest rolling-5Y IC — только diagnostics, не дополнительные confirmatory tests.
+- Никаких оптимизируемых порогов, if-else правил или ML на Stage A. Spearman проверяет монотонную связь; отсутствие Spearman не исключает нелинейную зависимость.
+- Перекрывающиеся future targets сохраняются для оценки association; временную зависимость учитывает block bootstrap. Это не причинная оценка и не доказательство incremental OOS value.
+
+**Stage B:** Ridge own-history vs extended model отложен до разбора Stage A и требует отдельного frozen design. Положительный full-sample IC сам по себе не даёт разрешения на Stage B.
+
+**Implementation boundary:** один C1-specific script/pass по пяти нужным рядам; без повторного общего аудита датасета. До локального запуска и просмотра отчёта никакие эмпирические выводы не фиксируются.
