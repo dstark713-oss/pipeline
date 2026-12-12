@@ -1,0 +1,404 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import rankdata, spearmanr
+
+from .volatility.data import DEFAULT_DB, DEFAULT_DECISION_DB, PROCESSING_VERSION, InstrumentSeries, load_decision_dates
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_OUT = ROOT / "data" / "gm_dataset" / "c1_association"
+DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "stage1_c1_association_report.md"
+SERIES_IDS = ("IMOEX", "RGBI", "SP500_INDEX", "VIX", "CNYRUB_TOM")
+PAIRINGS = (
+    ("IMOEX", "SP500_INDEX", "SP500_daily_log_return"),
+    ("IMOEX", "VIX", "VIX_daily_log_change"),
+    ("RGBI", "CNYRUB_TOM", "CNYRUB_daily_log_return"),
+)
+PRIMARY_HORIZONS = (1, 5)
+SECONDARY_HORIZONS = (20,)
+BOOTSTRAP_BLOCK = 40
+BOOTSTRAP_REPETITIONS = 9999
+BOOTSTRAP_SEED = 29
+PRIMARY_FAMILY_SIZE = 6
+
+
+def _load_c1_inputs(input_db: Path, decision_panel_db: Path):
+    """Load only the five C1 series and validate the canonical PIT calendar."""
+    if not input_db.exists():
+        raise FileNotFoundError(f"Processed SQLite not found: {input_db}")
+    conn = sqlite3.connect(input_db.resolve().as_uri() + "?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA query_only=ON")
+    try:
+        metadata = dict(conn.execute("SELECT key, value FROM metadata"))
+        if metadata.get("processing_version") != PROCESSING_VERSION:
+            raise RuntimeError(
+                f"Expected processing version {PROCESSING_VERSION}, "
+                f"got {metadata.get('processing_version')}"
+            )
+        placeholders = ",".join("?" for _ in SERIES_IDS)
+        available = {
+            row[0] for row in conn.execute(
+                f"SELECT DISTINCT instrument_id FROM observations WHERE instrument_id IN ({placeholders})",
+                SERIES_IDS,
+            )
+        }
+        missing = sorted(set(SERIES_IDS) - available)
+        if missing:
+            raise RuntimeError(f"C1 series missing from processed DB: {missing}")
+        rows = conn.execute(
+            f"""SELECT instrument_id, observation_date, close, status, continuity_segment
+                FROM observations
+                WHERE instrument_id IN ({placeholders})
+                ORDER BY instrument_id, observation_date, source_candle_time""",
+            SERIES_IDS,
+        ).fetchall()
+    finally:
+        conn.close()
+
+    grouped = {iid: [] for iid in SERIES_IDS}
+    for row in rows:
+        grouped[row["instrument_id"]].append(dict(row))
+    series = {}
+    for iid in SERIES_IDS:
+        usable = [r for r in grouped[iid] if r["status"] == "USABLE" and r["close"] is not None]
+        dates = np.asarray([r["observation_date"] for r in usable], dtype="datetime64[D]")
+        closes = np.asarray([r["close"] for r in usable], dtype=float)
+        segments = np.asarray([r["continuity_segment"] for r in usable], dtype=int)
+        returns = np.full(len(usable), np.nan, dtype=float)
+        if len(usable) > 1:
+            valid = (segments[1:] == segments[:-1]) & (closes[1:] > 0) & (closes[:-1] > 0)
+            indices = np.flatnonzero(valid) + 1
+            returns[indices] = np.log(closes[indices] / closes[indices - 1])
+        series[iid] = InstrumentSeries(
+            iid, dates, closes, segments, returns,
+            np.asarray([r["status"] for r in usable], dtype=object),
+        )
+    decision_dates = load_decision_dates(decision_panel_db, metadata)
+    return metadata, series, decision_dates
+
+
+def build_c1_panel(series: dict[str, InstrumentSeries], decision_dates: np.ndarray) -> pd.DataFrame:
+    """Strict-prior external changes versus future cumulative target returns."""
+    records = []
+    for target_id, predictor_id, feature_name in PAIRINGS:
+        target, predictor = series[target_id], series[predictor_id]
+        seen_target_closes = set()
+        for decision_date in decision_dates:
+            decision = np.datetime64(decision_date, "D")
+            target_prior = int(np.searchsorted(target.dates, decision, side="left") - 1)
+            target_future = int(np.searchsorted(target.dates, decision, side="left"))
+            if target_prior < 0:
+                continue
+            target_source_date = target.dates[target_prior]
+            if str(target_source_date) in seen_target_closes:
+                continue
+            seen_target_closes.add(str(target_source_date))
+
+            predictor_prior = int(np.searchsorted(predictor.dates, decision, side="left") - 1)
+            predictor_value, predictor_date, predictor_age = np.nan, pd.NaT, np.nan
+            predictor_status = "NO_PRIOR_OBSERVATION"
+            if predictor_prior >= 0:
+                predictor_date = pd.Timestamp(predictor.dates[predictor_prior])
+                predictor_age = int((decision - predictor.dates[predictor_prior]).astype("timedelta64[D]").astype(int))
+                candidate = predictor.returns[predictor_prior]
+                if np.isfinite(candidate):
+                    predictor_value = float(candidate)
+                    predictor_status = "OK"
+                else:
+                    predictor_status = "LATEST_PRIOR_RETURN_INVALID"
+
+            row = {
+                "decision_date": pd.Timestamp(decision),
+                "target_instrument": target_id,
+                "predictor_instrument": predictor_id,
+                "feature_name": feature_name,
+                "target_source_close_date": pd.Timestamp(target_source_date),
+                "predictor_source_close_date": predictor_date,
+                "predictor_age_days": predictor_age,
+                "predictor_return": predictor_value,
+                "predictor_status": predictor_status,
+            }
+            for horizon in (1, 5, 20):
+                end_index = target_future + horizon - 1
+                future_value, target_status, end_date = np.nan, "NO_FUTURE_HORIZON", pd.NaT
+                if target_future < len(target.dates) and end_index < len(target.dates):
+                    future_returns = target.returns[target_future:target_future + horizon]
+                    end_date = pd.Timestamp(target.dates[end_index])
+                    if (
+                        len(future_returns) == horizon
+                        and np.isfinite(future_returns).all()
+                        and target.segments[target_prior] == target.segments[end_index]
+                    ):
+                        future_value = float(np.sum(future_returns))
+                        target_status = "OK"
+                    else:
+                        target_status = "CONTINUITY_BREAK_OR_INVALID_RETURN"
+                row[f"future_return_h{horizon}"] = future_value
+                row[f"target_end_close_date_h{horizon}"] = end_date
+                row[f"target_status_h{horizon}"] = target_status
+            records.append(row)
+    panel = pd.DataFrame.from_records(records)
+    if panel.empty:
+        raise RuntimeError("C1 panel is empty after strict-prior construction")
+    return panel.sort_values(
+        ["target_instrument", "predictor_instrument", "decision_date"]
+    ).reset_index(drop=True)
+
+
+def _block_indices(n: int, repetitions: int, block_length: int, rng: np.random.Generator) -> np.ndarray:
+    blocks = int(np.ceil(n / block_length))
+    starts = rng.integers(0, n, size=(repetitions, blocks))
+    offsets = np.arange(block_length)
+    return ((starts[:, :, None] + offsets[None, None, :]) % n).reshape(repetitions, -1)[:, :n]
+
+
+def _bootstrap_spearman(
+    x: np.ndarray, y: np.ndarray, repetitions: int = BOOTSTRAP_REPETITIONS,
+    block_length: int = BOOTSTRAP_BLOCK, seed: int = BOOTSTRAP_SEED,
+    batch_size: int = 128,
+) -> dict:
+    n = len(x)
+    if n < 2 * block_length:
+        return {"ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan, "bootstrap_valid": 0}
+    observed = float(spearmanr(x, y).statistic)
+    if not np.isfinite(observed):
+        return {"ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan, "bootstrap_valid": 0}
+    rng, estimates = np.random.default_rng(seed), []
+    for start in range(0, repetitions, batch_size):
+        count = min(batch_size, repetitions - start)
+        indices = _block_indices(n, count, block_length, rng)
+        rx, ry = rankdata(x[indices], axis=1), rankdata(y[indices], axis=1)
+        rx -= rx.mean(axis=1, keepdims=True)
+        ry -= ry.mean(axis=1, keepdims=True)
+        numerator = np.sum(rx * ry, axis=1)
+        denominator = np.sqrt(np.sum(rx * rx, axis=1) * np.sum(ry * ry, axis=1))
+        estimates.append(np.divide(
+            numerator, denominator, out=np.full(count, np.nan),
+            where=denominator > 0,
+        ))
+    boot = np.concatenate(estimates)
+    boot = boot[np.isfinite(boot)]
+    if not len(boot):
+        return {"ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan, "bootstrap_valid": 0}
+    p_value = (np.count_nonzero(np.abs(boot - observed) >= abs(observed)) + 1) / (len(boot) + 1)
+    low, high = np.quantile(boot, [0.025, 0.975])
+    return {
+        "ci95_low": float(low), "ci95_high": float(high),
+        "p_value": float(p_value), "bootstrap_valid": int(len(boot)),
+    }
+
+
+def _holm(p_values: list[float], family_size: int = PRIMARY_FAMILY_SIZE) -> list[float]:
+    values = np.asarray(p_values, dtype=float)
+    adjusted = np.full(len(values), np.nan)
+    valid = np.flatnonzero(np.isfinite(values))
+    if not len(valid):
+        return adjusted.tolist()
+    order = valid[np.argsort(values[valid])]
+    running = 0.0
+    for rank, index in enumerate(order):
+        running = max(running, (family_size - rank) * values[index])
+        adjusted[index] = min(1.0, running)
+    return adjusted.tolist()
+
+
+def _rho(x: pd.Series, y: pd.Series) -> float:
+    if len(x) < 3 or x.nunique() < 2 or y.nunique() < 2:
+        return np.nan
+    return float(spearmanr(x.to_numpy(float), y.to_numpy(float)).statistic)
+
+
+def _association_results(panel: pd.DataFrame, repetitions: int, block_length: int, seed: int) -> pd.DataFrame:
+    rows = []
+    for (target_id, predictor_id, feature_name), pair in panel.groupby(
+        ["target_instrument", "predictor_instrument", "feature_name"]
+    ):
+        for horizon in (1, 5, 20):
+            valid = pair.loc[
+                pair.predictor_status.eq("OK") & pair[f"target_status_h{horizon}"].eq("OK")
+            ].sort_values("target_source_close_date")
+            x, y = valid.predictor_return.to_numpy(float), valid[f"future_return_h{horizon}"].to_numpy(float)
+            rho = _rho(valid.predictor_return, valid[f"future_return_h{horizon}"])
+            inference = _bootstrap_spearman(
+                x, y, repetitions, block_length, seed + horizon + len(predictor_id)
+            ) if np.isfinite(rho) else {
+                "ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan, "bootstrap_valid": 0
+            }
+            rows.append({
+                "target_instrument": target_id, "predictor_instrument": predictor_id,
+                "feature_name": feature_name, "horizon": horizon,
+                "test_family": "primary" if horizon in (1, 5) else "secondary",
+                "n": int(len(valid)),
+                "first_target_source_date": valid.target_source_close_date.min().date().isoformat() if len(valid) else None,
+                "last_target_source_date": valid.target_source_close_date.max().date().isoformat() if len(valid) else None,
+                "median_predictor_age_days": float(valid.predictor_age_days.median()) if len(valid) else np.nan,
+                "p90_predictor_age_days": float(valid.predictor_age_days.quantile(.90)) if len(valid) else np.nan,
+                "spearman_rho": rho, **inference,
+            })
+    results = pd.DataFrame(rows)
+    primary = results.test_family.eq("primary")
+    results["holm_p_value"] = np.nan
+    results.loc[primary, "holm_p_value"] = _holm(results.loc[primary, "p_value"].tolist(), PRIMARY_FAMILY_SIZE)
+    return results
+
+
+def _temporal_stability(panel: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for (target_id, predictor_id, feature_name), pair in panel.groupby(
+        ["target_instrument", "predictor_instrument", "feature_name"]
+    ):
+        for horizon in (1, 5, 20):
+            valid = pair.loc[
+                pair.predictor_status.eq("OK") & pair[f"target_status_h{horizon}"].eq("OK")
+            ].copy()
+            if valid.empty:
+                continue
+            valid["year"] = valid.target_source_close_date.dt.year
+            for year, group in valid.groupby("year"):
+                if len(group) >= 30:
+                    rows.append({
+                        "target_instrument": target_id, "predictor_instrument": predictor_id,
+                        "feature_name": feature_name, "horizon": horizon,
+                        "diagnostic": "calendar_year", "window": str(year), "n": len(group),
+                        "spearman_rho": _rho(group.predictor_return, group[f"future_return_h{horizon}"]),
+                    })
+            for year in sorted(valid.year.unique()):
+                prefix = valid.loc[valid.year <= year]
+                if len(prefix) >= 30:
+                    rows.append({
+                        "target_instrument": target_id, "predictor_instrument": predictor_id,
+                        "feature_name": feature_name, "horizon": horizon,
+                        "diagnostic": "expanding_prefix", "window": f"through_{year}", "n": len(prefix),
+                        "spearman_rho": _rho(prefix.predictor_return, prefix[f"future_return_h{horizon}"]),
+                    })
+            end_date = valid.target_source_close_date.max()
+            rolling = valid.loc[valid.target_source_close_date >= end_date - pd.DateOffset(years=5)]
+            if len(rolling) >= 30:
+                rows.append({
+                    "target_instrument": target_id, "predictor_instrument": predictor_id,
+                    "feature_name": feature_name, "horizon": horizon,
+                    "diagnostic": "latest_rolling_5y",
+                    "window": f"{rolling.target_source_close_date.min().date()}_{end_date.date()}",
+                    "n": len(rolling),
+                    "spearman_rho": _rho(rolling.predictor_return, rolling[f"future_return_h{horizon}"]),
+                })
+    return pd.DataFrame(rows)
+
+
+def _fmt(value, digits: int = 4) -> str:
+    return "NA" if value is None or pd.isna(value) else f"{float(value):.{digits}f}"
+
+
+def _write_report(path: Path, metadata: dict, results: pd.DataFrame, stability: pd.DataFrame,
+                  repetitions: int, block_length: int) -> None:
+    primary, secondary = results[results.test_family.eq("primary")], results[results.test_family.eq("secondary")]
+    lines = [
+        "# Claude C1 — daily cross-market association results", "",
+        "**Status:** generated report; local user run and review required.", "",
+        "## Protocol", "",
+        "- Time-series Spearman association; no ML and no threshold/trading rule.",
+        "- Features use the latest observation strictly before each decision date.",
+        "- H1/H5 are primary; H20 is secondary.",
+        f"- Circular moving-block bootstrap: {repetitions:,} repetitions, {block_length} consecutive target observations, seed {BOOTSTRAP_SEED}.",
+        "- Holm correction across the fixed six-test H1/H5 family.",
+        "- Full-sample association is descriptive, not causal and not proof of incremental OOS value.", "",
+        "## Primary H1/H5 family", "",
+        "| Predictor → target | H | N | Spearman ρ | 95% block CI | raw p | Holm p | median predictor age (days) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for row in primary.itertuples(index=False):
+        lines.append(
+            f"| {row.predictor_instrument} → {row.target_instrument} | H{row.horizon} | {row.n} "
+            f"| {_fmt(row.spearman_rho)} | [{_fmt(row.ci95_low)}, {_fmt(row.ci95_high)}] "
+            f"| {_fmt(row.p_value)} | {_fmt(row.holm_p_value)} | {_fmt(row.median_predictor_age_days, 1)} |"
+        )
+    lines += [
+        "", "## Secondary H20", "",
+        "| Predictor → target | N | Spearman ρ | 95% block CI | raw p (descriptive) |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for row in secondary.itertuples(index=False):
+        lines.append(
+            f"| {row.predictor_instrument} → {row.target_instrument} | {row.n} "
+            f"| {_fmt(row.spearman_rho)} | [{_fmt(row.ci95_low)}, {_fmt(row.ci95_high)}] | {_fmt(row.p_value)} |"
+        )
+    lines += [
+        "", "## Temporal stability", "",
+        f"Generated {len(stability)} diagnostic rows: calendar-year, expanding-prefix and latest rolling-5Y estimates. Diagnostics are not additional confirmatory tests.",
+        "See temporal_stability.csv.", "",
+        "## Provenance and limitations", "",
+        f"- Processing version: {metadata.get('processing_version', 'unknown')}.",
+        f"- Source inventory fingerprint: {metadata.get('source_inventory_fingerprint', 'unknown')}.",
+        f"- Sample upper bound: {metadata.get('sample_upper_bound_inclusive', 'unknown')}.",
+        "- Only IMOEX, RGBI, SP500_INDEX, VIX and CNYRUB_TOM were loaded.",
+        "- H5/H20 future targets overlap; uncertainty uses contiguous time blocks, not IID row resampling.",
+        "- Predictor source dates and age are retained in c1_panel.csv; no arbitrary stale-value cutoff was applied.",
+        "- Spearman detects monotonic association only. No causal mechanism or incremental value beyond own-market history is established.",
+        "- Stage B Ridge is not run; it requires review of Stage A and a separate frozen design.", "",
+    ]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAULT_DECISION_DB,
+                   output_dir: Path = DEFAULT_OUT, report_path: Path = DEFAULT_REPORT,
+                   bootstrap_repetitions: int = BOOTSTRAP_REPETITIONS,
+                   block_length: int = BOOTSTRAP_BLOCK, seed: int = BOOTSTRAP_SEED) -> dict:
+    started = time.perf_counter()
+    metadata, series, decision_dates = _load_c1_inputs(input_db, decision_panel_db)
+    panel = build_c1_panel(series, decision_dates)
+    results = _association_results(panel, bootstrap_repetitions, block_length, seed)
+    stability = _temporal_stability(panel)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    panel.to_csv(output_dir / "c1_panel.csv", index=False)
+    results.to_csv(output_dir / "association_results.csv", index=False)
+    stability.to_csv(output_dir / "temporal_stability.csv", index=False)
+    summary = {
+        "processing_version": metadata.get("processing_version"),
+        "source_inventory_fingerprint": metadata.get("source_inventory_fingerprint"),
+        "sample_upper_bound_inclusive": metadata.get("sample_upper_bound_inclusive"),
+        "series_ids": list(SERIES_IDS), "decision_dates": int(len(decision_dates)),
+        "panel_rows": int(len(panel)), "bootstrap_repetitions": int(bootstrap_repetitions),
+        "bootstrap_block_length": int(block_length), "bootstrap_seed": int(seed),
+        "primary_family_size": PRIMARY_FAMILY_SIZE,
+        "elapsed_seconds": round(time.perf_counter() - started, 3),
+        "runtime_status": "COMPLETED",
+    }
+    (output_dir / "run_metadata.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    _write_report(report_path, metadata, results, stability, bootstrap_repetitions, block_length)
+    print(
+        f"[C1 Stage A] Completed: {len(panel):,} panel rows, {len(results)} associations, "
+        f"{len(stability)} stability rows, {summary['elapsed_seconds']:.1f}s",
+        flush=True,
+    )
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="C1 Stage A: daily cross-market time-series association")
+    parser.add_argument("--input-db", type=Path, default=DEFAULT_DB)
+    parser.add_argument("--decision-panel-db", type=Path, default=DEFAULT_DECISION_DB)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    parser.add_argument("--bootstrap-repetitions", type=int, default=BOOTSTRAP_REPETITIONS)
+    parser.add_argument("--block-length", type=int, default=BOOTSTRAP_BLOCK)
+    parser.add_argument("--seed", type=int, default=BOOTSTRAP_SEED)
+    args = parser.parse_args()
+    run_experiment(
+        input_db=args.input_db, decision_panel_db=args.decision_panel_db,
+        output_dir=args.output_dir, report_path=args.report,
+        bootstrap_repetitions=args.bootstrap_repetitions,
+        block_length=args.block_length, seed=args.seed,
+    )
+
+
+if __name__ == "__main__":
+    main()
