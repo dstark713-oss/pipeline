@@ -456,6 +456,33 @@ def _regime_stability(
                     })
     return pd.DataFrame(rows)
 
+def _own_history_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
+    """Descriptive own-market persistence ICs, kept outside the external test family."""
+    rows = []
+    for target_id, pair in panel.groupby("target_instrument"):
+        pair = pair.sort_values("target_source_close_date").reset_index(drop=True)
+        for feature_window in (1, 5, 20):
+            feature = f"own_return_{feature_window}"
+            for horizon in (1, 5, 20):
+                valid = (
+                    pair[feature].notna()
+                    & pair[f"target_status_h{horizon}"].eq("OK")
+                    & pair[f"future_return_h{horizon}"].notna()
+                )
+                sample = pair.loc[valid]
+                rows.append({
+                    "target_instrument": target_id,
+                    "feature": feature,
+                    "feature_window": feature_window,
+                    "horizon": horizon,
+                    "n": int(len(sample)),
+                    "spearman_rho": _rho(
+                        sample[feature], sample[f"future_return_h{horizon}"]
+                    ),
+                })
+    return pd.DataFrame(rows)
+
+
 def _temporal_stability(panel: pd.DataFrame) -> pd.DataFrame:
     """Chronological annual ICs; retain low-N years rather than hiding instability."""
     rows = []
