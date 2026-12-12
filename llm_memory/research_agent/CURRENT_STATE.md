@@ -142,3 +142,11 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 - Full-sample and pre/post rho-difference bootstrap sensitivity: block lengths 20/40/60; 40 remains primary. Event comparisons are exploratory, not causal, and outside the six-test Holm family.
 - New local outputs: `regime_stability.csv`, `bootstrap_sensitivity.csv`; report now prints annual and regime diagnostics.
 - Tests and README updated. **Runtime status remains not run / not verified**: no local tests or SQLite experiment have been executed/observed by the assistant. User must run them locally and provide outputs. Stage B Ridge remains deferred.
+
+
+## C1 debug fix — 2026-12-13
+
+- Root cause of user traceback: `_own_history_diagnostics()` was deleted accidentally when replacing the temporal-stability function section; run_experiment still called it. Restored it for own_return_1/5/20 × future H1/H5/H20 descriptive ICs, kept separate from the external confirmatory family, and added a regression test.
+- Additional defect found: regime bootstrap arrays included the opposite regime's entire timeline as masked rows. Now each regime is sliced to its own chronological span, retaining invalid rows within that span.
+- Commits: `a62d7cd`, `8f017a8`, `854062b`.
+- Runtime verification pending. No claim that tests pass until the user reruns them locally.
