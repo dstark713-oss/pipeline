@@ -131,3 +131,14 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 - Correct current bootstrap gap handling: preserve the full target-observation timeline and missingness mask when resampling contiguous blocks. Keep 40 observations primary; 20/60 sensitivity only.
 - Report predictor age p90/max and effective bootstrap sample size distribution.
 - Stage B Ridge remains deferred. No broad data audit or post-hoc addition of predictors.
+
+
+## C1 Stage A stability implementation — 2026-12-13
+
+- Implemented gap-preserving, vectorized circular moving-block bootstrap: resample the complete ordered target timeline, then apply predictor/target validity masks. Missing rows are not dropped before block construction.
+- Full-sample association outputs now include predictor-age median/p90/max and effective bootstrap N distribution.
+- Calendar-year rho/N are output chronologically for all three pairs and H1/H5/H20, including low-N rows with warnings. Expanding-prefix and latest rolling-5Y diagnostics remain.
+- Regime comparisons use fixed cutoffs 2022-01-01, 2022-02-24, 2022-11-30, 2024-05-13 and 2026-06-30. Pre observations are valid only when their full forward target interval ends before the cutoff; post decisions begin on/after cutoff. Invalid rows remain masked positions in each regime timeline.
+- Full-sample and pre/post rho-difference bootstrap sensitivity: block lengths 20/40/60; 40 remains primary. Event comparisons are exploratory, not causal, and outside the six-test Holm family.
+- New local outputs: `regime_stability.csv`, `bootstrap_sensitivity.csv`; report now prints annual and regime diagnostics.
+- Tests and README updated. **Runtime status remains not run / not verified**: no local tests or SQLite experiment have been executed/observed by the assistant. User must run them locally and provide outputs. Stage B Ridge remains deferred.
