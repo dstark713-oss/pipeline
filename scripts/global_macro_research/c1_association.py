@@ -165,49 +165,143 @@ def build_c1_panel(series: dict[str, InstrumentSeries], decision_dates: np.ndarr
 
 
 def _block_indices(n: int, repetitions: int, block_length: int, rng: np.random.Generator) -> np.ndarray:
+    """Circular moving blocks over the complete ordered target timeline."""
+    if n < 1:
+        raise ValueError("timeline must contain at least one observation")
     blocks = int(np.ceil(n / block_length))
     starts = rng.integers(0, n, size=(repetitions, blocks))
     offsets = np.arange(block_length)
     return ((starts[:, :, None] + offsets[None, None, :]) % n).reshape(repetitions, -1)[:, :n]
 
 
-def _bootstrap_spearman(
-    x: np.ndarray, y: np.ndarray, repetitions: int = BOOTSTRAP_REPETITIONS,
-    block_length: int = BOOTSTRAP_BLOCK, seed: int = BOOTSTRAP_SEED,
+def _bootstrap_rho_samples(
+    x: np.ndarray,
+    y: np.ndarray,
+    valid_mask: np.ndarray | None = None,
+    repetitions: int = BOOTSTRAP_REPETITIONS,
+    block_length: int = BOOTSTRAP_BLOCK,
+    seed: int = BOOTSTRAP_SEED,
     batch_size: int = 128,
-) -> dict:
-    n = len(x)
+) -> tuple[np.ndarray, np.ndarray]:
+    """Resample contiguous positions first, then apply the original validity mask.
+
+    Missing predictor/target observations remain missing inside each sampled block.
+    This prevents the previous implementation from joining observations separated
+    by invalid rows and falsely treating them as consecutive target observations.
+    """
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    if x.ndim != 1 or y.ndim != 1 or len(x) != len(y):
+        raise ValueError("x and y must be one-dimensional arrays of equal length")
     if repetitions < 1 or block_length < 1:
         raise ValueError("repetitions and block_length must be positive")
-    if n < 2 * block_length:
-        return {"ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan, "bootstrap_valid": 0}
-    observed = float(spearmanr(x, y).statistic)
-    if not np.isfinite(observed):
-        return {"ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan, "bootstrap_valid": 0}
-    rng, estimates = np.random.default_rng(seed), []
+    mask = np.isfinite(x) & np.isfinite(y)
+    if valid_mask is not None:
+        supplied = np.asarray(valid_mask, dtype=bool)
+        if supplied.shape != mask.shape:
+            raise ValueError("valid_mask must have the same shape as x and y")
+        mask &= supplied
+    timeline_n = len(x)
+    if timeline_n < 2 * block_length:
+        return np.asarray([], dtype=float), np.asarray([], dtype=int)
+
+    rng = np.random.default_rng(seed)
+    estimates: list[float] = []
+    effective_ns: list[int] = []
     for start in range(0, repetitions, batch_size):
         count = min(batch_size, repetitions - start)
-        indices = _block_indices(n, count, block_length, rng)
-        rx, ry = rankdata(x[indices], axis=1), rankdata(y[indices], axis=1)
-        rx -= rx.mean(axis=1, keepdims=True)
-        ry -= ry.mean(axis=1, keepdims=True)
-        numerator = np.sum(rx * ry, axis=1)
-        denominator = np.sqrt(np.sum(rx * rx, axis=1) * np.sum(ry * ry, axis=1))
-        estimates.append(np.divide(
-            numerator, denominator, out=np.full(count, np.nan),
-            where=denominator > 0,
-        ))
-    boot = np.concatenate(estimates)
-    boot = boot[np.isfinite(boot)]
+        sampled = _block_indices(timeline_n, count, block_length, rng)
+        for indices in sampled:
+            selected = mask[indices]
+            n_valid = int(selected.sum())
+            effective_ns.append(n_valid)
+            if n_valid < 3:
+                continue
+            sx, sy = x[indices][selected], y[indices][selected]
+            if np.unique(sx).size < 2 or np.unique(sy).size < 2:
+                continue
+            rx, ry = rankdata(sx), rankdata(sy)
+            rx -= rx.mean()
+            ry -= ry.mean()
+            denominator = np.sqrt(np.dot(rx, rx) * np.dot(ry, ry))
+            if denominator > 0:
+                estimates.append(float(np.dot(rx, ry) / denominator))
+    return np.asarray(estimates, dtype=float), np.asarray(effective_ns, dtype=int)
+
+
+def _bootstrap_summary(
+    observed: float, boot: np.ndarray, effective_ns: np.ndarray
+) -> dict:
     if not len(boot):
-        return {"ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan, "bootstrap_valid": 0}
+        return {
+            "ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan,
+            "bootstrap_valid": 0, "bootstrap_effective_n_min": int(effective_ns.min()) if len(effective_ns) else 0,
+            "bootstrap_effective_n_p10": np.nan, "bootstrap_effective_n_median": np.nan,
+            "bootstrap_effective_n_p90": np.nan, "bootstrap_effective_n_max": int(effective_ns.max()) if len(effective_ns) else 0,
+        }
     p_value = (np.count_nonzero(np.abs(boot - observed) >= abs(observed)) + 1) / (len(boot) + 1)
     low, high = np.quantile(boot, [0.025, 0.975])
     return {
         "ci95_low": float(low), "ci95_high": float(high),
         "p_value": float(p_value), "bootstrap_valid": int(len(boot)),
+        "bootstrap_effective_n_min": int(effective_ns.min()) if len(effective_ns) else 0,
+        "bootstrap_effective_n_p10": float(np.quantile(effective_ns, .10)) if len(effective_ns) else np.nan,
+        "bootstrap_effective_n_median": float(np.median(effective_ns)) if len(effective_ns) else np.nan,
+        "bootstrap_effective_n_p90": float(np.quantile(effective_ns, .90)) if len(effective_ns) else np.nan,
+        "bootstrap_effective_n_max": int(effective_ns.max()) if len(effective_ns) else 0,
     }
 
+
+def _bootstrap_spearman(
+    x: np.ndarray, y: np.ndarray, repetitions: int = BOOTSTRAP_REPETITIONS,
+    block_length: int = BOOTSTRAP_BLOCK, seed: int = BOOTSTRAP_SEED,
+    batch_size: int = 128, valid_mask: np.ndarray | None = None,
+) -> dict:
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    mask = np.isfinite(x) & np.isfinite(y)
+    if valid_mask is not None:
+        mask &= np.asarray(valid_mask, dtype=bool)
+    observed = _rho(pd.Series(x[mask]), pd.Series(y[mask])) if mask.sum() >= 3 else np.nan
+    if not np.isfinite(observed):
+        return _bootstrap_summary(np.nan, np.asarray([]), np.asarray([], dtype=int))
+    boot, effective_ns = _bootstrap_rho_samples(
+        x, y, mask, repetitions, block_length, seed, batch_size
+    )
+    return _bootstrap_summary(observed, boot, effective_ns)
+
+
+def _bootstrap_rho_difference(
+    pre_x: np.ndarray, pre_y: np.ndarray, post_x: np.ndarray, post_y: np.ndarray,
+    repetitions: int, block_length: int, seed: int,
+) -> dict:
+    """Exploratory post-minus-pre rho difference with independent within-regime blocks."""
+    pre_mask = np.isfinite(pre_x) & np.isfinite(pre_y)
+    post_mask = np.isfinite(post_x) & np.isfinite(post_y)
+    pre_rho = _rho(pd.Series(pre_x[pre_mask]), pd.Series(pre_y[pre_mask]))
+    post_rho = _rho(pd.Series(post_x[post_mask]), pd.Series(post_y[post_mask]))
+    delta = post_rho - pre_rho if np.isfinite(pre_rho) and np.isfinite(post_rho) else np.nan
+    if not np.isfinite(delta):
+        return {"rho_pre": pre_rho, "rho_post": post_rho, "delta_post_minus_pre": np.nan,
+                "delta_ci95_low": np.nan, "delta_ci95_high": np.nan, "delta_p_value": np.nan,
+                "bootstrap_valid": 0}
+    pre_boot, _ = _bootstrap_rho_samples(
+        pre_x, pre_y, pre_mask, repetitions, block_length, seed
+    )
+    post_boot, _ = _bootstrap_rho_samples(
+        post_x, post_y, post_mask, repetitions, block_length, seed + 100003
+    )
+    n = min(len(pre_boot), len(post_boot))
+    if n == 0:
+        low = high = p_value = np.nan
+    else:
+        delta_boot = post_boot[:n] - pre_boot[:n]
+        low, high = np.quantile(delta_boot, [0.025, 0.975])
+        p_value = (np.count_nonzero(np.abs(delta_boot - delta) >= abs(delta)) + 1) / (n + 1)
+    return {
+        "rho_pre": pre_rho, "rho_post": post_rho, "delta_post_minus_pre": float(delta),
+        "delta_ci95_low": float(low), "delta_ci95_high": float(high),
+        "delta_p_value": float(p_value), "bootstrap_valid": int(n),
+    }
 
 def _holm(p_values: list[float], family_size: int = PRIMARY_FAMILY_SIZE) -> list[float]:
     values = np.asarray(p_values, dtype=float)
@@ -229,39 +323,106 @@ def _rho(x: pd.Series, y: pd.Series) -> float:
     return float(spearmanr(x.to_numpy(float), y.to_numpy(float)).statistic)
 
 
-def _association_results(panel: pd.DataFrame, repetitions: int, block_length: int, seed: int) -> pd.DataFrame:
+def _association_results(
+    panel: pd.DataFrame, repetitions: int, block_length: int, seed: int
+) -> pd.DataFrame:
     rows = []
     for (target_id, predictor_id, feature_name), pair in panel.groupby(
         ["target_instrument", "predictor_instrument", "feature_name"]
     ):
+        pair = pair.sort_values("target_source_close_date").reset_index(drop=True)
         for horizon in (1, 5, 20):
-            valid = pair.loc[
-                pair.predictor_status.eq("OK") & pair[f"target_status_h{horizon}"].eq("OK")
-            ].sort_values("target_source_close_date")
-            x, y = valid.predictor_return.to_numpy(float), valid[f"future_return_h{horizon}"].to_numpy(float)
+            valid_mask = (
+                pair.predictor_status.eq("OK")
+                & pair[f"target_status_h{horizon}"].eq("OK")
+            ).to_numpy(dtype=bool)
+            x = pair.predictor_return.to_numpy(float)
+            y = pair[f"future_return_h{horizon}"].to_numpy(float)
+            valid = pair.loc[valid_mask]
             rho = _rho(valid.predictor_return, valid[f"future_return_h{horizon}"])
             inference = _bootstrap_spearman(
-                x, y, repetitions, block_length, seed + horizon + len(predictor_id)
-            ) if np.isfinite(rho) else {
-                "ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan, "bootstrap_valid": 0
-            }
+                x, y, repetitions, block_length,
+                seed + horizon + len(predictor_id), valid_mask=valid_mask,
+            ) if np.isfinite(rho) else _bootstrap_summary(np.nan, np.asarray([]), np.asarray([], dtype=int))
+            ages = valid.predictor_age_days.dropna()
             rows.append({
                 "target_instrument": target_id, "predictor_instrument": predictor_id,
                 "feature_name": feature_name, "horizon": horizon,
                 "test_family": "primary" if horizon in (1, 5) else "secondary",
-                "n": int(len(valid)),
+                "n": int(len(valid)), "timeline_n": int(len(pair)),
                 "first_target_source_date": valid.target_source_close_date.min().date().isoformat() if len(valid) else None,
                 "last_target_source_date": valid.target_source_close_date.max().date().isoformat() if len(valid) else None,
-                "median_predictor_age_days": float(valid.predictor_age_days.median()) if len(valid) else np.nan,
-                "p90_predictor_age_days": float(valid.predictor_age_days.quantile(.90)) if len(valid) else np.nan,
+                "median_predictor_age_days": float(ages.median()) if len(ages) else np.nan,
+                "p90_predictor_age_days": float(ages.quantile(.90)) if len(ages) else np.nan,
+                "max_predictor_age_days": float(ages.max()) if len(ages) else np.nan,
                 "spearman_rho": rho, **inference,
             })
     results = pd.DataFrame(rows)
     primary = results.test_family.eq("primary")
     results["holm_p_value"] = np.nan
-    results.loc[primary, "holm_p_value"] = _holm(results.loc[primary, "p_value"].tolist(), PRIMARY_FAMILY_SIZE)
+    results.loc[primary, "holm_p_value"] = _holm(
+        results.loc[primary, "p_value"].tolist(), PRIMARY_FAMILY_SIZE
+    )
     return results
 
+
+def _bootstrap_sensitivity(
+    panel: pd.DataFrame, repetitions: int, seed: int,
+    block_lengths: tuple[int, ...] = (20, 40, 60),
+) -> pd.DataFrame:
+    frames = []
+    for block_length in block_lengths:
+        result = _association_results(panel, repetitions, block_length, seed)
+        result["block_length"] = block_length
+        frames.append(result)
+    return pd.concat(frames, ignore_index=True)
+
+
+def _regime_stability(
+    panel: pd.DataFrame, repetitions: int, block_length: int, seed: int
+) -> pd.DataFrame:
+    """Exploratory event-cut diagnostics; pre outcomes end before cutoff, post decisions start at cutoff."""
+    cutoffs = (
+        ("2022-01-01", "calendar_2022"),
+        ("2022-02-24", "russia_2022_02_24"),
+        ("2022-11-30", "chatgpt_public_launch"),
+        ("2024-05-13", "gpt_4o_launch"),
+        ("2026-06-30", "claude_sonnet_5_launch"),
+    )
+    rows = []
+    for (target_id, predictor_id, feature_name), pair in panel.groupby(
+        ["target_instrument", "predictor_instrument", "feature_name"]
+    ):
+        pair = pair.sort_values("target_source_close_date").reset_index(drop=True)
+        for horizon in (1, 5, 20):
+            end_col = f"target_end_close_date_h{horizon}"
+            valid = (
+                pair.predictor_status.eq("OK")
+                & pair[f"target_status_h{horizon}"].eq("OK")
+            )
+            for cutoff_text, event_name in cutoffs:
+                cutoff = pd.Timestamp(cutoff_text)
+                pre = pair.loc[valid & pair[end_col].lt(cutoff)].copy()
+                post = pair.loc[valid & pair.decision_date.ge(cutoff)].copy()
+                pre_x = pre.predictor_return.to_numpy(float)
+                pre_y = pre[f"future_return_h{horizon}"].to_numpy(float)
+                post_x = post.predictor_return.to_numpy(float)
+                post_y = post[f"future_return_h{horizon}"].to_numpy(float)
+                comparison = _bootstrap_rho_difference(
+                    pre_x, pre_y, post_x, post_y, repetitions, block_length,
+                    seed + horizon + len(predictor_id) + int(cutoff.strftime("%Y%m%d")),
+                )
+                rows.append({
+                    "target_instrument": target_id, "predictor_instrument": predictor_id,
+                    "feature_name": feature_name, "horizon": horizon,
+                    "event_cutoff": cutoff_text, "event_name": event_name,
+                    "n_pre": int(len(pre)), "n_post": int(len(post)),
+                    "pre_last_target_end_date": pre[end_col].max().date().isoformat() if len(pre) else None,
+                    "post_first_decision_date": post.decision_date.min().date().isoformat() if len(post) else None,
+                    "bootstrap_block_length": block_length, **comparison,
+                    "interpretation": "exploratory_regime_diagnostic_not_causal",
+                })
+    return pd.DataFrame(rows)
 
 def _own_history_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
     """Descriptive own-lag ICs, kept outside the external six-test family."""
@@ -289,6 +450,7 @@ def _own_history_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
 
 
 def _temporal_stability(panel: pd.DataFrame) -> pd.DataFrame:
+    """Chronological annual ICs; retain low-N years rather than hiding instability."""
     rows = []
     for (target_id, predictor_id, feature_name), pair in panel.groupby(
         ["target_instrument", "predictor_instrument", "feature_name"]
@@ -300,44 +462,49 @@ def _temporal_stability(panel: pd.DataFrame) -> pd.DataFrame:
             if valid.empty:
                 continue
             valid["year"] = valid.target_source_close_date.dt.year
-            for year, group in valid.groupby("year"):
-                if len(group) >= 30:
-                    rows.append({
-                        "target_instrument": target_id, "predictor_instrument": predictor_id,
-                        "feature_name": feature_name, "horizon": horizon,
-                        "diagnostic": "calendar_year", "window": str(year), "n": len(group),
-                        "spearman_rho": _rho(group.predictor_return, group[f"future_return_h{horizon}"]),
-                    })
-            for year in sorted(valid.year.unique()):
-                prefix = valid.loc[valid.year <= year]
-                if len(prefix) >= 30:
-                    rows.append({
-                        "target_instrument": target_id, "predictor_instrument": predictor_id,
-                        "feature_name": feature_name, "horizon": horizon,
-                        "diagnostic": "expanding_prefix", "window": f"through_{year}", "n": len(prefix),
-                        "spearman_rho": _rho(prefix.predictor_return, prefix[f"future_return_h{horizon}"]),
-                    })
-            end_date = valid.target_source_close_date.max()
-            rolling = valid.loc[valid.target_source_close_date >= end_date - pd.DateOffset(years=5)]
-            if len(rolling) >= 30:
+            for year, group in valid.groupby("year", sort=True):
                 rows.append({
                     "target_instrument": target_id, "predictor_instrument": predictor_id,
                     "feature_name": feature_name, "horizon": horizon,
-                    "diagnostic": "latest_rolling_5y",
-                    "window": f"{rolling.target_source_close_date.min().date()}_{end_date.date()}",
-                    "n": len(rolling),
-                    "spearman_rho": _rho(rolling.predictor_return, rolling[f"future_return_h{horizon}"]),
+                    "diagnostic": "calendar_year", "window": str(year), "year": int(year),
+                    "n": int(len(group)),
+                    "spearman_rho": _rho(group.predictor_return, group[f"future_return_h{horizon}"]),
+                    "sample_warning": "low_n_lt_30" if len(group) < 30 else "",
                 })
+            for year in sorted(valid.year.unique()):
+                prefix = valid.loc[valid.year <= year]
+                rows.append({
+                    "target_instrument": target_id, "predictor_instrument": predictor_id,
+                    "feature_name": feature_name, "horizon": horizon,
+                    "diagnostic": "expanding_prefix", "window": f"through_{year}", "year": int(year),
+                    "n": int(len(prefix)),
+                    "spearman_rho": _rho(prefix.predictor_return, prefix[f"future_return_h{horizon}"]),
+                    "sample_warning": "low_n_lt_30" if len(prefix) < 30 else "",
+                })
+            end_date = valid.target_source_close_date.max()
+            rolling = valid.loc[valid.target_source_close_date >= end_date - pd.DateOffset(years=5)]
+            rows.append({
+                "target_instrument": target_id, "predictor_instrument": predictor_id,
+                "feature_name": feature_name, "horizon": horizon,
+                "diagnostic": "latest_rolling_5y",
+                "window": f"{rolling.target_source_close_date.min().date()}_{end_date.date()}",
+                "year": int(end_date.year), "n": int(len(rolling)),
+                "spearman_rho": _rho(rolling.predictor_return, rolling[f"future_return_h{horizon}"]),
+                "sample_warning": "low_n_lt_30" if len(rolling) < 30 else "",
+            })
     return pd.DataFrame(rows)
-
 
 def _fmt(value, digits: int = 4) -> str:
     return "NA" if value is None or pd.isna(value) else f"{float(value):.{digits}f}"
 
 
-def _write_report(path: Path, metadata: dict, results: pd.DataFrame, stability: pd.DataFrame,
-                  own_history: pd.DataFrame, repetitions: int, block_length: int, seed: int) -> None:
-    primary, secondary = results[results.test_family.eq("primary")], results[results.test_family.eq("secondary")]
+def _write_report(
+    path: Path, metadata: dict, results: pd.DataFrame, stability: pd.DataFrame,
+    own_history: pd.DataFrame, regime: pd.DataFrame, sensitivity: pd.DataFrame,
+    repetitions: int, block_length: int, seed: int,
+) -> None:
+    primary = results[results.test_family.eq("primary")]
+    secondary = results[results.test_family.eq("secondary")]
     lines = [
         "# Claude C1 — daily cross-market association results", "",
         "**Status:** generated report; local user run and review required.", "",
@@ -345,29 +512,77 @@ def _write_report(path: Path, metadata: dict, results: pd.DataFrame, stability: 
         "- Time-series Spearman association; no ML and no threshold/trading rule.",
         "- Features use the latest observation strictly before each decision date.",
         "- H1/H5 are primary; H20 is secondary.",
-        f"- Circular moving-block bootstrap: {repetitions:,} repetitions, {block_length} consecutive target observations; base seed {seed}, per-test seed = base + horizon + predictor-ID length.",
+        f"- Primary bootstrap: {repetitions:,} circular moving-block repetitions, block length {block_length}; base seed {seed}.",
+        "- Blocks are sampled on the complete ordered target timeline. Predictor/target invalidity masks are applied after sampling; missing observations are not dropped before block construction.",
         "- 95% intervals are percentile intervals; two-sided p-values use the centered bootstrap distribution with a plus-one correction.",
-        "- Holm correction across the fixed six-test H1/H5 family.",
-        "- Full-sample association is descriptive, not causal and not proof of incremental OOS value.", "",
+        "- Holm correction applies only to the fixed six-test full-sample H1/H5 family.",
+        "- Annual and event-cut diagnostics are exploratory, not additional confirmatory tests.", "",
         "## Primary H1/H5 family", "",
-        "| Predictor → target | H | N | Spearman ρ | 95% block CI | raw p | Holm p | median predictor age (days) |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Predictor → target | H | N | Spearman ρ | 95% block CI | raw p | Holm p | age median / p90 / max (days) | bootstrap valid | effective N median [p10, p90] |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in primary.itertuples(index=False):
         lines.append(
             f"| {row.predictor_instrument} → {row.target_instrument} | H{row.horizon} | {row.n} "
             f"| {_fmt(row.spearman_rho)} | [{_fmt(row.ci95_low)}, {_fmt(row.ci95_high)}] "
-            f"| {_fmt(row.p_value)} | {_fmt(row.holm_p_value)} | {_fmt(row.median_predictor_age_days, 1)} |"
+            f"| {_fmt(row.p_value)} | {_fmt(row.holm_p_value)} "
+            f"| {_fmt(row.median_predictor_age_days, 1)} / {_fmt(row.p90_predictor_age_days, 1)} / {_fmt(row.max_predictor_age_days, 1)} "
+            f"| {row.bootstrap_valid} | {_fmt(row.bootstrap_effective_n_median, 1)} [{_fmt(row.bootstrap_effective_n_p10, 1)}, {_fmt(row.bootstrap_effective_n_p90, 1)}] |"
         )
     lines += [
         "", "## Secondary H20", "",
-        "| Predictor → target | N | Spearman ρ | 95% block CI | raw p (descriptive) |",
-        "|---|---:|---:|---:|---:|",
+        "| Predictor → target | N | Spearman ρ | 95% block CI | raw p (descriptive) | age p90 / max (days) |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     for row in secondary.itertuples(index=False):
         lines.append(
             f"| {row.predictor_instrument} → {row.target_instrument} | {row.n} "
-            f"| {_fmt(row.spearman_rho)} | [{_fmt(row.ci95_low)}, {_fmt(row.ci95_high)}] | {_fmt(row.p_value)} |"
+            f"| {_fmt(row.spearman_rho)} | [{_fmt(row.ci95_low)}, {_fmt(row.ci95_high)}] "
+            f"| {_fmt(row.p_value)} | {_fmt(row.p90_predictor_age_days, 1)} / {_fmt(row.max_predictor_age_days, 1)} |"
+        )
+    annual = stability[stability.diagnostic.eq("calendar_year")].sort_values(
+        ["target_instrument", "predictor_instrument", "horizon", "year"]
+    )
+    lines += [
+        "", "## Annual temporal stability", "",
+        "Chronological year-by-year estimates are the primary stability diagnostic. No annual p-values are used: adjacent horizons overlap and annual estimates are not independent confirmations. Low-N years remain visible and are flagged.",
+        "",
+        "| Predictor → target | H | Year | N | Spearman ρ | warning |",
+        "|---|---:|---:|---:|---:|---|",
+    ]
+    for row in annual.itertuples(index=False):
+        lines.append(
+            f"| {row.predictor_instrument} → {row.target_instrument} | H{row.horizon} | {row.year} "
+            f"| {row.n} | {_fmt(row.spearman_rho)} | {row.sample_warning} |"
+        )
+    lines += [
+        "", "## Regime and event-cut diagnostics", "",
+        "Pre-period observations are retained only when the full future target interval ends strictly before the cutoff. Post-period observations require decision_date on or after the cutoff. This prevents H5/H20 target windows from crossing the event boundary in the pre sample. The post-minus-pre bootstrap resamples blocks independently within each regime. These are exploratory temporal comparisons, not causal event studies; each cutoff bundles multiple simultaneous market changes.",
+        "",
+        "| Predictor → target | H | Cutoff | N pre | ρ pre | N post | ρ post | Δρ post−pre | 95% CI Δρ | p (exploratory) |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for row in regime.itertuples(index=False):
+        lines.append(
+            f"| {row.predictor_instrument} → {row.target_instrument} | H{row.horizon} | {row.event_cutoff} "
+            f"| {row.n_pre} | {_fmt(row.rho_pre)} | {row.n_post} | {_fmt(row.rho_post)} "
+            f"| {_fmt(row.delta_post_minus_pre)} | [{_fmt(row.delta_ci95_low)}, {_fmt(row.delta_ci95_high)}] "
+            f"| {_fmt(row.delta_p_value)} |"
+        )
+    lines += [
+        "", "## Bootstrap block-length sensitivity", "",
+        "The 40-observation block is primary. 20 and 60 are sensitivity checks only; they do not create new confirmatory families.",
+        "",
+        "| Predictor → target | H | Block | N | ρ | 95% CI | raw p | valid reps | effective N median |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for row in sensitivity.sort_values(
+        ["target_instrument", "predictor_instrument", "horizon", "block_length"]
+    ).itertuples(index=False):
+        lines.append(
+            f"| {row.predictor_instrument} → {row.target_instrument} | H{row.horizon} | {row.block_length} "
+            f"| {row.n} | {_fmt(row.spearman_rho)} | [{_fmt(row.ci95_low)}, {_fmt(row.ci95_high)}] "
+            f"| {_fmt(row.p_value)} | {row.bootstrap_valid} | {_fmt(row.bootstrap_effective_n_median, 1)} |"
         )
     lines += [
         "", "## Own-history association diagnostics (non-confirmatory)", "",
@@ -381,22 +596,21 @@ def _write_report(path: Path, metadata: dict, results: pd.DataFrame, stability: 
             f"| {row.target_instrument} | {row.feature} | H{row.horizon} | {row.n} | {_fmt(row.spearman_rho)} |"
         )
     lines += [
-        "", "## Temporal stability", "",
-        f"Generated {len(stability)} diagnostic rows: calendar-year, expanding-prefix and latest rolling-5Y estimates. Diagnostics are not additional confirmatory tests.",
-        "See temporal_stability.csv.", "",
+        "", "## Expanding and rolling diagnostics", "",
+        "The complete expanding-prefix and latest rolling-5Y diagnostics are in temporal_stability.csv. Annual estimates above are shown directly because they are the primary stability check.", "",
         "## Provenance and limitations", "",
         f"- Processing version: {metadata.get('processing_version', 'unknown')}.",
         f"- Source inventory fingerprint: {metadata.get('source_inventory_fingerprint', 'unknown')}.",
         f"- Sample upper bound: {metadata.get('sample_upper_bound_inclusive', 'unknown')}.",
         "- Only IMOEX, RGBI, SP500_INDEX, VIX and CNYRUB_TOM were loaded.",
-        "- H5/H20 future targets overlap; uncertainty uses contiguous time blocks, not IID row resampling.",
-        "- Predictor source dates and age are retained in c1_panel.csv; no arbitrary stale-value cutoff was applied.",
+        "- Predictor age is reported as median, p90 and maximum; no arbitrary stale-value cutoff was applied.",
         "- Spearman detects monotonic association only. No causal mechanism or incremental value beyond own-market history is established.",
+        "- Event dates are temporal breakpoints, not evidence that the named event caused any change. In particular, post-2022 comparisons include multiple confounds.",
+        "- The post-2026-06-30 sample is short and must be interpreted with its reported N and interval, not as a decisive test of the AI-boom hypothesis.",
         "- Stage B Ridge is not run; it requires review of Stage A and a separate frozen design.", "",
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
-
 
 def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAULT_DECISION_DB,
                    output_dir: Path = DEFAULT_OUT, report_path: Path = DEFAULT_REPORT,
@@ -408,32 +622,42 @@ def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAUL
     results = _association_results(panel, bootstrap_repetitions, block_length, seed)
     stability = _temporal_stability(panel)
     own_history = _own_history_diagnostics(panel)
+    regime = _regime_stability(panel, bootstrap_repetitions, block_length, seed)
+    sensitivity = _bootstrap_sensitivity(panel, bootstrap_repetitions, seed, (20, 40, 60))
     output_dir.mkdir(parents=True, exist_ok=True)
     panel.to_csv(output_dir / "c1_panel.csv", index=False)
     results.to_csv(output_dir / "association_results.csv", index=False)
     stability.to_csv(output_dir / "temporal_stability.csv", index=False)
     own_history.to_csv(output_dir / "own_history_diagnostics.csv", index=False)
+    regime.to_csv(output_dir / "regime_stability.csv", index=False)
+    sensitivity.to_csv(output_dir / "bootstrap_sensitivity.csv", index=False)
     summary = {
         "processing_version": metadata.get("processing_version"),
         "source_inventory_fingerprint": metadata.get("source_inventory_fingerprint"),
         "sample_upper_bound_inclusive": metadata.get("sample_upper_bound_inclusive"),
         "series_ids": list(SERIES_IDS), "decision_dates": int(len(decision_dates)),
         "panel_rows": int(len(panel)), "bootstrap_repetitions": int(bootstrap_repetitions),
-        "bootstrap_block_length": int(block_length), "bootstrap_seed": int(seed),
-        "bootstrap_p_value_method": "two_sided_centered_circular_block_bootstrap",
+        "bootstrap_block_length_primary": int(block_length),
+        "bootstrap_sensitivity_block_lengths": [20, 40, 60],
+        "bootstrap_seed": int(seed),
+        "bootstrap_p_value_method": "two_sided_centered_circular_block_bootstrap_full_timeline_mask_preserved",
+        "regime_cutoffs": ["2022-01-01", "2022-02-24", "2022-11-30", "2024-05-13", "2026-06-30"],
         "primary_family_size": PRIMARY_FAMILY_SIZE,
         "elapsed_seconds": round(time.perf_counter() - started, 3),
         "runtime_status": "COMPLETED",
     }
     (output_dir / "run_metadata.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    _write_report(report_path, metadata, results, stability, own_history, bootstrap_repetitions, block_length, seed)
+    _write_report(
+        report_path, metadata, results, stability, own_history, regime, sensitivity,
+        bootstrap_repetitions, block_length, seed,
+    )
     print(
-        f"[C1 Stage A] Completed: {len(panel):,} panel rows, {len(results)} associations, "
-        f"{len(stability)} stability rows, {summary['elapsed_seconds']:.1f}s",
+        f"[C1 Stage A] Completed: {len(panel):,} panel rows, {len(results)} full-sample associations, "
+        f"{len(stability)} temporal rows, {len(regime)} regime rows, "
+        f"{len(sensitivity)} sensitivity rows, {summary['elapsed_seconds']:.1f}s",
         flush=True,
     )
     return summary
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="C1 Stage A: daily cross-market time-series association")
