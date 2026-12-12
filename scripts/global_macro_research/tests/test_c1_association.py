@@ -141,6 +141,21 @@ class C1AssociationTests(unittest.TestCase):
         self.assertTrue(np.isfinite(result["delta_ci95_high"]))
         self.assertTrue(np.isfinite(result["delta_p_value"]))
 
+    def test_regime_difference_handles_too_short_regime_timeline(self):
+        rng = np.random.default_rng(91)
+        pre_x = rng.normal(size=160)
+        pre_y = 0.4 * pre_x + rng.normal(size=160)
+        post_x = rng.normal(size=30)
+        post_y = 0.4 * post_x + rng.normal(size=30)
+        result = _bootstrap_rho_difference(
+            pre_x, pre_y, post_x, post_y,
+            repetitions=100, block_length=20, seed=17,
+        )
+        self.assertEqual(result["bootstrap_valid"], 0)
+        self.assertTrue(np.isnan(result["delta_ci95_low"]))
+        self.assertTrue(np.isnan(result["delta_ci95_high"]))
+        self.assertTrue(np.isnan(result["delta_p_value"]))
+
     def test_bootstrap_preserves_missingness_on_full_timeline(self):
         rng = np.random.default_rng(31)
         x = rng.normal(size=240)
