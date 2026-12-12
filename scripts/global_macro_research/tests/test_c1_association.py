@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.global_macro_research.c1_association import (
+    _association_results,
     _bootstrap_spearman,
     _holm,
     _regime_stability,
@@ -153,6 +154,20 @@ class C1AssociationTests(unittest.TestCase):
         self.assertGreaterEqual(row.post_first_decision_date, "2022-01-01")
         self.assertGreater(row.n_pre, 0)
         self.assertGreater(row.n_post, 0)
+
+    def test_association_reports_predictor_age_tail(self):
+        series, dates = self.make_series(n=180)
+        panel = build_c1_panel(series, dates)
+        results = _association_results(panel, repetitions=20, block_length=10, seed=5)
+        row = results.loc[
+            results.target_instrument.eq("IMOEX")
+            & results.predictor_instrument.eq("SP500_INDEX")
+            & results.horizon.eq(1)
+        ].iloc[0]
+        self.assertIn("p90_predictor_age_days", results.columns)
+        self.assertIn("max_predictor_age_days", results.columns)
+        self.assertGreaterEqual(row.max_predictor_age_days, row.p90_predictor_age_days)
+        self.assertGreaterEqual(row.p90_predictor_age_days, row.median_predictor_age_days)
 
 
 if __name__ == "__main__":
