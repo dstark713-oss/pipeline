@@ -384,9 +384,10 @@ def _bootstrap_sensitivity(
 
 
 def _regime_stability(
-    panel: pd.DataFrame, repetitions: int, block_length: int, seed: int
+    panel: pd.DataFrame, repetitions: int, seed: int,
+    block_lengths: tuple[int, ...] = (20, 40, 60),
 ) -> pd.DataFrame:
-    """Exploratory event-cut diagnostics; pre outcomes end before cutoff, post decisions start at cutoff."""
+    """Exploratory event-cut diagnostics with full within-regime timelines."""
     cutoffs = (
         ("2022-01-01", "calendar_2022"),
         ("2022-02-24", "russia_2022_02_24"),
@@ -401,58 +402,47 @@ def _regime_stability(
         pair = pair.sort_values("target_source_close_date").reset_index(drop=True)
         for horizon in (1, 5, 20):
             end_col = f"target_end_close_date_h{horizon}"
-            valid = (
+            base_valid = (
                 pair.predictor_status.eq("OK")
                 & pair[f"target_status_h{horizon}"].eq("OK")
-            )
+            ).to_numpy(dtype=bool)
+            x_all = pair.predictor_return.to_numpy(float)
+            y_all = pair[f"future_return_h{horizon}"].to_numpy(float)
             for cutoff_text, event_name in cutoffs:
                 cutoff = pd.Timestamp(cutoff_text)
-                pre = pair.loc[valid & pair[end_col].lt(cutoff)].copy()
-                post = pair.loc[valid & pair.decision_date.ge(cutoff)].copy()
-                pre_x = pre.predictor_return.to_numpy(float)
-                pre_y = pre[f"future_return_h{horizon}"].to_numpy(float)
-                post_x = post.predictor_return.to_numpy(float)
-                post_y = post[f"future_return_h{horizon}"].to_numpy(float)
-                comparison = _bootstrap_rho_difference(
-                    pre_x, pre_y, post_x, post_y, repetitions, block_length,
-                    seed + horizon + len(predictor_id) + int(cutoff.strftime("%Y%m%d")),
+                # Keep every target-timeline position within each regime. Rows
+                # with invalid predictors/targets or a boundary-crossing target
+                # are masked, not dropped, before moving-block resampling.
+                pre_timeline_mask = pair.decision_date.lt(cutoff).to_numpy(dtype=bool)
+                post_timeline_mask = pair.decision_date.ge(cutoff).to_numpy(dtype=bool)
+                pre_valid = (
+                    base_valid & pre_timeline_mask
+                    & pair[end_col].lt(cutoff).fillna(False).to_numpy(dtype=bool)
                 )
-                rows.append({
-                    "target_instrument": target_id, "predictor_instrument": predictor_id,
-                    "feature_name": feature_name, "horizon": horizon,
-                    "event_cutoff": cutoff_text, "event_name": event_name,
-                    "n_pre": int(len(pre)), "n_post": int(len(post)),
-                    "pre_last_target_end_date": pre[end_col].max().date().isoformat() if len(pre) else None,
-                    "post_first_decision_date": post.decision_date.min().date().isoformat() if len(post) else None,
-                    "bootstrap_block_length": block_length, **comparison,
-                    "interpretation": "exploratory_regime_diagnostic_not_causal",
-                })
-    return pd.DataFrame(rows)
+                post_valid = base_valid & post_timeline_mask
 
-def _own_history_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
-    """Descriptive own-lag ICs, kept outside the external six-test family."""
-    rows = []
-    for target_id, target_rows in panel.groupby("target_instrument"):
-        target_rows = target_rows.drop_duplicates("target_source_close_date")
-        for own_window in (1, 5, 20):
-            feature = f"own_return_{own_window}"
-            for horizon in (1, 5, 20):
-                valid = target_rows.loc[
-                    target_rows[feature].notna()
-                    & target_rows[f"target_status_h{horizon}"].eq("OK")
-                ]
-                rows.append({
-                    "target_instrument": target_id,
-                    "feature": feature,
-                    "horizon": horizon,
-                    "n": int(len(valid)),
-                    "spearman_rho": _rho(
-                        valid[feature], valid[f"future_return_h{horizon}"]
-                    ),
-                    "confirmatory": False,
-                })
+                pre_x = np.where(pre_valid, x_all, np.nan)
+                pre_y = np.where(pre_valid, y_all, np.nan)
+                post_x = np.where(post_valid, x_all, np.nan)
+                post_y = np.where(post_valid, y_all, np.nan)
+                pre_rows = pair.loc[pre_valid]
+                post_rows = pair.loc[post_valid]
+                for block_length in block_lengths:
+                    comparison = _bootstrap_rho_difference(
+                        pre_x, pre_y, post_x, post_y, repetitions, block_length,
+                        seed + horizon + len(predictor_id) + int(cutoff.strftime("%Y%m%d")) + block_length,
+                    )
+                    rows.append({
+                        "target_instrument": target_id, "predictor_instrument": predictor_id,
+                        "feature_name": feature_name, "horizon": horizon,
+                        "event_cutoff": cutoff_text, "event_name": event_name,
+                        "n_pre": int(pre_valid.sum()), "n_post": int(post_valid.sum()),
+                        "pre_last_target_end_date": pre_rows[end_col].max().date().isoformat() if len(pre_rows) else None,
+                        "post_first_decision_date": post_rows.decision_date.min().date().isoformat() if len(post_rows) else None,
+                        "bootstrap_block_length": block_length, **comparison,
+                        "interpretation": "exploratory_regime_diagnostic_not_causal",
+                    })
     return pd.DataFrame(rows)
-
 
 def _temporal_stability(panel: pd.DataFrame) -> pd.DataFrame:
     """Chronological annual ICs; retain low-N years rather than hiding instability."""
@@ -627,7 +617,7 @@ def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAUL
     results = _association_results(panel, bootstrap_repetitions, block_length, seed)
     stability = _temporal_stability(panel)
     own_history = _own_history_diagnostics(panel)
-    regime = _regime_stability(panel, bootstrap_repetitions, block_length, seed)
+    regime = _regime_stability(panel, bootstrap_repetitions, seed, (20, 40, 60))
     sensitivity = _bootstrap_sensitivity(panel, bootstrap_repetitions, seed, (20, 40, 60))
     output_dir.mkdir(parents=True, exist_ok=True)
     panel.to_csv(output_dir / "c1_panel.csv", index=False)
@@ -647,6 +637,7 @@ def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAUL
         "bootstrap_seed": int(seed),
         "bootstrap_p_value_method": "two_sided_centered_circular_block_bootstrap_full_timeline_mask_preserved",
         "regime_cutoffs": ["2022-01-01", "2022-02-24", "2022-11-30", "2024-05-13", "2026-06-30"],
+        "regime_bootstrap_block_lengths": [20, 40, 60],
         "primary_family_size": PRIMARY_FAMILY_SIZE,
         "elapsed_seconds": round(time.perf_counter() - started, 3),
         "runtime_status": "COMPLETED",
