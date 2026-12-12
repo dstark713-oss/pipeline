@@ -62,6 +62,10 @@ Future H5/H20 labels overlap in time. They are retained for the association esti
 
 A Spearman result detects monotonic association only. A weak/zero Spearman estimate does not rule out non-monotonic dependence. Conversely, a nonzero association does not establish incremental value beyond the target's own history.
 
+## Own-history diagnostics (non-confirmatory)
+
+For context, calculate simple time-series Spearman ICs between the target instrument's own latest daily return and trailing cumulative returns over 5 and 20 observations, versus future H1/H5/H20 returns. These are descriptive diagnostics only: no p-value family, no model fit, no threshold selection, and no claim of incremental information. They help distinguish an external association from ordinary own-series persistence but do not replace Stage B's matched OOS comparison.
+
 ## Stage B — separate later gate
 
 Only after Stage A is reviewed may the project specify the Ridge comparison:
