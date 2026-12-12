@@ -92,3 +92,35 @@ The single implementation entry point builds the targeted panel, checks strict-p
 - Generated report: `docs/research/global_macro_trading/reports/stage1_c1_association_report.md`
 
 The implementation is committed but not yet run against the user's local SQLite databases. A reduced-repetition smoke run is for plumbing only; preregistered inference requires the default 9,999 repetitions.
+
+
+## Stage A stability extension — predeclared historical regime diagnostics (2026-12-13)
+
+The user raised a specific economic concern: a strong full-history association between US technology/AI-era markets and IMOEX may be an artifact of older history and may have weakened or disappeared after Russia's 2022 regime break. This is a hypothesis to test, not an accepted explanation.
+
+### Highest-priority diagnostic: calendar-year stability
+
+For every predefined external pair and H1/H5/H20, report each calendar year's N and Spearman rho. Display the sequence chronologically and explicitly flag years with insufficient observations. The main question is whether the sign and magnitude persist, not whether every individual year has a small p-value. Add uncertainty intervals only where the within-year sample supports them; do not treat annual estimates as independent replications.
+
+### Fixed historical cut points
+
+Report pre/post association estimates and the difference in rho around these dates, with the exact cutoff convention documented:
+- 2022-01-01: calendar post-2021 split;
+- 2022-02-24: Russia's full-scale invasion / major geopolitical regime break;
+- 2022-11-30: public ChatGPT launch, a more defensible start marker for the generative-AI adoption shock than GPT-4o;
+- 2024-05-13: GPT-4o announcement;
+- 2026-06-30: Claude Sonnet 5 launch.
+
+The 2022-01-01 and 2022-02-24 splits are related diagnostics, not independent causal experiments. The AI launch dates are exploratory event boundaries. They must not be interpreted as identifying an AI-caused market effect. Sonnet 5 has a short post-event sample and is likely underpowered; show N and label the estimate accordingly rather than forcing a significance conclusion.
+
+### Bootstrap and missing-observation robustness
+
+The existing bootstrap currently receives arrays after invalid rows have been removed. This can make a nominal 40-row block bridge calendar gaps. Correct this before interpreting its intervals: resample contiguous positions on the full ordered target-observation timeline while retaining the original missingness mask, and calculate each replicate's Spearman rho on the valid pairs within the sampled blocks. Report the effective valid N distribution across replicates.
+
+Repeat the fixed-boundary and full-sample inference with block lengths 20, 40 and 60. The 40-observation result remains primary; 20/60 are sensitivity checks, not a basis for selecting the most favorable result. Keep the six-test Holm family fixed for the primary H1/H5 full-sample tests. Regime-split and annual results are exploratory diagnostics and must be clearly separated from confirmatory claims.
+
+### Interpretation gate
+
+A historical association is not evidence that AI caused it. The relevant finding for C1 is whether the external-to-Russian-market association is stable, attenuates, reverses, or disappears across regimes. Economic interpretation must consider 2022 market segmentation, sanctions/capital controls, index composition, oil/FX/rates and domestic policy as competing explanations. Do not add these variables to C1 post hoc; they belong to separately approved hypotheses.
+
+No Ridge or nonlinear model is authorized by this extension. Stage B remains deferred until the Stage A stability results are reviewed.
