@@ -1287,3 +1287,6 @@ Claude C1 was originally accepted with overnight-gap and intraday-reaction compo
 **Stage B:** Ridge own-history vs extended model отложен до разбора Stage A и требует отдельного frozen design. Положительный full-sample IC сам по себе не даёт разрешения на Stage B.
 
 **Implementation boundary:** один C1-specific script/pass по пяти нужным рядам; без повторного общего аудита датасета. До локального запуска и просмотра отчёта никакие эмпирические выводы не фиксируются.
+
+
+**Implementation checkpoint:** committed `scripts/global_macro_research/c1_association.py`, pure-function tests in `scripts/global_macro_research/tests/test_c1_association.py`, and run instructions in `scripts/global_macro_research/README.md`. The script reads only the five approved C1 series and writes local panel/results/stability outputs and a Markdown report. No unit test or local SQLite run has been executed or observed by the assistant. The experiment is implemented, not runtime-verified.
