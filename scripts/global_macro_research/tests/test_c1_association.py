@@ -140,13 +140,14 @@ class C1AssociationTests(unittest.TestCase):
         series, dates = self.make_series(n=1800)
         panel = build_c1_panel(series, dates)
         regime = _regime_stability(
-            panel, repetitions=20, block_length=10, seed=23
+            panel, repetitions=20, seed=23, block_lengths=(10,)
         )
         row = regime.loc[
             regime.target_instrument.eq("IMOEX")
             & regime.predictor_instrument.eq("SP500_INDEX")
             & regime.horizon.eq(20)
             & regime.event_cutoff.eq("2022-01-01")
+            & regime.bootstrap_block_length.eq(10)
         ].iloc[0]
         self.assertLess(row.pre_last_target_end_date, "2022-01-01")
         self.assertGreaterEqual(row.post_first_decision_date, "2022-01-01")
