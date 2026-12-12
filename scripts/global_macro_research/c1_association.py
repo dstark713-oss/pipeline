@@ -288,11 +288,17 @@ def _bootstrap_rho_difference(
     if not np.isfinite(delta):
         return {"rho_pre": pre_rho, "rho_post": post_rho, "delta_post_minus_pre": np.nan,
                 "delta_ci95_low": np.nan, "delta_ci95_high": np.nan, "delta_p_value": np.nan,
-                "bootstrap_valid": 0}
-    pre_boot, _ = _bootstrap_rho_samples(
+                "bootstrap_valid": 0,
+                "bootstrap_effective_n_pre_median": np.nan,
+                "bootstrap_effective_n_pre_p10": np.nan,
+                "bootstrap_effective_n_pre_p90": np.nan,
+                "bootstrap_effective_n_post_median": np.nan,
+                "bootstrap_effective_n_post_p10": np.nan,
+                "bootstrap_effective_n_post_p90": np.nan}
+    pre_boot, pre_effective_n = _bootstrap_rho_samples(
         pre_x, pre_y, pre_mask, repetitions, block_length, seed
     )
-    post_boot, _ = _bootstrap_rho_samples(
+    post_boot, post_effective_n = _bootstrap_rho_samples(
         post_x, post_y, post_mask, repetitions, block_length, seed + 100003
     )
     n = min(len(pre_boot), len(post_boot))
@@ -306,6 +312,12 @@ def _bootstrap_rho_difference(
         "rho_pre": pre_rho, "rho_post": post_rho, "delta_post_minus_pre": float(delta),
         "delta_ci95_low": float(low), "delta_ci95_high": float(high),
         "delta_p_value": float(p_value), "bootstrap_valid": int(n),
+        "bootstrap_effective_n_pre_median": float(np.median(pre_effective_n)) if len(pre_effective_n) else np.nan,
+        "bootstrap_effective_n_pre_p10": float(np.quantile(pre_effective_n, .10)) if len(pre_effective_n) else np.nan,
+        "bootstrap_effective_n_pre_p90": float(np.quantile(pre_effective_n, .90)) if len(pre_effective_n) else np.nan,
+        "bootstrap_effective_n_post_median": float(np.median(post_effective_n)) if len(post_effective_n) else np.nan,
+        "bootstrap_effective_n_post_p10": float(np.quantile(post_effective_n, .10)) if len(post_effective_n) else np.nan,
+        "bootstrap_effective_n_post_p90": float(np.quantile(post_effective_n, .90)) if len(post_effective_n) else np.nan,
     }
 
 def _holm(p_values: list[float], family_size: int = PRIMARY_FAMILY_SIZE) -> list[float]:
@@ -554,15 +566,15 @@ def _write_report(
         "", "## Regime and event-cut diagnostics", "",
         "Pre-period observations are retained only when the full future target interval ends strictly before the cutoff. Post-period observations require decision_date on or after the cutoff. This prevents H5/H20 target windows from crossing the event boundary in the pre sample. The post-minus-pre bootstrap resamples blocks independently within each regime. These are exploratory temporal comparisons, not causal event studies; each cutoff bundles multiple simultaneous market changes.",
         "",
-        "| Predictor → target | H | Cutoff | Block | N pre | ρ pre | N post | ρ post | Δρ post−pre | 95% CI Δρ | p (exploratory) |",
-        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Predictor → target | H | Cutoff | Block | N pre | ρ pre | N post | ρ post | Δρ post−pre | 95% CI Δρ | p | bootstrap effective N pre/post median |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in regime.itertuples(index=False):
         lines.append(
             f"| {row.predictor_instrument} → {row.target_instrument} | H{row.horizon} | {row.event_cutoff} | {row.bootstrap_block_length} "
             f"| {row.n_pre} | {_fmt(row.rho_pre)} | {row.n_post} | {_fmt(row.rho_post)} "
             f"| {_fmt(row.delta_post_minus_pre)} | [{_fmt(row.delta_ci95_low)}, {_fmt(row.delta_ci95_high)}] "
-            f"| {_fmt(row.delta_p_value)} |"
+            f"| {_fmt(row.delta_p_value)} | {_fmt(row.bootstrap_effective_n_pre_median, 1)} / {_fmt(row.bootstrap_effective_n_post_median, 1)} |"
         )
     lines += [
         "", "## Bootstrap block-length sensitivity", "",
