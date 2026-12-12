@@ -1,6 +1,6 @@
 # Claude C1 — daily cross-market association design
 
-**Status:** approved design; implementation committed, local run pending.  
+**Status:** approved design; extended implementation committed, local unit tests and SQLite run pending.  
 **Scope:** Stage 1, item 2. This is a narrow daily-data association study, not a full cross-market network, causal identification, or the Stage 2 economic-relations program.
 
 ## Research question
@@ -124,3 +124,19 @@ Repeat the fixed-boundary and full-sample inference with block lengths 20, 40 an
 A historical association is not evidence that AI caused it. The relevant finding for C1 is whether the external-to-Russian-market association is stable, attenuates, reverses, or disappears across regimes. Economic interpretation must consider 2022 market segmentation, sanctions/capital controls, index composition, oil/FX/rates and domestic policy as competing explanations. Do not add these variables to C1 post hoc; they belong to separately approved hypotheses.
 
 No Ridge or nonlinear model is authorized by this extension. Stage B remains deferred until the Stage A stability results are reviewed.
+
+
+## Implemented output contract (2026-12-13)
+
+The implementation now writes:
+- association_results.csv: full-sample estimates, primary Holm family, predictor-age median/p90/max, bootstrap valid count and effective-N distribution;
+- temporal_stability.csv: calendar-year estimates for every pair/horizon (including low-N years), expanding prefixes and latest rolling five-year diagnostics;
+- regime_stability.csv: pre/post estimates and post-minus-pre rho differences at all five frozen cutoffs, with block lengths 20/40/60;
+- bootstrap_sensitivity.csv: full-sample estimates for block lengths 20/40/60;
+- own_history_diagnostics.csv, c1_panel.csv, and run_metadata.json.
+
+For bootstrap inference, blocks are sampled from the complete ordered target timeline within the relevant full sample or regime. The original validity mask is applied after block sampling. For pre-cutoff regimes, the timeline includes all decision rows before the cutoff, while a row is valid only if its complete forward target interval ends strictly before the cutoff. For post-cutoff regimes, the timeline includes decision rows on/after the cutoff. Invalid rows are retained as masked positions, not removed before resampling.
+
+The report displays the annual estimates directly and flags annual N below 30. The post-minus-pre event comparisons are exploratory, use independent within-regime block resampling, and are not causal estimates. No Stage B model is run.
+
+**Implementation status:** code, tests, and run instructions are committed. This is not evidence that local tests or the user's SQLite experiment have passed; those remain pending a user-side run.
