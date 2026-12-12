@@ -1290,3 +1290,6 @@ Claude C1 was originally accepted with overnight-gap and intraday-reaction compo
 
 
 **Implementation checkpoint:** committed `scripts/global_macro_research/c1_association.py`, pure-function tests in `scripts/global_macro_research/tests/test_c1_association.py`, and run instructions in `scripts/global_macro_research/README.md`. The script reads only the five approved C1 series and writes local panel/results/stability outputs and a Markdown report. No unit test or local SQLite run has been executed or observed by the assistant. The experiment is implemented, not runtime-verified.
+
+
+**Specification precision update:** primary 95% intervals are percentile circular-block bootstrap intervals; two-sided p-values use the centered bootstrap distribution (bootstrap rho minus observed rho, plus-one correction). The base seed is 29, with deterministic per-test seed equal to base + horizon + predictor-ID length. Own-history IC diagnostics (latest return, trailing 5- and 20-observation cumulative returns) are written separately and excluded from the six-test confirmatory family. These clarifications are frozen before local execution.
