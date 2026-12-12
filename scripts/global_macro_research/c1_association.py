@@ -554,12 +554,12 @@ def _write_report(
         "", "## Regime and event-cut diagnostics", "",
         "Pre-period observations are retained only when the full future target interval ends strictly before the cutoff. Post-period observations require decision_date on or after the cutoff. This prevents H5/H20 target windows from crossing the event boundary in the pre sample. The post-minus-pre bootstrap resamples blocks independently within each regime. These are exploratory temporal comparisons, not causal event studies; each cutoff bundles multiple simultaneous market changes.",
         "",
-        "| Predictor → target | H | Cutoff | N pre | ρ pre | N post | ρ post | Δρ post−pre | 95% CI Δρ | p (exploratory) |",
-        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Predictor → target | H | Cutoff | Block | N pre | ρ pre | N post | ρ post | Δρ post−pre | 95% CI Δρ | p (exploratory) |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in regime.itertuples(index=False):
         lines.append(
-            f"| {row.predictor_instrument} → {row.target_instrument} | H{row.horizon} | {row.event_cutoff} "
+            f"| {row.predictor_instrument} → {row.target_instrument} | H{row.horizon} | {row.event_cutoff} | {row.bootstrap_block_length} "
             f"| {row.n_pre} | {_fmt(row.rho_pre)} | {row.n_post} | {_fmt(row.rho_post)} "
             f"| {_fmt(row.delta_post_minus_pre)} | [{_fmt(row.delta_ci95_low)}, {_fmt(row.delta_ci95_high)}] "
             f"| {_fmt(row.delta_p_value)} |"
