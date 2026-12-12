@@ -1,6 +1,6 @@
 # Claude C1 — daily cross-market association design
 
-**Status:** approved design; implementation in progress.  
+**Status:** approved design; implementation committed, local run pending.  
 **Scope:** Stage 1, item 2. This is a narrow daily-data association study, not a full cross-market network, causal identification, or the Stage 2 economic-relations program.
 
 ## Research question
@@ -46,7 +46,7 @@ Primary confirmatory family contains exactly six tests:
 5. CNY/RUB → RGBI, H1
 6. CNY/RUB → RGBI, H5
 
-Report rho, sample size, dates, 95% circular moving-block bootstrap confidence interval, raw p-value and Holm-adjusted p-value. Use 9,999 bootstrap repetitions, 40 consecutive target observations per circular block, fixed seed 29. The six-test family size remains six if a test is unavailable.
+Report rho, sample size, dates, 95% percentile circular moving-block bootstrap interval, raw two-sided p-value from the centered bootstrap distribution (bootstrap rho minus observed rho, plus-one correction), and Holm-adjusted p-value. Use 9,999 bootstrap repetitions, 40 consecutive target observations per circular block, base seed 29; each test uses deterministic seed = base seed + horizon + predictor-ID length. The six-test family size remains six if a test is unavailable.
 
 H20 is secondary and descriptive; it does not enter the six-test confirmatory family.
 
@@ -64,7 +64,7 @@ A Spearman result detects monotonic association only. A weak/zero Spearman estim
 
 ## Own-history diagnostics (non-confirmatory)
 
-For context, calculate simple time-series Spearman ICs between the target instrument's own latest daily return and trailing cumulative returns over 5 and 20 observations, versus future H1/H5/H20 returns. These are descriptive diagnostics only: no p-value family, no model fit, no threshold selection, and no claim of incremental information. They help distinguish an external association from ordinary own-series persistence but do not replace Stage B's matched OOS comparison.
+For context, calculate simple time-series Spearman ICs between the target instrument's own latest daily return and trailing cumulative returns over 5 and 20 observations, versus future H1/H5/H20 returns. These are descriptive diagnostics only: no p-value family, no model fit, no threshold selection, and no claim of incremental information. The implementation writes them separately to own_history_diagnostics.csv. They help distinguish an external association from ordinary own-series persistence but do not replace Stage B's matched OOS comparison.
 
 ## Stage B — separate later gate
 
