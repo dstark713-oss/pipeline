@@ -8,6 +8,8 @@ import pandas as pd
 from scripts.global_macro_research.c1_association import (
     _association_results,
     _bootstrap_spearman,
+    _bootstrap_summary,
+    _bootstrap_rho_difference,
     _holm,
     _own_history_diagnostics,
     _regime_stability,
@@ -109,6 +111,35 @@ class C1AssociationTests(unittest.TestCase):
         self.assertTrue(np.isfinite(a["ci95_low"]))
         self.assertTrue(np.isfinite(a["ci95_high"]))
         self.assertLessEqual(a["ci95_low"], a["ci95_high"])
+
+    def test_bootstrap_summary_excludes_nonfinite_replicates(self):
+        result = _bootstrap_summary(
+            0.10,
+            np.asarray([0.05, np.nan, 0.15, 0.10]),
+            np.asarray([5, 4, 6, 5]),
+        )
+        self.assertEqual(result["bootstrap_valid"], 3)
+        self.assertAlmostEqual(result["p_value"], 0.75)
+        self.assertTrue(np.isfinite(result["ci95_low"]))
+        self.assertTrue(np.isfinite(result["ci95_high"]))
+
+    def test_regime_difference_uses_only_finite_paired_replicates(self):
+        rng = np.random.default_rng(77)
+        pre_x = rng.normal(size=120)
+        pre_y = 0.3 * pre_x + rng.normal(size=120)
+        post_x = np.full(120, np.nan)
+        post_y = np.full(120, np.nan)
+        post_x[:24] = rng.normal(size=24)
+        post_y[:24] = 0.5 * post_x[:24] + rng.normal(size=24)
+        result = _bootstrap_rho_difference(
+            pre_x, pre_y, post_x, post_y,
+            repetitions=200, block_length=20, seed=41,
+        )
+        self.assertGreater(result["bootstrap_valid"], 0)
+        self.assertLess(result["bootstrap_valid"], 200)
+        self.assertTrue(np.isfinite(result["delta_ci95_low"]))
+        self.assertTrue(np.isfinite(result["delta_ci95_high"]))
+        self.assertTrue(np.isfinite(result["delta_p_value"]))
 
     def test_bootstrap_preserves_missingness_on_full_timeline(self):
         rng = np.random.default_rng(31)
