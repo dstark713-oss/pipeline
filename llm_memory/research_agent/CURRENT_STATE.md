@@ -110,4 +110,14 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 - Feature observations must be strictly earlier than decision date; retain predictor source date/age. Targets are future cumulative log returns and must respect continuity.
 - No optimized thresholds, if-else rule, causal claim, or model fitting in Stage A. Full-sample association does not establish incremental OOS value.
 - Stage B Ridge own-history vs extended is deferred until Stage A results are reviewed and a separate design is approved.
-- Implementation is one hypothesis-specific script/pass over IMOEX, RGBI, SP500_INDEX, VIX, CNYRUB_TOM. No repeat general audit.
+- Implementation committed: `scripts/global_macro_research/c1_association.py`; it loads only IMOEX, RGBI, SP500_INDEX, VIX, CNYRUB_TOM and performs the one hypothesis-specific pass. Pure-function tests: `scripts/global_macro_research/tests/test_c1_association.py`. Run instructions: `scripts/global_macro_research/README.md`. Neither tests nor the local SQLite experiment have been run/observed by the assistant.
+
+
+## C1 Stage A implementation checkpoint — 2026-12-13
+
+- Code committed: `scripts/global_macro_research/c1_association.py`.
+- Tests committed: `scripts/global_macro_research/tests/test_c1_association.py`.
+- Run instructions: `scripts/global_macro_research/README.md`.
+- Script reads only the five approved series and writes local panel, association, temporal-stability and run-metadata outputs plus the Markdown report.
+- Default run is 9,999 circular moving-block bootstrap repetitions, 40-observation blocks, seed 29; a reduced-repetition smoke run is explicitly non-inferential.
+- Runtime status remains **not run / not verified** until the user runs unit tests and the local experiment and shares/pushes outputs.
