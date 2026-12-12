@@ -48,6 +48,10 @@ class C1AssociationTests(unittest.TestCase):
         self.assertEqual(row.predictor_source_close_date, pd.Timestamp(dates[69]))
         self.assertLess(row.predictor_source_close_date, row.decision_date)
         self.assertEqual(row.target_end_close_date_h1, pd.Timestamp(dates[70]))
+        self.assertAlmostEqual(row.own_return_1, series["IMOEX"].returns[69], places=12)
+        self.assertAlmostEqual(
+            row.own_return_5, float(np.sum(series["IMOEX"].returns[65:70])), places=12
+        )
         self.assertAlmostEqual(
             row.future_return_h5,
             float(np.sum(series["IMOEX"].returns[70:75])),
