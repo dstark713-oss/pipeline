@@ -1198,3 +1198,40 @@ Machine outputs: \`data/gm_dataset/h3_b_volatility/\`. Human report: \`docs/rese
 - Коммиты: `ef999f4`, `22a9d9d`, `f08633f`, `8c658cc`, `1210888`.
 
 **Проверка:** обновлённый генератор отчёта и unit-тесты после правок не запускались ассистентом. Опубликованный отчёт исправлен вручную для правильного отражения unique GARCH fit count; полный эксперимент повторять только ради этой редакционной поправки не требуется.
+
+
+## 2026-12-12 — H3-B next round preregistered: EWMA vs HAR-RV
+
+По итогам первичного H3-B pooled GARCH признан слабым универсальным кандидатом. Следующий узкий вопрос: прямое сравнение EWMA(0.94) против pooled HAR-RV на замороженных OOS-прогнозах, без повторного обучения/прогона всех моделей.
+
+Protocol:
+- Same OOS decision date + instrument + realized target, only rows where both forecasts valid.
+- Primary expanding WF; H5/H20.
+- Row-weighted QLIKE, delta EWMA−HAR (negative favours EWMA).
+- Two-sided paired circular moving-block bootstrap over unique dates, 40-date blocks, 9,999 replications.
+- Holm across two primary horizon tests.
+- Rolling-5Y as robustness only, not a second selection family.
+- Decision requires delta sign, 95% block CI entirely on same side of zero, and Holm p<0.05; otherwise inconclusive.
+- No EWMA lambda tuning, HAR feature/model change, instrument-specific model or H3-B rerun.
+
+Created:
+- `scripts/global_macro_research/volatility/compare_ewma_har.py` — comparator reads existing local `oos_predictions.csv`, writes machine CSV and dedicated Markdown report.
+- `scripts/global_macro_research/volatility/tests/test_ewma_har.py` — pairing, reproducibility, Holm and minimum-date coverage tests.
+- `docs/research/global_macro_trading/reports/stage1_h3_b_ewma_har_design.md` — frozen comparison protocol.
+- README instructions and CURRENT_STATE checkpoint updated.
+
+Commits:
+- `f9cac67` — comparator module;
+- `381468a` — preregistered design;
+- `dc6a67c` — unit tests;
+- `7d3bbc7` — README run instructions;
+- `336c092` — current state.
+
+Run:
+```powershell
+git pull origin main
+python -m unittest scripts.global_macro_research.volatility.tests.test_ewma_har -v
+python -m scripts.global_macro_research.volatility.compare_ewma_har
+```
+
+Assistant did not run tests or the comparator. No EWMA/HAR winner is declared before the user's local execution and report review.
