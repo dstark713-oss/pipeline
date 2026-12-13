@@ -180,3 +180,9 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 - Visual standard: black/grey, strict Mermaid-like block diagrams, no decoration.
 - Global Macro EDA publication P-011 is ready-for-owner-review, not published. Draft publications/drafts/2026-12-13-global-macro-eda.md; monochrome flow at visuals/global-macro-eda-flow.mmd. Owner must verify figures/provenance and later confirm URL/date/metrics.
 - AI workflow segment is approved as a practical process observation, not market evidence. AI subscription economics / ChatGPT-Qwen-DeepSeek comparison remains deferred to separate article due absence of comparable cost/quality/performance measurements.
+
+
+### Stage B implementation detail update
+
+- Annual paired incremental ΔMSE is a descriptive estimate/N only; annual unadjusted p-values were removed to avoid false confirmatory interpretation. Formal inference remains the fixed four primary H1/H5 comparisons and separate post-2022 aggregate diagnostic.
+- Latest implementation refinement: 24fb6ec. No GitHub Actions runs were returned for implementation/test commits. No runtime or test pass is claimed.
