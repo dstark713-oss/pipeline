@@ -165,6 +165,9 @@ def walk_forward(
 ) -> pd.DataFrame:
     """Monthly expanding OLS; training labels must end before the test month starts."""
     output = []
+    all_decision_dates = (
+        pd.to_datetime(panel.decision_date).drop_duplicates().sort_values().reset_index(drop=True)
+    )
     for horizon in HORIZONS:
         target_col = f"future_return_h{horizon}"
         end_col = f"target_end_close_date_h{horizon}"
@@ -177,6 +180,8 @@ def walk_forward(
         )
         z = z.loc[valid].sort_values("decision_date").copy()
         z["fold_month"] = z.decision_date.dt.to_period("M")
+        timeline_start = None
+        timeline_positions = {}
         for month in sorted(z.fold_month.unique()):
             test = z.loc[z.fold_month.eq(month)].copy()
             cutoff = test.decision_date.min()
@@ -185,6 +190,10 @@ def walk_forward(
             ].copy()
             if len(train) < min_train_rows:
                 continue
+            if timeline_start is None:
+                timeline_start = cutoff
+                timeline = all_decision_dates.loc[all_decision_dates.ge(timeline_start)]
+                timeline_positions = {date: index for index, date in enumerate(timeline)}
             x_train = train[feature_name].to_numpy(float)
             y_train = train[target_col].to_numpy(float)
             x_test = test[feature_name].to_numpy(float)
@@ -198,6 +207,7 @@ def walk_forward(
                     "decision_date": row.decision_date,
                     "source_close_date": row.source_close_date,
                     "target_end_date": row[end_col],
+                    "timeline_position": int(timeline_positions[row.decision_date]),
                     "actual": float(row[target_col]),
                     "forecast_model": float(model_prediction[index]),
                     "forecast_zero": 0.0,
@@ -253,29 +263,45 @@ def paired_loss_bootstrap(
 ) -> dict:
     """Circular moving-block bootstrap of model-minus-baseline squared-error loss."""
     values = np.asarray(loss_delta, dtype=float)
-    values = values[np.isfinite(values)]
-    n = len(values)
-    observed = float(values.mean()) if n else np.nan
-    if n < 2 * block:
+    valid_mask = np.isfinite(values)
+    n = int(valid_mask.sum())
+    timeline_n = len(values)
+    observed = float(np.nanmean(values)) if n else np.nan
+    if timeline_n < 2 * block or n < 2:
         return {
-            "n": n, "delta_mse": observed, "ci95_low": np.nan, "ci95_high": np.nan,
-            "p_value": np.nan, "valid_reps": 0,
+            "n": n, "timeline_n": timeline_n, "delta_mse": observed,
+            "ci95_low": np.nan, "ci95_high": np.nan, "p_value": np.nan,
+            "valid_reps": 0, "effective_n_median": np.nan,
         }
     rng = np.random.default_rng(seed)
-    boot = np.empty(repetitions, dtype=float)
+    boot = np.full(repetitions, np.nan, dtype=float)
+    effective_n = np.zeros(repetitions, dtype=int)
     for start in range(0, repetitions, 256):
         count = min(256, repetitions - start)
-        indices = _block_indices(n, count, block, rng)
-        boot[start : start + count] = values[indices].mean(axis=1)
-    low, high = np.quantile(boot, [0.025, 0.975])
-    centered = boot - observed
-    p_value = (
-        np.count_nonzero(np.abs(centered) >= abs(observed)) + 1
-    ) / (repetitions + 1)
+        indices = _block_indices(timeline_n, count, block, rng)
+        sampled = values[indices]
+        counts = np.isfinite(sampled).sum(axis=1)
+        sums = np.nansum(sampled, axis=1)
+        batch_values = np.divide(
+            sums, counts, out=np.full(count, np.nan), where=counts > 0
+        )
+        boot[start : start + count] = batch_values
+        effective_n[start : start + count] = counts
+    finite = boot[np.isfinite(boot)]
+    if not len(finite):
+        low = high = p_value = np.nan
+    else:
+        low, high = np.quantile(finite, [0.025, 0.975])
+        centered = finite - observed
+        p_value = (
+            np.count_nonzero(np.abs(centered) >= abs(observed)) + 1
+        ) / (len(finite) + 1)
     return {
-        "n": n, "delta_mse": observed, "ci95_low": float(low),
-        "ci95_high": float(high), "p_value": float(p_value),
-        "valid_reps": int(np.isfinite(boot).sum()),
+        "n": n, "timeline_n": timeline_n, "delta_mse": observed,
+        "ci95_low": float(low), "ci95_high": float(high),
+        "p_value": float(p_value), "valid_reps": int(len(finite)),
+        "effective_n_median": float(np.median(effective_n[np.isfinite(boot)]))
+        if len(finite) else np.nan,
     }
 
 
@@ -320,17 +346,20 @@ def evaluate_predictions(
                 np.square(group.forecast_model.to_numpy(float) - group.actual.to_numpy(float))
                 - np.square(group[baseline_col].to_numpy(float) - group.actual.to_numpy(float))
             )
+            timeline_delta = np.full(int(group.timeline_position.max()) + 1, np.nan)
+            timeline_delta[group.timeline_position.to_numpy(int)] = delta
             if int(horizon) == PRIMARY_HORIZON:
                 infer = paired_loss_bootstrap(
-                    delta,
+                    timeline_delta,
                     repetitions=bootstrap_repetitions,
                     seed=BOOTSTRAP_SEED + (0 if baseline == "zero" else 101),
                 )
             else:
                 infer = {
-                    "n": int(len(delta)), "delta_mse": float(np.mean(delta)),
+                    "n": int(np.isfinite(delta).sum()), "timeline_n": int(len(timeline_delta)),
+                    "delta_mse": float(np.mean(delta)),
                     "ci95_low": np.nan, "ci95_high": np.nan,
-                    "p_value": np.nan, "valid_reps": 0,
+                    "p_value": np.nan, "valid_reps": 0, "effective_n_median": np.nan,
                 }
             paired.append({
                 "model": model, "horizon": int(horizon), "baseline": baseline,
