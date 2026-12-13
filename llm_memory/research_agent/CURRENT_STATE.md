@@ -225,12 +225,12 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 The first user-run H4-A2 report showed full-sample segmented Ljung–Box significance at Q(5), Q(10), Q(20), but annual Q20 results were sparse. The four nominal annual p-values below 0.05 (2014, 2017, 2022, 2024) reduce to two after an additional Holm correction across the 14 reported years (2014 and 2017). Annual checks remain descriptive and post-hoc.
 
 A methodological correction was made before the sensitivity implementation: an ordinary moving-block bootstrap of observed signed returns is not a suitable null generator for this test because it retains much of the serial dependence being tested. Instead, implemented a conditional Rademacher sign-randomization test:
-- independently randomize signs while holding each observed absolute return, date position, missingness and continuity segment fixed;
+- permute observed signs within each continuity segment while holding each absolute return, date position, missingness and segment-level sign counts fixed;
 - compute the same segmented Q(5/10/20) statistic;
 - use 9,999 Monte Carlo repetitions, deterministic lag-specific seeds, upper-tail plus-one p-values, and Holm correction across the fixed three-test family;
 - preserve volatility clustering in the absolute-return path.
 
-This tests a stronger, distinct null: conditionally symmetric independent signs given observed magnitudes. It is not assumption-free; sign asymmetry or sign-magnitude dependence can affect validity. Treat it as a sensitivity check alongside, not a replacement for, the original segmented chi-square approximation.
+This tests a stronger, distinct null: sign assignments are exchangeable across dates within each segment, conditional on observed magnitudes and segment-level sign counts. It is not assumption-free; chronological sign-magnitude dependence or other sign non-exchangeability can affect validity. Treat it as a sensitivity check alongside, not a replacement for, the original segmented chi-square approximation.
 
 Files:
 - design: `docs/research/global_macro_trading/reports/stage1_h4_a2_sign_randomization_design.md`
