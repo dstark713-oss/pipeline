@@ -186,3 +186,6 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 
 - Annual paired incremental ΔMSE is a descriptive estimate/N only; annual unadjusted p-values were removed to avoid false confirmatory interpretation. Formal inference remains the fixed four primary H1/H5 comparisons and separate post-2022 aggregate diagnostic.
 - Latest implementation refinement: 24fb6ec. No GitHub Actions runs were returned for implementation/test commits. No runtime or test pass is claimed.
+
+
+- Additional Stage B exploratory regime cut added: post-2022-02-24 paired ΔMSE beside post-2022-01-01; neither adds confirmatory tests. Code commit 0ad5d39, design commit e48788b, README commit 1542ae1.
