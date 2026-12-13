@@ -123,3 +123,22 @@ Run the diagnostic:
 Reads only `CNYRUB_TOM` from the existing processed SQLite database in read-only mode. It does not rebuild or rerun EDA. Uses signed daily log returns only, with continuity breaks preserved. Full-sample Q(5), Q(10), Q(20) form a fixed Holm-corrected family; annual Q(20) values are descriptive stability diagnostics. Output is a compact Markdown report plus two small JSON summaries under `data/gm_dataset/h4_a2_ljung_box/`.
 
 A significant Ljung–Box result is only a serial-dependence diagnostic. It does not establish predictive value. The next OOS predictor test is gated on this result and requires a separately frozen design. The assistant has not run the local SQLite experiment or local unit tests.
+
+
+## User H4 — Stage 1, block A2: conditional sign-randomization sensitivity
+
+Frozen design: `docs/research/global_macro_trading/reports/stage1_h4_a2_sign_randomization_design.md`
+
+Run tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_h4_a2_sign_randomization -v
+
+Run the 9,999-repetition conditional sign-randomization check:
+
+    python -m scripts.global_macro_research.h4_a2_sign_randomization
+
+The script reads the same CNYRUB_TOM signed returns from the existing processed SQLite in read-only mode. For each replicate it independently randomizes return signs while preserving the exact absolute-return sequence, dates, missing positions and continuity segments. This retains volatility clustering in magnitudes while imposing a conditional independent-sign null. It is not an ordinary moving-block bootstrap: resampling observed signed-return blocks would retain the dependence being tested.
+
+The null assumes conditionally symmetric independent signs. This is a sensitivity test alongside the original segmented chi-square Ljung–Box approximation, not an assumption-free replacement. Holm correction is applied to the fixed Q(5), Q(10), Q(20) family. The compact report is written to `docs/research/global_macro_trading/reports/stage1_h4_a2_sign_randomization_report.md`; JSON is written under `data/gm_dataset/h4_a2_ljung_box/`.
+
+Implementation and tests are committed; local tests and the SQLite run have not been executed or observed by the assistant.
