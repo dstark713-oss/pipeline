@@ -59,7 +59,8 @@ def load_h4_inputs(
     # If multiple usable records share a date, retain the final source-candle row.
     by_date = {}
     for row in usable:
-        by_date[row["observation_date"]] = row
+        date_key = str(np.datetime64(row["observation_date"], "D"))
+        by_date[date_key] = row
     usable = [by_date[key] for key in sorted(by_date)]
     dates = np.asarray([row["observation_date"] for row in usable], dtype="datetime64[D]")
     closes = np.asarray([row["close"] for row in usable], dtype=float)
@@ -484,6 +485,10 @@ def run_h4_a(
 ) -> dict:
     from . import h4_momentum, h4_linreg_slope
 
+    if min_train_rows < 2:
+        raise ValueError("min_train_rows must be at least 2")
+    if bootstrap_repetitions < 1:
+        raise ValueError("bootstrap_repetitions must be positive")
     started = time.perf_counter()
     metadata, series, decision_dates = load_h4_inputs(input_db, decision_panel_db)
     feature_specs = [
