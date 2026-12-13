@@ -80,6 +80,7 @@ class H4TrendTests(unittest.TestCase):
         self.assertFalse(predictions.empty)
         self.assertTrue((predictions.train_n >= 100).all())
         self.assertTrue((predictions.target_end_date > predictions.decision_date).all())
+        self.assertTrue((predictions.train_max_target_end_date < predictions.decision_date).all())
 
     def test_bootstrap_determinism_and_short_sample(self):
         values = np.linspace(-1, 1, 120)
@@ -89,6 +90,14 @@ class H4TrendTests(unittest.TestCase):
         self.assertTrue(np.isfinite(a["ci95_low"]))
         short = paired_loss_bootstrap(np.arange(50.0), repetitions=100, block=40)
         self.assertTrue(np.isnan(short["p_value"]))
+
+    def test_bootstrap_preserves_missing_timeline_positions(self):
+        values = np.linspace(-0.2, 0.2, 160)
+        values[35:45] = np.nan
+        result = paired_loss_bootstrap(values, repetitions=200, block=20, seed=9)
+        self.assertEqual(result["timeline_n"], 160)
+        self.assertEqual(result["n"], 150)
+        self.assertGreater(result["effective_n_median"], 0)
 
     def test_holm_and_metrics(self):
         self.assertEqual(
