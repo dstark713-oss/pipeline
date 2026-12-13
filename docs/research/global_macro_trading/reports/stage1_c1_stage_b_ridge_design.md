@@ -52,7 +52,7 @@ Negative mean ΔMSE favors the external features.
 - Primary family: exactly four own-vs-extended comparisons (IMOEX H1/H5; RGBI H1/H5).
 - Two-sided circular moving-block bootstrap on ordered OOS rows: 9,999 reps, block length 40, seed 29; percentile 95% CI; centered-bootstrap p-value with plus-one correction; Holm across the four primary tests.
 - H20 remains secondary and is not included in Holm family.
-- Annual paired ΔMSE and post-2022 paired ΔMSE are stability diagnostics. They do not expand the confirmatory family. Post-2022 means OOS decision dates >= 2022-01-01; model training remains historical expanding-window, which is the intended live-like protocol.
+- Annual paired ΔMSE and post-2022 paired ΔMSE are stability diagnostics. They do not expand the confirmatory family. Post-2022 means OOS decision dates >= 2022-01-01; an alternative post-2022-02-24 cut is reported as regime robustness. Model training remains historical expanding-window, which is the intended live-like protocol.
 - If a period has fewer than 80 paired OOS observations, the block-bootstrap CI/p-value is reported NA rather than pretending precision.
 
 ## Interpretation gate
