@@ -1,6 +1,6 @@
 # Current Research State
 
-**Last consolidated:** 2026-12-13  
+**Last consolidated:** 2026-12-14  
 **Primary active program:** Global Macro Tool research  
 **Repository:** `dstark713-oss/pipeline`, branch `main`
 
@@ -159,4 +159,24 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 - Corrected general bootstrap summaries and paired pre/post regime comparisons to use finite replicates only. `bootstrap_valid` now counts finite usable replicates; effective-N summaries use the same paired-valid replicate subset.
 - Added handling for unequal bootstrap output lengths when one regime timeline is shorter than the minimum two-block threshold.
 - Regression tests added for non-finite replicate filtering and short-regime timelines. Commits: `140f04f`, `0bffabc`, `b85bf9`, `63499e7`, `09f186c`.
-- The pushed report predates this correction. Pull latest `main`, rerun the C1 unit tests, then regenerate the local SQLite report. Do not accept its old regime p-values/CIs. Full-sample and annual descriptive rho/N can be inspected, but C1 Stage A remains under review until corrected run outputs are available. Tests and rerun have not been executed/observed by the assistant.
+- The report was regenerated and pushed in commit 4042d64 after the finite-bootstrap correction commits. The corrected report is reviewed as a report artifact, but local raw CSVs/run metadata are not committed, so independent numerical reproduction remains unavailable. Unit tests and the local experiment have not been executed/observed by the assistant.
+
+
+## 2026-12-14 — C1 Stage B Ridge gate implemented
+
+- Stage A C1 report 4042d64 is later than the bootstrap correction commits and reflects the corrected report generation. Raw local CSVs/run metadata were not pushed; independent reproduction is still unavailable. No claim of unit-test success.
+- User authorized proceeding to Stage B. Frozen design: docs/research/global_macro_trading/reports/stage1_c1_stage_b_ridge_design.md.
+- Implemented monthly expanding WF own-history Ridge vs extended Ridge for separate IMOEX and RGBI targets. External feature sets are exactly Stage A's: IMOEX adds SP500+VIX; RGBI adds CNY/RUB. No predictor expansion or model tuning.
+- Fixed alpha=1, fold-only feature/target standardization, min 756 complete train rows, forward-label purge at test-month boundary, same complete-case sample for own/extended, zero and expanding-mean baselines.
+- H1/H5 primary, H20 secondary; fixed four-comparison Holm family; paired 9,999-repetition circular block bootstrap with 40 OOS rows. Annual and post-2022 paired ΔMSE diagnostics added.
+- Code: scripts/global_macro_research/c1_stage_b_ridge.py; tests scripts/global_macro_research/tests/test_c1_stage_b_ridge.py; README updated. Commits recorded in JOURNAL.
+- **Runtime status: not verified.** User must run unit tests and the local Stage B script against their Stage A panel. No model conclusion exists until report/outputs are reviewed.
+
+## Context refresh — public research/media sprint (2026-12-13, separate repo)
+
+- Canonical editorial repo: dstark713-oss/irl-publishing, not pipeline.
+- Approved architecture lives at strategy/public_research_media_architecture.md; own site is central public hub, GitHub is technical evidence base, no automatic cross-posting.
+- Routing: Pulse trade log; VC.ru research checkpoints; Habr completed research; Smart-Lab periodic portfolio/logic changes only after launch gate; LitRes book; website hub/dashboard/research map.
+- Visual standard: black/grey, strict Mermaid-like block diagrams, no decoration.
+- Global Macro EDA publication P-011 is ready-for-owner-review, not published. Draft publications/drafts/2026-12-13-global-macro-eda.md; monochrome flow at visuals/global-macro-eda-flow.mmd. Owner must verify figures/provenance and later confirm URL/date/metrics.
+- AI workflow segment is approved as a practical process observation, not market evidence. AI subscription economics / ChatGPT-Qwen-DeepSeek comparison remains deferred to separate article due absence of comparable cost/quality/performance measurements.
