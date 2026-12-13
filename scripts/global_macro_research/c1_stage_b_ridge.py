@@ -47,7 +47,7 @@ def metrics(y,p):
     mse=float(np.mean((y-p)**2))
     return {"n":int(len(y)),"rmse":float(np.sqrt(mse)),"mae":float(np.mean(np.abs(y-p))),"mse":mse,"pearson_ic":ic}
 
-def holm(pvals):
+def holm(pvals, family_size=None):
     p=np.asarray(pvals,float); out=np.full(len(p),np.nan); ids=np.flatnonzero(np.isfinite(p))
     order=ids[np.argsort(p[ids])]; running=0.
     m=int(family_size) if family_size is not None else len(order)
