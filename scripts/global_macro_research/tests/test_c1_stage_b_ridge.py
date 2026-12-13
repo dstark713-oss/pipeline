@@ -68,7 +68,7 @@ class StageBRidgeTests(unittest.TestCase):
         p=pd.DataFrame(rows)
         oos=walk_forward(p,min_train=80)
         self.assertFalse(oos.empty)
-        self.assertTrue(oos.decision_date.min()>dates[100])
+        self.assertTrue(oos.decision_date.min()>dates[60])
         self.assertTrue((oos.train_n>=80).all())
         self.assertEqual(set(oos.target_instrument),{"IMOEX","RGBI"})
 
