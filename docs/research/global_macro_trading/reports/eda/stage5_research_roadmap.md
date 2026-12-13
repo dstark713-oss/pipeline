@@ -1,7 +1,7 @@
 # Stage 5 — согласованный план дальнейшей исследовательской работы
 
 **Дата фиксации:** 2026-12-10; уточнение C1 зафиксировано 2026-12-12  
-**Статус:** Stage 0 закрыт 2026-12-11; Stage 1 продолжается. H3-A/H3-B и C1 закрыты. Следующий согласуемый кандидат — пользовательская H4: собственная среднесрочная динамика CNY/RUB.  
+**Статус:** Stage 0 закрыт 2026-12-11; Stage 1 продолжается. H3-A/H3-B, C1 и H4-A закрыты. H4-A не прошла в проверенных спецификациях Momentum-20 и LinReg slope-60. Следующий возможный диагностический шаг — чистые автокорреляции доходностей CNY/RUB; дизайн ожидает согласования.  
 **Текущая точка:** H3-A — Conditionally Survived; H3-B: pooled GARCH не поддержан как универсальная спецификация, HAR-RV убит по preregistered direct comparison с EWMA; EWMA сохранён как рабочий estimator/benchmark.
 
 ## Цель
@@ -99,7 +99,7 @@ Selector и Sizing тестируются отдельно и в составе 
 
 ## Текущая точка остановки
 
-Stage 0 закрыт. H3-A завершена: Conditionally Survived. H3-B завершена и reviewed по пользовательскому отчёту; EWMA оставлен рабочим estimator/benchmark, не валидированным sizing/risk-модулем. C1 закрыта 2026-12-14 как Not Survived under tested linear incremental-prediction specification. H4-A CNY/RUB trend baseline утверждена и реализована: Momentum-20 и LinReg slope-60 находятся в отдельных feature modules; OOS targets H5/H20/H60, H20 primary; implementation and tests committed, local runtime not yet verified. H4-B conditional alpha-information test (autocorrelation, path quality, volatility regime) remains a later separate gate and is not implemented. High volatility during a clean positive trend is a hypothesis to test, not an assumed finding; this is not a risk-management module.
+Stage 0 закрыт. H3-A завершена: Conditionally Survived. H3-B завершена и reviewed по пользовательскому отчёту; EWMA оставлен рабочим estimator/benchmark, не валидированным sizing/risk-модулем. C1 закрыта 2026-12-14 как Not Survived under tested linear incremental-prediction specification. H4-A CNY/RUB trend baseline завершена и reviewed: Momentum-20 и LinReg slope-60 проверены отдельно; обе спецификации не прошли primary H20 критерии против zero и expanding-mean baselines. Отчёт user-run, но machine-readable CSV/metadata не запушены, unit-test pass не подтверждён. Чистая автокорреляция доходностей CNY/RUB рассматривается как отдельный диагностический кандидат, дизайн не утверждён. H4-B conditional alpha-information test (path quality, volatility regime and possible interactions) remains a later separate gate and is not implemented. High volatility during a clean positive trend is a hypothesis to test, not an assumed finding; this is not a risk-management module.
 
 
 ## 2026-12-12 — Уточнение реализуемости Claude C1
@@ -123,3 +123,10 @@ Stage 0 закрыт. H3-A завершена: Conditionally Survived. H3-B за
 Пользователь утвердил первый блок H4. Momentum-20 и LinReg slope-60 реализованы как независимые feature modules; каждый проверяется отдельной однофакторной OLS-моделью. H20 — primary target, H5/H60 — secondary. Baselines: zero и expanding historical mean. Monthly expanding WF, min 756 train rows, purge forward labels, paired MSE block bootstrap 9,999 × block 40, Holm family 4 на H20. Подробный frozen design: docs/research/global_macro_trading/reports/stage1_h4_a_trend_design.md.
 
 Код/тесты закоммичены; локальные тесты и SQLite run ещё не подтверждены. Следующая точка — пользовательский запуск и review generated report в docs; machine-readable outputs остаются в data/gm_dataset/h4_a/. H4-B (ACF, Efficiency Ratio/path quality, volatility regime; LogReg, возможно shallow tree) остаётся отдельным будущим gate после H4-A review. Исследовательский смысл — alpha/направленные движения, не risk control.
+
+
+## 2026-12-14 — H4-A result closure
+
+H4-A closed as **Not Survived under the tested Momentum-20 and LinReg-slope-60 one-feature OLS specifications**. Both models had worse point MSE than zero and expanding-mean baselines at primary H20; all four Holm-adjusted primary comparisons were nonsignificant. Report: `docs/research/global_macro_trading/reports/stage1_h4_a_trend_report.md`, user-run and reviewed. Machine-readable outputs were not pushed; local test execution remains unverified.
+
+Possible next diagnostic, pending approval: indicator-free autocorrelation of CNY/RUB log returns, with a small preregistered lag family and annual stability checks. Do not use price levels. Volatility clustering in absolute/squared returns is a separate hypothesis. This diagnostic is not yet approved for implementation and does not authorize an AR strategy or H4-B.
