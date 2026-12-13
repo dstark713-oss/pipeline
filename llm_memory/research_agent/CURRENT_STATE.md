@@ -15,7 +15,7 @@
 - Report: `docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md`.
 - H3-A implementation: `scripts/global_macro_research/volatility/`. The report's total 118,632 prediction rows count all four WF/weight configurations; primary expanding/equal-asset rows are H5=14,994 and H20=14,664.
 - H3-B first full OOS run is user-run and report-reviewed (commit `9cb71a2`). Expanding-WF row-weighted QLIKE: H5 GARCH 0.805 vs EWMA 0.599 vs HAR 0.603; H20 GARCH 0.683 vs EWMA 0.467 vs HAR 0.438 (lower is better). GARCH loses to EWMA and HAR in both predeclared paired comparisons; all four raw bootstrap p-values are at the 300-replicate floor 1/301, Holm-adjusted 0.013289. Paired CIs exclude zero. Strict pooled GARCH produced forecasts in only 125/144 unique cached fold fits (19 failures, 13.2%); report originally double-counted each cached fit across H5/H20, corrected in `f08633f`. HAR vs EWMA was not in the confirmatory family, so H20 HAR advantage is descriptive only. Model-specific metric N differs because GARCH has missing forecasts; use matched paired comparison, not unpaired aggregate table, for inference. No unit-test logs or local machine outputs were pushed/observed by assistant. Pooled GARCH is rejected as a universal model in this test; The preregistered direct EWMA-vs-HAR comparison is complete: HAR-RV is Killed at H5 and H20 under the frozen rule (both primary CIs cross zero; Holm p-values are 0.8171 and 0.2436). EWMA is retained as the sole working continuous volatility estimator/benchmark, not as a statistically proven winner or validated sizing module. Report: `docs/research/global_macro_trading/reports/stage1_h3_b_volatility_report.md`.
-- H3-B performance correction after the first local run took 26 minutes: vectorized pooled GARCH likelihood over independent segments, added analytic GARCH QML gradient (avoids finite-difference objective evaluations), vectorized date-block bootstrap CIs/paired comparisons (removes repeated pandas concat), and added live fold progress/runtime diagnostics. New tests cover block continuity and vectorized CI output. Latest commits: `7cdafb5`, `8fc5990`, `30aba5a`, `2a94b3d`. Code changes have not been run against the user's SQLite or unit tests; do not claim runtime improvement or test success until the user reruns. Next active task under the approved Stage 1 sequence: Claude C1 + Research Agent cross-market information transmission, redesigned as a daily lag-based test on the existing daily dataset. The original overnight-gap/intraday-reaction formulation was a shared feasibility failure by Claude, Research Agent and architect because the known dataset is daily-only. Do not run a repeat audit sprint; allow only one narrow hypothesis-specific scientific check in one script/pass. Do not divert into portfolio outcomes or label volatility forecasting a Risk Module. The LogReg and EWMA outputs are candidate market-state/volatility descriptors; their eventual use by Selector is not predetermined.
+- H3-B performance correction after the first local run took 26 minutes: vectorized pooled GARCH likelihood over independent segments, added analytic GARCH QML gradient (avoids finite-difference objective evaluations), vectorized date-block bootstrap CIs/paired comparisons (removes repeated pandas concat), and added live fold progress/runtime diagnostics. New tests cover block continuity and vectorized CI output. Latest commits: `7cdafb5`, `8fc5990`, `30aba5a`, `2a94b3d`. Code changes have not been run against the user's SQLite or unit tests; do not claim runtime improvement or test success until the user reruns. C1 was subsequently completed and closed on 2026-12-14; it is not an active or pending task. The next Stage 1 candidate is user H4: own-series CNY/RUB trend/persistence, with simple baselines and a separately specified test of whether market-state descriptors add information beyond trend. H4 design is under discussion and implementation is not authorized yet. The original C1 overnight-gap/intraday-reaction formulation and its daily lag-based redesign are historical records, not current work. Do not run a repeat audit sprint; any future data check must be narrow and hypothesis-specific. Do not divert into portfolio outcomes or label volatility forecasting a Risk Module. The LogReg and EWMA outputs are candidate market-state/volatility descriptors; their eventual use by Selector is not predetermined.
 
 ## Latest H3-B decision — 2026-12-12
 
@@ -89,13 +89,12 @@ Do not claim tests passed or local runs succeeded without observed runtime outpu
 Earlier Russian-equity stock-selection research, signal tools and portfolio records remain separate historical/operational workstreams. Do not rewrite their evidence as Global Macro results.
 
 
-## C1 feasibility correction — 2026-12-12
+## C1 feasibility correction — 2026-12-12 (historical; superseded by closure)
 
-- Original overnight-gap/intraday-reaction formulation is not implementable on the known daily-only dataset; no intraday dataset exists in this research track.
-- Responsibility is shared: Claude proposed the attractive but data-incompatible hypothesis; Research Agent endorsed it; architect failed to check the known data-frequency constraint.
-- C1 remains item 2 in Stage 1, redesigned as a daily lag-based test. It is not the full Stage 2 economic-relations program.
-- General audit sprint is prohibited. Only one narrowly scoped, hypothesis-specific scientific check in one script/pass is permitted.
-- Concept approved; detailed daily C1 design must be agreed before implementation.
+- Original overnight-gap/intraday-reaction formulation was not implementable on the known daily-only dataset; no intraday dataset existed in this research track.
+- Responsibility was shared: Claude proposed the attractive but data-incompatible hypothesis; Research Agent endorsed it; architect failed to check the known data-frequency constraint.
+- C1 was temporarily redesigned as a daily lag-based test. It was later implemented, evaluated through Stage A and Stage B, and formally closed on 2026-12-14; see the closure record below.
+- This section is retained as decision history only. C1 is not an active, pending, or next task.
 
 
 ## C1 Stage A — approved, implementation in progress (2026-12-13)
@@ -197,3 +196,10 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 - Do not interpret as proof no cross-market transmission exists. No causal inference; nonlinear/state-conditional relations not tested. No model/predictor fishing to revive C1. Preserve Stage A as descriptive association only.
 - Provenance caveat: report pushed and reviewed; raw OOS CSVs/run metadata absent from commit, Actions/status empty, assistant did not verify local tests/run. Independent numerical reproduction limited.
 - Roadmap candidate next: user H4 own-series CNY/RUB trend/persistence, simple methods + naive baseline. Proposed design is pending user review; not authorized to implement/run until user approves.
+
+
+## Current queue clarification — 2026-12-14
+
+- C1 is closed: **Not Survived under tested linear incremental-prediction specification**. No further C1 model search is authorized.
+- Next candidate for Stage 1 is user H4, own-series CNY/RUB trend/persistence. The design is being refined and remains pending explicit approval; no implementation or run is authorized yet.
+- H4's proposed extension asks whether autocorrelation, directional path quality, and volatility regime add predictive information beyond a simple trend baseline. Logistic Regression with predeclared transformed/interaction features is under consideration. Trees/boosting are not currently in the proposed baseline and are not approved.
