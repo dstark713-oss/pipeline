@@ -418,6 +418,7 @@ def write_report(
         f"- Primary inference: paired squared-error loss, circular moving-block bootstrap ({bootstrap_repetitions} reps, block {BOOTSTRAP_BLOCK}, seed {BOOTSTRAP_SEED}); Holm family size 4 across two models × two baselines at H20.",
         "- H5/H60 metrics and loss differences are secondary/descriptive; they do not add to the confirmatory family.",
         "- Annual metrics are descriptive stability diagnostics; no annual significance fishing.",
+        "- Any bootstrap repetition count below the frozen 9,999 is a smoke/debug run and is not inferential.",
         "",
         "## OOS metrics",
         "",
@@ -435,14 +436,15 @@ def write_report(
         "",
         "Negative ΔMSE favors the trend model. Primary H20 tests use block-bootstrap intervals and Holm correction; secondary horizons are descriptive.",
         "",
-        "| Feature module | H | Baseline | N | ΔMSE | 95% block CI | raw p | Holm p (family=4) |",
-        "|---|---:|---|---:|---:|---:|---:|---:|",
+        "| Feature module | H | Baseline | valid N | timeline N | median bootstrap N | ΔMSE | 95% block CI | raw p | Holm p (family=4) |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in paired.sort_values(["model", "horizon", "baseline"]).itertuples():
         ci = f"[{fmt(row.ci95_low)}, {fmt(row.ci95_high)}]" if row.horizon == PRIMARY_HORIZON else "secondary"
         lines.append(
-            f"| {row.model} | H{row.horizon} | {row.baseline} | {row.n} | {fmt(row.delta_mse)} | "
-            f"{ci} | {fmt(row.p_value)} | {fmt(row.holm_p_family4)} |"
+            f"| {row.model} | H{row.horizon} | {row.baseline} | {row.n} | {row.timeline_n} | "
+            f"{fmt(row.effective_n_median)} | {fmt(row.delta_mse)} | {ci} | "
+            f"{fmt(row.p_value)} | {fmt(row.holm_p_family4)} |"
         )
     lines += [
         "",
@@ -537,6 +539,7 @@ def run_h4_a(
         "primary_horizon": PRIMARY_HORIZON,
         "min_train_rows": min_train_rows,
         "bootstrap_repetitions": bootstrap_repetitions,
+        "inference_status": "PREREGISTERED" if bootstrap_repetitions == BOOTSTRAP_REPETITIONS else "SMOKE_NON_INFERENTIAL",
         "bootstrap_block": BOOTSTRAP_BLOCK,
         "bootstrap_seed": BOOTSTRAP_SEED,
         "decision_dates": int(len(decision_dates)),
