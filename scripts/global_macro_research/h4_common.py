@@ -207,6 +207,7 @@ def walk_forward(
                     "decision_date": row.decision_date,
                     "source_close_date": row.source_close_date,
                     "target_end_date": row[end_col],
+                    "train_max_target_end_date": pd.Timestamp(train[end_col].max()),
                     "timeline_position": int(timeline_positions[row.decision_date]),
                     "actual": float(row[target_col]),
                     "forecast_model": float(model_prediction[index]),
