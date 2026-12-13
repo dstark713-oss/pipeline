@@ -16,14 +16,14 @@ A conventional moving-block bootstrap of the observed signed returns is not used
 - Statistics: sum of within-segment Ljung–Box Q statistics at Q(5), Q(10), Q(20).
 - Fixed family: the same three full-sample tests; Holm correction across three randomization p-values.
 - 9,999 Monte Carlo repetitions per lag; base seed 29; deterministic lag seed = 29 + lag.
-- For each repetition, independently multiply each valid signed return by a Rademacher sign (-1/+1 with equal probability). Keep every observed absolute return, date position, missing position, and continuity segment unchanged.
+- For each repetition, within each continuity segment, permute the observed signs across the fixed absolute-return path. Keep each segment's positive/negative/zero sign counts, every absolute return, date position, missing position, and continuity segment unchanged.
 - One-sided upper-tail Monte Carlo p-value: (1 + number of randomized Q statistics >= observed Q) / (B + 1).
 
 ## Null and assumptions
 
-This is a conditional sign-randomization test. Its null is stronger and different from the generic null of zero autocorrelation: signs are conditionally symmetric and independently randomized given the observed magnitudes. It preserves the exact absolute-return sequence, including volatility clustering, while destroying systematic sign ordering.
+This is a conditional sign-permutation test. Its null is stronger and different from the generic null of zero autocorrelation: sign assignments are exchangeable across dates within each continuity segment, conditional on the observed magnitude path and that segment's sign counts. It preserves the exact absolute-return sequence, including volatility clustering, and preserves segment-level sign imbalance while destroying chronological sign ordering.
 
-The test is not assumption-free. Sign asymmetry, leverage effects, or sign-magnitude dependence can invalidate the conditional randomization interpretation. Therefore, report it as a sensitivity check alongside the original segmented chi-square Ljung–Box result, not as a replacement or a universal robust p-value.
+The test is not assumption-free. Chronological sign-magnitude dependence or other sign non-exchangeability can invalidate the conditional permutation interpretation. Therefore, report it as a sensitivity check alongside the original segmented chi-square Ljung–Box result, not as a replacement or a universal robust p-value.
 
 ## Decision boundary
 
