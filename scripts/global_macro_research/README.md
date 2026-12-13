@@ -106,3 +106,20 @@ Human-readable result report:
 - docs/research/global_macro_trading/reports/stage1_h4_a_trend_report.md
 
 The implementation and tests are committed but have not been executed by the assistant. Commit presence is not runtime verification. Only the user's local test and experiment output can establish runtime status.
+
+
+## User H4 — Stage 1, block A2: CNY/RUB signed-return Ljung–Box diagnostic
+
+Frozen design: `docs/research/global_macro_trading/reports/stage1_h4_a2_ljung_box_design.md`
+
+Run unit tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_h4_autocorrelation_ljung_box -v
+
+Run the diagnostic:
+
+    python -m scripts.global_macro_research.h4_autocorrelation_ljung_box
+
+Reads only `CNYRUB_TOM` from the existing processed SQLite database in read-only mode. It does not rebuild or rerun EDA. Uses signed daily log returns only, with continuity breaks preserved. Full-sample Q(5), Q(10), Q(20) form a fixed Holm-corrected family; annual Q(20) values are descriptive stability diagnostics. Output is a compact Markdown report plus two small JSON summaries under `data/gm_dataset/h4_a2_ljung_box/`.
+
+A significant Ljung–Box result is only a serial-dependence diagnostic. It does not establish predictive value. The next OOS predictor test is gated on this result and requires a separately frozen design. The assistant has not run the local SQLite experiment or local unit tests.
