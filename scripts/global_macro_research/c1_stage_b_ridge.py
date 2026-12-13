@@ -130,10 +130,12 @@ def incremental_diagnostics(pred, annual=False, cutoff=None):
         groups=g.groupby(g.decision_date.dt.year) if annual else [(cutoff or "all",g)]
         for label,yg in groups:
             diff=(yg.pred_extended_ridge-yg.actual)**2-(yg.pred_own_ridge-yg.actual)**2
-            b=paired_block_ci(diff.to_numpy(),seed=SEED+int(h)+(0 if target=="IMOEX" else 100)+int(label if annual else 0))
-            rows.append({"target_instrument":target,"horizon":int(h),
-                         "year":int(label) if annual else None,"period":str(label),
-                         **b})
+            if annual:
+                rows.append({"target_instrument":target,"horizon":int(h),"year":int(label),
+                             "period":str(label),"n":int(len(diff)),"delta_mse":float(np.mean(diff))})
+            else:
+                b=paired_block_ci(diff.to_numpy(),seed=SEED+int(h)+(0 if target=="IMOEX" else 100))
+                rows.append({"target_instrument":target,"horizon":int(h),"year":None,"period":str(label),**b})
     return pd.DataFrame(rows)
 
 
@@ -159,9 +161,10 @@ def write_report(path,summary,annual,paired,annual_delta,post_delta,n):
     L+=["","## Annual OOS stability","","| Target | H | Model | Year | N | RMSE | MAE | Pearson IC |","|---|---:|---|---:|---:|---:|---:|---:|"]
     for r in annual.sort_values(["target_instrument","horizon","model","year"]).itertuples(): L.append(f"| {r.target_instrument} | H{r.horizon} | {r.model} | {r.year} | {r.n} | {f(r.rmse)} | {f(r.mae)} | {f(r.pearson_ic)} |")
     L+=["","## Annual paired incremental stability (ΔMSE extended−own)","",
-    "| Target | H | Year | N | ΔMSE | 95% block CI | p |","|---|---:|---:|---:|---:|---:|---:|"] 
+    "Annual deltas are descriptive stability diagnostics; no annual p-values or independent-confirmation claims are made.",
+    "| Target | H | Year | N | ΔMSE |","|---|---:|---:|---:|---:|"] 
     for r in annual_delta.sort_values(["target_instrument","horizon","year"]).itertuples():
-        L.append(f"| {r.target_instrument} | H{r.horizon} | {r.year} | {r.n} | {f(r.delta_mse)} | [{f(r.ci_low)}, {f(r.ci_high)}] | {f(r.p)} |")
+        L.append(f"| {r.target_instrument} | H{r.horizon} | {r.year} | {r.n} | {f(r.delta_mse)} |")
     L+=["","## Post-2022 paired incremental test","","| Target | H | N | ΔMSE | 95% block CI | p |","|---|---:|---:|---:|---:|---:|"] 
     for r in post_delta.itertuples():
         L.append(f"| {r.target_instrument} | H{r.horizon} | {r.n} | {f(r.delta_mse)} | [{f(r.ci_low)}, {f(r.ci_high)}] | {f(r.p)} |")
