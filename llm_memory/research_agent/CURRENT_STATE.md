@@ -224,7 +224,7 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 
 The first user-run H4-A2 report showed full-sample segmented Ljung–Box significance at Q(5), Q(10), Q(20), but annual Q20 results were sparse. The four nominal annual p-values below 0.05 (2014, 2017, 2022, 2024) reduce to two after an additional Holm correction across the 14 reported years (2014 and 2017). Annual checks remain descriptive and post-hoc.
 
-A methodological correction was made before the sensitivity implementation: an ordinary moving-block bootstrap of observed signed returns is not a suitable null generator for this test because it retains much of the serial dependence being tested. Instead, implemented a conditional Rademacher sign-randomization test:
+A methodological correction was made before the sensitivity implementation: an ordinary moving-block bootstrap of observed signed returns is not a suitable null generator for this test because it retains much of the serial dependence being tested. Instead, implemented a conditional within-segment sign-permutation test:
 - permute observed signs within each continuity segment while holding each absolute return, date position, missingness and segment-level sign counts fixed;
 - compute the same segmented Q(5/10/20) statistic;
 - use 9,999 Monte Carlo repetitions, deterministic lag-specific seeds, upper-tail plus-one p-values, and Holm correction across the fixed three-test family;
