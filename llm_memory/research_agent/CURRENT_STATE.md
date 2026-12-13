@@ -189,3 +189,11 @@ Earlier Russian-equity stock-selection research, signal tools and portfolio reco
 
 
 - Additional Stage B exploratory regime cut added: post-2022-02-24 paired ΔMSE beside post-2022-01-01; neither adds confirmatory tests. Code commit 0ad5d39, design commit e48788b, README commit 1542ae1.
+
+
+## 2026-12-14 — C1 closed; proposed next gate H4 CNY/RUB
+
+- User agreed to close C1 after Stage B. Verdict: **Not Survived under tested linear incremental-prediction specification**. Stage A historical associations did not translate into statistically confirmed incremental OOS forecast improvement from external predictors over own-history Ridge (primary four H1/H5 paired tests: all CIs cross zero; Holm nonsignificant).
+- Do not interpret as proof no cross-market transmission exists. No causal inference; nonlinear/state-conditional relations not tested. No model/predictor fishing to revive C1. Preserve Stage A as descriptive association only.
+- Provenance caveat: report pushed and reviewed; raw OOS CSVs/run metadata absent from commit, Actions/status empty, assistant did not verify local tests/run. Independent numerical reproduction limited.
+- Roadmap candidate next: user H4 own-series CNY/RUB trend/persistence, simple methods + naive baseline. Proposed design is pending user review; not authorized to implement/run until user approves.
