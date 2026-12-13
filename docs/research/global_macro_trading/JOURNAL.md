@@ -1388,3 +1388,22 @@ Frozen primary horizon H20:
 **Provenance:** the user-generated report is pushed and reviewed. Machine-readable outputs under `data/gm_dataset/h4_a/` (including run metadata and paired CSVs) were not present in GitHub when checked, so independent numerical reproduction is limited. No Actions/workflow run or combined status was returned for the report commit. Unit-test execution has not been observed by the assistant; no test pass is claimed.
 
 **Possible next diagnostic, pending design approval:** estimate indicator-free autocorrelation of CNY/RUB log returns at a small preregistered set of lags, with chronological annual/stability diagnostics and appropriate time-series inference. Use returns, not price levels. Keep autocorrelation of absolute/squared returns (volatility clustering) as a distinct question. This would be an association/serial-dependence diagnostic first, not an AR trading model or automatic H4-B implementation. No implementation authorized yet.
+
+
+## 2026-12-14 — H4-A2 conditional sign-permutation sensitivity implemented
+
+After reviewing the user's H4-A2 Ljung–Box report, the full-sample segmented Q(5/10/20) family was significant under the summed chi-square approximation. Annual Q20 p-values were nominally below 0.05 in 2014, 2017, 2022 and 2024; applying Holm across the 14 annual descriptive checks leaves 2014 and 2017. This annual correction is supplementary and post-hoc, not a replacement preregistered family.
+
+The proposed generic block-bootstrap null was reconsidered. Resampling blocks of the observed signed returns would retain much of the serial dependence under test and would not impose the null. The implemented sensitivity therefore uses a conditional within-segment sign-permutation null: observed signs are permuted within each continuity segment while preserving segment-level sign counts, the exact absolute-return path, dates, missing positions and continuity breaks. The same segmented Q(5/10/20) statistics are recomputed for 9,999 Monte Carlo repetitions; upper-tail plus-one p-values receive Holm correction across the fixed three-test family.
+
+This preserves volatility clustering and unconditional sign imbalance, but requires sign exchangeability across dates conditional on magnitudes and segment-level sign counts. It is not assumption-free and is not interchangeable with the generic null of zero autocorrelation. Read it alongside the original segmented chi-square approximation.
+
+Implementation:
+- `scripts/global_macro_research/h4_a2_sign_randomization.py`
+- `scripts/global_macro_research/tests/test_h4_a2_sign_randomization.py`
+- `docs/research/global_macro_trading/reports/stage1_h4_a2_sign_randomization_design.md`
+- README instructions added.
+
+Commits: script `492a928`, tests `f21a548` then import correction, design `27eda14` then null clarification, README `4272e55` then clarification, CURRENT_STATE `dcd0f52` then clarification. Script null correction `357eb6b`.
+
+**Runtime status:** code/tests/docs are committed. The assistant has not executed the unit tests or the user's local SQLite experiment. No sign-permutation result exists yet. The user must pull latest `main`, run tests and the script, then push only the compact generated Markdown report for review.
