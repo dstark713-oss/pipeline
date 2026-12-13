@@ -63,3 +63,46 @@ Outputs remain local:
 - docs/research/global_macro_trading/reports/stage1_c1_stage_b_ridge_report.md
 
 The Stage B implementation and tests are committed but have not been executed by the assistant. Report a local run only after the user executes it; commit presence is not runtime verification.
+
+
+## User H4 — Stage 1, block A: separate CNY/RUB trend baselines
+
+Frozen design: docs/research/global_macro_trading/reports/stage1_h4_a_trend_design.md
+
+Run unit tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_h4_trend -v
+
+Run the H4-A experiment:
+
+    python -m scripts.global_macro_research.h4_trend
+
+Inputs:
+- data/gm_dataset/global_macro_processed.sqlite (read-only; only CNYRUB_TOM observations are selected)
+- data/gm_dataset/global_macro_decision_panel.sqlite (canonical decision calendar)
+
+Two deliberately independent feature modules:
+- scripts/global_macro_research/h4_momentum.py: cumulative log return over the last 20 usable observations.
+- scripts/global_macro_research/h4_linreg_slope.py: OLS slope of log close against time over the last 60 usable closes.
+
+The common experiment core is scripts/global_macro_research/h4_common.py. Each feature is evaluated in a separate one-dimensional OLS forecast. There is no combined Momentum + slope model.
+
+Protocol: future cumulative log-return targets H5/H20/H60; H20 primary; monthly expanding walk-forward; minimum 756 complete training rows; forward-label purge; zero and expanding-mean baselines; primary paired MSE bootstrap with 9,999 circular moving-block repetitions, block 40, seed 29; Holm family size 4 across two features × two baselines at H20. Annual results are descriptive. No volatility-state features, autocorrelation, path-quality features, classifier, tree, boosting, strategy, risk module or portfolio evaluation in this first block.
+
+Machine-readable outputs are local:
+- data/gm_dataset/h4_a/momentum_20/feature_target_panel.csv
+- data/gm_dataset/h4_a/momentum_20/oos_predictions.csv
+- data/gm_dataset/h4_a/momentum_20/oos_metrics.csv
+- data/gm_dataset/h4_a/momentum_20/annual_oos_metrics.csv
+- data/gm_dataset/h4_a/momentum_20/paired_baseline_tests.csv
+- data/gm_dataset/h4_a/linreg_slope_60/feature_target_panel.csv
+- data/gm_dataset/h4_a/linreg_slope_60/oos_predictions.csv
+- data/gm_dataset/h4_a/linreg_slope_60/oos_metrics.csv
+- data/gm_dataset/h4_a/linreg_slope_60/annual_oos_metrics.csv
+- data/gm_dataset/h4_a/linreg_slope_60/paired_baseline_tests.csv
+- data/gm_dataset/h4_a/*_all.csv and run_metadata.json
+
+Human-readable result report:
+- docs/research/global_macro_trading/reports/stage1_h4_a_trend_report.md
+
+The implementation and tests are committed but have not been executed by the assistant. Commit presence is not runtime verification. Only the user's local test and experiment output can establish runtime status.
