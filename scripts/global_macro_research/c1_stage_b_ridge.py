@@ -139,7 +139,7 @@ def incremental_diagnostics(pred, annual=False, cutoff=None):
     return pd.DataFrame(rows)
 
 
-def write_report(path,summary,annual,paired,annual_delta,post_delta,n):
+def write_report(path,summary,annual,paired,annual_delta,post_delta,post_feb_delta,n):
     def f(v): return "NA" if pd.isna(v) else f"{v:.6g}"
     L=["# C1 Stage B — Ridge incremental OOS test","","Status: user-local run report; review required. Not causal identification.","",
     "## Frozen protocol","",
@@ -168,6 +168,11 @@ def write_report(path,summary,annual,paired,annual_delta,post_delta,n):
     L+=["","## Post-2022 paired incremental test","","| Target | H | N | ΔMSE | 95% block CI | p |","|---|---:|---:|---:|---:|---:|"] 
     for r in post_delta.itertuples():
         L.append(f"| {r.target_instrument} | H{r.horizon} | {r.n} | {f(r.delta_mse)} | [{f(r.ci_low)}, {f(r.ci_high)}] | {f(r.p)} |")
+    L+=["","## Post-2022-02-24 regime robustness (exploratory)","",
+    "This alternative cut is a regime diagnostic only and does not add a confirmatory test family.",
+    "| Target | H | N | ΔMSE | 95% block CI | p |","|---|---:|---:|---:|---:|---:|"] 
+    for r in post_feb_delta.itertuples():
+        L.append(f"| {r.target_instrument} | H{r.horizon} | {r.n} | {f(r.delta_mse)} | [{f(r.ci_low)}, {f(r.ci_high)}] | {f(r.p)} |")
     L+=["","## Interpretation guardrails","",
     "- Full-sample C1 association does not prove incremental OOS prediction.",
     "- Negative ΔMSE favors external predictors; CI crossing zero or Holm p≥0.05 is inconclusive/not survived, not evidence of exact zero effect.",
@@ -177,19 +182,19 @@ def write_report(path,summary,annual,paired,annual_delta,post_delta,n):
 
 def run(panel_path=DEFAULT_PANEL,out=DEFAULT_OUT,report=DEFAULT_REPORT):
     if not panel_path.exists(): raise FileNotFoundError(f"Stage A c1_panel.csv not found: {panel_path}; run Stage A first")
-    panel=prepare_panel(pd.read_csv(panel_path)); pred=walk_forward(panel); summary,annual,paired=summarize(pred); annual_delta=incremental_diagnostics(pred,annual=True); post_delta=incremental_diagnostics(pred,cutoff="2022-01-01")
+    panel=prepare_panel(pd.read_csv(panel_path)); pred=walk_forward(panel); summary,annual,paired=summarize(pred); annual_delta=incremental_diagnostics(pred,annual=True); post_delta=incremental_diagnostics(pred,cutoff="2022-01-01"); post_feb_delta=incremental_diagnostics(pred,cutoff="2022-02-24")
     out.mkdir(parents=True,exist_ok=True)
     pred.to_csv(out/"oos_predictions.csv",index=False); summary.to_csv(out/"oos_metrics.csv",index=False)
-    annual.to_csv(out/"annual_oos_metrics.csv",index=False); paired.to_csv(out/"paired_incremental_tests.csv",index=False); annual_delta.to_csv(out/"annual_incremental_stability.csv",index=False); post_delta.to_csv(out/"post_2022_incremental.csv",index=False)
+    annual.to_csv(out/"annual_oos_metrics.csv",index=False); paired.to_csv(out/"paired_incremental_tests.csv",index=False); annual_delta.to_csv(out/"annual_incremental_stability.csv",index=False); post_delta.to_csv(out/"post_2022_incremental.csv",index=False); post_feb_delta.to_csv(out/"post_2022_02_24_incremental.csv",index=False)
     post=pred[pd.to_datetime(pred.decision_date).ge("2022-01-01")]; postrows=[]
     for (target,h),g in post.groupby(["target_instrument","horizon"]):
         for name,col in [("own_ridge","pred_own_ridge"),("extended_ridge","pred_extended_ridge"),("zero","pred_zero"),("expanding_mean","pred_train_mean")]:
             postrows.append({"target_instrument":target,"horizon":int(h),"model":name,**metrics(g.actual,g[col])})
     pd.DataFrame(postrows).to_csv(out/"post_2022_oos_metrics.csv",index=False)
-    write_report(report,summary,annual,paired,annual_delta,post_delta,len(pred))
+    write_report(report,summary,annual,paired,annual_delta,post_delta,post_feb_delta,len(pred))
     meta={"status":"COMPLETED","source_panel":str(panel_path),"prediction_rows":len(pred),"min_train_rows":MIN_TRAIN,
       "ridge_alpha":ALPHA,"primary_horizons":list(PRIMARY),"secondary_horizons":[20],"primary_family_size":4,
-      "bootstrap_repetitions":REPS,"block_length":BLOCK,"seed":SEED,"post_2022_prediction_rows":len(post)}
+      "bootstrap_repetitions":REPS,"block_length":BLOCK,"seed":SEED,"post_2022_prediction_rows":len(post),"post_2022_02_24_cutoff":"2022-02-24"}
     (out/"run_metadata.json").write_text(json.dumps(meta,indent=2),encoding="utf-8")
     print(f"[C1 Stage B] complete: {len(pred)} OOS forecast rows")
     return meta
