@@ -62,12 +62,14 @@ def sign_randomization_test(
     repetitions: int = DEFAULT_REPETITIONS,
     seed: int = DEFAULT_SEED,
 ) -> dict[str, float | int]:
-    """Conditional sign-randomization test preserving each |return| and its date.
+    """Conditional sign-permutation test preserving magnitudes and segment sign counts.
 
-    Independent Rademacher signs impose a zero signed-serial-dependence null while
-    retaining the observed magnitude path (including volatility clustering) and
-    all missing/continuity positions. Validity requires conditionally symmetric,
-    independently randomized signs under the null; it is not assumption-free.
+    Within each continuity segment, observed signs are permuted across the fixed
+    absolute-return path. This preserves each segment's positive/negative/zero
+    sign counts, exact magnitudes, dates, missingness and volatility clustering.
+    The null requires signs to be exchangeable across dates within each segment,
+    conditional on the magnitude path and segment sign counts; it is not
+    assumption-free.
     """
     if repetitions < 99:
         raise ValueError("Use at least 99 repetitions; the frozen run uses 9,999")
@@ -80,10 +82,14 @@ def sign_randomization_test(
     rng = np.random.default_rng(seed)
     null_q = np.empty(repetitions, dtype=float)
     positions = np.flatnonzero(valid)
+    segment_positions = [
+        positions[s[positions] == segment_id] for segment_id in np.unique(s[valid])
+    ]
     for i in range(repetitions):
         randomized = np.full(x.shape, np.nan, dtype=float)
-        signs = rng.choice(np.array([-1.0, 1.0]), size=len(positions))
-        randomized[positions] = x[positions] * signs
+        for pos in segment_positions:
+            shuffled_signs = rng.permutation(np.sign(x[pos]))
+            randomized[pos] = np.abs(x[pos]) * shuffled_signs
         null_q[i] = segmented_q_statistic(randomized, s, max_lag)
     exceedances = int(np.count_nonzero(null_q >= observed))
     p_value = (exceedances + 1.0) / (repetitions + 1.0)
@@ -97,7 +103,7 @@ def sign_randomization_test(
         "repetitions": int(repetitions),
         "seed": int(seed),
         "n_returns": int(valid.sum()),
-        "n_segments": int(len(np.unique(s[valid]))),
+        "n_segments": int(sum(len(pos) > max_lag for pos in segment_positions)),
     }
 
 
@@ -141,9 +147,9 @@ def run(
         f"- Monte Carlo repetitions per lag: {repetitions}",
         f"- Base seed: {seed}; per-lag seed = base seed + lag",
         "- Statistic: sum of within-continuity-segment Ljung–Box Q statistics.",
-        "- Null generation: independently randomized Rademacher signs multiplied by the observed absolute returns.",
-        "- This preserves the complete observed magnitude path, including volatility clustering, and does not create pairs across continuity breaks.",
-        "- Validity is conditional on sign symmetry and independent signs under the null; this is a sensitivity test, not an assumption-free bootstrap.",
+        "- Null generation: within each continuity segment, permute the observed signs across the fixed absolute-return path.",
+        "- This preserves segment-level positive/negative/zero sign counts, the complete observed magnitude path (including volatility clustering), dates, missing positions and continuity breaks.",
+        "- Validity requires signs to be exchangeable across dates within each segment, conditional on the magnitude path and segment sign counts; this is a sensitivity test, not an assumption-free bootstrap.",
         "- Holm correction across the fixed Q(5), Q(10), Q(20) family.",
         "",
         "## Conditional randomization results",
@@ -161,7 +167,7 @@ def run(
         "",
         "## Interpretation and limitations",
         "",
-        "This test asks whether the observed signed-return autocorrelation statistic is unusually large relative to random sign assignments conditional on the exact observed return magnitudes and dates. It therefore retains volatility clustering in absolute returns while removing systematic sign ordering.",
+        "This test asks whether the observed signed-return autocorrelation statistic is unusually large relative to permutations of the observed signs within each continuity segment. It conditions on the exact absolute-return path and segment-level sign counts, retaining volatility clustering and unconditional sign imbalance while removing chronological sign ordering.",
         "",
         "The randomization null is stronger and different from the generic null of zero autocorrelation: it assumes signs are conditionally symmetric and independent given magnitudes. Sign asymmetry, leverage effects, or other sign-magnitude dependence can affect validity. Read this alongside the asymptotic segmented Ljung–Box result; do not silently substitute one null for the other.",
         "",
