@@ -210,6 +210,7 @@ def walk_forward(
                     "target_end_date": row[end_col],
                     "train_max_target_end_date": pd.Timestamp(train[end_col].max()),
                     "timeline_position": int(timeline_positions[row.decision_date]),
+                    "timeline_length": int(len(timeline_positions)),
                     "actual": float(row[target_col]),
                     "forecast_model": float(model_prediction[index]),
                     "forecast_zero": 0.0,
@@ -348,7 +349,7 @@ def evaluate_predictions(
                 np.square(group.forecast_model.to_numpy(float) - group.actual.to_numpy(float))
                 - np.square(group[baseline_col].to_numpy(float) - group.actual.to_numpy(float))
             )
-            timeline_delta = np.full(int(group.timeline_position.max()) + 1, np.nan)
+            timeline_delta = np.full(int(group.timeline_length.max()), np.nan)
             timeline_delta[group.timeline_position.to_numpy(int)] = delta
             if int(horizon) == PRIMARY_HORIZON:
                 infer = paired_loss_bootstrap(
