@@ -39,3 +39,26 @@ Optional smoke-run arguments may reduce bootstrap repetitions, but only the defa
     python -m scripts.global_macro_research.c1_association --bootstrap-repetitions 100 --output-dir data/gm_dataset/c1_association_smoke --report data/gm_dataset/c1_association_smoke/report.md
 
 The smoke run is not an inferential result. Local tests and experiment execution must be reported separately; code being committed does not mean either has run.
+
+
+## Claude C1 — Stage B Ridge incremental OOS test
+
+Stage B is a separate, frozen predictive-value gate after C1 Stage A. Run Stage A first so its local c1_panel.csv exists, then:
+
+    python -m unittest scripts.global_macro_research.tests.test_c1_stage_b_ridge -v
+    python -m scripts.global_macro_research.c1_stage_b_ridge
+
+Protocol: two independent target models (IMOEX, RGBI); own-history Ridge versus extended Ridge with only the external variables frozen in C1; monthly expanding walk-forward; purged overlapping forward labels; train-only standardization; fixed alpha=1; minimum 756 complete training observations; zero and expanding-mean baselines. H1/H5 primary, H20 secondary. Four primary paired tests (target × H1/H5), Holm correction; 9,999 circular moving-block repetitions, block 40. Annual and post-2022 paired loss diagnostics are reported separately and do not inflate the confirmatory family.
+
+Outputs remain local:
+- data/gm_dataset/c1_stage_b/oos_predictions.csv
+- data/gm_dataset/c1_stage_b/oos_metrics.csv
+- data/gm_dataset/c1_stage_b/annual_oos_metrics.csv
+- data/gm_dataset/c1_stage_b/paired_incremental_tests.csv
+- data/gm_dataset/c1_stage_b/annual_incremental_stability.csv
+- data/gm_dataset/c1_stage_b/post_2022_incremental.csv
+- data/gm_dataset/c1_stage_b/post_2022_oos_metrics.csv
+- data/gm_dataset/c1_stage_b/run_metadata.json
+- docs/research/global_macro_trading/reports/stage1_c1_stage_b_ridge_report.md
+
+The Stage B implementation and tests are committed but have not been executed by the assistant. Report a local run only after the user executes it; commit presence is not runtime verification.
