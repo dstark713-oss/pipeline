@@ -50,7 +50,8 @@ def metrics(y,p):
 def holm(pvals):
     p=np.asarray(pvals,float); out=np.full(len(p),np.nan); ids=np.flatnonzero(np.isfinite(p))
     order=ids[np.argsort(p[ids])]; running=0.
-    for rank,i in enumerate(order): running=max(running,(len(order)-rank)*p[i]); out[i]=min(1.,running)
+    m=int(family_size) if family_size is not None else len(order)
+    for rank,i in enumerate(order): running=max(running,(m-rank)*p[i]); out[i]=min(1.,running)
     return out.tolist()
 
 def paired_block_ci(values,reps=REPS,block=BLOCK,seed=SEED):
@@ -116,7 +117,7 @@ def summarize(pred):
         b=paired_block_ci(diff.to_numpy(),seed=SEED+h+(0 if target=="IMOEX" else 100))
         paired.append({"target_instrument":target,"horizon":int(h),**b})
     p=pd.DataFrame(paired); mask=p.horizon.isin(PRIMARY); p["holm_p_family4"]=np.nan
-    p.loc[mask,"holm_p_family4"]=holm(p.loc[mask,"p"].tolist())
+    p.loc[mask,"holm_p_family4"]=holm(p.loc[mask,"p"].tolist(),family_size=4)
     return pd.DataFrame(rows),pd.DataFrame(annual),p
 
 def incremental_diagnostics(pred, annual=False, cutoff=None):
