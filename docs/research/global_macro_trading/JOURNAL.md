@@ -1317,3 +1317,20 @@ User-side run exposed `NameError: _own_history_diagnostics is not defined`. Root
 ## 2026-12-13 — C1 bootstrap inference correction after user run
 
 User pushed the regenerated C1 report (report commit `222a6dd`). Static review found that some regime bootstrap replicates were non-finite, but the code passed them into percentile intervals and p-value denominators. This produced invalid report rows with `CI = NA` alongside numeric p-values. Corrected both the general bootstrap summary and pre/post rho-difference inference to use finite replicates only; `bootstrap_valid` now counts finite usable replicates, and effective-N summaries for regime differences use the same paired-valid replicate set. Also handled unequal bootstrap-array lengths when one regime timeline is shorter than the minimum two-block threshold. Added regression tests for non-finite replicate filtering and short-regime handling. Commits: `140f04f`, `0bffabc`, `b85bf9`, `63499e7`, `09f186c`. The pushed report predates this correction and its regime bootstrap p-values/CIs are not accepted; regenerate after pulling. Full-sample and annual descriptive rho/N remain reviewable, but no final C1 verdict is issued. Unit tests have not been executed or observed by the assistant; runtime verification remains pending.
+
+
+## 2026-12-14 — C1 Stage B Ridge implementation frozen and committed
+
+Following the reviewed C1 Stage A association/regime report, Stage B was authorized as a separate incremental-prediction gate. Implemented scripts/global_macro_research/c1_stage_b_ridge.py, tests, frozen design, and README instructions.
+
+- Separate target models: IMOEX and RGBI.
+- Own-history Ridge versus Stage-A-only external extension; matched complete-case sample.
+- Monthly expanding walk-forward; forward-label purge; fixed alpha=1; fold-only X/y scaling; minimum 756 train rows.
+- Zero and expanding-mean baselines.
+- H1/H5 primary, H20 secondary. Four primary paired ΔMSE tests with fixed Holm family size 4; 9,999 circular moving-block repetitions, block 40.
+- Annual and post-2022 paired incremental diagnostics added to explicitly inspect temporal concentration.
+- Local outputs remain uncommitted by default.
+
+Implementation commits: 508884a, 12845e7, 3c7035a, af78ce9, 1ef7a7d; design cfc2c45; tests dfc27e1, a59c120; README 3f39ebc.
+
+**Evidence status:** committed implementation only. Neither unit tests nor local Stage B experiment have been executed/observed by the assistant. No scientific result or model survival status is asserted.
