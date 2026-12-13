@@ -119,7 +119,24 @@ def summarize(pred):
     p.loc[mask,"holm_p_family4"]=holm(p.loc[mask,"p"].tolist())
     return pd.DataFrame(rows),pd.DataFrame(annual),p
 
-def write_report(path,summary,annual,paired,n):
+def incremental_diagnostics(pred, annual=False, cutoff=None):
+    rows=[]
+    s=pred.copy()
+    s["decision_date"]=pd.to_datetime(s.decision_date)
+    if cutoff is not None:
+        s=s[s.decision_date.ge(pd.Timestamp(cutoff))]
+    for (target,h),g in s.groupby(["target_instrument","horizon"]):
+        groups=g.groupby(g.decision_date.dt.year) if annual else [(cutoff or "all",g)]
+        for label,yg in groups:
+            diff=(yg.pred_extended_ridge-yg.actual)**2-(yg.pred_own_ridge-yg.actual)**2
+            b=paired_block_ci(diff.to_numpy(),seed=SEED+int(h)+(0 if target=="IMOEX" else 100)+int(label if annual else 0))
+            rows.append({"target_instrument":target,"horizon":int(h),
+                         "year":int(label) if annual else None,"period":str(label),
+                         **b})
+    return pd.DataFrame(rows)
+
+
+def write_report(path,summary,annual,paired,annual_delta,post_delta,n):
     def f(v): return "NA" if pd.isna(v) else f"{v:.6g}"
     L=["# C1 Stage B — Ridge incremental OOS test","","Status: user-local run report; review required. Not causal identification.","",
     "## Frozen protocol","",
@@ -140,6 +157,13 @@ def write_report(path,summary,annual,paired,n):
     for r in paired.itertuples(): L.append(f"| {r.target_instrument} | H{r.horizon} | {r.n} | {f(r.delta_mse)} | [{f(r.ci_low)}, {f(r.ci_high)}] | {f(r.p)} | {f(r.holm_p_family4)} |")
     L+=["","## Annual OOS stability","","| Target | H | Model | Year | N | RMSE | MAE | Pearson IC |","|---|---:|---|---:|---:|---:|---:|---:|"]
     for r in annual.sort_values(["target_instrument","horizon","model","year"]).itertuples(): L.append(f"| {r.target_instrument} | H{r.horizon} | {r.model} | {r.year} | {r.n} | {f(r.rmse)} | {f(r.mae)} | {f(r.pearson_ic)} |")
+    L+=["","## Annual paired incremental stability (ΔMSE extended−own)","",
+    "| Target | H | Year | N | ΔMSE | 95% block CI | p |","|---|---:|---:|---:|---:|---:|---:|"] 
+    for r in annual_delta.sort_values(["target_instrument","horizon","year"]).itertuples():
+        L.append(f"| {r.target_instrument} | H{r.horizon} | {r.year} | {r.n} | {f(r.delta_mse)} | [{f(r.ci_low)}, {f(r.ci_high)}] | {f(r.p)} |")
+    L+=["","## Post-2022 paired incremental test","","| Target | H | N | ΔMSE | 95% block CI | p |","|---|---:|---:|---:|---:|---:|"] 
+    for r in post_delta.itertuples():
+        L.append(f"| {r.target_instrument} | H{r.horizon} | {r.n} | {f(r.delta_mse)} | [{f(r.ci_low)}, {f(r.ci_high)}] | {f(r.p)} |")
     L+=["","## Interpretation guardrails","",
     "- Full-sample C1 association does not prove incremental OOS prediction.",
     "- Negative ΔMSE favors external predictors; CI crossing zero or Holm p≥0.05 is inconclusive/not survived, not evidence of exact zero effect.",
@@ -149,16 +173,16 @@ def write_report(path,summary,annual,paired,n):
 
 def run(panel_path=DEFAULT_PANEL,out=DEFAULT_OUT,report=DEFAULT_REPORT):
     if not panel_path.exists(): raise FileNotFoundError(f"Stage A c1_panel.csv not found: {panel_path}; run Stage A first")
-    panel=prepare_panel(pd.read_csv(panel_path)); pred=walk_forward(panel); summary,annual,paired=summarize(pred)
+    panel=prepare_panel(pd.read_csv(panel_path)); pred=walk_forward(panel); summary,annual,paired=summarize(pred); annual_delta=incremental_diagnostics(pred,annual=True); post_delta=incremental_diagnostics(pred,cutoff="2022-01-01")
     out.mkdir(parents=True,exist_ok=True)
     pred.to_csv(out/"oos_predictions.csv",index=False); summary.to_csv(out/"oos_metrics.csv",index=False)
-    annual.to_csv(out/"annual_oos_metrics.csv",index=False); paired.to_csv(out/"paired_incremental_tests.csv",index=False)
+    annual.to_csv(out/"annual_oos_metrics.csv",index=False); paired.to_csv(out/"paired_incremental_tests.csv",index=False); annual_delta.to_csv(out/"annual_incremental_stability.csv",index=False); post_delta.to_csv(out/"post_2022_incremental.csv",index=False)
     post=pred[pd.to_datetime(pred.decision_date).ge("2022-01-01")]; postrows=[]
     for (target,h),g in post.groupby(["target_instrument","horizon"]):
         for name,col in [("own_ridge","pred_own_ridge"),("extended_ridge","pred_extended_ridge"),("zero","pred_zero"),("expanding_mean","pred_train_mean")]:
             postrows.append({"target_instrument":target,"horizon":int(h),"model":name,**metrics(g.actual,g[col])})
     pd.DataFrame(postrows).to_csv(out/"post_2022_oos_metrics.csv",index=False)
-    write_report(report,summary,annual,paired,len(pred))
+    write_report(report,summary,annual,paired,annual_delta,post_delta,len(pred))
     meta={"status":"COMPLETED","source_panel":str(panel_path),"prediction_rows":len(pred),"min_train_rows":MIN_TRAIN,
       "ridge_alpha":ALPHA,"primary_horizons":list(PRIMARY),"secondary_horizons":[20],"primary_family_size":4,
       "bootstrap_repetitions":REPS,"block_length":BLOCK,"seed":SEED,"post_2022_prediction_rows":len(post)}
