@@ -27,7 +27,7 @@ The test is not assumption-free. Chronological sign-magnitude dependence or othe
 
 ## Decision boundary
 
-- If the fixed Holm family survives this check, the evidence for signed serial structure is strengthened under the conditional sign-symmetry null.
+- If the fixed Holm family survives this check, the evidence for signed serial structure is strengthened under the conditional within-segment sign-exchangeability null.
 - If it does not, the original asymptotic result is not robust to this alternative null construction; do not proceed automatically.
 - Neither outcome proves predictive usefulness. Any rolling-ACF OOS predictor requires a separate frozen design and approval.
 - No predictive model, parameter tuning, trading rule, strategy, or portfolio test is included.
