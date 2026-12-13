@@ -1337,3 +1337,6 @@ Implementation commits: 508884a, 12845e7, 3c7035a, af78ce9, 1ef7a7d; design cfc2
 
 
 **Implementation refinement:** Annual paired ΔMSE is now reported as a descriptive point estimate and N only; no uncorrected annual p-values are exposed. Formal paired bootstrap inference remains on the predeclared primary family and the separate post-2022 aggregate diagnostic. Commit 24fb6ec.
+
+
+**Regime robustness add-on:** Stage B now reports paired extended-minus-own ΔMSE for OOS decision dates after both 2022-01-01 and 2022-02-24. The February cutoff is exploratory and does not expand the four-test confirmatory family. Commit 0ad5d39; design/README references updated.
