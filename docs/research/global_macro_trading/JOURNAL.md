@@ -1334,3 +1334,6 @@ Following the reviewed C1 Stage A association/regime report, Stage B was authori
 Implementation commits: 508884a, 12845e7, 3c7035a, af78ce9, 1ef7a7d; design cfc2c45; tests dfc27e1, a59c120; README 3f39ebc.
 
 **Evidence status:** committed implementation only. Neither unit tests nor local Stage B experiment have been executed/observed by the assistant. No scientific result or model survival status is asserted.
+
+
+**Implementation refinement:** Annual paired ΔMSE is now reported as a descriptive point estimate and N only; no uncorrected annual p-values are exposed. Formal paired bootstrap inference remains on the predeclared primary family and the separate post-2022 aggregate diagnostic. Commit 24fb6ec.
