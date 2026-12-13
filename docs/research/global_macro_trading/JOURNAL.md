@@ -1407,3 +1407,10 @@ Implementation:
 Commits: script `492a928`, tests `f21a548` then import correction, design `27eda14` then null clarification, README `4272e55` then clarification, CURRENT_STATE `dcd0f52` then clarification. Script null correction `357eb6b`.
 
 **Runtime status:** code/tests/docs are committed. The assistant has not executed the unit tests or the user's local SQLite experiment. No sign-permutation result exists yet. The user must pull latest `main`, run tests and the script, then push only the compact generated Markdown report for review.
+
+
+## 2026-12-14 — H4 CNY/RUB branch closed; H1 RS design approved
+
+The user closed the CNY/RUB research branch as dead. H4-A had failed the frozen Momentum-20 and LinReg-slope-60 one-feature OLS specifications. H4-A2's segmented Ljung–Box family was significant under the asymptotic segmented chi-square approximation, but the user-run conditional sign-randomization sensitivity did not reject its null: Q5/Q10/Q20 observed statistics were below the 95% null quantiles and Holm-adjusted p-values were 1.000. This does not prove absence of all serial dependence; it is sufficient to stop this branch under the tested diagnostics. No further CNY/RUB H4 fishing is authorized.
+
+The user approved H1 Relative Strength design: `docs/research/global_macro_trading/reports/stage1_h1_relative_strength_design.md`. Intra-class and Inter-class are separate branches. Simple RS-20 is primary, RS-60 secondary; H5 primary target, H20 secondary. The simple OOS ranking gate precedes H2 ML. Only a surviving branch may receive a Ridge/Elastic Net challenger, evaluated for incremental value on matched OOS dates. Correlation alone does not determine whether both branches should be retained; joint incremental OOS value must be tested. The design commit contains no implementation, test execution or local SQLite run.
