@@ -1340,3 +1340,14 @@ Implementation commits: 508884a, 12845e7, 3c7035a, af78ce9, 1ef7a7d; design cfc2
 
 
 **Regime robustness add-on:** Stage B now reports paired extended-minus-own ΔMSE for OOS decision dates after both 2022-01-01 and 2022-02-24. The February cutoff is exploratory and does not expand the four-test confirmatory family. Commit 0ad5d39; design/README references updated.
+
+
+## 2026-12-14 — C1 закрыта; переход к H4 предложен
+
+Пользователь подтвердил закрытие C1 после Stage B. Stage A показала исторические ассоциации (Spearman), но Stage B сравнение own-history Ridge против extended Ridge на matched complete-case expanding WF не выявило подтверждённого incremental OOS улучшения. Все четыре primary H1/H5 paired ΔMSE CI пересекают ноль, Holm p-values незначимы. Post-2022 и 24.02.2022 диагностические срезы также не дают устойчивого подтверждения.
+
+**Вердикт:** C1 — **Not Survived under tested linear incremental-prediction specification**. Закрыта без дальнейшего перебора. Это не доказательство отсутствия всех межрыночных механизмов, не причинный вывод и не оценка nonlinear/state-conditional designs. Stage A association сохраняется как описательное наблюдение, но не как сигнал для Tool.
+
+**Provenance:** user-pushed report `stage1_c1_stage_b_ridge_report.md` просмотрен. Raw prediction/metrics CSV и run_metadata не включены в push, Actions/status пусты; независимая численная репликация ограничена, runtime/unit-test pass не подтверждён ассистентом.
+
+**Следующий кандидат по согласованному авторскому roadmap:** H4 — тренд/собственная среднесрочная динамика CNY/RUB. Это пока design proposal, не утверждённый запуск. Перед реализацией требуется согласовать target (направление или будущая доходность), простые baseline и walk-forward inference.
