@@ -77,7 +77,8 @@ Confirmatory family: four H20 comparisons:
 - LinReg slope vs expanding mean.
 
 Inference:
-- Circular moving-block bootstrap over ordered OOS observations.
+- Circular moving-block bootstrap over the complete ordered OOS target-observation timeline; missing/invalid forecast positions remain masked rather than being compressed into adjacent observations.
+- Report valid N, full timeline N and median effective bootstrap N.
 - 40-observation primary block.
 - 9,999 repetitions.
 - Seed 29.
@@ -113,4 +114,4 @@ Logistic Regression with predeclared transformed and interaction features is the
 
 ## 9. Runtime and provenance
 
-The implementation and tests are committed. The assistant has not executed the user's local SQLite experiment or unit tests. Do not treat commit presence as test success or a scientific result. Local machine-readable outputs are written under data/gm_dataset/h4_a/; the generated Markdown report is written under docs/research/global_macro_trading/reports/.
+The implementation and tests are committed. Run tests with `python -m unittest scripts.global_macro_research.tests.test_h4_trend -v`, then run `python -m scripts.global_macro_research.h4_trend`. The assistant has not executed the user's local SQLite experiment or unit tests. Do not treat commit presence as test success or a scientific result. Local machine-readable outputs are written under data/gm_dataset/h4_a/; the generated Markdown report is written under docs/research/global_macro_trading/reports/.
