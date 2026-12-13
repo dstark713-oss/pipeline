@@ -170,7 +170,7 @@ def write_report(path,summary,annual,paired,annual_delta,post_delta,n):
     "- Negative ΔMSE favors external predictors; CI crossing zero or Holm p≥0.05 is inconclusive/not survived, not evidence of exact zero effect.",
     "- Require post-2022 and annual stability before conditional survival; inspect post_2022_oos_metrics.csv.",
     "- This is not a causal test, trading rule or portfolio result.",f"- OOS prediction rows: {n}."]
-    path.parent.mkdir(parents=True,exist_ok=True); path.write_text("\\n".join(L),encoding="utf-8")
+    path.parent.mkdir(parents=True,exist_ok=True); path.write_text("\n".join(L),encoding="utf-8")
 
 def run(panel_path=DEFAULT_PANEL,out=DEFAULT_OUT,report=DEFAULT_REPORT):
     if not panel_path.exists(): raise FileNotFoundError(f"Stage A c1_panel.csv not found: {panel_path}; run Stage A first")
