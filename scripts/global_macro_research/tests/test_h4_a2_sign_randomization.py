@@ -8,7 +8,7 @@ P = Path(__file__).resolve().parents[2]
 if str(P) not in sys.path:
     sys.path.insert(0, str(P))
 
-from h4_a2_sign_randomization import segmented_q_statistic, sign_randomization_test
+from scripts.global_macro_research.h4_a2_sign_randomization import segmented_q_statistic, sign_randomization_test
 
 
 class SignRandomizationTests(unittest.TestCase):
