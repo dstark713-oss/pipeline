@@ -411,12 +411,25 @@ def annual_robustness(annual: pd.DataFrame) -> pd.DataFrame:
         # A persistent upward drift in ARIMA/best-baseline MSE ratio is the prespecified degradation warning.
         monotonic = bool(len(ratio) >= 5 and np.isfinite(tau) and tau >= 0.6
                          and ratio.iloc[-1] > ratio.iloc[0])
+        ic_series = annual.loc[
+            annual.horizon.eq(h) & annual.forecast.eq("arima"),
+            ["year", "predictive_ic"]
+        ].dropna().sort_values("year").set_index("year").predictive_ic
+        ic_tau = float(kendalltau(ic_series.index.to_numpy(float), ic_series.to_numpy(float)).statistic) if len(ic_series) >= 3 else np.nan
+        ic_monotonic = bool(len(ic_series) >= 5 and np.isfinite(ic_tau)
+                            and ic_tau <= -0.6 and ic_series.iloc[-1] < ic_series.iloc[0])
         rows.append({"horizon": h, "annual_years": int(len(ratio)),
                      "kendall_tau_error_ratio": tau,
                      "first_year_error_ratio": float(ratio.iloc[0]) if len(ratio) else np.nan,
                      "last_year_error_ratio": float(ratio.iloc[-1]) if len(ratio) else np.nan,
-                     "monotonic_degradation_flag": monotonic,
-                     "annual_error_ratio_json": json.dumps({str(int(k)): float(v) for k, v in ratio.items()})})
+                     "monotonic_error_degradation_flag": monotonic,
+                     "kendall_tau_annual_ic": ic_tau,
+                     "first_year_ic": float(ic_series.iloc[0]) if len(ic_series) else np.nan,
+                     "last_year_ic": float(ic_series.iloc[-1]) if len(ic_series) else np.nan,
+                     "monotonic_ic_degradation_flag": ic_monotonic,
+                     "monotonic_degradation_flag": bool(monotonic or ic_monotonic),
+                     "annual_error_ratio_json": json.dumps({str(int(k)): float(v) for k, v in ratio.items()}),
+                     "annual_ic_json": json.dumps({str(int(k)): float(v) for k, v in ic_series.items()})})
     return pd.DataFrame(rows)
 
 
@@ -480,10 +493,10 @@ def write_report(path: Path, predictions: pd.DataFrame, fits: pd.DataFrame,
     for r in annual.sort_values(["horizon", "year", "forecast"]).itertuples():
         lines.append(f"| H{r.horizon} | {r.year} | {r.forecast} | {r.n} | {f(r.mse)} | {f(r.predictive_ic)} |")
     lines += ["", "## Monotonic degradation diagnostic", "",
-              "| H | Years | Kendall tau of ARIMA/best-baseline error ratio | First ratio | Last ratio | Flag |",
-              "|---:|---:|---:|---:|---:|---|"]
+              "| H | Years | Error-ratio tau | First ratio | Last ratio | Annual-IC tau | First IC | Last IC | Degradation flag |",
+              "|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for r in robustness.itertuples():
-        lines.append(f"| H{r.horizon} | {r.annual_years} | {f(r.kendall_tau_error_ratio)} | {f(r.first_year_error_ratio)} | {f(r.last_year_error_ratio)} | {r.monotonic_degradation_flag} |")
+        lines.append(f"| H{r.horizon} | {r.annual_years} | {f(r.kendall_tau_error_ratio)} | {f(r.first_year_error_ratio)} | {f(r.last_year_error_ratio)} | {f(r.kendall_tau_annual_ic)} | {f(r.first_year_ic)} | {f(r.last_year_ic)} | {r.monotonic_degradation_flag} |")
     lines += ["", "## Monthly model selection and coverage", "",
               f"- Monthly refit rows: {len(fits)}; fitted months: {int(fits.status.eq('FITTED').sum())}; failed/insufficient months: {int((~fits.status.eq('FITTED')).sum())}.",
               f"- OOS prediction rows (both horizons): {len(predictions)}.",
