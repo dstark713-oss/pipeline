@@ -69,6 +69,11 @@ class H1PooledRSTests(unittest.TestCase):
                     source_observation_date TEXT, feature_age_days INTEGER,
                     pit_eligibility TEXT
                 );
+                CREATE TABLE forward_targets (
+                    decision_date TEXT, instrument_id TEXT, horizon_observations INTEGER,
+                    target_status TEXT, target_start_close_date TEXT,
+                    target_end_close_date TEXT, target_return REAL
+                );
             """)
             dates = np.arange(
                 np.datetime64("2020-01-01"),
@@ -93,6 +98,12 @@ class H1PooledRSTests(unittest.TestCase):
                         (str(d), iid, "FRESH_PREVIOUS_CALENDAR_DAY",
                          str(dates[idx]), 1, "DATE_BASED_APPROXIMATION"),
                     )
+                    for horizon in (5, 20):
+                        conn.execute(
+                            "INSERT INTO forward_targets VALUES (?, ?, ?, ?, ?, ?, ?)",
+                            (str(d), iid, horizon, "OK", str(dates[idx]),
+                             str(dates[idx + horizon]), float(np.expm1(horizon * 0.001 * (j + 1)))),
+                        )
             conn.commit()
             conn.close()
 
@@ -105,6 +116,8 @@ class H1PooledRSTests(unittest.TestCase):
             self.assertAlmostEqual(first.rs20, 0.02, places=10)
             self.assertAlmostEqual(first.future_return_h5, 0.005, places=10)
             self.assertAlmostEqual(first.future_return_h20, 0.02, places=10)
+            self.assertEqual(first.target_status_h5, "OK")
+            self.assertEqual(first.target_end_close_date_h5, pd.Timestamp(dates[25]))
             self.assertEqual(first.source_close_date, pd.Timestamp(dates[20]))
 
     def test_annual_summary_is_date_level(self):
