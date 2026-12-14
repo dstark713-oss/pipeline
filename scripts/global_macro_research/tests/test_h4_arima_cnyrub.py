@@ -78,6 +78,7 @@ class H4ArimaCnyRubTests(unittest.TestCase):
         class Series:
             returns = np.zeros(101)
             segments = np.zeros(101, dtype=int)
+            dates = np.arange(np.datetime64("2020-01-01"), np.datetime64("2020-01-01") + np.timedelta64(101, "D"))
         predictions, fits = walk_forward(panel, Series(), min_pretrain=1260)
         self.assertTrue(predictions.forecast_arima.isna().all())
         self.assertTrue(fits.status.eq("INSUFFICIENT_PRETRAIN").all())
