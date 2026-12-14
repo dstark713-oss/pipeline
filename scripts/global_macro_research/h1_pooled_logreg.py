@@ -105,9 +105,9 @@ def training_dates_for_month(panel: pd.DataFrame, month_start: pd.Timestamp) -> 
     return panel.loc[panel["decision_date"].isin(dates)].copy()
 
 
-def new_model() -> LogisticRegression:
+def new_model(c_value: float) -> LogisticRegression:
     return LogisticRegression(
-        penalty="l2", C=C, solver="lbfgs", fit_intercept=True,
+        penalty="l2", C=c_value, solver="lbfgs", fit_intercept=True,
         class_weight=None, max_iter=MAX_ITER, tol=TOL,
     )
 
@@ -127,38 +127,56 @@ def run_walk_forward(panel: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
             status, reason = "INSUFFICIENT_TRAIN_DATES", f"{len(train_dates)} < {MIN_TRAIN_DATES}"
         elif train_dates.min() > month_start - pd.DateOffset(years=MIN_TRAIN_YEARS):
             status, reason = "INSUFFICIENT_TRAIN_HISTORY", "Less than five calendar years"
-        scaler = model = None
+        scaler = model = control_model = None
+        control_status, control_reason = status, reason
         if status == "OK":
             scaler = StandardScaler()
             x = scaler.fit_transform(train.loc[:, FEATURES].to_numpy(float))
             y = train["target_top5"].to_numpy(int)
-            model = new_model()
+            model = new_model(C)
             with warnings.catch_warnings(record=True) as caught:
                 warnings.simplefilter("always", ConvergenceWarning)
                 model.fit(x, y)
             convergence = [str(w.message) for w in caught if issubclass(w.category, ConvergenceWarning)]
             if convergence:
                 status, reason = "CONVERGENCE_WARNING", " | ".join(convergence)
+            control_model = new_model(1.0)
+            with warnings.catch_warnings(record=True) as caught_control:
+                warnings.simplefilter("always", ConvergenceWarning)
+                control_model.fit(x, y)
+            control_convergence = [str(w.message) for w in caught_control if issubclass(w.category, ConvergenceWarning)]
+            if control_convergence:
+                control_status = "CONVERGENCE_WARNING"
+                control_reason = " | ".join(control_convergence)
         folds.append({
             "fold_month": str(period), "oos_dates": len(oos_dates),
             "train_dates": len(train_dates), "train_rows": len(train),
             "train_start": train_dates.min().date().isoformat() if len(train_dates) else None,
             "train_end": train_dates.max().date().isoformat() if len(train_dates) else None,
             "train_prevalence": prevalence, "status": status, "reason": reason,
+            "control_status_c1": control_status, "control_reason_c1": control_reason,
             "coef_rs20_rank": float(model.coef_[0, 0]) if status == "OK" else np.nan,
             "coef_rs60_rank": float(model.coef_[0, 1]) if status == "OK" else np.nan,
             "intercept": float(model.intercept_[0]) if status == "OK" else np.nan,
             "n_iter": int(model.n_iter_[0]) if status == "OK" else np.nan,
+            "control_coef_rs20_rank_c1": float(control_model.coef_[0, 0]) if control_model is not None and control_status == "OK" else np.nan,
+            "control_coef_rs60_rank_c1": float(control_model.coef_[0, 1]) if control_model is not None and control_status == "OK" else np.nan,
+            "control_intercept_c1": float(control_model.intercept_[0]) if control_model is not None and control_status == "OK" else np.nan,
+            "control_n_iter_c1": int(control_model.n_iter_[0]) if control_model is not None and control_status == "OK" else np.nan,
         })
         for date in oos_dates:
             cross = panel.loc[panel["decision_date"].eq(date)].copy()
-            prob = (model.predict_proba(scaler.transform(cross.loc[:, FEATURES].to_numpy(float)))[:, 1]
-                    if status == "OK" else np.full(len(cross), np.nan))
+            x_oos = scaler.transform(cross.loc[:, FEATURES].to_numpy(float)) if scaler is not None else None
+            prob = model.predict_proba(x_oos)[:, 1] if status == "OK" else np.full(len(cross), np.nan)
+            prob_c1 = (control_model.predict_proba(x_oos)[:, 1]
+                       if control_model is not None and control_status == "OK" else np.full(len(cross), np.nan))
             cross["fold_month"] = str(period)
             cross["fold_status"] = status
+            cross["control_status_c1"] = control_status
             cross["train_dates"] = len(train_dates)
             cross["train_prevalence"] = prevalence
             cross["score_logreg"] = prob
+            cross["score_logreg_c1"] = prob_c1
             predictions.append(cross)
     if not predictions:
         raise RuntimeError("Walk-forward produced no OOS rows")
@@ -267,6 +285,43 @@ def paired_inference(daily: pd.DataFrame, timeline: pd.DatetimeIndex, repetition
     return pd.DataFrame(rows)
 
 
+def sensitivity_diagnostics(pred: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    rows = []
+    valid = pred.loc[pred["score_logreg"].notna() & pred["score_logreg_c1"].notna()]
+    for date, raw in valid.groupby("decision_date", sort=True):
+        g = raw.set_index("instrument_id").reindex(ASSET_IDS)
+        primary = g["score_logreg"].to_numpy(float)
+        control = g["score_logreg_c1"].to_numpy(float)
+        actual = g["future_return_h20"].to_numpy(float)
+        primary_tie, _, _ = top5_metrics(primary, actual)
+        control_tie, _, _ = top5_metrics(control, actual)
+        row = {
+            "decision_date": pd.Timestamp(date),
+            "score_rank_correlation_c1_vs_c10": float(spearmanr(control, primary).statistic),
+            "top5_comparable": not primary_tie and not control_tie,
+            "top5_overlap_count": np.nan,
+            "top5_jaccard": np.nan,
+        }
+        if not primary_tie and not control_tie:
+            p_top = set(np.argsort(-primary, kind="mergesort")[:5])
+            c_top = set(np.argsort(-control, kind="mergesort")[:5])
+            overlap = len(p_top & c_top)
+            row["top5_overlap_count"] = overlap
+            row["top5_jaccard"] = overlap / len(p_top | c_top)
+        rows.append(row)
+    daily = pd.DataFrame(rows)
+    summary = {
+        "common_prediction_dates": int(len(daily)),
+        "mean_score_rank_correlation": float(daily["score_rank_correlation_c1_vs_c10"].mean()) if len(daily) else np.nan,
+        "median_score_rank_correlation": float(daily["score_rank_correlation_c1_vs_c10"].median()) if len(daily) else np.nan,
+        "top5_comparable_dates": int(daily["top5_comparable"].sum()) if len(daily) else 0,
+        "mean_top5_overlap_count": float(daily["top5_overlap_count"].mean()) if len(daily) and daily["top5_overlap_count"].notna().any() else np.nan,
+        "mean_top5_jaccard": float(daily["top5_jaccard"].mean()) if len(daily) and daily["top5_jaccard"].notna().any() else np.nan,
+        "interpretation": "Descriptive sensitivity control only; C=1 is not a challenger and is not included in selector inputs or the confirmatory test family.",
+    }
+    return daily, summary
+
+
 def annual_summary(daily: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for year, g in daily.assign(year=daily["decision_date"].dt.year).groupby("year", sort=True):
@@ -305,7 +360,8 @@ def render_report(pred, folds, daily, proper, instrument, annual, inference, met
         "- Fixed ten-instrument pooled inter-class universe; H20 only.",
         "- Features: RS20_rank and RS60_rank; within-date ascending average percentile rank = (average_rank - 1) / 9.",
         "- Binary target: realized H20 top-five membership. Entire date excluded from fitting and proper scoring when fifth/sixth realized-return cutoff is tied.",
-        "- Pooled Logistic Regression with L2 penalty, C=10, common coefficients, fit_intercept=True, class_weight=None.",
+        "- Primary pooled Logistic Regression: L2 penalty, C=10, common coefficients, fit_intercept=True, class_weight=None.",
+        "- C=1 is run on identical folds as a descriptive regularization-sensitivity control only; it is not a challenger or Selector input.",
         "- StandardScaler fitted only on training rows.",
         "- Solver lbfgs; max_iter=1000; tol=1e-8. Convergence-warning folds emit no predictions.",
         "- Monthly expanding WF; at least five calendar years and 800 eligible training dates.",
@@ -330,12 +386,18 @@ def render_report(pred, folds, daily, proper, instrument, annual, inference, met
         md_table(inference[["metric_label", "n", "mean", "ci95_low", "ci95_high",
                             "p_one_sided", "minimum_coverage_pass", "holm_status"]]), "",
         "Inference: circular moving-block bootstrap over the complete canonical decision calendar; block=40 calendar days; 9,999 repetitions; seed base=20261215. Holm family size is four (LogReg/Ridge x Rank IC/Top5-All). Adjustment is pending Ridge results; p-values here are interim and unadjusted.", "",
+        "### C=1 regularization sensitivity control", "",
+        f"- Dates with both configurations: {meta['sensitivity']['common_prediction_dates']:,}.",
+        f"- Mean / median cross-sectional score-rank correlation (C=1 vs C=10): {meta['sensitivity']['mean_score_rank_correlation']:.6g} / {meta['sensitivity']['median_score_rank_correlation']:.6g}.",
+        f"- Dates with unique Top-5 cutoffs for both: {meta['sensitivity']['top5_comparable_dates']:,}.",
+        f"- Mean Top-5 overlap / Jaccard: {meta['sensitivity']['mean_top5_overlap_count']:.6g} / {meta['sensitivity']['mean_top5_jaccard']:.6g}.",
+        "- Descriptive sensitivity only; not a second candidate or an extra confirmatory test.", "",
         "### Annual diagnostics", "", md_table(annual), "",
         "### Instrument selection diagnostics", "", md_table(instrument), "",
         "## Interpretation boundary", "",
         "This is an OOS model-component evaluation, not an untouched holdout, portfolio backtest or executable P&L. Advancement requires positive paired improvement in both Rank IC and Top5-All, lower bounds of both two-sided 95% CIs above zero, Holm-adjusted one-sided p<0.05 across the full four-test family after Ridge is run, and no severe temporal/class/instrument instability.", "",
         "No Sharpe, Sortino, CAGR, MDD, equity curve, turnover, sizing, execution costs or portfolio weights are calculated.", "",
-        "Files: feature_target_panel.csv, oos_predictions.csv, daily_metrics.csv, fold_diagnostics.csv, annual_metrics.csv, instrument_diagnostics.csv, inference.csv, proper_scoring.json, run_metadata.json.", "",
+        "Files: feature_target_panel.csv, oos_predictions.csv, daily_metrics.csv, fold_diagnostics.csv, annual_metrics.csv, instrument_diagnostics.csv, sensitivity_daily.csv, sensitivity_summary.json, inference.csv, proper_scoring.json, run_metadata.json.", "",
         "Committing code does not imply local tests or SQLite execution have run.", ""
     ])
 
@@ -351,6 +413,7 @@ def run(input_db=DEFAULT_DB, decision_panel_db=DEFAULT_DECISION_DB, output_dir=D
     panel = build_model_panel(raw)
     pred, folds = run_walk_forward(panel)
     daily, proper, instrument = evaluate(pred)
+    sensitivity_daily, sensitivity = sensitivity_diagnostics(pred)
     inference = paired_inference(daily, pd.DatetimeIndex(pd.to_datetime(decision_dates)), repetitions)
     annual = annual_summary(daily)
     pred_valid = pred.loc[pred["score_logreg"].notna()]
@@ -361,6 +424,7 @@ def run(input_db=DEFAULT_DB, decision_panel_db=DEFAULT_DECISION_DB, output_dir=D
         "decision_calendar_n": len(decision_dates), "eligible_dates": int(panel["decision_date"].nunique()),
         "fold_count": len(folds), "successful_folds": int(folds["status"].eq("OK").sum()),
         "prediction_dates": int(pred_valid["decision_date"].nunique()), "prediction_rows": len(pred_valid),
+        "sensitivity": sensitivity,
         "rank_ic_common_dates": int(daily["rank_ic_delta"].count()),
         "top5_common_dates": int(daily["top5_all_delta"].count()),
         "features": list(FEATURES), "rank_formula": "(average_rank - 1) / 9",
@@ -381,6 +445,8 @@ def run(input_db=DEFAULT_DB, decision_panel_db=DEFAULT_DECISION_DB, output_dir=D
     folds.to_csv(output_dir / "fold_diagnostics.csv", index=False)
     annual.to_csv(output_dir / "annual_metrics.csv", index=False)
     instrument.to_csv(output_dir / "instrument_diagnostics.csv", index=False)
+    sensitivity_daily.to_csv(output_dir / "sensitivity_daily.csv", index=False)
+    (output_dir / "sensitivity_summary.json").write_text(json.dumps(sensitivity, indent=2), encoding="utf-8")
     inference.to_csv(output_dir / "inference.csv", index=False)
     (output_dir / "proper_scoring.json").write_text(json.dumps(proper, indent=2), encoding="utf-8")
     (output_dir / "run_metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
