@@ -66,8 +66,8 @@ Historical OOS monitor:
 | `HEALTHY` | Full paired OOS coverage across wf1–wf4 and final_lockbox is present; recent comparison does not trigger the frozen underperformance warning. |
 | `DEGRADED` | Complete paired OOS coverage shows Ridge no better than RS in both trailing 63- and 126-date windows. |
 | `STALE` | Complete OOS history exists, but its latest paired date is more than 365 calendar days old. |
-| `INCOMPLETE` | One or more required OOS folds are absent from the paired Ridge/RS evidence. This is not a complete historical evidence package. |
-| `UNAVAILABLE` | No valid paired comparison, invalid schema, duplicate keys or insufficient observations. |
+| `INCOMPLETE` | One or more required OOS folds are absent, or fewer than 63 paired dates are available. This is not a complete historical evidence package. |
+| `UNAVAILABLE` | No valid paired comparison, invalid schema, duplicate model keys or overlapping fold dates. |
 
 The historical monitor uses all five Stage 3 evaluation folds: wf1–wf4 plus final_lockbox. The lockbox is included to complete historical coverage, **not** to claim untouched independent confirmation: its period was already inspected in the Stage 3 baseline review. It must remain labelled as previously inspected in reports and downstream portfolio reasoning.
 
