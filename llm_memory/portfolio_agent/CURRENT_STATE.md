@@ -8,7 +8,7 @@
 - Глобальный режим: -1.
 - Российский локальный режим: -1.
 - Макро: стагнация, риск рецессии, инфляционная инерция, жёсткие денежные условия, геополитические и инфраструктурные риски.
-- Максимальная моделируемая просадка по ограничению владельца: 15%. Это потолок, не цель.
+- Допустимая моделируемая MDD определяется динамически по инвестиционному режиму. Границы: −15% при абсолютном негативе и −30% при абсолютном позитиве. 15% не является фиксированным максимумом или постоянным target; PM обязан оценивать степень позитива/негатива режима и обосновывать выбранную точку внутри диапазона. Моделируемая MDD не гарантирует фактическую просадку.
 - В негативном локальном режиме новые покупки требуют сильного подтверждения. Относительная сила не означает положительную абсолютную доходность.
 
 Это последняя сохранённая оценка, а не текущая котировка. Обновлять только при появлении новой информации.
@@ -31,7 +31,7 @@
 | Активные ОФЗ | 0.0% |
 | SBMM / денежный резерв | 82.5% по целевой конструкции |
 
-Это цели, не подтверждённые фактические позиции. Владелец предлагал YDEX 7.5%, T 5%, BAZA 2.5%; PM и консенсус оставили их ниже. Полная история расхождений — в накопительном документе.
+Это принятая владельцем рабочая allocation, считающаяся исполненным рабочим состоянием после сообщения «принято в работу»; брокерская сверка для этого статуса не требуется. Это не утверждение о наличии брокерского подтверждения. Владелец предлагал YDEX 7.5%, T 5%, BAZA 2.5%; PM и консенсус оставили их ниже. Полная история расхождений — в накопительном документе.
 
 Было решено закрыть POSI и ROSN futures перед выходными; SIBN ранее отмечался закрытым. Исполнение и текущее состояние контрактов не подтверждены. Не считать их закрытыми без брокерского подтверждения.
 
@@ -142,7 +142,7 @@ Current report HEALTHY, 50/50 adjusted-price PIT names valid, 49 complete model 
 - No new futures. Existing POSI/ROSN/SIBN futures status remains unverified; reconcile broker ledger. If any remain open, do not add and close/reduce in line with previously approved exit instructions unless an explicitly re-underwritten risk decision says otherwise.
 
 ### Accepted allocation for execution — working implemented state (2026-12-14)
-Last reported weights: SBER 7.5%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; BAZA 0%; SBLB 2.5%; SBMM 82.5%. Accepted target: SBER 5.0%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; BAZA 0%; SBLB 0%; SBMM 87.5%; new futures risk 0%. Sum 100%. Changes: SBER -2.5 pp, SBLB -2.5 pp, SBMM +5.0 pp; other listed weights unchanged. Treat accepted allocation as implemented working state, not a pending proposal; no broker confirmation request unless owner reports a deviation. Total equity allocation 12.5%, cash-management sleeve 87.5%. This allocation is below the 15% lower-reference risk target in exposure terms, but actual modeled MDD cannot be certified without NAV series, stress covariance, actual holdings and execution data. Under a deliberately extreme 100%-loss-on-equities stress, the 12.5% equity sleeve alone contributes -12.5% NAV before cash/fees/other instruments; this is a bound scenario, not expected MDD.
+Last reported weights: SBER 7.5%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; BAZA 0%; SBLB 2.5%; SBMM 82.5%. Accepted target: SBER 5.0%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; BAZA 0%; SBLB 0%; SBMM 87.5%; new futures risk 0%. Sum 100%. Changes: SBER -2.5 pp, SBLB -2.5 pp, SBMM +5.0 pp; other listed weights unchanged. Treat accepted allocation as implemented working state, not a pending proposal; no broker confirmation request unless owner reports a deviation. Total equity allocation 12.5%, cash-management sleeve 87.5%. This allocation has a 12.5% equity sleeve, but exposure weight is not a substitute for the regime-dependent modeled-MDD target. The target must be set from the current investment-regime assessment within the approved −15% to −30% boundary; actual modeled MDD cannot be certified without NAV series, stress covariance, current holdings and execution data. Under a deliberately extreme 100%-loss-on-equities stress, the 12.5% equity sleeve alone contributes -12.5% NAV before cash/fees/other instruments; this is a bound scenario, not expected MDD.
 
 ### Invalidation / triggers
 1. Local regime reclassify only after more than a single session: sustained index/price breadth recovery, oil stabilization, and improving rate/inflation evidence; not merely geopolitical headlines.
