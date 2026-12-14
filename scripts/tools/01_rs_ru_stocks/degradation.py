@@ -93,6 +93,12 @@ def _historical_oos_monitor(metrics_path: Path, as_of_date: pd.Timestamp) -> dic
             "evidence_status": "INCOMPLETE",
             "reason": "No paired Target B / H20 / Ridge vs RS OOS dates found.",
         }
+    if paired["formation_date"].duplicated(keep=False).any():
+        return {
+            "status": "UNAVAILABLE",
+            "evidence_status": "INCOMPLETE",
+            "reason": "The same formation date appears in multiple OOS folds; fold boundaries are not disjoint.",
+        }
 
     fold_coverage = {
         fold: int(paired["fold_id"].eq(fold).sum())
