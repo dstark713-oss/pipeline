@@ -132,7 +132,7 @@ This design does not authorize:
 - portfolio construction, sizing, execution or P&L evaluation;
 - reviving a killed branch by combining it with another signal.
 
-**Next step:** freeze the detailed confirmatory family and operational PIT/coverage rules, then implement the simple RS calculation and its OOS evaluation. No code or experiment is included in this commit.
+**Next step:** user runs the committed pooled inter-class RS tests and experiment; the resulting report is reviewed before assigning a gate status.
 
 
 ## 11. Implementation authorization and frozen pooled-RS run specification (2026-12-14)
@@ -163,7 +163,7 @@ The user approved implementation of the **inter-class pooled RS branch**. This r
 - One-sided positive-effect p-values use the bootstrap distribution recentered at the observed mean under the zero-effect null; report two-sided percentile 95% confidence intervals.
 - Confirmatory family: three RS20 metrics (Rank IC, Top5-All, Top5-Bottom5) × H5/H20 = six tests; Holm FWER correction, fixed family size 6.
 - Minimum inferential coverage: 800 valid date-level observations for each metric/horizon. Below this, that test is inconclusive, not a pass.
-- Primary decision requirements: H5 RS20 Rank IC and H5 Top5-All must each have at least 500 observations, positive mean, lower 95% CI above zero and Holm-adjusted one-sided p < .05. H20 is secondary and cannot rescue a failed H5 primary gate. Top5-Bottom5 is corroborating evidence, not a substitute for either primary gate.
+- Primary decision requirements: H5 RS20 Rank IC and H5 Top5-All must each have at least 800 observations, positive mean, lower 95% CI above zero and Holm-adjusted one-sided p < .05. H20 is secondary and cannot rescue a failed H5 primary gate. Top5-Bottom5 is corroborating evidence, not a substitute for either primary gate.
 - Annual metrics, RS60 Rank IC, tie rates, coverage and instrument exclusions are descriptive stability diagnostics. Report effect sizes in cumulative log-return units; no arbitrary minimum practical-effect cutoff is invented in this run.
 
 ### Why there is no walk-forward model fit
