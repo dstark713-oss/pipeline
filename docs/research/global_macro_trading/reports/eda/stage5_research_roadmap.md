@@ -145,3 +145,8 @@ Frozen design: `docs/research/global_macro_trading/reports/stage1_h1_relative_st
 - Proposed design: ARIMA(p,0,q), p/q≤1, train-fold AIC selection over four tiny specs, return series (not price), H5 primary/H20 secondary, expanding WF, comparison with zero, expanding mean and previously tested Momentum-20/LinReg-slope-60. Design file `stage1_h4_cnyrub_arima_design.md`; no run.
 - H1 pooled ML EDA pass supports restraint: initial feature pack only cross-sectional RS20_rank and RS60_rank from frozen H1 hypothesis/design. Strong |r|/r² ACF is volatility-state evidence, not justification as directional relative-return features; weak signed-return ACF does not justify RS5/raw-lag expansion. Logistic top-half classifier primary; Ridge continuous-rank challenger. Design `stage1_h1_pooled_ml_design.md`; no implementation/run.
 - Intra-class ML remains separate and deferred; no class-specific rescue model authorized.
+
+
+## 2026-12-14 — ARIMA CNY/RUB settings frozen
+
+User confirmed the omitted ARIMA test is restricted to CNY/RUB: expanding WF, monthly refit, five-year pretraining, H5/H20. Inference delegated to assistant and frozen in `stage1_h4_cnyrub_arima_design.md`: paired circular moving-block bootstrap, 20-origin blocks, 9,999 reps, fixed seed, Holm over ten comparisons (five baselines × two horizons). Random forecast baseline included but treated as sanity check; substantive edge must beat zero and expanding mean. Practical error effect reported as ΔMSE and relative reduction with CI, not an arbitrary absolute cutoff. Predictive time-series correlation >.02, adjusted p<.05, annual robustness allows isolated bad years but rejects clear monotonic deterioration. No implementation/run.
