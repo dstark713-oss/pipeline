@@ -147,7 +147,7 @@ The user approved implementation of the **inter-class pooled RS branch**. This r
 - Decision timestamps and feature/target alignment follow the canonical decision panel: decision at 00:05 UTC on date D; only observations dated strictly before D enter features.
 - PIT freshness: latest prior usable close must be no more than three calendar days old.
 - A date is eligible only when all ten instruments have valid RS20 features. Partial cross-sections are not used.
-- H5 and H20 are evaluated separately. For each horizon, all ten forward labels must be valid and remain inside the instrument's continuity segment. Commodity labels retain the existing vendor-continuous-series assumption.
+- H5 and H20 labels are read from the canonical decision panel's `forward_targets` table, with each target anchor cross-checked against the feature source close. Canonical simple returns are converted with log1p to cumulative log returns. All ten forward labels must be valid and remain inside the canonical continuity checks. Commodity labels retain the existing vendor-continuous-series assumption.
 - Daily decision dates are retained on the canonical calendar. If a market is closed, its latest prior close may remain eligible while age is at most three days; this is a genuine stale-as-of PIT state, not forward filling. The full date timeline is preserved in inference.
 - Top-5 is the five largest RS20 scores. A tie at the fifth/sixth RS cutoff excludes that date from Top5 spread metrics; ticker order is never used to break a tie. Rank IC remains calculable with average ranks.
 - Future top-half Hit Rate is descriptive and excludes dates tied at the fifth/sixth future-return cutoff.
