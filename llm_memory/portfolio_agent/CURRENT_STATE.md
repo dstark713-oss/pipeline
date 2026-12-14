@@ -1,6 +1,6 @@
 # Актуальное состояние портфельного мандата
 
-Последняя компиляция: 2026-12-12. Это рабочий снимок, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
+Последняя компиляция: 2026-12-14. Это рабочий снимок, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
 
 ## Режим и риск
 
@@ -117,3 +117,36 @@ Reward для сопоставимого интервала: PortfolioReturn - m
 ## Daily benchmark observation — 2026-12-14
 
 Owner-reported returns: portfolio +0.03%, SBMM +0.04%, SBMX +0.81%. Reward = portfolio − max(SBMM, SBMX) = −0.78 pp; relative to SBMM −0.01 pp, relative to SBMX −0.78 pp. Single-day observation only; no attribution without actual NAV weights, transactions and costs. Track whether quant-only BUY/ADD gate contributes to systematic participation lag across a meaningful sample; no policy change from this datapoint alone.
+
+
+## Autonomous PM cycle — 2026-12-14 (latest)
+
+### Portfolio source-of-truth qualification
+Latest explicitly reported portfolio snapshot found in conversation history is dated 2026-12-10: SBER 7.5%, TATN 5.0%, YDEX 2.5%, SBLB 2.5%, SBMM 82.5%. This sums to 100%; it is owner-reported, not broker-verified. The 2026-12-11 weights are subsequent target allocation, not confirmed executions. No later broker snapshot, transaction list, or futures/margin reconciliation was found. Do not claim these are confirmed current holdings as of 12/14.
+
+### Updated macro/market read (14 Dec)
+- Russia: key rate latest confirmed 14.0%; monthly official series showed Oct inflation 6.87% y/y. December CBR analyst survey revised 2026 inflation forecast to 7.4%, 2027 to 5.2%; 2027 average key-rate expectation 13.5%, GDP forecast 1.1%. This is not a benign easing backdrop; sticky inflation and weak growth imply restrictive policy.
+- Market price action: IMOEX fell 1.8% on 11 Dec to 2203.27; 14 Dec intraday it rebounded roughly 1.5% vs Friday, after late-Friday geopolitical optimism; analyst framed recovery as technical and conditional. Brent had fallen below $85 then bounced to ~$85.8. The intraday bounce is not enough to reclassify local regime.
+- Local long-horizon Grade -0.60, Sure-score 0.76; short-horizon Grade +0.12, Sure-score 0.42 (weak countertrend rebound, not regime confirmation). Global long Grade -0.20, Sure-score 0.56; global short Grade -0.10, Sure-score 0.48. Scores are PM judgment, not calibrated probabilities.
+
+### Quant refresh 2026-12-14
+Current report HEALTHY, 50/50 adjusted-price PIT names valid, 49 complete model candidates. RS 240/60: TATN #1, SIBN #2, CNRU #3, FESH #4, FLOT #5, DOMRF #6, LKOH #7, POSI #8, HEAD #9, SBER #10. Ridge Target B/H20: TATN #1, SIBN #2, YDEX #3, ROSN #4, LKOH #5, MOEX #6, SBER #7, POSI #8, DOMRF #9, NVTK #10. Ridge version ridge-b-h20-8d01fda5c72a; 150,562 training rows; last matured label 2026-12-13. Historical OOS monitor remains STALE (last 2024-10-10, 795 calendar days old), so healthy current fit/data is not fresh proof of current predictive edge. Quant scores are ranks, not return forecasts.
+
+### Compilation and decision
+- BUY/ADD gate: TATN and SBER appear in both selector TOP10s; YDEX is Ridge #3 but absent RS. These pass the necessary quant gate, not the sufficient decision test. T and OZPH are absent from both current TOP10s and cannot be initiated/increased under the approved rule.
+- TATN: strongest concordant signal, but already 5% in latest reported snapshot; HOLD 5%, no chase/add in negative local regime.
+- YDEX: Ridge #3 provides gate; RS absence and stale OOS evidence lower confidence; HOLD 2.5%, no add.
+- SBER: dual-selector signal, but RS #10 and Ridge #7 are only mid/low TOP10 placements; trim latest reported 7.5% toward 5% target, not add.
+- T / OZPH: no quant gate, target weight 0% for now. Previous consensus weights 2.5% each are superseded by this quant-gated allocation; no new purchases.
+- SBLB: long-duration OFZ fund, not cash substitute. With no durable local regime improvement, 2.5% reported position is REDUCE to 0%; do not treat one-day equity rebound as an OFZ trigger. Redirect to SBMM.
+- No new futures. Existing POSI/ROSN/SIBN futures status remains unverified; reconcile broker ledger. If any remain open, do not add and close/reduce in line with previously approved exit instructions unless an explicitly re-underwritten risk decision says otherwise.
+
+### Latest PM target (not execution)
+SBER 5.0%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; BAZA 0%; SBLB 0%; SBMM 87.5%; futures 0% new risk. Total risk-bearing equity allocation 12.5%, cash-management sleeve 87.5%. Against latest reported 12/10 snapshot: SBER -2.5 pp, SBLB -2.5 pp, other equity weights unchanged; +5 pp cash reserve. This allocation is below the 15% lower-reference risk target in exposure terms, but actual modeled MDD cannot be certified without NAV series, stress covariance, actual holdings and execution data. Under a deliberately extreme 100%-loss-on-equities stress, the 12.5% equity sleeve alone contributes -12.5% NAV before cash/fees/other instruments; this is a bound scenario, not expected MDD.
+
+### Invalidation / triggers
+1. Local regime reclassify only after more than a single session: sustained index/price breadth recovery, oil stabilization, and improving rate/inflation evidence; not merely geopolitical headlines.
+2. Add T/YDEX/OZPH or other names only after current quant output includes an eligible signal and full risk/valuation compilation passes.
+3. Reconsider SBLB only with credible disinflation/CB easing trajectory and long-bond risk premium improvement; current survey revisions argue against rushing.
+4. Quant OOS monitor becoming current is required to raise confidence in Ridge-derived exposure, not to retroactively invalidate today's signal.
+5. No claims of actual rebalancing until owner executes and broker weights are supplied.
