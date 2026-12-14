@@ -358,3 +358,6 @@ Local tests and SQLite experiment have NOT been run by the assistant. Runtime re
 
 
 Pre-run inference geometry correction: the panel is a daily calendar but H20 represents 20 usable market observations. To avoid a bootstrap block shorter than the calendar span of overlapping H20 labels, the block length was increased from 20 to 40 calendar days before any local run/results. Minimum inferential coverage was raised from 500 to 800 valid dates (20 nominal blocks). This is a prospective design correction, not result-driven tuning. Current code constants are authoritative.
+
+
+Implementation detail: forward labels are read from the canonical decision panel's \`forward_targets\` table rather than reconstructed independently. The code converts canonical simple returns to cumulative log returns with log1p and verifies each target start anchor equals the feature's prior source close. This preserves the panel's masked-row and continuity checks.
