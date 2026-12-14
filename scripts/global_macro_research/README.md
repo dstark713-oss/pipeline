@@ -160,7 +160,7 @@ Run the full preregistered experiment:
 
     python -m scripts.global_macro_research.h4_arima_cnyrub
 
-Runtime dependency: statsmodels (ARIMA API). Install it in the active research environment if it is not already present: pip install statsmodels. The script reads only CNYRUB_TOM from the existing processed SQLite database in read-only mode and uses the canonical decision-panel calendar. It does not rebuild data or rerun EDA. ARIMA is fit to TOM log returns (d=0), with monthly expanding refits and a five-year minimum training history. AIC selects only among the four frozen ARIMA(p,0,q) candidates with p/q <= 1. Parameters remain fixed between monthly refits while the state-space filter is updated with newly observed returns.
+Runtime dependency: statsmodels (ARIMA API). Install it in the active research environment if it is not already present: pip install statsmodels. The script reads only CNYRUB_TOM from the existing processed SQLite database in read-only mode and uses the canonical decision-panel calendar. It does not rebuild data or rerun EDA. ARIMA is fit to TOM log returns (d=0), with monthly expanding refits and a at least five calendar years and 1,260 usable daily returns before the first OOS forecast. AIC selects only among the four frozen ARIMA(p,0,q) candidates with p/q <= 1. Parameters remain fixed between monthly refits while the state-space filter is updated with newly observed returns.
 
 The comparison uses matched OOS dates against zero, expanding historical mean, the already implemented H4-A Momentum-20 and LinReg-slope-60 forecasts, and a train-only random forecast distribution. The random comparator estimates expected squared loss from 1,000 draws per origin; beating it alone is not evidence of survival.
 
