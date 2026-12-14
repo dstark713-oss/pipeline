@@ -142,6 +142,8 @@ Commit sequence:
 - Wire class diagnostics into report: 17d7359.
 - Extend tests for class diagnostics: 825f086.
 - Freeze approved design: 12739d1.
-- Add README run instructions: cf1d1d1; list class diagnostics output: see latest README commit.
+- Record exact bootstrap seeds in metadata: 3faf85f.
+- Align design status with committed implementation: 1e08be4.
+- README run instructions and class diagnostics output: 644aa8d.
 
 Runtime status: assistant has not run local tests or the user's SQLite experiment. Do not treat commits as runtime verification.
