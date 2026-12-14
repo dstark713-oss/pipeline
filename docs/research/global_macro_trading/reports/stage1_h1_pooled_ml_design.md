@@ -99,8 +99,9 @@ Ridge is a continuous-rank formulation, not a binary classifier. Its standalone 
 - Keep all ten instruments from a decision date in the same fold. Never split one cross-section across train and OOS.
 - All scaling, target standardization and model fitting are train-only. No full-sample transformation or OOS tuning.
 - LogReg training excludes ambiguous top-five label dates. Ridge training uses continuous percentile targets and retains dates with tied returns using average ranks.
-- For model-to-model evaluation, retain only dates with valid predictions from all three candidates and valid canonical H20 targets. Publish the exact common-date count and date range. Do not silently substitute each model's own larger sample.
-- The common comparison set must be fixed before inference. If the intersection is unexpectedly small, report the limitation; do not relax the eligibility rules after seeing performance.
+- For model-to-model evaluation, retain only dates with valid predictions from all three candidates and valid canonical H20 targets. Publish the exact common prediction-date count and date range. Do not silently substitute each model's own larger sample.
+- Rank IC uses the common prediction-date set. For Top5-All and Top5-Bottom5, form a second common set: a date is retained only if **all three candidates** have a unique fifth/sixth score cutoff. If any candidate has a cutoff tie, exclude that date from the Top-5 comparison for every candidate. This prevents candidate-specific tie coverage from changing the paired sample.
+- Freeze each metric's common date set before inference. If an intersection is unexpectedly small, report the limitation; do not relax eligibility rules after seeing performance.
 
 ## 8. Date-level evaluation metrics
 
@@ -134,7 +135,7 @@ The main comparison is paired and date-matched: each ML candidate is compared wi
 - Block length: 40 calendar days, matching the frozen simple-RS inference convention and respecting the overlapping H20 labels.
 - Repetitions: 9,999.
 - Fixed seed base: 20261215; record the exact seed and run metadata.
-- Estimate paired date-level differences: ML metric minus simple-RS20 metric.
+- Estimate paired date-level differences on the metric-specific common date set: ML metric minus simple-RS20 metric. Each candidate's paired comparison uses exactly the same dates for that metric.
 - Report mean paired difference and two-sided percentile 95% confidence interval.
 - Confirmatory family: two ML challengers (LogReg, Ridge) × two primary incremental metrics (Rank IC, Top5-All) = four one-sided positive-increment tests; Holm FWER correction, fixed family size four.
 - Top5-Bottom5 is corroborating, not a substitute for either primary incremental metric.
