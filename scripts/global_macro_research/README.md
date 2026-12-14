@@ -215,7 +215,7 @@ Run the full frozen experiment:
 
 The run uses the canonical processed SQLite and decision-panel SQLite in read-only mode. Forward labels are taken directly from the canonical `forward_targets` table and converted from simple to cumulative log returns with log1p; target anchors are checked against the feature source close. It evaluates the fixed ten-instrument inter-class pool. RS20 is primary; RS60 is descriptive only. PIT freshness is capped at three calendar days and every evaluated date must contain all ten valid features and all ten valid forward targets for the horizon. H5 is primary; H20 is secondary. Top-5 cutoff ties are excluded from Top5 spread metrics rather than broken by ticker order.
 
-Inference uses date-level Rank IC, Top5-All and Top5-Bottom5 metrics, circular moving-block bootstrap over the complete decision calendar (block 40 calendar days, 9,999 repetitions, fixed seed), and Holm correction over the fixed six-test family. Minimum inferential coverage is 800 dates per metric/horizon. This is a deterministic ranking-rule test, not a fitted model or portfolio backtest.
+Inference uses date-level Rank IC, Top5-All and Top5-Bottom5 metrics, circular moving-block bootstrap over the complete decision calendar (block 40 calendar days, 9,999 repetitions, fixed seed), and Holm correction over the fixed six-test family. Minimum inferential coverage is 800 dates per metric/horizon. This is a deterministic historical forward-origin ranking test, not a separately reserved untouched holdout, fitted model or portfolio backtest. The six-test Holm family does not correct for all prior hypothesis selection in the wider research program.
 
 Local outputs:
 - data/gm_dataset/h1_pooled_rs/feature_target_panel.csv
