@@ -11,7 +11,8 @@ import pandas as pd
 from scipy.stats import kendalltau
 from statsmodels.tsa.arima.model import ARIMA
 
-from .h4_common import load_h4_inputs
+from .h4_common import (build_feature_target_panel, load_h4_inputs, walk_forward as trend_walk_forward)
+from . import h4_linreg_slope, h4_momentum
 from .volatility.data import DEFAULT_DB, DEFAULT_DECISION_DB
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -286,6 +287,7 @@ def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
                 target_end = row[f"target_end_h{h}"]
                 hist = panel.loc[
                     panel.decision_date.lt(row.decision_date)
+                    & panel.continuity_segment.eq(segment)
                     & panel[f"target_end_h{h}"].notna()
                     & panel[f"target_end_h{h}"].lt(row.decision_date),
                     f"actual_h{h}",
@@ -321,8 +323,13 @@ def summarize(predictions: pd.DataFrame, repetitions: int = BOOTSTRAP_REPETITION
     metric_rows, annual_rows, paired_rows, ic_rows = [], [], [], []
     for h in HORIZONS:
         g = predictions.loc[predictions.horizon.eq(h)].sort_values("decision_date").copy()
-        for name, col in (("arima", "forecast_arima"), ("zero", "forecast_zero"),
-                          ("expanding_mean", "forecast_expanding_mean")):
+        forecast_specs = [
+            ("arima", "forecast_arima"), ("zero", "forecast_zero"),
+            ("expanding_mean", "forecast_expanding_mean"),
+            ("momentum20", "forecast_momentum20"),
+            ("linreg_slope60", "forecast_linreg_slope60"),
+        ]
+        for name, col in forecast_specs:
             ok = np.isfinite(g.actual.to_numpy(float)) & np.isfinite(g[col].to_numpy(float))
             y, p = g.loc[ok, "actual"].to_numpy(float), g.loc[ok, col].to_numpy(float)
             mse = float(np.mean((y - p) ** 2)) if len(y) else np.nan
@@ -337,13 +344,17 @@ def summarize(predictions: pd.DataFrame, repetitions: int = BOOTSTRAP_REPETITION
                                    seed=BOOTSTRAP_SEED + h + 900)
         ic_rows.append({"horizon": h, **ic})
 
-        for baseline in ("zero", "expanding_mean", "random"):
-            if baseline == "zero":
-                base_loss = np.square(g.actual.to_numpy(float) - g.forecast_zero.to_numpy(float))
-            elif baseline == "expanding_mean":
-                base_loss = np.square(g.actual.to_numpy(float) - g.forecast_expanding_mean.to_numpy(float))
-            else:
+        for baseline in ("zero", "expanding_mean", "momentum20", "linreg_slope60", "random"):
+            if baseline == "random":
                 base_loss = g.random_expected_squared_error.to_numpy(float)
+            else:
+                base_col = {
+                    "zero": "forecast_zero",
+                    "expanding_mean": "forecast_expanding_mean",
+                    "momentum20": "forecast_momentum20",
+                    "linreg_slope60": "forecast_linreg_slope60",
+                }[baseline]
+                base_loss = np.square(g.actual.to_numpy(float) - g[base_col].to_numpy(float))
             arima_loss = np.square(g.actual.to_numpy(float) - g.forecast_arima.to_numpy(float))
             delta = arima_loss - base_loss
             delta[~(np.isfinite(arima_loss) & np.isfinite(base_loss))] = np.nan
@@ -360,7 +371,9 @@ def summarize(predictions: pd.DataFrame, repetitions: int = BOOTSTRAP_REPETITION
         for year, yg in dated.groupby("year"):
             valid_actual = np.isfinite(yg.actual.to_numpy(float))
             for name, col in (("arima", "forecast_arima"), ("zero", "forecast_zero"),
-                              ("expanding_mean", "forecast_expanding_mean")):
+                              ("expanding_mean", "forecast_expanding_mean"),
+                              ("momentum20", "forecast_momentum20"),
+                              ("linreg_slope60", "forecast_linreg_slope60")):
                 mask = valid_actual & np.isfinite(yg[col].to_numpy(float))
                 yy, pp = yg.loc[mask, "actual"].to_numpy(float), yg.loc[mask, col].to_numpy(float)
                 mm = float(np.mean((yy - pp) ** 2)) if len(yy) else np.nan
@@ -431,7 +444,7 @@ def write_report(path: Path, predictions: pd.DataFrame, fits: pd.DataFrame,
         "- At each monthly refit, AIC selects only among ARIMA(0,0,0), (1,0,0), (0,0,1), (1,0,1), each with a mean; selection uses training data only.",
         "- Parameters remain fixed between monthly refits; state-space filter is updated with newly observed returns without parameter refitting.",
         "- H5 and H20 cumulative-return forecasts; targets cannot cross continuity breaks.",
-        "- Baselines: zero, expanding historical mean, Momentum-20, LinReg-slope-60 and train-only random forecast distribution.",
+        "- Baselines: zero, expanding historical mean, previously frozen H4-A Momentum-20 and LinReg-slope-60 OOS forecasts (matched by date), plus train-only random forecast distribution.",
         f"- Random baseline: {RANDOM_DRAWS} train-only empirical draws per origin; paired loss uses expected squared error across draws.",
         f"- Paired circular moving-block bootstrap: block={BOOTSTRAP_BLOCK}, repetitions={repetitions}, seed={BOOTSTRAP_SEED}; Holm family=10 (5 baselines × 2 horizons).",
         "- Predictive IC is time-series Pearson correlation, not cross-sectional Rank IC. Annual ICIR is descriptive only.",
@@ -477,7 +490,9 @@ def write_report(path: Path, predictions: pd.DataFrame, fits: pd.DataFrame,
               "",
               "- AIC selects among the registered candidate family; it is not evidence of OOS predictive skill.",
               "- Random baseline is a diagnostic floor. Beating random alone is not survival.",
+              "- Survival gate: Holm-adjusted p<0.05 against zero and expanding-mean baselines; predictive IC point estimate >0.02 with block-bootstrap p<0.05; practical error effect judged by relative MSE reduction and its confidence interval, without an arbitrary absolute MSE cutoff.",
               "- A statistically significant but negligible MSE gain is not a practically meaningful result; inspect relative MSE reduction and its interval.",
+              "- Annual isolated bad years are allowed; a persistent monotonic deterioration warning is shown separately and is not triggered by a single failed year.",
               "- Cross-sectional Rank IC/ICIR is not applicable to one univariate instrument. Annual ICIR is only a descriptive time-series summary.",
               "- The assistant did not run the local SQLite experiment. This report must be generated by the user's local run.",
               ""]
@@ -497,6 +512,21 @@ def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAUL
     panel = build_target_panel(series, decision_dates)
     predictions, fits = walk_forward(panel, series, min_pretrain, refit_every,
                                      random_draws, BOOTSTRAP_SEED)
+    # Reuse the already-tested H4-A implementations as matched OOS comparators.
+    trend_specs = [
+        (h4_momentum.FEATURE_NAME, h4_momentum.feature_value, "returns", "forecast_momentum20"),
+        (h4_linreg_slope.FEATURE_NAME, h4_linreg_slope.feature_value, "price", "forecast_linreg_slope60"),
+    ]
+    for feature_name, feature_fn, feature_kind, output_col in trend_specs:
+        trend_panel = build_feature_target_panel(
+            series, decision_dates, feature_name, feature_fn, feature_kind
+        )
+        trend_oos = trend_walk_forward(trend_panel, feature_name, min_train_rows=756)
+        comparator = trend_oos[["horizon", "decision_date", "forecast_model"]].rename(
+            columns={"forecast_model": output_col}
+        )
+        predictions = predictions.merge(comparator, on=["horizon", "decision_date"],
+                                         how="left", validate="one_to_one")
     metrics, annual, paired, ic = summarize(predictions, bootstrap_repetitions)
     robustness = annual_robustness(annual)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -525,6 +555,7 @@ def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAUL
         "monthly_fit_rows": int(len(fits)),
         "monthly_fit_successes": int(fits.status.eq("FITTED").sum()),
         "monthly_fit_failures": int((~fits.status.eq("FITTED")).sum()),
+        "matched_trend_comparators": ["Momentum-20", "LinReg-slope-60"],
         "elapsed_seconds": round(time.perf_counter() - started, 3),
         "note": "User-local SQLite execution required; code commit does not imply runtime verification."
     }
