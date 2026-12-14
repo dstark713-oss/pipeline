@@ -161,7 +161,7 @@ A correction is in branch `fix/rs-ru-stocks-full-oos-monitor`:
 - pair Ridge and frozen RS by both fold and formation date;
 - report per-fold paired coverage and explicit evidence completeness;
 - keep current signal health separate from research-evidence completeness;
-- require Portfolio PM to withhold full Ridge evidence credit unless `research_evidence_status=COMPLETE` and the OOS monitor is HEALTHY;
+- require Portfolio PM to withhold full historical Ridge monitoring credit unless `research_evidence_status=COMPLETE` and the OOS monitor is HEALTHY;
 - label final_lockbox as previously inspected, not untouched independent confirmation.
 
 Status: code/documentation changes committed to the branch; local full-data execution and unit-test verification are still pending. Do not change the live Ridge grade or claim the monitor is fixed until the updated tests and full local run complete and the generated `latest.md` / `latest.json` are inspected.
