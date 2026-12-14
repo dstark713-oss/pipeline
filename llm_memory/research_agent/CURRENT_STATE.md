@@ -152,3 +152,8 @@ Runtime status: assistant has not run local tests or the user's SQLite experimen
 ### 2026-12-15 — pooled LogReg unit-test fixture correction
 
 User-run unit tests exposed an invalid synthetic fixture in test_rank_ic_retained_when_score_cutoff_tied: it supplied raw rank scores 0..9 to evaluate(), while evaluate() also calculates LogLoss/Brier and therefore correctly expects probability predictions in [0,1]. Production predictions come from predict_proba and were not implicated by this traceback. The fixture now uses probabilities in [0,1] while preserving an exact tie at the predicted fifth/sixth score cutoff. Test fix commit: c370799a1cc54f5e64a552c27c28782fe19421d0. Awaiting user rerun; no local execution claimed.
+
+
+### 2026-12-15 — Second pooled LogReg test-fixture correction
+
+The first fixture correction still failed its intended assertion: the test did not reliably establish the exact score tie after panel construction/reordering. Replaced positional .loc mutation with an explicit instrument-ID-to-probability mapping, then added precondition assertions on the exact ASSET_IDS-ordered vector: cutoff_tie must be true and all values must lie in [0,1]. This isolates fixture construction from incidental DataFrame row order and directly verifies the condition the evaluator receives. Commit: bbffbfc963740c95d965a8db9ca28f8d1d7e80e6. Awaiting rerun; no local execution claimed.
