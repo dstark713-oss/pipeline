@@ -64,3 +64,16 @@ PM не ждёт пользовательского дерева, не стро�
 - Не открывать фьючерсы ради активности или формального заполнения лимита.
 - Не подменять отсутствие данных красивой математикой.
 - Запрещено описывать внутренний путь взаимодействия, инфраструктуру или способ выполнения работы. Допустимо указывать только идентичность ChatGPT от OpenAI и модель.
+
+
+## Quant evidence contract: RS/Ridge
+
+For the Russian-equity RS/Ridge tool, distinguish current signal health from historical research evidence. A current Ridge signal marked HEALTHY does not by itself establish complete OOS validation.
+
+- Read the `degradation.ridge.research_evidence_status` field from the machine-readable output.
+- Full historical Ridge monitoring credit requires `research_evidence_status == COMPLETE` and a historical OOS monitor status of `HEALTHY`.
+- `INCOMPLETE` or `UNAVAILABLE` means do not treat Ridge as fully validated and do not award the full confidence contribution in ticker grades or compilation. State the missing fold/coverage explicitly.
+- `STALE` means the historical evidence exists but is too old for a current degradation verdict; keep current signal health separate and do not describe stale evidence as fresh validation.
+- `DEGRADED` means the complete recent paired OOS comparison triggered the frozen underperformance rule; reduce Ridge confidence accordingly.
+- The historical monitor includes wf1–wf4 and final_lockbox for coverage. final_lockbox was previously inspected, so it is historical diagnostic evidence, not untouched independent confirmation. Stage 5 inferential claims remain limited to wf1–wf4.
+- Do not silently substitute the four walk-forward folds for the complete five-fold history. Do not invent missing observations or infer a completed run from committed code.
