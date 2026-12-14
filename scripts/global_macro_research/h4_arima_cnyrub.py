@@ -228,8 +228,15 @@ def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
         segment = int(first_origin.continuity_segment)
         first_source_idx = int(first_origin.source_index)
         segment_mask = (series.segments[:first_source_idx + 1] == segment)
-        segment_returns = series.returns[:first_source_idx + 1][segment_mask]
-        segment_returns = segment_returns[np.isfinite(segment_returns)]
+        raw_segment_returns = series.returns[:first_source_idx + 1][segment_mask]
+        # The first close in a continuity segment has no preceding return; any later
+        # missing return is not silently removed because that would bridge a gap.
+        if len(raw_segment_returns) and not np.isfinite(raw_segment_returns[1:]).all():
+            raise RuntimeError(
+                f"Unexpected missing return inside continuity segment {segment}; "
+                "refusing to compress the ARIMA training timeline"
+            )
+        segment_returns = raw_segment_returns[np.isfinite(raw_segment_returns)]
         if len(segment_returns) < min_pretrain:
             fit_log.append({"fold_month": str(month), "status": "INSUFFICIENT_PRETRAIN",
                             "train_n": int(len(segment_returns)), "selected_p": np.nan,
