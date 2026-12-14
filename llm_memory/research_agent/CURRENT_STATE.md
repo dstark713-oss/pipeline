@@ -355,3 +355,6 @@ Frozen run:
 - No fitted model, portfolio construction or portfolio metrics.
 
 Local tests and SQLite experiment have NOT been run by the assistant. Runtime remains pending until user execution and report review. Human report target: \`docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_report.md\`.
+
+
+Pre-run inference geometry correction: the panel is a daily calendar but H20 represents 20 usable market observations. To avoid a bootstrap block shorter than the calendar span of overlapping H20 labels, the block length was increased from 20 to 40 calendar days before any local run/results. Minimum inferential coverage was raised from 500 to 800 valid dates (20 nominal blocks). This is a prospective design correction, not result-driven tuning. Current code constants are authoritative.
