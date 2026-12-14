@@ -137,3 +137,11 @@ Possible next diagnostic, pending approval: indicator-free autocorrelation of CN
 Пользователь согласовал отдельный дизайн H1 RS. Intra-class и Inter-class рассматриваются как самостоятельные ветви. Сначала проходит простой RS gate; H2 Ridge/Elastic Net challenger допускается только для ветви, которая пережила простой OOS-тест. Сырые корреляции между ветвями не являются достаточным правилом выбора: после независимых проверок требуется matched-OOS тест добавочной совместной ценности.
 
 Frozen design: `docs/research/global_macro_trading/reports/stage1_h1_relative_strength_design.md`. RS-20 — основной lookback, RS-60 — secondary; H5 — primary target horizon, H20 — secondary. Intra-class groups: equities (IMOEX, Nasdaq 100, S&P 500), crypto (BTC, ETH), commodities (Brent, Copper, Gold); RGBI и CNY/RUB — singleton. Inter-class ranking uses the full ten-instrument universe. Crypto's two-member rank is descriptive pairwise ordering only, not comparable to Rank IC for larger groups. No code, tests or local experiment were run in this commit.
+
+
+## 2026-12-14 — H4 ARIMA recovery and H1 pooled ML feature freeze proposal
+
+- User identified omitted ARIMA candidate in authorial H4 CNY/RUB. Stage-4 EDA reviewed: signed-return ACF is small (CNY/RUB max listed 0.0778 at lag 2), while absolute/squared-return dependence is materially stronger; prior conditional sign-randomization Ljung–Box sensitivity did not reject. ARIMA is a low-prior but legitimate, bounded forecast test, not supported by LB.
+- Proposed design: ARIMA(p,0,q), p/q≤1, train-fold AIC selection over four tiny specs, return series (not price), H5 primary/H20 secondary, expanding WF, comparison with zero, expanding mean and previously tested Momentum-20/LinReg-slope-60. Design file `stage1_h4_cnyrub_arima_design.md`; no run.
+- H1 pooled ML EDA pass supports restraint: initial feature pack only cross-sectional RS20_rank and RS60_rank from frozen H1 hypothesis/design. Strong |r|/r² ACF is volatility-state evidence, not justification as directional relative-return features; weak signed-return ACF does not justify RS5/raw-lag expansion. Logistic top-half classifier primary; Ridge continuous-rank challenger. Design `stage1_h1_pooled_ml_design.md`; no implementation/run.
+- Intra-class ML remains separate and deferred; no class-specific rescue model authorized.
