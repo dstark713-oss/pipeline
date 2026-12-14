@@ -87,4 +87,22 @@ This is a forecast of CNY/RUB expected return. Not volatility forecasting, risk 
 ## Frozen by user on 2026-12-14
 Expanding WF; monthly refit; five-year pretraining; H5/H20; block-bootstrap inference delegated to research architect; minimum practical effect judged from forecast error and confidence interval, without arbitrary absolute MSE threshold; predictive IC screen >0.02; p-value gate <0.05; random baseline required; annual stability allows isolated bad years but rejects clear monotonic deterioration.
 
-**No implementation, unit test, or local SQLite run has been performed by the assistant.**
+## Implementation and execution
+
+Implementation entry point: python -m scripts.global_macro_research.h4_arima_cnyrub
+
+Unit tests: python -m unittest scripts.global_macro_research.tests.test_h4_arima_cnyrub -v
+
+The implementation reuses the already-tested H4-A Momentum-20 and LinReg-slope-60 modules as matched OOS comparators. It adds a train-only empirical random forecast baseline (1,000 draws per origin; expected squared loss). The fixed MSE family is five baselines × two horizons = ten paired tests, with one-sided improvement p-values and Holm correction. Predictive time-series correlation is tested with a separate two-horizon Holm family. Annual ICIR is the descriptive mean/std ratio of annual predictive correlations; it is not cross-sectional ICIR.
+
+The bootstrap is a paired circular moving-block bootstrap over the complete ordered forecast-origin timeline. Missing forecasts remain masked in place rather than compressing time. Primary block length 20, 9,999 repetitions, fixed seed 20261214. The annual monotonic-degradation diagnostic uses Kendall tau of the annual ARIMA/best-of-zero-and-expanding-mean MSE ratio; it flags only a sustained positive trend (at least five annual observations and tau >= 0.6), not isolated bad years.
+
+Code:
+- scripts/global_macro_research/h4_arima_cnyrub.py
+- scripts/global_macro_research/tests/test_h4_arima_cnyrub.py
+
+Run outputs are local and are not committed by the experiment:
+- machine-readable: data/gm_dataset/h4_arima_cnyrub/
+- review report: docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_report.md
+
+Runtime status: code and synthetic unit tests are committed. The assistant has not run the local unit tests or the user's SQLite experiment. Commit presence is not runtime verification.
