@@ -367,20 +367,22 @@ def summarize(predictions: pd.DataFrame, repetitions: int = BOOTSTRAP_REPETITION
         dated = g.assign(year=pd.to_datetime(g.decision_date).dt.year)
         for year, yg in dated.groupby("year"):
             valid_actual = np.isfinite(yg.actual.to_numpy(float))
+            arima_valid = valid_actual & np.isfinite(yg.forecast_arima.to_numpy(float))
             for name, col in (("arima", "forecast_arima"), ("zero", "forecast_zero"),
                               ("expanding_mean", "forecast_expanding_mean"),
                               ("momentum20", "forecast_momentum20"),
                               ("linreg_slope60", "forecast_linreg_slope60")):
-                mask = valid_actual & np.isfinite(yg[col].to_numpy(float))
+                mask = arima_valid & np.isfinite(yg[col].to_numpy(float))
                 yy, pp = yg.loc[mask, "actual"].to_numpy(float), yg.loc[mask, col].to_numpy(float)
                 mm = float(np.mean((yy - pp) ** 2)) if len(yy) else np.nan
                 annual_rows.append({"horizon": h, "year": int(year), "forecast": name,
                                     "n": int(len(yy)), "mse": mm, "predictive_ic": _corr(yy, pp)})
             # Random baseline is expected loss, not a single random point forecast.
             rr = yg.random_expected_squared_error.to_numpy(float)
+            rr = rr[arima_valid & np.isfinite(rr)]
             annual_rows.append({"horizon": h, "year": int(year), "forecast": "random_expected",
-                                "n": int(np.isfinite(rr).sum()),
-                                "mse": float(np.nanmean(rr)) if np.isfinite(rr).any() else np.nan,
+                                "n": int(len(rr)),
+                                "mse": float(np.mean(rr)) if len(rr) else np.nan,
                                 "predictive_ic": np.nan})
     paired = pd.DataFrame(paired_rows)
     paired["holm_p_family10"] = holm(paired.p_one_sided.tolist(), family_size=10)
