@@ -51,9 +51,13 @@ class H1PooledLogRegTests(unittest.TestCase):
 
     def test_rank_ic_retained_when_score_cutoff_tied(self):
         panel = build_model_panel(self.raw(["2025-01-02"]))
-        panel["score_logreg"] = np.arange(10, dtype=float)
+        # evaluate() expects calibrated probability-scale predictions because
+        # it also computes LogLoss/Brier. Keep the 5th/6th score cutoff tied.
+        panel["score_logreg"] = np.linspace(0.05, 0.95, 10)
         panel["train_prevalence"] = 0.5
-        panel.loc[panel.instrument_id.eq(ASSET_IDS[5]), "score_logreg"] = 4.0
+        panel.loc[panel.instrument_id.eq(ASSET_IDS[5]), "score_logreg"] = panel.loc[
+            panel.instrument_id.eq(ASSET_IDS[4]), "score_logreg"
+        ].iloc[0]
         daily, proper, instrument, class_diagnostics = evaluate(panel)
         self.assertEqual(len(daily), 1)
         self.assertTrue(np.isfinite(daily.iloc[0].rank_ic_delta))
