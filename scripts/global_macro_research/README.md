@@ -144,15 +144,25 @@ The null assumes signs are exchangeable across dates within each segment, condit
 Implementation and tests are committed; local tests and the SQLite run have not been executed or observed by the assistant.
 
 
+## Stage 0 — rebuild processed dataset and canonical decision panel
+
+After a processing-rule change, rebuild both SQLite artifacts in this order. The raw source database is read-only; the processed and decision-panel databases are regenerated locally.
+
+    python -m unittest scripts.global_macro_research.tests.test_process_dataset -v
+    python -m scripts.global_macro_research.process_dataset
+    python -m scripts.global_macro_research.build_decision_panel
+
+The processing version is checked by downstream loaders. Do not run H4 experiments against a stale processed database or decision panel.
+
 ## User H4 — Stage 1, CNY/RUB ARIMA
 
 Frozen design: docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_design.md
 
 Pull latest code first:
 
-    git pull
+    git pull origin main
 
-Run unit tests:
+After rebuilding Stage 0 as described above, run ARIMA unit tests:
 
     python -m unittest scripts.global_macro_research.tests.test_h4_arima_cnyrub -v
 
