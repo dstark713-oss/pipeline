@@ -168,6 +168,48 @@ class ProcessDatasetTests(unittest.TestCase):
             self.assertEqual(jan5, ("USABLE", None, None, 1))
 
 
+    def test_official_moex_working_saturday_preserves_return_chain(self):
+        with tempfile.TemporaryDirectory() as temp:
+            raw_path = Path(temp) / "raw.sqlite"
+            out_path = Path(temp) / "processed.sqlite"
+            raw = sqlite3.connect(raw_path)
+            raw.executescript("""
+                CREATE TABLE instruments (
+                    instrument_id TEXT PRIMARY KEY, source TEXT, source_symbol TEXT,
+                    description TEXT, series_role TEXT, has_volume INTEGER
+                );
+                CREATE TABLE candles (
+                    instrument_id TEXT, timeframe TEXT, candle_time TEXT, candle_end TEXT,
+                    open REAL, high REAL, low REAL, close REAL, volume REAL, turnover REAL,
+                    is_partial INTEGER, source_payload TEXT, fetched_at_utc TEXT
+                );
+                INSERT INTO instruments VALUES
+                    ('CNYRUB_TOM','moex','CNYRUB_TOM','CNY/RUB TOM','price',0);
+                INSERT INTO candles VALUES
+                    ('CNYRUB_TOM','1d','2016-02-19','2016-02-19',100,105,95,100,1,NULL,0,'{}','now'),
+                    ('CNYRUB_TOM','1d','2016-02-20','2016-02-20',101,106,96,101,1,NULL,0,'{}','now'),
+                    ('CNYRUB_TOM','1d','2016-02-22','2016-02-22',102,107,97,102,1,NULL,0,'{}','now');
+            """)
+            raw.commit()
+            raw.close()
+
+            process(raw_path, out_path)
+
+            out = sqlite3.connect(out_path)
+            records = out.execute("""
+                SELECT observation_date, status, close_return_from_prev_observation,
+                       close_return_start_date, continuity_segment
+                FROM observations ORDER BY observation_date
+            """).fetchall()
+            out.close()
+            self.assertEqual([r[1] for r in records], ["USABLE", "USABLE", "USABLE"])
+            self.assertEqual([r[4] for r in records], [0, 0, 0])
+            self.assertIsNone(records[0][2])
+            self.assertEqual(records[1][3], "2016-02-19")
+            self.assertEqual(records[2][3], "2016-02-20")
+            self.assertAlmostEqual(records[1][2], 0.01)
+            self.assertAlmostEqual(records[2][2], 102 / 101 - 1)
+
     def test_volume_proxy_does_not_generate_close_returns(self):
         with tempfile.TemporaryDirectory() as temp:
             raw_path = Path(temp) / "raw.sqlite"
