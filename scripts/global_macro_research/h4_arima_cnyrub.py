@@ -18,7 +18,8 @@ from .volatility.data import DEFAULT_DB, DEFAULT_DECISION_DB
 ROOT = Path(__file__).resolve().parents[2]
 INSTRUMENT_ID = "CNYRUB_TOM"
 HORIZONS = (5, 20)
-MIN_PRETRAIN = 1260  # five nominal trading years
+MIN_PRETRAIN = 1260  # minimum usable daily returns
+MIN_PRETRAIN_YEARS = 5
 REFIT_EVERY = 21
 CANDIDATES = ((0, 0), (1, 0), (0, 1), (1, 1))
 BOOTSTRAP_BLOCK = 20
@@ -229,6 +230,7 @@ def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
         first_source_idx = int(first_origin.source_index)
         segment_mask = (series.segments[:first_source_idx + 1] == segment)
         raw_segment_returns = series.returns[:first_source_idx + 1][segment_mask]
+        raw_segment_dates = series.dates[:first_source_idx + 1][segment_mask]
         # The first close in a continuity segment has no preceding return; any later
         # missing return is not silently removed because that would bridge a gap.
         if len(raw_segment_returns) and not np.isfinite(raw_segment_returns[1:]).all():
@@ -236,11 +238,20 @@ def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
                 f"Unexpected missing return inside continuity segment {segment}; "
                 "refusing to compress the ARIMA training timeline"
             )
-        segment_returns = raw_segment_returns[np.isfinite(raw_segment_returns)]
-        if len(segment_returns) < min_pretrain:
+        valid_return_mask = np.isfinite(raw_segment_returns)
+        segment_returns = raw_segment_returns[valid_return_mask]
+        valid_return_dates = raw_segment_dates[valid_return_mask]
+        train_start_date = pd.Timestamp(valid_return_dates[0]) if len(valid_return_dates) else pd.NaT
+        train_end_date = pd.Timestamp(series.dates[first_source_idx])
+        five_year_cutoff = train_end_date - pd.DateOffset(years=MIN_PRETRAIN_YEARS)
+        train_span_days = int((train_end_date - train_start_date).days) if len(valid_return_dates) else 0
+        has_five_calendar_years = bool(len(valid_return_dates) and train_start_date <= five_year_cutoff)
+        if len(segment_returns) < min_pretrain or not has_five_calendar_years:
             fit_log.append({"fold_month": str(month), "status": "INSUFFICIENT_PRETRAIN",
-                            "train_n": int(len(segment_returns)), "selected_p": np.nan,
-                            "selected_q": np.nan, "fit_failures": 0, "candidate_attempts": 0})
+                            "train_n": int(len(segment_returns)), "train_start_date": str(train_start_date),
+                            "train_end_date": str(train_end_date), "train_span_days": train_span_days,
+                            "selected_p": np.nan, "selected_q": np.nan,
+                            "fit_failures": 0, "candidate_attempts": 0})
             for _, row in month_rows.iterrows():
                 for h in HORIZONS:
                     out.append(_empty_prediction(row, h, len(segment_returns), "insufficient_pretrain"))
@@ -250,6 +261,8 @@ def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
         fit_failures = sum(not c["converged"] for c in selection["candidates"])
         fit_log.append({"fold_month": str(month), "status": "FITTED" if fitted is not None else "FIT_FAILED",
                         "train_n": int(len(segment_returns)),
+                        "train_start_date": str(train_start_date), "train_end_date": str(train_end_date),
+                        "train_span_days": train_span_days,
                         "selected_p": selected_order[0] if selected_order else np.nan,
                         "selected_q": selected_order[1] if selected_order else np.nan,
                         "selected_aic": selection.get("selected_aic", np.nan),
