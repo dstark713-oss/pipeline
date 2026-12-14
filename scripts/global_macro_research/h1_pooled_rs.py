@@ -347,9 +347,37 @@ def annual_summary(daily: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _markdown_table(frame: pd.DataFrame, columns: list[str] | None = None) -> str:
+    table = frame if columns is None else frame[columns]
+    if table.empty:
+        return "_No rows._"
+    headers = [str(column) for column in table.columns]
+    def cell(value):
+        if pd.isna(value):
+            return ""
+        if isinstance(value, (float, np.floating)):
+            return f"{float(value):.6g}"
+        return str(value).replace("|", "\\|").replace("\\n", " ")
+    rows = [[cell(value) for value in row] for row in table.itertuples(index=False, name=None)]
+    widths = [max(len(headers[i]), *(len(row[i]) for row in rows)) for i in range(len(headers))]
+    header = "| " + " | ".join(headers[i].ljust(widths[i]) for i in range(len(headers))) + " |"
+    rule = "| " + " | ".join("-" * widths[i] for i in range(len(headers))) + " |"
+    body = ["| " + " | ".join(row[i].ljust(widths[i]) for i in range(len(headers))) + " |" for row in rows]
+    return "\\n".join([header, rule, *body])
+
+
 def render_report(panel: pd.DataFrame, daily: pd.DataFrame, coverage: pd.DataFrame,
                   annual: pd.DataFrame, inference: pd.DataFrame,
                   metadata: dict, repetitions: int) -> str:
+    exclusion_counts = (
+        panel.loc[~panel.feature_eligible, "feature_exclusion_reason"]
+        .replace("", "UNSPECIFIED").value_counts().rename_axis("reason")
+        .reset_index(name="rows")
+    )
+    tie_counts = daily.groupby("horizon").agg(
+        rs20_cutoff_tie_dates=("rs20_cutoff_tie", "sum"),
+        future_top_half_cutoff_tie_dates=("future_top_half_cutoff_tie", "sum"),
+    ).reset_index()
     lines = [
         "# H1 pooled simple Relative Strength — OOS ranking evaluation",
         "",
@@ -384,7 +412,15 @@ def render_report(panel: pd.DataFrame, daily: pd.DataFrame, coverage: pd.DataFra
         "",
         "### Complete target dates by horizon",
         "",
-        coverage.groupby(["horizon", "status"]).size().rename("dates").reset_index().to_markdown(index=False),
+        _markdown_table(coverage.groupby(["horizon", "status"]).size().rename("dates").reset_index()),
+        "",
+        "### Feature exclusions",
+        "",
+        _markdown_table(exclusion_counts),
+        "",
+        "### Tie diagnostics",
+        "",
+        _markdown_table(tie_counts),
         "",
         "### Exclusions and data assumptions",
         "",
@@ -395,16 +431,16 @@ def render_report(panel: pd.DataFrame, daily: pd.DataFrame, coverage: pd.DataFra
         "",
         "## Confirmatory inference",
         "",
-        inference[[
+        _markdown_table(inference[[
             "horizon", "metric_label", "n", "mean", "ci95_low", "ci95_high",
             "p_one_sided", "holm_p_family6", "gate_pass"
-        ]].to_markdown(index=False, floatfmt=".6g"),
+        ]]),
         "",
         "Gate pass requires all of: at least the frozen minimum date count, positive mean, lower 95% CI above zero, and Holm-adjusted one-sided p < .05. This is a deliberately strict statistical gate; practical effect size and temporal stability are assessed separately and are not inferred from significance alone.",
         "",
         "## Annual diagnostics",
         "",
-        annual.to_markdown(index=False, floatfmt=".6g") if not annual.empty else "No annual rows.",
+        _markdown_table(annual) if not annual.empty else "No annual rows.",
         "",
         "## Secondary diagnostics",
         "",
