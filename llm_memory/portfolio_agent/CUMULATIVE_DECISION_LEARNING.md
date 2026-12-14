@@ -184,3 +184,13 @@ PM target after this review: SBER 5%, TATN 5%, YDEX 2.5%, all other named equiti
 Decision: REDUCE SBER to 5%; REDUCE SBLB to 0%; HOLD TATN 5%; HOLD YDEX 2.5%; no BUY/ADD T or OZPH; no new futures; increase SBMM sleeve to 87.5% after execution. No orders were placed and no trade is claimed executed.
 
 Reopen regime only on sustained price/breadth recovery plus oil stabilization and macro confirmation; consider long OFZ only after credible disinflation/easing trajectory. Reopen any new ticker only when quant layer provides a fresh eligible signal and compilation/risk pass. Track whether conservative gate creates persistent benchmark lag over rolling comparable samples, but do not modify it from one day's Reward.
+
+
+## Process corrections approved by owner — 2026-12-14
+
+Owner accepted PM allocation and raised three process defects:
+1. Per-Ticker Grades must cover the **full union of current quantitative outputs** (all RS/Ridge/other selectors), not merely portfolio names or allocation shortlist. Include all unique signal tickers, ranks/scores and source membership; then include current holdings outside signal union as a separate no-current-signal group. PM must produce full long/short Grade+Sure for each relevant name and explicitly show coverage count. Quant-universe candidates cannot disappear silently during compilation.
+2. **Accepted allocation is operationally treated as executed.** Owner explicitly stated: if allocation is accepted/in work, assume implementation. Do not request broker reports, label adopted allocation unexecuted, or repeatedly hedge against lack of broker confirmation. Exceptions/deviations are supplied by owner as additional input. This convention is a workflow state assumption, not a claim that external brokerage records were independently inspected.
+3. **Attribution research is PM responsibility.** For instrument contributions, first source public historical prices, dividends/corporate actions, fund NAV/total-return data, benchmark series, and futures contract specifications online; compute approximate ticker-level contribution using adopted weights and applicable return intervals. Clearly distinguish exact contribution (when full holdings/flows and total-return series are available), estimate/proxy, and unresolved futures/cash/fees. Do not ask owner to manually prepare ticker return tables or configure QUIK/Luma as default. Only ask for inputs that cannot reasonably be recovered publicly and materially change the answer.
+
+This supersedes previous workflow language requiring broker verification for accepted allocations and narrow ticker-grade coverage. Owner approved these corrections in chat.
