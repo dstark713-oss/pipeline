@@ -1595,3 +1595,8 @@ No ML code, tests or local SQLite run have been performed. The next implementati
 ## 2026-12-15 — Debug: pooled LogReg synthetic test fixture
 
 Пользовательский запуск выявил ошибку только в synthetic fixture теста `test_rank_ic_retained_when_score_cutoff_tied`: тест передавал в `evaluate()` произвольные ранговые значения 0..9, тогда как эта функция дополнительно рассчитывает LogLoss/Brier и ожидает вероятности на шкале [0,1]. В production модель использует `predict_proba`; traceback не указывает на дефект обучения или OOS-прогнозирования. Fixture заменён на значения [0,1] с сохранением точной ничьей на границе пятого/шестого score. Commit: c370799a1cc54f5e64a552c27c28782fe19421d0. Ожидается повторный пользовательский запуск тестов.
+
+
+## 2026-12-15 — Debug follow-up: deterministic predicted-score tie fixture
+
+Повторный запуск показал, что первая коррекция фикстуры не создавала ожидаемую ничью в том cross-section, который фактически потребляет evaluator. Убрал позиционную мутацию DataFrame через .loc: теперь тест назначает вероятности явным словарём instrument_id -> probability, затем до вызова evaluator проверяет именно ASSET_IDS-упорядоченный вектор через cutoff_tie() и отдельно проверяет диапазон [0,1]. Так тест гарантирует, что проверяет tie на cutoff, а не случайный порядок строк. Commit: bbffbfc963740c95d965a8db9ca28f8d1d7e80e6. Ожидается повторный запуск; runtime-успех не заявляется.
