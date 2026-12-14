@@ -233,3 +233,48 @@ Optional smoke run (non-inferential):
     python -m scripts.global_macro_research.h1_pooled_rs --bootstrap-repetitions 300 --output-dir data/gm_dataset/h1_pooled_rs_smoke --report docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_smoke.md
 
 Only the default 9,999-repetition run is the frozen inferential run. Tests and local SQLite execution have not been run by the assistant; commit presence is not runtime verification.
+
+
+## User H1 — Stage 1: pooled inter-class Logistic Regression (H20)
+
+Frozen design: docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_design.md.
+
+Pull latest code first:
+
+    git pull origin main
+
+Run the synthetic unit tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_h1_pooled_logreg -v
+
+Run the full H20 experiment:
+
+    python -m scripts.global_macro_research.h1_pooled_logreg
+
+Inputs (read-only):
+- data/gm_dataset/global_macro_processed.sqlite
+- data/gm_dataset/global_macro_decision_panel.sqlite
+
+The module reuses the canonical pooled-RS feature/target builder and decision-panel forward targets. It requires a complete ten-instrument cross-section with both RS20 and RS60 features and valid H20 targets. It creates within-date average percentile ranks using (average_rank - 1) / 9. The binary top-five target excludes an entire date from fitting and LogLoss/Brier when the realized fifth/sixth cutoff is tied.
+
+Primary model: pooled L2 Logistic Regression, C=10, lbfgs, fit_intercept=True, class_weight=None, max_iter=1000, tol=1e-8. StandardScaler is fitted on training rows only. Monthly expanding WF requires at least five calendar years and 800 eligible training dates (cross-sections, not instrument rows); all ten H20 target labels must mature strictly before the OOS month. C=1 is fitted on identical folds solely as a descriptive regularization-sensitivity control; it is not a challenger or Selector input.
+
+Inference compares C=10 with frozen simple RS20 on matched OOS dates. It uses circular moving-block bootstrap on the full canonical decision calendar, 40 calendar-day blocks and 9,999 repetitions. Holm correction is intentionally pending until Ridge is run, completing the registered four-test family. A smoke run can be requested with --bootstrap-repetitions 100, but is not inferential.
+
+Local outputs:
+- data/gm_dataset/h1_pooled_logreg/feature_target_panel.csv
+- data/gm_dataset/h1_pooled_logreg/oos_predictions.csv
+- data/gm_dataset/h1_pooled_logreg/daily_metrics.csv
+- data/gm_dataset/h1_pooled_logreg/fold_diagnostics.csv
+- data/gm_dataset/h1_pooled_logreg/annual_metrics.csv
+- data/gm_dataset/h1_pooled_logreg/instrument_diagnostics.csv
+- data/gm_dataset/h1_pooled_logreg/sensitivity_daily.csv
+- data/gm_dataset/h1_pooled_logreg/sensitivity_summary.json
+- data/gm_dataset/h1_pooled_logreg/inference.csv
+- data/gm_dataset/h1_pooled_logreg/proper_scoring.json
+- data/gm_dataset/h1_pooled_logreg/run_metadata.json
+
+Human-readable report:
+- docs/research/global_macro_trading/reports/stage1_h1_pooled_logreg_report.md
+
+The assistant has committed implementation and tests but has not executed them against the user's local environment or SQLite databases. Commit presence is not runtime verification.
