@@ -1575,3 +1575,15 @@ No ML code, tests or local SQLite run have been performed. The next implementati
 - README run instructions cf1d1d1
 
 Локальные unit-тесты и SQLite-эксперимент не запускались ассистентом и не считаются runtime-verified. Следующий шаг: пользователь выполняет команды из README, затем передаёт terminal output и сгенерированный report для ревью. Ridge пока не реализуется до разбора LogReg.
+
+
+### H1 pooled Logistic Regression — implementation refinements
+
+После первичного коммита реализация уточнена:
+- Добавлен C=1 control на тех же train/OOS фолдах и том же train-only StandardScaler; контрольные прогнозы используются только для описательной стабильности ранжирования и Top-5 пересечения с C=10.
+- Удалён потенциальный ticker-order tie-break из диагностической частоты Top-5: даты с ничьей на границе пятого/шестого score исключаются из этой диагностики.
+- Добавлены Top-5 future-top-half hit rate и агрегированные class-level selection diagnostics.
+- Исправлена проверка полного cross-section после set_index/reindex; синтетические тесты расширены для class-level выхода.
+- C=1 не добавляет модель в confirmatory family и не является Selector input.
+
+Дополнительные коммиты: c9134c4, 1606bc3, 17d7359, 825f086. README дополнен class_diagnostics.csv. Runtime-тесты и SQLite run по-прежнему ожидаются от пользователя.
