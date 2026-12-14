@@ -293,6 +293,7 @@ def paired_inference(daily: pd.DataFrame, timeline: pd.DatetimeIndex, repetition
         rows.append({
             "metric": metric, "metric_label": label, **result,
             "minimum_coverage_pass": bool(result["n"] >= 800),
+            "bootstrap_seed": SEED + offset,
             "holm_family_size": HOLM_FAMILY_SIZE, "holm_status": "PENDING_RIDGE_RESULTS",
         })
     return pd.DataFrame(rows)
@@ -448,6 +449,7 @@ def run(input_db=DEFAULT_DB, decision_panel_db=DEFAULT_DECISION_DB, output_dir=D
         "scaler": "StandardScaler, fit on train only", "minimum_train_years": MIN_TRAIN_YEARS,
         "minimum_train_dates": MIN_TRAIN_DATES, "bootstrap_block_calendar_days": BOOTSTRAP_BLOCK,
         "bootstrap_repetitions": repetitions, "bootstrap_seed_base": SEED,
+        "bootstrap_seeds": {"rank_ic_delta": SEED + 1, "top5_all_delta": SEED + 2},
         "holm_family_size": HOLM_FAMILY_SIZE, "holm_status": "PENDING_RIDGE_RESULTS",
         "run_timestamp_utc": pd.Timestamp.now(tz="UTC").isoformat(),
         "runtime_seconds": round(time.time() - started, 3),
