@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.global_macro_research.h1_pooled_logreg import (
-    ASSET_IDS, build_model_panel, evaluate, percentile_rank, training_dates_for_month,
+    ASSET_IDS, build_model_panel, cutoff_tie, evaluate, percentile_rank, training_dates_for_month,
 )
 
 
@@ -53,11 +53,15 @@ class H1PooledLogRegTests(unittest.TestCase):
         panel = build_model_panel(self.raw(["2025-01-02"]))
         # evaluate() expects calibrated probability-scale predictions because
         # it also computes LogLoss/Brier. Keep the 5th/6th score cutoff tied.
-        panel["score_logreg"] = np.linspace(0.05, 0.95, 10)
+        # Assign by instrument ID, then verify the exact cross-section that
+        # evaluate() will consume. The tie is deliberately at ranks 5 and 6.
+        score_by_id = dict(zip(ASSET_IDS, [0.95, 0.85, 0.75, 0.65, 0.55,
+                                           0.55, 0.35, 0.25, 0.15, 0.05]))
+        panel["score_logreg"] = panel["instrument_id"].map(score_by_id)
+        ordered_scores = panel.set_index("instrument_id").reindex(ASSET_IDS)["score_logreg"].to_numpy(float)
+        self.assertTrue(cutoff_tie(ordered_scores))
+        self.assertTrue(np.all((ordered_scores >= 0.0) & (ordered_scores <= 1.0)))
         panel["train_prevalence"] = 0.5
-        panel.loc[panel.instrument_id.eq(ASSET_IDS[5]), "score_logreg"] = panel.loc[
-            panel.instrument_id.eq(ASSET_IDS[4]), "score_logreg"
-        ].iloc[0]
         daily, proper, instrument, class_diagnostics = evaluate(panel)
         self.assertEqual(len(daily), 1)
         self.assertTrue(np.isfinite(daily.iloc[0].rank_ic_delta))
