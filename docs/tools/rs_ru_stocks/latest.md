@@ -1,7 +1,7 @@
 # RS 240/60 + Ridge H20: актуальные сигналы
 
 - Дата сигнала: **2026-12-14**
-- Сформировано UTC: 2026-12-14T18:32:10.899581+00:00
+- Сформировано UTC: 2026-12-14T18:43:29.323653+00:00
 - Данные по: 2026-12-14
 - PIT TOP50: 50 бумаг; валидные adjusted close: 50
 - Полных кандидатов для моделей: 49
@@ -56,18 +56,30 @@
 - Current RS signal has at least ten valid candidates.
 
 ### Ridge: HEALTHY
-- Historical OOS evidence is stale and does not change current Ridge signal status: Latest available OOS observation is 795 calendar days old. Historical performance cannot be used as a current degradation verdict.
+- Current training, data and cross-sectional signal checks are within limits.
 
-### Исторический OOS монитор: STALE
-- Latest available OOS observation is 795 calendar days old. Historical performance cannot be used as a current degradation verdict.
+### Исторический OOS монитор: HEALTHY
+- Trailing historical OOS lift remains positive relative to the frozen RS comparator.
+- Research evidence: **COMPLETE**
+- Paired OOS dates: 2434
 
-Последний исторический OOS бар: 2024-10-10 (возраст 795 календарных дней).
+| Fold | Paired dates |
+|---|---:|
+| wf1 | 549 |
+| wf2 | 550 |
+| wf3 | 395 |
+| wf4 | 410 |
+| final_lockbox | 530 |
+
+- final_lockbox is included for historical coverage only. It was previously inspected and is not an untouched independent confirmation sample.
+
+Последний исторический OOS бар: 2026-11-11 (возраст 33 календарных дней).
 
 | Окно | Дат | Ridge lift | RS lift | Разница Ridge − RS |
 |---:|---:|---:|---:|---:|
-| 63 | 63 | 0.016168 | -0.038462 | 0.054630 |
-| 126 | 126 | 0.016516 | -0.014807 | 0.031323 |
-| 252 | 252 | 0.014474 | -0.026525 | 0.040999 |
+| 63 | 63 | -0.049478 | -0.064113 | 0.014635 |
+| 126 | 126 | -0.032284 | -0.036252 | 0.003968 |
+| 252 | 252 | 0.011377 | -0.016796 | 0.028173 |
 
 ## Ограничения и правила использования
 
@@ -75,5 +87,5 @@
 - RS и Ridge ранжируют один и тот же complete-case PIT TOP50 срез. Score моделей не смешиваются.
 - BLOCKED источник не используется. Проблема Ridge сама по себе не отключает RS.
 - DEGRADED означает предупреждение о текущих проверках или свежем OOS-свидетельстве. STALE означает устаревшее историческое свидетельство и само по себе не ухудшает статус текущего сигнала.
-- Исторический OOS монитор использует только wf1–wf4 и является ретроспективной диагностикой, а не оценкой ожидаемой доходности на текущем рынке.
+- Исторический OOS монитор использует wf1–wf4 и ранее просмотренный final_lockbox для полной исторической диагностики; lockbox не является нетронутым независимым подтверждением.
 - Это генератор исследовательских сигналов, не торговая инструкция. Размер позиции, исполнение, комиссии и решение о сделке остаются вне этого инструмента.
