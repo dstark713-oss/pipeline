@@ -150,3 +150,12 @@ Frozen design: `docs/research/global_macro_trading/reports/stage1_h1_relative_st
 ## 2026-12-14 — ARIMA CNY/RUB settings frozen
 
 User confirmed the omitted ARIMA test is restricted to CNY/RUB: expanding WF, monthly refit, five-year pretraining, H5/H20. Inference delegated to assistant and frozen in `stage1_h4_cnyrub_arima_design.md`: paired circular moving-block bootstrap, 20-origin blocks, 9,999 reps, fixed seed, Holm over ten comparisons (five baselines × two horizons). Random forecast baseline included but treated as sanity check; substantive edge must beat zero and expanding mean. Practical error effect reported as ΔMSE and relative reduction with CI, not an arbitrary absolute cutoff. Predictive time-series correlation >.02, adjusted p<.05, annual robustness allows isolated bad years but rejects clear monotonic deterioration. No implementation/run.
+
+
+## 2026-12-14 — H4 CNY/RUB ARIMA implementation
+
+ARIMA is now implemented as a bounded CNY/RUB-only Stage-1 test. Frozen protocol remains unchanged: expanding WF, five-year pretraining, monthly refit, H5/H20, four train-only AIC candidates. Existing H4-A Momentum-20 and LinReg-slope-60 forecasts are reused as matched OOS comparators. Zero, expanding mean and train-only random expected-loss baselines complete the fixed five-baseline family.
+
+Code/test paths and local run commands are documented in scripts/global_macro_research/README.md. Main entry point: python -m scripts.global_macro_research.h4_arima_cnyrub. Unit tests: python -m unittest scripts.global_macro_research.tests.test_h4_arima_cnyrub -v. Outputs go to data/gm_dataset/h4_arima_cnyrub/ and the generated review report to docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_report.md.
+
+Status: implementation and synthetic tests committed; local tests and SQLite run not executed by assistant. Await user-run report before interpreting results.
