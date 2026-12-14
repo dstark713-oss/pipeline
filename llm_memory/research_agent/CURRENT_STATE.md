@@ -14,7 +14,7 @@ This file is the compact operational checkpoint. Detailed history belongs in [JO
 - **Immediate active line:** H1 pooled inter-class simple Relative Strength, with RS20 lookback and **H20 forecast horizon**.
 - **H5:** failed its predeclared primary gate. It is closed for this specification.
 - **H20:** passed all three registered statistical metrics after Holm correction. The user has decided to continue research from H20. Treat it as a working research signal, not a production strategy or independently validated edge.
-- **Next planned layer:** pooled H20 ML challengers in the agreed order: (1) Logistic Regression, (2) Ridge, then (3) paired three-way comparison against frozen simple RS20 on common OOS dates. The active design is [stage1_h1_pooled_ml_design.md](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_design.md). No feature expansion, tuning or boosting in this first contour. Each ML candidate must show incremental value over simple RS20 on matched dates; fitting its own target is not success.
+- **Next active layer:** pooled H20 Logistic Regression is implemented and committed; local tests and SQLite run are pending. Its approved specification is frozen in [stage1_h1_pooled_ml_design.md](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_design.md). Primary C=10; C=1 is a descriptive sensitivity control only. Next: user-run tests/experiment and review, then pooled Ridge, then the matched three-way comparison against simple RS20. No feature expansion, OOS tuning or boosting in this first contour. Each challenger must show incremental value over simple RS20 on matched dates; fitting its own target is not success.
 - **Intra-class/sector RS:** separate branch, deliberately deferred until the pooled contour is completed and documented. Start with simple intra-class RS; do not mix its evidence with pooled inter-class results or use it to rescue a failed pooled branch.
 - **No portfolio metrics or sizing yet** for this RS study. No Sharpe, CAGR, MDD, equity curve, turnover, costs, P&L or allocation claims.
 
@@ -113,3 +113,31 @@ Runtime provenance: the user ran the local experiment and committed the generate
 ## Separate portfolio and legacy tracks
 
 Portfolio decisions, real-account context and execution governance belong to `llm_memory/portfolio_agent/`; do not copy them into this research checkpoint. Earlier Russian-equity TOP50/RS and fundamental research remain separate tracks. Their findings are not Global Macro evidence.
+
+
+## H1 pooled Logistic Regression H20 — implementation committed, run pending
+
+Approved specification and implementation:
+- Design: [stage1_h1_pooled_ml_design.md](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_design.md), section 13.
+- Code: scripts/global_macro_research/h1_pooled_logreg.py.
+- Tests: scripts/global_macro_research/tests/test_h1_pooled_logreg.py.
+- README run instructions: scripts/global_macro_research/README.md.
+
+Frozen parameters:
+- Features RS20_rank and RS60_rank, ascending average percentile rank (average_rank - 1) / 9.
+- Binary H20 future top-five label; dates tied at the realized fifth/sixth cutoff are excluded from training and LogLoss/Brier, but remain eligible for ranking evaluation.
+- Primary L2 Logistic Regression C=10; solver lbfgs; fit_intercept=True; class_weight=None; max_iter=1000; tol=1e-8.
+- StandardScaler fit on training rows only.
+- Monthly expanding WF; at least five calendar years and 800 eligible training dates (cross-sections, not rows); all ten H20 target intervals must mature strictly before the OOS month.
+- C=1 is a same-fold descriptive sensitivity control, not a challenger or Selector input.
+- Paired bootstrap vs simple RS20: full canonical calendar, block 40 calendar days, 9,999 repetitions, seed base 20261215. Holm family size four remains pending Ridge.
+
+Commit sequence:
+- Model implementation: f8363a8.
+- Synthetic tests: 806c05f.
+- Exclude tied score cutoffs from selection diagnostics: 02918b5.
+- Add C=1 sensitivity control: b5c5d7e.
+- Freeze approved design: 12739d1.
+- Add README run instructions: cf1d1d1.
+
+Runtime status: assistant has not run local tests or the user's SQLite experiment. Do not treat commits as runtime verification.
