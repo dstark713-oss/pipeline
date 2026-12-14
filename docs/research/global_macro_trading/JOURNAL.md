@@ -1444,3 +1444,25 @@ Machine-readable outputs are local under data/gm_dataset/h4_arima_cnyrub/; human
 
 
 Implementation review note: the ARIMA pretraining gate enforces both 1,260 finite daily returns and five full calendar years; an internal missing return inside a continuity segment is not compressed away. Latest implementation/test commits are recorded in CURRENT_STATE. Local unit tests and SQLite run remain unexecuted by the assistant.
+
+
+## 2026-12-14 — ARIMA N/A root cause and MOEX calendar correction
+
+## 2026-12-14 — ARIMA N/A root cause: official MOEX working Saturdays were breaking CNY/RUB continuity
+
+The user's local diagnostic showed nine CNY/RUB usable segments and exactly eight non-usable rows, all classified as MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE. These were not arbitrary weekend observations: all eight dates were official MOEX working Saturdays (2016-02-20; 2018-04-28, 2018-06-09, 2018-12-29; 2021-02-20; 2024-04-27, 2024-11-02, 2024-12-28). MOEX primary sources confirm these trading dates, including official calendar/press-release records for 2016, 2018, 2021 and 2024. The already-whitelisted 2025-11-01 remains included.
+
+Root cause: process_dataset.py whitelisted only 2025-11-01 and treated all other MOEX Saturday records as excluded continuity breaks. This fragmented an otherwise long CNY/RUB history, so all 165 ARIMA monthly folds failed the five-year/1,260-return pretraining gate. This was an upstream calendar-classification defect, not an ARIMA fit failure and not evidence against the hypothesis.
+
+Correction committed on main:
+- Retain the nine registered official MOEX working Saturdays as USABLE observations and preserve the adjacent return chain.
+- Keep unregistered weekend-labelled MOEX rows excluded and continuity-breaking.
+- Bump processing version to 2026-12-14-mox-working-saturday-v5; update shared loader and decision-panel version guards.
+- Add unit coverage for all nine dates and an integration test verifying Friday→working-Saturday→Monday returns remain in one segment.
+- README now specifies rebuilding processed SQLite and canonical decision panel before rerunning ARIMA.
+
+Commits: processing rule 08273f3 (documentation follow-up 43ddfa1); shared loader 1fcb402; decision panel 7096298; processing tests d6785c8 and e3e5013; README 51bab44.
+
+The earlier annual_robustness KeyError was already guarded in current main with explicit column reindexing; the user's local traceback likely predates that version. Verify after pulling current main.
+
+Next local sequence: pull main; run processing tests; rebuild processed SQLite; rebuild decision panel; run ARIMA tests; rerun ARIMA. Runtime remains unverified until the user supplies fresh local outputs. The previous all-N/A ARIMA report is invalid as a hypothesis result because no model was fitted.
