@@ -1466,3 +1466,20 @@ Commits: processing rule 08273f3 (documentation follow-up 43ddfa1); shared loade
 The earlier annual_robustness KeyError was already guarded in current main with explicit column reindexing; the user's local traceback likely predates that version. Verify after pulling current main.
 
 Next local sequence: pull main; run processing tests; rebuild processed SQLite; rebuild decision panel; run ARIMA tests; rerun ARIMA. Runtime remains unverified until the user supplies fresh local outputs. The previous all-N/A ARIMA report is invalid as a hypothesis result because no model was fitted.
+
+ 
+## 2026-12-14 — H4 CNY/RUB ARIMA OOS result: Killed under frozen specification
+
+Reviewed user-generated OOS report. The prior all-N/A run was an upstream calendar-processing defect and is not an empirical result. After the MOEX working-Saturday correction, the new run produced 103 fitted monthly refits and 2,151 H5 / 2,136 H20 OOS forecasts.
+
+ARIMA did not beat the substantive baselines:
+- H5 MSE 0.00101935 vs zero 0.00095584; relative MSE reduction -0.93%; paired ΔMSE CI crosses zero; one-sided p=.8817, Holm p=1.
+- H20 MSE 0.00485098 vs zero 0.00421978; relative MSE reduction -1.34%; paired ΔMSE CI crosses zero; p=.7627, Holm p=1.
+- Expanding-mean comparisons also fail. Isolated improvements against trend comparators do not survive Holm correction (H20 LinReg-slope-60 raw p=.0294, adjusted p=.2352).
+- Predictive IC is negative at both horizons (H5 -.1496; H20 -.1833), with Holm p=.0284. This fails the preregistered positive IC screen >+.02 and is anti-predictive rather than positive directional skill.
+- Annual diagnostic flags worsening H5 predictive association; it does not rescue or independently determine the gate.
+- Beating the random expected-loss baseline is explicitly insufficient under the design.
+
+Final classification: KILLED under the frozen bounded ARIMA(p,0,q), p/q≤1, monthly expanding walk-forward specification. No sign inversion, candidate-order expansion, alternate differencing, or post-hoc rescue. No further CNY/RUB ARIMA exploration.
+
+Report path: docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_report.md (reviewed report blob 8a7926855ce6dd7d87366b020d0b73451e71ab30). Assistant reviewed the code/report but did not execute local SQLite or tests. The local monthly fit log should be preserved; report aggregates 62 months as failed/insufficient and does not separate INSUFFICIENT_PRETRAIN from actual FIT_FAILED, though that distinction does not change the frozen OOS decision.
