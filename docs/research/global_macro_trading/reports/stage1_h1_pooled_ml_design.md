@@ -1,4 +1,4 @@
-# H1 pooled ML — H20 challenger design (pre-implementation)
+# H1 pooled ML — H20 challenger design and implementation checkpoint
 
 **Status:** Logistic Regression specification approved and implementation committed; local unit tests and SQLite experiment remain pending.  
 **Scope:** pooled inter-class branch only. Intra-class/sector RS is a separate branch and begins after the pooled contour is completed.  
@@ -204,7 +204,7 @@ Implementation order:
 5. Produce the three-way matched-date comparison and paired inference; review the result and close the pooled contour.
 6. Begin the separate intra-class/sector simple-RS design and experiment.
 
-No implementation, test run or SQLite execution is implied by this documentation change. Each implementation step remains subject to explicit user authorization and review.
+The Logistic Regression implementation is committed under the user's explicit authorization. Commit presence does not imply that local tests or the SQLite experiment have run. Ridge implementation remains deferred until the LogReg artifacts are reviewed.
 
 
 ## 13. Approved Logistic Regression implementation checkpoint
