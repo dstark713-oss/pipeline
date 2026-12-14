@@ -174,7 +174,7 @@ Runtime dependency: statsmodels (ARIMA API). Install it in the active research e
 
 The comparison uses matched OOS dates against zero, expanding historical mean, the already implemented H4-A Momentum-20 and LinReg-slope-60 forecasts, and a train-only random forecast distribution. The random comparator estimates expected squared loss from 1,000 draws per origin; beating it alone is not evidence of survival.
 
-Primary inference: paired circular moving-block bootstrap on the full ordered OOS timeline, block 20, 9,999 repetitions, fixed seed 20261214. Holm correction covers all five baselines × two horizons (10 tests). Predictive time-series IC uses a separate two-horizon Holm family. Annual ICIR is descriptive and is not cross-sectional ICIR. Annual baseline metrics use dates on which ARIMA itself produced a valid forecast, preserving matched comparisons.
+Primary inference: paired circular moving-block bootstrap on the full ordered OOS timeline, block 40 calendar days, 9,999 repetitions, fixed seed 20261214. Holm correction covers all five baselines × two horizons (10 tests). Predictive time-series IC uses a separate two-horizon Holm family. Annual ICIR is descriptive and is not cross-sectional ICIR. Annual baseline metrics use dates on which ARIMA itself produced a valid forecast, preserving matched comparisons.
 
 Machine-readable local outputs under data/gm_dataset/h4_arima_cnyrub/:
 - feature_target_panel.csv
@@ -215,7 +215,7 @@ Run the full frozen experiment:
 
 The run uses the canonical processed SQLite and decision-panel SQLite in read-only mode. It evaluates the fixed ten-instrument inter-class pool. RS20 is primary; RS60 is descriptive only. PIT freshness is capped at three calendar days and every evaluated date must contain all ten valid features and all ten valid forward targets for the horizon. H5 is primary; H20 is secondary. Top-5 cutoff ties are excluded from Top5 spread metrics rather than broken by ticker order.
 
-Inference uses date-level Rank IC, Top5-All and Top5-Bottom5 metrics, circular moving-block bootstrap over the complete decision calendar (block 20, 9,999 repetitions, fixed seed), and Holm correction over the fixed six-test family. Minimum inferential coverage is 500 dates per metric/horizon. This is a deterministic ranking-rule test, not a fitted model or portfolio backtest.
+Inference uses date-level Rank IC, Top5-All and Top5-Bottom5 metrics, circular moving-block bootstrap over the complete decision calendar (block 20, 9,999 repetitions, fixed seed), and Holm correction over the fixed six-test family. Minimum inferential coverage is 800 dates per metric/horizon. This is a deterministic ranking-rule test, not a fitted model or portfolio backtest.
 
 Local outputs:
 - data/gm_dataset/h1_pooled_rs/feature_target_panel.csv
