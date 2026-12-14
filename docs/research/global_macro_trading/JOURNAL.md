@@ -1524,3 +1524,25 @@ Forward-looking owner decision: **continue the pooled inter-class RS20 research 
 Interpretation boundary: H20 is a working research signal, not a validated trading strategy, untouched holdout or executable P&L. The six-test Holm correction does not account for every prior hypothesis-selection opportunity. No portfolio metrics, sizing or costs were part of this run.
 
 Runtime provenance: user ran the local test/experiment workflow and pushed the generated report. Assistant reviewed committed code/report but did not independently run local tests or SQLite.
+
+
+## 2026-12-15 — H1 pooled ML sequence fixed; sector branch deferred
+
+The user confirmed the research order: complete the pooled inter-class contour first, then test the separate intra-class/sector RS branch. The sequence is a workflow choice to isolate evidence; it does not imply that the statistical outcome depends on test order.
+
+Pooled contour:
+1. H20 pooled Logistic Regression.
+2. H20 pooled Ridge.
+3. Three-way paired comparison: frozen simple RS20 vs Logistic Regression vs Ridge, on common OOS dates and common date-level ranking metrics.
+4. Document and close the pooled contour before starting intra-class/sector simple RS.
+
+Updated `reports/stage1_h1_pooled_ml_design.md` with the H20-only challenger design, fixed two-feature pack (RS20_rank and RS60_rank), monthly expanding walk-forward, five-year/800-date minimum training history, matured-label purge, train-only scaling, paired block inference and common-date tie handling. The design distinguishes model-specific proper-scoring diagnostics from the shared ranking metrics used for the three-way comparison. No feature expansion, tuning, Elastic Net or Boosting is included in this first contour.
+
+Updated `llm_memory/research_agent/CURRENT_STATE.md` to match the agreed order. This supersedes the earlier next-step note proposing Ridge / Elastic Net first; it does not alter the historical simple-RS results or the original H5-primary/H20-secondary gate.
+
+Commits:
+- ML design update: `b3aa7910cff38b50b12654655a1d713990e06a21`
+- Matched-date tie-handling clarification: `a3dcb72f28733b561711c7b44a3bc684694b3d6d`
+- Current-state checkpoint: `1cfe97e445e9433fd67b6f14cee9f59b1feb1325`
+
+No ML code, tests or local SQLite run have been performed. The next implementation step is Logistic Regression only, subject to the design review/authorization boundary in the design file.
