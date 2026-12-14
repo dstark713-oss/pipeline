@@ -121,9 +121,11 @@ class H1PooledRSTests(unittest.TestCase):
             self.assertEqual(first.source_close_date, pd.Timestamp(dates[20]))
 
     def test_annual_summary_is_date_level(self):
-        dates = pd.date_range("2024-01-01", periods=4, freq="180D")
+        dates = pd.to_datetime([
+            "2024-01-01", "2024-06-29", "2025-01-01", "2025-06-30"
+        ])
         daily = pd.DataFrame({
-            "decision_date": dates, "horizon": [5, 5, 20, 20],
+            "decision_date": dates, "horizon": [5, 20, 5, 20],
             "rank_ic_rs20": [0.1, -0.1, 0.2, 0.1],
             "rs20_top5_all_spread": [0.01, -0.01, 0.02, 0.01],
             "rs20_top5_bottom5_spread": [0.02, -0.02, 0.03, 0.02],
@@ -131,6 +133,11 @@ class H1PooledRSTests(unittest.TestCase):
         })
         result = annual_summary(daily)
         self.assertEqual(len(result), 4)
+        self.assertEqual(
+            list(zip(result.horizon.tolist(), result.year.tolist())),
+            [(5, 2024), (5, 2025), (20, 2024), (20, 2025)],
+        )
+        self.assertTrue((result.n_dates == 1).all())
         self.assertIn("mean_rank_ic_rs20", result.columns)
 
 
