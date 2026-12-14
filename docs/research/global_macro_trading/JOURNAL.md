@@ -1590,3 +1590,8 @@ No ML code, tests or local SQLite run have been performed. The next implementati
 
 
 Дополнение к implementation checkpoint: exact bootstrap seeds записываются отдельно в inference.csv и run_metadata.json (20261216 для Rank IC delta, 20261217 для Top5-All delta; seed base 20261215). Финальный кодовый commit: 3faf85f; финальная актуализация дизайна: 1e08be4; README: 644aa8d. Локальный запуск всё ещё не выполнялся ассистентом.
+
+
+## 2026-12-15 — Debug: pooled LogReg synthetic test fixture
+
+Пользовательский запуск выявил ошибку только в synthetic fixture теста `test_rank_ic_retained_when_score_cutoff_tied`: тест передавал в `evaluate()` произвольные ранговые значения 0..9, тогда как эта функция дополнительно рассчитывает LogLoss/Brier и ожидает вероятности на шкале [0,1]. В production модель использует `predict_proba`; traceback не указывает на дефект обучения или OOS-прогнозирования. Fixture заменён на значения [0,1] с сохранением точной ничьей на границе пятого/шестого score. Commit: c370799a1cc54f5e64a552c27c28782fe19421d0. Ожидается повторный пользовательский запуск тестов.
