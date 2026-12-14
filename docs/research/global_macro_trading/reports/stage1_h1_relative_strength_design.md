@@ -187,3 +187,8 @@ Only the default 9,999-repetition run is inferential. A reduced-repetition run i
 ### Inference geometry correction before first run
 
 A final implementation review identified that the canonical decision panel is a daily calendar, while H20 means 20 **usable instrument observations**. For non-crypto markets, 20 usable observations can span materially more than 20 calendar days. A 20-calendar-day bootstrap block could therefore be shorter than the forward-label overlap window. Before any results were observed, the frozen block length was conservatively increased to **40 calendar days**. The minimum inferential sample was increased from 500 to **800 valid date-level observations**, giving at least 20 nominal 40-day blocks at full coverage. This is a pre-run design correction, not a result-driven adjustment. Code, README and run metadata use the corrected values.
+
+
+### Interpretation limitation: forward-origin test versus untouched holdout
+
+This deterministic rule has no fitted parameters, so each historical decision is evaluated using strictly prior features and subsequent labels. The resulting study is a **historical forward-origin test**, not a separately reserved untouched holdout. The hypothesis itself was selected within the broader research program; the six-test Holm family controls multiplicity inside this frozen RS evaluation, not all prior research choices. Statistical significance must therefore be interpreted conditionally on the research path, not as if the hypothesis had been chosen before any exposure to the dataset.
