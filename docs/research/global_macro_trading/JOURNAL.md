@@ -1498,3 +1498,6 @@ Committed:
 Frozen operational details: RS20 primary; RS60 descriptive; H5 primary/H20 secondary; all ten names required; strict-prior PIT source age <=3 calendar days; complete forward targets within continuity; date-level Spearman Rank IC, Top5-All and Top5-Bottom5; Top5 cutoff ties excluded; full-calendar circular MBB block 20 / 9,999 reps / fixed seed; Holm family 6; minimum 500 observations per metric/horizon. No Sharpe, CAGR, MDD, P&L, costs, sizing or portfolio weights.
 
 Runtime provenance: assistant committed code and synthetic unit tests only. It did not execute local tests, inspect the user's SQLite runtime, or generate the experiment report. User must run locally; assistant will review the generated report before assigning Survived / Conditionally Survived / Killed.
+
+
+Pre-run implementation review correction: because the pooled panel uses daily calendar dates but H20 is defined in usable instrument observations, 20 calendar days could under-cover overlapping H20 target intervals for non-crypto markets. Before any experiment run, the MBB block was raised to 40 calendar days and the minimum inferential coverage to 800 valid dates (20 nominal blocks). This is explicitly pre-result and not a post-hoc adjustment.
