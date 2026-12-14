@@ -192,3 +192,19 @@ A final implementation review identified that the canonical decision panel is a 
 ### Interpretation limitation: forward-origin test versus untouched holdout
 
 This deterministic rule has no fitted parameters, so each historical decision is evaluated using strictly prior features and subsequent labels. The resulting study is a **historical forward-origin test**, not a separately reserved untouched holdout. The hypothesis itself was selected within the broader research program; the six-test Holm family controls multiplicity inside this frozen RS evaluation, not all prior research choices. Statistical significance must therefore be interpreted conditionally on the research path, not as if the hypothesis had been chosen before any exposure to the dataset.
+
+
+## 12. Post-run decision: H20 continuation (2026-12-14)
+
+The frozen H1 run has been reviewed. The original confirmatory hierarchy remains intact: H5 was primary and failed; H20 was secondary and passed all three registered statistical gates. The original H5 gate is not retroactively rewritten, and H20 is not relabelled as the original primary endpoint.
+
+The owner has made a forward-looking research decision to continue the pooled inter-class RS20 line using **H20 as the active forecast horizon**:
+- H5 is closed for this tested specification.
+- H20 is the working horizon for subsequent research.
+- The H20 result is a research signal worth advancing, not a production-ready edge or portfolio strategy.
+- The next challenger is pooled Ridge / Elastic Net, compared with the simple RS20 baseline on the same H20 target and matched OOS dates.
+- The ML challenger must demonstrate incremental OOS value over simple RS20. A better in-sample fit or a result on unmatched dates is insufficient.
+- No boosting in the initial challenger. No feature tournament, horizon shopping, post-hoc sign inversion or portfolio metrics at this stage.
+- Intra-class RS remains a separate branch and must not be silently merged with pooled inter-class evidence.
+
+This continuation is conditional on the known research limitation: the H1 study is a historical forward-origin test, not an untouched holdout, and Holm correction covers only the registered six-test family. Any later claim of robust predictive or economic value must address this limitation explicitly.
