@@ -285,7 +285,7 @@ def main():
         "- Raw source payloads are not copied; only SHA-256 fingerprints are retained.",
         "- No prices were forward-filled, interpolated, or synthesized.",
         "- BTC/ETH weekend observations are retained.",
-        "- Non-crypto weekend observations are excluded from the ordinary daily series, except the official MOEX working Saturday 2025-11-01.",
+        "- Non-crypto weekend observations are excluded from the ordinary daily series, except registered official MOEX working Saturdays: 2016-02-20, 2018-04-28, 2018-06-09, 2018-12-29, 2021-02-20, 2024-04-27, 2024-11-02, 2024-12-28 and 2025-11-01.",
         "- Other MOEX weekend events remain in raw history and are excluded from ordinary daily-close features.",
         "- Gold processed history starts 2012-01-01; Brent and Copper use the approved anomaly masks.",
         "- Invalid OHLC rows and the approved US13W/Copper anomalies are fully masked.",
