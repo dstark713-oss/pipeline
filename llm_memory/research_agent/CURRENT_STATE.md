@@ -1,6 +1,6 @@
 # Current Research State
 
-**Last consolidated:** 2026-12-14 (H1 RS design approved; CNY/RUB branch closed)  
+**Last consolidated:** 2026-12-14 (H1 pooled RS implementation committed; local run pending; CNY/RUB branch closed)  
 **Primary active program:** Global Macro Tool research  
 **Repository:** `dstark713-oss/pipeline`, branch `main`
 
@@ -332,3 +332,26 @@ Frozen-gate results:
 Classification: KILLED under the frozen ARIMA(p,0,q), p/q≤1, monthly expanding-WF specification. No post-hoc sign inversion, higher-order ARIMA, alternate differencing or further CNY/RUB fishing. The old all-N/A run remains invalid; this new report is the actual OOS test.
 
 Assistant reviewed code and report but did not run local tests or SQLite. Runtime provenance remains user-reported; report itself does not include full status-count breakdown for the 62 non-fitted months, which should be retained in local monthly_fit_log.csv but is not needed to alter the gate decision.
+
+
+## 2026-12-14 — H1 pooled inter-class simple RS implementation
+
+User approved implementation of the fixed ten-instrument pooled/inter-class RS rule after freezing the operational test protocol. Scope is inter-class only; intra-class RS remains separate and is not included.
+
+Implementation:
+- \`scripts/global_macro_research/h1_pooled_rs.py\`
+- Tests: \`scripts/global_macro_research/tests/test_h1_pooled_rs.py\`
+- Run documentation: \`scripts/global_macro_research/README.md\`
+- Frozen operational amendment: \`docs/research/global_macro_trading/reports/stage1_h1_relative_strength_design.md\`, section 11.
+
+Frozen run:
+- RS20 primary, RS60 descriptive only; H5 primary, H20 secondary.
+- Strict-prior features from the canonical decision panel; maximum source age three calendar days.
+- Complete ten-name feature and target cross-sections only.
+- Per-date Spearman Rank IC, Top5-All and Top5-Bottom5 future-return spreads; Hit Rate descriptive.
+- Top5 cutoff ties excluded from Top5 spread metrics; no ticker-order tie-break.
+- Circular moving-block bootstrap over the full canonical decision calendar, block 20, 9,999 repetitions, fixed seed; Holm family size six.
+- Minimum 500 valid dates per metric/horizon.
+- No fitted model, portfolio construction or portfolio metrics.
+
+Local tests and SQLite experiment have NOT been run by the assistant. Runtime remains pending until user execution and report review. Human report target: \`docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_report.md\`.
