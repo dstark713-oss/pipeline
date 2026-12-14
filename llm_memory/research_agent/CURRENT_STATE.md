@@ -265,3 +265,17 @@ Runtime status: code and tests committed only. The assistant has not run the loc
 ## 2026-12-14 — ARIMA CNY/RUB inference settings frozen by user
 
 User confirmed: CNY/RUB only; expanding walk-forward; monthly refit cadence; five-year pretraining; H5/H20; bootstrap design delegated to assistant; error-based practical effect with no arbitrary absolute MSE threshold; predictive correlation/IC screen >0.02; p-value <0.05; random baseline required; annual robustness may include isolated bad years but clear monotonic degradation is disqualifying. Frozen specification in `stage1_h4_cnyrub_arima_design.md`. Interpretation note: this is a univariate time-series forecast, so cross-sectional Rank IC/ICIR is not applicable; use predictive Pearson correlation (called predictive IC informally), its block-bootstrap CI, and annual diagnostics. Ten paired MSE comparisons (five baselines × two horizons) receive Holm correction. Design only; no implementation or run.
+
+
+## 2026-12-14 — CNY/RUB ARIMA implementation committed; runtime pending
+
+- Implementation: scripts/global_macro_research/h4_arima_cnyrub.py
+- Unit tests: scripts/global_macro_research/tests/test_h4_arima_cnyrub.py
+- Main entry point: python -m scripts.global_macro_research.h4_arima_cnyrub
+- Test command: python -m unittest scripts.global_macro_research.tests.test_h4_arima_cnyrub -v
+- Uses existing read-only CNYRUB_TOM input loader and canonical decision calendar. Expanding WF, five-year minimum (1,260 usable returns), calendar-month refit, AIC selection over four fixed ARIMA(p,0,q) candidates, d=0; recursive forecasts with state update between refits.
+- Matched comparators reuse H4-A Momentum-20 and LinReg-slope-60 implementations plus zero, expanding mean and train-only random expected loss (1,000 draws/origin).
+- Inference: paired circular MBB block 20, 9,999 reps, seed 20261214; Holm family 10 for five baselines × two horizons. Predictive IC p-values use separate Holm family 2. Annual ICIR is descriptive; annual error ratios flag sustained monotonic deterioration only.
+- Local outputs: data/gm_dataset/h4_arima_cnyrub/ (panel, OOS predictions, monthly fit log, metrics, annual metrics, paired tests, IC inference, annual robustness, metadata). Human report: docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_report.md.
+- README updated with git pull, tests, main run and smoke-run commands.
+- Code/docs commits exist. Assistant has not executed unit tests or the user's local SQLite experiment. Do not mark runtime verified until user runs and pushes report/data summaries.
