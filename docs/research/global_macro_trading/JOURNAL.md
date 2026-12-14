@@ -1501,3 +1501,6 @@ Runtime provenance: assistant committed code and synthetic unit tests only. It d
 
 
 Pre-run implementation review correction: because the pooled panel uses daily calendar dates but H20 is defined in usable instrument observations, 20 calendar days could under-cover overlapping H20 target intervals for non-crypto markets. Before any experiment run, the MBB block was raised to 40 calendar days and the minimum inferential coverage to 800 valid dates (20 nominal blocks). This is explicitly pre-result and not a post-hoc adjustment.
+
+
+Implementation review: pooled RS now reads H5/H20 labels directly from the canonical decision panel \`forward_targets\` table, converts simple return to cumulative log return using log1p, and checks target-start dates against the PIT feature source close. This avoids independently reconstructing target continuity and inheriting a weaker masked-row policy.
