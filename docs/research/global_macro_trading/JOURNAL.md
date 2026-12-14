@@ -1507,3 +1507,20 @@ Implementation review: pooled RS now reads H5/H20 labels directly from the canon
 
 
 Research-integrity caveat recorded for H1 pooled RS: because the hypothesis was selected during the wider research process, the historical forward-origin evaluation is not an untouched holdout. Strict-prior features and forward labels prevent lookahead at each decision date, but the six-test Holm family does not correct for all prior hypothesis-selection opportunities. Report interpretation must retain this limitation.
+
+
+## 2026-12-14 — H1 pooled RS result reviewed; H20 continuation approved
+
+The user-generated [H1 pooled RS report](reports/stage1_h1_pooled_rs_report.md) was reviewed after the local run. The report uses the frozen operational specification: RS20, fixed ten-instrument inter-class pool, strict-prior PIT features, complete cross-sections, date-level Rank IC and Top-5 spreads, 40-calendar-day circular moving-block bootstrap, 9,999 repetitions, Holm family six and minimum 800 eligible dates.
+
+Results:
+- H5 primary: Rank IC 0.02005 (Holm p=.1112), Top5-All 0.001293 (Holm p=.0858), Top5-Bottom5 0.002586 (Holm p=.0858). The primary H5 gate fails.
+- H20 secondary: Rank IC 0.06438 (Holm p=.0412), Top5-All 0.005483 (Holm p=.0276), Top5-Bottom5 0.010966 (Holm p=.0276). All three registered metrics pass the frozen statistical gate.
+
+The original design hierarchy is preserved: H5 was primary; H20 was secondary and could not rescue the original H5 primary decision. No retrospective relabelling.
+
+Forward-looking owner decision: **continue the pooled inter-class RS20 research line from H20**. H5 is closed for this specification. H20 becomes the active horizon for subsequent research and the baseline for the pooled ML challenger. Initial challenger family is Ridge / Elastic Net, compared on the same H20 target and matched OOS dates. No Boosting in the initial challenger. Require incremental OOS value over simple RS20; do not treat fit quality alone as success. Intra-class RS remains separate.
+
+Interpretation boundary: H20 is a working research signal, not a validated trading strategy, untouched holdout or executable P&L. The six-test Holm correction does not account for every prior hypothesis-selection opportunity. No portfolio metrics, sizing or costs were part of this run.
+
+Runtime provenance: user ran the local test/experiment workflow and pushed the generated report. Assistant reviewed committed code/report but did not independently run local tests or SQLite.
