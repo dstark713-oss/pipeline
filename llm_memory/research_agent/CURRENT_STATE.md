@@ -279,3 +279,6 @@ User confirmed: CNY/RUB only; expanding walk-forward; monthly refit cadence; fiv
 - Local outputs: data/gm_dataset/h4_arima_cnyrub/ (panel, OOS predictions, monthly fit log, metrics, annual metrics, paired tests, IC inference, annual robustness, metadata). Human report: docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_report.md.
 - README updated with git pull, tests, main run and smoke-run commands.
 - Code/docs commits exist. Assistant has not executed unit tests or the user's local SQLite experiment. Do not mark runtime verified until user runs and pushes report/data summaries.
+
+
+Implementation detail correction: five-year pretraining is enforced as both (a) at least 1,260 finite usable daily returns and (b) at least five calendar years from first in-segment return to the refit origin. Missing returns inside a continuity segment cause a hard failure rather than timeline compression. Latest code blob: e5c15d3fbac1b6a18f6df80b423f083293900840; latest test blob: a5a43962c8029cefd92a7515e5639b42219512e7. Runtime still pending user execution.
