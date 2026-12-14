@@ -1483,3 +1483,18 @@ ARIMA did not beat the substantive baselines:
 Final classification: KILLED under the frozen bounded ARIMA(p,0,q), p/q≤1, monthly expanding walk-forward specification. No sign inversion, candidate-order expansion, alternate differencing, or post-hoc rescue. No further CNY/RUB ARIMA exploration.
 
 Report path: docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_report.md (reviewed report blob 8a7926855ce6dd7d87366b020d0b73451e71ab30). Assistant reviewed the code/report but did not execute local SQLite or tests. The local monthly fit log should be preserved; report aggregates 62 months as failed/insufficient and does not separate INSUFFICIENT_PRETRAIN from actual FIT_FAILED, though that distinction does not change the frozen OOS decision.
+
+
+## 2026-12-14 — H1 pooled inter-class simple RS implementation
+
+User approved implementation of the fixed ten-instrument pooled/inter-class simple RS evaluation. The run is a deterministic ranking-rule test, not a fitted model and not a portfolio backtest.
+
+Committed:
+- \`scripts/global_macro_research/h1_pooled_rs.py\`
+- \`scripts/global_macro_research/tests/test_h1_pooled_rs.py\`
+- README entrypoint and output documentation.
+- Operational freeze appended to \`reports/stage1_h1_relative_strength_design.md\`, section 11.
+
+Frozen operational details: RS20 primary; RS60 descriptive; H5 primary/H20 secondary; all ten names required; strict-prior PIT source age <=3 calendar days; complete forward targets within continuity; date-level Spearman Rank IC, Top5-All and Top5-Bottom5; Top5 cutoff ties excluded; full-calendar circular MBB block 20 / 9,999 reps / fixed seed; Holm family 6; minimum 500 observations per metric/horizon. No Sharpe, CAGR, MDD, P&L, costs, sizing or portfolio weights.
+
+Runtime provenance: assistant committed code and synthetic unit tests only. It did not execute local tests, inspect the user's SQLite runtime, or generate the experiment report. User must run locally; assistant will review the generated report before assigning Survived / Conditionally Survived / Killed.
