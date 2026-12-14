@@ -56,11 +56,11 @@ class H4ArimaCnyRubTests(unittest.TestCase):
 
     def test_annual_robustness_flags_monotonic_deterioration(self):
         rows = []
-        for year, ratio in zip(range(2020, 2026), [0.7, 0.8, 0.9, 1.0, 1.1, 1.2]):
+        for i, (year, ratio) in enumerate(zip(range(2020, 2026), [0.7, 0.8, 0.9, 1.0, 1.1, 1.2])):
             rows.extend([
-                {"horizon": 5, "year": year, "forecast": "arima", "mse": ratio},
-                {"horizon": 5, "year": year, "forecast": "zero", "mse": 1.0},
-                {"horizon": 5, "year": year, "forecast": "expanding_mean", "mse": 1.1},
+                {"horizon": 5, "year": year, "forecast": "arima", "mse": ratio, "predictive_ic": 0.2 - i * 0.03},
+                {"horizon": 5, "year": year, "forecast": "zero", "mse": 1.0, "predictive_ic": np.nan},
+                {"horizon": 5, "year": year, "forecast": "expanding_mean", "mse": 1.1, "predictive_ic": np.nan},
             ])
         result = annual_robustness(pd.DataFrame(rows))
         self.assertTrue(bool(result.loc[result.horizon.eq(5), "monotonic_degradation_flag"].iloc[0]))
