@@ -1504,3 +1504,6 @@ Pre-run implementation review correction: because the pooled panel uses daily ca
 
 
 Implementation review: pooled RS now reads H5/H20 labels directly from the canonical decision panel \`forward_targets\` table, converts simple return to cumulative log return using log1p, and checks target-start dates against the PIT feature source close. This avoids independently reconstructing target continuity and inheriting a weaker masked-row policy.
+
+
+Research-integrity caveat recorded for H1 pooled RS: because the hypothesis was selected during the wider research process, the historical forward-origin evaluation is not an untouched holdout. Strict-prior features and forward labels prevent lookahead at each decision date, but the six-test Holm family does not correct for all prior hypothesis-selection opportunities. Report interpretation must retain this limitation.
