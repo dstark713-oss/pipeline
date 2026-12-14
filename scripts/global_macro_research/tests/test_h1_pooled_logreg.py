@@ -54,12 +54,13 @@ class H1PooledLogRegTests(unittest.TestCase):
         panel["score_logreg"] = np.arange(10, dtype=float)
         panel["train_prevalence"] = 0.5
         panel.loc[panel.instrument_id.eq(ASSET_IDS[5]), "score_logreg"] = 4.0
-        daily, proper, instrument = evaluate(panel)
+        daily, proper, instrument, class_diagnostics = evaluate(panel)
         self.assertEqual(len(daily), 1)
         self.assertTrue(np.isfinite(daily.iloc[0].rank_ic_delta))
         self.assertTrue(np.isnan(daily.iloc[0].top5_all_delta))
         self.assertEqual(proper["n_dates"], 1)
         self.assertEqual(len(instrument), 10)
+        self.assertGreater(len(class_diagnostics), 0)
 
 
 if __name__ == "__main__":
