@@ -150,3 +150,18 @@ Last reported weights: SBER 7.5%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; 
 3. Reconsider SBLB only with credible disinflation/CB easing trajectory and long-bond risk premium improvement; current survey revisions argue against rushing.
 4. Quant OOS monitor becoming current is required to raise confidence in Ridge-derived exposure, not to retroactively invalidate today's signal.
 5. Accepted allocation is treated as implemented; no broker evidence request. Revise only if owner reports deviation or failure.
+
+
+## Ridge OOS monitoring correction — 2026-12-14
+
+The latest user-run signal report (2026-12-14) showed the historical OOS monitor ending at 2024-10-10 and marked STALE. Repository inspection identified a hard-coded wf1–wf4 filter in `scripts/tools/01_rs_ru_stocks/degradation.py`, which excluded the existing `final_lockbox` period from the monitor.
+
+A correction is in branch `fix/rs-ru-stocks-full-oos-monitor`:
+- monitor all five evaluation folds (wf1–wf4 + final_lockbox);
+- pair Ridge and frozen RS by both fold and formation date;
+- report per-fold paired coverage and explicit evidence completeness;
+- keep current signal health separate from research-evidence completeness;
+- require Portfolio PM to withhold full historical Ridge monitoring credit unless `research_evidence_status=COMPLETE` and the OOS monitor is HEALTHY;
+- label final_lockbox as previously inspected, not untouched independent confirmation.
+
+Status: code/documentation changes committed to the branch; local full-data execution and unit-test verification are still pending. Do not change the live Ridge grade or claim the monitor is fixed until the updated tests and full local run complete and the generated `latest.md` / `latest.json` are inspected.

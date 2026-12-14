@@ -63,27 +63,30 @@ Historical OOS monitor:
 
 | Status | Meaning |
 |---|---|
-| `HEALTHY` | Paired OOS comparison is available and does not trigger the frozen underperformance warning. |
-| `DEGRADED` | Sufficiently recent paired OOS comparison shows Ridge no better than RS in both trailing 63- and 126-date windows. |
-| `STALE` | Latest paired OOS date is more than 365 calendar days old. Evidence is stale; this does not change current Ridge health. |
-| `UNAVAILABLE` | No valid paired comparison or insufficient observations. This does not by itself change current Ridge health. |
+| `HEALTHY` | Full paired OOS coverage across wf1–wf4 and final_lockbox is present; recent comparison does not trigger the frozen underperformance warning. |
+| `DEGRADED` | Complete paired OOS coverage shows Ridge no better than RS in both trailing 63- and 126-date windows. |
+| `STALE` | Complete OOS history exists, but its latest paired date is more than 365 calendar days old. |
+| `INCOMPLETE` | One or more required OOS folds are absent, or fewer than 63 paired dates are available. This is not a complete historical evidence package. |
+| `UNAVAILABLE` | No valid paired comparison, invalid schema, duplicate model keys or overlapping fold dates. |
 
-RS and Ridge statuses are independent. A Ridge failure does not disable a healthy RS signal. If only one source is blocked, overall status is `DEGRADED`; overall `BLOCKED` means both sources are blocked. There is no automatic fallback, score blending, or position sizing.
+The historical monitor uses all five Stage 3 evaluation folds: wf1–wf4 plus final_lockbox. The lockbox is included to complete historical coverage, **not** to claim untouched independent confirmation: its period was already inspected in the Stage 3 baseline review. It must remain labelled as previously inspected in reports and downstream portfolio reasoning.
+
+The monitor pairs Ridge Target B / H20 / combined_all with frozen RS 240/60 by both fold and formation date. It reports paired date counts per fold and trailing 63/126/252-date windows. A missing fold is explicitly marked INCOMPLETE; the tool must not silently report the remaining four folds as full OOS.
+
+RS and Ridge current-signal statuses remain independent of historical evidence freshness. However, the machine output exposes `ridge.research_evidence_status`; Portfolio Agent must not award full research-evidence credit unless this field is `COMPLETE`. Current signal health `HEALTHY` does not override incomplete historical OOS evidence.
 
 Current guardrails:
 - Feature-complete coverage below 80% of the current PIT cohort.
 - Ridge training sample below 1,000 rows (hard fitting minimum: 100).
 - Effectively zero cross-sectional Ridge prediction dispersion blocks the Ridge source.
 - Recent OOS underperformance degrades Ridge only when mean Ridge lift is no better than RS in both trailing 63- and 126-date windows, with at least 63 paired observations.
-- Stale or missing historical OOS metrics are displayed separately and do not degrade a freshly refitted current Ridge signal.
-
-The OOS monitor compares Ridge and frozen RS Top-10 lift over paired Stage 4 OOS dates (wf1–wf4), for trailing 63/126/252-date windows. This is historical evidence, not a live expected-return estimate or automatic trade veto.
+- Stale or incomplete historical OOS evidence is displayed separately from current signal health and must not be represented as full research validation.
 
 ## What the research currently supports
 
 ### Statistical selector evidence
 
-Level 1 Stage 5 compared Target B + Ridge against frozen RS 240/60 on 1,904 paired OOS formation dates, using wf1–wf4 and excluding the previously inspected final lockbox.
+Level 1 Stage 5 compared Target B + Ridge against frozen RS 240/60 on 1,904 paired OOS formation dates, using wf1–wf4. The previously inspected final_lockbox is not included in the confirmatory Stage 5 inference family.
 
 | Metric | Target B + Ridge, H20 |
 |---|---:|
@@ -142,7 +145,7 @@ Generated JSON and history remain local and must not be committed. The Markdown 
 - Health and OOS monitoring: `degradation.py`.
 - Focused tests: `scripts/tools/01_rs_ru_stocks/tests/test_core.py`.
 
-Regression tests were added for stale OOS evidence not degrading a current signal and for recent OOS underperformance still degrading Ridge. The Research Agent has inspected the committed code and reports, but has **not independently executed the local unit tests or a full-data run**. Runtime status must be taken from the latest user-run report, not inferred from repository inspection.
+Regression tests cover all-five-fold pairing, explicit detection of a missing lockbox, stale evidence, and recent OOS underperformance. They must be executed in the user's data environment before runtime verification is claimed.
 
 ## Important limits
 
