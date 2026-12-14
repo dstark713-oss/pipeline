@@ -89,7 +89,7 @@ class SignalToolTests(unittest.TestCase):
         self.assertEqual(result["evidence_status"], "INCOMPLETE")
         self.assertEqual(result["missing_folds"], ["final_lockbox"])
 
-    def test_stale_oos_does_not_degrade_current_ridge_signal(self):
+    def test_incomplete_oos_does_not_degrade_current_signal_but_blocks_full_evidence_credit(self):
         dates = pd.bdate_range(end="2024-10-10", periods=130)
         folds = ["wf1"] * 33 + ["wf2"] * 33 + ["wf3"] * 32 + ["wf4"] * 32
         with tempfile.TemporaryDirectory() as tmp:
@@ -101,6 +101,18 @@ class SignalToolTests(unittest.TestCase):
         self.assertEqual(monitor["ridge"]["status"], "HEALTHY")
         self.assertEqual(monitor["ridge"]["research_evidence_status"], "INCOMPLETE")
         self.assertEqual(monitor["overall_status"], "HEALTHY")
+
+
+    def test_complete_but_old_oos_is_stale_not_incomplete(self):
+        dates = pd.bdate_range(end="2024-10-10", periods=130)
+        folds = ["wf1"] * 26 + ["wf2"] * 26 + ["wf3"] * 26 + ["wf4"] * 26 + ["final_lockbox"] * 26
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "metrics.parquet"
+            self._metrics(dates, folds=folds).to_parquet(path, index=False)
+            result = _historical_oos_monitor(path, pd.Timestamp("2026-12-05"))
+        self.assertEqual(result["status"], "STALE")
+        self.assertEqual(result["evidence_status"], "COMPLETE")
+        self.assertEqual(result["missing_folds"], [])
 
     def test_recent_oos_underperformance_still_degrades_ridge(self):
         dates = pd.bdate_range("2026-01-01", periods=130)
