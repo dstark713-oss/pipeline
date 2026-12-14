@@ -147,3 +147,8 @@ Commit sequence:
 - README run instructions and class diagnostics output: 644aa8d.
 
 Runtime status: assistant has not run local tests or the user's SQLite experiment. Do not treat commits as runtime verification.
+
+
+### 2026-12-15 — pooled LogReg unit-test fixture correction
+
+User-run unit tests exposed an invalid synthetic fixture in test_rank_ic_retained_when_score_cutoff_tied: it supplied raw rank scores 0..9 to evaluate(), while evaluate() also calculates LogLoss/Brier and therefore correctly expects probability predictions in [0,1]. Production predictions come from predict_proba and were not implicated by this traceback. The fixture now uses probabilities in [0,1] while preserving an exact tie at the predicted fifth/sixth score cutoff. Test fix commit: c370799a1cc54f5e64a552c27c28782fe19421d0. Awaiting user rerun; no local execution claimed.
