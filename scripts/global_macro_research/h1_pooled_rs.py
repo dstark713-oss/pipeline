@@ -357,13 +357,13 @@ def _markdown_table(frame: pd.DataFrame, columns: list[str] | None = None) -> st
             return ""
         if isinstance(value, (float, np.floating)):
             return f"{float(value):.6g}"
-        return str(value).replace("|", "\\|").replace("\\n", " ")
+        return str(value).replace("|", "\\|").replace("\n", " ")
     rows = [[cell(value) for value in row] for row in table.itertuples(index=False, name=None)]
     widths = [max(len(headers[i]), *(len(row[i]) for row in rows)) for i in range(len(headers))]
     header = "| " + " | ".join(headers[i].ljust(widths[i]) for i in range(len(headers))) + " |"
     rule = "| " + " | ".join("-" * widths[i] for i in range(len(headers))) + " |"
     body = ["| " + " | ".join(row[i].ljust(widths[i]) for i in range(len(headers))) + " |" for row in rows]
-    return "\\n".join([header, rule, *body])
+    return "\n".join([header, rule, *body])
 
 
 def render_report(panel: pd.DataFrame, daily: pd.DataFrame, coverage: pd.DataFrame,
