@@ -122,7 +122,7 @@ Owner-reported returns: portfolio +0.03%, SBMM +0.04%, SBMX +0.81%. Reward = por
 ## Autonomous PM cycle — 2026-12-14 (latest)
 
 ### Portfolio source-of-truth qualification
-Latest explicitly reported portfolio snapshot found in conversation history is dated 2026-12-10: SBER 7.5%, TATN 5.0%, YDEX 2.5%, SBLB 2.5%, SBMM 82.5%. This sums to 100%; it is owner-reported, not broker-verified. The 2026-12-11 weights are subsequent target allocation, not confirmed executions. No later broker snapshot, transaction list, or futures/margin reconciliation was found. Do not claim these are confirmed current holdings as of 12/14.
+Latest explicitly reported portfolio snapshot found in conversation history is dated 2026-12-10: SBER 7.5%, TATN 5.0%, YDEX 2.5%, SBLB 2.5%, SBMM 82.5%. This sums to 100%; it is owner-reported, not broker-verified. The 2026-12-11 weights are subsequent target allocation, not confirmed executions. Broker snapshot is not required under the owner's operating rule. Apply accepted allocation as working holdings unless owner reports a deviation. Futures notional/margin remain unknown only where not specified.
 
 ### Updated macro/market read (14 Dec)
 - Russia: key rate latest confirmed 14.0%; monthly official series showed Oct inflation 6.87% y/y. December CBR analyst survey revised 2026 inflation forecast to 7.4%, 2027 to 5.2%; 2027 average key-rate expectation 13.5%, GDP forecast 1.1%. This is not a benign easing backdrop; sticky inflation and weak growth imply restrictive policy.
@@ -149,4 +149,4 @@ SBER 5.0%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; BAZA 0%; SBLB 0%; SBMM 
 2. Add T/YDEX/OZPH or other names only after current quant output includes an eligible signal and full risk/valuation compilation passes.
 3. Reconsider SBLB only with credible disinflation/CB easing trajectory and long-bond risk premium improvement; current survey revisions argue against rushing.
 4. Quant OOS monitor becoming current is required to raise confidence in Ridge-derived exposure, not to retroactively invalidate today's signal.
-5. No claims of actual rebalancing until owner executes and broker weights are supplied.
+5. Accepted allocation is treated as implemented; no broker evidence request. Revise only if owner reports deviation or failure.
