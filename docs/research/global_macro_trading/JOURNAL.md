@@ -1546,3 +1546,32 @@ Commits:
 - Current-state checkpoint: `1cfe97e445e9433fd67b6f14cee9f59b1feb1325`
 
 No ML code, tests or local SQLite run have been performed. The next implementation step is Logistic Regression only, subject to the design review/authorization boundary in the design file.
+
+
+## 2026-12-15 — H1 pooled Logistic Regression H20: specification frozen and implementation committed
+
+Пользователь полностью утвердил спецификацию pooled Logistic Regression для H20. Зафиксированы:
+- Два признака: RS20_rank и RS60_rank.
+- Percentile rank: (average_rank - 1) / 9, ascending average rank, ties averaged.
+- Бинарная цель: принадлежность к будущей H20 top-5 группе. Если доходности на границе пятого/шестого места равны, вся дата исключается из обучения и LogLoss/Brier, но остаётся доступной для ранжирующей оценки.
+- Основная модель: pooled Logistic Regression с L2, C=10, solver=lbfgs, fit_intercept=True, class_weight=None, max_iter=1000, tol=1e-8.
+- StandardScaler обучается только на train.
+- Monthly expanding WF; минимум пять календарных лет и 800 пригодных обучающих дат (именно дат-кросс-секций, не отдельных строк); все H20-цели должны полностью созреть строго до начала OOS-месяца.
+- C=1 запускается на тех же фолдах только как описательная проверка чувствительности регуляризации. Он не является отдельным кандидатом, не выбирается по OOS-метрикам и не передаётся селектору.
+- Сравнение основной C=10 с frozen simple RS20: date-matched Rank IC и Top5-All, circular MBB по полной canonical decision calendar, блок 40 календарных дней, 9 999 повторов, seed base 20261215. Holm family size 4 остаётся незавершённым до Ridge.
+
+Созданы:
+- scripts/global_macro_research/h1_pooled_logreg.py
+- scripts/global_macro_research/tests/test_h1_pooled_logreg.py
+- Документация запуска в scripts/global_macro_research/README.md
+- Обновлена полная спецификация в reports/stage1_h1_pooled_ml_design.md.
+
+Коммиты:
+- implementation f8363a8
+- tests 806c05f
+- tie-safe selection diagnostics 02918b5
+- C=1 sensitivity control b5c5d7e
+- approved specification 12739d1
+- README run instructions cf1d1d1
+
+Локальные unit-тесты и SQLite-эксперимент не запускались ассистентом и не считаются runtime-verified. Следующий шаг: пользователь выполняет команды из README, затем передаёт terminal output и сгенерированный report для ревью. Ridge пока не реализуется до разбора LogReg.
