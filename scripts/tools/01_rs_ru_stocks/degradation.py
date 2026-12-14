@@ -99,7 +99,7 @@ def _historical_oos_monitor(metrics_path: Path, as_of_date: pd.Timestamp) -> dic
         for fold in OOS_FOLDS
     }
     missing_folds = [fold for fold, count in fold_coverage.items() if count == 0]
-    evidence_complete = not missing_folds
+    evidence_complete = not missing_folds and len(paired) >= 63
 
     paired["delta"] = paired["ridge_lift"] - paired["rs_lift"]
     last_date = pd.Timestamp(paired["formation_date"].max()).normalize()
@@ -124,9 +124,10 @@ def _historical_oos_monitor(metrics_path: Path, as_of_date: pd.Timestamp) -> dic
     # It was previously inspected and is not an untouched confirmatory sample.
     if not evidence_complete:
         status = "INCOMPLETE"
+        missing_text = ", ".join(missing_folds) if missing_folds else "at least 63 paired dates are required"
         reason = (
-            "Full historical OOS coverage is incomplete; missing paired fold(s): "
-            + ", ".join(missing_folds)
+            "Full historical OOS coverage is incomplete: "
+            + missing_text
             + ". The monitor must not be presented as a complete OOS record."
         )
     elif age_days > 365:
