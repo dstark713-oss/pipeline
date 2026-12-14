@@ -268,6 +268,7 @@ Local outputs:
 - data/gm_dataset/h1_pooled_logreg/fold_diagnostics.csv
 - data/gm_dataset/h1_pooled_logreg/annual_metrics.csv
 - data/gm_dataset/h1_pooled_logreg/instrument_diagnostics.csv
+- data/gm_dataset/h1_pooled_logreg/class_diagnostics.csv
 - data/gm_dataset/h1_pooled_logreg/sensitivity_daily.csv
 - data/gm_dataset/h1_pooled_logreg/sensitivity_summary.json
 - data/gm_dataset/h1_pooled_logreg/inference.csv
