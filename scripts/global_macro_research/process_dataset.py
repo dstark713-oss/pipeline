@@ -11,11 +11,24 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro.sqlite"
 OUT_DEFAULT = ROOT / "data" / "gm_dataset" / "global_macro_processed.sqlite"
 CUTOFF = date(2026, 12, 1)
-PROCESSING_VERSION = "2026-12-09-fast-pass-v4"
+PROCESSING_VERSION = "2026-12-14-mox-working-saturday-v5"
 CRYPTO = {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}
 YIELDS = {"US10Y", "US5Y", "US13W"}
 MOEX = {"CNYRUB_TOM", "IMOEX", "RGBI", "CNYRUBF", "IMOEXF"}
 COMMODITIES = {"BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO"}
+# Official MOEX working Saturdays present in the source history. These are real
+# trading sessions, not weekend noise; preserve their closes and return continuity.
+MOEX_WORKING_SATURDAYS = {
+    date(2016, 2, 20),
+    date(2018, 4, 28),
+    date(2018, 6, 9),
+    date(2018, 12, 29),
+    date(2021, 2, 20),
+    date(2024, 4, 27),
+    date(2024, 11, 2),
+    date(2024, 12, 28),
+    date(2025, 11, 1),
+}
 
 
 def parse_day(value: str) -> date:
@@ -43,9 +56,9 @@ def classify(row) -> tuple[str, str, bool]:
     if instrument == "GOLD_FUT_YAHOO" and day < date(2012, 1, 1):
         return "EXCLUDED", "GOLD_PRE_2012_CUTOFF", True
 
-    if instrument in MOEX and day.weekday() >= 5 and day != date(2025, 11, 1):
-        # Excluded MOEX weekend observations may represent extra sessions; do not
-        # bridge an ordinary daily-close return across them.
+    if instrument in MOEX and day.weekday() >= 5 and day not in MOEX_WORKING_SATURDAYS:
+        # Unscheduled weekend-labelled observations are excluded and break continuity.
+        # Official working Saturdays remain ordinary usable observations.
         return "EXCLUDED", "MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE", True
 
     if instrument not in CRYPTO and day.weekday() >= 5 and instrument not in MOEX:
@@ -207,7 +220,9 @@ def process(raw_path: Path, output_path: Path) -> dict:
         "rules": (
             "No forward-fill or synthetic observations. Raw SQLite is read-only. "
             "Crypto weekend observations are retained. Non-crypto weekend observations "
-            "are excluded except MOEX 2025-11-01, an official working Saturday. "
+            "are excluded except the registered official MOEX working Saturdays "
+            "2016-02-20, 2018-04-28, 2018-06-09, 2018-12-29, 2021-02-20, "
+            "2024-04-27, 2024-11-02, 2024-12-28 and 2025-11-01. "
             "Other MOEX weekend events are retained in raw data but excluded from the "
             "ordinary daily-close series. Invalid OHLC rows are fully masked. "
             "Gold starts 2012-01-01. Yield changes are reported in basis points. "
