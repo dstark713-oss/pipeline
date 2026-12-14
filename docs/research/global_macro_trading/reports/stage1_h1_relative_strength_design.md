@@ -1,6 +1,6 @@
 # H1 — Relative Strength: simple ranking design
 
-**Status:** approved design; implementation and experiment are not yet authorized by this artifact alone.  
+**Status:** approved design; pooled inter-class RS implementation committed, local tests and experiment pending.  
 **Date:** 2026-12-14  
 **Research stage:** Stage 1, user-authored H1.  
 **Next model layer:** user-authored H2 (Ridge / Boosting for RS selection), strictly downstream of the simple RS gate.
@@ -133,3 +133,52 @@ This design does not authorize:
 - reviving a killed branch by combining it with another signal.
 
 **Next step:** freeze the detailed confirmatory family and operational PIT/coverage rules, then implement the simple RS calculation and its OOS evaluation. No code or experiment is included in this commit.
+
+
+## 11. Implementation authorization and frozen pooled-RS run specification (2026-12-14)
+
+The user approved implementation of the **inter-class pooled RS branch**. This run does not implement or evaluate intra-class RS.
+
+### Frozen operational rules
+
+- Fixed pool: all ten approved instruments, without post-hoc removal or class reassignment.
+- Primary feature: RS20, cumulative log return over the last 20 usable observations in the same continuity segment.
+- RS60 is calculated as a secondary descriptive diagnostic only; it cannot rescue RS20.
+- Decision timestamps and feature/target alignment follow the canonical decision panel: decision at 00:05 UTC on date D; only observations dated strictly before D enter features.
+- PIT freshness: latest prior usable close must be no more than three calendar days old.
+- A date is eligible only when all ten instruments have valid RS20 features. Partial cross-sections are not used.
+- H5 and H20 are evaluated separately. For each horizon, all ten forward labels must be valid and remain inside the instrument's continuity segment. Commodity labels retain the existing vendor-continuous-series assumption.
+- Daily decision dates are retained on the canonical calendar. If a market is closed, its latest prior close may remain eligible while age is at most three days; this is a genuine stale-as-of PIT state, not forward filling. The full date timeline is preserved in inference.
+- Top-5 is the five largest RS20 scores. A tie at the fifth/sixth RS cutoff excludes that date from Top5 spread metrics; ticker order is never used to break a tie. Rank IC remains calculable with average ranks.
+- Future top-half Hit Rate is descriptive and excludes dates tied at the fifth/sixth future-return cutoff.
+
+### Metrics and inference
+
+- Date-level Spearman Rank IC between RS20 and future cumulative log returns.
+- Top5-All spread: mean future return of RS20-selected Top-5 minus the equal-weight mean future return of all ten names.
+- Top5-Bottom5 spread: mean future return of RS20-selected Top-5 minus the mean future return of the remaining five.
+- Top-5 future top-half Hit Rate is secondary/descriptive.
+- Date observations receive equal weight. No stacked asset-date pooled correlation is used.
+- Circular moving-block bootstrap on the complete canonical decision timeline; block length 20; 9,999 repetitions; seed base 20261214. Missing metric dates remain missing inside sampled blocks.
+- One-sided positive-effect p-values use the bootstrap distribution recentered at the observed mean under the zero-effect null; report two-sided percentile 95% confidence intervals.
+- Confirmatory family: three RS20 metrics (Rank IC, Top5-All, Top5-Bottom5) × H5/H20 = six tests; Holm FWER correction, fixed family size 6.
+- Minimum inferential coverage: 500 valid date-level observations for each metric/horizon. Below this, that test is inconclusive, not a pass.
+- Primary decision requirements: H5 RS20 Rank IC and H5 Top5-All must each have at least 500 observations, positive mean, lower 95% CI above zero and Holm-adjusted one-sided p < .05. H20 is secondary and cannot rescue a failed H5 primary gate. Top5-Bottom5 is corroborating evidence, not a substitute for either primary gate.
+- Annual metrics, RS60 Rank IC, tie rates, coverage and instrument exclusions are descriptive stability diagnostics. Report effect sizes in cumulative log-return units; no arbitrary minimum practical-effect cutoff is invented in this run.
+
+### Why there is no walk-forward model fit
+
+RS20 is a fully deterministic rule with no estimated parameters, training step, threshold selection or model fitting. Every score is computed strictly from prior observations. Therefore, a fitted-model train/test split would add no meaningful protection; chronological forward labels plus date-level block inference are the appropriate test. This does not turn the result into a strategy backtest.
+
+### Explicit exclusions
+
+No Sharpe, Sortino, CAGR, MDD, equity curve, portfolio P&L, turnover, sizing, execution model, costs or portfolio weights. No ML challenger, intra-class branch, feature search, lookback optimization or post-hoc rescue.
+
+### Local execution
+
+- Tests: \`python -m unittest scripts.global_macro_research.tests.test_h1_pooled_rs -v\`
+- Experiment: \`python -m scripts.global_macro_research.h1_pooled_rs\`
+- Machine-readable outputs: \`data/gm_dataset/h1_pooled_rs/\`
+- Human review report: \`docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_report.md\`
+
+Only the default 9,999-repetition run is inferential. A reduced-repetition run is smoke/debug only.
