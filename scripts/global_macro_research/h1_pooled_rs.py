@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.stats import rankdata, spearmanr
+from scipy.stats import spearmanr
 
 from .volatility.data import (
     ASSETS, ASSET_IDS, DEFAULT_DB, DEFAULT_DECISION_DB,
@@ -28,7 +28,6 @@ BOOTSTRAP_BLOCK = 40
 BOOTSTRAP_REPETITIONS = 9999
 BOOTSTRAP_SEED = 20261214
 PRIMARY_FAMILY_SIZE = 6
-VENDOR_IDS = {"BRENT_FUT_YAHOO", "COPPER_FUT_YAHOO", "GOLD_FUT_YAHOO"}
 
 
 def holm(p_values: list[float], family_size: int = PRIMARY_FAMILY_SIZE) -> list[float]:
@@ -149,7 +148,6 @@ def _feature_and_target(series, decision_dates: np.ndarray,
             decision = np.datetime64(raw_date, "D")
             day = str(decision)
             prior = int(np.searchsorted(s.dates, decision, side="left") - 1)
-            future = int(np.searchsorted(s.dates, decision, side="left"))
             p = pit.get((day, iid), {})
             source_date = str(s.dates[prior]) if prior >= 0 else None
             age = int((decision - s.dates[prior]).astype("timedelta64[D]").astype(int)) if prior >= 0 else None
