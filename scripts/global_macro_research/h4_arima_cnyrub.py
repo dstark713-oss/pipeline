@@ -270,7 +270,7 @@ def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
                         or not np.all(new_segments == segment)):
                     for h in HORIZONS:
                         out.append(_empty_prediction(row, h, len(segment_returns), "state_update_gap"))
-                    last_updated_idx = source_idx
+                    # Do not advance the filter index: later attempts must not skip missing observations.
                     continue
                 try:
                     with warnings.catch_warnings():
@@ -280,7 +280,7 @@ def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
                 except Exception:
                     for h in HORIZONS:
                         out.append(_empty_prediction(row, h, len(segment_returns), "state_update_failed"))
-                    last_updated_idx = source_idx
+                    # Keep last_updated_idx unchanged so no later forecast silently skips data.
                     continue
             for h in HORIZONS:
                 actual = row[f"actual_h{h}"]
@@ -337,11 +337,10 @@ def summarize(predictions: pd.DataFrame, repetitions: int = BOOTSTRAP_REPETITION
                                 "mse": mse, "rmse": float(np.sqrt(mse)) if np.isfinite(mse) else np.nan,
                                 "mae": float(np.mean(np.abs(y - p))) if len(y) else np.nan,
                                 "predictive_ic": _corr(y, p)})
-        arima_ok = np.isfinite(g.actual.to_numpy(float)) & np.isfinite(g.forecast_arima.to_numpy(float))
-        y = g.loc[arima_ok, "actual"].to_numpy(float)
-        p = g.loc[arima_ok, "forecast_arima"].to_numpy(float)
-        ic = bootstrap_correlation(y, p, repetitions=repetitions,
-                                   seed=BOOTSTRAP_SEED + h + 900)
+        ic = bootstrap_correlation(
+            g.actual.to_numpy(float), g.forecast_arima.to_numpy(float),
+            repetitions=repetitions, seed=BOOTSTRAP_SEED + h + 900
+        )
         ic_rows.append({"horizon": h, **ic})
 
         for baseline in ("zero", "expanding_mean", "momentum20", "linreg_slope60", "random"):
@@ -388,13 +387,17 @@ def summarize(predictions: pd.DataFrame, repetitions: int = BOOTSTRAP_REPETITION
     paired = pd.DataFrame(paired_rows)
     paired["holm_p_family10"] = holm(paired.p_one_sided.tolist(), family_size=10)
     annual = pd.DataFrame(annual_rows)
+    ic_frame = pd.DataFrame(ic_rows)
+    main_ic = ic_frame.loc[ic_frame.get("metric", pd.Series(index=ic_frame.index, dtype=object)).isna()].copy()
+    main_ic["holm_p_ic_family2"] = holm(main_ic.p_two_sided.tolist(), family_size=2)
+    ic_frame.loc[main_ic.index, "holm_p_ic_family2"] = main_ic.holm_p_ic_family2
     # ICIR is a descriptive ratio across annual predictive-IC observations, not cross-sectional ICIR.
     for h in HORIZONS:
         vals = annual.loc[(annual.horizon.eq(h)) & (annual.forecast.eq("arima")), "predictive_ic"].dropna()
         icir = float(vals.mean() / vals.std(ddof=1)) if len(vals) >= 3 and vals.std(ddof=1) > 0 else np.nan
         ic_rows.append({"horizon": h, "metric": "annual_icir_descriptive", "annual_icir": icir,
                         "annual_ic_n": int(len(vals))})
-    return pd.DataFrame(metric_rows), annual, paired, pd.DataFrame(ic_rows)
+    return pd.DataFrame(metric_rows), annual, paired, ic_frame
 
 
 def annual_robustness(annual: pd.DataFrame) -> pd.DataFrame:
@@ -465,10 +468,10 @@ def write_report(path: Path, predictions: pd.DataFrame, fits: pd.DataFrame,
     for r in paired.itertuples():
         lines.append(f"| H{r.horizon} | {r.baseline} | {r.n} | {f(r.delta_mse)} | {f(r.relative_mse_reduction)} | [{f(r.ci95_low)}, {f(r.ci95_high)}] | {f(r.p_one_sided)} | {f(r.holm_p_family10)} |")
     lines += ["", "## Predictive IC and annual ICIR", "",
-              "| H | Predictive IC | 95% block CI | two-sided p | N |",
-              "|---:|---:|---:|---:|---:|"]
+              "| H | Predictive IC | 95% block CI | raw p | Holm p (2 horizons) | N |",
+              "|---:|---:|---:|---:|---:|---:|"]
     for r in ic.loc[ic.get("metric", pd.Series(index=ic.index, dtype=object)).isna()].itertuples():
-        lines.append(f"| H{r.horizon} | {f(r.predictive_ic)} | [{f(r.ci95_low)}, {f(r.ci95_high)}] | {f(r.p_two_sided)} | {r.n} |")
+        lines.append(f"| H{r.horizon} | {f(r.predictive_ic)} | [{f(r.ci95_low)}, {f(r.ci95_high)}] | {f(r.p_two_sided)} | {f(r.holm_p_ic_family2)} | {r.n} |")
     for r in ic.loc[ic.get("metric", pd.Series(index=ic.index, dtype=object)).eq("annual_icir_descriptive")].itertuples():
         lines.append(f"| H{r.horizon} annual ICIR | {f(r.annual_icir)} | descriptive | NA | {r.annual_ic_n} annual ICs |")
     lines += ["", "## Annual stability", "",
@@ -490,7 +493,7 @@ def write_report(path: Path, predictions: pd.DataFrame, fits: pd.DataFrame,
               "",
               "- AIC selects among the registered candidate family; it is not evidence of OOS predictive skill.",
               "- Random baseline is a diagnostic floor. Beating random alone is not survival.",
-              "- Survival gate: Holm-adjusted p<0.05 against zero and expanding-mean baselines; predictive IC point estimate >0.02 with block-bootstrap p<0.05; practical error effect judged by relative MSE reduction and its confidence interval, without an arbitrary absolute MSE cutoff.",
+              "- Survival gate: Holm-adjusted p<0.05 against zero and expanding-mean baselines; predictive IC point estimate >0.02 and Holm-adjusted IC p<0.05 across H5/H20; practical error effect is judged from relative MSE reduction and its confidence interval, without an arbitrary absolute MSE cutoff.",
               "- A statistically significant but negligible MSE gain is not a practically meaningful result; inspect relative MSE reduction and its interval.",
               "- Annual isolated bad years are allowed; a persistent monotonic deterioration warning is shown separately and is not triggered by a single failed year.",
               "- Cross-sectional Rank IC/ICIR is not applicable to one univariate instrument. Annual ICIR is only a descriptive time-series summary.",
