@@ -1,6 +1,6 @@
 # H1 pooled ML — H20 challenger design (pre-implementation)
 
-**Status:** design updated to reflect the agreed research sequence; implementation and local execution have not been authorized or performed by this document.  
+**Status:** Logistic Regression specification approved and implementation committed; local unit tests and SQLite experiment remain pending.  
 **Scope:** pooled inter-class branch only. Intra-class/sector RS is a separate branch and begins after the pooled contour is completed.  
 **Active horizon:** H20. The original simple-RS experiment's H5-primary/H20-secondary hierarchy remains unchanged in its historical design and report.
 
@@ -62,7 +62,7 @@ Exactly two predictors, calculated separately within each decision date over the
 1. **RS20_rank:** cross-sectional percentile rank of trailing RS20, where RS20 is cumulative log return over the previous 20 usable observations.
 2. **RS60_rank:** cross-sectional percentile rank of trailing RS60, where RS60 is cumulative log return over the previous 60 usable observations.
 
-Use average ranks for exact ties and a consistent percentile convention on [0, 1]. No ticker identity, class one-hot variables, interactions, REV-1, RS-5, volatility, lagged raw returns, macro markers or additional features.
+Use ascending average ranks for exact ties and the frozen percentile formula (average_rank - 1) / 9, mapping the ten-instrument cross-section to [0, 1]. Apply the same convention to RS20_rank, RS60_rank and Ridge's continuous H20 target. No ticker identity, class one-hot variables, interactions, REV-1, RS-5, volatility, lagged raw returns, macro markers or additional features.
 
 No feature expansion, feature selection or hyperparameter search is included. The two predictors are fixed from the existing H1 hypothesis and simple-RS design, not selected from the ML OOS results.
 
@@ -74,8 +74,10 @@ No feature expansion, feature selection or hyperparameter search is included. Th
 - With ten names and a unique cutoff, the five highest-return instruments receive label 1 and the other five label 0.
 - If the realized fifth/sixth cutoff is tied, exclude the entire date from LogReg training and proper-scoring evaluation. Never resolve a tie by ticker order.
 - Pooled L2 Logistic Regression with common coefficients across all instruments.
-- Fixed (C=1); no OOS tuning, class weights, asset-ID effects or class-specific interactions.
-- Fit feature standardization on the training sample only, then apply the fitted transform to the OOS month.
+- Primary fixed regularization: L2 with C=10; no OOS tuning. C=10 is a deliberately frozen, relatively less restrictive starting point for the two-feature model, not an empirically optimized value.
+- Run C=1 on the identical folds as a descriptive regularization-sensitivity control. It is not a second candidate, is not selected by OOS performance, is not passed to the Selector and does not add tests to the confirmatory family.
+- StandardScaler is fitted on training rows only, then applied to the OOS month.
+- Fixed implementation parameters: solver=lbfgs, fit_intercept=True, class_weight=None, max_iter=1000, tol=1e-8. L2 is the penalty type. A convergence warning invalidates that model's predictions for the affected monthly fold.
 - Output: per-instrument H20 probability of belonging to the realized future top half.
 
 LogLoss and Brier score are reported as model diagnostics against a fold-specific training-prevalence probability baseline. They are not directly compared with Ridge or simple RS20 and are not, by themselves, the pooled-branch advancement gate.
@@ -93,9 +95,9 @@ Ridge is a continuous-rank formulation, not a binary classifier. Its standalone 
 ## 7. Walk-forward protocol and leakage controls
 
 - Strict chronological expanding walk-forward; no random split or shuffled rows.
-- Initial training history: at least five calendar years of eligible historical decision dates and at least 800 usable training dates after the relevant target/tie exclusions. If this minimum is not reached, do not emit an OOS prediction.
+- Initial training history: at least five calendar years of eligible historical decision dates and at least 800 usable training dates after target-cutoff-tie exclusions. The count is 800 decision dates/cross-sections, not 800 asset rows; each eligible date contributes ten rows. If either minimum is not reached, do not emit an OOS prediction.
 - Refit model parameters at each calendar-month boundary. Parameters remain fixed within that OOS month.
-- At each refit, use only training observations whose H20 target interval has fully matured strictly before the first OOS decision timestamp. This is the purge rule; no label whose future interval overlaps the OOS prediction period may enter training.
+- At each calendar-month refit, use only training dates whose maximum H20 target-end close across all ten instruments is strictly earlier than the first calendar day of the OOS month (the 00:05 UTC decision timestamp approximation). This is the purge rule; no label whose future interval overlaps the OOS month may enter training.
 - Keep all ten instruments from a decision date in the same fold. Never split one cross-section across train and OOS.
 - All scaling, target standardization and model fitting are train-only. No full-sample transformation or OOS tuning.
 - LogReg training excludes ambiguous top-five label dates. Ridge training uses continuous percentile targets and retains dates with tied returns using average ranks.
@@ -192,10 +194,10 @@ Explicitly excluded:
 
 ## 12. Implementation sequence and authorization boundary
 
-The research sequence is approved, but this design document alone records the specification and does not claim that code, tests or a local SQLite run exist.
+The research sequence and complete Logistic Regression specification are approved. The Logistic Regression implementation and synthetic unit tests are committed; local test execution and the SQLite experiment have not yet been observed.
 
 Implementation order:
-1. Implement and test the pooled Logistic Regression module.
+1. Implement and test the pooled Logistic Regression module. Implementation is now committed at scripts/global_macro_research/h1_pooled_logreg.py, with tests at scripts/global_macro_research/tests/test_h1_pooled_logreg.py.
 2. User runs the local tests and H20 experiment; review the resulting artifacts and freeze the LogReg evidence.
 3. Implement and test the pooled Ridge module using the same panel, H20 target, folds and common-date contract.
 4. User runs the local tests and H20 experiment; review the resulting artifacts.
@@ -203,3 +205,17 @@ Implementation order:
 6. Begin the separate intra-class/sector simple-RS design and experiment.
 
 No implementation, test run or SQLite execution is implied by this documentation change. Each implementation step remains subject to explicit user authorization and review.
+
+
+## 13. Approved Logistic Regression implementation checkpoint
+
+The user approved the full specification on 2026-12-15. The implementation uses:
+- Features: RS20_rank and RS60_rank; percentile formula (average_rank - 1) / 9, average ties.
+- Target: binary realized H20 top-five membership; tied fifth/sixth target cutoff excludes the whole date from training and proper-scoring diagnostics, but not from ranking evaluation.
+- Primary model: pooled L2 Logistic Regression, C=10, lbfgs, fit_intercept=True, class_weight=None, max_iter=1000, tol=1e-8.
+- Train-only StandardScaler; monthly expanding WF; five calendar years and at least 800 eligible decision dates; H20 labels must mature strictly before the OOS month.
+- C=1 runs on identical folds only as a descriptive sensitivity control. It is not a candidate, not an OOS winner-selection exercise and not an additional Selector input.
+- Paired inference versus frozen simple RS20 uses the full canonical decision calendar, 40-calendar-day circular blocks, 9,999 repetitions and seed base 20261215. Holm adjustment remains pending until Ridge completes the four-test family.
+- Local outputs: data/gm_dataset/h1_pooled_logreg/; report: stage1_h1_pooled_logreg_report.md.
+
+Implementation and tests are committed. Neither local unit tests nor the user's SQLite experiment have been run or runtime-verified by the assistant.
