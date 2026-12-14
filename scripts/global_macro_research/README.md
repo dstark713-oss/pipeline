@@ -195,3 +195,41 @@ Optional smoke/debug run (not inferential):
     python -m scripts.global_macro_research.h4_arima_cnyrub --bootstrap-repetitions 100 --random-draws 100 --output-dir data/gm_dataset/h4_arima_cnyrub_smoke --report docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_smoke.md
 
 Only the default 9,999-repetition run is the frozen inferential run. Tests are synthetic unit tests; passing them does not establish a successful SQLite experiment. The assistant has committed code and tests but has not executed the user's local tests or SQLite run.
+
+
+## User H1 — Stage 1: pooled inter-class simple Relative Strength
+
+Frozen implementation specification: \`docs/research/global_macro_trading/reports/stage1_h1_relative_strength_design.md\` (section 11).
+
+Pull latest code first:
+
+    git pull origin main
+
+Run unit tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_h1_pooled_rs -v
+
+Run the full frozen experiment:
+
+    python -m scripts.global_macro_research.h1_pooled_rs
+
+The run uses the canonical processed SQLite and decision-panel SQLite in read-only mode. It evaluates the fixed ten-instrument inter-class pool. RS20 is primary; RS60 is descriptive only. PIT freshness is capped at three calendar days and every evaluated date must contain all ten valid features and all ten valid forward targets for the horizon. H5 is primary; H20 is secondary. Top-5 cutoff ties are excluded from Top5 spread metrics rather than broken by ticker order.
+
+Inference uses date-level Rank IC, Top5-All and Top5-Bottom5 metrics, circular moving-block bootstrap over the complete decision calendar (block 20, 9,999 repetitions, fixed seed), and Holm correction over the fixed six-test family. Minimum inferential coverage is 500 dates per metric/horizon. This is a deterministic ranking-rule test, not a fitted model or portfolio backtest.
+
+Local outputs:
+- data/gm_dataset/h1_pooled_rs/feature_target_panel.csv
+- data/gm_dataset/h1_pooled_rs/daily_metrics.csv
+- data/gm_dataset/h1_pooled_rs/date_coverage.csv
+- data/gm_dataset/h1_pooled_rs/annual_metrics.csv
+- data/gm_dataset/h1_pooled_rs/inference.csv
+- data/gm_dataset/h1_pooled_rs/run_metadata.json
+
+Human review report:
+- docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_report.md
+
+Optional smoke run (non-inferential):
+
+    python -m scripts.global_macro_research.h1_pooled_rs --bootstrap-repetitions 300 --output-dir data/gm_dataset/h1_pooled_rs_smoke --report docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_smoke.md
+
+Only the default 9,999-repetition run is the frozen inferential run. Tests and local SQLite execution have not been run by the assistant; commit presence is not runtime verification.
