@@ -53,7 +53,7 @@ def build_model_panel(raw: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for date, original in raw.groupby("decision_date", sort=True):
         g = original.set_index("instrument_id").reindex(ASSET_IDS)
-        if g.index.has_duplicates or g["instrument_id"].isna().any():
+        if g.index.has_duplicates:
             continue
         a = g["rs20"].to_numpy(float)
         b = g["rs60"].to_numpy(float)
@@ -428,7 +428,7 @@ def run(input_db=DEFAULT_DB, decision_panel_db=DEFAULT_DECISION_DB, output_dir=D
         "rank_ic_common_dates": int(daily["rank_ic_delta"].count()),
         "top5_common_dates": int(daily["top5_all_delta"].count()),
         "features": list(FEATURES), "rank_formula": "(average_rank - 1) / 9",
-        "horizon": HORIZON, "penalty": "l2", "C": C, "solver": "lbfgs",
+        "horizon": HORIZON, "penalty": "l2", "C": C, "sensitivity_control_C": 1.0, "solver": "lbfgs",
         "fit_intercept": True, "class_weight": None, "max_iter": MAX_ITER, "tol": TOL,
         "scaler": "StandardScaler, fit on train only", "minimum_train_years": MIN_TRAIN_YEARS,
         "minimum_train_dates": MIN_TRAIN_DATES, "bootstrap_block_calendar_days": BOOTSTRAP_BLOCK,
