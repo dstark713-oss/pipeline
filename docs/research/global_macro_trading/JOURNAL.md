@@ -1587,3 +1587,6 @@ No ML code, tests or local SQLite run have been performed. The next implementati
 - C=1 не добавляет модель в confirmatory family и не является Selector input.
 
 Дополнительные коммиты: c9134c4, 1606bc3, 17d7359, 825f086. README дополнен class_diagnostics.csv. Runtime-тесты и SQLite run по-прежнему ожидаются от пользователя.
+
+
+Дополнение к implementation checkpoint: exact bootstrap seeds записываются отдельно в inference.csv и run_metadata.json (20261216 для Rank IC delta, 20261217 для Top5-All delta; seed base 20261215). Финальный кодовый commit: 3faf85f; финальная актуализация дизайна: 1e08be4; README: 644aa8d. Локальный запуск всё ещё не выполнялся ассистентом.
