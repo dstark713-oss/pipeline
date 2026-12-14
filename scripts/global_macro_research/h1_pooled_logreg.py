@@ -221,13 +221,26 @@ def evaluate(pred: pd.DataFrame) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
             "brier_baseline": float(np.mean((base - y) ** 2)),
         }
     instrument_rows = []
-    for iid, g in valid.groupby("instrument_id", sort=False):
-        selected = g.groupby("decision_date")["score_logreg"].rank(method="first", ascending=False) <= 5
+    selection_counts = {iid: 0 for iid in ASSET_IDS}
+    selection_denominators = {iid: 0 for iid in ASSET_IDS}
+    for _, raw_group in valid.groupby("decision_date", sort=True):
+        cross = raw_group.set_index("instrument_id").reindex(ASSET_IDS)
+        scores = cross["score_logreg"].to_numpy(float)
+        if cutoff_tie(scores):
+            continue
+        selected_order = np.argsort(-scores, kind="mergesort")
+        selected_ids = {ASSET_IDS[i] for i in selected_order[:5]}
+        for iid in ASSET_IDS:
+            selection_denominators[iid] += 1
+            selection_counts[iid] += int(iid in selected_ids)
+    for iid in ASSET_IDS:
         name = next(k for k, v in ASSETS.items() if v == iid)
+        denom = selection_denominators[iid]
         instrument_rows.append({
             "instrument_id": iid, "asset_label": name, "asset_class": CLASSES[name],
-            "oos_dates": int(g["decision_date"].nunique()),
-            "top5_selection_frequency_diagnostic": float(selected.mean()),
+            "oos_dates": int(valid.loc[valid["instrument_id"].eq(iid), "decision_date"].nunique()),
+            "unique_cutoff_dates": denom,
+            "top5_selection_frequency_diagnostic": selection_counts[iid] / denom if denom else np.nan,
         })
     return daily, proper, pd.DataFrame(instrument_rows)
 
