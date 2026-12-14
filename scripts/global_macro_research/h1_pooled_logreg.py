@@ -365,7 +365,7 @@ def md_table(frame: pd.DataFrame) -> str:
     )
 
 
-def render_report(pred, folds, daily, proper, instrument, annual, inference, meta) -> str:
+def render_report(pred, folds, daily, proper, instrument, class_diagnostics, annual, inference, meta) -> str:
     return "\n".join([
         "# H1 pooled Logistic Regression — H20 OOS challenger", "",
         f"**Run timestamp UTC:** {meta['run_timestamp_utc']}",
@@ -467,7 +467,7 @@ def run(input_db=DEFAULT_DB, decision_panel_db=DEFAULT_DECISION_DB, output_dir=D
     (output_dir / "proper_scoring.json").write_text(json.dumps(proper, indent=2), encoding="utf-8")
     (output_dir / "run_metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(render_report(pred, folds, daily, proper, instrument, annual, inference, meta), encoding="utf-8")
+    report_path.write_text(render_report(pred, folds, daily, proper, instrument, class_diagnostics, annual, inference, meta), encoding="utf-8")
     return meta
 
 
