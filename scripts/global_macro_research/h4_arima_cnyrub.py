@@ -425,6 +425,9 @@ def annual_robustness(annual: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for h in HORIZONS:
         sub = annual.loc[annual.horizon.eq(h)].pivot(index="year", columns="forecast", values="mse")
+        # A horizon may have no annual rows in a focused fixture or a sparse run.
+        # Reindex keeps the diagnostic schema stable when forecast columns are absent.
+        sub = sub.reindex(columns=["arima", "zero", "expanding_mean"])
         sub = sub.dropna(subset=["arima", "zero", "expanding_mean"])
         benchmark = sub[["zero", "expanding_mean"]].min(axis=1)
         ratio = sub.arima / benchmark.replace(0, np.nan)
