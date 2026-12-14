@@ -361,3 +361,6 @@ Pre-run inference geometry correction: the panel is a daily calendar but H20 rep
 
 
 Implementation detail: forward labels are read from the canonical decision panel's \`forward_targets\` table rather than reconstructed independently. The code converts canonical simple returns to cumulative log returns with log1p and verifies each target start anchor equals the feature's prior source close. This preserves the panel's masked-row and continuity checks.
+
+
+Interpretation caveat: this H1 run is a historical forward-origin test, not a separately reserved untouched holdout. The deterministic formula uses strictly prior features, but the hypothesis was selected during the broader research process. Holm controls the registered six-test RS family only, not the entire prior research path.
