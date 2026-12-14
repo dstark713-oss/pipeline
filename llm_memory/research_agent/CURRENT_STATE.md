@@ -137,7 +137,11 @@ Commit sequence:
 - Synthetic tests: 806c05f.
 - Exclude tied score cutoffs from selection diagnostics: 02918b5.
 - Add C=1 sensitivity control: b5c5d7e.
+- Fix complete cross-section validation: c9134c4.
+- Add top-five hit-rate and class diagnostics: 1606bc3.
+- Wire class diagnostics into report: 17d7359.
+- Extend tests for class diagnostics: 825f086.
 - Freeze approved design: 12739d1.
-- Add README run instructions: cf1d1d1.
+- Add README run instructions: cf1d1d1; list class diagnostics output: see latest README commit.
 
 Runtime status: assistant has not run local tests or the user's SQLite experiment. Do not treat commits as runtime verification.
