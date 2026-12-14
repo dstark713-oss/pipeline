@@ -159,10 +159,10 @@ The user approved implementation of the **inter-class pooled RS branch**. This r
 - Top5-Bottom5 spread: mean future return of RS20-selected Top-5 minus the mean future return of the remaining five.
 - Top-5 future top-half Hit Rate is secondary/descriptive.
 - Date observations receive equal weight. No stacked asset-date pooled correlation is used.
-- Circular moving-block bootstrap on the complete canonical decision timeline; block length 20; 9,999 repetitions; seed base 20261214. Missing metric dates remain missing inside sampled blocks.
+- Circular moving-block bootstrap on the complete canonical decision timeline; block length 40 calendar days; 9,999 repetitions; seed base 20261214. Missing metric dates remain missing inside sampled blocks.
 - One-sided positive-effect p-values use the bootstrap distribution recentered at the observed mean under the zero-effect null; report two-sided percentile 95% confidence intervals.
 - Confirmatory family: three RS20 metrics (Rank IC, Top5-All, Top5-Bottom5) × H5/H20 = six tests; Holm FWER correction, fixed family size 6.
-- Minimum inferential coverage: 500 valid date-level observations for each metric/horizon. Below this, that test is inconclusive, not a pass.
+- Minimum inferential coverage: 800 valid date-level observations for each metric/horizon. Below this, that test is inconclusive, not a pass.
 - Primary decision requirements: H5 RS20 Rank IC and H5 Top5-All must each have at least 500 observations, positive mean, lower 95% CI above zero and Holm-adjusted one-sided p < .05. H20 is secondary and cannot rescue a failed H5 primary gate. Top5-Bottom5 is corroborating evidence, not a substitute for either primary gate.
 - Annual metrics, RS60 Rank IC, tie rates, coverage and instrument exclusions are descriptive stability diagnostics. Report effect sizes in cumulative log-return units; no arbitrary minimum practical-effect cutoff is invented in this run.
 
@@ -182,3 +182,8 @@ No Sharpe, Sortino, CAGR, MDD, equity curve, portfolio P&L, turnover, sizing, ex
 - Human review report: \`docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_report.md\`
 
 Only the default 9,999-repetition run is inferential. A reduced-repetition run is smoke/debug only.
+
+
+### Inference geometry correction before first run
+
+A final implementation review identified that the canonical decision panel is a daily calendar, while H20 means 20 **usable instrument observations**. For non-crypto markets, 20 usable observations can span materially more than 20 calendar days. A 20-calendar-day bootstrap block could therefore be shorter than the forward-label overlap window. Before any results were observed, the frozen block length was conservatively increased to **40 calendar days**. The minimum inferential sample was increased from 500 to **800 valid date-level observations**, giving at least 20 nominal 40-day blocks at full coverage. This is a pre-run design correction, not a result-driven adjustment. Code, README and run metadata use the corrected values.
