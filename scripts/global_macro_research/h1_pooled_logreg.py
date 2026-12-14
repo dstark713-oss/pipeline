@@ -193,7 +193,7 @@ def top5_metrics(scores: np.ndarray, actual: np.ndarray) -> tuple[bool, float, f
     return False, top - float(np.mean(actual)), top - bottom
 
 
-def evaluate(pred: pd.DataFrame) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
+def evaluate(pred: pd.DataFrame) -> tuple[pd.DataFrame, dict, pd.DataFrame, pd.DataFrame]:
     valid = pred.loc[pred["score_logreg"].notna()].copy()
     rows = []
     for date, raw in valid.groupby("decision_date", sort=True):
@@ -206,6 +206,11 @@ def evaluate(pred: pd.DataFrame) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
         tie_p, p_all, p_bottom = top5_metrics(p, y)
         tie_rs, rs_all, rs_bottom = top5_metrics(rs, y)
         common = not tie_p and not tie_rs
+        labels = g["target_top5"].to_numpy(float)
+        hit_rate = np.nan
+        if not tie_p and np.isfinite(labels).all():
+            top_order = np.argsort(-p, kind="mergesort")[:5]
+            hit_rate = float(np.mean(labels[top_order]))
         rows.append({
             "decision_date": pd.Timestamp(date),
             "rank_ic_logreg": float(spearmanr(p, y).statistic),
@@ -219,6 +224,7 @@ def evaluate(pred: pd.DataFrame) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
             "top5_bottom_logreg": p_bottom if common else np.nan,
             "top5_bottom_rs20": rs_bottom if common else np.nan,
             "top5_bottom_delta": p_bottom - rs_bottom if common else np.nan,
+            "top5_future_top_half_hit_rate": hit_rate,
         })
     daily = pd.DataFrame(rows)
     if daily.empty:
@@ -260,7 +266,14 @@ def evaluate(pred: pd.DataFrame) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
             "unique_cutoff_dates": denom,
             "top5_selection_frequency_diagnostic": selection_counts[iid] / denom if denom else np.nan,
         })
-    return daily, proper, pd.DataFrame(instrument_rows)
+    instrument = pd.DataFrame(instrument_rows)
+    class_diagnostics = instrument.groupby("asset_class", sort=True).agg(
+        instruments=("instrument_id", "count"),
+        mean_top5_selection_frequency=("top5_selection_frequency_diagnostic", "mean"),
+        min_top5_selection_frequency=("top5_selection_frequency_diagnostic", "min"),
+        max_top5_selection_frequency=("top5_selection_frequency_diagnostic", "max"),
+    ).reset_index()
+    return daily, proper, instrument, class_diagnostics
 
 
 def paired_inference(daily: pd.DataFrame, timeline: pd.DatetimeIndex, repetitions: int) -> pd.DataFrame:
@@ -329,7 +342,8 @@ def annual_summary(daily: pd.DataFrame) -> pd.DataFrame:
                "top5_common_dates": int(g["top5_all_delta"].count())}
         for col in ("rank_ic_logreg", "rank_ic_rs20", "rank_ic_delta",
                     "top5_all_logreg", "top5_all_rs20", "top5_all_delta",
-                    "top5_bottom_logreg", "top5_bottom_rs20", "top5_bottom_delta"):
+                    "top5_bottom_logreg", "top5_bottom_rs20", "top5_bottom_delta",
+                    "top5_future_top_half_hit_rate"):
             row[f"mean_{col}"] = float(g[col].mean())
         rows.append(row)
     return pd.DataFrame(rows)
@@ -394,10 +408,11 @@ def render_report(pred, folds, daily, proper, instrument, annual, inference, met
         "- Descriptive sensitivity only; not a second candidate or an extra confirmatory test.", "",
         "### Annual diagnostics", "", md_table(annual), "",
         "### Instrument selection diagnostics", "", md_table(instrument), "",
+        "### Class-level selection diagnostics", "", md_table(class_diagnostics), "",
         "## Interpretation boundary", "",
         "This is an OOS model-component evaluation, not an untouched holdout, portfolio backtest or executable P&L. Advancement requires positive paired improvement in both Rank IC and Top5-All, lower bounds of both two-sided 95% CIs above zero, Holm-adjusted one-sided p<0.05 across the full four-test family after Ridge is run, and no severe temporal/class/instrument instability.", "",
         "No Sharpe, Sortino, CAGR, MDD, equity curve, turnover, sizing, execution costs or portfolio weights are calculated.", "",
-        "Files: feature_target_panel.csv, oos_predictions.csv, daily_metrics.csv, fold_diagnostics.csv, annual_metrics.csv, instrument_diagnostics.csv, sensitivity_daily.csv, sensitivity_summary.json, inference.csv, proper_scoring.json, run_metadata.json.", "",
+        "Files: feature_target_panel.csv, oos_predictions.csv, daily_metrics.csv, fold_diagnostics.csv, annual_metrics.csv, instrument_diagnostics.csv, class_diagnostics.csv, sensitivity_daily.csv, sensitivity_summary.json, inference.csv, proper_scoring.json, run_metadata.json.", "",
         "Committing code does not imply local tests or SQLite execution have run.", ""
     ])
 
@@ -412,7 +427,7 @@ def run(input_db=DEFAULT_DB, decision_panel_db=DEFAULT_DECISION_DB, output_dir=D
     raw = _feature_and_target(series, decision_dates, decision_panel_db)
     panel = build_model_panel(raw)
     pred, folds = run_walk_forward(panel)
-    daily, proper, instrument = evaluate(pred)
+    daily, proper, instrument, class_diagnostics = evaluate(pred)
     sensitivity_daily, sensitivity = sensitivity_diagnostics(pred)
     inference = paired_inference(daily, pd.DatetimeIndex(pd.to_datetime(decision_dates)), repetitions)
     annual = annual_summary(daily)
@@ -445,6 +460,7 @@ def run(input_db=DEFAULT_DB, decision_panel_db=DEFAULT_DECISION_DB, output_dir=D
     folds.to_csv(output_dir / "fold_diagnostics.csv", index=False)
     annual.to_csv(output_dir / "annual_metrics.csv", index=False)
     instrument.to_csv(output_dir / "instrument_diagnostics.csv", index=False)
+    class_diagnostics.to_csv(output_dir / "class_diagnostics.csv", index=False)
     sensitivity_daily.to_csv(output_dir / "sensitivity_daily.csv", index=False)
     (output_dir / "sensitivity_summary.json").write_text(json.dumps(sensitivity, indent=2), encoding="utf-8")
     inference.to_csv(output_dir / "inference.csv", index=False)
