@@ -142,3 +142,46 @@ The script reads the same CNYRUB_TOM signed returns from the existing processed 
 The null assumes signs are exchangeable across dates within each segment, conditional on magnitudes and segment-level sign counts. This is a sensitivity test alongside the original segmented chi-square Ljung–Box approximation, not an assumption-free replacement. Holm correction is applied to the fixed Q(5), Q(10), Q(20) family. The compact report is written to `docs/research/global_macro_trading/reports/stage1_h4_a2_sign_randomization_report.md`; JSON is written under `data/gm_dataset/h4_a2_ljung_box/`.
 
 Implementation and tests are committed; local tests and the SQLite run have not been executed or observed by the assistant.
+
+
+## User H4 — Stage 1, CNY/RUB ARIMA
+
+Frozen design: docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_design.md
+
+Pull latest code first:
+
+    git pull
+
+Run unit tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_h4_arima_cnyrub -v
+
+Run the full preregistered experiment:
+
+    python -m scripts.global_macro_research.h4_arima_cnyrub
+
+The script reads only CNYRUB_TOM from the existing processed SQLite database in read-only mode and uses the canonical decision-panel calendar. It does not rebuild data or rerun EDA. ARIMA is fit to TOM log returns (d=0), with monthly expanding refits and a five-year minimum training history. AIC selects only among the four frozen ARIMA(p,0,q) candidates with p/q <= 1. Parameters remain fixed between monthly refits while the state-space filter is updated with newly observed returns.
+
+The comparison uses matched OOS dates against zero, expanding historical mean, the already implemented H4-A Momentum-20 and LinReg-slope-60 forecasts, and a train-only random forecast distribution. The random comparator estimates expected squared loss from 1,000 draws per origin; beating it alone is not evidence of survival.
+
+Primary inference: paired circular moving-block bootstrap on the full ordered OOS timeline, block 20, 9,999 repetitions, fixed seed 20261214. Holm correction covers all five baselines × two horizons (10 tests). Predictive time-series IC uses a separate two-horizon Holm family. Annual ICIR is descriptive and is not cross-sectional ICIR. Annual baseline metrics use dates on which ARIMA itself produced a valid forecast, preserving matched comparisons.
+
+Machine-readable local outputs under data/gm_dataset/h4_arima_cnyrub/:
+- feature_target_panel.csv
+- oos_predictions.csv
+- monthly_fit_log.csv
+- oos_metrics.csv
+- annual_oos_metrics.csv
+- paired_baseline_tests.csv
+- predictive_ic_inference.csv
+- annual_robustness.csv
+- run_metadata.json
+
+Human-readable report:
+- docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_report.md
+
+Optional smoke/debug run (not inferential):
+
+    python -m scripts.global_macro_research.h4_arima_cnyrub --bootstrap-repetitions 100 --random-draws 100 --output-dir data/gm_dataset/h4_arima_cnyrub_smoke --report docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_smoke.md
+
+Only the default 9,999-repetition run is the frozen inferential run. Tests are synthetic unit tests; passing them does not establish a successful SQLite experiment. The assistant has committed code and tests but has not executed the user's local tests or SQLite run.
