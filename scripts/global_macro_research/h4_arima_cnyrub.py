@@ -357,8 +357,9 @@ def summarize(predictions: pd.DataFrame, repetitions: int = BOOTSTRAP_REPETITION
             delta[~(np.isfinite(arima_loss) & np.isfinite(base_loss))] = np.nan
             result = paired_block_bootstrap(delta, repetitions=repetitions,
                                              seed=BOOTSTRAP_SEED + h * 10 + len(paired_rows))
-            baseline_mse = float(np.nanmean(base_loss)) if np.isfinite(base_loss).any() else np.nan
-            arima_mse = float(np.nanmean(arima_loss)) if np.isfinite(arima_loss).any() else np.nan
+            paired_mask = np.isfinite(arima_loss) & np.isfinite(base_loss)
+            baseline_mse = float(np.mean(base_loss[paired_mask])) if paired_mask.any() else np.nan
+            arima_mse = float(np.mean(arima_loss[paired_mask])) if paired_mask.any() else np.nan
             result["relative_mse_reduction"] = (
                 1.0 - arima_mse / baseline_mse
                 if np.isfinite(baseline_mse) and baseline_mse > 0 and np.isfinite(arima_mse) else np.nan
