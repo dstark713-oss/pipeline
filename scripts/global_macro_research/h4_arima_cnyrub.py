@@ -215,7 +215,7 @@ def _random_expected_loss(actual: float, history_targets: np.ndarray,
 
 def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
                  random_draws: int = RANDOM_DRAWS, seed: int = BOOTSTRAP_SEED) -> tuple[pd.DataFrame, pd.DataFrame]:
-    if min_pretrain < 2 or refit_every < 1 or random_draws < 1:
+    if min_pretrain < 2 or random_draws < 1:
         raise ValueError("invalid walk-forward settings")
     out = []
     fit_log = []
@@ -472,7 +472,7 @@ def write_report(path: Path, predictions: pd.DataFrame, fits: pd.DataFrame,
         f"- Random baseline: {RANDOM_DRAWS} train-only empirical draws per origin; paired loss uses expected squared error across draws.",
         f"- Paired circular moving-block bootstrap: block={BOOTSTRAP_BLOCK}, repetitions={repetitions}, seed={BOOTSTRAP_SEED}; Holm family=10 (5 baselines × 2 horizons).",
         "- Predictive IC is time-series Pearson correlation, not cross-sectional Rank IC. Annual ICIR is descriptive only.",
-        "- Annual isolated failures are permitted; a clear persistent upward trend in ARIMA/best-baseline MSE ratio is flagged.",
+        "- Annual isolated failures are permitted; sustained deterioration in the ARIMA/best-baseline MSE ratio or annual predictive IC is flagged.",
         "",
         "## OOS forecast metrics",
         "",
