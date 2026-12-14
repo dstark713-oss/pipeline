@@ -46,9 +46,17 @@ class ProcessDatasetTests(unittest.TestCase):
             ("MASKED", "US13W_MARCH_2020_ANOMALY"),
         )
 
-    def test_crypto_weekends_retained_moex_weekends_excluded_except_working_saturday(self):
+    def test_crypto_weekends_and_official_moex_working_saturdays(self):
         self.assertEqual(classify(row("BTCUSDT_SPOT", "2020-01-04"))[0], "USABLE")
-        self.assertEqual(classify(row("IMOEX", "2025-11-01"))[0], "USABLE")
+        working_saturdays = (
+            "2016-02-20", "2018-04-28", "2018-06-09", "2018-12-29",
+            "2021-02-20", "2024-04-27", "2024-11-02", "2024-12-28",
+            "2025-11-01",
+        )
+        for day in working_saturdays:
+            with self.subTest(day=day):
+                status, reason, break_chain = classify(row("CNYRUB_TOM", day))
+                self.assertEqual((status, reason, break_chain), ("USABLE", "OK", False))
         self.assertEqual(classify(row("IMOEX", "2026-10-03"))[:2],
                          ("EXCLUDED", "MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE"))
         self.assertTrue(classify(row("IMOEX", "2026-10-03"))[2])
