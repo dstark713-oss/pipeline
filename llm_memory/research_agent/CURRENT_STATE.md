@@ -1,6 +1,6 @@
 # Current Research State
 
-**Last consolidated:** 2026-12-14  
+**Last consolidated:** 2026-12-15  
 **Primary program:** Global Macro Tool  
 **Repository:** `dstark713-oss/pipeline`, branch `main`
 
@@ -14,8 +14,8 @@ This file is the compact operational checkpoint. Detailed history belongs in [JO
 - **Immediate active line:** H1 pooled inter-class simple Relative Strength, with RS20 lookback and **H20 forecast horizon**.
 - **H5:** failed its predeclared primary gate. It is closed for this specification.
 - **H20:** passed all three registered statistical metrics after Holm correction. The user has decided to continue research from H20. Treat it as a working research signal, not a production strategy or independently validated edge.
-- **Next planned layer:** pooled ML challenger (Ridge / Elastic Net first), evaluated against simple RS20 on the same H20 target and matched OOS dates. No boosting in the initial challenger. The challenger must show incremental value over the simple H20 baseline; fitting the target alone is not success.
-- **Intra-class RS:** separate approved branch; not implemented or evaluated by the pooled inter-class run. Do not conflate its status with pooled H20.
+- **Next planned layer:** pooled H20 ML challengers in the agreed order: (1) Logistic Regression, (2) Ridge, then (3) paired three-way comparison against frozen simple RS20 on common OOS dates. The active design is [stage1_h1_pooled_ml_design.md](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_design.md). No feature expansion, tuning or boosting in this first contour. Each ML candidate must show incremental value over simple RS20 on matched dates; fitting its own target is not success.
+- **Intra-class/sector RS:** separate branch, deliberately deferred until the pooled contour is completed and documented. Start with simple intra-class RS; do not mix its evidence with pooled inter-class results or use it to rescue a failed pooled branch.
 - **No portfolio metrics or sizing yet** for this RS study. No Sharpe, CAGR, MDD, equity curve, turnover, costs, P&L or allocation claims.
 
 ## H1 pooled inter-class RS — reviewed result
