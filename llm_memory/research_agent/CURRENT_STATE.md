@@ -314,3 +314,21 @@ Required local sequence:
 6. rerun ARIMA and inspect monthly_fit_log.csv / run_metadata.json.
 
 Runtime is NOT yet verified. Assistant has not run local tests, rebuilt SQLite, or run ARIMA. Do not treat the ARIMA hypothesis as survived or killed from the prior all-N/A run; that run never reached model fitting.
+
+ 
+## 2026-12-14 — H4 CNY/RUB ARIMA OOS review: Killed
+
+Reviewed user-generated report docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_report.md (report blob 8a7926855ce6dd7d87366b020d0b73451e71ab30). Calendar correction restored continuity and the model produced OOS forecasts: 103/165 monthly refits fitted; OOS N=2,151 (H5), 2,136 (H20).
+
+Frozen-gate results:
+- H5 ARIMA MSE 0.00101935 vs zero 0.00095584; relative MSE reduction -0.93%. Paired ΔMSE +9.38e-6, 95% block CI [-3.78e-6, 2.63e-5], one-sided p=.8817, Holm p=1.
+- H20 ARIMA MSE 0.00485098 vs zero 0.00421978; relative MSE reduction -1.34%. Paired ΔMSE +6.40e-5, CI [-1.07e-4, 2.53e-4], p=.7627, Holm p=1.
+- Against expanding mean, ARIMA is effectively tied but slightly worse at both horizons; Holm p=1.
+- Trend comparators show isolated unadjusted gains (notably H20 vs LinReg-slope-60 raw p=.0294), but Holm p=.2352; no confirmatory pass.
+- Predictive time-series IC is negative and significant: H5 -.1496, H20 -.1833; Holm p=.0284 for both. This fails the frozen positive IC screen >+.02 and indicates anti-predictive association, not usable positive directional skill.
+- Annual degradation diagnostic flags H5 due to worsening annual predictive IC; H20 does not flag. This does not change the already-failed primary gates.
+- ARIMA beats the train-only random expected-loss baseline, but design explicitly states that random is only a sanity floor and cannot establish survival.
+
+Classification: KILLED under the frozen ARIMA(p,0,q), p/q≤1, monthly expanding-WF specification. No post-hoc sign inversion, higher-order ARIMA, alternate differencing or further CNY/RUB fishing. The old all-N/A run remains invalid; this new report is the actual OOS test.
+
+Assistant reviewed code and report but did not run local tests or SQLite. Runtime provenance remains user-reported; report itself does not include full status-count breakdown for the 62 non-fitted months, which should be retained in local monthly_fit_log.csv but is not needed to alter the gate decision.
