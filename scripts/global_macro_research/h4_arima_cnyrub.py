@@ -214,8 +214,7 @@ def _random_expected_loss(actual: float, history_targets: np.ndarray,
 
 
 def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
-                 refit_every: int = REFIT_EVERY, random_draws: int = RANDOM_DRAWS,
-                 seed: int = BOOTSTRAP_SEED) -> tuple[pd.DataFrame, pd.DataFrame]:
+                 random_draws: int = RANDOM_DRAWS, seed: int = BOOTSTRAP_SEED) -> tuple[pd.DataFrame, pd.DataFrame]:
     if min_pretrain < 2 or refit_every < 1 or random_draws < 1:
         raise ValueError("invalid walk-forward settings")
     out = []
@@ -256,7 +255,6 @@ def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
             continue
 
         last_updated_idx = first_source_idx
-        last_refit_idx = first_source_idx
         current_result = fitted
         # Both horizons share one fit and one sequentially updated state-space filter.
         for _, row in month_rows.iterrows():
@@ -387,16 +385,16 @@ def summarize(predictions: pd.DataFrame, repetitions: int = BOOTSTRAP_REPETITION
     paired = pd.DataFrame(paired_rows)
     paired["holm_p_family10"] = holm(paired.p_one_sided.tolist(), family_size=10)
     annual = pd.DataFrame(annual_rows)
-    ic_frame = pd.DataFrame(ic_rows)
-    main_ic = ic_frame.loc[ic_frame.get("metric", pd.Series(index=ic_frame.index, dtype=object)).isna()].copy()
-    main_ic["holm_p_ic_family2"] = holm(main_ic.p_two_sided.tolist(), family_size=2)
-    ic_frame.loc[main_ic.index, "holm_p_ic_family2"] = main_ic.holm_p_ic_family2
     # ICIR is a descriptive ratio across annual predictive-IC observations, not cross-sectional ICIR.
     for h in HORIZONS:
         vals = annual.loc[(annual.horizon.eq(h)) & (annual.forecast.eq("arima")), "predictive_ic"].dropna()
         icir = float(vals.mean() / vals.std(ddof=1)) if len(vals) >= 3 and vals.std(ddof=1) > 0 else np.nan
         ic_rows.append({"horizon": h, "metric": "annual_icir_descriptive", "annual_icir": icir,
                         "annual_ic_n": int(len(vals))})
+    ic_frame = pd.DataFrame(ic_rows)
+    main_ic = ic_frame.loc[ic_frame.get("metric", pd.Series(index=ic_frame.index, dtype=object)).isna()].copy()
+    main_ic["holm_p_ic_family2"] = holm(main_ic.p_two_sided.tolist(), family_size=2)
+    ic_frame.loc[main_ic.index, "holm_p_ic_family2"] = main_ic.holm_p_ic_family2
     return pd.DataFrame(metric_rows), annual, paired, ic_frame
 
 
@@ -443,7 +441,7 @@ def write_report(path: Path, predictions: pd.DataFrame, fits: pd.DataFrame,
         "## Frozen protocol",
         "",
         "- Instrument: CNYRUB_TOM only; fit TOM log returns, d=0, no price-level ARIMA.",
-        "- Expanding WF; five-year minimum pretraining (1,260 usable daily returns); monthly refit every 21 usable observations.",
+        "- Expanding WF; five-year minimum pretraining (1,260 usable daily returns); refit at each calendar-month boundary (about 21 usable observations).",
         "- At each monthly refit, AIC selects only among ARIMA(0,0,0), (1,0,0), (0,0,1), (1,0,1), each with a mean; selection uses training data only.",
         "- Parameters remain fixed between monthly refits; state-space filter is updated with newly observed returns without parameter refitting.",
         "- H5 and H20 cumulative-return forecasts; targets cannot cross continuity breaks.",
@@ -505,15 +503,15 @@ def write_report(path: Path, predictions: pd.DataFrame, fits: pd.DataFrame,
 
 def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAULT_DECISION_DB,
                    output_dir: Path = DEFAULT_OUT, report_path: Path = DEFAULT_REPORT,
-                   min_pretrain: int = MIN_PRETRAIN, refit_every: int = REFIT_EVERY,
+                   min_pretrain: int = MIN_PRETRAIN,
                    bootstrap_repetitions: int = BOOTSTRAP_REPETITIONS,
                    random_draws: int = RANDOM_DRAWS) -> dict:
-    if min_pretrain < 2 or refit_every < 1 or bootstrap_repetitions < 1 or random_draws < 1:
+    if min_pretrain < 2 or bootstrap_repetitions < 1 or random_draws < 1:
         raise ValueError("all run settings must be positive")
     started = time.perf_counter()
     metadata, series, decision_dates = load_h4_inputs(input_db, decision_panel_db)
     panel = build_target_panel(series, decision_dates)
-    predictions, fits = walk_forward(panel, series, min_pretrain, refit_every,
+    predictions, fits = walk_forward(panel, series, min_pretrain,
                                      random_draws, BOOTSTRAP_SEED)
     # Reuse the already-tested H4-A implementations as matched OOS comparators.
     trend_specs = [
@@ -549,7 +547,8 @@ def run_experiment(input_db: Path = DEFAULT_DB, decision_panel_db: Path = DEFAUL
         "source_inventory_fingerprint": metadata.get("source_inventory_fingerprint"),
         "sample_upper_bound_inclusive": metadata.get("sample_upper_bound_inclusive"),
         "horizons": list(HORIZONS), "candidate_orders": [list(x) for x in CANDIDATES],
-        "min_pretrain": min_pretrain, "refit_every": refit_every,
+        "min_pretrain": min_pretrain, "refit_cadence": "calendar_month",
+        "nominal_observations_per_month": REFIT_EVERY,
         "bootstrap_block": BOOTSTRAP_BLOCK, "bootstrap_repetitions": bootstrap_repetitions,
         "bootstrap_seed": BOOTSTRAP_SEED, "random_draws_per_origin": random_draws,
         "inference_status": "PREREGISTERED" if bootstrap_repetitions == BOOTSTRAP_REPETITIONS else "SMOKE_NON_INFERENTIAL",
@@ -573,12 +572,11 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--min-pretrain", type=int, default=MIN_PRETRAIN)
-    parser.add_argument("--refit-every", type=int, default=REFIT_EVERY)
     parser.add_argument("--bootstrap-repetitions", type=int, default=BOOTSTRAP_REPETITIONS)
     parser.add_argument("--random-draws", type=int, default=RANDOM_DRAWS)
     args = parser.parse_args()
     result = run_experiment(args.input_db, args.decision_panel_db, args.output_dir,
-                            args.report, args.min_pretrain, args.refit_every,
+                            args.report, args.min_pretrain,
                             args.bootstrap_repetitions, args.random_draws)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
