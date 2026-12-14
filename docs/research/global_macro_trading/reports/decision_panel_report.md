@@ -1,7 +1,7 @@
 # Point-in-Time Decision Panel
 
-- Generated UTC: 2026-12-09T22:28:48.897999+00:00
-- Input processing version: 2026-12-09-fast-pass-v4
+- Generated UTC: 2026-12-14T10:25:38.224302+00:00
+- Input processing version: 2026-12-14-mox-working-saturday-v5
 - Sample upper bound: 2026-12-01 inclusive
 - Decision dates: 13,484
 - Decision timestamp: 00:05 UTC on D
@@ -10,7 +10,7 @@
 - Feature rows: 229,228
 - Forward target rows: 916,912
 - Forward horizons (usable observations): 1, 5, 20, 60
-- Strictly OK target rows: 453,371
+- Strictly OK target rows: 456,200
 - Commodity target rows under VENDOR_CONTINUOUS_ASSUMPTION: 71,035
 - Unresolved calendar dates: 3,211
 
@@ -23,8 +23,8 @@
 | EXCLUDED_QUALITY | 615 |
 | MASKED | 441 |
 | NO_OBSERVATION_UNRESOLVED | 3,211 |
-| OBSERVED | 106,169 |
-| SPECIAL_SESSION_EXCLUDED | 152 |
+| OBSERVED | 106,199 |
+| SPECIAL_SESSION_EXCLUDED | 122 |
 
 ## Feature eligibility
 
@@ -49,10 +49,10 @@
 
 | Status | Rows |
 | --- | ---: |
-| CONTINUITY_BREAK | 68,365 |
+| CONTINUITY_BREAK | 65,536 |
 | NO_FUTURE_HORIZON | 1,761 |
 | NO_PRIOR_ANCHOR | 214,508 |
-| OK | 453,371 |
+| OK | 456,200 |
 | VENDOR_CONTINUOUS_ASSUMPTION | 71,035 |
 | VOLUME_PROXY_NO_PRICE_TARGET | 107,872 |
 
