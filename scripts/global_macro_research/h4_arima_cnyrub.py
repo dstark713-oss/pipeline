@@ -178,11 +178,11 @@ def _fit_candidate(values: np.ndarray, order: tuple[int, int]) -> tuple[object |
         return None, np.inf, f"{type(exc).__name__}: {exc}"
 
 
-def select_arima(values: np.ndarray) -> tuple[object | None, tuple[int, int] | None, dict]:
+def select_arima(values: np.ndarray, min_train: int = MIN_PRETRAIN) -> tuple[object | None, tuple[int, int] | None, dict]:
     """AIC selection across the frozen four-model family, on training data only."""
     x = np.asarray(values, float)
-    if x.ndim != 1 or len(x) < MIN_PRETRAIN or not np.isfinite(x).all():
-        raise ValueError(f"ARIMA training series must contain >= {MIN_PRETRAIN} finite returns")
+    if x.ndim != 1 or len(x) < min_train or not np.isfinite(x).all():
+        raise ValueError(f"ARIMA training series must contain >= {min_train} finite returns")
     candidates = []
     best = None
     for order in CANDIDATES:
@@ -233,20 +233,20 @@ def walk_forward(panel: pd.DataFrame, series, min_pretrain: int = MIN_PRETRAIN,
         if len(segment_returns) < min_pretrain:
             fit_log.append({"fold_month": str(month), "status": "INSUFFICIENT_PRETRAIN",
                             "train_n": int(len(segment_returns)), "selected_p": np.nan,
-                            "selected_q": np.nan, "fit_failures": len(CANDIDATES)})
+                            "selected_q": np.nan, "fit_failures": 0, "candidate_attempts": 0})
             for _, row in month_rows.iterrows():
                 for h in HORIZONS:
                     out.append(_empty_prediction(row, h, len(segment_returns), "insufficient_pretrain"))
             continue
 
-        fitted, selected_order, selection = select_arima(segment_returns)
+        fitted, selected_order, selection = select_arima(segment_returns, min_train=min_pretrain)
         fit_failures = sum(not c["converged"] for c in selection["candidates"])
         fit_log.append({"fold_month": str(month), "status": "FITTED" if fitted is not None else "FIT_FAILED",
                         "train_n": int(len(segment_returns)),
                         "selected_p": selected_order[0] if selected_order else np.nan,
                         "selected_q": selected_order[1] if selected_order else np.nan,
                         "selected_aic": selection.get("selected_aic", np.nan),
-                        "fit_failures": int(fit_failures),
+                        "fit_failures": int(fit_failures), "candidate_attempts": len(CANDIDATES),
                         "candidate_aic_json": json.dumps(selection["candidates"], sort_keys=True)})
         if fitted is None:
             for _, row in month_rows.iterrows():
