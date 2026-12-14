@@ -346,7 +346,7 @@ def inference_table(daily: pd.DataFrame, timeline: pd.DatetimeIndex,
     out["holm_p_family6"] = holm(out.p_one_sided.tolist(), PRIMARY_FAMILY_SIZE)
     out["gate_pass"] = (
         out.inference_eligible
-        & out.mean.gt(0)
+        & out["mean"].gt(0)
         & out.ci95_low.gt(0)
         & out.holm_p_family6.lt(0.05)
     )
