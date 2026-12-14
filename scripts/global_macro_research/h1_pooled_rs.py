@@ -404,7 +404,7 @@ def render_report(panel: pd.DataFrame, daily: pd.DataFrame, coverage: pd.DataFra
         future_top_half_cutoff_tie_dates=("future_top_half_cutoff_tie", "sum"),
     ).reset_index()
     lines = [
-        "# H1 pooled simple Relative Strength — OOS ranking evaluation",
+        "# H1 pooled simple Relative Strength — historical forward ranking evaluation",
         "",
         f"**Run timestamp (UTC):** {metadata['run_timestamp_utc']}",
         f"**Status:** {'FULL FROZEN INFERENCE' if repetitions == BOOTSTRAP_REPETITIONS else 'SMOKE / NON-INFERENTIAL'}",
@@ -425,7 +425,7 @@ def render_report(panel: pd.DataFrame, daily: pd.DataFrame, coverage: pd.DataFra
         "",
         "## Important interpretation boundary",
         "",
-        "This is a deterministic ranking-rule test, not a fitted model test. No train/test fitting split is required: every score is computed strictly from information available before its decision timestamp, and the rule was frozen before evaluation. Chronological date-level inference accounts for serial dependence and overlapping forward labels. The results are not a portfolio backtest and do not establish executable P&L.",
+        "This is a deterministic ranking-rule test, not a fitted model test. No train/test fitting split is required: every score is computed strictly from information available before its decision timestamp, and the rule was frozen before the local confirmatory run. This is a historical forward-origin test, not an untouched holdout sample: every feature precedes its own label, but the hypothesis was selected during the broader research process. Chronological date-level inference accounts for serial dependence and overlapping forward labels. Holm correction covers only this registered six-test family, not all prior research hypotheses. The results are not a portfolio backtest and do not establish executable P&L.",
         "",
         "No Sharpe, Sortino, CAGR, MDD, equity curve, turnover, sizing, execution costs or portfolio weights are calculated.",
         "",
