@@ -121,12 +121,25 @@ def _feature_and_target(series, decision_dates: np.ndarray,
                ORDER BY decision_date, instrument_id""" %
             ",".join("?" for _ in ASSET_IDS), ASSET_IDS
         ).fetchall()
+        target_rows = conn.execute(
+            """SELECT decision_date, instrument_id, horizon_observations,
+                      target_status, target_start_close_date, target_end_close_date,
+                      target_return
+               FROM forward_targets
+               WHERE instrument_id IN (%s) AND horizon_observations IN (5, 20)
+               ORDER BY decision_date, instrument_id, horizon_observations""" %
+            ",".join("?" for _ in ASSET_IDS), ASSET_IDS
+        ).fetchall()
         panel_metadata = dict(conn.execute("SELECT key, value FROM metadata"))
     finally:
         conn.close()
     pit = {
         (str(row["decision_date"]), row["instrument_id"]): dict(row)
         for row in pit_rows
+    }
+    targets = {
+        (str(row["decision_date"]), row["instrument_id"], int(row["horizon_observations"])): dict(row)
+        for row in target_rows
     }
 
     records = []
@@ -165,8 +178,12 @@ def _feature_and_target(series, decision_dates: np.ndarray,
                 "feature_exclusion_reason": "",
                 "rs20": np.nan,
                 "rs60": np.nan,
-                "target_status_h5": "NOT_EVALUATED",
-                "target_status_h20": "NOT_EVALUATED",
+                "target_status_h5": "NO_CANONICAL_TARGET_ROW",
+                "target_status_h20": "NO_CANONICAL_TARGET_ROW",
+                "target_start_close_date_h5": pd.NaT,
+                "target_start_close_date_h20": pd.NaT,
+                "target_end_close_date_h5": pd.NaT,
+                "target_end_close_date_h20": pd.NaT,
                 "future_return_h5": np.nan,
                 "future_return_h20": np.nan,
             }
@@ -186,19 +203,29 @@ def _feature_and_target(series, decision_dates: np.ndarray,
                 row["feature_eligible"] = bool(np.isfinite(row["rs20"]))
             if prior >= 0:
                 for horizon in HORIZONS:
-                    end = future + horizon - 1
-                    if future >= len(s.dates) or end >= len(s.dates):
-                        row[f"target_status_h{horizon}"] = "NO_FUTURE_HORIZON"
+                    target = targets.get((day, iid, horizon))
+                    if target is None:
                         continue
-                    forward = s.returns[future:future + horizon]
-                    if (len(forward) == horizon and np.isfinite(forward).all()
-                            and s.segments[prior] == s.segments[end]):
-                        row[f"future_return_h{horizon}"] = float(np.sum(forward))
-                        row[f"target_status_h{horizon}"] = (
-                            "VENDOR_CONTINUOUS_ASSUMPTION" if iid in VENDOR_IDS else "OK"
+                    row[f"target_status_h{horizon}"] = target["target_status"]
+                    row[f"target_start_close_date_h{horizon}"] = (
+                        pd.Timestamp(target["target_start_close_date"])
+                        if target["target_start_close_date"] else pd.NaT
+                    )
+                    row[f"target_end_close_date_h{horizon}"] = (
+                        pd.Timestamp(target["target_end_close_date"])
+                        if target["target_end_close_date"] else pd.NaT
+                    )
+                    if target["target_start_close_date"] and str(target["target_start_close_date"])[:10] != source_date:
+                        raise RuntimeError(
+                            f"Canonical target anchor mismatch for {iid} on {day}, H{horizon}: "
+                            f"feature source={source_date}, target anchor={target['target_start_close_date']}"
                         )
-                    else:
-                        row[f"target_status_h{horizon}"] = "CONTINUITY_BREAK_OR_INVALID_RETURN"
+                    target_value = target["target_return"]
+                    if (target["target_status"] in {"OK", "VENDOR_CONTINUOUS_ASSUMPTION"}
+                            and target_value is not None and float(target_value) > -1.0):
+                        # Canonical panel stores simple close-to-close return; convert
+                        # to cumulative log return for consistency with the RS hypothesis.
+                        row[f"future_return_h{horizon}"] = float(np.log1p(float(target_value)))
             records.append(row)
 
     panel = pd.DataFrame.from_records(records)
