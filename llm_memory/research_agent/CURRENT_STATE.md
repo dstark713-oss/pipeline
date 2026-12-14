@@ -282,3 +282,35 @@ User confirmed: CNY/RUB only; expanding walk-forward; monthly refit cadence; fiv
 
 
 Implementation detail correction: five-year pretraining is enforced as both (a) at least 1,260 finite usable daily returns and (b) at least five calendar years from first in-segment return to the refit origin. Missing returns inside a continuity segment cause a hard failure rather than timeline compression. Latest code blob: e5c15d3fbac1b6a18f6df80b423f083293900840; latest test blob: a5a43962c8029cefd92a7515e5639b42219512e7. Runtime still pending user execution.
+
+
+## 2026-12-14 — ARIMA N/A root cause and MOEX calendar correction
+
+## 2026-12-14 — ARIMA N/A root cause and MOEX calendar correction
+
+User-run ARIMA report showed 165/165 monthly refits as INSUFFICIENT_PRETRAIN, zero fitted months. Diagnostic showed CNYRUB_TOM split into nine continuity segments solely by eight Saturday rows classified as MOEX_WEEKEND_EVENT_NOT_DAILY_CLOSE. All eight dates were official MOEX working Saturdays: 2016-02-20; 2018-04-28, 2018-06-09, 2018-12-29; 2021-02-20; 2024-04-27, 2024-11-02, 2024-12-28. Official MOEX sources confirm the trading status; 2025-11-01 was already whitelisted.
+
+Correction committed:
+- process_dataset.py now retains the nine registered official MOEX working Saturdays as USABLE, without breaking continuity; other weekend-labelled MOEX events remain excluded and break continuity.
+- PROCESSING_VERSION bumped to 2026-12-14-mox-working-saturday-v5.
+- volatility/data.py and build_decision_panel.py updated to require the new processing version.
+- test_process_dataset.py now tests all nine working Saturdays and Friday→Saturday→Monday return continuity.
+- README documents the required Stage 0 rebuild order.
+- Separate existing ARIMA annual_robustness reindex guard is present on main; the user's earlier KeyError came from a stale local copy and should be rechecked after git pull.
+
+Commits (main):
+- process rule: 08273f3, later documentation update 43ddfa1
+- loader version: 1fcb402
+- decision-panel version: 7096298
+- tests: d6785c8, later continuity integration test e3e5013
+- README: 51bab44
+
+Required local sequence:
+1. git pull origin main
+2. run process_dataset tests
+3. rebuild global_macro_processed.sqlite with process_dataset
+4. rebuild global_macro_decision_panel.sqlite with build_decision_panel
+5. run ARIMA tests
+6. rerun ARIMA and inspect monthly_fit_log.csv / run_metadata.json.
+
+Runtime is NOT yet verified. Assistant has not run local tests, rebuilt SQLite, or run ARIMA. Do not treat the ARIMA hypothesis as survived or killed from the prior all-N/A run; that run never reached model fitting.
