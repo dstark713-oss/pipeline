@@ -1430,3 +1430,14 @@ ARIMA recovery: authorial H4 explicitly listed ARIMA as a statistical alternativ
 ## 2026-12-14 — ARIMA CNY/RUB design inference freeze
 
 User delegated inference settings and clarified robustness philosophy. Frozen: CNY/RUB only, expanding WF, monthly refit every 21 usable observations, five-year pretraining (minimum 1,260 usable daily rows), H5/H20; four bounded ARIMA candidates selected by train-only AIC; five baselines including train-only random forecast; paired circular moving-block bootstrap (block 20, 9,999 reps, fixed seed) for chronological loss differentials; Holm correction across 10 baseline×horizon comparisons. Gate: adjusted p<.05 against zero and expanding-mean baselines; predictive time-series correlation >.02 (not cross-sectional Rank IC); error effect judged by relative MSE reduction and CI, no arbitrary absolute MSE threshold; annual isolated failures allowed, clear persistent monotonic degradation rejected. Full frozen design in `reports/stage1_h4_cnyrub_arima_design.md`. No implementation or local run performed.
+
+
+## 2026-12-14 — CNY/RUB ARIMA implementation checkpoint
+
+User approved implementation after freezing the inference design. Added the bounded monthly expanding ARIMA workflow and synthetic unit tests. The implementation uses CNYRUB_TOM only, five-year pretraining, calendar-month refits, AIC selection over ARIMA(0,0,0), (1,0,0), (0,0,1), (1,0,1), H5/H20, strict continuity handling and recursive state updates between refits.
+
+The comparator set is zero, expanding historical mean, existing H4-A Momentum-20, existing H4-A LinReg-slope-60, and a train-only empirical random forecast baseline (1,000 draws per origin, expected squared loss). MSE inference is paired circular moving-block bootstrap (block 20, 9,999 repetitions, fixed seed 20261214), Holm family 10. Predictive time-series IC uses a separate Holm family 2; annual ICIR is descriptive. Annual baseline metrics are matched to dates with valid ARIMA forecasts.
+
+Implementation: scripts/global_macro_research/h4_arima_cnyrub.py. Tests: scripts/global_macro_research/tests/test_h4_arima_cnyrub.py. Commands and output inventory are documented in scripts/global_macro_research/README.md. Main local entry point: python -m scripts.global_macro_research.h4_arima_cnyrub. Unit tests: python -m unittest scripts.global_macro_research.tests.test_h4_arima_cnyrub -v.
+
+Machine-readable outputs are local under data/gm_dataset/h4_arima_cnyrub/; human review report is docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_report.md. Code and tests committed; assistant did not run unit tests or local SQLite experiment. Runtime remains pending.
