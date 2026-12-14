@@ -83,8 +83,16 @@ def _render_report(signals: dict, monitor: dict, generated_at: str) -> str:
         "",
         f"### Исторический OOS монитор: {monitor['ridge']['historical_oos']['status']}",
         f"- {monitor['ridge']['historical_oos'].get('reason', 'нет данных')}",
+        f"- Research evidence: **{monitor['ridge']['historical_oos'].get('evidence_status', 'INCOMPLETE')}**",
+        f"- Paired OOS dates: {monitor['ridge']['historical_oos'].get('paired_oos_dates', 0)}",
     ]
     historical = monitor["ridge"]["historical_oos"]
+    if historical.get("fold_coverage"):
+        lines += ["", "| Fold | Paired dates |", "|---|---:|"]
+        for fold, count in historical["fold_coverage"].items():
+            lines.append(f"| {fold} | {count} |")
+        if historical.get("lockbox_note"):
+            lines += ["", "- " + historical["lockbox_note"]]
     if historical.get("windows"):
         lines += [
             "",
@@ -110,7 +118,7 @@ def _render_report(signals: dict, monitor: dict, generated_at: str) -> str:
         "- RS и Ridge ранжируют один и тот же complete-case PIT TOP50 срез. Score моделей не смешиваются.",
         "- BLOCKED источник не используется. Проблема Ridge сама по себе не отключает RS.",
         "- DEGRADED означает предупреждение о текущих проверках или свежем OOS-свидетельстве. STALE означает устаревшее историческое свидетельство и само по себе не ухудшает статус текущего сигнала.",
-        "- Исторический OOS монитор использует только wf1–wf4 и является ретроспективной диагностикой, а не оценкой ожидаемой доходности на текущем рынке.",
+        "- Исторический OOS монитор использует wf1–wf4 и ранее просмотренный final_lockbox для полной исторической диагностики; lockbox не является нетронутым независимым подтверждением.",
         "- Это генератор исследовательских сигналов, не торговая инструкция. Размер позиции, исполнение, комиссии и решение о сделке остаются вне этого инструмента.",
         "",
     ]
