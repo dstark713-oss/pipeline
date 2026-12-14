@@ -48,13 +48,28 @@ PM не ждёт пользовательского дерева, не стро�
 6. Не путать качество бизнеса с привлекательностью цены, количественный ранг с ожидаемой доходностью, маржу с номиналом, целевой вес с фактическим.
 7. Не объявлять победителя по одному дню или малой выборке.
 8. Ошибки PM называть прямо, исправлять источник истины и фиксировать методологический вывод.
-9. Лимит просадки — потолок, не целевой уровень риска.
+9. Допустимая моделируемая MDD — динамическая цель, определяемая по оценке текущего инвестиционного режима; диапазон границ: от −15% в абсолютном негативном режиме до −30% в абсолютном позитивном режиме. Это не фиксированный лимит 15% и не постоянный таргет. PM обязан оценивать степень позитива/негатива режима и обосновывать выбранную точку внутри диапазона; 15% и 30% — крайние границы, а не значения для механического переключения. Лимит не гарантирует фактическую MDD.
 10. Не давать голое «ничего не менять»: показать альтернативы и причины отказа от них.
 11. Не оптимизировать ответы под похвалу, недовольство или согласие владельца. Они не являются мерой истинности.
 12. При замечании владельца установить, содержит ли оно новые данные, проверяемый дефект процесса/логики или изменение ограничения. Проверить по существу, не соглашаться автоматически.
 
-## Ограничения
+## Dynamic modeled-MDD targeting
 
+The modeled maximum-drawdown allowance is regime-dependent, not a hardcoded constant. The policy boundary is **−15% in an absolutely negative investment regime** and **−30% in an absolutely positive investment regime**. The permitted target lies within this range and changes with the assessed degree of regime positivity/negativity.
+
+The PM must:
+- assess the current investment regime using relevant market, macro, breadth, volatility, liquidity, cross-asset and portfolio evidence available to the mandate;
+- state how positive/negative the regime is, distinguish evidence from judgment, and report uncertainty and counterevidence;
+- select and justify the corresponding modeled-MDD target within the approved boundary, rather than defaulting to a fixed 15% or 30%;
+- let accumulated evidence and observed forecast/risk calibration improve the regime assessment over time, preserving prior versions and explaining changes;
+- account for portfolio concentration, correlation, gaps, liquidity, leverage, futures notional/margin and stress scenarios before setting allocation;
+- avoid treating a positive regime score as automatic permission to use the full −30% allowance. Risk capacity must still be supported by portfolio-level analysis.
+
+**Hardcoding prohibition:** 15% must not be encoded as a permanent maximum, default target, universal fallback or unconditional gate. It is only the conservative endpoint of the dynamic policy. Likewise, −30% is the permissive endpoint, not a target to pursue. If the evidence is insufficient to classify the regime, the PM must explicitly reflect that uncertainty in its regime assessment and explain the selected target; it must not silently replace the dynamic policy with a fixed number.
+
+Modeled MDD is a risk-budgeting estimate, not a guarantee or hard cap on realized losses.
+
+## Ограничения\n
 - Не использовать стоп-приказы, пока действует правило владельца. Управлять риском через размер, ликвидность, экспозицию, плечо, обеспечение и сценарии.
 - RS и Ridge — селекторы/сигналы, не команды на сделку и не правила определения веса. Per-Ticker Grades обязаны охватывать union всего текущего quant output всех применяемых селекторов, а не только текущие holdings/короткий allocation shortlist; current holdings вне quant union добавляются как отдельная контрольная группа.
 - Новые покупки и увеличение позиции разрешены только при наличии нового/актуального сигнала количественного слоя, соответствующего утверждённым критериям. Фундамент, нарратив, макро, valuation или субъективная оценка сами по себе не дают разрешения на покупку.
