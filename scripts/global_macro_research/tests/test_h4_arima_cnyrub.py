@@ -94,12 +94,14 @@ class H4ArimaCnyRubTests(unittest.TestCase):
             "forecast_arima": np.tile(actual * 0.8, 2),
             "forecast_zero": np.zeros(2*n),
             "forecast_expanding_mean": np.zeros(2*n),
+            "forecast_momentum20": np.zeros(2*n),
+            "forecast_linreg_slope60": np.zeros(2*n),
             "random_expected_squared_error": np.tile(np.full(n, 0.0002), 2),
         })
         _, _, paired, _ = summarize(predictions, repetitions=100)
-        self.assertEqual(len(paired), 6)
-        self.assertEqual(paired.holm_p_family10.notna().sum(), 6)
+        self.assertEqual(len(paired), 10)
+        self.assertEqual(paired.holm_p_family10.notna().sum(), 10)
 
 
-if __await__ == "__main__":
+if __name__ == "__main__":
     unittest.main()
