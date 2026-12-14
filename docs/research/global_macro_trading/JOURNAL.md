@@ -1441,3 +1441,6 @@ The comparator set is zero, expanding historical mean, existing H4-A Momentum-20
 Implementation: scripts/global_macro_research/h4_arima_cnyrub.py. Tests: scripts/global_macro_research/tests/test_h4_arima_cnyrub.py. Commands and output inventory are documented in scripts/global_macro_research/README.md. Main local entry point: python -m scripts.global_macro_research.h4_arima_cnyrub. Unit tests: python -m unittest scripts.global_macro_research.tests.test_h4_arima_cnyrub -v.
 
 Machine-readable outputs are local under data/gm_dataset/h4_arima_cnyrub/; human review report is docs/research/global_macro_trading/reports/stage1_h4_cnyrub_arima_report.md. Code and tests committed; assistant did not run unit tests or local SQLite experiment. Runtime remains pending.
+
+
+Implementation review note: the ARIMA pretraining gate enforces both 1,260 finite daily returns and five full calendar years; an internal missing return inside a continuity segment is not compressed away. Latest implementation/test commits are recorded in CURRENT_STATE. Local unit tests and SQLite run remain unexecuted by the assistant.
