@@ -59,7 +59,7 @@ This is conditional prediction, not causal identification or a standalone tradin
 
 ## Annual stability diagnostics
 
-H5 annual diagnostics are summarized below. Full annual values for H1/H5/H20 remain in `annual_oos_metrics.csv`; no post-hoc annual significance tests are performed.
+H5 annual diagnostics are summarized below. Full annual values for H5/H20 remain in `annual_oos_metrics.csv`; no post-hoc annual significance tests are performed.
 
 - **BTCUSDT_SPOT:** положительных лет 4/10, отрицательных 6/10; лучший год 2017 (1.205%), худший 2020 (-2.932%).
 - **NASDAQ100_INDEX:** положительных лет 10/34, отрицательных 24/34; лучший год 2021 (0.614%), худший 1993 (-1.410%).
