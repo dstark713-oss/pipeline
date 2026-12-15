@@ -1,116 +1,74 @@
-# Stage 2 — Batch 1: global rates and cross-market volatility state
+# Stage 2 — Batch 1: US rates and cross-market volatility transmission
 
-**Дата:** 2026-12-15  
-**Статус:** scope approved; frozen experimental specifications require the data/availability gate below before implementation.  
-**Parent:** [stage2_hypothesis_pool.md](stage2_hypothesis_pool.md)
+**Date:** 2026-12-15  
+**Status:** frozen designs committed; implementation authorized  
+**Parent:** [stage2_hypothesis_pool.md](stage2_hypothesis_pool.md)  
+**Frozen designs:** [B1-A](../designs/stage2_b1a_frozen_design.md) · [B1-B](../designs/stage2_b1b_frozen_design.md)
 
-## Цель батча
+## Objective
 
-Проверить два разных вида контекстной информации для Global Macro Tool:
+Test two distinct information channels for the Global Macro Tool. They have separate hypotheses, targets, baselines, metrics, implementations and reports.
 
-1. Изменения краткосрочных US rates как возможный контекст будущей доходности NASDAQ, S&P 500 и BTC.
-2. Волатильностное состояние внешнего рынка как возможный дополнительный предиктор будущего риска другого инструмента.
+- **B1-A:** US nominal yield changes -> future returns of NASDAQ100, S&P500 and BTC.
+- **B1-B:** realized volatility of a source market -> future realized volatility of a recipient market.
 
-Это две отдельные гипотезы, отдельные targets, baselines, метрики и отчёты. Не объединять их в одну модель.
+Neither experiment is a causal identification exercise or a standalone trading signal. No portfolio metrics or sizing at this stage.
 
-## B1-A — US nominal yield markers (US13W / US5Y / US10Y) → NASDAQ / S&P 500 / BTC
+## B1-A — US nominal yields -> forward returns
 
-### Экономический механизм
+Targets: NASDAQ100_INDEX, SP500_INDEX, BTCUSDT_SPOT. Rate markers: US13W, US5Y, US10Y.
 
-Изменение краткосрочной стоимости денег и ожиданий денежной политики может менять дисконтирование, условия финансирования и склонность к риску. Чувствительность может различаться у NASDAQ, широкого S&P 500 и BTC.
+The three yield series are nominal yields at different curve maturities, not real yields or direct measures of Fed expectations. All three are used jointly on the common eligible cohort; no silent substitution.
 
-### Доступный ряд и ограничение интерпретации
+- H5 primary; H20 secondary.
+- Rate changes use existing `feature_yield_change_bps` values.
+- Availability rule: all three markers must have source age <=1 calendar day at decision timestamp 00:05 UTC on D. This is the strict previous-calendar-day cohort under the accepted `DATE_BASED_APPROXIMATION`, not certified publication-time PIT.
+- Baseline: own trailing cumulative log returns over 1/5/20 valid observations.
+- Extended: same baseline plus US13W/US5Y/US10Y changes.
+- One OLS model; monthly expanding walk-forward; minimum 756 complete training observations; purge overlapping forward targets; matched OOS dates.
+- Primary metric: OOS MSE of forward cumulative log returns. MDE: >=1% relative MSE reduction.
+- Confirmatory family: three H5 target tests; Holm FWER 5%; paired circular moving-block bootstrap, 9,999 repetitions, block 40, seed 29.
+- H20 is secondary and cannot rescue H5.
 
-В decision-panel builder предусмотрены три yield series: US13W, US5Y и US10Y. До реализации проверить фактическое наличие каждого ряда в processed dataset/decision panel, историю, пропуски, единицы, timestamp, публикационную доступность и PIT freshness.
+Selector contribution: conditional-return context for the target instrument, not BUY/SELL.
 
-Это номинальные доходности разных участков кривой, не real yields, breakeven inflation или прямые измерения ожиданий ФРС. В первый проход включить все три только если они проходят data gate; если отдельный ряд не проходит gate, не подменять его другим молча. Зафиксировать точный доступный subset до просмотра OOS.
+## B1-B — cross-market realized-volatility transmission
 
-### Предварительная постановка
+Fixed directed relations:
 
-- Targets: forward cumulative log return для NASDAQ100, SP500 и BTC.
-- Горизонты: H5 и H20; H5 primary, H20 secondary.
-- Rate features: изменения US13W, US5Y и US10Y в basis points на заранее фиксированном доступном окне; точное окно и допустимый subset фиксируются после подтверждения частоты и coverage рядов, до просмотра OOS.
-- Baseline: own-history-only модель для каждого target.
-- Extended model: тот же baseline плюс rate-change features из точного eligible subset среди US13W, US5Y и US10Y, зафиксированного после data gate. Не сводить набор к US13W без отдельного обоснования и не подменять недоступный ряд молча.
-- Не включать в первый проход другие ставки, VIX, DXY или дополнительные макро-ряды.
-- Основной вопрос — paired incremental OOS improvement расширенной модели против own-history baseline на совпадающих датах. Статистическая ассоциация/коэффициент сами по себе не являются прохождением.
+- NASDAQ100 -> BTC
+- NASDAQ100 -> ETH
+- BTC -> ETH
 
-### EXPECTED_TOOL_CONTRIBUTION
+This tests whether past realized volatility of the source contains incremental information about future realized volatility of the recipient, beyond the recipient's own past realized volatility.
 
-PIT state/feature для Selector, способный изменить условную оценку ожидаемой доходности и надёжности сигналов NASDAQ, S&P 500 и BTC. Выход — контекстный, не самостоятельный сигнал покупки/продажи.
+- Historical source and recipient volatility: simple trailing RV20, sum of squared log returns over each instrument's latest 20 valid observations strictly before D.
+- Future recipient target: sum of squared returns over the next H valid recipient observations.
+- H1 exploratory; H5 primary; H20 secondary.
+- Baseline: OLS using log recipient RV20.
+- Extended: same baseline plus log source RV20.
+- No EWMA, GARCH, classifier, alternative windows or model tournament.
+- Separate experimental feature/target builder. Do not extend or modify the canonical decision panel; future labels never enter decision-time features.
+- Independent source/recipient calendars; no row-shifting, forward-fill or synthetic zero returns. Record target observation dates and calendar spans.
+- Monthly expanding walk-forward; minimum 756 complete training observations; purge overlapping future target intervals; matched OOS dates.
+- Primary metric: OOS MSE of log future RV. MDE: >=1% relative MSE reduction.
+- Confirmatory family: three H5 relation tests; Holm FWER 5%; paired circular moving-block bootstrap, 9,999 repetitions, block 40, seed 29.
+- H1/H20 are exploratory/secondary diagnostics, not confirmatory and cannot rescue H5.
 
-### Falsification
+Selector contribution: recipient-specific future-volatility context that may adjust confidence in directional alpha or trigger abstention; not a bullish/bearish vote.
 
-KILLED, если rate feature не даёт положительного incremental OOS improvement против own-history baseline по заранее выбранной primary metric/family, эффект неустойчив во времени или зависит от недопустимой синхронизации/availability. До реализации необходимо определить primary metric, минимально практически значимый эффект и bootstrap/inference family.
+## Common implementation and reporting rules
 
-## B1-B — cross-market volatility-state transmission
+- Stage 0 owns broad source-data quality/coverage audit; do not repeat it.
+- A processed/panel lineage mismatch blocks B1-A and must be recorded before experiments.
+- Strict-prior feature rule: only observations dated before D enter features at 00:05 UTC D.
+- The accepted date-based timing convention is not certified intraday synchronization or publication-time PIT.
+- Baseline and extended models use identical OOS dates.
+- No feature/model/window/lag search after seeing OOS results.
+- Hypothesis-level verdicts are binary: SURVIVED or KILLED. A SURVIVED result requires both Holm-adjusted significance and the pre-registered >=1% practical effect threshold, plus no material temporal instability.
+- Keep B1-A and B1-B artifacts separate. Do not interpret contemporaneous correlation as predictive transmission.
+- The absence of volatility columns in the canonical decision panel is not a B1-B blocker: B1-B computes its experimental features and future labels separately from processed returns.
 
-### Экономический механизм
+## Data gate disposition
 
-Глобальные потоки риска могут менять не только направление доходностей, но и масштаб последующих колебаний других активов. Это отдельный объект от C1, где проверялась добавочная информация для доходностей IMOEX/RGBI в линейной спецификации.
-
-### Предварительно ограниченный набор отношений
-
-- NASDAQ100 → BTC;
-- NASDAQ100 → ETH;
-- BTC → ETH.
-
-Это три заранее заданных направленных канала. Не расширять список после просмотра результатов и не добавлять автоматический перебор всех пар.
-
-### Target и базовая модель
-
-- Target: future cumulative daily close-to-close variance proxy на H5 и H20, по той же концепции RV_future_H, что использовалась в H3-B.
-- Дополнительно: бинарный future volatility-state target по концепции H3-A (будущая RV выше сопоставимого past RV). Классификационная и количественная задачи анализируются отдельно.
-- Baseline: собственная история целевого инструмента, с использованием замороженных H3-подходов как исходной точки: EWMA(0.94) для количественной RV и Logistic Regression для бинарного state.
-- Extended: тот же baseline плюс заранее определённые PIT volatility features источника (не доходностные признаки и не будущая информация).
-- Primary comparison: own-history-only vs own-history-plus-source volatility features на matched OOS dates.
-- H5/H20 и три отношения образуют confirmatory family, размер которой фиксируется в frozen design до запуска. Не выбирать лучший горизонт или пару после результата.
-
-### EXPECTED_TOOL_CONTRIBUTION
-
-Risk/state output для Selector: оценка будущего масштаба риска целевого актива, способная изменить доверие к направленным alpha-прогнозам и/или вызвать abstention. Risk output не превращается в дополнительный bullish/bearish голос.
-
-### Falsification
-
-KILLED, если внешний volatility block не улучшает OOS loss/skill относительно own-history baseline по заранее зарегистрированным критериям, если эффект нестабилен между временными блоками или исчезает при корректном matched-date/purge design.
-
-## Запуск узкого data gate
-
-Из корня репозитория:
-
-    python -m unittest scripts.global_macro_research.tests.test_stage2_batch1_data_gate -v
-    python -m scripts.global_macro_research.stage2_batch1_data_gate
-
-Скрипт читает обе SQLite базы в read-only режиме. Широкий аудит покрытия/качества исходных наблюдений повторно не выполняется: он закрыт на Stage 0. Gate проверяет только lineage metadata, нужные поля decision panel, matched dates для US13W/US5Y/US10Y × NASDAQ100/S&P500/BTC на H5/H20 и наличие полей для B1-B. Для B1-A выводятся диагностические age cohorts 1/3/7/14 дней без выбора порога свежести. Для B1-B проверяется наличие явных source-volatility features и future-variance targets; если их нет, это фиксируется как блокер отдельного расширения panel. Отчёт сохраняется в docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md. Базы не меняются.
-
-## Узкий data gate до реализации
-
-Stage 0 уже закрыл общий аудит качества, покрытия, timestamp/continuity и исходных наблюдений. Не повторять эти проверки на Stage 2. Для Batch 1 остаются только:
-
-1. Сверить lineage metadata processed DB и decision panel.
-2. Проверить наличие специфических decision-panel полей для rate features и H5/H20 return targets.
-3. Посчитать matched decision dates для B1-A по каждому rate marker, target и горизонту; вывести возрастные когорты 1/3/7/14 дней как диагностику, не выбирая порог свежести.
-4. Проверить, существуют ли в canonical panel явные source-volatility features и future-variance targets для B1-B. Если нет, отдельно спроектировать минимальное расширение panel.
-
-## Что должно быть зафиксировано в frozen design после data gate
-
-- точные feature definitions и окна;
-- точные targets и horizons;
-- модель и baseline для каждой задачи;
-- expanding walk-forward geometry, train minimum и purge;
-- primary metrics, MDE/practical threshold и inference/bootstrap;
-- confirmatory family и Holm correction;
-- coverage/stability criteria;
-- все исключения и expected output schema.
-
-До утверждения этих пунктов не реализовывать модельный/экспериментальный код. После утверждения — отдельные scripts/tests/reports; результаты локального запуска фиксируются пользователем, ассистент проверяет committed artifacts и не заявляет о локальном запуске самостоятельно.
-
-
-## Data availability gate — reviewed (2026-12-15)
-
-Report: [stage2_batch1_data_gate.md](stage2_batch1_data_gate.md).
-
-- The earlier broad inventory is superseded by the focused gate implementation. Regenerate `stage2_batch1_data_gate.md` before using any counts for Batch 1 decisions.
-- The focused gate computes matched decision-date availability for B1-A under descriptive age caps; these are not matched OOS sample sizes and do not select a freshness rule.
-- B1-B is currently blocked because the canonical decision-panel schema exposes no explicit source-volatility feature columns or future-variance target columns. A minimal panel extension must be designed and tested.
-- No hypothesis verdict is assigned by this availability gate. B1-A/B1-B experiment specifications are not yet frozen.
+The focused availability report confirms matching processed/panel lineage and documents B1-A date-based availability. Its earlier statement that B1-B was blocked by missing panel volatility columns is superseded by the approved separate-builder architecture. No panel extension is authorized or required.
