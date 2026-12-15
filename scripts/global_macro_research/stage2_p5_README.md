@@ -83,3 +83,21 @@ Pair-level verdicts:
 SURVIVED supports only a positive past-to-future dependence association beyond the predeclared circular-shift null. It does not prove causality, economic value, tradability, or out-of-sample deployment performance.
 
 A code commit is not evidence that local unit tests, Data Gate, or the experiment have run. Record runtime status only after inspecting the user's local outputs.
+
+
+## 6. Diagnose the reported survivor
+
+After P5 has completed and the three CSV outputs exist, run:
+
+```powershell
+python -m unittest scripts.global_macro_research.tests.test_stage2_p5_diagnostics -v
+python -m scripts.global_macro_research.stage2_p5_diagnostics
+```
+
+The diagnostic reads the local P5 CSVs and writes:
+
+- `docs/research/global_macro_trading/reports/stage2_p5_diagnostics.md`
+
+It does not rerun P5 or change its frozen design. It checks that the NASDAQ100/S&P500 observed slope, empirical p-value, and seven-pair Holm adjustment reproduce from the saved artifacts; verifies the 9,999 null rows and replication IDs; summarizes the null distribution; inspects chronological halves/thirds descriptively; and measures single-block influence with leave-one-block-out slopes and leverage/residual flags.
+
+Chronological slices and influence checks are descriptive only. No slice-specific p-values, new verdicts, parameter searches, or changes to the confirmatory family are introduced. The script does not need the SQLite databases and does not upload or transmit any CSV data.
