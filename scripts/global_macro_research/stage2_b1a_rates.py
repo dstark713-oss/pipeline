@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+from contextlib import closing
 import sys
 import time
 from pathlib import Path
@@ -161,12 +162,12 @@ def build_feature_target_panel(
     decision_panel_db: Path = DEFAULT_PANEL,
 ) -> tuple[pd.DataFrame, dict]:
     """Strict-prior own-return features, fresh rate changes and future log-return labels."""
-    with _readonly(processed_db) as conn:
+    with closing(_readonly(processed_db)) as conn:
         processed_meta = dict(conn.execute("SELECT key,value FROM metadata"))
         if processed_meta.get("processing_version") != "2026-12-14-mox-working-saturday-v5":
             raise RuntimeError(f"Unexpected processing version: {processed_meta.get('processing_version')}")
         series = {iid: _load_series(conn, iid) for iid in (*TARGETS, *RATES)}
-    with _readonly(decision_panel_db) as conn:
+    with closing(_readonly(decision_panel_db)) as conn:
         panel_meta = dict(conn.execute("SELECT key,value FROM metadata"))
         expected = {
             "source_processing_version": processed_meta.get("processing_version"),
@@ -336,10 +337,7 @@ def evaluate(
                            "n": len(yg), "baseline_mse": bm, "extended_mse": em,
                            "relative_mse_reduction": (bm-em)/bm if bm > 0 else np.nan})
         # Preserve every canonical decision date in the bootstrap timeline.
-        gain_by_date = pd.Series(mse_b if False else np.nan, index=timeline, dtype=float)
-        row_gain = pd.Series(lb - lx, index=pd.to_datetime(g.decision_date)).groupby(level=0).mean()
-        gain_by_date.loc[g.decision_date.to_numpy()] = row_gain.reindex(pd.to_datetime(g.decision_date)).to_numpy()
-        # Multiple target rows can share a date, but per-target inference has one row/date.
+        # Multiple target rows should not share a decision date within one target.
         delta_timeline = np.full(len(timeline), np.nan)
         positions = {d: i for i, d in enumerate(timeline)}
         for date_value, delta in zip(pd.to_datetime(g.decision_date), lb - lx):
