@@ -22,7 +22,7 @@ python -m scripts.global_macro_research.stage2_batch3_relative_reaction
 Optional smoke run (not inferential):
 
 ```powershell
-python -m scripts.global_macro_research.stage2_batch3_relative_reaction --bootstrap-repetitions 100 --min-train 756 --output-root data/gm_dataset/stage2_batch3_smoke --report docs/research/global_macro_trading/reports/stage2_batch3_smoke.md
+python -m scripts.global_macro_research.stage2_batch3_data_gate --output-root data/gm_dataset/stage2_batch3_smoke --report docs/research/global_macro_trading/reports/stage2_batch3_smoke_gate.md\npython -m scripts.global_macro_research.stage2_batch3_relative_reaction --bootstrap-repetitions 100 --min-train 756 --output-root data/gm_dataset/stage2_batch3_smoke --report docs/research/global_macro_trading/reports/stage2_batch3_smoke.md
 ```
 
 The gate and runner support alternate input/output paths through CLI options. Inputs are opened read-only. No SQLite mutation, strategy simulation, portfolio metrics or feature search is performed.
