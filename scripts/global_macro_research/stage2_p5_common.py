@@ -169,6 +169,7 @@ def build_blocks(pair_rows: list[dict], pair_id: str) -> tuple[list[dict], dict]
         by_segment.setdefault(int(row["segment_id"]), []).append(row)
     blocks, segment_summary = [], []
     excluded_short_segments = 0
+    rejected_nonfuture_blocks = 0
     for segment_id, rows in sorted(by_segment.items()):
         rows = sorted(rows, key=lambda x: (x["start"], x["end"]))
         n = len(rows)
@@ -189,6 +190,11 @@ def build_blocks(pair_rows: list[dict], pair_id: str) -> tuple[list[dict], dict]
         for block_no in range(count):
             start = block_no * BLOCK_SIZE
             stop = start + BLOCK_SIZE
+            feature_available = rows[start + FEATURE_SIZE - 1]["availability_decision"]
+            target_available = rows[stop - 1]["availability_decision"]
+            if target_available <= feature_available:
+                rejected_nonfuture_blocks += 1
+                continue
             feature_corr = corr(x[start:start + FEATURE_SIZE], y[start:start + FEATURE_SIZE])
             target_corr = corr(x[start + FEATURE_SIZE:stop], y[start + FEATURE_SIZE:stop])
             if not np.isfinite(feature_corr) or not np.isfinite(target_corr):
@@ -211,6 +217,7 @@ def build_blocks(pair_rows: list[dict], pair_id: str) -> tuple[list[dict], dict]
     return blocks, {
         "segments": segment_summary,
         "segments_excluded_shift_too_short": excluded_short_segments,
+        "blocks_rejected_target_not_future_at_feature_availability": rejected_nonfuture_blocks,
         "complete_blocks_before_valid_corr_filter": sum(
             x["complete_blocks"] for x in segment_summary if x["status"] == "ELIGIBLE"
         ),
