@@ -15,8 +15,9 @@ The anonymized Stage 2 pool and prioritization are recorded in [stage2_hypothesi
 Batch 1 scope is recorded in [stage2_batch1_scope.md](../../docs/research/global_macro_trading/reports/stage2_batch1_scope.md):
 - B1-A: US13W / US5Y / US10Y nominal yield markers → NASDAQ / S&P 500 / BTC forward returns.
 - B1-B: cross-market volatility-state transmission for NASDAQ→BTC, NASDAQ→ETH and BTC→ETH.
-- B1-A narrow data inventory is complete and reviewed: all three nominal yield markers and the target assets exist; metadata match. The report is `docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md`. Remaining B1-A gates: freeze stale-feature eligibility, compute matched OOS dates, then freeze the experiment specification. The inventory uses `DATE_BASED_APPROXIMATION`, not certified publication-time PIT.
-- B1-B still needs a separate availability check for source volatility features and future variance targets before its experiment can be frozen. US13W/US5Y/US10Y are nominal yield markers, not real yields or direct measures of Fed expectations.
+- The broad Stage 0 data audit is reused; Stage 2 does not repeat processed-observation coverage/quality inventories. The focused gate checks lineage metadata, required decision-panel fields, B1-A matched decision-date availability and B1-B volatility-field availability.
+- B1-A: the focused gate reports matched dates for US13W/US5Y/US10Y × NASDAQ100/SP500/BTC at H5/H20 under descriptive age caps (1/3/7/14 days). These are availability counts, not matched OOS sample sizes. The stale-feature rule remains unapproved; `DATE_BASED_APPROXIMATION` is the accepted first-cycle timing convention, not certified publication-time PIT.
+- B1-B: current canonical decision-panel schema has no explicit source-volatility feature columns or future-variance target columns. A separate narrow panel extension and tests are required before B1-B can be frozen. US13W/US5Y/US10Y are nominal yield markers, not real yields or direct measures of Fed expectations.
 - Data gate script: scripts/global_macro_research/stage2_batch1_data_gate.py; test: scripts/global_macro_research/tests/test_stage2_batch1_data_gate.py.
 - Human-readable gate report: docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md. `data/` is reserved for machine-readable datasets/outputs; Markdown reports belong in `docs/`.
 
