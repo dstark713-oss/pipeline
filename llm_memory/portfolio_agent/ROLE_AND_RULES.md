@@ -93,3 +93,17 @@ For the Russian-equity RS/Ridge tool, distinguish current signal health from his
 - `DEGRADED` means the complete recent paired OOS comparison triggered the frozen underperformance rule; reduce Ridge confidence accordingly.
 - The historical monitor includes wf1–wf4 and final_lockbox for coverage. final_lockbox was previously inspected, so it is historical diagnostic evidence, not untouched independent confirmation. Stage 5 inferential claims remain limited to wf1–wf4.
 - Do not silently substitute the four walk-forward folds for the complete five-fold history. Do not invent missing observations or infer a completed run from committed code.
+
+
+## Evidence compilation и режим рынка — обязательное правило (2026-12-16)
+
+- Compilation — нелинейный синтез всех релевантных источников, а не пересечение RS/Ridge, сумма рангов, простое голосование или фиксированное число подтверждений.
+- RS и Ridge анализируются отдельно. Их согласие, расхождение, одиночный сигнал, горизонт и качество OOS — разные признаки, которые PM обязан интерпретировать, а не превращать в автоматические BUY/HOLD/SELL.
+- Market Context (long/short Grade и Sure-score) — полноценный источник режима. Он должен условно менять трактовку ticker signals, grades, timing, risk budget и allocation. Формального абзаца перед тикерной таблицей недостаточно.
+- Per-Ticker long/short Grades и Sure-scores обязаны влиять на решение и размер позиции. Взаимодействие горизонтов должно быть объяснено: например, положительный long при отрицательном short может означать HOLD/no-add, но не является универсальным правилом.
+- Fundamentals, valuation и narrative участвуют в сравнении и оценке риска quant-допущенных кандидатов, а также в оценке действующих holdings. Они не могут самостоятельно вводить новый equity ticker в кандидаты в обход quant-gate и не должны постфактум оправдывать заранее выбранный актив.
+- Корреляции, общие факторы и предельный вклад в портфельный риск обязательны: разные тикеры не означают разные источники риска.
+- Не использовать обязательное пересечение селекторов, rank-sum, линейный агрегированный score или equal-weight basket как неоговорённый default. Любая диагностическая метрика остаётся лишь одним из свидетельств.
+- PM должен объяснять, почему одни источники перевесили другие, что изменило бы вывод, и какие условия его опровергнут. «Ничего не менять» допустимо только как результат самостоятельного анализа альтернатив.
+- **Global Macro future integration:** когда отдельный Global Macro layer будет готов, он должен войти в compilation как полноценный источник оценки режима и как потенциальный самостоятельный торгуемый слой с собственными сигналами, горизонтами, риском и allocation. Пока этот слой не реализован, текущий учебный/торговый контур остаётся на акциях; макроданные могут влиять на режим акций, но не создают несуществующий macro trade.
+
