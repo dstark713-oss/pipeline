@@ -17,6 +17,7 @@ Batch 1 scope is recorded in [stage2_batch1_scope.md](../../docs/research/global
 - B1-B: cross-market volatility-state transmission for NASDAQ→BTC, NASDAQ→ETH and BTC→ETH.
 - Both require a narrow local data/PIT availability gate and frozen experiment specifications before code. US13W/US5Y/US10Y are nominal yield markers, not real yields or direct measures of Fed expectations.
 - Data gate script: scripts/global_macro_research/stage2_batch1_data_gate.py; test: scripts/global_macro_research/tests/test_stage2_batch1_data_gate.py.
+- Human-readable gate report: docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md. `data/` is reserved for machine-readable datasets/outputs; Markdown reports belong in `docs/`.
 
 
 - **Stage 0 / data foundation:** closed.
