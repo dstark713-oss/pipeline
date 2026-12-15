@@ -1610,3 +1610,17 @@ Frozen protocol follows approved pooled ML design: RS20_rank + RS60_rank; contin
 
 Commits: implementation `f7492f78b70f7e1679032640720c6663143a5c67`; tests `7b46bd9e55c42ce76237d498eb7d01cf3cd8e8ef`. No local tests or SQLite run performed by assistant. Next: user pulls, runs tests and full experiment, then shares generated report for review.
 
+
+
+## 2026-12-15 — H1 pooled ML contour final review: LogReg and Ridge both fail
+
+User ran and pushed the frozen pooled H20 Logistic Regression and Ridge experiments. Assistant reviewed committed reports; no independent local tests/SQLite run is claimed. Both reports have 900 common OOS dates vs frozen simple RS20.
+
+| Model | Rank IC delta | 95% CI | Top5-All delta | 95% CI |
+|---|---:|---:|---:|---:|
+| LogReg C=10 | -0.00457912 | [-0.00929629, -0.000744314] | +0.00000793816 | [-0.000148608, +0.000155361] |
+| Ridge alpha=1 | -0.00514478 | [-0.011437, +0.000895812] | +0.0000609963 | [-0.000275416, +0.000520796] |
+
+Combined registered one-sided positive-improvement family: four tests (two models × Rank IC/Top5-All), Holm-adjusted p=1.0 for all four. Neither challenger meets the frozen gate; Top5-All intervals straddle zero, and both mean Rank IC deltas are negative. LogReg's Rank IC CI is entirely negative. LogReg proper scores improved slightly over a constant prevalence baseline, but this did not translate into ranking lift and cannot override the registered ranking gate.
+
+**Decision: pooled ML contour CLOSED / KILLED as incremental challengers.** No post-hoc C/alpha/features/horizon/target/model-family tuning. Simple pooled RS20/H20 remains a research candidate under its separate result, not production or executable edge. Next active branch is simple intra-class RS, evaluated independently. Consolidated report: `reports/stage1_h1_pooled_ml_comparison.md`.
