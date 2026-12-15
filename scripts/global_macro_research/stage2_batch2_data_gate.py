@@ -81,10 +81,15 @@ def build(processed_path, panel_path):
         else:
             coverage[mode] = {"status": "BLOCKED_MISSING_SERIES"}
     missing = [k for k, v in summaries.items() if not v.get("present") or v.get("usable_n", 0) == 0]
-    auto_pass = all(lineage.values()) and not missing
+    coverage_ok = all(
+        values.get("matched_fresh_decision_dates", 0) > 0
+        and all(counts.get(5, 0) > 0 for counts in values.get("target_valid_counts", {}).values())
+        for values in coverage.values()
+    )
+    auto_pass = all(lineage.values()) and not missing and coverage_ok
     result = {
         "gate_status": "REVIEW_REQUIRED" if auto_pass else "BLOCKED",
-        "automatic_checks_pass": auto_pass,
+        "automatic_checks_pass": auto_pass, "matched_coverage_checks_pass": coverage_ok,
         "human_vendor_roll_review_required": True,
         "review_instruction": "Inspect the top absolute Brent/Copper returns against raw source payload and continuity-segment transitions. Only after resolving/accepting all candidate roll discontinuities, manually change gate_status to PASS. Do not edit prices or mask observations.",
         "lineage": lineage, "missing_or_empty_instruments": missing,
