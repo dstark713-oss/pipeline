@@ -1717,3 +1717,31 @@ Frozen design commits:
 - Scope alignment: `8be5f1011c4e42864e5a77aa9d0fad7c5db35009`
 
 No experiment code, unit tests, local SQLite runs or OOS results are claimed by this journal entry.
+
+
+## 2026-12-15 — Stage 2 Batch 1A implementation committed
+
+Implemented `scripts/global_macro_research/stage2_b1a_rates.py` and focused tests in `scripts/global_macro_research/tests/test_stage2_b1a_rates.py`.
+
+Implementation:
+- Reads processed observations and canonical decision panel in read-only mode; validates processing version and matching lineage.
+- Uses strict-prior trailing cumulative log returns over 1/5/20 valid target observations.
+- Requires all three US yield markers jointly, DATE_BASED_APPROXIMATION eligibility, and source age <=1 calendar day.
+- Constructs forward cumulative log-return labels directly from post-decision usable closes, with continuity checks; no future label enters features.
+- OLS own-history baseline vs own-history + US13W/US5Y/US10Y.
+- Monthly expanding walk-forward, 756 minimum training rows, full target-end purge, matched baseline/extended OOS dates.
+- H5 primary, H20 secondary; 1% relative OOS MSE MDE; circular moving-block bootstrap on the full canonical decision calendar (9,999, block 40, seed 29); Holm family size 3 for H5.
+- Writes feature/target panel, OOS predictions, aggregate and annual metrics, paired inference, fold log, run metadata, and human-readable report.
+
+No canonical decision-panel extension or mutation. B1-B is not implemented in this commit.
+
+Test coverage includes strict-prior target construction, continuity-break rejection, OLS, Holm, bootstrap determinism/NaN timeline preservation, and monthly expanding/purged walk-forward.
+
+Implementation commits:
+- Initial B1-A implementation: `fd7c570ba6db7b43c4207c73a0eb57cce7c51fa7`
+- SQLite lifecycle and stability-review correction: `ea15f4c827294763748af3e5fc9453fbe4ee99e2`
+- Full canonical bootstrap timeline: `214092b9fcf33c7399ee20a190e3cb44343ef5e0`
+- Tests: `fc808c6977b40ef07727bacc73dc1bf1e2041788`
+- README: `3755135038fb8c236e835225ff715d7a1fa8b6b4`
+
+No tests or local SQLite run have been executed by the assistant. Commit presence is not runtime verification. The frozen design did not operationalize "no material temporal instability" numerically; implementation deliberately leaves final binary verdict review pending annual diagnostics rather than inventing a cutoff after observing results.
