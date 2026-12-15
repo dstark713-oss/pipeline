@@ -38,8 +38,10 @@ class P4ExperimentTests(unittest.TestCase):
             r["brent_return"] -= 500
         altered = build_residuals(changed_future, min_train=4)
         for i in range(5):
-            self.assertAlmostEqual(out[i]["imoex_residual"], altered[i]["imoex_residual"]
-                                   if np.isfinite(out[i]["imoex_residual"]) else 0.0)
+            if np.isfinite(out[i]["imoex_residual"]):
+                self.assertAlmostEqual(out[i]["imoex_residual"], altered[i]["imoex_residual"])
+            else:
+                self.assertFalse(np.isfinite(altered[i]["imoex_residual"]))
         self.assertAlmostEqual(out[4]["imoex_residual"], altered[4]["imoex_residual"])
 
     def test_residual_not_available_before_756_prior_observations(self):
