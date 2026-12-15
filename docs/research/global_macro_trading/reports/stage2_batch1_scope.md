@@ -74,6 +74,15 @@ Risk/state output для Selector: оценка будущего масштаб�
 
 KILLED, если внешний volatility block не улучшает OOS loss/skill относительно own-history baseline по заранее зарегистрированным критериям, если эффект нестабилен между временными блоками или исчезает при корректном matched-date/purge design.
 
+## Запуск узкого data gate
+
+Из корня репозитория:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage2_batch1_data_gate -v
+    python -m scripts.global_macro_research.stage2_batch1_data_gate
+
+Скрипт читает обе SQLite базы в read-only режиме, проверяет только ставки US13W/US5Y/US10Y и целевые ряды NASDAQ100/S&P500/BTC/ETH, печатает coverage/PIT summary и сохраняет локальный отчёт в data/gm_dataset/stage2_batch1_data_gate.md. Он не обучает модели и не меняет базы.
+
 ## Общий data gate до реализации
 
 Для обеих гипотез пользователь/исследовательский процесс должен подтвердить на локальном dataset:
