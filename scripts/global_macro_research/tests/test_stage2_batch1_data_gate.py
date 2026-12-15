@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.global_macro_research.stage2_batch1_data_gate import build_report
+from scripts.global_macro_research.stage2_batch1_data_gate import DEFAULT_OUTPUT, build_report
 
 
 class Stage2Batch1DataGateTests(unittest.TestCase):
@@ -53,6 +53,9 @@ class Stage2Batch1DataGateTests(unittest.TestCase):
         """)
         conn.commit()
         conn.close()
+
+    def test_default_report_output_is_under_docs(self) -> None:
+        self.assertEqual(DEFAULT_OUTPUT.parts[-5:], ("docs", "research", "global_macro_trading", "reports", "stage2_batch1_data_gate.md"))
 
     def test_report_contains_rate_and_target_inventory(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
