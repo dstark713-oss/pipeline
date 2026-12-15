@@ -59,7 +59,7 @@ For statistical modelling, transform both correlations with Fisher's transform:
 z(\rho)=\operatorname{atanh}(\rho)
 \]
 
-Clip only numerical boundary values at (\pm(1-10^{-12})) before transformation. Report raw correlations as well as Fisher-z coefficients.
+Clip only numerical boundary values at $\pm(1-10^{-12})$ before transformation. Report raw correlations as well as Fisher-z coefficients.
 
 No alternative correlation estimator, lookback, target horizon, lag, or feature is permitted.
 
