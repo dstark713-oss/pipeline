@@ -11,7 +11,7 @@ The implementation is statistical only. It does not evaluate trading, portfolio 
 From repository root:
 
 ```powershell
-python -m unittest scripts.global_macro_research.tests.test_stage2_p5_pairwise_dependence -v
+python -m unittest scripts.global_macro_research.tests.test_stage2_p5_pairwise_dependence scripts.global_macro_research.tests.test_stage2_p5_data_gate -v
 ```
 
 ## 2. Run the read-only Data Gate
