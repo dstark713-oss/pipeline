@@ -45,8 +45,10 @@ class H1IntraClassRSTests(unittest.TestCase):
         daily, selected = evaluate_intra_class(panel)
         crypto = daily.loc[daily.class_name.eq("crypto")].iloc[0]
         self.assertTrue(bool(crypto.selection_tie))
-        self.assertIsNone(crypto.selected_instrument)
-        self.assertTrue(selected.loc[~selected.class_name.eq("crypto")].shape[0] == 3)
+        # pandas normalizes None in a mixed scalar column to NaN; test missingness,
+        # not Python object identity, to validate the abstention contract.
+        self.assertTrue(pd.isna(crypto.selected_instrument))
+        self.assertEqual(selected.loc[~selected.class_name.eq("crypto")].shape[0], 3)
 
     def test_future_tie_gets_fractional_hit_credit(self):
         panel = self.make_panel()
