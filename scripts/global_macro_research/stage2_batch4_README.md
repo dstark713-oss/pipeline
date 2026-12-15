@@ -15,6 +15,6 @@ Inspect:
 
 The gate is read-only and uses only IMOEX, Brent (`BRENT_FUT_YAHOO`), CNY/RUB (`CNYRUB_TOM`) and RGBI. It checks processed/panel lineage, usable coverage, continuity, exact common source interval start/end, the three-calendar-day freshness cap, RGBI H1/H5/H20 history and forward-target coverage, and the number of monthly H5 OOS folds available after the frozen 756-observation nested-residual minimum and full target-end purge.
 
-A PASS is data readiness only. It does not fit the expanding residual, fit target models, run bootstrap inference or assign SURVIVED/KILLED. A BLOCKED gate means do not implement/run the P4 experiment until the specific data/lineage defect is resolved without changing the frozen hypothesis.
+All automatic checks passing produces REVIEW_REQUIRED, not automatic PASS: the frozen design requires adequate matched H5 OOS coverage but sets no numeric minimum. Review the monthly fold counts in the report. Only after owner review may gate_status be manually changed to PASS in the JSON. BLOCKED means a technical check failed. PASS is data readiness only: no expanding residual, target model or bootstrap inference has run, and no SURVIVED/KILLED verdict is assigned.
 
 No database is modified. Machine-readable output remains local and must not be committed.
