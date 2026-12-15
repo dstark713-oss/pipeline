@@ -14,8 +14,8 @@ This file is the compact operational checkpoint. Detailed history belongs in [JO
 - **Immediate active line:** H1 pooled inter-class simple Relative Strength, with RS20 lookback and **H20 forecast horizon**.
 - **H5:** failed its predeclared primary gate. It is closed for this specification.
 - **H20:** passed all three registered statistical metrics after Holm correction. The user has decided to continue research from H20. Treat it as a working research signal, not a production strategy or independently validated edge.
-- **Next active layer:** pooled H20 Logistic Regression is implemented and committed; local tests and SQLite run are pending. Its approved specification is frozen in [stage1_h1_pooled_ml_design.md](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_design.md). Primary C=10; C=1 is a descriptive sensitivity control only. Next: user-run tests/experiment and review, then pooled Ridge, then the matched three-way comparison against simple RS20. No feature expansion, OOS tuning or boosting in this first contour. Each challenger must show incremental value over simple RS20 on matched dates; fitting its own target is not success.
-- **Intra-class/sector RS:** separate branch, deliberately deferred until the pooled contour is completed and documented. Start with simple intra-class RS; do not mix its evidence with pooled inter-class results or use it to rescue a failed pooled branch.
+- **Pooled ML contour (LogReg + Ridge): CLOSED / KILLED as incremental challengers.** Both user-run H20 OOS reports were reviewed on 900 matched dates; neither showed incremental ranking value over simple RS20. Combined Holm-adjusted p-values are 1.0 for all four confirmatory tests. Consolidated result: [stage1_h1_pooled_ml_comparison.md](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_comparison.md). Do not post-hoc tune or expand model families to rehabilitate this contour.
+- **Next active branch: simple intra-class RS.** Pooled ML contour is now completed and documented. Treat intra-class RS as an independent branch; do not mix evidence with pooled inter-class results or use it to rescue the failed ML challengers.
 - **No portfolio metrics or sizing yet** for this RS study. No Sharpe, CAGR, MDD, equity curve, turnover, costs, P&L or allocation claims.
 
 ## H1 pooled inter-class RS — reviewed result
@@ -175,3 +175,12 @@ Commands:
 
 Commits: script `f7492f78b70f7e1679032640720c6663143a5c67`; tests `7b46bd9e55c42ce76237d498eb7d01cf3cd8e8ef`. Assistant has not run local tests or SQLite. Wait for user test and report before three-way comparison/final Holm.
 
+
+
+## H1 pooled ML contour — final reviewed result (2026-12-15)
+
+- LogReg H20 and Ridge H20 were user-run and reports committed; assistant reviewed report artifacts, not local runtime.
+- Both used 900 matched OOS dates versus frozen simple RS20.
+- LogReg delta Rank IC -0.00457912 (95% CI [-0.00929629, -0.000744314]); Top5-All +0.00000793816 (CI [-0.000148608, +0.000155361]).
+- Ridge delta Rank IC -0.00514478 (CI [-0.011437, +0.000895812]); Top5-All +0.0000609963 (CI [-0.000275416, +0.000520796]).
+- Combined Holm family of four positive-improvement tests: adjusted p=1.0 for every test. Neither model meets advancement gate. Pooled ML contour closed; no post-hoc model/feature/parameter fishing. Simple RS20/H20 remains a research candidate only. Next branch: simple intra-class RS.
