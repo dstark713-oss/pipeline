@@ -1,3 +1,5 @@
+> **Superseded report:** this file contains the earlier broad inventory. The Stage 2 gate has since been narrowed to reuse the closed Stage 0 audit and calculate matched dates. Regenerate this report with the current `stage2_batch1_data_gate.py` before using its figures for Batch 1 decisions.
+
 # Stage 2 / Batch 1 — narrow data availability gate
 
 Read-only inventory. This report does not train models or assign a hypothesis verdict.
