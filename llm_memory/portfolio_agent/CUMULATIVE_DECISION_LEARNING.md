@@ -267,3 +267,19 @@ Regime is negative, but not absolute catastrophe: global indices remain modestly
 No SELL/REDUCE: three holdings retain fresh quant eligibility, and none shows a single-factor deterioration enough to outweigh the costs of churn. No BUY/ADD: negative local regime, current 12.5% equity sleeve, oil/sector concentration and uncertain actual-return attribution. Reassess after Dec 18 CBR decision, fresh CPI/full November data, sustained breadth recovery, Brent stabilization, and continued signal/OOS health. If regime worsens or current signals leave union, re-underwrite holdings; no automatic liquidation from rank alone.
 
 **Process/data issue:** public same-date weighted proxy implies roughly -7.7 bp vs owner-reported 0.00%; preserve the owner series as authoritative for reported reward and investigate cutoff/marking only if repeatable. This does not alter current weights.
+
+
+## Owner audit / PM correction — selector-only ticker universe, 2026-12-15
+
+Owner correctly challenged the latest cycle: PM anchored to inherited SBER/TATN/YDEX weights, used fundamental/sector narratives to choose between quant-qualified candidates, and carried T/BAZA/SBLB into the discussion despite those not belonging to current selector union/active allocation. This is a process error, not merely a presentation issue.
+
+### Findings against current written rules
+- ROLE_AND_RULES says RS/Ridge are selectors, and BUY/ADD requires current quant signal. It permits HOLD/SELL for existing positions without signal, but this exception does not authorize carrying forward old weights as if they were newly optimized.
+- DAILY_PM_OPERATING_PROTOCOL asks compilation to combine quant, fundamentals, valuation, market context, correlations and risk. The coherent interpretation: **quant layer alone defines ticker eligibility/selection; non-quant inputs may characterize risk and determine whether/how much portfolio risk to allocate, but cannot nominate or substitute a ticker.** If the owner intended fundamentals to rank eligible names against each other as ticker-picker, this would conflict with “only quantitative layer signals.”
+- No written deterministic rank aggregation / selector cutoff / rank-to-weight rule exists. A 14-name union is the eligible signal universe; a dual-selector subset is an objectively stronger consensus set, but selecting it as a hard rule would itself be a newly adopted methodology. Existing rules do not uniquely derive weights.
+- T and BAZA: absent from current quant union and not active accepted holdings; should not have been included as current candidate allocation decisions.
+- SBLB: absent from quant dataset and 0% in current accepted allocation; it is not an active holding/control case. Its inclusion was stale memory contamination and must be removed from current scope.
+- Current signal membership for old equity positions: TATN #1/#1, SBER #10/#9, YDEX Ridge #8 only. That supports their quant eligibility, but does not support inherited 5/5/2.5 weights.
+- Withdraw prior 15 Dec “no-change” allocation conclusion as analytically unproven. Do not claim prior weights are revalidated. Need rebuild from quant union using explicit selector-derived method, then sizing/risk budget. Fundamental narratives cannot justify TATN over SIBN or pick a name outside the selector set.
+
+This correction preserves historical audit trail; it does not rewrite the prior ex ante decision.
