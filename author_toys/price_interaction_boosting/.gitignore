@@ -1,0 +1,4 @@
+output/
+RESULTS.md
+__pycache__/
+*.pyc
