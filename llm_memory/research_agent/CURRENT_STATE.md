@@ -8,10 +8,10 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 
 ## Current decision and next work
 
-**Stage 2 / Batch 3 is closed. Batch 4 / P4 is next.**
+**Stage 2 / Batch 3 is closed. Batch 4 / P4 focused Data Gate is implemented; local execution is pending.**
 
 - P4 research question: does an ex-ante residual component of IMOEX returns, after accounting for a small fixed set of external market drivers, add OOS information about future RGBI returns beyond RGBI own-history and the same external controls?
-- The owner-approved frozen design is [stage2_p4_frozen_design.md](../../docs/research/global_macro_trading/designs/stage2_p4_frozen_design.md): IMOEX residual after Brent and CNY/RUB only, tested against future RGBI. S&P 500 is explicitly excluded. Implementation is blocked until the focused Data Gate passes.
+- The owner-approved frozen design is [stage2_p4_frozen_design.md](../../docs/research/global_macro_trading/designs/stage2_p4_frozen_design.md): IMOEX residual after Brent and CNY/RUB only, tested against future RGBI. S&P 500 is explicitly excluded. The focused read-only Data Gate is implemented in `scripts/global_macro_research/stage2_batch4_data_gate.py`; run it locally and review the report before P4 experiment implementation.
 - Batch 5 / P5 classic correlation pairs remains queued after Batch 4. Do not jump the queue or convert correlation deviations into LONG/SHORT signals.
 
 ## Stage status
@@ -24,7 +24,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 - **Stage 2 / Batch 1:** **KILLED**. P1.1 US rates→NASDAQ/S&P500/BTC; P1.2 cross-market volatility transmission. Reports: `stage2_b1a_results.md`, `stage2_b1b_results.md`.
 - **Stage 2 / Batch 2:** **KILLED**. P2.1→IMOEX, P2.1→CNYRUB_TOM, P2.2→IMOEX. Joint H5 Holm report: [stage2_batch2_primary_inference.md](../../docs/research/global_macro_trading/reports/stage2_batch2_primary_inference.md).
 - **Stage 2 / Batch 3:** **KILLED**. NASDAQ100→S&P500, BTC→S&P500, ETH→BTC. [Results](../../docs/research/global_macro_trading/reports/stage2_batch3_results.md); [Data Gate](../../docs/research/global_macro_trading/reports/stage2_batch3_data_gate.md). User-run; assistant reviewed committed artifacts, did not execute local tests/SQLite.
-- **Stage 2 / Batch 4:** P4 frozen and owner-approved; focused Data Gate pending.
+- **Stage 2 / Batch 4:** P4 frozen and owner-approved; focused Data Gate code/tests/docs committed; local tests and SQLite run pending.
 - **Stage 2 / Batch 5:** P5 queued after P4; not frozen.
 
 ## Stage 2 queue
@@ -32,7 +32,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 1. Batch 1 — global rates and cross-market volatility transmission: closed, all KILLED.
 2. Batch 2 — oil-shock type and Brent×FX interaction: closed, all KILLED.
 3. Batch 3 — relative reaction speed: closed, all KILLED.
-4. Batch 4 — IMOEX residual after Brent + CNY/RUB → RGBI: frozen design approved; focused Data Gate next.
+4. Batch 4 — IMOEX residual after Brent + CNY/RUB → RGBI: frozen design approved; Data Gate implemented, local run pending.
 5. Batch 5 — economically motivated correlation pairs: queued after Batch 4.
 
 The canonical hypothesis definitions and order are in [stage2_hypothesis_pool.md](../../docs/research/global_macro_trading/reports/stage2_hypothesis_pool.md).
