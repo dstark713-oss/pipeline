@@ -144,7 +144,8 @@ def build_panel(processed_path, panel_path, mode, target_id):
                 "source_a_return": ra, "source_b_return": rb,
                 "own_return_1": own[0], "own_return_5": own[1], "own_return_20": own[2]}
         if mode == "p21":
-            prior = common.loc[common.date < decision_ts].tail(252)
+            threshold_end = pd.Timestamp(source_date) if source_date is not None else decision_ts
+            prior = common.loc[common.date < threshold_end].tail(252)
             if len(prior) >= 126:
                 q90 = float(prior.return_a.abs().quantile(.90))
                 q50 = float(prior.return_b.abs().quantile(.50))
