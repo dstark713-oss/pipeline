@@ -315,7 +315,7 @@ def main():
         lines += [f"### {r['relation']['id']} {r['relation']['source']} → {r['relation']['target']}",
                   f"- OOS N: {int(m.n)}","- Baseline MSE: %.8g"%m.baseline_mse,
                   "- Extended MSE: %.8g"%m.extended_mse,
-                  "- Relative MSE reduction: %.3%%"%(100*m.relative_mse_reduction),
+                  f"- Relative MSE reduction: {100*m.relative_mse_reduction:.3f}%",
                   "- Raw bootstrap p: %.6g"%praw,"- Holm adjusted p: %.6g"%padj,
                   "- Primary statistical gate: %s"%("PASS" if (m.relative_mse_reduction>=MDE and padj<0.05) else "KILLED"),
                   "- MDE 1%%: %s"%("PASS" if m.relative_mse_reduction>=MDE else "FAIL"),""]
