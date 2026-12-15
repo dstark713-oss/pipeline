@@ -446,3 +446,32 @@ Local outputs under `data/gm_dataset/stage2_b1b/`:
 Human-readable report: `docs/research/global_macro_trading/reports/stage2_b1b_results.md`.
 
 H1 cannot rescue H5. Daily closes do not establish exact cross-market intraday lead/lag. The frozen design does not operationalize a numerical annual-stability cutoff; the report exposes annual diagnostics and statistical/practical gates for review. Assistant has not run local tests or SQLite experiments; commit presence is not runtime verification.
+
+
+## Stage 2 / Batch 2 — Brent confirmation and Brent × CNY/RUB
+
+Frozen scope:
+- docs/research/global_macro_trading/reports/stage2_batch2_scope.md
+- docs/research/global_macro_trading/designs/stage2_p2_1_frozen_design.md
+- docs/research/global_macro_trading/designs/stage2_p2_2_frozen_design.md
+
+Run focused tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage2_batch2_common -v
+
+Run the read-only Data Gate first:
+
+    python -m scripts.global_macro_research.stage2_batch2_data_gate
+
+The gate writes docs/research/global_macro_trading/reports/stage2_batch2_data_gate.md and data/gm_dataset/stage2_batch2/stage2_batch2_data_gate.json. Inspect the largest absolute Brent/Copper returns against source payload and continuity-segment transitions. Modeling is blocked unless the gate JSON has gate_status=PASS after this human review. Do not approve unresolved vendor-roll ambiguity.
+
+After review and explicit gate approval:
+
+    python -m scripts.global_macro_research.stage2_p2_1_oil_shock
+    python -m scripts.global_macro_research.stage2_p2_2_oil_fx_interaction
+
+P2.1 writes separate IMOEX and CNYRUB_TOM experiment outputs. P2.2 writes IMOEX outputs. Machine-readable outputs are local under data/gm_dataset/stage2_p2_1/ and data/gm_dataset/stage2_p2_2/; reports are under docs/research/global_macro_trading/reports/.
+
+Protocol: H5 primary, H20 secondary; 756 minimum training rows; monthly expanding walk-forward; full target-end purge; max predictor age 3 calendar days; matched OOS dates; MDE 1%; 9,999 paired circular moving-block bootstrap repetitions, block 40, seed 29. The three H5 p-values must receive one joint Holm FWER 5% correction across P2.1→IMOEX, P2.1→CNYRUB_TOM, and P2.2→IMOEX. Do not interpret separate per-script raw p-values as final corrected results.
+
+The assistant has committed code but has not run local tests, the SQLite Data Gate, or either experiment. A commit is not runtime verification.
