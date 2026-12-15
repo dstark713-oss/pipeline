@@ -3,11 +3,12 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+import numpy as np
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
-from scripts.global_macro_research.stage2_batch2_common import ROOT, readonly, metadata, load_series, EXPECTED_VERSION
+from scripts.global_macro_research.stage2_batch2_common import ROOT, readonly, metadata, load_series, common_returns, source_at, forward_target, EXPECTED_VERSION
 
 DEFAULT_PROCESSED = ROOT / "data/gm_dataset/global_macro_processed.sqlite"
 DEFAULT_PANEL = ROOT / "data/gm_dataset/global_macro_decision_panel.sqlite"
@@ -22,6 +23,7 @@ def build(processed_path, panel_path):
         instruments = {r["instrument_id"]: dict(r) for r in c.execute("SELECT * FROM instruments")}
         summaries = {}
         jumps = {}
+        loaded = {}
         for iid in REQUIRED:
             if iid not in instruments:
                 summaries[iid] = {"present": False}
@@ -31,6 +33,7 @@ def build(processed_path, panel_path):
                 (iid,)).fetchall()
             counts = {r["status"]: int(r["n"]) for r in rows}
             series = load_series(c, iid)
+            loaded[iid] = series
             valid = []
             for i in range(1, len(series["dates"])):
                 if series["segments"][i] == series["segments"][i-1] and series["returns"][i] == series["returns"][i]:
@@ -47,11 +50,36 @@ def build(processed_path, panel_path):
     with closing(readonly(panel_path)) as c:
         dm = metadata(c)
         dates = c.execute("SELECT COUNT(*) n, MIN(decision_date) first_date, MAX(decision_date) last_date FROM decision_points").fetchone()
+        decision_dates = [r[0] for r in c.execute("SELECT decision_date FROM decision_points ORDER BY decision_date")]
     lineage = {
         "processing_version_match": pm.get("processing_version") == dm.get("source_processing_version") == EXPECTED_VERSION,
         "sample_upper_bound_match": pm.get("sample_upper_bound_inclusive") == dm.get("sample_upper_bound_inclusive"),
         "inventory_fingerprint_match": pm.get("source_inventory_fingerprint") == dm.get("source_inventory_fingerprint"),
     }
+    coverage = {}
+    for mode, source_a, source_b, targets in [
+        ("P2.1", "BRENT_FUT_YAHOO", "COPPER_FUT_YAHOO", ["IMOEX", "CNYRUB_TOM"]),
+        ("P2.2", "BRENT_FUT_YAHOO", "CNYRUB_TOM", ["IMOEX"]),
+    ]:
+        if all(i in loaded for i in (source_a, source_b, *targets)):
+            common = common_returns(loaded[source_a], loaded[source_b]).dropna(subset=["return_a", "return_b"])
+            matched = 0
+            target_counts = {t: {5: 0, 20: 0} for t in targets}
+            for decision in decision_dates:
+                va, age_a, _ = source_at(common, decision, "return_a")
+                vb, age_b, _ = source_at(common, decision, "return_b")
+                if np.isfinite(va) and np.isfinite(vb) and age_a <= 3 and age_b <= 3:
+                    matched += 1
+                    for target in targets:
+                        for h in (5, 20):
+                            value, _ = forward_target(loaded[target], decision, h)
+                            if np.isfinite(value):
+                                target_counts[target][h] += 1
+            coverage[mode] = {"common_valid_source_dates": int(len(common)),
+                              "matched_fresh_decision_dates": int(matched),
+                              "target_valid_counts": target_counts}
+        else:
+            coverage[mode] = {"status": "BLOCKED_MISSING_SERIES"}
     missing = [k for k, v in summaries.items() if not v.get("present") or v.get("usable_n", 0) == 0]
     auto_pass = all(lineage.values()) and not missing
     result = {
@@ -60,7 +88,7 @@ def build(processed_path, panel_path):
         "human_vendor_roll_review_required": True,
         "review_instruction": "Inspect the top absolute Brent/Copper returns against raw source payload and continuity-segment transitions. Only after resolving/accepting all candidate roll discontinuities, manually change gate_status to PASS. Do not edit prices or mask observations.",
         "lineage": lineage, "missing_or_empty_instruments": missing,
-        "instruments": summaries, "largest_absolute_returns": jumps,
+        "instruments": summaries, "matched_coverage": coverage, "largest_absolute_returns": jumps,
         "decision_calendar": {"n": int(dates["n"]), "first": dates["first_date"], "last": dates["last_date"]},
         "processed_metadata": pm, "panel_metadata": dm,
     }
@@ -86,6 +114,9 @@ def main():
     lines += ["","## Instrument coverage",""]
     for iid, v in result["instruments"].items():
         lines.append(f"- {iid}: present={v.get('present')}, usable_n={v.get('usable_n')}, dates={v.get('first_usable')}..{v.get('last_usable')}, statuses={v.get('counts_by_status')}")
+    lines += ["","## Matched source/target coverage",""]
+    for mode, values in result["matched_coverage"].items():
+        lines.append(f"- {mode}: {values}")
     lines += ["","## Largest absolute daily log returns","",
               "These are review candidates, not automatically classified roll errors. Inspect the source payload and continuity segments before approval.",""]
     for iid, values in result["largest_absolute_returns"].items():
