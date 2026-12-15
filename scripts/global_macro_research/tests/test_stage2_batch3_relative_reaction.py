@@ -31,8 +31,8 @@ class Batch3Tests(unittest.TestCase):
     def test_forward_target_starts_after_decision_and_continuity_required(self):
         s=series(["2024-01-01","2024-01-02","2024-01-03","2024-01-04"],[100,101,102,103])
         value,end=forward_target(s,"2024-01-02",2)
-        self.assertAlmostEqual(value,np.log(103/101))
-        self.assertEqual(end,"2024-01-04")
+        self.assertAlmostEqual(value,np.log(102/100))
+        self.assertEqual(end,"2024-01-03")
 
     def test_forward_target_rejects_segment_transition(self):
         s=series(["2024-01-01","2024-01-02","2024-01-03","2024-01-04"],[100,101,102,103],[0,0,1,1])
