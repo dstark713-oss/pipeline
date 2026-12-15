@@ -1,6 +1,6 @@
 # Workflow исследовательского цикла
 
-**Текущая позиция (2026-12-15):** Stage 0 и Stage 4 EDA закрыты; Stage 1 закрыт по проверенным гипотезам (4 SURVIVED). Stage 2 Batch 1, Batch 2 и Batch 3 завершены; все проверенные отношения этих батчей получили **KILLED** по frozen-критериям. Следующая очередь — Batch 4 / P4: IMOEX residual after Brent + CNY/RUB → RGBI. Frozen design утверждён владельцем; следующий шаг — focused Data Gate. S&P 500 исключён из гипотезы. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [пул Stage 2](reports/stage2_hypothesis_pool.md) и [P4 frozen design](designs/stage2_p4_frozen_design.md).
+**Текущая позиция (2026-12-15):** Stage 0 и Stage 4 EDA закрыты; Stage 1 закрыт по проверенным гипотезам (4 SURVIVED). Stage 2 Batch 1, Batch 2 и Batch 3 завершены; все проверенные отношения этих батчей получили **KILLED** по frozen-критериям. Следующая очередь — Batch 4 / P4: IMOEX residual after Brent + CNY/RUB → RGBI. Frozen design утверждён владельцем; focused Data Gate реализован; локальный запуск и PASS необходимы до реализации эксперимента. S&P 500 исключён из гипотезы. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [пул Stage 2](reports/stage2_hypothesis_pool.md) и [P4 frozen design](designs/stage2_p4_frozen_design.md).
 
 ```mermaid
 flowchart TD
