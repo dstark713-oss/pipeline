@@ -175,10 +175,10 @@ def build(processed_path: Path = DEFAULT_PROCESSED, panel_path: Path = DEFAULT_P
     rejection = {
         "no_prior_common_source_interval": 0,
         "stale_common_source_interval": 0,
-        "stale_rgbI_observation": 0,
-        "missing_rgbI_history": 0,
-        "invalid_rgbI_h5": 0,
-        "invalid_rgbI_h20": 0,
+        "stale_rgbi_observation": 0,
+        "missing_rgbi_history": 0,
+        "invalid_rgbi_h5": 0,
+        "invalid_rgbi_h20": 0,
     }
     for decision in decision_dates:
         d = pd.Timestamp(decision)
@@ -194,33 +194,33 @@ def build(processed_path: Path = DEFAULT_PROCESSED, panel_path: Path = DEFAULT_P
             continue
         rgb_idx = prior_index(series[TARGET], decision)
         if rgb_idx < 0:
-            rejection["missing_rgbI_history"] += 1
+            rejection["missing_rgbi_history"] += 1
             continue
         rgb_date = series[TARGET]["dates"][rgb_idx]
         rgb_age = int((d - rgb_date).days)
         if rgb_age > MAX_FEATURE_AGE_DAYS:
-            rejection["stale_rgbI_observation"] += 1
+            rejection["stale_rgbi_observation"] += 1
             continue
         own = {h: trailing_return(series[TARGET], decision, h) for h in OWN_HISTORY}
         if not all(np.isfinite(v) for v in own.values()):
-            rejection["missing_rgbI_history"] += 1
+            rejection["missing_rgbi_history"] += 1
             continue
         targets = {h: forward_target(series[TARGET], decision, h) for h in HORIZONS}
         if not np.isfinite(targets[5][0]):
-            rejection["invalid_rgbI_h5"] += 1
+            rejection["invalid_rgbi_h5"] += 1
         if not np.isfinite(targets[20][0]):
-            rejection["invalid_rgbI_h20"] += 1
+            rejection["invalid_rgbi_h20"] += 1
         matched.append({
             "decision_date": decision,
             "source_interval_start": source["start"].strftime("%Y-%m-%d"),
             "source_interval_end": source["end"].strftime("%Y-%m-%d"),
             "source_age_days": source_age,
-            "rgbI_observation_date": rgb_date.strftime("%Y-%m-%d"),
-            "rgbI_age_days": rgb_age,
+            "rgbi_observation_date": rgb_date.strftime("%Y-%m-%d"),
+            "rgbi_age_days": rgb_age,
             "brent_return": source["brent_return"],
             "cnyrub_return": source["cnyrub_return"],
             "imoex_return": source["imoex_return"],
-            "rgbI_own_history": own,
+            "rgbi_own_history": own,
             "target_h5_valid": bool(np.isfinite(targets[5][0])),
             "target_h5_end": targets[5][1],
             "target_h20_valid": bool(np.isfinite(targets[20][0])),
@@ -290,7 +290,7 @@ def build(processed_path: Path = DEFAULT_PROCESSED, panel_path: Path = DEFAULT_P
         "fresh_matched_decisions_exist": len(matched) > 0,
         "nested_residual_training_possible": any(r["nested_residual_ready"] for r in matched),
         "matched_h5_oos_coverage_exists": len(monthly_oos) > 0,
-        "rgbI_h20_coverage_exists": len(h20_ready) > 0,
+        "rgbi_h20_coverage_exists": len(h20_ready) > 0,
     }
     # The frozen design requires "adequate" matched OOS coverage but deliberately
     # does not define a numerical minimum. Do not invent one in code: require
@@ -318,7 +318,7 @@ def build(processed_path: Path = DEFAULT_PROCESSED, panel_path: Path = DEFAULT_P
             "n": int(calendar["n"]), "first": calendar["first_date"], "last": calendar["last_date"],
         },
         "decision_coverage": {
-            "fresh_exact_interval_and_rgbI_history_n": len(matched),
+            "fresh_exact_interval_and_rgbi_history_n": len(matched),
             "nested_residual_ready_n": sum(r["nested_residual_ready"] for r in matched),
             "h5_valid_after_nested_residual_n": len(ready),
             "h20_valid_after_nested_residual_n": len(h20_ready),
@@ -366,7 +366,7 @@ def render_report(result: dict) -> str:
         f"- Definition: {ic['common_interval_definition']}", "",
         "## Matched decision and target coverage", ""]
     dc = result["decision_coverage"]
-    for key in ("fresh_exact_interval_and_rgbI_history_n", "nested_residual_ready_n",
+    for key in ("fresh_exact_interval_and_rgbi_history_n", "nested_residual_ready_n",
                 "h5_valid_after_nested_residual_n", "h20_valid_after_nested_residual_n",
                 "monthly_oos_folds_with_h5_after_756_train_and_purge_n"):
         lines.append(f"- {key}: {dc[key]}")
