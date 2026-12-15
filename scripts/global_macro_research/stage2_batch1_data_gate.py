@@ -78,6 +78,7 @@ def build_report(processed_path: Path, panel_path: Path) -> str:
                   "source_observation_date", "feature_age_days", "feature_yield_change_bps",
                   "feature_change_interval_days"}
         lines.append(f"- features schema: {'OK' if needed <= feature_cols else 'MISSING ' + ', '.join(sorted(needed-feature_cols))}")
+        lines.append(f"- feature_yield_change_bps: {'present' if 'feature_yield_change_bps' in feature_cols else 'MISSING'}")
         if needed <= feature_cols:
             for iid in RATE_IDS:
                 rows = conn.execute(
