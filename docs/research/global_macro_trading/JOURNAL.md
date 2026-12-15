@@ -1917,3 +1917,23 @@ Secondary H20: relative OOS MSE reduction +0.6963%, но H20 не может с�
 P4 закрыт. Следующий исследовательский батч по очереди — P5. Отдельная авторская игрушка, если будет создана, не является частью Global Macro Research и не меняет очередь Stage 2.
 
 **Evidence provenance:** report committed by user in commit 361beb30f18da71f2724e5c1a6943029c643209f and reviewed by assistant. Local tests were not evidenced in the committed report; no claim that unit tests passed.
+
+
+## 2026-12-15 — P5 frozen design implemented; local execution pending
+
+Пользователь утвердил все семь заранее перечисленных пар, единственную primary target — будущую корреляцию H20 — и исключил conditional dependence. Эксперимент остаётся статистическим: без денежных/портфельных метрик, MSE, H5, Selector или торговой стратегии.
+
+Frozen design: [stage2_p5_frozen_design.md](designs/stage2_p5_frozen_design.md).
+
+Реализованы:
+- stage2_p5_common.py: канонические Stage 0 instrument IDs, read-only series loading, exact common start/end intervals, freshness cap 3 calendar days на ближайшей следующей decision date, continuity segmentation, 80-observation blocks, 60/20 correlations, Fisher-z, slope и Holm.
+- stage2_p5_data_gate.py: lineage, required instrument IDs, usable observations, decision calendar, pair-level exact interval/continuity/freshness/block coverage.
+- stage2_p5_experiment.py: pair-level OLS slope, ровно 9,999 circular shifts с seed 29, исключение wrap-crossing block, empirical one-sided p-value и Holm adjustment по фиксированному семейству из семи пар. Неоцениваемые shift statistics не пересэмплируются: соответствующая пара получает INSUFFICIENT.
+- Unit tests: test_stage2_p5_pairwise_dependence.py и test_stage2_p5_data_gate.py.
+- Run instructions: [stage2_p5_README.md](../../scripts/global_macro_research/stage2_p5_README.md).
+
+Локальные outputs предусмотрены под data/gm_dataset/stage2_batch5/; базы SQLite открываются read-only. В Git не добавляются локальные базы, gate JSON, block panel и null distribution.
+
+**Evidence provenance:** design frozen; implementation, tests and docs committed. Ассистент не запускал локальные unit tests, SQLite Data Gate или P5 experiment. Поэтому runtime status остаётся **NOT RUN / NOT VERIFIED**; никаких pair verdicts пока нет.
+
+Следующий шаг: пользовательский запуск обеих test suites, затем Data Gate, затем P5 runner; после коммита локальных отчётов — независимая проверка результатов и воспроизводимости.
