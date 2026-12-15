@@ -8,15 +8,17 @@ This file is the compact operational checkpoint. Detailed history belongs in [JO
 
 ## Current decision and next work
 
-- **Stage 0 / data foundation:** closed. First-cycle data acquisition, processing, point-in-time decision panel and common research protocol are accepted.
-- **Stage 4 EDA:** closed as descriptive research only. It is not predictive validation, causal identification or strategy evidence.
-- **Stage 1:** active hypothesis testing.
-- **Immediate active line:** H1 pooled inter-class simple Relative Strength, with RS20 lookback and **H20 forecast horizon**.
-- **H5:** failed its predeclared primary gate. It is closed for this specification.
-- **H20:** passed all three registered statistical metrics after Holm correction. The user has decided to continue research from H20. Treat it as a working research signal, not a production strategy or independently validated edge.
-- **Pooled ML contour (LogReg + Ridge): CLOSED / KILLED as incremental challengers.** Both user-run H20 OOS reports were reviewed on 900 matched dates; neither showed incremental ranking value over simple RS20. Combined Holm-adjusted p-values are 1.0 for all four confirmatory tests. Consolidated result: [stage1_h1_pooled_ml_comparison.md](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_comparison.md). Do not post-hoc tune or expand model families to rehabilitate this contour.
-- **Intra-class RS20 / H20 Top-1: reviewed, only rates_fx passed.** User-run full frozen report reviewed: equities, crypto and commodities fail their class-level Holm gates; heterogeneous RGBI+CNY/RUB passes (n=4,587, mean selected-leader excess +0.00881234 log-return per H20 label, 95% CI [+0.00436455,+0.013815], Holm p=0.004). This is a relative-choice result inside a deliberately heterogeneous two-name group, not standalone alpha, a natural sector effect or executable strategy. Full report: [stage1_h1_intra_class_rs_report.md](../../docs/research/global_macro_trading/reports/stage1_h1_intra_class_rs_report.md). Branch result is reviewed; no follow-up robustness/portfolio experiment has been approved.
-- **No portfolio metrics or sizing yet** for this RS study. No Sharpe, CAGR, MDD, equity curve, turnover, costs, P&L or allocation claims.
+- **Stage 0 / data foundation:** closed.
+- **Stage 4 EDA:** closed.
+- **Stage 1:** closed for the tested hypotheses. Exactly four hypotheses survived:
+  1. **H3-A Logistic Regression:** binary volatility-state classification.
+  2. **H3-B EWMA(0.94):** continuous volatility estimator.
+  3. **H1 pooled inter-class RS20 / H20:** full ten-instrument relative-strength ranking.
+  4. **H1 rates_fx RS20 / H20:** relative selection between RGBI and CNY/RUB.
+- All other completed Stage 1 hypotheses/challengers are **KILLED**. Untested hypotheses remain untested; they are not assigned a verdict.
+- **Next active work: Stage 2 — economic relationships and market states**, beginning with user-authored H5: economically motivated cross-market relationships. Each relationship must have a stated economic mechanism and a frozen test before implementation.
+- **ML layer for rates_fx:** KILLED / not authorized. Keep the two-instrument choice as the simple RS20 rule. No ML model search on this pair.
+- No Selector integration, sizing, or portfolio backtest is authorized by these four survival decisions alone.
 
 ## H1 pooled inter-class RS — reviewed result
 
@@ -51,21 +53,23 @@ Gate rule: positive mean, lower 95% CI above zero, Holm-adjusted one-sided p < .
 - Top5-All 95% CI [0.001482, 0.009493].
 - Top5-Bottom5 95% CI [0.003092, 0.019185].
 
-**Interpretation:** H20 is a statistically supported continuation candidate under the frozen historical forward-origin evaluation. It is not an untouched holdout. Holm correction covers the registered six-test family, not the entire prior research path. The result is not a portfolio backtest and does not establish executable P&L.
+**Verdict: SURVIVED.** H20 passed all three registered metrics under the frozen historical forward-origin evaluation. It is not an untouched holdout. Holm correction covers the registered six-test family, not the entire prior research path. The result is not a portfolio backtest and does not establish executable P&L.
 
 The original design declared H5 primary and H20 secondary, with H20 unable to rescue H5. That original gate remains unchanged in the historical record. The subsequent owner decision is a forward-looking scope change: H5 is closed; H20 becomes the active horizon for subsequent research. Do not rewrite the original test hierarchy or present H20 as if it had been the original primary.
 
 Runtime provenance: the user ran the local experiment and committed the generated report. The assistant reviewed the committed report and code; it did not independently run the local SQLite experiment or local unit tests. The pandas DataFrame column/method collision was fixed in commit `c554dd5`; the annual-summary test fixture was fixed in `26829fe`. The report was pushed in a subsequent commit. Do not infer CI success from these commits.
 
-## Other completed Stage 1 findings
+## Stage 1 verdicts
 
-- **H3-A pooled Logistic Regression:** Conditionally Survived as a binary volatility-direction/state signal. It is not directional alpha and not a validated risk-sizing module. Full results: [H3-A report](../../docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md).
-- **H3-B continuous volatility:** pooled GARCH is not supported as a universal model. HAR-RV was Killed under the frozen direct EWMA comparison. EWMA(0.94) remains a pragmatic working estimator/benchmark, not a proven winner or validated sizing module. Full results: [H3-B report](../../docs/research/global_macro_trading/reports/stage1_h3_b_volatility_report.md) and [EWMA/HAR comparison](../../docs/research/global_macro_trading/reports/stage1_h3_b_ewma_har_comparison.md).
-- **C1 external associations into IMOEX/RGBI:** closed Not Survived under the tested linear incremental-prediction specification. Do not revive through feature fishing.
-- **H4-A CNY/RUB Momentum-20 and LinReg-slope-60:** both failed the frozen H20 incremental OOS criteria.
-- **H4-A2 CNY/RUB signed-return dependence:** initial asymptotic Ljung–Box significance did not survive the conditional sign-randomization sensitivity. No general claim that all serial dependence is absent.
-- **H4-A3 CNY/RUB bounded ARIMA:** Killed under the frozen ARIMA(p,0,q), p/q≤1, monthly expanding-WF specification. No post-hoc sign inversion, higher-order expansion or further CNY/RUB fishing.
-- Do not reopen C1/H4 or repeat broad data audits without a concrete, narrow methodological defect.
+- **SURVIVED — H3-A Logistic Regression:** binary classification of future volatility state. Report: [H3-A report](../../docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md).
+- **SURVIVED — H3-B EWMA(0.94):** continuous volatility estimator. Report: [H3-B report](../../docs/research/global_macro_trading/reports/stage1_h3_b_volatility_report.md) and [EWMA/HAR comparison](../../docs/research/global_macro_trading/reports/stage1_h3_b_ewma_har_comparison.md).
+- **KILLED — H3-B pooled GARCH and HAR-RV.**
+- **SURVIVED — H1 pooled inter-class RS20 / H20.** Report: [pooled RS report](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_report.md).
+- **KILLED — H1 pooled ML challengers:** LogReg and Ridge did not improve on simple RS20. Report: [pooled ML comparison](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_comparison.md).
+- **SURVIVED — H1 rates_fx RS20 / H20:** simple top-1 choice between RGBI and CNY/RUB. Report: [intra-class RS report](../../docs/research/global_macro_trading/reports/stage1_h1_intra_class_rs_report.md).
+- **KILLED — H1 intra-class RS20 / H20:** equities, crypto and commodities.
+- **KILLED — C1:** tested linear incremental cross-market prediction specification.
+- **KILLED — H4 CNY/RUB own-series specifications:** Momentum-20, LinReg slope-60, conditional sign-dependence claim and bounded ARIMA.
 
 ## Global Macro Tool architecture
 
@@ -88,7 +92,7 @@ Runtime provenance: the user ran the local experiment and committed the generate
 - Holm FWER for registered confirmatory families; BH FDR for exploratory families; inference must respect serial dependence.
 - Raw/processed databases and bulky machine outputs remain local and out of Git.
 
-## Evidence language
+## Artifact provenance
 
 - **Proposed:** idea only.
 - **Approved:** design/implementation authorization granted.
