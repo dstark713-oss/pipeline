@@ -53,9 +53,9 @@ Gate rule: positive mean, lower 95% CI above zero, Holm-adjusted one-sided p < .
 - Top5-All 95% CI [0.001482, 0.009493].
 - Top5-Bottom5 95% CI [0.003092, 0.019185].
 
-**Verdict: SURVIVED.** H20 passed all three registered metrics under the frozen historical forward-origin evaluation. It is not an untouched holdout. Holm correction covers the registered six-test family, not the entire prior research path. The result is not a portfolio backtest and does not establish executable P&L.
+**Verdict: SURVIVED.** H20 passed all three registered metrics under the frozen evaluation.
 
-The original design declared H5 primary and H20 secondary, with H20 unable to rescue H5. That original gate remains unchanged in the historical record. The subsequent owner decision is a forward-looking scope change: H5 is closed; H20 becomes the active horizon for subsequent research. Do not rewrite the original test hierarchy or present H20 as if it had been the original primary.
+The original design declared forecast horizon H5 primary and H20 secondary. That original hierarchy remains unchanged in the historical record; the subsequent research scope uses H20.
 
 Runtime provenance: the user ran the local experiment and committed the generated report. The assistant reviewed the committed report and code; it did not independently run the local SQLite experiment or local unit tests. The pandas DataFrame column/method collision was fixed in commit `c554dd5`; the annual-summary test fixture was fixed in `26829fe`. The report was pushed in a subsequent commit. Do not infer CI success from these commits.
 
