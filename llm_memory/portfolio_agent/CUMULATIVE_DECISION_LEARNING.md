@@ -370,7 +370,7 @@ The owner approved the meta-audit fixes with the following explicit boundaries. 
 - Daily work is a three-part control (quant refresh, information background, portfolio composition). Full PM cycle is conditional on substantive change, with quant-output change as the primary trigger. No full cycle for unchanged daily noise.
 - SBMX/SBMM attribution reference mix is permanently 50/50. Original max-benchmark Reward remains the mandate hurdle; exposure, selection and residual attribution are separate diagnostics.
 - Risk hierarchy is Empirical, Scenario, Tail bound. Dynamic modeled-MDD policy remains −15% at the extreme negative regime to −30% at the extreme positive regime.
-- No separate pristine lockbox requirement is imposed by Portfolio Agent. Existing Research Agent/tool labels are provenance, not a new PM gate. No Research Agent or Quant Tool code was modified by this audit.
+- No separate pristine holdout requirement is imposed by Portfolio Agent unless present in the approved Research Agent design/tool contract. Existing Research Agent/tool labels are provenance, not a new PM gate. No Research Agent or Quant Tool code was modified by this audit.
 - Grade/Sure forecasts require a dated horizon/target/benchmark/thesis/falsifier/maturity/outcome contract; Sure is not automatically a probability. Historical narrative remains a qualitative prior, not statistical calibration.
 - Shadow portfolios, rank robustness, beta/relative diagnostics, NAV proxy attribution, SPEC-GAP handling and pre-report self-audit are now governed by the canonical document.
 - Full external meta-audit cadence: every 12 weeks, with event-driven early review for material architecture or persistent process failures.
