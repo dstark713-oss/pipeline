@@ -32,30 +32,30 @@ This is conditional prediction, not causal identification or a standalone tradin
 ## OOS metrics
 
 ### BTCUSDT_SPOT
-- **HH5:** N=2270; baseline MSE=0.0054865; extended MSE=0.00551191; relative MSE reduction=-0.463% (OOS error worsened).
-- **HH20:** N=2260; baseline MSE=0.0271971; extended MSE=0.0273801; relative MSE reduction=-0.673% (OOS error worsened).
+- **H5:** N=2270; baseline MSE=0.0054865; extended MSE=0.00551191; relative MSE reduction=-0.463% (OOS error worsened).
+- **H20:** N=2260; baseline MSE=0.0271971; extended MSE=0.0273801; relative MSE reduction=-0.673% (OOS error worsened).
 
 ### NASDAQ100_INDEX
-- **HH5:** N=8441; baseline MSE=0.00120001; extended MSE=0.00120171; relative MSE reduction=-0.141% (OOS error worsened).
-- **HH20:** N=8404; baseline MSE=0.00447817; extended MSE=0.00448293; relative MSE reduction=-0.106% (OOS error worsened).
+- **H5:** N=8441; baseline MSE=0.00120001; extended MSE=0.00120171; relative MSE reduction=-0.141% (OOS error worsened).
+- **H20:** N=8404; baseline MSE=0.00447817; extended MSE=0.00448293; relative MSE reduction=-0.106% (OOS error worsened).
 
 ### SP500_INDEX
-- **HH5:** N=8441; baseline MSE=0.000559516; extended MSE=0.000560385; relative MSE reduction=-0.155% (OOS error worsened).
-- **HH20:** N=8404; baseline MSE=0.00202376; extended MSE=0.00202473; relative MSE reduction=-0.048% (OOS error worsened).
+- **H5:** N=8441; baseline MSE=0.000559516; extended MSE=0.000560385; relative MSE reduction=-0.155% (OOS error worsened).
+- **H20:** N=8404; baseline MSE=0.00202376; extended MSE=0.00202473; relative MSE reduction=-0.048% (OOS error worsened).
 
 ## Paired inference
 
 ### BTCUSDT_SPOT
-- **HH5:** mean paired MSE gain=-2.541e-5; 95% block CI=[-8.28231e-05, 1.8774e-05]; raw p=0.8415; Holm p=1; MDE met=NO.
-- **HH20:** mean paired MSE gain=-1.831e-4; 95% block CI=secondary; raw p=0.9803; Holm p=NA; MDE met=NO.
+- **H5:** mean paired MSE gain=-2.541e-5; 95% block CI=[-8.28231e-05, 1.8774e-05]; raw p=0.8415; Holm p=1; MDE met=NO.
+- **H20:** mean paired MSE gain=-1.831e-4; 95% block CI=secondary; raw p=0.9803; Holm p=NA; MDE met=NO.
 
 ### NASDAQ100_INDEX
-- **HH5:** mean paired MSE gain=-1.693e-6; 95% block CI=[-3.2523e-06, -1.77575e-07]; raw p=0.9827; Holm p=1; MDE met=NO.
-- **HH20:** mean paired MSE gain=-4.764e-6; 95% block CI=secondary; raw p=0.949; Holm p=NA; MDE met=NO.
+- **H5:** mean paired MSE gain=-1.693e-6; 95% block CI=[-3.2523e-06, -1.77575e-07]; raw p=0.9827; Holm p=1; MDE met=NO.
+- **H20:** mean paired MSE gain=-4.764e-6; 95% block CI=secondary; raw p=0.949; Holm p=NA; MDE met=NO.
 
 ### SP500_INDEX
-- **HH5:** mean paired MSE gain=-8.689e-7; 95% block CI=[-1.8856e-06, 1.12226e-07]; raw p=0.9542; Holm p=1; MDE met=NO.
-- **HH20:** mean paired MSE gain=-9.698e-7; 95% block CI=secondary; raw p=0.739; Holm p=NA; MDE met=NO.
+- **H5:** mean paired MSE gain=-8.689e-7; 95% block CI=[-1.8856e-06, 1.12226e-07]; raw p=0.9542; Holm p=1; MDE met=NO.
+- **H20:** mean paired MSE gain=-9.698e-7; 95% block CI=secondary; raw p=0.739; Holm p=NA; MDE met=NO.
 
 ## Annual stability diagnostics
 
