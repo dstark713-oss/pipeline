@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from author_toys.macro_regime_hmm.macro_regime_hmm import exact_corr, filter_probs, fit_hmm, mom, vol
+from author_toys.macro_regime_hmm.macro_regime_hmm import build_corr_cache, corr_from_cache, exact_corr, filter_probs, fit_hmm, mom, vol
 
 class TestMacroRegimeHMM(unittest.TestCase):
     def series(self, closes, dates=None, seg=None):
@@ -19,6 +19,8 @@ class TestMacroRegimeHMM(unittest.TestCase):
         dates=pd.date_range("2020-01-01",periods=5)
         a=self.series([100,101,100,102,103],dates); b=self.series([200,202,200,204,206],dates)
         self.assertAlmostEqual(exact_corr(a,b,pd.Timestamp("2020-01-06"),3),1.0)
+        cached=build_corr_cache(a,b)
+        self.assertAlmostEqual(corr_from_cache(cached,pd.Timestamp("2020-01-06"),3),1.0)
         # Shift far enough that no exact (start,end) interval can overlap.
         shifted=self.series([200,202,200,204,206],dates+pd.Timedelta(days=10))
         self.assertTrue(np.isnan(exact_corr(a,shifted,pd.Timestamp("2020-01-06"),3)))
