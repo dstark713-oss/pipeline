@@ -37,29 +37,29 @@ For each pair (i,j), construct returns on exact common source intervals. A pair 
 
 **Past dependence feature**
 
-[
+\[
 \rho^{past,60}_{ij,t}
 = Corr(r_{i,t-59:t},r_{j,t-59:t})
-]
+\]
 
-This uses the 60 common return observations ending at anchor (t).
+This uses the 60 common return observations ending at anchor $t$.
 
 **Primary future dependence target**
 
-[
+\[
 \rho^{future,20}_{ij,t}
 = Corr(r_{i,t+1:t+20},r_{j,t+1:t+20})
-]
+\]
 
 This uses the next 20 common return observations after anchor (t). It is the only target in P5.
 
 For statistical modelling, transform both correlations with Fisher's transform:
 
-[
+\[
 z(\rho)=\operatorname{atanh}(\rho)
-]
+\]
 
-Clip only numerical boundary values at (pm(1-10^{-12})) before transformation. Report raw correlations as well as Fisher-z coefficients.
+Clip only numerical boundary values at (\pm(1-10^{-12})) before transformation. Report raw correlations as well as Fisher-z coefficients.
 
 No alternative correlation estimator, lookback, target horizon, lag, or feature is permitted.
 
@@ -85,14 +85,14 @@ A pair requires at least 30 valid non-overlapping 80-observation blocks. Below t
 
 For each pair, estimate the pre-specified association:
 
-[
+\[
 z(\rho^{future,20}_{ij,b})
 = \alpha_{ij}
 + \beta_{ij} z(\rho^{past,60}_{ij,b})
 + \epsilon_{ij,b}
-]
+\]
 
-where (b) indexes the non-overlapping 80-observation blocks.
+where $b$ indexes the non-overlapping 80-observation blocks.
 
 **Directional hypothesis**
 
@@ -120,11 +120,11 @@ This null preserves the internal temporal order, autocorrelation, and volatility
 
 The empirical one-sided p-value is:
 
-[
+\[
 p_{shift}
 = \frac{1 + \#\{\hat\beta^{shift}_{ij} \ge \hat\beta^{obs}_{ij}\}}
 {1 + 9999}
-]
+\]
 
 A pair cannot SURVIVE based only on a conventional regression p-value. The circular-shift test is mandatory and supplies the raw confirmatory p-value.
 
