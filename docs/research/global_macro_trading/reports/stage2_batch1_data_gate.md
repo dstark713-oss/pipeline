@@ -1,75 +1,149 @@
-> **Superseded report:** this file contains the earlier broad inventory. The Stage 2 gate has since been narrowed to reuse the closed Stage 0 audit and calculate matched dates. Regenerate this report with the current `stage2_batch1_data_gate.py` before using its figures for Batch 1 decisions.
+# Stage 2 / Batch 1 — focused availability gate
 
-# Stage 2 / Batch 1 — narrow data availability gate
+Read-only, hypothesis-specific checks. Broad source-data quality and coverage are inherited from the closed Stage 0 audit and are not repeated here.
 
-Read-only inventory. This report does not train models or assign a hypothesis verdict.
+## Processing lineage
 
-## Processed database
-
-- Path: `C:\Users\Danil\Desktop\pipeline\data\gm_dataset\global_macro_processed.sqlite`
 - processing_version: 2026-12-14-mox-working-saturday-v5
-- sample_upper_bound_inclusive: 2026-12-01
-- source_inventory_fingerprint: 49582c3549e38b221606f5a3261151bdc7ce025ca7f104fd9f95a4f58338876f
-- observations schema required fields: OK
-- yield_change_bps_from_prev_observation: present
-- US13W: total=9297; usable=9257; dates=1990-01-02..2026-12-01; EXCLUDED=31, MASKED=9, USABLE=9257
-- US5Y: total=9297; usable=9266; dates=1990-01-02..2026-12-01; EXCLUDED=31, USABLE=9266
-- US10Y: total=9297; usable=9266; dates=1990-01-02..2026-12-01; EXCLUDED=31, USABLE=9266
-- NASDAQ100_INDEX: total=9297; usable=9297; dates=1990-01-02..2026-12-01; USABLE=9297
-- SP500_INDEX: total=9297; usable=9297; dates=1990-01-02..2026-12-01; USABLE=9297
-- BTCUSDT_SPOT: total=4459; usable=4459; dates=2014-09-17..2026-12-01; USABLE=4459
-- ETHUSDT_SPOT: total=3310; usable=3310; dates=2017-11-09..2026-12-01; USABLE=3310
-
-## Decision panel
-
-- Path: `C:\Users\Danil\Desktop\pipeline\data\gm_dataset\global_macro_decision_panel.sqlite`
-- source_processing_version: 2026-12-14-mox-working-saturday-v5
-- source_inventory_fingerprint: 49582c3549e38b221606f5a3261151bdc7ce025ca7f104fd9f95a4f58338876f
-- sample_upper_bound_inclusive: 2026-12-01
+- panel source_processing_version: 2026-12-14-mox-working-saturday-v5
+- sample_upper_bound_inclusive: processed=2026-12-01; panel=2026-12-01
+- source_inventory_fingerprint: processed=49582c3549e38b221606f5a3261151bdc7ce025ca7f104fd9f95a4f58338876f; panel=49582c3549e38b221606f5a3261151bdc7ce025ca7f104fd9f95a4f58338876f
 - decision_timestamp_rule: 00:05 UTC on D; features use only observations dated before D
 - decision_points: n=13484; dates=1990-01-02..2026-12-02
-- features schema: OK
-- feature_yield_change_bps: present
-- US13W features [FRESH_PREVIOUS_CALENDAR_DAY / DATE_BASED_APPROXIMATION]: n=9257; with_yield_change=9224; mean_age_days=1.0; max_age_days=1; source_dates=1990-01-02..2026-12-01; mean_change_interval_days=1.4479618386817
-- US13W features [NO_PRIOR_USABLE_OBSERVATION / DATE_BASED_APPROXIMATION]: n=1; with_yield_change=0; mean_age_days=None; max_age_days=None; source_dates=None..None; mean_change_interval_days=None
-- US13W features [STALE_ASOF / DATE_BASED_APPROXIMATION]: n=4226; with_yield_change=4222; mean_age_days=2.602934216753431; max_age_days=14; source_dates=1990-01-05..2026-11-27; mean_change_interval_days=1.0369493131217433
-- US5Y features [FRESH_PREVIOUS_CALENDAR_DAY / DATE_BASED_APPROXIMATION]: n=9266; with_yield_change=9234; mean_age_days=1.0; max_age_days=1; source_dates=1990-01-02..2026-12-01; mean_change_interval_days=1.4479098982022958
-- US5Y features [NO_PRIOR_USABLE_OBSERVATION / DATE_BASED_APPROXIMATION]: n=1; with_yield_change=0; mean_age_days=None; max_age_days=None; source_dates=None..None; mean_change_interval_days=None
-- US5Y features [STALE_ASOF / DATE_BASED_APPROXIMATION]: n=4217; with_yield_change=4213; mean_age_days=2.5861987194688165; max_age_days=7; source_dates=1990-01-05..2026-11-27; mean_change_interval_days=1.0370282459055304
-- US10Y features [FRESH_PREVIOUS_CALENDAR_DAY / DATE_BASED_APPROXIMATION]: n=9266; with_yield_change=9234; mean_age_days=1.0; max_age_days=1; source_dates=1990-01-02..2026-12-01; mean_change_interval_days=1.4479098982022958
-- US10Y features [NO_PRIOR_USABLE_OBSERVATION / DATE_BASED_APPROXIMATION]: n=1; with_yield_change=0; mean_age_days=None; max_age_days=None; source_dates=None..None; mean_change_interval_days=None
-- US10Y features [STALE_ASOF / DATE_BASED_APPROXIMATION]: n=4217; with_yield_change=4213; mean_age_days=2.5861987194688165; max_age_days=7; source_dates=1990-01-05..2026-11-27; mean_change_interval_days=1.0370282459055304
-- forward_targets schema: OK
-- NASDAQ100_INDEX H5 [NO_FUTURE_HORIZON]: n=8; with_return=0; target_dates=None..None
-- NASDAQ100_INDEX H5 [NO_PRIOR_ANCHOR]: n=1; with_return=0; target_dates=None..None
-- NASDAQ100_INDEX H5 [OK]: n=13475; with_return=13475; target_dates=1990-01-02..2026-12-01
-- NASDAQ100_INDEX H20 [NO_FUTURE_HORIZON]: n=29; with_return=0; target_dates=None..None
-- NASDAQ100_INDEX H20 [NO_PRIOR_ANCHOR]: n=1; with_return=0; target_dates=None..None
-- NASDAQ100_INDEX H20 [OK]: n=13454; with_return=13454; target_dates=1990-01-02..2026-12-01
-- SP500_INDEX H5 [NO_FUTURE_HORIZON]: n=8; with_return=0; target_dates=None..None
-- SP500_INDEX H5 [NO_PRIOR_ANCHOR]: n=1; with_return=0; target_dates=None..None
-- SP500_INDEX H5 [OK]: n=13475; with_return=13475; target_dates=1990-01-02..2026-12-01
-- SP500_INDEX H20 [NO_FUTURE_HORIZON]: n=29; with_return=0; target_dates=None..None
-- SP500_INDEX H20 [NO_PRIOR_ANCHOR]: n=1; with_return=0; target_dates=None..None
-- SP500_INDEX H20 [OK]: n=13454; with_return=13454; target_dates=1990-01-02..2026-12-01
-- BTCUSDT_SPOT H5 [NO_FUTURE_HORIZON]: n=5; with_return=0; target_dates=None..None
-- BTCUSDT_SPOT H5 [NO_PRIOR_ANCHOR]: n=9025; with_return=0; target_dates=None..None
-- BTCUSDT_SPOT H5 [OK]: n=4454; with_return=4454; target_dates=2014-09-17..2026-12-01
-- BTCUSDT_SPOT H20 [NO_FUTURE_HORIZON]: n=20; with_return=0; target_dates=None..None
-- BTCUSDT_SPOT H20 [NO_PRIOR_ANCHOR]: n=9025; with_return=0; target_dates=None..None
-- BTCUSDT_SPOT H20 [OK]: n=4439; with_return=4439; target_dates=2014-09-17..2026-12-01
-- ETHUSDT_SPOT H5 [NO_FUTURE_HORIZON]: n=5; with_return=0; target_dates=None..None
-- ETHUSDT_SPOT H5 [NO_PRIOR_ANCHOR]: n=10174; with_return=0; target_dates=None..None
-- ETHUSDT_SPOT H5 [OK]: n=3305; with_return=3305; target_dates=2017-11-09..2026-12-01
-- ETHUSDT_SPOT H20 [NO_FUTURE_HORIZON]: n=20; with_return=0; target_dates=None..None
-- ETHUSDT_SPOT H20 [NO_PRIOR_ANCHOR]: n=10174; with_return=0; target_dates=None..None
-- ETHUSDT_SPOT H20 [OK]: n=3290; with_return=3290; target_dates=2017-11-09..2026-12-01
+- processed/panel lineage match: OK
+
+## B1-A — rate-feature and matched-target availability
+
+- features required schema: OK
+- forward_targets required schema: OK
+- feature freshness convention: 00:05 UTC on D; features use only observations dated before D
+- PIT limitation: DATE_BASED_APPROXIMATION is the approved first-cycle convention, not certified publication-time PIT.
+
+### Matched eligible decision dates
+
+Counts below intersect each rate-feature availability cohort with a valid target row on the same decision date. Age caps are descriptive sensitivity cohorts (1/3/7/14 calendar days), not approved freshness rules.
+
+| Rate feature cohort | Target | Horizon | Rate dates | Target dates | Matched dates |
+|---|---|---:|---:|---:|---:|
+| US13W age≤1d | NASDAQ100_INDEX | H5 | 9224 | 13475 | 9219 |
+| US13W age≤1d | NASDAQ100_INDEX | H20 | 9224 | 13454 | 9204 |
+| US13W age≤1d | SP500_INDEX | H5 | 9224 | 13475 | 9219 |
+| US13W age≤1d | SP500_INDEX | H20 | 9224 | 13454 | 9204 |
+| US13W age≤1d | BTCUSDT_SPOT | H5 | 9224 | 4454 | 3055 |
+| US13W age≤1d | BTCUSDT_SPOT | H20 | 9224 | 4439 | 3045 |
+| US13W age≤3d | NASDAQ100_INDEX | H5 | 13166 | 13475 | 13158 |
+| US13W age≤3d | NASDAQ100_INDEX | H20 | 13166 | 13454 | 13137 |
+| US13W age≤3d | SP500_INDEX | H5 | 13166 | 13475 | 13158 |
+| US13W age≤3d | SP500_INDEX | H20 | 13166 | 13454 | 13137 |
+| US13W age≤3d | BTCUSDT_SPOT | H5 | 13166 | 4454 | 4357 |
+| US13W age≤3d | BTCUSDT_SPOT | H20 | 13166 | 4439 | 4342 |
+| US13W age≤7d | NASDAQ100_INDEX | H5 | 13439 | 13475 | 13431 |
+| US13W age≤7d | NASDAQ100_INDEX | H20 | 13439 | 13454 | 13410 |
+| US13W age≤7d | SP500_INDEX | H5 | 13439 | 13475 | 13431 |
+| US13W age≤7d | SP500_INDEX | H20 | 13439 | 13454 | 13410 |
+| US13W age≤7d | BTCUSDT_SPOT | H5 | 13439 | 4454 | 4445 |
+| US13W age≤7d | BTCUSDT_SPOT | H20 | 13439 | 4439 | 4430 |
+| US13W age≤14d | NASDAQ100_INDEX | H5 | 13446 | 13475 | 13438 |
+| US13W age≤14d | NASDAQ100_INDEX | H20 | 13446 | 13454 | 13417 |
+| US13W age≤14d | SP500_INDEX | H5 | 13446 | 13475 | 13438 |
+| US13W age≤14d | SP500_INDEX | H20 | 13446 | 13454 | 13417 |
+| US13W age≤14d | BTCUSDT_SPOT | H5 | 13446 | 4454 | 4452 |
+| US13W age≤14d | BTCUSDT_SPOT | H20 | 13446 | 4439 | 4437 |
+| US5Y age≤1d | NASDAQ100_INDEX | H5 | 9234 | 13475 | 9229 |
+| US5Y age≤1d | NASDAQ100_INDEX | H20 | 9234 | 13454 | 9214 |
+| US5Y age≤1d | SP500_INDEX | H5 | 9234 | 13475 | 9229 |
+| US5Y age≤1d | SP500_INDEX | H20 | 9234 | 13454 | 9214 |
+| US5Y age≤1d | BTCUSDT_SPOT | H5 | 9234 | 4454 | 3065 |
+| US5Y age≤1d | BTCUSDT_SPOT | H20 | 9234 | 4439 | 3055 |
+| US5Y age≤3d | NASDAQ100_INDEX | H5 | 13178 | 13475 | 13170 |
+| US5Y age≤3d | NASDAQ100_INDEX | H20 | 13178 | 13454 | 13149 |
+| US5Y age≤3d | SP500_INDEX | H5 | 13178 | 13475 | 13170 |
+| US5Y age≤3d | SP500_INDEX | H20 | 13178 | 13454 | 13149 |
+| US5Y age≤3d | BTCUSDT_SPOT | H5 | 13178 | 4454 | 4369 |
+| US5Y age≤3d | BTCUSDT_SPOT | H20 | 13178 | 4439 | 4354 |
+| US5Y age≤7d | NASDAQ100_INDEX | H5 | 13447 | 13475 | 13439 |
+| US5Y age≤7d | NASDAQ100_INDEX | H20 | 13447 | 13454 | 13418 |
+| US5Y age≤7d | SP500_INDEX | H5 | 13447 | 13475 | 13439 |
+| US5Y age≤7d | SP500_INDEX | H20 | 13447 | 13454 | 13418 |
+| US5Y age≤7d | BTCUSDT_SPOT | H5 | 13447 | 4454 | 4453 |
+| US5Y age≤7d | BTCUSDT_SPOT | H20 | 13447 | 4439 | 4438 |
+| US5Y age≤14d | NASDAQ100_INDEX | H5 | 13447 | 13475 | 13439 |
+| US5Y age≤14d | NASDAQ100_INDEX | H20 | 13447 | 13454 | 13418 |
+| US5Y age≤14d | SP500_INDEX | H5 | 13447 | 13475 | 13439 |
+| US5Y age≤14d | SP500_INDEX | H20 | 13447 | 13454 | 13418 |
+| US5Y age≤14d | BTCUSDT_SPOT | H5 | 13447 | 4454 | 4453 |
+| US5Y age≤14d | BTCUSDT_SPOT | H20 | 13447 | 4439 | 4438 |
+| US10Y age≤1d | NASDAQ100_INDEX | H5 | 9234 | 13475 | 9229 |
+| US10Y age≤1d | NASDAQ100_INDEX | H20 | 9234 | 13454 | 9214 |
+| US10Y age≤1d | SP500_INDEX | H5 | 9234 | 13475 | 9229 |
+| US10Y age≤1d | SP500_INDEX | H20 | 9234 | 13454 | 9214 |
+| US10Y age≤1d | BTCUSDT_SPOT | H5 | 9234 | 4454 | 3065 |
+| US10Y age≤1d | BTCUSDT_SPOT | H20 | 9234 | 4439 | 3055 |
+| US10Y age≤3d | NASDAQ100_INDEX | H5 | 13178 | 13475 | 13170 |
+| US10Y age≤3d | NASDAQ100_INDEX | H20 | 13178 | 13454 | 13149 |
+| US10Y age≤3d | SP500_INDEX | H5 | 13178 | 13475 | 13170 |
+| US10Y age≤3d | SP500_INDEX | H20 | 13178 | 13454 | 13149 |
+| US10Y age≤3d | BTCUSDT_SPOT | H5 | 13178 | 4454 | 4369 |
+| US10Y age≤3d | BTCUSDT_SPOT | H20 | 13178 | 4439 | 4354 |
+| US10Y age≤7d | NASDAQ100_INDEX | H5 | 13447 | 13475 | 13439 |
+| US10Y age≤7d | NASDAQ100_INDEX | H20 | 13447 | 13454 | 13418 |
+| US10Y age≤7d | SP500_INDEX | H5 | 13447 | 13475 | 13439 |
+| US10Y age≤7d | SP500_INDEX | H20 | 13447 | 13454 | 13418 |
+| US10Y age≤7d | BTCUSDT_SPOT | H5 | 13447 | 4454 | 4453 |
+| US10Y age≤7d | BTCUSDT_SPOT | H20 | 13447 | 4439 | 4438 |
+| US10Y age≤14d | NASDAQ100_INDEX | H5 | 13447 | 13475 | 13439 |
+| US10Y age≤14d | NASDAQ100_INDEX | H20 | 13447 | 13454 | 13418 |
+| US10Y age≤14d | SP500_INDEX | H5 | 13447 | 13475 | 13439 |
+| US10Y age≤14d | SP500_INDEX | H20 | 13447 | 13454 | 13418 |
+| US10Y age≤14d | BTCUSDT_SPOT | H5 | 13447 | 4454 | 4453 |
+| US10Y age≤14d | BTCUSDT_SPOT | H20 | 13447 | 4439 | 4438 |
+
+**All-three-rate joint cohort, age≤1d:** 9224 decision dates.
+- NASDAQ100_INDEX H5: matched=9219
+- NASDAQ100_INDEX H20: matched=9204
+- SP500_INDEX H5: matched=9219
+- SP500_INDEX H20: matched=9204
+- BTCUSDT_SPOT H5: matched=3055
+- BTCUSDT_SPOT H20: matched=3045
+
+**All-three-rate joint cohort, age≤3d:** 13166 decision dates.
+- NASDAQ100_INDEX H5: matched=13158
+- NASDAQ100_INDEX H20: matched=13137
+- SP500_INDEX H5: matched=13158
+- SP500_INDEX H20: matched=13137
+- BTCUSDT_SPOT H5: matched=4357
+- BTCUSDT_SPOT H20: matched=4342
+
+**All-three-rate joint cohort, age≤7d:** 13439 decision dates.
+- NASDAQ100_INDEX H5: matched=13431
+- NASDAQ100_INDEX H20: matched=13410
+- SP500_INDEX H5: matched=13431
+- SP500_INDEX H20: matched=13410
+- BTCUSDT_SPOT H5: matched=4445
+- BTCUSDT_SPOT H20: matched=4430
+
+**All-three-rate joint cohort, age≤14d:** 13446 decision dates.
+- NASDAQ100_INDEX H5: matched=13438
+- NASDAQ100_INDEX H20: matched=13417
+- SP500_INDEX H5: matched=13438
+- SP500_INDEX H20: matched=13417
+- BTCUSDT_SPOT H5: matched=4452
+- BTCUSDT_SPOT H20: matched=4437
+
+## B1-B — volatility-state data availability
+
+- features columns: crypto_weekend_end_date, crypto_weekend_interval_days, crypto_weekend_return, crypto_weekend_start_date, crypto_weekend_status, decision_date, feature_age_days, feature_change_end_date, feature_change_interval_days, feature_change_start_date, feature_close, feature_return, feature_status, feature_turnover, feature_volume, feature_yield_change_bps, instrument_id, pit_eligibility, source_observation_date
+- forward_targets columns: decision_date, horizon_observations, instrument_id, target_anchor_age_days, target_end_close_date, target_interval_calendar_days, target_return, target_start_close_date, target_status, target_yield_change_bps
+- explicit source-volatility feature columns: NONE
+- explicit future-variance target columns: NONE
+- B1-B status: BLOCKED at panel-schema availability. The current canonical decision panel does not expose explicit source-volatility features or future-variance targets; do not infer their availability from price/return columns.
+- Next B1-B task: define and build a narrow, separately tested panel extension from prior close-to-close returns, plus H5/H20 future variance targets, preserving the existing date-based convention and strict-prior feature rule.
 
 ## Gate interpretation
 
-- This inventory is descriptive only. It does not certify publication-time availability beyond the repository's date-based decision convention.
-- Compare processed and decision-panel source metadata; any mismatch blocks the experiment.
-- Rate markers with insufficient PIT coverage or stale observations must be excluded before the frozen feature subset is approved; do not silently substitute another rate series.
-- A missing rate-change feature is not imputed. The exact eligible marker subset and common OOS dates must be fixed before model design is frozen.
-- H5/H20 target coverage must be checked on matched dates for all target assets.
-- No model fitting, hypothesis testing, tuning or portfolio metrics are performed by this script.
+- Stage 0 already owns broad source-data quality, coverage, timestamp and continuity audit. This script deliberately does not repeat those row-level inventories.
+- A lineage mismatch blocks both B1-A and B1-B.
+- Matched-date counts are descriptive availability diagnostics, not OOS sample sizes; walk-forward train minimums, purge/embargo and matched OOS dates must still be applied in the frozen experiment design.
+- The age-cap cohorts do not select a stale-feature policy. Approve one explicit rule before freezing B1-A.
+- DATE_BASED_APPROXIMATION remains the accepted first-cycle timing convention; it must not be described as certified publication-time PIT.
+- No model fitting, hypothesis testing, tuning, verdict or portfolio metric is produced.
