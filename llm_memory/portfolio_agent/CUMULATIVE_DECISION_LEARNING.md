@@ -199,3 +199,71 @@ This supersedes previous workflow language requiring broker verification for acc
 ## Daily observation — 2026-12-15
 
 Owner-reported: portfolio 0.00%, SBMM +0.03%, SBMX −0.07%. Reward −0.03 pp; excess vs SBMM −0.03 pp; excess vs SBMX +0.07 pp. Defensive outcome on a down-market day, with small underperformance of cash benchmark. One day cannot establish skill, regime or a policy flaw. Current adopted allocation is SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%, other listed assets 0%, new futures 0%; owner says allocation accepted for execution, and PM convention treats it as implemented working state. Public market closes provide only proxy attribution; do not infer actual NAV-level contribution without full adopted weights/flows.
+
+
+## Автономный PM цикл — 2026-12-15, повтор после исправления датасета
+
+### 1. Input / data-quality gate
+Fresh report committed to `docs/tools/rs_ru_stocks/latest.md`, signal and data date 2026-12-15, generated 18:29:06 UTC. HEALTHY: 50 PIT constituents/50 adjusted-close valid, 49 full candidates. Owner's accepted working allocation is 5% SBER, 5% TATN, 2.5% YDEX, 87.5% SBMM; no other listed holdings or futures risk. Owner-reported return input for the date: portfolio 0.00%, SBMM +0.03%, SBMX -0.07%. No reported change in allocation.
+
+### 2. Daily reflection
+Reward = 0.00% - max(+0.03%, -0.07%) = **-0.03 pp**. Slight lag to cash benchmark, outperforming SBMX by 7 bp. Single observation, no action inference. Public price/NAV proxy calculation using Finmarket's 15 Dec marks: SBER -0.35%, TATN -0.62%, YDEX -2.18%, SBMM +0.03%; weighted approximation = 5%×(-0.35%) + 5%×(-0.62%) + 2.5%×(-2.18%) + 87.5%×(+0.03%) = **-0.07675% (~-7.7 bp)**. This differs from owner-reported 0.00% by ~7.7 bp. Price/return cutoff, NAV mark, trade timing, fund accounting or data source may differ; public closes are not exact portfolio attribution. Preserve reported PnL, flag same-cutoff mismatch rather than fabricate an explanation.
+
+### 3. Cumulative reflection
+Prior observations remain sparse and non-contiguous. Dec 14 reward -0.78 pp (portfolio +0.03%, SBMM +0.04%, SBMX +0.81%) and Dec 15 reward -0.03 pp. Across two consecutive reported observations, portfolio was behind best benchmark each day, but sample is too small to conclude persistent cash drag; the best benchmark switches from equity to cash, which is exactly why daily reward is a max-of-two metric and can be noisy. Quant-only gate participation-lag hypothesis remains open, not confirmed.
+
+### 4. Reasoning correction
+Correction from prior stale run: the previous ranks were 14 Dec data and must not inform this decision. Fresh run updates ranking materially: YDEX falls from Ridge #3 to #8; SBER from #7 to #9; ROSN rises #3; DOMRF #4. The corrected monitor is HEALTHY/COMPLETE, not STALE. Still, final_lockbox was previously inspected and is not independent pristine confirmation; last OOS bar is Nov 11 (34 days old). No methodology change warranted.
+
+### 5. Market context
+**Global:** long Grade -0.25 / Sure 0.62; short Grade -0.45 / Sure 0.70. Dec 14 US close: S&P 500 -1.15%, Nasdaq -1.18%, Dow -1.01%, VIX 24.61 (+5.85%); broad weakness and renewed volatility, but indices remain positive YTD and no evidence here of a global recession call.  
+**Russia:** long Grade -0.65 / Sure 0.82; short Grade -0.45 / Sure 0.70. MOEX on Dec 15 closed near 2,216, sources vary by session/cutoff but report roughly -0.4% official historical close and ~-1.1% evening/late mark; month performance around -11.6%, year around -19.3%. CBR key rate 14%; Dec 18 meeting imminent, consensus 29/30 economists expects hold. Annual inflation estimates around 7.5% as of Dec 7; Dec survey median forecasts 7.4% year-end 2026 inflation, 5.2% 2027, 13.5% average key rate 2027 and 1.1% GDP growth 2027. Brent indicative futures ~$81.6–83.4, with supply-surplus concerns limiting upside despite geopolitical risks. Overall restrictive nominal rates, sticky inflation, weak growth and local equity drawdown keep risk regime negative. Sources: CBR survey https://cbr.ru/eng/statistics/ddkp/mo_br/ ; Reuters CBR preview https://www.reuters.com/markets/europe/surveys-guide-russias-next-key-rate-decision-after-cyberattacks-on-stats-service-2026-12-02/ ; MOEX/index daily https://profinradar.com/en/markets ; oil https://www.oilpriceapi.com/live/brent-crude-oil-price .
+
+### 6. Quant audit
+Signal/data date 2026-12-15, generated 18:29 UTC; HEALTHY current RS and Ridge. Universe 50, 49 complete model candidates. RS 240/60 TOP10: TATN #1, SIBN #2, FESH #3, CNRU #4, FLOT #5, DOMRF #6, LKOH #7, POSI #8, HEAD #9, SBER #10. Ridge Target B/H20 TOP10: TATN #1, SIBN #2, ROSN #3, DOMRF #4, LKOH #5, POSI #6, MOEX #7, YDEX #8, SBER #9, NVTK #10. Union 14 unique. Ridge version ridge-b-h20-b47f36edc847, 150,611 rows, data window through Nov 22, last matured endpoint Dec 14. Historical OOS HEALTHY, COMPLETE, 2,434 paired dates (wf1 549, wf2 550, wf3 395, wf4 410, final_lockbox 530). Last historical bar Nov 11, age 34d. Ridge minus frozen RS lift: 63d +1.4635 pp (Ridge -4.9478%, RS -6.4113%); 126d +0.3968 pp (Ridge -3.2284%, RS -3.6252%); 252d +2.8173 pp (Ridge +1.1377%, RS -1.6796%). Relative advantage is positive in these windows; short windows' absolute returns are still negative. Lockbox was previously inspected, so evidence complete but not untouched independent confirmation. HEALTHY is not a forecast guarantee.
+
+### 7. Full Per-Ticker Grades (14/14 quant union; PM subjective, not statistically calibrated)
+Grades show expected direction on the stated horizon; Sure is confidence in that assessment, not probability. Short horizon = roughly 1–4 weeks; long = 3–6 months.
+
+| Ticker | RS rank | Ridge rank | Long Grade / Sure | Short-horizon Grade / Sure | Main reason / key risk |
+|---|---:|---:|---:|---:|---|
+| TATN | 1 | 1 | +0.20 / 0.62 | -0.25 / 0.65 | Dual selector leader, net cash/FCF profile; oil and refining margin, export/logistics, sanctions and falling Brent |
+| SIBN | 2 | 2 | +0.10 / 0.56 | -0.30 / 0.65 | Strong dual rank and operating scale; leverage ~1.4x, parent/Gazprom policy, refinery and sanctions risk |
+| FESH | 3 | — | +0.05 / 0.43 | -0.15 / 0.50 | RS-only freight/logistics momentum; trade-flow, capex, governance and liquidity sensitivity |
+| CNRU | 4 | — | +0.05 / 0.43 | -0.15 / 0.50 | RS-only real-estate marketplace; possible low-rate benefit, but mortgage/transaction cycle and high-rate demand sensitivity |
+| FLOT | 5 | — | -0.10 / 0.45 | -0.25 / 0.55 | RS-only; fleet/shipping cash-flow optionality; sanctions, fleet access, charter rates and liquidity |
+| DOMRF | 6 | 4 | -0.15 / 0.54 | -0.30 / 0.60 | Dual selector; mortgage/credit and rate-sensitive balance sheet; IPO/float liquidity and credit-cycle risk |
+| LKOH | 7 | 5 | -0.05 / 0.52 | -0.20 / 0.55 | Dual selector, historically cash-generative; oil-price decline, sanctions/foreign assets and capital allocation uncertainty |
+| POSI | 8 | 6 | -0.05 / 0.47 | -0.25 / 0.55 | Dual selector; security demand and recurring software potential; high valuation, budget timing, execution and liquidity |
+| HEAD | 9 | — | +0.05 / 0.44 | -0.15 / 0.50 | RS-only, platform economics; hiring slowdown, cyclicality, labor market normalization and valuation |
+| SBER | 10 | 9 | +0.10 / 0.58 | -0.10 / 0.52 | Dual selector but bottom ranks; strong franchise/low P-B relative, high rates, credit quality, capital/dividend policy |
+| ROSN | — | 3 | -0.20 / 0.52 | -0.30 / 0.62 | Ridge-only high rank; integrated scale; oil pressure, capex/debt, sanctions, fiscal extraction and low dividend visibility |
+| MOEX | — | 7 | -0.10 / 0.50 | -0.20 / 0.55 | Ridge-only; high rates support cash income but depress trading/valuation and turnover; market activity and regulation |
+| YDEX | — | 8 | +0.10 / 0.52 | -0.20 / 0.55 | Ridge-only; digital ecosystem/operating growth, but valuation, capex, dilution and no RS confirmation |
+| NVTK | — | 10 | -0.15 / 0.50 | -0.30 / 0.60 | Ridge-only bottom; LNG asset optionality, but sanctions/technology/transport, financing and export constraints |
+
+### 8. Compilation
+- Quant eligible (necessary gate only): all 14 union candidates. No eligible signal is automatically a BUY.
+- Highest concordance: TATN and SIBN (#1/#1, #2/#2), then DOMRF, LKOH, POSI dual-ranked. RS-only names FESH/CNRU/FLOT/HEAD; Ridge-only ROSN/MOEX/YDEX/NVTK.
+- Current portfolio already holds the strongest dual name TATN, plus SBER (dual rank #10/#9) and YDEX (Ridge #8 only). Their present weights are modest; fresh ranks do not justify adding into adverse local regime.
+- SIBN is the strongest marginal challenger but would add correlated oil/refining exposure; compared with TATN, leverage and parent/policy risk are less attractive. No initiation.
+- DOMRF is dual rank but direct high-rate mortgage/credit exposure is a poor fit while 14% policy rate and ~7.5% inflation persist. LKOH dual rank but oil downside/sanctions risk and already energy exposure argue no add. POSI dual rank but expensive execution/valuation and technology risk. RS-only candidates not enough to overcome market regime; Ridge-only YDEX has lower rank and model-specific evidence.
+- SBER is qualitatively stronger on valuation/quality but has only #10/#9 ranks, short-term resilience not enough to expand. Hold.
+- TATN strongest cross-sectional signal, but falling Brent/supply surplus and existing 5% exposure: hold, no chase.
+- YDEX long-term positive business narrative, yet Ridge #8 only, no RS and risk-off short horizon: hold 2.5%, no add.
+
+### 9. Risk budget
+Regime is negative, but not absolute catastrophe: global indices remain modestly positive YTD and Ridge relative evidence has positive lift; Russia local drawdown and sticky inflation are materially adverse. Dynamic modeled-MDD allowance selected **-17.5%** (between policy endpoints -15% absolute negative and -30% absolute positive), near conservative end. Not a fixed maximum, not observed MDD, not a hard guarantee. Current 12.5% equity allocation; total-equity-loss stress alone = -12.5% NAV before fees and residual risk. 87.5% SBMM is not identical to zero risk but is a liquid reserve sleeve. No leverage/new futures; this keeps risk below the selected allowance because covariance/gap/stress model and full portfolio NAV series are not available. Do not spend remaining modeled risk budget merely because it exists.
+
+### 10. Allocation / triggers
+**No change** to adopted working state:
+- SBER 5.0% HOLD
+- TATN 5.0% HOLD
+- YDEX 2.5% HOLD
+- SBMM 87.5%
+- T, OZPH, LKOH, BAZA, SBLB 0%
+- new futures 0%
+
+No SELL/REDUCE: three holdings retain fresh quant eligibility, and none shows a single-factor deterioration enough to outweigh the costs of churn. No BUY/ADD: negative local regime, current 12.5% equity sleeve, oil/sector concentration and uncertain actual-return attribution. Reassess after Dec 18 CBR decision, fresh CPI/full November data, sustained breadth recovery, Brent stabilization, and continued signal/OOS health. If regime worsens or current signals leave union, re-underwrite holdings; no automatic liquidation from rank alone.
+
+**Process/data issue:** public same-date weighted proxy implies roughly -7.7 bp vs owner-reported 0.00%; preserve the owner series as authoritative for reported reward and investigate cutoff/marking only if repeatable. This does not alter current weights.
