@@ -217,14 +217,14 @@ def block_bootstrap(values, repetitions=BOOTSTRAP_REPS, block=BOOTSTRAP_BLOCK, s
             "ci95_low": float(lo), "ci95_high": float(hi), "p_one_sided": float(p)}
 
 
-def holm(p_values):
+def holm(p_values, family_size=3):
     p = np.asarray(p_values, float)
     out = np.full(len(p), np.nan)
     valid = np.flatnonzero(np.isfinite(p))
     order = valid[np.argsort(p[valid])]
     running = 0.0
     for rank, idx in enumerate(order):
-        running = max(running, (len(valid)-rank)*p[idx])
+        running = max(running, (family_size-rank)*p[idx])
         out[idx] = min(1.0, running)
     return out.tolist()
 
@@ -310,14 +310,14 @@ def main():
                   f"- OOS N: {int(m.n)}","- Baseline MSE: %.8g"%m.baseline_mse,
                   "- Extended MSE: %.8g"%m.extended_mse,
                   "- Relative MSE reduction: %.3%%"%(100*m.relative_mse_reduction),
-                  "- Raw bootstrap p: %.6g"%praw,"- Holm adjusted p: %.6g"%padj,
+                  "- Raw bootstrap p: %.6g"%praw,"- Holm adjusted p: %.6g"%padj,\n                  "- Primary statistical gate: %s"%("PASS" if (m.relative_mse_reduction>=MDE and padj<0.05) else "KILLED"),
                   "- MDE 1%%: %s"%("PASS" if m.relative_mse_reduction>=MDE else "FAIL"),""]
     lines += ["## Secondary H20","","H20 is secondary and cannot rescue a failed H5 primary.",""]
     for r in results:
         m=r["metrics"].loc[r["metrics"].horizon.eq(20)].iloc[0]
         lines.append(f"- {r['relation']['id']}: n={int(m.n)}, relative MSE reduction={m.relative_mse_reduction:.3%}")
     lines += ["","## Verdict criteria","",
-        "SURVIVED requires H5 relative OOS MSE reduction >=1%, Holm-adjusted p<0.05, and acceptable temporal stability. Otherwise KILLED. A data-invalid run is not assigned a verdict.","",
+        "A relation is KILLED if either H5 relative OOS MSE reduction <1% or Holm-adjusted p>=0.05. If both pass, label it STATISTICAL_PASS_PENDING_STABILITY_REVIEW; only after the pre-registered annual/five-year diagnostics are reviewed can it be called SURVIVED. A data-invalid run receives no verdict.","",
         "## Stability",""]
     for r in results:
         for x in r["stability"].loc[r["stability"].horizon.eq(5)].itertuples():
