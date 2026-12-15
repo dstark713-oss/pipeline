@@ -64,6 +64,7 @@ def common_returns(a, b):
     dates = sorted(set(da).intersection(db))
     out = []
     prev_a = prev_b = None
+    prev_date = None
     for d in dates:
         ia, ib = da[d], db[d]
         valid = False
@@ -76,9 +77,12 @@ def common_returns(a, b):
             if valid:
                 ra = float(np.log(a["close"][ia] / a["close"][prev_a]))
                 rb = float(np.log(b["close"][ib] / b["close"][prev_b]))
-        out.append((d, ra, rb))
+        interval_start = prev_date.strftime("%Y-%m-%d") if prev_date is not None else None
+        interval_days = int((d - prev_date).days) if prev_date is not None else np.nan
+        out.append((d, ra, rb, interval_start, interval_days))
         prev_a, prev_b = ia, ib
-    return pd.DataFrame(out, columns=["date", "return_a", "return_b"])
+        prev_date = d
+    return pd.DataFrame(out, columns=["date", "return_a", "return_b", "interval_start_date", "interval_days"])
 
 
 def own_trailing(series, decision, window):
@@ -139,8 +143,11 @@ def build_panel(processed_path, panel_path, mode, target_id):
         rb, age_b, _ = source_at(common, decision, "return_b")
         own = [own_trailing(series[target_id], decision, h) for h in (1, 5, 20)]
         target_values = {h: forward_target(series[target_id], decision, h) for h in HORIZONS}
+        source_row = common.loc[common.date.eq(pd.Timestamp(source_date))].iloc[-1] if source_date is not None else None
         base = {"decision_date": decision, "source_date": source_date,
                 "source_age_days": max(age_a, age_b) if np.isfinite(age_a) and np.isfinite(age_b) else np.nan,
+                "source_interval_start_date": source_row.interval_start_date if source_row is not None else None,
+                "source_interval_days": source_row.interval_days if source_row is not None else np.nan,
                 "source_a_return": ra, "source_b_return": rb,
                 "own_return_1": own[0], "own_return_5": own[1], "own_return_20": own[2]}
         if mode == "p21":
