@@ -412,3 +412,37 @@ Human-readable report: `docs/research/global_macro_trading/reports/stage2_b1a_re
 The bootstrap timeline retains the full canonical decision calendar, including dates excluded by the rate-freshness gate. The approved date-based approximation is not certified publication-time PIT. H20 cannot rescue H5.
 
 The frozen design requires no material temporal instability but does not define a numerical annual-stability cutoff. The report therefore exposes annual diagnostics and the statistical/practical gates without inventing a post-hoc automated stability threshold. Final SURVIVED/KILLED assignment requires review of those diagnostics. Assistant has not run the user's local SQLite experiment or local tests; commit presence is not runtime verification.
+
+
+## Stage 2 / Batch 1B — cross-market realized-volatility transmission
+
+Frozen design: `docs/research/global_macro_trading/designs/stage2_b1b_frozen_design.md`.
+
+Run focused unit tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage2_b1b_volatility_transmission -v
+
+Run the frozen B1-B experiment:
+
+    python -m scripts.global_macro_research.stage2_b1b_volatility_transmission
+
+Inputs are read-only:
+- `data/gm_dataset/global_macro_processed.sqlite`
+- `data/gm_dataset/global_macro_decision_panel.sqlite` (canonical decision dates and lineage only)
+
+The separate experimental builder computes source and recipient trailing RV20 from their own processed-return calendars, strictly before each decision date. Future recipient realized variance is a label over the next H valid recipient observations. No volatility feature or future label is added to the canonical decision panel.
+
+Fixed directed pairs: NASDAQ100->BTC, NASDAQ100->ETH, BTC->ETH. Baseline OLS uses log recipient RV20; extended OLS adds log source RV20. No EWMA, GARCH, classifier or window search. H1 exploratory, H5 primary, H20 secondary. Monthly expanding walk-forward, 756 minimum training rows, target-end purge, matched OOS dates, 1% relative OOS MSE MDE, 9,999 circular moving-block bootstrap repetitions (block 40, seed 29), and Holm FWER 5% across the three H5 tests. The full canonical decision calendar is retained in bootstrap timelines.
+
+Local outputs under `data/gm_dataset/stage2_b1b/`:
+- feature_target_panel.csv
+- oos_predictions.csv
+- oos_metrics.csv
+- annual_oos_metrics.csv
+- paired_inference.csv
+- fold_log.csv
+- run_metadata.json
+
+Human-readable report: `docs/research/global_macro_trading/reports/stage2_b1b_results.md`.
+
+H1 cannot rescue H5. Daily closes do not establish exact cross-market intraday lead/lag. The frozen design does not operationalize a numerical annual-stability cutoff; the report exposes annual diagnostics and statistical/practical gates for review. Assistant has not run local tests or SQLite experiments; commit presence is not runtime verification.
