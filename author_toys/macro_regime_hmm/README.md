@@ -26,7 +26,7 @@ All features use observations strictly before the decision date. Correlations us
 - K=1,2,3,4. K=1 is the no-switching single-Gaussian baseline. Without K=1, the question "do states exist?" cannot be tested.
 - Five fixed initializations for K=2/3/4.
 - Diagnostics: train BIC within each feature set, held-out mean predictive log score, occupancy/duration, and seed stability (adjusted Rand index).
-- BIC is not compared directly across CORE_16 and INTERMARKET_31 because dimensions differ. Use held-out predictive log score to compare feature sets.
+- BIC and held-out log scores are compared only within the same feature set. Neither score is directly comparable across CORE_16 and INTERMARKET_31 because the observed feature dimensions differ. Across feature sets, compare state occupancy, transition structure, stability, and ex-post traded-asset characterization descriptively; do not claim a formal incremental predictive gain.
 
 ## Leakage controls
 
