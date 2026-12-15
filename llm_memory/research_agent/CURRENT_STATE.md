@@ -8,7 +8,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 
 ## Current decision and next work
 
-**Stage 2 / Batch 3 is closed. Batch 4 / P4 focused Data Gate is implemented; local execution is pending.**
+**Stage 2 / Batch 3 is closed. Batch 4 / P4 frozen experiment implementation is committed; user-run unit tests and OOS execution are pending.**
 
 - P4 research question: does an ex-ante residual component of IMOEX returns, after accounting for a small fixed set of external market drivers, add OOS information about future RGBI returns beyond RGBI own-history and the same external controls?
 - The owner-approved frozen design is [stage2_p4_frozen_design.md](../../docs/research/global_macro_trading/designs/stage2_p4_frozen_design.md): IMOEX residual after Brent and CNY/RUB only, tested against future RGBI. S&P 500 is explicitly excluded. The focused read-only Data Gate is implemented in `scripts/global_macro_research/stage2_batch4_data_gate.py`; run it locally and review the report before P4 experiment implementation.
