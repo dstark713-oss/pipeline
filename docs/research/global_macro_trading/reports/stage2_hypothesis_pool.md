@@ -1,7 +1,7 @@
 # Stage 2 — итоговый пул гипотез и приоритеты
 
 **Дата:** 2026-12-15  
-**Статус:** пул закрыт по Batch 1–5. Batch 1–4 — все проверенные отношения KILLED. P5 — 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT; диагностический аудит survivor PASS. Следующий этап — отдельное проектирование Selector integration/ablation, не новый Stage 2 batch.  
+**Статус:** пул закрыт по Batch 1–5. Batch 1–4 — все проверенные отношения KILLED. P5 — 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT; диагностический аудит survivor PASS. Следующий этап — Stage 3 по утверждённому Stage 5 roadmap; Selector и Sizing остаются Stage 4 сборки Tool.  
 **Назначение:** отбирать исследования по ожидаемой полезности для Global Macro Tool, а не по доступности данных или любопытству к рыночным рядам.
 
 ## Обязательное поле: EXPECTED_TOOL_CONTRIBUTION
