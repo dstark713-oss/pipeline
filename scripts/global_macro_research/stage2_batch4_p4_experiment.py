@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -41,14 +42,14 @@ FEATURES_EXT = FEATURES_BASE + ["imoex_residual"]
 
 
 def load_inputs(processed_path: Path, panel_path: Path):
-    with readonly(processed_path) as conn:
+    with closing(readonly(processed_path)) as conn:
         pm = metadata(conn)
         ids = {r[0] for r in conn.execute("SELECT instrument_id FROM instruments")}
         missing = sorted(set(REQUIRED) - ids)
         if missing:
             raise RuntimeError(f"Required instruments missing: {missing}")
         series = {iid: load_series(conn, iid) for iid in REQUIRED}
-    with readonly(panel_path) as conn:
+    with closing(readonly(panel_path)) as conn:
         dm = metadata(conn)
         decisions = [r[0] for r in conn.execute(
             "SELECT decision_date FROM decision_points ORDER BY decision_date"
@@ -235,8 +236,6 @@ def walk_forward(panel: pd.DataFrame, decision_dates: list[str],
                                     te[FEATURES_BASE].to_numpy(float))
             ext_pred = ols_predict(tr[FEATURES_EXT].to_numpy(float), y,
                                    te[FEATURES_EXT].to_numpy(float))
-            if not np.array_equal(te["decision_date"].to_numpy(), te["decision_date"].to_numpy()):
-                raise AssertionError("Baseline and extended predictions lost matched OOS dates.")
             for i, (_, row) in enumerate(te.iterrows()):
                 predictions.append({
                     "horizon": horizon,
