@@ -1600,3 +1600,13 @@ No ML code, tests or local SQLite run have been performed. The next implementati
 ## 2026-12-15 — Debug follow-up: deterministic predicted-score tie fixture
 
 Повторный запуск показал, что первая коррекция фикстуры не создавала ожидаемую ничью в том cross-section, который фактически потребляет evaluator. Убрал позиционную мутацию DataFrame через .loc: теперь тест назначает вероятности явным словарём instrument_id -> probability, затем до вызова evaluator проверяет именно ASSET_IDS-упорядоченный вектор через cutoff_tie() и отдельно проверяет диапазон [0,1]. Так тест гарантирует, что проверяет tie на cutoff, а не случайный порядок строк. Commit: bbffbfc963740c95d965a8db9ca28f8d1d7e80e6. Ожидается повторный запуск; runtime-успех не заявляется.
+
+
+## 2026-12-15 — H1 pooled Ridge H20 implementation
+
+Following the reviewed pooled Logistic Regression result, user authorized the next fixed challenger, pooled Ridge. Implemented `scripts/global_macro_research/h1_pooled_ridge.py` and synthetic tests `scripts/global_macro_research/tests/test_h1_pooled_ridge.py`.
+
+Frozen protocol follows approved pooled ML design: RS20_rank + RS60_rank; continuous within-date realized H20 percentile rank with average ties; Ridge alpha=1; monthly expanding WF; minimum five calendar years and 800 eligible training dates; strict H20 maturity purge; train-only X/y scaling; inverse-transform OOS predictions; paired Rank IC and Top5-All versus simple RS20; circular MBB over full decision calendar, block 40, 9,999 reps. Combined Holm family of four (LogReg/Ridge × Rank IC/Top5-All) awaits both reviewed result sets.
+
+Commits: implementation `f7492f78b70f7e1679032640720c6663143a5c67`; tests `7b46bd9e55c42ce76237d498eb7d01cf3cd8e8ef`. No local tests or SQLite run performed by assistant. Next: user pulls, runs tests and full experiment, then shares generated report for review.
+
