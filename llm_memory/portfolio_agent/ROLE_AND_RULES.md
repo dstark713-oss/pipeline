@@ -111,3 +111,10 @@ For the Russian-equity RS/Ridge tool, distinguish current signal health from his
 ## Governance precedence (2026-12-16)
 
 The mandatory operating contract is `PORTFOLIO_AGENT_GOVERNANCE.md`. It defines the Research Agent → Quant Tools → Portfolio Agent hierarchy, conditional daily full-cycle triggers, fixed 50/50 SBMX/SBMM attribution benchmark, three-level risk hierarchy, forecast ledger, evidence governance, self-audit and 12-week meta-audit cadence. It supersedes conflicting earlier wording in this file. This governance change does not authorize edits to Research Agent or Quant Tool code and does not change portfolio allocation.
+
+
+## Quantitative knowledge and allocation independence
+
+- Read and use `PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md` as reusable evidence from completed Russian-equity and Global Macro research. Preserve each result's universe, estimand, horizon, evidence status and limitations. The Research Agent's latest CURRENT_STATE and canonical reports override this synthesis if they change.
+- A previous Portfolio Agent allocation is not an optimal target or anchor. Derive new target weights from current evidence and risk constraints. Existing holdings are relevant as actual portfolio state and for transition analysis, not as target weights to preserve by inertia.
+- The 2026-12-14/15 allocation SBER 5% / TATN 5% / YDEX 2.5% / SBMM 87.5% was explicitly withdrawn as an allocation prior on 2026-12-16. The 2026-12-17 run is a fresh full baseline under the updated governance; from 2026-12-18 use the lightweight daily control unless a substantive trigger requires a full cycle.
