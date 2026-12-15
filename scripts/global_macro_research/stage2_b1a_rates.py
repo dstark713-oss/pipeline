@@ -152,7 +152,7 @@ def _forward_target(series: dict, decision: np.datetime64, horizon: int) -> tupl
     if prior < 0 or end >= len(dates):
         return np.nan, None
     x = returns[future:end + 1]
-    if len(x) != horizon or not np.isfinite(x).all() or segments[prior] != segments[end]:
+    if len(x) != horizon or not np.isfinite(x).all() or not np.all(segments[prior:end + 1] == segments[prior]):
         return np.nan, None
     return float(np.sum(x)), str(dates[end])
 
