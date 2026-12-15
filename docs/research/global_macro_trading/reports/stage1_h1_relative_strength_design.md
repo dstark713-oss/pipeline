@@ -208,3 +208,29 @@ The owner has made a forward-looking research decision to continue the pooled in
 - Intra-class RS remains a separate branch and must not be silently merged with pooled inter-class evidence.
 
 This continuation is conditional on the known research limitation: the H1 study is a historical forward-origin test, not an untouched holdout, and Holm correction covers only the registered six-test family. Any later claim of robust predictive or economic value must address this limitation explicitly.
+
+
+## 13. Intra-class RS20 / H20 Top-1 — frozen implementation scope (2026-12-15)
+
+This is the separate intra-class branch, not a modification or rescue of pooled inter-class RS. H5 is deliberately not included: the pooled ML contour failed incremental lift and adding a second horizon now would expand the registered family without a pre-run rationale. Use H20 only.
+
+### Frozen class map
+
+- Equities: IMOEX, NASDAQ100, SP500 (3 members).
+- Crypto: BTC, ETH (2 members; intrinsically pairwise and narrow).
+- Commodities: Copper, Brent, Gold (3 members; existing vendor-continuous-series caveat remains).
+- Rates/FX comparison: RGBI and CNY/RUB (2 members). This is a deliberately heterogeneous comparator bucket created so both previously singleton series can emit a relative choice. It is not a claim that bond-index and FX returns form a natural or economically homogeneous class. Interpret this group separately and cautiously.
+
+### Frozen rule and evaluation
+
+- Score each instrument by cumulative trailing 20 usable log returns, strictly prior to decision timestamp, respecting existing continuity/PIT constraints.
+- On each decision date, require every member of that class to have a valid RS20 feature and canonical H20 forward label. No partial cross-sections, forward fills, synthetic bars or ticker-order tie-breaks.
+- Select exactly the highest-RS20 instrument (Top-1) per eligible class/date. If the top score is tied, abstain for that class/date and exclude it from selected-winner inference.
+- Primary outcome: selected instrument's H20 cumulative log return minus the equal-weight class mean H20 cumulative log return. This directly measures the incremental relative return of choosing the leader rather than holding the class basket equally.
+- Secondary descriptive outcome: Top-1 future-winner hit rate. If future returns tie at the maximum, credit 1/k when the selected leader is one of k tied future winners, otherwise zero.
+- Report class-specific inference and temporal diagnostics. Equal-weight averaging of class excesses per date is descriptive pooled support, not a fifth confirmatory test.
+- Circular moving-block bootstrap over the complete canonical decision calendar, 40 calendar-day blocks, 9,999 repetitions; four confirmatory class-level positive-effect tests, Holm FWER family size 4; minimum 800 valid class-date observations per class.
+- Gate for a class: minimum coverage, positive mean Top-1 excess, lower two-sided 95% CI above zero and Holm-adjusted one-sided p<0.05. Crypto pairwise hit rate and rates_fx results must be interpreted in their narrow/heterogeneous context.
+- No H5, alternate lookbacks, class reassignment, feature/model expansion, portfolio metrics, sizing, turnover, execution costs or P&L.
+
+Implementation: `scripts/global_macro_research/h1_intra_class_rs.py`; tests: `scripts/global_macro_research/tests/test_h1_intra_class_rs.py`. Local user execution remains pending.
