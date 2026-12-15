@@ -1,6 +1,6 @@
 # Workflow исследовательского цикла
 
-**Текущая позиция (2026-12-15):** Stage 0 и Stage 4 EDA закрыты; Stage 1 закрыт по проверенным гипотезам (4 SURVIVED). Stage 2 Batch 1–3 завершены, все проверенные отношения KILLED. Batch 4 / P4: frozen design утверждён владельцем; focused Data Gate проверен владельцем и одобрен для PASS. Реализация P4 OOS runner, тесты и инструкции committed; локальные тесты и эксперимент ещё не подтверждены. Перед запуском локальный JSON Data Gate должен иметь `gate_status: PASS`. S&P 500 исключён. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [пул Stage 2](reports/stage2_hypothesis_pool.md) и [P4 frozen design](designs/stage2_p4_frozen_design.md).
+**Текущая позиция (2026-12-15):** Stage 0 и Stage 4 EDA закрыты; Stage 1 закрыт (4 SURVIVED). Stage 2 Batch 1–4 закрыты; все проверенные отношения KILLED. P4: H5 OOS relative MSE reduction=-0.5851%, MDE 1% FAIL, paired block-bootstrap p=0.8435; H20 не спасает primary. См. [P4 results](reports/stage2_batch4_p4_results.md), [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md) и [пул Stage 2](reports/stage2_hypothesis_pool.md).
 
 ```mermaid
 flowchart TD
