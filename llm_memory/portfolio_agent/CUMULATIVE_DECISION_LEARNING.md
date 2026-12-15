@@ -376,3 +376,10 @@ The owner approved the meta-audit fixes with the following explicit boundaries. 
 - Full external meta-audit cadence: every 12 weeks, with event-driven early review for material architecture or persistent process failures.
 
 This governance correction does not change the accepted allocation: SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%, other assets 0%.
+
+
+## Correction — 2026-12-16: no pre-approved pristine holdout
+
+Earlier entries in this archive used the term `final_lockbox` and described it as though it were an originally specified independent holdout. **That framing was incorrect.** The owner confirms that no separate lockbox/untouched holdout was part of the original research design; the framing was introduced later during assistant-led review and tooling/monitoring changes. The existence of a partition label in a later artifact does not retroactively make it an owner-approved pristine holdout or independent confirmation.
+
+This correction supersedes any earlier interpretation in this learning archive that treated that label as a separate validation standard. Portfolio Agent must use the actual Research Agent design and Quant Tool outputs, without imposing an extra holdout gate or claiming independence from a label. This governance correction does not authorize edits to Research Agent code, Quant Tool code, frozen designs or research journals. Those remain under the Research Agent's authority.
