@@ -13,27 +13,22 @@
 
 Это последняя сохранённая оценка, а не текущая котировка. Обновлять только при появлении новой информации.
 
-## Последний консенсус
+## Рабочая аллокация (принята 2026-12-15)
 
-Решение от 2026-12-11:
-
-| Инструмент | Целевой вес |
+| Инструмент | Рабочий вес |
 |---|---:|
 | SBER | 5.0% |
-| YDEX | 2.5% |
 | TATN | 5.0% |
-| T | 2.5% |
+| YDEX | 2.5% |
+| T | 0.0% |
+| OZPH | 0.0% |
 | LKOH | 0.0% |
-| OZPH | 2.5% |
 | BAZA | 0.0% |
-| Фонд ОФЗ | 0.0% сейчас; 2.5% условно после улучшения локального режима |
-| Акции | 17.5% |
-| Активные ОФЗ | 0.0% |
-| SBMM / денежный резерв | 82.5% по целевой конструкции |
+| SBLB | 0.0% |
+| SBMM | 87.5% |
+| Новые фьючерсы | 0.0% нового риска |
 
-Это принятая владельцем рабочая allocation, считающаяся исполненным рабочим состоянием после сообщения «принято в работу»; брокерская сверка для этого статуса не требуется. Это не утверждение о наличии брокерского подтверждения. Владелец предлагал YDEX 7.5%, T 5%, BAZA 2.5%; PM и консенсус оставили их ниже. Полная история расхождений — в накопительном документе.
-
-Было решено закрыть POSI и ROSN futures перед выходными; SIBN ранее отмечался закрытым. Исполнение и текущее состояние контрактов не подтверждены. Не считать их закрытыми без брокерского подтверждения.
+Сумма = 100%. Принятая allocation считается рабочим исполненным состоянием по owner convention; broker confirmation не запрашивать без сообщённого отклонения. Это состояние заменяет предыдущую аллокацию 11–14 декабря.
 
 ## Последние количественные сигналы
 
@@ -165,3 +160,8 @@ The historical monitor previously filtered Stage 4 daily metrics to wf1–wf4 an
 - label final_lockbox as previously inspected historical diagnostic evidence, not untouched independent confirmation.
 
 Runtime verification remains pending: focused unit tests and a full-data run must be executed in the user's local data environment. Generated latest.md/latest.json must be inspected after that run; committed code alone is not evidence that the full dataset was successfully monitored.
+
+
+## Daily observation — 2026-12-15
+
+Owner-reported returns for the stated daily interval: portfolio 0.00%, SBMM +0.03%, SBMX −0.07%. Reward = portfolio − max(SBMM, SBMX) = **−0.03 pp**; relative to SBMM −0.03 pp; relative to SBMX +0.07 pp. Interpretation: portfolio preserved capital during a negative benchmark session, but lagged the cash benchmark by 3 bp. Single observation, not evidence for allocation change. Attribution remains approximate because exact NAV weights/flows and intraday execution are not supplied; public price changes are not a substitute for exact portfolio attribution.
