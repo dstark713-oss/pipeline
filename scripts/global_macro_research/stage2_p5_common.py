@@ -27,6 +27,7 @@ FEATURE_SIZE = 60
 TARGET_SIZE = 20
 MIN_BLOCKS = 30
 MAX_FEATURE_AGE_DAYS = 3
+DECISION_TIME_UTC = "00:05:00Z"
 FISHER_EPS = 1e-12
 
 
@@ -112,7 +113,9 @@ def build_pair_intervals(
             "start": pd.Timestamp(start), "end": pd.Timestamp(end),
             "left_return": float(a["return"]), "right_return": float(b["return"]),
             "left_segment": int(a["segment"]), "right_segment": int(b["segment"]),
-            "availability_decision": decision, "source_age_days": age,
+            "availability_decision": decision,
+            "availability_timestamp_utc": f"{decision.strftime('%Y-%m-%d')}T{DECISION_TIME_UTC}",
+            "source_age_days": age,
         })
 
     # Rebuild segments after freshness filtering. Missing intervals never become adjacent.
@@ -196,6 +199,9 @@ def build_blocks(pair_rows: list[dict], pair_id: str) -> tuple[list[dict], dict]
                 "feature_end": rows[start + FEATURE_SIZE - 1]["end"].strftime("%Y-%m-%d"),
                 "target_start": rows[start + FEATURE_SIZE]["start"].strftime("%Y-%m-%d"),
                 "target_end": rows[stop - 1]["end"].strftime("%Y-%m-%d"),
+                "feature_available_timestamp_utc": rows[start + FEATURE_SIZE - 1]["availability_timestamp_utc"],
+                "target_available_timestamp_utc": rows[stop - 1]["availability_timestamp_utc"],
+                "max_source_age_days": max(r["source_age_days"] for r in rows[start:stop]),
                 "feature_corr_60": feature_corr,
                 "feature_fisher_z": fisher_z(feature_corr),
                 "target_corr_h20": target_corr,
