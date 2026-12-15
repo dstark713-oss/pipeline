@@ -23,7 +23,7 @@ class Stage2B1ARatesTests(unittest.TestCase):
             "returns": np.array([np.nan, 0.01, 0.02, 0.03]),
             "segments": np.array([0, 0, 0, 0]),
         }
-        value, end = _forward_target(series, np.datetime64("2020-01-02"), 2)
+        value, end = _forward_target(series, np.datetime64("2020-01-03"), 2)
         self.assertAlmostEqual(value, 0.05)
         self.assertEqual(end, "2020-01-06")
         series["segments"][-1] = 1
