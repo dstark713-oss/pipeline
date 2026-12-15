@@ -1,7 +1,7 @@
 # Stage 2 — итоговый пул гипотез и приоритеты
 
 **Дата:** 2026-12-15  
-**Статус:** пул и очередность согласованы пользователем. Batch 1–4 завершены; все проверенные отношения KILLED. P4 OOS user-run reviewed: H5 relative MSE reduction -0.5851%, p=0.8435, MDE FAIL. P5 остаётся следующим батчем Stage 2.  
+**Статус:** пул закрыт по Batch 1–5. Batch 1–4 — все проверенные отношения KILLED. P5 — 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT; диагностический аудит survivor PASS. Следующий этап — отдельное проектирование Selector integration/ablation, не новый Stage 2 batch.  
 **Назначение:** отбирать исследования по ожидаемой полезности для Global Macro Tool, а не по доступности данных или любопытству к рыночным рядам.
 
 ## Обязательное поле: EXPECTED_TOOL_CONTRIBUTION
@@ -26,7 +26,7 @@
 | 2 / P2.2 | Brent × CNY/RUB → IMOEX | **KILLED** |
 | 3 / P3 | Relative reaction speed | **KILLED**: NASDAQ→S&P500, BTC→S&P500, ETH→BTC |
 | 4 / P4 | IMOEX residual after Brent + CNY/RUB → RGBI | **KILLED**: H5 relative OOS MSE reduction -0.5851%, MDE FAIL, paired block-bootstrap p=0.8435; H20 secondary +0.6963% cannot rescue H5 |
-| 5 / P5 | Classic economically motivated correlation pairs | Queued after Batch 4; not designed/frozen |
+| 5 / P5 | Classic economically motivated correlation pairs | **1 SURVIVED, 5 KILLED, 1 INSUFFICIENT**; NASDAQ100/S&P500 is the sole survivor. Diagnostic audit PASS; temporal strength weakens in later slices |
 
 Detailed evidence remains in the per-batch reports. KILLED applies to the tested frozen specifications, not to every conceivable economic relationship.
 
@@ -129,7 +129,7 @@ Owner-defined mechanism: IMOEX = Brent + CNY/RUB + domestic residual. Test wheth
 2. **Batch 2:** P2.1 тип нефтяного шока и P2.2 взаимодействие нефти/валюты.
 3. **Batch 3:** P3 относительная скорость реакции глобальных активов.
 4. **Batch 4:** P4 остаточная компонента IMOEX и RGBI.
-5. **Batch 5:** P5 классические экономически обоснованные корреляционные пары. Отдельный батч Этапа 2; не меняет текущую очередность и не запускается до завершения Batch 1–4.
+5. **Batch 5:** P5 классические экономически обоснованные корреляционные пары. **Закрыт:** 1 SURVIVED, 5 KILLED, 1 INSUFFICIENT.
 
 Очередность — порядок исследования, не утверждение о статусе гипотез. Каждая постановка получает собственный frozen design, отчёт и бинарный вердикт SURVIVED/KILLED.
 
