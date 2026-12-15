@@ -283,3 +283,55 @@ Owner correctly challenged the latest cycle: PM anchored to inherited SBER/TATN/
 - Withdraw prior 15 Dec “no-change” allocation conclusion as analytically unproven. Do not claim prior weights are revalidated. Need rebuild from quant union using explicit selector-derived method, then sizing/risk budget. Fundamental narratives cannot justify TATN over SIBN or pick a name outside the selector set.
 
 This correction preserves historical audit trail; it does not rewrite the prior ex ante decision.
+
+
+## Autonomous PM cycle — 2026-12-15: selector-only reconstruction
+
+### Input / reward / reflection
+Owner-reported 15 Dec: portfolio 0.00%, SBMM +0.03%, SBMX -0.07%; reward = 0.00 − max(+0.03,−0.07) = −0.03 pp. Relative SBMM −0.03 pp; relative SBMX +0.07 pp. Single day; no allocation inference. Public-price weighted proxy discrepancy (~−0.077% vs reported 0.00%) remains a cutoff/marking/return-basis issue, not permission to overwrite owner NAV return.
+
+### Correction
+Prior HOLD/no-change was withdrawn. Previous holdings are not anchors. Quant is sole ticker picker; fundamentals, valuation, narrative and macro may characterize risk/scale only after signal eligibility, not choose a name. The written process lacked selector aggregation/cutoff and rank-to-weight rules. For this cycle I declare a transparent new method: dual-selector intersection, ordered by rank sum; equal weights inside selected basket; discretionary overall sleeve scaled by risk regime. This is not retroactively claimed as an existing rule.
+
+### Market context (PM judgment, not calibrated)
+- Russia long Grade -0.68 / Sure 0.84; short -0.52 / Sure 0.73.
+- Global long Grade -0.28 / Sure 0.64; short -0.48 / Sure 0.72.
+- Local is strongly adverse: key rate 14%, Oct CPI 6.9%, December CBR survey expects 2026 year-end inflation 7.4%, 2027 5.2%; market remains rate-sensitive. Brent fell to about $82.86 on 15 Dec, demand/supply outlook concerns outweighing geopolitical supply risks. CBR meeting 18 Dec is near-term event risk. A one-day MOEX rebound on 14 Dec is not durable regime confirmation.
+
+### Quant audit
+Signal date 2026-12-15; report 18:29 UTC; HEALTHY; PIT adjusted-close coverage 50/50, 49 complete model candidates. RS 240/60: TATN1, SIBN2, FESH3, CNRU4, FLOT5, DOMRF6, LKOH7, POSI8, HEAD9, SBER10. Ridge Target B/H20: TATN1, SIBN2, ROSN3, DOMRF4, LKOH5, POSI6, MOEX7, YDEX8, SBER9, NVTK10. Union 14. Ridge version ridge-b-h20-b47f36edc847, 150,611 training rows, training through 2026-11-22, latest matured endpoint 2026-12-14. Historical OOS HEALTHY/COMPLETE 2,434 paired dates: wf1 549, wf2 550, wf3 395, wf4 410, final_lockbox 530; latest OOS bar 2026-11-11 (34 days old). Ridge-minus-RS lift 63d +1.4635pp, 126d +0.3968pp, 252d +2.8173pp. Absolute returns on 63/126d Ridge windows were negative; positive relative lift is not absolute alpha. Lockbox inspected earlier, not untouched independent confirmation.
+
+### Per-ticker grade refresh (subjective, not calibrated; short=1–4 weeks, long=3–6 months)
+| Ticker | RS/Ridge | Long Grade/Sure | Short Grade/Sure | Main risk characterization |
+|---|---|---|---|---|
+| TATN | 1/1 | +0.15/0.60 | -0.35/0.70 | dual leader; crude price, export/refining margin, sanctions |
+| SIBN | 2/2 | +0.05/0.54 | -0.40/0.70 | consensus; leverage, parent policy, refining and oil beta |
+| FESH | 3/— | 0.00/0.42 | -0.20/0.50 | RS only; trade flows, capex, governance/liquidity |
+| CNRU | 4/— | +0.05/0.42 | -0.20/0.52 | RS only; mortgage/transaction cycle and high-rate sensitivity |
+| FLOT | 5/— | -0.10/0.44 | -0.30/0.56 | RS only; shipping rates, sanctions, fleet access/liquidity |
+| DOMRF | 6/4 | -0.20/0.55 | -0.35/0.62 | dual; mortgage credit, funding/rate regime, float/liquidity |
+| LKOH | 7/5 | -0.10/0.53 | -0.25/0.58 | dual; crude downside, sanctions/assets, capital allocation |
+| POSI | 8/6 | -0.10/0.48 | -0.30/0.58 | dual; valuation, procurement/budget timing, execution |
+| HEAD | 9/— | +0.05/0.43 | -0.20/0.51 | RS only; hiring cycle and valuation |
+| SBER | 10/9 | +0.05/0.56 | -0.20/0.57 | dual but low consensus rank; credit quality and rate sensitivity |
+| ROSN | —/3 | -0.25/0.51 | -0.40/0.65 | Ridge only; crude, capex/debt, sanctions/fiscal extraction |
+| MOEX | —/7 | -0.10/0.50 | -0.25/0.56 | Ridge only; trading activity/regulation vs high-rate cash income |
+| YDEX | —/8 | +0.05/0.51 | -0.25/0.57 | Ridge only; growth/capex/valuation, no RS confirmation |
+| NVTK | —/10 | -0.20/0.49 | -0.35/0.62 | Ridge only; LNG technology, transport, sanctions/financing |
+
+### Compilation
+Selector intersection = TATN, SIBN, DOMRF, LKOH, POSI, SBER; rank sums respectively 2,4,10,12,14,19. Highest consensus is objectively TATN/SIBN, then DOMRF/LKOH/POSI/SBER. No fundamental story was used to pick among names. The remaining eight names stay in union but fail this cycle's declared two-model consensus selector, not necessarily their business case.
+
+### Risk budget and allocation
+Investment regime judged -0.62 (0=neutral, -1=absolute adverse), uncertainty high. Dynamic modeled-MDD target -16.5%: near conservative endpoint given restrictive domestic rates, falling oil, risk-off short-term price action; not the absolute-negative floor because there is no evidence of systemic global market collapse. This is a subjective target inside approved [-15%, -30%], not a realized/model-certified MDD. No covariance/NAV/futures complete data to claim portfolio model certification.
+
+**Proposed (not yet owner-accepted):** six-way equal consensus basket at 1.5% each = 9% equity; SBMM 91%; all other equity 0%; SBLB 0%; new futures 0%. Equal weights avoid false precision in mapping ordinal ranks to expected return. Scale the sleeve to 9% because the regime is negative and correlated commodity cluster TATN/SIBN/LKOH plus broad local rate risk makes a larger allocation unjustified absent stress/covariance evidence. This remains a judgmental sleeve cap, not optimized risk parity. No modeled-loss guarantee.
+
+### Alternatives rejected
+- Inherited SBER/TATN/YDEX 5/5/2.5: rejected as anchor; YDEX is Ridge-only and outside intersection, SBER rank-sum 19 vs stronger consensus names.
+- Single-selector names as additions: rejected by explicit dual-consensus rule this cycle, while retained in union for re-evaluation.
+- Futures: zero, because contract notional/margin/current positions not reconciled and no need to lever the same commodity exposures.
+- Full 14-name union: rejected as noisy and dilution of selector agreement; union defines eligible set, not automatic basket.
+
+### Invalidation
+Review following CBR 18 Dec decision; sustained breadth and oil stabilization; quant ranks leaving intersection or fresh OOS degradation; verified NAV/covariance stress model; user reports of execution/position mismatch. No automatic sell purely due one rank change; rerun full cycle.
