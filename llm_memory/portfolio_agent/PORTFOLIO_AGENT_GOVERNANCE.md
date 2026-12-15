@@ -59,9 +59,9 @@ C. **Портфель:** проверка принятого рабочего с
 Для отдельной attribution фиксируется **постоянная benchmark mix: 50% SBMX / 50% SBMM**. Пропорция неизменна на всём протяжении методологии. Её нельзя оптимизировать, менять под режим, подстраивать под результаты или пересматривать в ходе обычного аудита. Изменение возможно только по отдельному явному решению владельца о смене мандата, не как параметр модели.
 
 Обозначения для одного и того же периода:
-- (R_M) — total return SBMX;
-- (R_C) — total return SBMM;
-- (R_B = 0.5R_M + 0.5R_C) — фиксированный benchmark mix;
+- `R_M` — total return SBMX;
+- `R_C` — total return SBMM;
+- `R_B = 0.5R_M + 0.5R_C` — фиксированный benchmark mix;
 - (R_P) — total return портфеля.
 
 Mandate hurdle:
@@ -71,9 +71,9 @@ Benchmark-mix-relative result:
 `Mix-relative = R_P - R_B`.
 
 Для двухсоставного equity/cash представления, если оно корректно описывает портфель:
-- (w) — фактический NAV-вес equity sleeve;
-- (R_E) — доходность equity sleeve;
-- (R_{cash}) — доходность cash/reserve sleeve.
+- `w` — фактический NAV-вес equity sleeve;
+- `R_E` — доходность equity sleeve;
+- `R_cash` — доходность cash/reserve sleeve.
 
 Тогда attribution относительно постоянной смеси:
 `Exposure = (w - 0.5) * (R_M - R_C)`  
