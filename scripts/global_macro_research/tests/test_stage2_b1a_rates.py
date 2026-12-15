@@ -26,7 +26,7 @@ class Stage2B1ARatesTests(unittest.TestCase):
         value, end = _forward_target(series, np.datetime64("2020-01-03"), 2)
         self.assertAlmostEqual(value, 0.05)
         self.assertEqual(end, "2020-01-06")
-        series["segments"][-1] = 1
+        series["segments"][2] = 1
         value, end = _forward_target(series, np.datetime64("2020-01-02"), 2)
         self.assertTrue(np.isnan(value))
         self.assertIsNone(end)
