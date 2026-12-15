@@ -15,7 +15,7 @@ This file is the compact operational checkpoint. Detailed history belongs in [JO
 - **H5:** failed its predeclared primary gate. It is closed for this specification.
 - **H20:** passed all three registered statistical metrics after Holm correction. The user has decided to continue research from H20. Treat it as a working research signal, not a production strategy or independently validated edge.
 - **Pooled ML contour (LogReg + Ridge): CLOSED / KILLED as incremental challengers.** Both user-run H20 OOS reports were reviewed on 900 matched dates; neither showed incremental ranking value over simple RS20. Combined Holm-adjusted p-values are 1.0 for all four confirmatory tests. Consolidated result: [stage1_h1_pooled_ml_comparison.md](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_comparison.md). Do not post-hoc tune or expand model families to rehabilitate this contour.
-- **Next active branch: simple intra-class RS.** Pooled ML contour is now completed and documented. Treat intra-class RS as an independent branch; do not mix evidence with pooled inter-class results or use it to rescue the failed ML challengers.
+- **Next active branch: simple intra-class RS20 / H20 Top-1.** Implementation and synthetic tests are committed; user-run tests and local SQLite experiment are pending. Four frozen groups: equities (3), crypto (2), commodities (3), and heterogeneous RGBI+CNY/RUB (2). Select one top RS20 per group; abstain on top-score ties. H5 deliberately excluded. This branch is independent and cannot rescue pooled ML failures.
 - **No portfolio metrics or sizing yet** for this RS study. No Sharpe, CAGR, MDD, equity curve, turnover, costs, P&L or allocation claims.
 
 ## H1 pooled inter-class RS — reviewed result
@@ -184,3 +184,12 @@ Commits: script `f7492f78b70f7e1679032640720c6663143a5c67`; tests `7b46bd9e55c42
 - LogReg delta Rank IC -0.00457912 (95% CI [-0.00929629, -0.000744314]); Top5-All +0.00000793816 (CI [-0.000148608, +0.000155361]).
 - Ridge delta Rank IC -0.00514478 (CI [-0.011437, +0.000895812]); Top5-All +0.0000609963 (CI [-0.000275416, +0.000520796]).
 - Combined Holm family of four positive-improvement tests: adjusted p=1.0 for every test. Neither model meets advancement gate. Pooled ML contour closed; no post-hoc model/feature/parameter fishing. Simple RS20/H20 remains a research candidate only. Next branch: simple intra-class RS.
+
+
+## Intra-class RS20 H20 — implementation committed, run pending (2026-12-15)
+
+- Code: `scripts/global_macro_research/h1_intra_class_rs.py`; tests: `scripts/global_macro_research/tests/test_h1_intra_class_rs.py`.
+- Frozen groups: equities (IMOEX/Nasdaq100/S&P500), crypto (BTC/ETH), commodities (Copper/Brent/Gold), rates_fx (RGBI/CNYRUB). The latter is a deliberate heterogeneous two-name comparison, not a natural asset class.
+- RS20 score, H20 target only; top-1 selection within each group. H5 not added after pooled ML failure. Top-score ties abstain, no ticker-order tie-break.
+- Primary class metric selected leader H20 cumulative log return minus equal-weight class mean; four class tests, circular MBB 40 calendar days, 9,999 reps, Holm family 4; min 800 class-date observations. Pairwise crypto hit diagnostics descriptive.
+- Local tests and SQLite run not executed by assistant. Await user results/report review.
