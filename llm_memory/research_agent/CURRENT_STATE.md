@@ -15,7 +15,8 @@ The anonymized Stage 2 pool and prioritization are recorded in [stage2_hypothesi
 Batch 1 scope is recorded in [stage2_batch1_scope.md](../../docs/research/global_macro_trading/reports/stage2_batch1_scope.md):
 - B1-A: US13W / US5Y / US10Y nominal yield markers → NASDAQ / S&P 500 / BTC forward returns.
 - B1-B: cross-market volatility-state transmission for NASDAQ→BTC, NASDAQ→ETH and BTC→ETH.
-- Both require a narrow local data/PIT availability gate and frozen experiment specifications before code. US13W is not treated as a real yield or full policy-rate curve.
+- Both require a narrow local data/PIT availability gate and frozen experiment specifications before code. US13W/US5Y/US10Y are nominal yield markers, not real yields or direct measures of Fed expectations.
+- Data gate script: scripts/global_macro_research/stage2_batch1_data_gate.py; test: scripts/global_macro_research/tests/test_stage2_batch1_data_gate.py.
 
 
 - **Stage 0 / data foundation:** closed.
