@@ -11,7 +11,7 @@
 - **Stage 2 / Batch 2:** все три confirmatory H5 отношения KILLED: P2.1 → IMOEX; P2.1 → CNYRUB_TOM; P2.2 → IMOEX.
 - **Stage 2 / Batch 3:** все три P3 отношения KILLED: NASDAQ→S&P500; BTC→S&P500; ETH→BTC. Отчёт user-run и reviewed.
 - **Stage 2 / Batch 4 / P4:** **KILLED** по пользовательскому OOS запуску. H5 OOS N=2644; relative MSE reduction=-0.5851%; MDE 1% FAIL; paired block-bootstrap one-sided p=0.8435. H20 +0.6963% — secondary и не спасает H5. [P4 results](reports/stage2_batch4_p4_results.md).
-- **Stage 2 / Batch 5 / P5:** design FROZEN, код и тесты committed; локальный запуск ещё не подтверждён. Семь пар; past-60 dependence → future-H20 correlation; non-overlapping 80-observation blocks; circular-shift null 9,999 (seed 29); Holm FWER 5%; conditional dependence omitted. [Frozen design](designs/stage2_p5_frozen_design.md), [implementation and run instructions](../../../scripts/global_macro_research/stage2_p5_README.md).
+- **Stage 2 / Batch 5 / P5:** **CLOSED**. 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. Diagnostic audit PASS; temporal stability weakens in later slices. The survivor is a historical dependence finding only, not a directional forecast or automatic Selector input. [P5 results](reports/stage2_p5_results.md), [diagnostics](reports/stage2_p5_diagnostics.md).
 - Selector и Sizing & Portfolio не реализуются на основании отдельных выживших гипотез без отдельного интеграционного этапа.
 
 ## Каноническая навигация
