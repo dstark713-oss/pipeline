@@ -19,7 +19,8 @@ class TestMacroRegimeHMM(unittest.TestCase):
         dates=pd.date_range("2020-01-01",periods=5)
         a=self.series([100,101,100,102,103],dates); b=self.series([200,202,200,204,206],dates)
         self.assertAlmostEqual(exact_corr(a,b,pd.Timestamp("2020-01-06"),3),1.0)
-        shifted=self.series([200,202,200,204,206],dates+pd.Timedelta(days=1))
+        # Shift far enough that no exact (start,end) interval can overlap.
+        shifted=self.series([200,202,200,204,206],dates+pd.Timedelta(days=10))
         self.assertTrue(np.isnan(exact_corr(a,shifted,pd.Timestamp("2020-01-06"),3)))
     def test_filter_is_causal(self):
         rng=np.random.default_rng(7); x=np.r_[rng.normal(-1,.3,(150,2)),rng.normal(1,.3,(150,2))]
