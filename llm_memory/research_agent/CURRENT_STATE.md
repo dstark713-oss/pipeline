@@ -8,7 +8,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 
 ## Current decision and next work
 
-**Stage 2 / Batch 1–5 is closed.** Batch 1–4: all tested relationships KILLED. P5: 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. P5 diagnostic audit PASS. The survivor is a historical dependence finding, not alpha or automatic Selector admission. Next: Stage 3, testing more complex market representations (H6 unified state space; H2 forecasting future RS after baseline H1; C9 factor decomposition; C4/C5 jumps and joint tails subject to power checks; C7 crypto weekend information). Selector and Sizing belong to Stage 4 Tool assembly, not the immediate next step.
+**Stage 2 / Batch 1–5 is closed.** Batch 1–4: all tested relationships KILLED. P5: 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. P5 diagnostic audit PASS. The survivor is a historical dependence finding, not alpha or automatic Selector admission. Next Stage 3 order is **C4/C5 → H6 → C9**. C4/C5 first receive bounded feasibility/power gates because they can produce actionable jump-risk and joint-tail-risk outputs; H6 follows as a broad shared state-space architecture; C9 is last because it requires external factor data, decomposition of NASDAQ100 and BTC, EDA of four component series, and four separate binary-model tracks. H2 is closed (Ridge and Logistic Regression on RS were already KILLED; no Boosting rerun). C7 is deprioritized, not scientifically KILLED. C9 is conceptually agreed only; technical design is not frozen. See [Stage 3 priority decision](../../docs/research/global_macro_trading/reports/stage3_priority_decision_2026-12-15.md).
 
 - P4 frozen design: IMOEX residual after Brent and CNY/RUB only, tested against future RGBI; S&P 500 excluded. User-run report: [stage2_batch4_p4_results.md](../../docs/research/global_macro_trading/reports/stage2_batch4_p4_results.md). Result **KILLED**: H5 OOS N=2644, relative MSE reduction=-0.5851%, MDE 1% FAIL, paired block-bootstrap one-sided p=0.8435. H20 +0.6963% is secondary and cannot rescue H5.
 - Batch 5 / P5: **CLOSED**. Seven approved pairs; past-60 vs future-H20 dependence; non-overlapping 80-observation blocks; 9,999 circular shifts (seed 29); Holm FWER 5%. Result: 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. Diagnostic audit PASS. Full reports: `stage2_p5_results.md` and `stage2_p5_diagnostics.md`.
@@ -77,6 +77,7 @@ The canonical hypothesis definitions and order are in [stage2_hypothesis_pool.md
 - Stage 2 pool: [stage2_hypothesis_pool.md](../../docs/research/global_macro_trading/reports/stage2_hypothesis_pool.md)
 - P5 frozen design: [stage2_p5_frozen_design.md](../../docs/research/global_macro_trading/designs/stage2_p5_frozen_design.md)
 - P5 implementation workflow: [stage2_p5_README.md](../../scripts/global_macro_research/stage2_p5_README.md)
+- Stage 3 priority decision: [C4/C5 → H6 → C9](../../docs/research/global_macro_trading/reports/stage3_priority_decision_2026-12-15.md)
 - Research Agent role: [CONTEXT.md](CONTEXT.md)
 
 ## Separate portfolio and legacy tracks
