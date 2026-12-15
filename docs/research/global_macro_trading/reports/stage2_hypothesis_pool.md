@@ -73,7 +73,7 @@ Detailed evidence remains in the per-batch reports. KILLED applies to the tested
 
 ### P4. Российская остаточная компонента и RGBI
 
-**Текущий батч.** Frozen design approved by owner: [stage2_p4_frozen_design.md](../designs/stage2_p4_frozen_design.md). Focused Data Gate was reviewed by owner and promoted to PASS locally. P4 experiment runner, tests and execution instructions are committed; local unit tests and experiment run remain pending.
+**Текущий батч.** Frozen design approved by owner: [stage2_p4_frozen_design.md](../designs/stage2_p4_frozen_design.md). Focused Data Gate reviewed by owner; owner approved promotion to PASS. Before execution, set local JSON gate_status to PASS. P4 experiment runner, tests and instructions are committed; local unit tests and experiment run remain pending.
 
 Owner-defined mechanism: IMOEX = Brent + CNY/RUB + domestic residual. Test whether the PIT residual after accounting only for Brent and CNY/RUB contains information about future RGBI dynamics. The residual is not equated mechanically with pure monetary policy; RGBI is a market proxy for domestic bond/rate conditions. S&P 500 is explicitly excluded.
 
