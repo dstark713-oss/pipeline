@@ -4,6 +4,7 @@ import argparse
 import json
 import sqlite3
 import numpy as np
+import pandas as pd
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
@@ -71,8 +72,15 @@ def build(processed_path, panel_path):
                 if np.isfinite(va) and np.isfinite(vb) and age_a <= 3 and age_b <= 3:
                     matched += 1
                     for target in targets:
+                        target_series = loaded[target]
+                        prior_idx = int(target_series["dates"].searchsorted(pd.Timestamp(decision), side="left") - 1)
+                        if prior_idx < 0:
+                            continue
+                        own_age = (pd.Timestamp(decision) - target_series["dates"][prior_idx]).days
+                        if own_age > 3:
+                            continue
                         for h in (5, 20):
-                            value, _ = forward_target(loaded[target], decision, h)
+                            value, _ = forward_target(target_series, decision, h)
                             if np.isfinite(value):
                                 target_counts[target][h] += 1
             coverage[mode] = {"common_valid_source_dates": int(len(common)),
