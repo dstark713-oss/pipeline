@@ -1926,7 +1926,7 @@ P4 закрыт. Следующий исследовательский батч 
 Frozen design: [stage2_p5_frozen_design.md](designs/stage2_p5_frozen_design.md).
 
 Реализованы:
-- stage2_p5_common.py: канонические Stage 0 instrument IDs, read-only series loading, exact common start/end intervals, freshness cap 3 calendar days на ближайшей следующей decision date at 00:05 UTC, continuity segmentation, 80-observation blocks, 60/20 correlations, Fisher-z, slope и Holm. Block CSV retains feature/target availability timestamps and maximum source age.
+- stage2_p5_common.py: канонические Stage 0 instrument IDs, read-only series loading, exact common start/end intervals, freshness cap 3 calendar days на ближайшей следующей decision date at 00:05 UTC, continuity segmentation, 80-observation blocks, 60/20 correlations, Fisher-z, slope и Holm. Block CSV retains feature/target availability timestamps and maximum source age; blocks are rejected if the target is not available strictly after the feature at 00:05 UTC.
 - stage2_p5_data_gate.py: lineage, required instrument IDs, usable observations, decision calendar, pair-level exact interval/continuity/freshness/block coverage.
 - stage2_p5_experiment.py: pair-level OLS slope, ровно 9,999 circular shifts с seed 29, исключение wrap-crossing block, empirical one-sided p-value и Holm adjustment по фиксированному семейству из семи пар. Неоцениваемые shift statistics не пересэмплируются: соответствующая пара получает INSUFFICIENT.
 - Unit tests: test_stage2_p5_pairwise_dependence.py и test_stage2_p5_data_gate.py.
