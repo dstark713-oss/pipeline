@@ -310,7 +310,8 @@ def main():
                   f"- OOS N: {int(m.n)}","- Baseline MSE: %.8g"%m.baseline_mse,
                   "- Extended MSE: %.8g"%m.extended_mse,
                   "- Relative MSE reduction: %.3%%"%(100*m.relative_mse_reduction),
-                  "- Raw bootstrap p: %.6g"%praw,"- Holm adjusted p: %.6g"%padj,\n                  "- Primary statistical gate: %s"%("PASS" if (m.relative_mse_reduction>=MDE and padj<0.05) else "KILLED"),
+                  "- Raw bootstrap p: %.6g"%praw,"- Holm adjusted p: %.6g"%padj,
+                  "- Primary statistical gate: %s"%("PASS" if (m.relative_mse_reduction>=MDE and padj<0.05) else "KILLED"),
                   "- MDE 1%%: %s"%("PASS" if m.relative_mse_reduction>=MDE else "FAIL"),""]
     lines += ["## Secondary H20","","H20 is secondary and cannot rescue a failed H5 primary.",""]
     for r in results:
