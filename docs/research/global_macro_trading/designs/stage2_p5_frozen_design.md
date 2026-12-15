@@ -3,7 +3,7 @@
 
 **Status:** FROZEN  
 **Approval:** User-approved scope on 2026-12-15  
-**Implementation status:** Not implemented; this document freezes the experiment only.  
+**Implementation status:** Implemented, user-run, results reviewed; diagnostic audit PASS. See `stage2_p5_results.md` and `stage2_p5_diagnostics.md`.  
 **Primary question:** Does the correlation observed over the previous 60 common return observations contain statistically significant information about the correlation of the next 20 common returns?
 
 ---
