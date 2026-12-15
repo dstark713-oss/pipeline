@@ -313,3 +313,32 @@ Outputs:
 
 The assistant has committed code and synthetic tests but has not run them or the local SQLite experiment. Commit presence is not runtime verification.
 
+
+
+## H1 — Intra-class simple RS20 Top-1, H20
+
+Frozen design: `docs/research/global_macro_trading/reports/stage1_h1_relative_strength_design.md`, section 13.
+
+Pull latest:
+
+    git pull origin main
+
+Synthetic tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_h1_intra_class_rs -v
+
+Full frozen experiment:
+
+    python -m scripts.global_macro_research.h1_intra_class_rs
+
+Only H20 is registered; H5 is intentionally not added. The four groups are equities (IMOEX/Nasdaq100/S&P500), crypto (BTC/ETH), commodities (Copper/Brent/Gold), and rates_fx (RGBI/CNYRUB). Rates_fx is heterogeneous and must be interpreted as a forced two-name relative comparator, not a natural asset class. Select one highest-RS20 name per class; top-score ties abstain. Primary metric is selected leader H20 log return minus equal-weight class mean. Four class tests use full-calendar circular MBB (40 calendar days, 9,999 repetitions), Holm family size 4, minimum 800 valid class-date observations.
+
+Outputs:
+- `data/gm_dataset/h1_intra_class_rs/class_date_metrics.csv`
+- `data/gm_dataset/h1_intra_class_rs/selected_top1.csv`
+- `data/gm_dataset/h1_intra_class_rs/annual_metrics.csv`
+- `data/gm_dataset/h1_intra_class_rs/inference.csv`
+- `data/gm_dataset/h1_intra_class_rs/run_metadata.json`
+- Report: `docs/research/global_macro_trading/reports/stage1_h1_intra_class_rs_report.md`
+
+A reduced bootstrap (`--bootstrap-repetitions 300`) is smoke/debug only. Assistant has committed code and synthetic tests but has not run local tests or the SQLite experiment; commit presence is not runtime verification.
