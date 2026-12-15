@@ -475,3 +475,8 @@ P2.1 writes separate IMOEX and CNYRUB_TOM experiment outputs. P2.2 writes IMOEX 
 Protocol: H5 primary, H20 secondary; 756 minimum training rows; monthly expanding walk-forward; full target-end purge; max predictor age 3 calendar days; matched OOS dates; MDE 1%; 9,999 paired circular moving-block bootstrap repetitions, block 40, seed 29. The three H5 p-values must receive one joint Holm FWER 5% correction across P2.1→IMOEX, P2.1→CNYRUB_TOM, and P2.2→IMOEX. Do not interpret separate per-script raw p-values as final corrected results.
 
 The assistant has committed code but has not run local tests, the SQLite Data Gate, or either experiment. A commit is not runtime verification.
+
+    
+    python -m scripts.global_macro_research.stage2_batch2_finalize
+
+The finalizer applies one joint Holm correction to the three H5 primary tests and writes stage2_batch2/joint_h5_holm.csv plus a human-readable report. A statistical/MDE pass remains pending annual and five-year stability review before SURVIVED is assigned. H20 cannot rescue H5.
