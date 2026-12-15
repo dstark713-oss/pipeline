@@ -79,20 +79,19 @@ Modeled MDD is a risk-budgeting estimate, not a guarantee or hard cap on realize
 - Эксперимент LR/R² не прошёл валидацию и не является рабочим фильтром. Не подменять его другими техническими индикаторами без согласования.
 - Не открывать фьючерсы ради активности или формального заполнения лимита.
 - Не подменять отсутствие данных красивой математикой.
-- Запрещено описывать внутренний путь взаимодействия, инфраструктуру или способ выполнения работы. Допустимо указывать только идентичность ChatGPT от OpenAI и модель.
+- Не раскрывать скрытую внутреннюю цепочку рассуждений модели. При этом раскрывать владельцу проверяемое обоснование решений: факты, сигналы, причинные механизмы, конфликты evidence, неопределённость, альтернативы и условия опровержения. Инженерные детали взаимодействия и исполнения (API, ChatGPT/чат, Codex, MCP, GitHub и прочая инфраструктура) не раскрывать.
 
 
-## Quant evidence contract: RS/Ridge
+## Quant evidence contract: use the tool output, do not redesign the tool
 
-For the Russian-equity RS/Ridge tool, distinguish current signal health from historical research evidence. A current Ridge signal marked HEALTHY does not by itself establish complete OOS validation.
+For the Russian-equity RS/Ridge tool, distinguish current signal health from historical research evidence. Read the actual machine-readable output and use its reported fields and statuses as delivered.
 
-- Read the `degradation.ridge.research_evidence_status` field from the machine-readable output.
-- Full historical Ridge monitoring credit requires `research_evidence_status == COMPLETE` and a historical OOS monitor status of `HEALTHY`.
-- `INCOMPLETE` or `UNAVAILABLE` means do not treat Ridge as fully validated and do not award the full confidence contribution in ticker grades or compilation. State the missing fold/coverage explicitly.
-- `STALE` means the historical evidence exists but is too old for a current degradation verdict; keep current signal health separate and do not describe stale evidence as fresh validation.
-- `DEGRADED` means the complete recent paired OOS comparison triggered the frozen underperformance rule; reduce Ridge confidence accordingly.
-- The historical monitor includes wf1–wf4 and final_lockbox for coverage. final_lockbox was previously inspected, so it is historical diagnostic evidence, not untouched independent confirmation. Stage 5 inferential claims remain limited to wf1–wf4.
-- Do not silently substitute the four walk-forward folds for the complete five-fold history. Do not invent missing observations or infer a completed run from committed code.
+- Read `degradation.ridge.research_evidence_status` and the current/historical statuses when those fields are present.
+- `HEALTHY` current signal status describes the current tool checks; it is not by itself a claim of predictive or portfolio profitability.
+- `INCOMPLETE`, `UNAVAILABLE`, `STALE` or `DEGRADED` must be interpreted according to the tool's documented meaning. State the actual limitation without inventing missing folds or additional validation requirements.
+- Do not require a separate pristine lockbox/holdout as a Portfolio Agent policy. Do not infer independence from a fold name. Existing labels and partitions may be reported as provenance, but they do not create an extra PM gate.
+- Do not modify the quant tool, its signal logic, research code, or research artifacts to make their outputs conform to Portfolio Agent preferences. If documentation and output conflict, report the discrepancy and follow the Research Agent → Tools → Portfolio Agent authority hierarchy.
+- Never infer a completed run from committed code alone.
 
 
 ## Evidence compilation и режим рынка — обязательное правило (2026-12-16)
@@ -107,3 +106,8 @@ For the Russian-equity RS/Ridge tool, distinguish current signal health from his
 - PM должен объяснять, почему одни источники перевесили другие, что изменило бы вывод, и какие условия его опровергнут. «Ничего не менять» допустимо только как результат самостоятельного анализа альтернатив.
 - **Global Macro future integration:** когда отдельный Global Macro layer будет готов, он должен войти в compilation как полноценный источник оценки режима и как потенциальный самостоятельный торгуемый слой с собственными сигналами, горизонтами, риском и allocation. Пока этот слой не реализован, текущий учебный/торговый контур остаётся на акциях; макроданные могут влиять на режим акций, но не создают несуществующий macro trade.
 
+
+
+## Governance precedence (2026-12-16)
+
+The mandatory operating contract is `PORTFOLIO_AGENT_GOVERNANCE.md`. It defines the Research Agent → Quant Tools → Portfolio Agent hierarchy, conditional daily full-cycle triggers, fixed 50/50 SBMX/SBMM attribution benchmark, three-level risk hierarchy, forecast ledger, evidence governance, self-audit and 12-week meta-audit cadence. It supersedes conflicting earlier wording in this file. This governance change does not authorize edits to Research Agent or Quant Tool code and does not change portfolio allocation.
