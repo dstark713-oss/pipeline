@@ -33,6 +33,18 @@ class P4DataGateTests(unittest.TestCase):
         self.assertEqual(out[0]["start"], pd.Timestamp("2024-01-01"))
         self.assertEqual(out[0]["end"], pd.Timestamp("2024-01-02"))
 
+    def test_shared_anchors_allow_identical_multi_day_interval(self):
+        a = make_series(["2024-01-01", "2024-01-02", "2024-01-03"], [100, 101, 102])
+        b = make_series(["2024-01-01", "2024-01-03"], [50, 52])
+        c = make_series(["2024-01-01", "2024-01-02", "2024-01-03"], [10, 11, 12])
+        out = common_source_intervals({"IMOEX": a, "BRENT_FUT_YAHOO": b, "CNYRUB_TOM": c})
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["start"], pd.Timestamp("2024-01-01"))
+        self.assertEqual(out[0]["end"], pd.Timestamp("2024-01-03"))
+        self.assertAlmostEqual(out[0]["imoex_return"], np.log(102 / 100))
+        self.assertAlmostEqual(out[0]["brent_return"], np.log(52 / 50))
+        self.assertAlmostEqual(out[0]["cnyrub_return"], np.log(12 / 10))
+
     def test_common_intervals_exclude_segment_breaks(self):
         a = make_series(["2024-01-01", "2024-01-02", "2024-01-03"], [100, 101, 102], [0, 0, 1])
         b = make_series(["2024-01-01", "2024-01-02", "2024-01-03"], [50, 51, 52])
@@ -50,8 +62,8 @@ class P4DataGateTests(unittest.TestCase):
     def test_forward_target_starts_after_decision_and_requires_continuity(self):
         s = make_series(["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04"], [100, 101, 102, 103])
         value, end = forward_target(s, "2024-01-02", 2)
-        self.assertAlmostEqual(value, np.log(102 / 100))
-        self.assertEqual(end, "2024-01-03")
+        self.assertAlmostEqual(value, np.log(103 / 101))
+        self.assertEqual(end, "2024-01-04")
         broken = make_series(["2024-01-01", "2024-01-02", "2024-01-03"], [100, 101, 102], [0, 0, 1])
         value, _ = forward_target(broken, "2024-01-02", 2)
         self.assertTrue(np.isnan(value))
