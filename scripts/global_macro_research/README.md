@@ -1,3 +1,12 @@
+# Stage 2 / Batch 1 — data availability gate
+
+Run from the repository root:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage2_batch1_data_gate -v
+    python -m scripts.global_macro_research.stage2_batch1_data_gate
+
+The read-only inventory checks only US13W/US5Y/US10Y and NASDAQ100/S&P500/BTC/ETH coverage in the processed database and canonical decision panel. It writes `data/gm_dataset/stage2_batch1_data_gate.md`. It does not train models or modify the SQLite inputs.
+
 # Global Macro research scripts
 
 ## Claude C1 — Stage A daily association
