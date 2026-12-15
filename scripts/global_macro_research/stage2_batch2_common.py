@@ -268,7 +268,7 @@ def bootstrap(values, repetitions=BOOTSTRAP_REPS, block=BOOTSTRAP_BLOCK, seed=BO
             "ci95_high": float(hi), "p_one_sided": float(p)}
 
 
-def evaluate(pred, repetitions=BOOTSTRAP_REPS, seed_offset=0):
+def evaluate(pred, timeline_dates, repetitions=BOOTSTRAP_REPS, seed_offset=0):
     metrics, annual, infer = [], [], []
     for h, g in pred.groupby("horizon"):
         g = g.sort_values("decision_date").copy()
@@ -285,8 +285,12 @@ def evaluate(pred, repetitions=BOOTSTRAP_REPS, seed_offset=0):
             e = np.square(y-gy.extended_prediction.to_numpy(float)).mean()
             annual.append({"horizon": int(h), "year": int(year), "n": len(gy),
                            "relative_mse_reduction": (b-e)/b if b > 0 else np.nan})
-        delta = lb-lx
-        inf = bootstrap(delta, repetitions=repetitions, seed=seed_offset+int(h))
+        timeline = pd.DatetimeIndex(pd.to_datetime(timeline_dates)).sort_values().unique()
+        delta_timeline = np.full(len(timeline), np.nan)
+        positions = {d: i for i, d in enumerate(timeline)}
+        for date_value, delta_value in zip(pd.to_datetime(g.decision_date), lb-lx):
+            delta_timeline[positions[date_value]] = delta_value
+        inf = bootstrap(delta_timeline, repetitions=repetitions, seed=seed_offset+int(h))
         inf.update({"horizon": int(h), "relative_mse_reduction": gain,
                     "mde_met": bool(gain >= MDE), "test_family": "confirmatory" if h == 5 else "secondary"})
         infer.append(inf)
@@ -330,9 +334,15 @@ def write_outputs(out_dir, report_path, panel, pred, folds, metrics, annual, inf
 
 
 def run_experiment(mode, target_id, output_dir, report_path, repetitions=BOOTSTRAP_REPS, min_train=MIN_TRAIN):
+    gate_path = ROOT / "data/gm_dataset/stage2_batch2/stage2_batch2_data_gate.json"
+    if not gate_path.exists():
+        raise RuntimeError("Batch 2 data gate has not been run. Run stage2_batch2_data_gate first.")
+    gate = json.loads(gate_path.read_text(encoding="utf-8"))
+    if gate.get("gate_status") != "PASS":
+        raise RuntimeError(f"Batch 2 data gate is not PASS: {gate.get('gate_status')}. Review report and gate JSON before modeling.")
     panel, meta, decision_dates = build_panel(PROCESSED, PANEL, mode, target_id)
     pred, folds = walk_forward(panel, mode, min_train=min_train)
-    metrics, annual, inference = evaluate(pred, repetitions=repetitions,
+    metrics, annual, inference = evaluate(pred, decision_dates, repetitions=repetitions,
         seed_offset=(0 if mode == "p21" else 1000) + (0 if target_id == "IMOEX" else 100))
     write_outputs(output_dir, report_path, panel, pred, folds, metrics, annual, inference, meta, f"{mode.upper()} {target_id}")
     return {"panel": panel, "pred": pred, "folds": folds, "metrics": metrics,
