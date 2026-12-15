@@ -274,7 +274,7 @@ def render_report(metrics,profiles,chars,fmeta,cutoff):
     "- Diagonal covariance assumes conditional independence within state; chosen to control parameter count.",
     "- Useful states require better held-out log score than K=1, supportive within-set BIC, non-degenerate occupancy, seed stability, and interpretable profiles.",
     "- Forward returns are descriptive only. No strategy, signal, causality, or production integration is tested.",""]
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 def main():
     p=argparse.ArgumentParser(description="AUTHOR TOY 2 — Macro Regime Discovery HMM")
