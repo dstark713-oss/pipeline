@@ -13,7 +13,7 @@ This file is the compact operational checkpoint. Detailed history belongs in [JO
 The anonymized Stage 2 pool and prioritization are recorded in [stage2_hypothesis_pool.md](../../docs/research/global_macro_trading/reports/stage2_hypothesis_pool.md). The mandatory pre-implementation field is **EXPECTED_TOOL_CONTRIBUTION**: each hypothesis must state its standardized H output and the concrete Selector decision it could change. If no useful Selector contribution can be specified, the idea is not implemented.
 
 Batch 1 scope is recorded in [stage2_batch1_scope.md](../../docs/research/global_macro_trading/reports/stage2_batch1_scope.md):
-- B1-A: US13W short-rate marker → NASDAQ / S&P 500 / BTC forward returns.
+- B1-A: US13W / US5Y / US10Y nominal yield markers → NASDAQ / S&P 500 / BTC forward returns.
 - B1-B: cross-market volatility-state transmission for NASDAQ→BTC, NASDAQ→ETH and BTC→ETH.
 - Both require a narrow local data/PIT availability gate and frozen experiment specifications before code. US13W is not treated as a real yield or full policy-rate curve.
 
