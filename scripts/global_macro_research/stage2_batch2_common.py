@@ -364,6 +364,10 @@ def run_experiment(mode, target_id, output_dir, report_path, repetitions=BOOTSTR
     if gate.get("gate_status") != "PASS":
         raise RuntimeError(f"Batch 2 data gate is not PASS: {gate.get('gate_status')}. Review report and gate JSON before modeling.")
     panel, meta, decision_dates = build_panel(PROCESSED, PANEL, mode, target_id)
+    gate_meta = gate.get("processed_metadata", {})
+    if (gate_meta.get("source_inventory_fingerprint") != meta.get("source_inventory_fingerprint")
+            or gate_meta.get("processing_version") != meta.get("processing_version")):
+        raise RuntimeError("The approved Data Gate does not match the selected processed database lineage.")
     pred, folds = walk_forward(panel, mode, min_train=min_train)
     metrics, annual, five_year, inference = evaluate(pred, decision_dates, repetitions=repetitions,
         seed_offset=(0 if mode == "p21" else 1000) + (0 if target_id == "IMOEX" else 100))
