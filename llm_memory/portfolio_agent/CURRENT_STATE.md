@@ -32,15 +32,17 @@
 
 ## Последние количественные сигналы
 
-RS/Ridge на 2026-12-11, статус текущих расчётов HEALTHY.
+RS/Ridge signal date **2026-12-15**, generated 18:29:06 UTC; data through 2026-12-15. Status HEALTHY: PIT TOP50 50/50 adjusted-close valid, 49 complete model candidates.
 
-RS 240/60 TOP10: SIBN #1, TATN #2, FESH #3, DOMRF #4, FLOT #5, CNRU #6, POSI #7, LKOH #8, HEAD #9, SBER #10.
+RS 240/60 TOP10: TATN #1 (1.000000), SIBN #2 (0.979167), FESH #3 (0.958333), CNRU #4 (0.937500), FLOT #5 (0.916667), DOMRF #6 (0.895833), LKOH #7 (0.875000), POSI #8 (0.854167), HEAD #9 (0.833333), SBER #10 (0.812500).
 
-Ridge Target B / H20 TOP10: TATN #1, SIBN #2, YDEX #3, SBER #4, ROSN #5, MOEX #6, NVTK #7, DOMRF #8, SVCB #9, PHOR #10.
+Ridge Target B/H20 TOP10: TATN #1 (0.570581), SIBN #2 (0.555921), ROSN #3 (0.551527), DOMRF #4 (0.546561), LKOH #5 (0.546154), POSI #6 (0.545862), MOEX #7 (0.545722), YDEX #8 (0.545656), SBER #9 (0.545208), NVTK #10 (0.541633).
 
-RS и Ridge — разные селекторы, баллы не смешиваются. RS — относительный ранг в поперечном срезе, не положительная абсолютная доходность. Текущий расчёт HEALTHY означает прохождение проверок, не доказанное будущее преимущество.
+Union = 14 unique names: TATN, SIBN, FESH, CNRU, FLOT, DOMRF, LKOH, POSI, HEAD, SBER, ROSN, MOEX, YDEX, NVTK. Ridge version ridge-b-h20-b47f36edc847; 150,611 training rows; period 2005-12-21 — 2026-11-22; last matured endpoint 2026-12-14; alpha 1000, 10 features.
 
-Исторический OOS-монитор устарел: последняя историческая OOS-точка 2024-10-10, возраст около 792 календарных дней. Ridge version ridge-b-h20-769adaada35c; 150,415 обучающих строк, период 2005-12-21 — 2026-11-18; alpha 1000, 10 признаков. Последняя созревшая метка 2026-12-10.
+Historical OOS monitor HEALTHY; evidence coverage COMPLETE, 2,434 paired dates: wf1 549, wf2 550, wf3 395, wf4 410, previously inspected final_lockbox 530. Last OOS bar 2026-11-11 (34 calendar days old). Ridge-minus-RS lift: 63d +1.4635 pp (Ridge -4.9478%, RS -6.4113%); 126d +0.3968 pp (Ridge -3.2284%, RS -3.6252%); 252d +2.8173 pp (Ridge +1.1377%, RS -1.6796%). COMPLETE includes a previously inspected lockbox; not pristine untouched independent confirmation. HEALTHY current fit and positive relative lift do not guarantee absolute positive returns, especially at short windows.
+
+RS and Ridge scores remain distinct ranks, not calibrated return forecasts.
 
 ## Последний нарративный скоркард
 
@@ -165,3 +167,13 @@ Runtime verification remains pending: focused unit tests and a full-data run mus
 ## Daily observation — 2026-12-15
 
 Owner-reported returns for the stated daily interval: portfolio 0.00%, SBMM +0.03%, SBMX −0.07%. Reward = portfolio − max(SBMM, SBMX) = **−0.03 pp**; relative to SBMM −0.03 pp; relative to SBMX +0.07 pp. Interpretation: portfolio preserved capital during a negative benchmark session, but lagged the cash benchmark by 3 bp. Single observation, not evidence for allocation change. Attribution remains approximate because exact NAV weights/flows and intraday execution are not supplied; public price changes are not a substitute for exact portfolio attribution.
+
+
+## Автономный PM цикл — 2026-12-15 (fresh quant rerun)
+
+- Quant data date 2026-12-15; report pushed at 18:29 UTC; current and historical monitor HEALTHY/COMPLETE (details above). This supersedes 11/14 Dec rank snapshot.
+- Owner-reported same-date return observation retained: portfolio 0.00%, SBMM +0.03%, SBMX -0.07%; reward -0.03 pp. Market proxies from Finmarket for 15 Dec: SBER -0.35%, TATN -0.62%, YDEX -2.18%, SBMM +0.03%. Using adopted weights 5/5/2.5/87.5 yields estimated weighted price/NAV proxy ≈ -0.077%, not 0.00%. This ~7.7 bp discrepancy likely reflects different cutoff/return basis, prices or other attribution effects; do not overwrite owner-reported return or claim exact attribution. Needs a same-cutoff reconciliation only if it becomes recurring.
+- Market grades (PM judgment, not calibrated): global long -0.25 / Sure 0.62; global short -0.45 / Sure 0.70. Russia long -0.65 / Sure 0.82; short -0.45 / Sure 0.70. Local regime remains negative; short-term pressure elevated.
+- Allocation unchanged: SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%; all other named equities and SBLB 0%; new futures risk 0%.
+- Dynamic modeled-MDD allowance selected at -17.5% within policy endpoints [-15%, -30%], because local risk regime is distinctly adverse but not an absolute global collapse. This is a risk-budget objective, not measured portfolio MDD; current 12.5% equity sleeve's total-equity-loss stress alone is -12.5% NAV before costs and residual risks. Full model certification remains unavailable without portfolio covariance/NAV/futures.
+- Decision: HOLD existing SBER/TATN/YDEX weights; no additions. No new SIBN or other signal candidate despite quant eligibility: TATN already supplies oil/refining exposure with stronger balance-sheet profile, adding SIBN raises correlated commodity/geopolitical risk and its leverage is materially higher. Keep SBMM reserve.
