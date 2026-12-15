@@ -135,7 +135,9 @@ def render_report(result: dict) -> str:
             f"fresh common={im['fresh_exact_common_intervals']}, "
             f"segments={im['continuous_segments']}, "
             f"shift-eligible valid blocks={bm['valid_blocks']}, "
-            f"short segments excluded={bm['segments_excluded_shift_too_short']}."
+            f"short segments excluded={bm['segments_excluded_shift_too_short']}, "
+            f"stale intervals excluded={im['freshness_exclusions']['stale_at_decision']}, "
+            f"intervals without a later decision={im['freshness_exclusions']['no_later_decision']}."
         )
     lines += [
         "", "## Decision", "",
