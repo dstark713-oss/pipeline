@@ -1,0 +1,108 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+from collections import Counter
+from contextlib import closing
+from pathlib import Path
+
+from scripts.global_macro_research.stage2_batch2_common import ROOT, readonly, metadata, load_series, EXPECTED_VERSION
+
+DEFAULT_PROCESSED = ROOT / "data/gm_dataset/global_macro_processed.sqlite"
+DEFAULT_PANEL = ROOT / "data/gm_dataset/global_macro_decision_panel.sqlite"
+DEFAULT_JSON = ROOT / "data/gm_dataset/stage2_batch2/stage2_batch2_data_gate.json"
+DEFAULT_REPORT = ROOT / "docs/research/global_macro_trading/reports/stage2_batch2_data_gate.md"
+REQUIRED = ("BRENT_FUT_YAHOO", "COPPER_FUT_YAHOO", "CNYRUB_TOM", "IMOEX")
+
+
+def build(processed_path, panel_path):
+    with closing(readonly(processed_path)) as c:
+        pm = metadata(c)
+        instruments = {r["instrument_id"]: dict(r) for r in c.execute("SELECT * FROM instruments")}
+        summaries = {}
+        jumps = {}
+        for iid in REQUIRED:
+            if iid not in instruments:
+                summaries[iid] = {"present": False}
+                continue
+            rows = c.execute(
+                "SELECT status, COUNT(*) n FROM observations WHERE instrument_id=? GROUP BY status",
+                (iid,)).fetchall()
+            counts = {r["status"]: int(r["n"]) for r in rows}
+            series = load_series(c, iid)
+            valid = []
+            for i in range(1, len(series["dates"])):
+                if series["segments"][i] == series["segments"][i-1] and series["returns"][i] == series["returns"][i]:
+                    valid.append((abs(float(series["returns"][i])), series["dates"][i].strftime("%Y-%m-%d"),
+                                  float(series["returns"][i]), int(series["segments"][i])))
+            valid.sort(reverse=True)
+            jumps[iid] = [{"date": d, "log_return": r, "abs_log_return": a, "continuity_segment": seg}
+                          for a, d, r, seg in valid[:20]]
+            summaries[iid] = {"present": True, "counts_by_status": counts,
+                              "first_usable": series["dates"][0].strftime("%Y-%m-%d") if len(series["dates"]) else None,
+                              "last_usable": series["dates"][-1].strftime("%Y-%m-%d") if len(series["dates"]) else None,
+                              "usable_n": int(len(series["dates"])),
+                              "instrument_metadata": instruments[iid]}
+    with closing(readonly(panel_path)) as c:
+        dm = metadata(c)
+        dates = c.execute("SELECT COUNT(*) n, MIN(decision_date) first_date, MAX(decision_date) last_date FROM decision_points").fetchone()
+    lineage = {
+        "processing_version_match": pm.get("processing_version") == dm.get("source_processing_version") == EXPECTED_VERSION,
+        "sample_upper_bound_match": pm.get("sample_upper_bound_inclusive") == dm.get("sample_upper_bound_inclusive"),
+        "inventory_fingerprint_match": pm.get("source_inventory_fingerprint") == dm.get("source_inventory_fingerprint"),
+    }
+    missing = [k for k, v in summaries.items() if not v.get("present") or v.get("usable_n", 0) == 0]
+    auto_pass = all(lineage.values()) and not missing
+    result = {
+        "gate_status": "REVIEW_REQUIRED" if auto_pass else "BLOCKED",
+        "automatic_checks_pass": auto_pass,
+        "human_vendor_roll_review_required": True,
+        "review_instruction": "Inspect the top absolute Brent/Copper returns against raw source payload and continuity-segment transitions. Only after resolving/accepting all candidate roll discontinuities, manually change gate_status to PASS. Do not edit prices or mask observations.",
+        "lineage": lineage, "missing_or_empty_instruments": missing,
+        "instruments": summaries, "largest_absolute_returns": jumps,
+        "decision_calendar": {"n": int(dates["n"]), "first": dates["first_date"], "last": dates["last_date"]},
+        "processed_metadata": pm, "panel_metadata": dm,
+    }
+    return result
+
+
+def main():
+    p=argparse.ArgumentParser(description="Focused Stage 2 Batch 2 data and vendor-roll review gate")
+    p.add_argument("--processed-db",type=Path,default=DEFAULT_PROCESSED)
+    p.add_argument("--decision-panel-db",type=Path,default=DEFAULT_PANEL)
+    p.add_argument("--json",type=Path,default=DEFAULT_JSON)
+    p.add_argument("--report",type=Path,default=DEFAULT_REPORT)
+    a=p.parse_args()
+    result=build(a.processed_db,a.decision_panel_db)
+    a.json.parent.mkdir(parents=True,exist_ok=True)
+    a.json.write_text(json.dumps(result,indent=2,default=str),encoding="utf-8")
+    lines=["# Stage 2 / Batch 2 — focused data gate","",
+           f"**Gate status: {result['gate_status']}**","",
+           "This gate reuses Stage 0. It does not repeat broad data-quality inventories and does not modify SQLite.",
+           "Automatic PASS only establishes lineage and instrument availability. Manual vendor-roll review remains mandatory before changing gate_status to PASS.","",
+           "## Lineage",""]
+    lines += [f"- {k}: {'OK' if v else 'MISMATCH'}" for k,v in result["lineage"].items()]
+    lines += ["","## Instrument coverage",""]
+    for iid, v in result["instruments"].items():
+        lines.append(f"- {iid}: present={v.get('present')}, usable_n={v.get('usable_n')}, dates={v.get('first_usable')}..{v.get('last_usable')}, statuses={v.get('counts_by_status')}")
+    lines += ["","## Largest absolute daily log returns","",
+              "These are review candidates, not automatically classified roll errors. Inspect the source payload and continuity segments before approval.",""]
+    for iid, values in result["largest_absolute_returns"].items():
+        lines.append(f"### {iid}")
+        for v in values:
+            lines.append(f"- {v['date']}: return={v['log_return']:.6g}, abs={v['abs_log_return']:.6g}, segment={v['continuity_segment']}")
+    lines += ["","## Decision calendar",
+              f"- n={result['decision_calendar']['n']}; {result['decision_calendar']['first']}..{result['decision_calendar']['last']}",
+              "","## Required human action",
+              "- Review every listed large Brent/Copper move against raw source payload and continuity segment transitions.",
+              "- If unresolved vendor-roll ambiguity remains, leave gate_status as REVIEW_REQUIRED or BLOCKED.",
+              "- Only after review, change gate_status to PASS in the JSON file. The experiment scripts refuse to run otherwise.",
+              ""]
+    a.report.parent.mkdir(parents=True,exist_ok=True)
+    a.report.write_text("\n".join(lines),encoding="utf-8")
+    print(f"Gate: {result['gate_status']}; report: {a.report}; approval JSON: {a.json}")
+
+
+if __name__=="__main__":
+    main()
