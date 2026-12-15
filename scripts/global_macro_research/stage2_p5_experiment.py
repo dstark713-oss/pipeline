@@ -26,6 +26,20 @@ ALPHA = 0.05
 EXPECTED_GATE_STATUS = "PASS"
 
 
+def json_safe(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {str(k): json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(v) for v in value]
+    if isinstance(value, np.generic):
+        return json_safe(value.item())
+    if isinstance(value, float) and not np.isfinite(value):
+        return None
+    if isinstance(value, pd.Timestamp):
+        return value.isoformat()
+    return value
+
+
 def load_inputs(processed_path: Path, panel_path: Path):
     with closing(readonly(processed_path)) as conn:
         pm = metadata(conn)
@@ -337,7 +351,7 @@ def main() -> None:
     metadata_out = {k: v for k, v in result.items() if k not in {"block_rows", "null_rows", "pairs"}}
     metadata_out["pair_verdicts"] = result["pairs"]
     (args.out_dir / "run_metadata.json").write_text(
-        json.dumps(metadata_out, indent=2, default=str), encoding="utf-8"
+        json.dumps(json_safe(metadata_out), indent=2, default=str, allow_nan=False), encoding="utf-8"
     )
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(render_report(result), encoding="utf-8")
