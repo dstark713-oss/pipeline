@@ -1894,3 +1894,26 @@ python -m scripts.global_macro_research.stage2_batch4_p4_experiment
 Outputs: локальные feature/target panel, OOS predictions, fold log, metrics, paired inference, annual/five-year diagnostics и run metadata под data/gm_dataset/stage2_batch4/p4/; компактный отчёт reports/stage2_batch4_p4_results.md.
 
 **Статус доказательств на момент commit:** runner, tests и docs committed; ассистент не запускал unit tests, пользовательские SQLite или OOS эксперимент. Результатов и вердикта P4 пока нет. Следующий шаг — пользовательский запуск тестов и runner; после него проверить report и diagnostics. Batch 5 не начинать до закрытия P4.
+
+
+## 2026-12-15 — P4 OOS result reviewed: KILLED
+
+Пользователь запустил frozen P4 experiment и committed report: [stage2_batch4_p4_results.md](reports/stage2_batch4_p4_results.md). Результат сверён с утверждёнными критериями; спецификация не менялась.
+
+Primary H5:
+- OOS N = 2,644.
+- Baseline MSE = 0.0002469286052.
+- Extended MSE = 0.0002483734355.
+- Relative OOS MSE reduction = -0.5851% (расширенная модель хуже baseline).
+- MDE 1% = FAIL.
+- Paired circular block-bootstrap 95% CI = [-4.830840548e-06, 3.405274251e-07].
+- One-sided p = 0.8435.
+- Вердикт: **KILLED**.
+
+Secondary H20: relative OOS MSE reduction +0.6963%, но H20 не может спасти не прошедший H5 primary. Пятилетние H5 интервалы: 2015–2019 -0.7896%; 2020–2024 -0.6870%; 2025–2029 +0.3862%. Положительный эффект в последнем отрезке не отменяет primary failure и не даёт основания для post-hoc поиска подвыборки.
+
+Вывод ограничен frozen specification: лагированный PIT residual IMOEX после учёта Brent и CNY/RUB не добавил полезной OOS информации о H5 RGBI сверх baseline. Это не опровергает все возможные нелинейные/режимные взаимодействия между этими рынками и не разрешает возобновлять P4 под другим названием без новой, отдельно согласованной гипотезы.
+
+P4 закрыт. Следующий исследовательский батч по очереди — P5. Отдельная авторская игрушка, если будет создана, не является частью Global Macro Research и не меняет очередь Stage 2.
+
+**Evidence provenance:** report committed by user in commit 361beb30f18da71f2724e5c1a6943029c643209f and reviewed by assistant. Local tests were not evidenced in the committed report; no claim that unit tests passed.
