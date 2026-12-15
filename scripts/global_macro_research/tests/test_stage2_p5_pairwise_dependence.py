@@ -7,7 +7,9 @@ from scripts.global_macro_research.stage2_p5_common import (
     BLOCK_SIZE, PAIRS, build_blocks, build_pair_intervals, fisher_z,
     holm_adjust, rowwise_corr, slope_with_intercept,
 )
-from scripts.global_macro_research.stage2_p5_experiment import circular_shift_null
+from scripts.global_macro_research.stage2_p5_experiment import (
+    circular_shift_null, holm_adjust as experiment_holm_adjust,
+)
 
 
 def make_interval_rows(n=240, segment=0, start="2020-01-01"):
@@ -107,6 +109,8 @@ class P5CommonTests(unittest.TestCase):
         self.assertTrue(np.isnan(out[1]))
 
     def test_holm_adjustment_is_monotone_and_keeps_family(self):
+        # Regression: the experiment module must expose the helper it calls in run().
+        self.assertIs(experiment_holm_adjust, holm_adjust)
         out = holm_adjust({"a": 0.001, "b": 0.02, "c": 1.0})
         self.assertAlmostEqual(out["a"], 0.003)
         self.assertAlmostEqual(out["b"], 0.04)
