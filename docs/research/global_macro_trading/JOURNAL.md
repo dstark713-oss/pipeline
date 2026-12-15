@@ -1690,3 +1690,8 @@ Batch 1 implementation preparation: added read-only narrow inventory script scri
 ### Batch 1 data gate output-path correction
 
 The gate emits a human-readable Markdown report, so its default output is `docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md`. The `data/` tree is reserved for machine-readable datasets and outputs. The script README and CURRENT_STATE point to this canonical location. The user's local gate report was reviewed in chat; no model fitting or hypothesis verdict was produced.
+
+
+## 2026-12-15 — Stage 2 Batch 1 data gate narrowed to avoid repeating Stage 0
+
+After review, the Batch 1 gate was refactored to reuse the closed Stage 0 data audit rather than repeat row-level processed-observation coverage and quality inventories. The focused script now checks only processed/panel lineage metadata, required decision-panel schema, matched decision-date availability for US13W/US5Y/US10Y against NASDAQ100/SP500/BTC H5/H20 targets, and explicit B1-B volatility-field availability. B1-A freshness cohorts at 1/3/7/14 calendar days are descriptive diagnostics only; no stale-age rule is selected. Counts are not OOS sample sizes. The canonical panel schema currently exposes no explicit source-volatility feature or future-variance target columns, so B1-B requires a separately specified and tested panel extension. Code and synthetic tests are committed; local tests and refreshed SQLite output remain pending user execution.
