@@ -59,25 +59,19 @@ class Stage2B1BVolatilityTransmissionTests(unittest.TestCase):
         dates = pd.bdate_range("2017-01-02", periods=1000)
         frames = []
         for source, recipient in PAIRS:
+            base = {
+                "source_id": source, "recipient_id": recipient,
+                "decision_date": dates,
+                "log_recipient_rv20": np.cos(np.arange(len(dates))/11),
+                "log_source_rv20": np.cos(np.arange(len(dates))/13),
+                "source_close_date": dates-pd.offsets.BDay(1),
+                "recipient_close_date": dates-pd.offsets.BDay(1),
+            }
             for horizon in (1, 5, 20):
-                frames.append(pd.DataFrame({
-                    "source_id": source, "recipient_id": recipient, "horizon": horizon,
-                    "decision_date": dates,
-                    "target_end_date": dates + pd.offsets.BDay(horizon),
-                    "target_h1": np.sin(np.arange(len(dates))/7),
-                    "target_h5": np.sin(np.arange(len(dates))/7),
-                    "target_h20": np.sin(np.arange(len(dates))/7),
-                    "log_recipient_rv20": np.cos(np.arange(len(dates))/11),
-                    "log_source_rv20": np.cos(np.arange(len(dates))/13),
-                    "source_close_date": dates-pd.offsets.BDay(1),
-                    "recipient_close_date": dates-pd.offsets.BDay(1),
-                    "target_start_date_h1": dates,
-                    "target_start_date_h5": dates,
-                    "target_start_date_h20": dates,
-                    "target_end_date_h1": dates+pd.offsets.BDay(1),
-                    "target_end_date_h5": dates+pd.offsets.BDay(5),
-                    "target_end_date_h20": dates+pd.offsets.BDay(20),
-                }))
+                base[f"target_h{horizon}"] = np.sin(np.arange(len(dates))/7)
+                base[f"target_start_date_h{horizon}"] = dates
+                base[f"target_end_date_h{horizon}"] = dates+pd.offsets.BDay(horizon)
+            frames.append(pd.DataFrame(base))
         panel = pd.concat(frames, ignore_index=True)
         predictions, folds = walk_forward(panel, min_train=756)
         self.assertFalse(predictions.empty)
@@ -85,6 +79,8 @@ class Stage2B1BVolatilityTransmissionTests(unittest.TestCase):
         fitted = folds.loc[folds.status.eq("FITTED")]
         for row in fitted.itertuples():
             self.assertLess(pd.Timestamp(row.train_max_target_end), pd.Timestamp(row.first_test_date))
+        self.assertEqual(predictions.groupby(["source_id", "recipient_id", "horizon"]).decision_date.nunique().min(),
+                         predictions.groupby(["source_id", "recipient_id", "horizon"]).size().min())
 
 
 if __name__ == "__main__":
