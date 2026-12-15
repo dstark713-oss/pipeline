@@ -38,7 +38,7 @@
 10. ALLOCATION
     Portfolio weights, cash reserve, futures exposure, conditions and invalidation
         ↓
-    Repeat daily
+    Daily lightweight control; run the full cycle only on a substantive trigger
 ```
 
 ## Этапы и обязательные правила
@@ -213,3 +213,18 @@ PM не выдаёт итоговый allocation как black box. В ежедн
 ## Методологическое уточнение — compilation как интеграция evidence (2026-12-16)
 
 Этот раздел уточняет и имеет приоритет над любыми более ранними формулировками, которые можно было прочитать как dual-selector intersection, rank-sum или запрет учитывать фундамент/макро в сравнении допущенных кандидатов. Пересечение RS/Ridge не является правилом отбора. Полный текст обязательной логики находится в разделе 8 выше.
+
+
+## Governance update — daily gate, benchmark attribution and audit cadence (2026-12-16)
+
+This section is governed by and subordinate to `PORTFOLIO_AGENT_GOVERNANCE.md`, which is the canonical detailed specification. It supersedes any earlier interpretation that the full ten-stage PM cycle must be executed mechanically every day.
+
+Daily check is limited to: (A) refresh and compare quantitative signals; (B) check material changes in the information background; (C) check portfolio composition and known exposure changes. If none changed materially, record a short control result and do not run the full cycle. A substantive change in quant output, material new information, or portfolio composition triggers the full ten-stage cycle. A timestamp refresh with unchanged signal content is not itself a trigger. The quant union remains fully covered on every full run.
+
+Benchmark attribution uses a permanent 50/50 SBMX/SBMM reference mix. The ratio is a fixed methodology constant and must not be tuned or changed with the regime. The original Reward against the maximum of SBMX and SBMM remains the mandate hurdle. Apply the decomposition and residual rules in `PORTFOLIO_AGENT_GOVERNANCE.md`.
+
+Risk reporting uses the Empirical → Scenario → Tail bound hierarchy. Dynamic modeled-MDD targeting remains bounded by −15% in the extreme negative regime and −30% in the extreme positive regime; −15% is not a fixed cap.
+
+A full meta-audit, including historical review and independent audits by at least two external LLMs, is scheduled every 12 weeks. Run an additional audit only after a material architecture change, persistent process/decision degradation or a serious defect.
+
+Before every full report, complete and summarize the self-audit. Do not reveal hidden internal model reasoning; do provide the complete verifiable rationale and evidence. Do not disclose API/chat/Codex/MCP/GitHub or other engineering interaction details.
