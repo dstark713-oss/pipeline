@@ -35,7 +35,17 @@ class Batch2CommonTests(unittest.TestCase):
         s=self.series(["2020-01-01","2020-01-02","2020-01-03","2020-01-04"],[100,101,103,106])
         value,end=forward_target(s,"2020-01-02",2)
         self.assertEqual(end,"2020-01-04")
+        # H2 contains Jan 3 and Jan 4 returns; Jan 2 is already known.
         self.assertAlmostEqual(value,np.log(106/101))
+        one_day_value,one_day_end=forward_target(s,"2020-01-02",1)
+        self.assertEqual(one_day_end,"2020-01-03")
+        self.assertAlmostEqual(one_day_value,np.log(103/101))
+
+    def test_forward_target_rejects_missing_future_observation(self):
+        s=self.series(["2020-01-01","2020-01-02","2020-01-04"],[100,101,106])
+        value,end=forward_target(s,"2020-01-02",2)
+        self.assertTrue(np.isnan(value))
+        self.assertIsNone(end)
 
     def test_forward_target_rejects_continuity_break(self):
         s=self.series(["2020-01-01","2020-01-02","2020-01-03"],[100,101,103],[1,1,2])
