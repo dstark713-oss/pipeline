@@ -54,8 +54,32 @@ def vol(s,d,w):
     if j<0 or not np.all(s["segments"][j:i+1]==s["segments"][i]): return np.nan
     return float(np.std(np.diff(np.log(s["close"][j:i+1])),ddof=1))
 
+def build_corr_cache(a,b):
+    # Build exact shared intervals once. Prefix sums make each rolling
+    # correlation O(log N) rather than intersecting/sorting dictionaries per date.
+    keys=sorted(a["intervals"].keys() & b["intervals"].keys())
+    if not keys:
+        return {"ends":np.asarray([],dtype="datetime64[ns]"),"prefix":None}
+    x=np.asarray([a["intervals"][k] for k in keys],dtype=float)
+    y=np.asarray([b["intervals"][k] for k in keys],dtype=float)
+    z=np.column_stack((x,y,x*x,y*y,x*y))
+    prefix=np.vstack((np.zeros(5),np.cumsum(z,axis=0)))
+    return {"ends":np.asarray([k[1] for k in keys],dtype="datetime64[ns]"),"prefix":prefix}
+
+def corr_from_cache(cache,d,w):
+    ends=cache["ends"]; prefix=cache["prefix"]
+    if prefix is None: return np.nan
+    stop=int(np.searchsorted(ends,np.datetime64(d),side="left"))
+    start=stop-w
+    if start<0: return np.nan
+    n=float(w); sx,sy,sxx,syy,sxy=prefix[stop]-prefix[start]
+    vx=sxx-sx*sx/n; vy=syy-sy*sy/n
+    if vx<=EPS or vy<=EPS: return np.nan
+    cov=sxy-sx*sy/n
+    return float(np.clip(cov/np.sqrt(vx*vy),-1.0,1.0))
+
 def exact_corr(a,b,d,w):
-    # Match exact (start,end) intervals, not merely observation-date labels.
+    # Compatibility/reference implementation used by unit tests.
     keys=a["intervals"].keys() & b["intervals"].keys()
     common=sorted((k,a["intervals"][k],b["intervals"][k]) for k in keys if k[1]<d)
     if len(common)<w: return np.nan
@@ -72,6 +96,7 @@ def build_features(series,decision_dates):
     names=core+corr+rel; rows=[]
     rejected={"stale_or_missing":0,"insufficient_history_or_continuity":0,"incomplete_exact_interval_features":0}
     alias_to_id={v:k for k,v in INSTRUMENTS.items()}
+    corr_cache={(a,b):build_corr_cache(series[alias_to_id[a]],series[alias_to_id[b]]) for a,b in pairs}
     for raw in decision_dates:
         d=pd.Timestamp(raw); r={"decision_date":d}; ok=True
         for iid,a in INSTRUMENTS.items():
@@ -85,7 +110,7 @@ def build_features(series,decision_dates):
             rejected["insufficient_history_or_continuity"]+=1; continue
         for a,b in pairs:
             for w in CORR_WINDOWS:
-                r[f"corr_{a.lower()}_{b.lower()}_{w}"]=exact_corr(series[alias_to_id[a]],series[alias_to_id[b]],d,w)
+                r[f"corr_{a.lower()}_{b.lower()}_{w}"]=corr_from_cache(corr_cache[(a,b)],d,w)
         for a,b in REL_PAIRS: r[f"rel_mom20_{a.lower()}_minus_{b.lower()}"]=r[f"{a.lower()}_mom_20"]-r[f"{b.lower()}_mom_20"]
         if not all(np.isfinite(r.get(n,np.nan)) for n in names):
             rejected["incomplete_exact_interval_features"]+=1; continue
@@ -93,6 +118,7 @@ def build_features(series,decision_dates):
     panel=pd.DataFrame(rows).sort_values("decision_date").reset_index(drop=True)
     if panel.empty: raise RuntimeError("No complete feature rows; inspect coverage and exact interval overlap.")
     return panel,{"feature_rows_n":len(panel),"rejected_decisions":rejected,"core_features":core,"intermarket_features":names,
+      "core_feature_count":len(core),"intermarket_feature_count":len(names),
       "feature_rules":{"momentum":"Cumulative log return over 5/20 usable observations, prior to decision.",
       "volatility":"Sample standard deviation of one-step log returns over 20/60 usable observations, prior to decision.",
       "correlations":"20/60 rolling Pearson correlations over exact shared (start_date,end_date) return intervals.",
@@ -110,9 +136,10 @@ def fb(lb,pi,A):
     ll=float(logsumexp(alpha[-1])); beta=np.zeros((n,k))
     for t in range(n-2,-1,-1): beta[t]=logsumexp(la+lb[t+1][None,:]+beta[t+1][None,:],axis=1)
     gl=alpha+beta; gl-=logsumexp(gl,axis=1,keepdims=True); gamma=np.exp(gl)
-    xis=np.zeros((k,k))
-    for t in range(n-1):
-        q=alpha[t][:,None]+la+lb[t+1][None,:]+beta[t+1][None,:]; q-=logsumexp(q); xis+=np.exp(q)
+    # Vectorized expected transition counts; avoids a Python loop over T.
+    q=(alpha[:-1,:,None]+la[None,:,:]+lb[1:,None,:]+beta[1:,None,:])
+    q-=logsumexp(q,axis=(1,2),keepdims=True)
+    xis=np.exp(q).sum(axis=0)
     return gamma,xis,ll
 
 def fit_hmm(x,k,seed):
