@@ -1,5 +1,8 @@
 # Stage 5 — согласованный план дальнейшей исследовательской работы
 
+> **Актуальный статус на 2026-12-15 (заменяет устаревшие статусы ниже в исторических записях):** Stage 1 закрыт по проверенным гипотезам. Два вердикта: **SURVIVED** и **KILLED**. Выжили четыре: H3-A Logistic Regression, H3-B EWMA(0.94), H1 pooled inter-class RS20/H20 и H1 rates_fx RS20/H20. Убиты остальные проверенные гипотезы: pooled GARCH, HAR-RV, pooled ML LogReg/Ridge, intra-class RS equities/crypto/commodities, C1 в тестированной линейной спецификации и H4 CNY/RUB Momentum/LinReg/conditional-dependence/ARIMA. Следующий активный этап — **Stage 2: экономические межрыночные связи и состояния**, начиная с пользовательской H5. Для rates_fx остаётся простое правило RS20; ML-слой не разрабатывается.
+
+
 **Дата фиксации:** 2026-12-10; уточнение C1 зафиксировано 2026-12-12  
 **Статус:** Stage 0 закрыт 2026-12-11; Stage 1 продолжается. H3-A/H3-B, C1 и H4-A/H4-A2 закрыты. H4-A не прошла в проверенных Momentum-20 и LinReg slope-60 спецификациях; H4-A2 не получила устойчивого подтверждения по conditional sign-randomization sensitivity. CNY/RUB ветка закрыта как dead. Следующий активный дизайн — пользовательская H1 Relative Strength.  
 **Текущая точка:** H3-A — Conditionally Survived; H3-B: pooled GARCH не поддержан как универсальная спецификация, HAR-RV убит по preregistered direct comparison с EWMA; EWMA сохранён как рабочий estimator/benchmark.
@@ -99,7 +102,7 @@ Selector и Sizing тестируются отдельно и в составе 
 
 ## Текущая точка остановки
 
-Stage 0 закрыт. H3-A завершена: Conditionally Survived. H3-B завершена и reviewed по пользовательскому отчёту; EWMA оставлен рабочим estimator/benchmark, не валидированным sizing/risk-модулем. C1 закрыта 2026-12-14 как Not Survived under tested linear incremental-prediction specification. H4-A CNY/RUB trend baseline завершена и reviewed: Momentum-20 и LinReg slope-60 проверены отдельно; обе спецификации не прошли primary H20 критерии против zero и expanding-mean baselines. Отчёт user-run, но machine-readable CSV/metadata не запушены, unit-test pass не подтверждён. Чистая автокорреляция доходностей CNY/RUB рассматривается как отдельный диагностический кандидат, дизайн не утверждён. H4-B conditional alpha-information test (path quality, volatility regime and possible interactions) remains a later separate gate and is not implemented. High volatility during a clean positive trend is a hypothesis to test, not an assumed finding; this is not a risk-management module.
+Stage 0, Stage 4 EDA и Stage 1 по проверенным гипотезам закрыты. Четыре выжившие гипотезы: H3-A Logistic Regression, H3-B EWMA(0.94), H1 pooled inter-class RS20/H20 и H1 rates_fx RS20/H20. Остальные проверенные гипотезы убиты. Следующая работа — Stage 2, начиная с пользовательской H5: экономически обоснованные межрыночные отношения. Не возвращаться к закрытым веткам без выявленной конкретной методологической ошибки и отдельного решения.
 
 
 ## 2026-12-12 — Уточнение реализуемости Claude C1
