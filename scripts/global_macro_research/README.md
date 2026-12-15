@@ -5,7 +5,7 @@ Run from the repository root:
     python -m unittest scripts.global_macro_research.tests.test_stage2_batch1_data_gate -v
     python -m scripts.global_macro_research.stage2_batch1_data_gate
 
-The read-only inventory checks only US13W/US5Y/US10Y and NASDAQ100/S&P500/BTC/ETH coverage in the processed database and canonical decision panel. It writes the human-readable report to `docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md`. The `data/` directory remains reserved for machine-readable datasets and outputs. It does not train models or modify the SQLite inputs.
+The focused read-only gate reuses the closed Stage 0 source-data audit and does not repeat broad observation coverage/quality inventories. It checks processed/panel lineage metadata, the Batch 1-specific decision-panel schema, matched decision-date availability for US13W/US5Y/US10Y against NASDAQ100/S&P500/BTC H5/H20 targets under descriptive 1/3/7/14-day age cohorts, and whether explicit source-volatility features/future-variance targets exist for B1-B. Age cohorts are diagnostic only and do not approve a stale-feature threshold. It writes the human-readable report to `docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md`. The `data/` directory remains reserved for machine-readable datasets and outputs. It does not train models or modify the SQLite inputs.
 
 # Global Macro research scripts
 
