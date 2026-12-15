@@ -83,18 +83,14 @@ KILLED, если внешний volatility block не улучшает OOS loss/
 
 Скрипт читает обе SQLite базы в read-only режиме. Широкий аудит покрытия/качества исходных наблюдений повторно не выполняется: он закрыт на Stage 0. Gate проверяет только lineage metadata, нужные поля decision panel, matched dates для US13W/US5Y/US10Y × NASDAQ100/S&P500/BTC на H5/H20 и наличие полей для B1-B. Для B1-A выводятся диагностические age cohorts 1/3/7/14 дней без выбора порога свежести. Для B1-B проверяется наличие явных source-volatility features и future-variance targets; если их нет, это фиксируется как блокер отдельного расширения panel. Отчёт сохраняется в docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md. Базы не меняются.
 
-## Общий data gate до реализации
+## Узкий data gate до реализации
 
-Для обеих гипотез пользователь/исследовательский процесс должен подтвердить на локальном dataset:
+Stage 0 уже закрыл общий аудит качества, покрытия, timestamp/continuity и исходных наблюдений. Не повторять эти проверки на Stage 2. Для Batch 1 остаются только:
 
-1. точное имя и версию источника каждого ряда;
-2. фактические observation dates, timestamp/timezone и PIT availability;
-3. coverage по каждому target и горизонту;
-4. пропуски, stale observations и continuity breaks;
-5. доступность истории, достаточной для walk-forward и purge;
-6. совпадение decision dates и возможность matched OOS comparison.
-
-Не запускать полный аудит базы. Проверить только конкретные ряды и поля, необходимые Batch 1.
+1. Сверить lineage metadata processed DB и decision panel.
+2. Проверить наличие специфических decision-panel полей для rate features и H5/H20 return targets.
+3. Посчитать matched decision dates для B1-A по каждому rate marker, target и горизонту; вывести возрастные когорты 1/3/7/14 дней как диагностику, не выбирая порог свежести.
+4. Проверить, существуют ли в canonical panel явные source-volatility features и future-variance targets для B1-B. Если нет, отдельно спроектировать минимальное расширение panel.
 
 ## Что должно быть зафиксировано в frozen design после data gate
 
@@ -107,17 +103,14 @@ KILLED, если внешний volatility block не улучшает OOS loss/
 - coverage/stability criteria;
 - все исключения и expected output schema.
 
-До утверждения этих пунктов код не реализовывать. После утверждения — отдельные scripts/tests/reports; результаты локального запуска фиксируются пользователем, ассистент проверяет committed artifacts и не заявляет о локальном запуске самостоятельно.
+До утверждения этих пунктов не реализовывать модельный/экспериментальный код. После утверждения — отдельные scripts/tests/reports; результаты локального запуска фиксируются пользователем, ассистент проверяет committed artifacts и не заявляет о локальном запуске самостоятельно.
 
 
 ## Data availability gate — reviewed (2026-12-15)
 
 Report: [stage2_batch1_data_gate.md](stage2_batch1_data_gate.md).
 
-- Processed database and decision panel metadata match: processing version `2026-12-14-mox-working-saturday-v5`, sample upper bound `2026-12-01`, identical source inventory fingerprint.
-- US13W, US5Y and US10Y are all present from 1990-01-02 through 2026-12-01. Their processed observation counts are 9,297 each; usable counts are 9,257 / 9,266 / 9,266 respectively.
-- Decision-panel rate features are classified `DATE_BASED_APPROXIMATION`, not verified publication-time PIT. Each marker has roughly 9.2k fresh previous-calendar-day rows and roughly 4.2k stale-as-of rows. Maximum observed feature age is 14 days for US13W and 7 days for US5Y/US10Y. These statuses must be handled explicitly in the frozen design; do not silently treat stale observations as fresh.
-- NASDAQ100 and SP500 have 13,475 valid H5 and 13,454 valid H20 target rows each. BTC has 4,454 H5 / 4,439 H20; ETH has 3,305 H5 / 3,290 H20. The large `NO_PRIOR_ANCHOR` counts for crypto reflect pre-inception decision-calendar dates, not missing crypto history after launch.
-- These are marginal counts, not matched feature/target OOS counts. The common eligible dates must still be computed under the frozen PIT/staleness rule.
-- This gate does not inventory B1-B source volatility features or future variance targets. B1-B remains blocked on a separate narrow availability check for those fields.
-- No hypothesis verdict is assigned by this inventory. B1-A/B1-B experiment specifications are not yet frozen.
+- The earlier broad inventory is superseded by the focused gate implementation. Regenerate `stage2_batch1_data_gate.md` before using any counts for Batch 1 decisions.
+- The focused gate computes matched decision-date availability for B1-A under descriptive age caps; these are not matched OOS sample sizes and do not select a freshness rule.
+- B1-B is currently blocked because the canonical decision-panel schema exposes no explicit source-volatility feature columns or future-variance target columns. A minimal panel extension must be designed and tested.
+- No hypothesis verdict is assigned by this availability gate. B1-A/B1-B experiment specifications are not yet frozen.
