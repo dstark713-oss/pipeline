@@ -75,12 +75,17 @@ def validate_gate(gate_path: Path, processed_meta: dict, panel_meta: dict) -> di
         )
     if gate.get("required_instruments") != list(REQUIRED):
         raise RuntimeError("P4 Data Gate instrument universe differs from frozen scope.")
-    if gate.get("processed_metadata", {}).get("source_inventory_fingerprint") != processed_meta.get("source_inventory_fingerprint"):
-        raise RuntimeError("P4 Data Gate fingerprint differs from current processed database.")
-    if gate.get("decision_panel_metadata", {}).get("source_inventory_fingerprint") != panel_meta.get("source_inventory_fingerprint"):
-        raise RuntimeError("P4 Data Gate fingerprint differs from current decision panel.")
-    if gate.get("automatic_checks") and not all(gate["automatic_checks"].values()):
-        raise RuntimeError("P4 Data Gate has failed automatic checks; refusing experiment.")
+    gate_pm = gate.get("processed_metadata", {})
+    gate_dm = gate.get("decision_panel_metadata", {})
+    for key in ("processing_version", "sample_upper_bound_inclusive", "source_inventory_fingerprint"):
+        if gate_pm.get(key) != processed_meta.get(key):
+            raise RuntimeError(f"P4 Data Gate processed lineage differs from current database: {key}.")
+    for key in ("source_processing_version", "sample_upper_bound_inclusive", "source_inventory_fingerprint"):
+        if gate_dm.get(key) != panel_meta.get(key):
+            raise RuntimeError(f"P4 Data Gate decision-panel lineage differs from current database: {key}.")
+    checks = gate.get("automatic_checks")
+    if not isinstance(checks, dict) or not checks or not all(checks.values()):
+        raise RuntimeError("P4 Data Gate automatic checks are missing or failed; refusing experiment.")
     return gate
 
 
@@ -352,7 +357,10 @@ def verdict(metrics: pd.DataFrame, inference: pd.DataFrame,
     if primary.empty or infer.empty:
         return "NO_VERDICT"
     m, i = primary.iloc[0], infer.iloc[0]
-    if not np.isfinite(i["p_one_sided"]) or not np.isfinite(i["ci95_low"]):
+    if (not np.isfinite(m["relative_mse_reduction"])
+            or not np.isfinite(i["p_one_sided"])
+            or not np.isfinite(i["ci95_low"])
+            or int(m["oos_n"]) < 2):
         return "NO_VERDICT"
     if m["relative_mse_reduction"] < MDE or i["p_one_sided"] >= 0.05:
         return "KILLED"
