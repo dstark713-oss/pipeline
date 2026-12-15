@@ -33,7 +33,7 @@ def make_databases(root: Path, omit_instrument: str | None = None):
             conn.execute("INSERT INTO instruments VALUES (?)", (iid,))
             rows = []
             price = 100.0
-            rng = np.random.default_rng(abs(hash(iid)) % (2**32))
+            rng = np.random.default_rng(sum(ord(ch) for ch in iid))
             returns = rng.normal(0.0002, 0.01, len(dates) - 1)
             closes = [price]
             for value in returns:
