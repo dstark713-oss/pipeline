@@ -210,6 +210,8 @@ def run(processed_path: Path = DEFAULT_PROCESSED,
         panel_path: Path = DEFAULT_PANEL,
         gate_path: Path = DEFAULT_GATE,
         repetitions: int = SHIFT_REPS) -> dict[str, Any]:
+    if repetitions != SHIFT_REPS:
+        raise ValueError(f"Frozen design requires exactly {SHIFT_REPS} circular shifts.")
     processed_meta, panel_meta, series, decisions = load_inputs(processed_path, panel_path)
     gate = validate_gate(gate_path, processed_meta, panel_meta)
 
