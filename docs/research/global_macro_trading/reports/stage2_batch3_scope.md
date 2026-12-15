@@ -1,7 +1,7 @@
 # Stage 2 — Batch 3 scope: relative reaction speed
 
 **Дата:** 2026-12-15  
-**Статус:** APPROVED / FROZEN — 2026-12-15. Реализация закоммичена; локальные тесты и data gate ещё не запускались.  
+**Статус:** APPROVED / FROZEN — 2026-12-15. Реализация закоммичена; пользовательский Data Gate = PASS, эксперимент user-run, отчёт проверен 2026-12-15. Все три P3 отношения получили **KILLED**.  
 **Parent:** Stage 2 / P3 — относительная скорость реакции глобальных активов.
 
 ## 1. Исследовательский вопрос
@@ -125,7 +125,7 @@ Forward target начинается с первого target return strictly aft
 5. Run primary OOS family and joint Holm finalize.
 6. Publish per-relation results and consolidated Batch 3 report.
 
-No local test, data gate or model run has been executed by this specification commit.
+At the time this scope was frozen, no local test, data gate or model run had yet been executed. This statement is historical and is superseded by the completed user-run and reviewed result recorded in `reports/stage2_batch3_data_gate.md` and `reports/stage2_batch3_results.md`.
 
 
 ## Implementation handoff
@@ -135,4 +135,4 @@ Focused readiness gate: `scripts.global_macro_research.stage2_batch3_data_gate`.
 Unit tests: `scripts.global_macro_research.tests.test_stage2_batch3_relative_reaction`.
 Run instructions: `scripts/global_macro_research/stage2_batch3_README.md`.
 
-The implementation is committed but not runtime-verified by the assistant. The user must run unit tests, then inspect the focused Data Gate report; experiment execution is permitted only after gate PASS.
+The implementation and focused tests are committed. The user subsequently ran the Data Gate (PASS) and experiment; the committed results report was reviewed. The assistant did not independently execute local tests or SQLite runs. Do not rerun this closed batch or treat the report as assistant-executed.

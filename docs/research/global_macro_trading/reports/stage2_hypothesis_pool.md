@@ -1,7 +1,7 @@
 # Stage 2 — итоговый пул гипотез и приоритеты
 
 **Дата:** 2026-12-15  
-**Статус:** пул согласован пользователем; гипотезы не проверены.  
+**Статус:** пул и очередность согласованы пользователем. Batch 1–3 завершены и KILLED по всем зарегистрированным отношениям; P4 — следующий этап, design proposal pending approval; P5 — будущий батч после P4.  
 **Назначение:** отбирать исследования по ожидаемой полезности для Global Macro Tool, а не по доступности данных или любопытству к рыночным рядам.
 
 ## Обязательное поле: EXPECTED_TOOL_CONTRIBUTION
@@ -15,6 +15,20 @@
 - как будет проверяться incremental contribution.
 
 Если ожидаемый вклад в Tool нельзя сформулировать конкретно, гипотеза не включается в очередь реализации. Статистическая связь, интересная интерпретация или доступный ряд сами по себе не являются достаточной причиной исследования.
+
+## Статус исполнения очереди
+
+| Batch | Гипотеза | Результат |
+|---|---|---|
+| 1 / P1.1 | US rates → NASDAQ / S&P 500 / BTC | **KILLED** по всем трём H5 targets |
+| 1 / P1.2 | Cross-market volatility transmission | **KILLED** по всем трём H5 relations |
+| 2 / P2.1 | Brent shock type / Copper confirmation | **KILLED**: IMOEX и CNYRUB_TOM |
+| 2 / P2.2 | Brent × CNY/RUB → IMOEX | **KILLED** |
+| 3 / P3 | Relative reaction speed | **KILLED**: NASDAQ→S&P500, BTC→S&P500, ETH→BTC |
+| 4 / P4 | IMOEX residual component → RGBI | **PROPOSED**: design approval pending |
+| 5 / P5 | Classic economically motivated correlation pairs | Queued after Batch 4; not designed/frozen |
+
+Detailed evidence remains in the per-batch reports. KILLED applies to the tested frozen specifications, not to every conceivable economic relationship.
 
 ## Приоритетный пул
 
@@ -58,6 +72,8 @@
 Условие: повышенная амплитуда реакции не считается опережением. Требуется incremental predictive information для будущего движения ведомого актива сверх его собственной истории. Это не повтор C1 по одному лишь внешнему сходству межрыночных рядов.
 
 ### P4. Российская остаточная компонента и RGBI
+
+**Следующий батч.** Предварительное design proposal: [stage2_p4_design_proposal.md](stage2_p4_design_proposal.md). Оно не является frozen design и не разрешает реализацию.
 
 Сначала объяснить IMOEX через заранее определённые внешние факторы, затем проверить, несёт ли остаточная компонента IMOEX дополнительную информацию о будущей динамике RGBI. Остаток не называется «ДКП»: он может содержать множество внутренних факторов.
 

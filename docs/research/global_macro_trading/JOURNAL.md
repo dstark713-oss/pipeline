@@ -1791,3 +1791,30 @@ No local tests or SQLite runs have been executed by the assistant. Commit presen
 - tests/test_stage2_batch2_common.py — тесты common calendar, continuity, forward target, OLS и bootstrap gaps.
 
 Эксперименты блокируются, пока data gate JSON не будет вручную переведён в PASS после проверки vendor-roll review. Локальные unit tests, SQLite gate и модели не запускались ассистентом; коммиты не являются runtime verification.
+
+
+## 2026-12-15 — Stage 2 Batch 3 closed; all P3 relations KILLED
+
+Пользователь запустил frozen Batch 3 после прохождения focused Data Gate (PASS). Отчёт `reports/stage2_batch3_results.md` проверен по committed artifact; ассистент не запускал локальные тесты, SQLite или модели самостоятельно.
+
+H5 confirmatory family (joint Holm FWER 5%, MDE 1% relative OOS MSE reduction):
+- P3-A NASDAQ100→S&P500: OOS N=12,421; relative MSE reduction −0.171%; raw p=0.9567; Holm p=1.0000 — **KILLED**.
+- P3-B BTC→S&P500: OOS N=3,577; relative MSE reduction +0.462%; raw p=0.2467; Holm p=0.7401 — **KILLED**.
+- P3-C ETH→BTC: OOS N=2,523; relative MSE reduction −0.055%; raw p=0.5556; Holm p=1.0000 — **KILLED**.
+
+Все три отношения не достигли MDE 1% и не прошли adjusted inference. H20 secondary также не спасает primary: relative MSE reductions −0.211%, +0.839% и +0.691% соответственно. Temporal diagnostics сохранены в отчёте; ни одна ветка не проходит до Selector. Перебор лагов, окон, моделей и новых пар для спасения этих результатов запрещён.
+
+Implementation/runtime history:
+- Исправлено чтение fingerprint из `gate.processing_metadata.source_inventory_fingerprint` (commit `a9fd28e`).
+- Исправлено форматирование процентов в report writer (commit `6f46022`).
+- Пользователь сообщил о завершении run и push; итоговый отчёт проверен на `main`.
+
+## 2026-12-15 — Repository state synchronization
+
+Проведена синхронизация оперативных документов после Batch 3:
+- обновлены корневой README, Global Macro README, workflow, Stage 2 hypothesis pool и Research Agent checkpoint;
+- исторические run-инструкции Batch 3 сохранены, но помечены как уже выполненные;
+- устранена буквальная последовательность `\\n` в PowerShell code block Batch 3 README;
+- добавлено отдельное P4 design proposal со статусом PROPOSED; реализация остаётся заблокированной до явного согласования.
+
+Исторические frozen designs, отчёты и отрицательные результаты не удалялись. Очистка выполнена через консолидацию дублирующих оперативных статусов, а не уничтожение исследовательской истории.

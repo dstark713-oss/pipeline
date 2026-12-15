@@ -6,16 +6,13 @@
 
 - **Stage 0 / data foundation:** закрыт.
 - **Stage 4 EDA:** закрыта.
-- **Stage 1:** закрыт по проверенным гипотезам. Два вердикта: **SURVIVED** и **KILLED**.
-- **SURVIVED (4):**
-  1. H3-A Logistic Regression — классификация состояния волатильности.
-  2. H3-B EWMA(0.94) — оценка непрерывной волатильности.
-  3. H1 pooled inter-class RS20 / H20.
-  4. H1 rates_fx RS20 / H20 — простое правило выбора RGBI vs CNY/RUB.
-- **KILLED:** pooled GARCH, HAR-RV, pooled ML LogReg/Ridge, intra-class RS equities/crypto/commodities, C1 в проверенной линейной спецификации, H4 CNY/RUB Momentum/LinReg/conditional-dependence/ARIMA.
-- **Следующий этап:** Stage 2 — экономические межрыночные связи и состояния. Начинаем с пользовательской H5: заранее обоснованные экономические отношения между рынками.
-- Для rates_fx ML-слой не разрабатываем: оставляем простое правило RS20.
-- Selector и Sizing & Portfolio остаются последующими этапами; четыре выжившие гипотезы ещё не интегрированы в end-to-end инструмент.
+- **Stage 1:** закрыт по проверенным гипотезам. **SURVIVED (4):** H3-A Logistic Regression; H3-B EWMA(0.94); H1 pooled inter-class RS20/H20; H1 rates_fx RS20/H20. Остальные проверенные Stage 1 гипотезы — **KILLED**.
+- **Stage 2 / Batch 1:** обе ветви KILLED: P1.1 US rates → NASDAQ/S&P500/BTC; P1.2 cross-market volatility transmission.
+- **Stage 2 / Batch 2:** все три confirmatory H5 отношения KILLED: P2.1 → IMOEX; P2.1 → CNYRUB_TOM; P2.2 → IMOEX.
+- **Stage 2 / Batch 3:** все три P3 отношения KILLED: NASDAQ→S&P500; BTC→S&P500; ETH→BTC. Отчёт user-run и reviewed.
+- **Следующий шаг:** Batch 4 / P4 — остаточная компонента IMOEX и её возможная дополнительная информация о будущей динамике RGBI. Пока только design proposal, не frozen и не разрешён к реализации.
+- **Batch 5 / P5:** заранее выбранные корреляционные пары остаются в очереди после Batch 4; не запускать раньше.
+- Selector и Sizing & Portfolio не реализуются на основании отдельных выживших гипотез без отдельного интеграционного этапа.
 
 ## Каноническая навигация
 

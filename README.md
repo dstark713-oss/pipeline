@@ -33,14 +33,9 @@ The agent names above describe distinct responsibilities, not a claim that every
 
 The primary active research program is the **Global Macro Tool**. Its first-cycle panel contains 10 tradable research instruments (IMOEX, RGBI, CNY/RUB, S&P 500, Nasdaq 100, BTC, ETH, Brent, Gold and Copper), five non-tradable context markers (VIX, DXY, US10Y, US5Y and US13W), and two volume-only MOEX proxies (CNYRUBF and IMOEXF).
 
-The data/processing/decision-panel stages, descriptive EDA and common Stage 0 protocol are closed. Stage 1 hypothesis testing is active. Current findings and next actions are maintained in the [Research Agent checkpoint](llm_memory/research_agent/CURRENT_STATE.md), not duplicated here.
+The data foundation and EDA are closed. Stage 1 is closed for the tested hypotheses. Stage 2 has completed Batches 1–3; every registered relation in those batches was **KILLED** under its frozen specification. The next queued work is P4 (IMOEX residual component → RGBI), currently at design-proposal stage. The [Research Agent checkpoint](llm_memory/research_agent/CURRENT_STATE.md) is the canonical operational status.
 
-The latest pooled inter-class simple Relative Strength run found:
-- H5: failed its predeclared primary statistical gate.
-- H20: passed all three registered statistical metrics after Holm correction.
-- Decision: continue the pooled RS20 research line on H20; do not claim H5 survival, an untouched holdout, a portfolio backtest or executable trading edge.
-
-See the [H1 pooled RS report](docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_report.md) and its [frozen design](docs/research/global_macro_trading/reports/stage1_h1_relative_strength_design.md).
+Historical Stage 1 evidence remains available in the [H1 pooled RS report](docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_report.md) and its [frozen design](docs/research/global_macro_trading/reports/stage1_h1_relative_strength_design.md). Its H20 survival is a ranking result, not a portfolio backtest or executable trading edge.
 
 ## Repository map
 

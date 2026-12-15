@@ -1,6 +1,6 @@
 # Workflow исследовательского цикла
-**Текущая позиция (2026-12-15):** Stage 0 и Stage 4 EDA закрыты; Stage 1 закрыт по проверенным гипотезам. Выжили четыре: H3-A Logistic Regression, H3-B EWMA(0.94), H1 pooled RS20/H20 и H1 rates_fx RS20/H20. Остальные проверенные гипотезы убиты. Следующий этап — Stage 2, экономические межрыночные связи, начиная с H5. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [Stage 0 protocol](STAGE_0_RESEARCH_PROTOCOL.md), [H3 design](reports/eda/stage1_h3_volatility_design.md) и [module README](../../../scripts/global_macro_research/volatility/README.md).
 
+**Текущая позиция (2026-12-15):** Stage 0 и Stage 4 EDA закрыты; Stage 1 закрыт по проверенным гипотезам (4 SURVIVED). Stage 2 Batch 1, Batch 2 и Batch 3 завершены; все проверенные отношения этих батчей получили **KILLED** по frozen-критериям. Следующая очередь — Batch 4 / P4: IMOEX residual component → RGBI. Сейчас готовится design proposal; реализация не разрешена до согласования. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [пул Stage 2](reports/stage2_hypothesis_pool.md) и [предложение P4](reports/stage2_p4_design_proposal.md).
 
 ```mermaid
 flowchart TD
