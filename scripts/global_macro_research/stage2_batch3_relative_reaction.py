@@ -268,8 +268,14 @@ def run_relation(relation, processed, decision_panel, output_root, report_root, 
     if gate.get("gate_status")!="PASS":
         raise RuntimeError(f"Batch 3 gate is not PASS: {gate.get('gate_status')}")
     panel, meta, decisions = build_panel(processed, decision_panel, relation)
-    if gate.get("lineage",{}).get("source_inventory_fingerprint") != meta.get("source_inventory_fingerprint"):
-        raise RuntimeError("Data gate fingerprint differs from current processed DB.")
+    gate_fingerprint = gate.get("processing_metadata", {}).get("source_inventory_fingerprint")
+    current_fingerprint = meta.get("source_inventory_fingerprint")
+    if gate_fingerprint != current_fingerprint:
+        raise RuntimeError(
+            "Data gate fingerprint differs from current processed DB: "
+            f"gate={gate_fingerprint!r}, current={current_fingerprint!r}. "
+            "Regenerate the focused Data Gate against the same processed DB."
+        )
     pred, folds=walk_forward(panel,min_train)
     metrics,inference,annual,stability=evaluate(pred,decisions,reps)
     d=output_root/relation["id"].lower()
