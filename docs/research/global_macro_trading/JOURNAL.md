@@ -1937,3 +1937,28 @@ Frozen design: [stage2_p5_frozen_design.md](designs/stage2_p5_frozen_design.md).
 **Evidence provenance:** design frozen; implementation, tests and docs committed. Ассистент не запускал локальные unit tests, SQLite Data Gate или P5 experiment. Поэтому runtime status остаётся **NOT RUN / NOT VERIFIED**; никаких pair verdicts пока нет.
 
 Следующий шаг: пользовательский запуск обеих test suites, затем Data Gate, затем P5 runner; после коммита локальных отчётов — независимая проверка результатов и воспроизводимости.
+
+
+## 2026-12-15 — Stage 2 / Batch 5 (P5) завершён: один survivor
+
+Пользователь выполнил P5 по frozen design и закоммитил результаты в commit `eae331780c2d47c40a141438ea5c6c09877a3e99`. Ассистент изучил отчёт, Data Gate, frozen design и реализацию. После этого пользователь запустил локальную диагностику survivor и закоммитил диагностический отчёт; последний диагностический commit — `504cc7b005625c34806a2509539c7cee701e9438`.
+
+**Итог Stage 2 / P5: 1 SURVIVED, 5 KILLED, 1 INSUFFICIENT.**
+
+- NASDAQ100 ↔ S&P500 — **SURVIVED**: 116 неперекрывающихся блоков; slope 0.5993088576; raw empirical p=0.0003; Holm-adjusted p=0.0021.
+- BTC ↔ ETH — **KILLED**: 41 блок; slope 0.4398162; raw p=0.0706; Holm p=0.2824.
+- Brent ↔ Copper — **KILLED**: 38 блоков; slope 0.6177757; raw p=0.0322; Holm p=0.1610.
+- IMOEX ↔ Brent — **INSUFFICIENT**: 0 eligible blocks; ни один непрерывный сегмент не обеспечил минимальные условия frozen design. Это не KILLED.
+- IMOEX ↔ CNY/RUB — **KILLED**: 37 блоков; slope 0.7252969; raw p=0.0141; Holm p=0.0846.
+- IMOEX ↔ RGBI — **KILLED**: 50 блоков; slope 0.1927193; raw p=0.2378; Holm p=0.7134.
+- CNY/RUB ↔ RGBI — **KILLED**: 36 блоков; slope 0.1465986; raw p=0.3387; Holm p=0.7134.
+
+**Диагностика survivor — PASS:** observed slope 0.599308857551, raw p=0.000300 и Holm p=0.002100 воспроизведены. Все 9,999 null rows присутствуют; replication IDs уникальны и полны; null slopes конечны. Все 116 leave-one-block-out оценок сохраняют положительный знак, диапазон slope 0.566193–0.693683. Нет признаков, что результат держится на одном блоке.
+
+**Ограничение стабильности:** зависимость заметно ослабевает во времени: slope первой половины 0.517911, второй половины 0.150192; последней трети 0.139727. Это описательная диагностика, не новый OOS-тест и не основание менять frozen verdict.
+
+**Интерпретационные ограничения:** slope — коэффициент регрессии между Fisher-z прошлой и будущей корреляции, не сама корреляция и не «60% persistence». P5 подтверждает историческую положительную зависимость относительно predeclared circular-shift null, но не причинность, не доходность, не торговую предсказательную силу и не готовность к Selector. Диагностический скрипт воспроизводит расчёты по локальным CSV, но не реконструирует исходную SQLite и не пересимулирует 9,999 shifts; это отмечено в отчёте.
+
+**Stage 2 закрыт:** Batch 1–5 завершены; новые батчи в текущем пуле не предусмотрены. Непосредственный следующий шаг — консолидация доказательств и проектирование отдельного Selector integration/ablation этапа. До его frozen design P5 survivor не включать в рабочую систему как сигнал.
+
+Артефакты: [P5 results](reports/stage2_p5_results.md), [P5 diagnostics](reports/stage2_p5_diagnostics.md), [P5 frozen design](designs/stage2_p5_frozen_design.md).
