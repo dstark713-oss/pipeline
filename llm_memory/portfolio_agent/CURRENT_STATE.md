@@ -198,3 +198,23 @@ The previously recorded 15 Dec HOLD/no-change decision was withdrawn as analytic
 
 ### Context and triggers
 Russia long Grade -0.68/Sure0.84, short -0.52/Sure0.73; global long -0.28/Sure0.64, short -0.48/Sure0.72. CBR rate 14%, October inflation 6.9%, December survey 2026 CPI 7.4% and 2027 5.2%; Brent near $82.86 on 15 Dec amid demand concerns. Upcoming CBR meeting 18 Dec. Revisit after decision, inflation/FX/oil stabilization and quant rerun; remove/trim only under explicit updated decision, not mechanical one-day noise.
+
+
+## Методологическая коррекция — отмена dual-selector reconstruction (2026-12-16)
+
+Владелец отклонил предложенную 15 Dec реконструкцию с шестью бумагами по 1.5%, построенную на пересечении RS/Ridge и rank-sum. Это предложение **не принято и не является рабочей allocation**. Оно сохраняется выше только как историческая запись ошибки.
+
+Ошибка PM: вместо самостоятельной интеграции разнородных свидетельств PM превратил отсутствие формального rank-to-weight mapping в выдуманное правило dual-selector intersection, затем использовал равные веса без достаточного основания. Это не соответствует ожидаемому reasoning process.
+
+Обязательная замена:
+- отдельно оценивать RS и Ridge, не превращая overlap в обязательный gate;
+- независимо формировать long/short ticker Grades и Sure-scores;
+- оценивать long/short market regime и показывать, как он меняет условную интерпретацию каждого значимого ticker;
+- включать fundamentals, valuation и narrative в compilation quant-допущенных имён, но не использовать их для обхода quant-gate;
+- учитывать горизонты, корреляции, общие факторы и предельный вклад в портфельный риск;
+- объяснять конфликты источников, контрфактические условия и причины отказа от альтернатив;
+- выводить risk budget и allocation после compilation, не назначать равные веса ради простоты.
+
+Global Macro, когда отдельный слой будет реализован, станет полноценным источником режима в compilation и потенциально самостоятельным торгуемым слоем. Это будущая работа; текущий учебный цикл остаётся на акциях.
+
+**Рабочая allocation не меняется этим методологическим коммитом.** Последнее owner-accepted состояние остаётся SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%, остальные акции и новые фьючерсы 0%. Шестипозиционное предложение 1.5% × 6 не принято.
