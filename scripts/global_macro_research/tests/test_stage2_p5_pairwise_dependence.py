@@ -22,6 +22,7 @@ def make_interval_rows(n=240, segment=0, start="2020-01-01"):
             "left_return": float(x[i]), "right_return": float(y[i]),
             "left_segment": segment, "right_segment": segment,
             "segment_id": segment,
+            "availability_decision": dates[i + 1] + pd.Timedelta(days=1),
             "availability_timestamp_utc": f"{(dates[i + 1] + pd.Timedelta(days=1)).strftime('%Y-%m-%d')}T00:05:00Z",
             "source_age_days": 1,
         })
@@ -77,8 +78,19 @@ class P5CommonTests(unittest.TestCase):
         self.assertEqual(blocks[0]["feature_end"], rows[59]["end"].strftime("%Y-%m-%d"))
         self.assertEqual(blocks[0]["target_start"], rows[60]["start"].strftime("%Y-%m-%d"))
         self.assertEqual(blocks[0]["target_end"], rows[79]["end"].strftime("%Y-%m-%d"))
+        self.assertGreater(
+            blocks[0]["target_available_timestamp_utc"],
+            blocks[0]["feature_available_timestamp_utc"],
+        )
         self.assertEqual(blocks[1]["interval_start"], rows[80]["start"].strftime("%Y-%m-%d"))
         self.assertEqual(meta["valid_blocks"], 3)
+
+    def test_target_must_become_available_after_feature(self):
+        rows = make_interval_rows(160)
+        rows[79]["availability_decision"] = rows[59]["availability_decision"]
+        blocks, meta = build_blocks(rows, "TEST")
+        self.assertEqual([b["block_no"] for b in blocks], [1])
+        self.assertEqual(meta["blocks_rejected_target_not_future_at_feature_availability"], 1)
 
     def test_segments_shorter_than_160_are_excluded(self):
         rows = make_interval_rows(159)
