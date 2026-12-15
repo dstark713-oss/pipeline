@@ -29,7 +29,7 @@ Baseline OLS predictors: target own returns over 1/5/20 observations, Brent retu
 Monthly expanding walk-forward; minimum 756 complete training observations; full forward-target interval purge; identical OOS dates for baseline/extended; MDE 1% relative OOS MSE reduction. Paired circular moving-block bootstrap: 9,999 repetitions, block 40, seed 29. H5 joins the three-test Batch 2 Holm FWER 5% family. Annual and five-year stability are diagnostics; no short subperiod can rescue a failed primary.
 
 ## Calendar and freshness
-Decision timestamp 00:05 UTC. Predictor observations must precede D. Maximum source age: 3 calendar days. Common Brent/Copper dates define the predictor return calendar; target outcomes use the target instrument's own observed calendar. Record interval start/end and age. No forward-fill, row-shift, synthetic zeros, or hand-adjusted outliers.
+Decision timestamp 00:05 UTC. Predictor observations must precede D. Maximum source age: 3 calendar days for both external source returns and the target's own-history predictors; record target source date and age as well. Common Brent/Copper dates define the predictor return calendar; target outcomes use the target instrument's own observed calendar. Record interval start/end and age. No forward-fill, row-shift, synthetic zeros, or hand-adjusted outliers.
 
 ## Data gate
 Validate processed/panel lineage; instrument coverage and statuses; common-calendar matched dates; feature ages; H5/H20 target coverage; and Brent/Copper large jumps with source payload and continuity-segment context. Vendor-roll ambiguity that cannot be separated from genuine price movement blocks the affected hypothesis. Do not manually adjust prices or mask inconvenient extremes.
