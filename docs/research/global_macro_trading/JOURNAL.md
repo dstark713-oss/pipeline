@@ -1837,3 +1837,25 @@ S&P 500 был добавлен ассистентом по общей аргу�
 
 Процессное правило усилено: **никакой общей экономической правдоподобности недостаточно для молчаливого изменения пользовательской гипотезы.** Любое изменение механизма сначала выносится владельцу как отдельное решение; до согласования исходный протокол остаётся неизменным.
 
+
+
+## 2026-12-15 — Реализован P4 Focused Data Gate
+
+По утверждённому frozen design реализован read-only Data Gate для четырёх рядов: IMOEX, Brent (BRENT_FUT_YAHOO), CNY/RUB (CNYRUB_TOM) и RGBI. S&P 500 и любые другие факторы не используются.
+
+Проверки: processed/panel lineage и source inventory fingerprint; наличие и usable coverage четырёх рядов; continuity breaks; точное совпадение start/end исходных return-интервалов IMOEX/Brent/CNYRUB; свежесть до 3 календарных дней; RGBI trailing H1/H5/H20 и forward H5/H20 coverage; число monthly H5 OOS folds после 756 prior common source intervals и полного target-end purge.
+
+Добавлены:
+- `scripts/global_macro_research/stage2_batch4_data_gate.py`
+- `scripts/global_macro_research/tests/test_stage2_batch4_data_gate.py`
+- `scripts/global_macro_research/stage2_batch4_README.md`
+
+Команды локального запуска:
+```powershell
+python -m unittest scripts.global_macro_research.tests.test_stage2_batch4_data_gate -v
+python -m scripts.global_macro_research.stage2_batch4_data_gate
+```
+
+Артефакты запуска: `docs/research/global_macro_trading/reports/stage2_batch4_data_gate.md` и локальный JSON `data/gm_dataset/stage2_batch4/stage2_batch4_data_gate.json`. SQLite открывается read-only; machine JSON и базы не коммитятся.
+
+**Статус доказательств:** код, тесты и инструкции committed. Локальные unit-тесты и запуск на пользовательской SQLite не выполнялись и не подтверждены. До получения фактического отчёта P4 эксперимент не реализовывать. PASS означает только готовность данных, не SURVIVED/KILLED.
