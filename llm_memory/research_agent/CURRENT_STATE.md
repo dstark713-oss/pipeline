@@ -32,7 +32,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 1. Batch 1 — global rates and cross-market volatility transmission: closed, all KILLED.
 2. Batch 2 — oil-shock type and Brent×FX interaction: closed, all KILLED.
 3. Batch 3 — relative reaction speed: closed, all KILLED.
-4. Batch 4 — IMOEX residual after Brent + CNY/RUB → RGBI: frozen design approved; Data Gate implemented, local run pending.
+4. Batch 4 — IMOEX residual after Brent + CNY/RUB → RGBI: frozen design approved; Data Gate owner-reviewed/approved for PASS; experiment committed, user-run pending.
 5. Batch 5 — economically motivated correlation pairs: queued after Batch 4.
 
 The canonical hypothesis definitions and order are in [stage2_hypothesis_pool.md](../../docs/research/global_macro_trading/reports/stage2_hypothesis_pool.md).
