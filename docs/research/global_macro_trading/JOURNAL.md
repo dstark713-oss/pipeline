@@ -1624,3 +1624,12 @@ User ran and pushed the frozen pooled H20 Logistic Regression and Ridge experime
 Combined registered one-sided positive-improvement family: four tests (two models × Rank IC/Top5-All), Holm-adjusted p=1.0 for all four. Neither challenger meets the frozen gate; Top5-All intervals straddle zero, and both mean Rank IC deltas are negative. LogReg's Rank IC CI is entirely negative. LogReg proper scores improved slightly over a constant prevalence baseline, but this did not translate into ranking lift and cannot override the registered ranking gate.
 
 **Decision: pooled ML contour CLOSED / KILLED as incremental challengers.** No post-hoc C/alpha/features/horizon/target/model-family tuning. Simple pooled RS20/H20 remains a research candidate under its separate result, not production or executable edge. Next active branch is simple intra-class RS, evaluated independently. Consolidated report: `reports/stage1_h1_pooled_ml_comparison.md`.
+
+
+## 2026-12-15 — Intra-class RS20 / H20 Top-1 implementation approved and committed
+
+After closing the pooled ML challengers, implemented the separate deterministic intra-class branch, not a pooled-model rescue. Fixed classes: equities (IMOEX, Nasdaq100, S&P500), crypto (BTC,ETH), commodities (Copper,Brent,Gold), and rates_fx (RGBI,CNY/RUB). The last is intentionally heterogeneous and only gives these two singleton instruments a relative-choice comparator; do not imply economic homogeneity.
+
+Frozen: trailing cumulative RS20; forecast H20 only; select one highest-score instrument per class/date; complete member cross-section with valid canonical H20 labels; abstain on RS20 top-score ties; no ticker-order tie-break. Primary outcome is selected leader's H20 cumulative log return less equal-weight class mean. Secondary top-1 hit rate awards fractional credit for future-return ties. Four class-specific tests, circular moving-block bootstrap over full decision calendar, 40 calendar-day blocks, 9,999 repetitions, Holm FWER family size four, minimum 800 eligible class-date observations. Equal-weight pooled class aggregate is descriptive support. No H5, portfolio metrics or sizing.
+
+Code `scripts/global_macro_research/h1_intra_class_rs.py`, tests `scripts/global_macro_research/tests/test_h1_intra_class_rs.py`. Commits: implementation `4f2774a349ca7d063ba143981db8b90d7cac0498`; tests `9f84fabcf07dcdceeeab20e5ae3af99927fc22bf`. Assistant has not run local tests or SQLite; awaiting user run.
