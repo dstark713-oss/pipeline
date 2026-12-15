@@ -189,9 +189,18 @@ def analyse_pair(pair_id: str, pair_rows: list[dict], repetitions: int = SHIFT_R
             "shift_p_holm": 1.0,
         }, blocks, [])
 
-    null, null_rows = circular_shift_null(
-        pair_rows, observed_beta, repetitions=repetitions, seed=SHIFT_SEED
-    )
+    try:
+        null, null_rows = circular_shift_null(
+            pair_rows, observed_beta, repetitions=repetitions, seed=SHIFT_SEED
+        )
+    except RuntimeError as exc:
+        return ({
+            "pair_id": pair_id, "pair_verdict": "INSUFFICIENT",
+            "reason": f"circular_shift_null_not_estimable: {exc}",
+            "block_n": len(blocks), "observed_beta": observed_beta,
+            "shift_valid_repetitions": 0, "shift_p_raw": np.nan,
+            "shift_p_holm": 1.0,
+        }, blocks, [])
     p_raw = float((1 + np.count_nonzero(null >= observed_beta)) / (1 + repetitions))
     return ({
         "pair_id": pair_id, "pair_verdict": "PENDING_HOLM",
