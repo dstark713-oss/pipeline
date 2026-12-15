@@ -44,8 +44,12 @@ def build(processed_path, panel_path):
                                   raw_return, int(series["segments"][i]),
                                   series["dates"][i-1].strftime("%Y-%m-%d"), transition))
             valid.sort(reverse=True)
+            selected = {v[1]: v for v in valid[:20]}
+            for v in valid:
+                if v[-1]:
+                    selected[v[1]] = v
             jumps[iid] = []
-            for absolute, end_date, log_return, segment, start_date, transition in valid[:20]:
+            for absolute, end_date, log_return, segment, start_date, transition in sorted(selected.values(), reverse=True):
                 payload = [dict(row) for row in c.execute(
                     """SELECT observation_date, source_candle_time, open, high, low, close,
                               status, reason_code, continuity_segment
