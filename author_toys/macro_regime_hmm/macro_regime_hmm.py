@@ -260,7 +260,7 @@ def render_report(metrics,profiles,chars,fmeta,cutoff):
     "## Coverage","",f"- Complete rows: {fmeta['feature_rows_n']}",f"- Rejections: {json.dumps(fmeta['rejected_decisions'])}","",
     "## Model comparison","","| Features | K | Train BIC | Test mean log score | Seed ARI | Converged |","|---|---:|---:|---:|---:|---|"]
     for r in metrics.itertuples(): lines.append(f"| {r.feature_set} | {r.k} | {r.train_bic:.2f} | {r.test_mean_log_score:.5f} | {r.seed_stability_ari:.3f} | {r.converged} |")
-    lines += ["","BIC is compared within each feature set only; dimensions differ across CORE and INTERMARKET.","",
+    lines += ["","BIC and test log scores are compared only within each feature set; neither is directly comparable across CORE and INTERMARKET because dimensions differ. Across feature sets, inspect occupancy, transitions, stability and ex-post outcome profiles descriptively.","",
     "## State occupancy","","| Features | Split | State | N | Occupancy | Mean posterior | Expected duration (obs) |","|---|---|---:|---:|---:|---:|---:|"]
     for r in profiles.itertuples(): lines.append(f"| {r.feature_set} | {r.split} | {r.state} | {r.n} | {r.occupancy:.3f} | {r.mean_posterior:.3f} | {r.expected_duration_obs:.1f} |")
     lines += ["","## Ex-post traded-asset characterization","","Forward H5/H20 returns are not model inputs or fitting targets. Brent is excluded."]
