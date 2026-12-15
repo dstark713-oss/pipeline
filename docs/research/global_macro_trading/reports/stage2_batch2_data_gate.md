@@ -1,9 +1,9 @@
 # Stage 2 / Batch 2 — focused data gate
 
-**Gate status: REVIEW_REQUIRED**
+**Gate status: PASS**
 
 This gate reuses Stage 0. It does not repeat broad data-quality inventories and does not modify SQLite.
-Automatic checks establish lineage, instrument availability and matched primary coverage only. Manual vendor-roll review remains mandatory before changing gate_status to PASS.
+Automatic checks establish lineage, instrument availability and matched primary coverage only. Manual vendor-roll review has been completed and approved by the researcher. The corresponding local gate JSON was manually updated to `gate_status=PASS` before the Batch 2 experiment runs.
 
 ## Lineage
 
@@ -1538,7 +1538,9 @@ These are review candidates, not automatically classified roll errors. Inspect t
 ## Decision calendar
 - n=13484; 1990-01-02..2026-12-02
 
-## Required human action
-- Review every listed large Brent/Copper move against raw source payload and continuity segment transitions.
-- If unresolved vendor-roll ambiguity remains, leave gate_status as REVIEW_REQUIRED or BLOCKED.
-- Only after review, change gate_status to PASS in the JSON file. The experiment scripts refuse to run otherwise.
+## Human review — completed
+
+- Researcher-approved vendor interpretation: `HG=F` remains a COMEX continuous futures series under the previously accepted `VENDOR_CONTINUOUS_ASSUMPTION`; it is not treated as a spot-copper proxy.
+- The July 2025 COMEX tariff-related dislocations are retained as genuine market observations. Raw OHLC values are unchanged; no observations were masked or manually adjusted for this review.
+- The human review decision was recorded in the local gate JSON by setting `gate_status=PASS`. Batch 2 experiment runs were then completed and their OOS reports published.
+- `PASS` records approval of the documented data assumptions and lineage/coverage checks. It does not imply that COMEX copper is a pure global-demand measure or that the tested hypotheses have predictive value.
