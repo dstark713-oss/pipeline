@@ -3,6 +3,7 @@
 Единая рабочая директория. Вся портфельная память и документация ведётся только здесь.
 
 - ROLE_AND_RULES.md — роль, мандат, полномочия и ограничения.
+- PORTFOLIO_AGENT_GOVERNANCE.md — канонический согласованный governance: иерархия источников, daily/full-cycle triggers, attribution, risk hierarchy, forecast/evidence controls и audit cadence.
 - CURRENT_STATE.md — компилируемый рабочий контекст, обновляется каждую сессию.
 - DAILY_PM_OPERATING_PROTOCOL.md — обязательный процесс ежедневного анализа.
 - CUMULATIVE_DECISION_LEARNING.md — накопительные наблюдения, исторические сравнения (архив) и результаты; новые циклы автономного PM без обязательного консенсуса.
