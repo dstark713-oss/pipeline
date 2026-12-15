@@ -1651,3 +1651,24 @@ Only the predeclared rates_fx group passes its class-specific gate. Its descript
 **Interpretation boundary:** rates_fx is a deliberately heterogeneous two-instrument comparison, not a natural sector or homogeneous asset class. The result supports historical relative selection between RGBI and CNY/RUB under this frozen rule; it does not establish standalone directional alpha, executable P&L, or a portfolio strategy. Evaluation is historical forward-origin, not untouched holdout; the registered Holm family covers these four class tests, not all prior research selection. Annual diagnostics show the result is not uniformly positive every year (notably negative 2013, 2018 and partial 2026), so do not claim invariant temporal stability. No robustness or portfolio follow-up has been approved.
 
 Decision: intra-class branch reviewed; equities/crypto/commodities fail frozen gates; rates_fx is the sole surviving relative-selection candidate. Assistant reviewed artifact and did not independently run SQLite or reproduce local inference. Current-state checkpoint updated in commit `953c025946bc8243d013a5d97938ba1619824dc8`.
+
+
+## 2026-12-15 — единая система вердиктов и переход к Stage 2
+
+Пользователь подтвердил единую бинарную систему вердиктов для исследовательских гипотез: только **SURVIVED** и **KILLED**. Формулировки «conditionally survived», «кандидат», «рабочий ориентир», «ограниченно выжила» и аналогичные промежуточные статусы не использовать.
+
+**Итог Stage 1 по завершённым проверкам:**
+
+**SURVIVED (4):**
+1. H3-A Logistic Regression — бинарная классификация состояния волатильности.
+2. H3-B EWMA(0.94) — оценка непрерывной волатильности.
+3. H1 pooled inter-class RS20 / H20.
+4. H1 rates_fx RS20 / H20 — простое правило относительного выбора между RGBI и CNY/RUB.
+
+**KILLED:** pooled GARCH, HAR-RV, pooled ML challengers (LogReg и Ridge), intra-class RS20 для equities/crypto/commodities, C1 в проверенной линейной incremental-prediction спецификации, H4 CNY/RUB Momentum-20, LinReg slope-60, conditional sign-dependence и bounded ARIMA.
+
+Для rates_fx оставляем простой RS20. ML-слой на двух инструментах не разрабатываем и не тестируем.
+
+**Следующий этап:** Stage 2 — экономические межрыночные связи и состояния. Первый фокус — пользовательская H5: заранее обоснованные экономические отношения между рынками. До кода фиксируем конкретный экономический механизм, пары/ряды, доступные point-in-time признаки, target/horizon, baseline и kill criteria. Не превращаем Stage 2 в массовый перебор всех пар инструментов.
+
+Это решение синхронизирует актуальный статус программы; более ранние записи журнала сохраняют исторические формулировки и не являются действующими статусами.
