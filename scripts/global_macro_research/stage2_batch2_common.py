@@ -94,15 +94,29 @@ def own_trailing(series, decision, window):
 
 
 def forward_target(series, decision, horizon):
-    prior = int(series["dates"].searchsorted(pd.Timestamp(decision), side="left") - 1)
-    start, end = prior + 1, prior + horizon
+    """Sum exactly the next H observed close-to-close returns after decision."""
+    if not isinstance(horizon, (int, np.integer)) or horizon < 1:
+        raise ValueError("horizon must be a positive integer")
+
+    decision_ts = pd.Timestamp(decision)
+    # First observation strictly AFTER the decision timestamp. If a close
+    # exists on the decision date, its return is known at decision time and
+    # must not enter the forward target.
+    start = int(series["dates"].searchsorted(decision_ts, side="right"))
+    prior, end = start - 1, start + horizon - 1
     if prior < 0 or end >= len(series["dates"]):
         return np.nan, None
-    x = series["returns"][start:end+1]
+
+    x = series["returns"][start:end + 1]
     if len(x) != horizon or not np.isfinite(x).all():
         return np.nan, None
-    if series["segments"][prior] != series["segments"][end]:
+
+    # Reject any continuity-segment transition anywhere across the
+    # close-to-close interval, not merely a coincidental endpoint match.
+    segments = series["segments"][prior:end + 1]
+    if len(segments) != horizon + 1 or not np.all(segments == segments[0]):
         return np.nan, None
+
     return float(np.sum(x)), series["dates"][end].strftime("%Y-%m-%d")
 
 
