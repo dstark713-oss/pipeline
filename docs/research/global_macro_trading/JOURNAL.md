@@ -1683,3 +1683,6 @@ Decision: intra-class branch reviewed; equities/crypto/commodities fail frozen g
 Первый батч: B1-A US13W rate marker → NASDAQ/S&P500/BTC; B1-B передача volatility state по трём заранее ограниченным отношениям NASDAQ→BTC, NASDAQ→ETH, BTC→ETH. Это разные задачи и отдельные отчёты. US13W не трактуется как real yield/US10Y/полная кривая. До кода обязателен узкий data/availability gate; точные feature windows, targets, metrics, walk-forward и multiple-testing family замораживаются после проверки доступности конкретных рядов. Кодирование до frozen design не разрешено.
 
 C1 остаётся KILLED в своей проверенной линейной incremental-prediction спецификации и не возобновляется. B1-B исследует другой target — будущую волатильность/volatility state; сходство наличия межрыночных рядов не делает его повтором C1.
+
+
+Batch 1 implementation preparation: added read-only narrow inventory script scripts/global_macro_research/stage2_batch1_data_gate.py and unit test scripts/global_macro_research/tests/test_stage2_batch1_data_gate.py. It inventories only US13W/US5Y/US10Y and target assets NASDAQ100/S&P500/BTC/ETH in the processed database and canonical decision panel. It does not train models, mutate SQLite or perform a broad data audit. User-run and test status remain pending.
