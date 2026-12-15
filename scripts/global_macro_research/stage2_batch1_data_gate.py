@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PROCESSED = ROOT / "data" / "gm_dataset" / "global_macro_processed.sqlite"
 DEFAULT_PANEL = ROOT / "data" / "gm_dataset" / "global_macro_decision_panel.sqlite"
-DEFAULT_OUTPUT = ROOT / "data" / "gm_dataset" / "stage2_batch1_data_gate.md"
+DEFAULT_OUTPUT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "stage2_batch1_data_gate.md"
 
 RATE_IDS = ("US13W", "US5Y", "US10Y")
 TARGET_IDS = ("NASDAQ100_INDEX", "SP500_INDEX", "BTCUSDT_SPOT", "ETHUSDT_SPOT")
