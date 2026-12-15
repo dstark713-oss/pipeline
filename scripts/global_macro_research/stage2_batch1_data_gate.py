@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,7 +35,7 @@ def build_report(processed_path: Path, panel_path: Path) -> str:
         "Read-only inventory. This report does not train models or assign a hypothesis verdict.",
         "",
     ]
-    with connect_readonly(processed_path) as conn:
+    with closing(connect_readonly(processed_path)) as conn:
         meta = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM metadata")}
         lines += ["## Processed database", "", f"- Path: `{processed_path}`"]
         for key in ("processing_version", "sample_upper_bound_inclusive", "source_inventory_fingerprint"):
@@ -63,7 +64,7 @@ def build_report(processed_path: Path, panel_path: Path) -> str:
             status_counts = ", ".join(f"{row['status']}={row['n']}" for row in rows)
             lines.append(f"- {iid}: total={total}; usable={usable}; dates={first_date}..{last_date}; {status_counts}")
 
-    with connect_readonly(panel_path) as conn:
+    with closing(connect_readonly(panel_path)) as conn:
         meta = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM metadata")}
         lines += ["", "## Decision panel", "", f"- Path: `{panel_path}`"]
         for key in ("source_processing_version", "source_inventory_fingerprint", "sample_upper_bound_inclusive", "decision_timestamp_rule"):
