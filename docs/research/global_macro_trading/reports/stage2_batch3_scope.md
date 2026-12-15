@@ -1,7 +1,7 @@
 # Stage 2 — Batch 3 scope: relative reaction speed
 
 **Дата:** 2026-12-15  
-**Статус:** проект спецификации для согласования; не frozen и не запускался.  
+**Статус:** APPROVED / FROZEN — 2026-12-15. Реализация закоммичена; локальные тесты и data gate ещё не запускались.  
 **Parent:** Stage 2 / P3 — относительная скорость реакции глобальных активов.
 
 ## 1. Исследовательский вопрос
@@ -126,3 +126,13 @@ Forward target начинается с первого target return strictly aft
 6. Publish per-relation results and consolidated Batch 3 report.
 
 No local test, data gate or model run has been executed by this specification commit.
+
+
+## Implementation handoff
+
+Implementation entry point: `scripts.global_macro_research.stage2_batch3_relative_reaction`.
+Focused readiness gate: `scripts.global_macro_research.stage2_batch3_data_gate`.
+Unit tests: `scripts.global_macro_research.tests.test_stage2_batch3_relative_reaction`.
+Run instructions: `scripts/global_macro_research/stage2_batch3_README.md`.
+
+The implementation is committed but not runtime-verified by the assistant. The user must run unit tests, then inspect the focused Data Gate report; experiment execution is permitted only after gate PASS.
