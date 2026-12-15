@@ -194,3 +194,8 @@ Owner accepted PM allocation and raised three process defects:
 3. **Attribution research is PM responsibility.** For instrument contributions, first source public historical prices, dividends/corporate actions, fund NAV/total-return data, benchmark series, and futures contract specifications online; compute approximate ticker-level contribution using adopted weights and applicable return intervals. Clearly distinguish exact contribution (when full holdings/flows and total-return series are available), estimate/proxy, and unresolved futures/cash/fees. Do not ask owner to manually prepare ticker return tables or configure QUIK/Luma as default. Only ask for inputs that cannot reasonably be recovered publicly and materially change the answer.
 
 This supersedes previous workflow language requiring broker verification for accepted allocations and narrow ticker-grade coverage. Owner approved these corrections in chat.
+
+
+## Daily observation — 2026-12-15
+
+Owner-reported: portfolio 0.00%, SBMM +0.03%, SBMX −0.07%. Reward −0.03 pp; excess vs SBMM −0.03 pp; excess vs SBMX +0.07 pp. Defensive outcome on a down-market day, with small underperformance of cash benchmark. One day cannot establish skill, regime or a policy flaw. Current adopted allocation is SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%, other listed assets 0%, new futures 0%; owner says allocation accepted for execution, and PM convention treats it as implemented working state. Public market closes provide only proxy attribution; do not infer actual NAV-level contribution without full adopted weights/flows.
