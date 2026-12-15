@@ -51,7 +51,7 @@ This uses the 60 common return observations ending at anchor $t$.
 = Corr(r_{i,t+1:t+20},r_{j,t+1:t+20})
 \]
 
-This uses the next 20 common return observations after anchor (t). It is the only target in P5.
+This uses the next 20 common return observations after anchor $t$. It is the only target in P5.
 
 For statistical modelling, transform both correlations with Fisher's transform:
 
