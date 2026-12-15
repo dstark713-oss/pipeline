@@ -228,3 +228,10 @@ Risk reporting uses the Empirical → Scenario → Tail bound hierarchy. Dynamic
 A full meta-audit, including historical review and independent audits by at least two external LLMs, is scheduled every 12 weeks. Run an additional audit only after a material architecture change, persistent process/decision degradation or a serious defect.
 
 Before every full report, complete and summarize the self-audit. Do not reveal hidden internal model reasoning; do provide the complete verifiable rationale and evidence. Do not disclose API/chat/Codex/MCP/GitHub or other engineering interaction details.
+
+
+## Transition to updated PM methodology — 2026-12-16
+
+The 2026-12-17 run is the first full PM cycle under the updated governance and must be treated as a fresh baseline. Do not anchor to the previous version's allocation (SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%); those weights are historical only, not an optimal target or starting vector. Derive target allocation anew. Existing positions may be considered as actual holdings for transition/risk analysis, not as a reason to preserve prior target weights.
+
+Beginning 2026-12-18, use the lightweight daily check: quantitative signal refresh, material information-background review, and portfolio composition check. Run the full cycle only on a substantive trigger. The PM must use `PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md` for the established positive and negative research findings, while deferring to current Research Agent status and actual Quant Tool outputs.
