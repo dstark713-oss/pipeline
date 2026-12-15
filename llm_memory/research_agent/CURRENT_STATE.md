@@ -8,10 +8,10 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 
 ## Current decision and next work
 
-**Stage 2 / Batch 4 is closed. P4 was KILLED on the user-run OOS report; Batch 5 / P5 is next in the research queue.**
+**Stage 2 / Batch 4 is closed (P4 KILLED). Batch 5 / P5 design is FROZEN and implementation is committed; local tests, Data Gate and experiment remain unrun.**
 
 - P4 frozen design: IMOEX residual after Brent and CNY/RUB only, tested against future RGBI; S&P 500 excluded. User-run report: [stage2_batch4_p4_results.md](../../docs/research/global_macro_trading/reports/stage2_batch4_p4_results.md). Result **KILLED**: H5 OOS N=2644, relative MSE reduction=-0.5851%, MDE 1% FAIL, paired block-bootstrap one-sided p=0.8435. H20 +0.6963% is secondary and cannot rescue H5.
-- Batch 5 / P5 classic correlation pairs is next in the research queue, but must remain separate from any author toy experiment.
+- Batch 5 / P5: all seven approved pairs; past-60 correlation vs future-H20 correlation; non-overlapping 80-observation blocks; 9,999 circular shifts (seed 29); Holm FWER 5%. Conditional dependence omitted. Frozen design: `stage2_p5_frozen_design.md`; implementation README: `stage2_p5_README.md`. Code/tests committed; no local runtime evidence yet.
 
 ## Stage status
 
@@ -24,7 +24,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 - **Stage 2 / Batch 2:** **KILLED**. P2.1→IMOEX, P2.1→CNYRUB_TOM, P2.2→IMOEX. Joint H5 Holm report: [stage2_batch2_primary_inference.md](../../docs/research/global_macro_trading/reports/stage2_batch2_primary_inference.md).
 - **Stage 2 / Batch 3:** **KILLED**. NASDAQ100→S&P500, BTC→S&P500, ETH→BTC. [Results](../../docs/research/global_macro_trading/reports/stage2_batch3_results.md); [Data Gate](../../docs/research/global_macro_trading/reports/stage2_batch3_data_gate.md). User-run; assistant reviewed committed artifacts, did not execute local tests/SQLite.
 - **Stage 2 / Batch 4:** **KILLED**. User-run OOS report reviewed; see `stage2_batch4_p4_results.md`.
-- **Stage 2 / Batch 5:** P5 queued after P4; not frozen.
+- **Stage 2 / Batch 5:** P5 frozen and implemented in Git. Unit tests, local Data Gate and experiment are pending user-run; no pair verdicts exist.
 
 ## Stage 2 queue
 
@@ -32,7 +32,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 2. Batch 2 — oil-shock type and Brent×FX interaction: closed, all KILLED.
 3. Batch 3 — relative reaction speed: closed, all KILLED.
 4. Batch 4 — IMOEX residual after Brent + CNY/RUB → RGBI: closed, **KILLED**.
-5. Batch 5 — economically motivated correlation pairs: next queued research batch; not yet frozen.
+5. Batch 5 — P5 pairwise dependence persistence: design frozen, code/tests committed, local execution pending.
 
 The canonical hypothesis definitions and order are in [stage2_hypothesis_pool.md](../../docs/research/global_macro_trading/reports/stage2_hypothesis_pool.md).
 
@@ -75,6 +75,8 @@ The canonical hypothesis definitions and order are in [stage2_hypothesis_pool.md
 - Architecture: [ARCHITECTURE.md](../../docs/research/global_macro_trading/ARCHITECTURE.md)
 - Journal: [JOURNAL.md](../../docs/research/global_macro_trading/JOURNAL.md)
 - Stage 2 pool: [stage2_hypothesis_pool.md](../../docs/research/global_macro_trading/reports/stage2_hypothesis_pool.md)
+- P5 frozen design: [stage2_p5_frozen_design.md](../../docs/research/global_macro_trading/designs/stage2_p5_frozen_design.md)
+- P5 implementation workflow: [stage2_p5_README.md](../../scripts/global_macro_research/stage2_p5_README.md)
 - Research Agent role: [CONTEXT.md](CONTEXT.md)
 
 ## Separate portfolio and legacy tracks
