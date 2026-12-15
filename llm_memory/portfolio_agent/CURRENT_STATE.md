@@ -15,9 +15,15 @@
 
 Это последняя сохранённая оценка, а не текущая котировка. Обновлять только при появлении новой информации.
 
-## Рабочая allocation — последнее owner-accepted состояние
+## Allocation status — no current optimized target
 
-SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%; прочие активы 0%. Это принятое рабочее состояние. Meta-audit и governance update не меняют allocation и не дают разрешения на новые сделки. При следующем содержательном триггере Portfolio Agent обязан провести полный анализ по актуальному quant union, но не считать сам факт аудита основанием для пересборки или изменения капитала.
+На 2026-12-16 **нет действующей оптимальной целевой allocation, перенесённой из предыдущей версии Portfolio Agent**. Веса SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%, ранее принятые 14–15 декабря, являются только историческим результатом предыдущей версии. Владелец прямо запретил использовать их как anchor, prior, starting vector или основание сохранять позиции.
+
+Последний сообщённый состав может использоваться только как историческая/последняя известная информация о holdings, если он нужен для анализа перехода, HOLD/REDUCE/SELL, издержек или фактической экспозиции. Он не задаёт целевые веса. Фактическое состояние портфеля на 17 декабря сверяется с доступным owner input; неизвестные исполнения не выдумывать.
+
+**17 декабря 2026:** полный первый PM-прогон по новой методологии. Allocation выводится заново на основе актуальных данных, полного актуального quant union, информационного фона, fundamentals/valuation, compilation и risk budget. Не якориться на старых весах. Нулевые позиции и отсутствие сделок являются допустимыми результатами.
+
+**С 18 декабря 2026:** лёгкий ежедневный контроль по трём блокам (quant, информационный фон, состав портфеля); полный цикл только при существенном изменении по правилам Governance.
 
 Non-equity cash/reserve sleeve SBMM is portfolio liquidity/risk allocation, not ticker selection by RS/Ridge. No active SBLB position in accepted state.
 
@@ -88,7 +94,7 @@ RS and Ridge scores remain distinct ranks, not calibrated return forecasts.
 
 ## Утверждённая архитектура автономного цикла (2026-12-13)
 
-Рабочая схема: INPUT (daily portfolio PnL, SBMX, SBMM и фактические данные) → DAILY REFLECTION & LEARNING → CUMULATIVE REFLECTION & REASONING → REASONING CORRECTION → MARKET CONTEXT (long/short Grade [-1,+1] и Sure-score [0,1]) → INPUT QUANT → PER-TICKER GRADES (long/short Grade и Sure-score) → COMPILATION (Market Context + Per-Ticker Grades + Quant + fundamentals/valuation) → RISK BUDGET (per market и per ticker) → ALLOCATION → повтор цикла ежедневно.
+Полный цикл выполняется по содержательному триггеру, а не механически каждый день: INPUT → DAILY REFLECTION & LEARNING → CUMULATIVE REFLECTION & REASONING → REASONING CORRECTION → MARKET CONTEXT → INPUT QUANT → PER-TICKER GRADES по полному актуальному quant union → COMPILATION → RISK BUDGET → ALLOCATION → условия и falsifiers. Между полными циклами действует лёгкий ежедневный контроль.
 
 Reward для сопоставимого интервала: PortfolioReturn - max(SBMXReturn, SBMMReturn). Дневной Reward является наблюдением, не самостоятельной командой на изменение стратегии. Он оценивается вместе с накопленной доходностью, MDD, калибровкой прогнозов, риском и качеством процесса.
 
@@ -99,7 +105,7 @@ Reward для сопоставимого интервала: PortfolioReturn - m
 
 - **Quant-only BUY/ADD gate:** новые покупки с нуля и докупки существующих позиций рассматриваются только при сигнале количественного слоя. Фундамент/нарратив/макро/valuation не дают самостоятельного разрешения на BUY/ADD. Для существующих позиций возможны HOLD или SELL/REDUCE без нового quant-сигнала; отсутствие сигнала не означает автоматическую продажу. Quant-сигнал необходим, но не достаточен: далее compilation, risk budget и allocation.
 - **Динамический таргетинг MDD:** допустимая моделируемая MDD меняется в зависимости от степени позитива/негатива инвестиционного режима. Границы: −15% в абсолютно негативном режиме и −30% в абсолютно позитивном режиме. Это endpoints, а не фиксированный лимит 15%, не автоматическое переключение и не цель 30%. PM обязан определять степень режима по evidence, обосновывать выбранную точку внутри диапазона, учитывать uncertainty, калибровку, портфельную экспозицию и стресс-тесты. Запрещено хардкодить 15% как постоянный максимум, default target, fallback или безусловный gate. Не разгонять риск ради отыгрыша бенчмарка. Метод оценки режима и выбранный target версионировать по накопленному evidence.
-- **Прозрачность:** PM обязан раскрывать в чате все этапы daily loop по порядку и reasoning каждого этапа; нельзя выдавать allocation как black box. GitHub служит накопительной документацией и должен быть обновлён/закоммичен после цикла, без создания отдельных daily-файлов.
+- **Прозрачность:** в полном PM-отчёте раскрывать все этапы цикла по порядку и проверяемое обоснование каждого этапа; нельзя выдавать allocation как black box. GitHub служит накопительной документацией и должен быть обновлён/закоммичен после цикла, без создания отдельных daily-файлов.
 
 
 ## Daily benchmark observation — 2026-12-14
@@ -236,3 +242,12 @@ Global Macro, когда отдельный слой будет реализов
 - Risk hierarchy: Empirical → Scenario → Tail bound. Dynamic modeled-MDD target remains −15% at the extreme negative regime through −30% at the extreme positive regime.
 - Full independent meta-audit cadence: every 12 weeks, plus material-change triggers. Next planned full audit: 2027-03-10.
 - No allocation change was made by this governance update.
+
+
+## Owner correction — allocation de-anchoring (2026-12-16)
+
+Владелец отменил статус ранее принятой allocation SBER 5% / TATN 5% / YDEX 2.5% / SBMM 87.5% как оптимальной или целевой. Она принадлежит предыдущей версии Portfolio Agent и не может использоваться как anchor, prior или starting vector. Все упоминания этих весов в датированных записях ниже являются историей предыдущего решения, а не действующим target. Следующий полный прогон 2026-12-17 — первичный на новых настройках и должен вывести allocation заново. С 2026-12-18 действует лёгкая ежедневная версия.
+
+## Quantitative knowledge calibration
+
+Portfolio Agent must use `PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md` as a reusable source of quantitative findings, alongside canonical Research Agent reports and current state. It covers Russian-equity PIT TOP50 research and Global Macro findings separately, including positive, negative and descriptive evidence. The knowledge synthesis does not override the Research Agent's latest status or current Quant Tool output.
