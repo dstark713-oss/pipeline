@@ -13,7 +13,7 @@
 
 Это две отдельные гипотезы, отдельные targets, baselines, метрики и отчёты. Не объединять их в одну модель.
 
-## B1-A — US13W rates marker → NASDAQ / S&P 500 / BTC
+## B1-A — US nominal yield markers (US13W / US5Y / US10Y) → NASDAQ / S&P 500 / BTC
 
 ### Экономический механизм
 
@@ -31,7 +31,7 @@
 - Горизонты: H5 и H20; H5 primary, H20 secondary.
 - Rate features: изменения US13W, US5Y и US10Y в basis points на заранее фиксированном доступном окне; точное окно и допустимый subset фиксируются после подтверждения частоты и coverage рядов, до просмотра OOS.
 - Baseline: own-history-only модель для каждого target.
-- Extended model: тот же baseline плюс US13W rate-change feature.
+- Extended model: тот же baseline плюс rate-change features из точного eligible subset среди US13W, US5Y и US10Y, зафиксированного после data gate. Не сводить набор к US13W без отдельного обоснования и не подменять недоступный ряд молча.
 - Не включать в первый проход другие ставки, VIX, DXY или дополнительные макро-ряды.
 - Основной вопрос — paired incremental OOS improvement расширенной модели против own-history baseline на совпадающих датах. Статистическая ассоциация/коэффициент сами по себе не являются прохождением.
 
@@ -108,3 +108,16 @@ KILLED, если внешний volatility block не улучшает OOS loss/
 - все исключения и expected output schema.
 
 До утверждения этих пунктов код не реализовывать. После утверждения — отдельные scripts/tests/reports; результаты локального запуска фиксируются пользователем, ассистент проверяет committed artifacts и не заявляет о локальном запуске самостоятельно.
+
+
+## Data availability gate — reviewed (2026-12-15)
+
+Report: [stage2_batch1_data_gate.md](stage2_batch1_data_gate.md).
+
+- Processed database and decision panel metadata match: processing version `2026-12-14-mox-working-saturday-v5`, sample upper bound `2026-12-01`, identical source inventory fingerprint.
+- US13W, US5Y and US10Y are all present from 1990-01-02 through 2026-12-01. Their processed observation counts are 9,297 each; usable counts are 9,257 / 9,266 / 9,266 respectively.
+- Decision-panel rate features are classified `DATE_BASED_APPROXIMATION`, not verified publication-time PIT. Each marker has roughly 9.2k fresh previous-calendar-day rows and roughly 4.2k stale-as-of rows. Maximum observed feature age is 14 days for US13W and 7 days for US5Y/US10Y. These statuses must be handled explicitly in the frozen design; do not silently treat stale observations as fresh.
+- NASDAQ100 and SP500 have 13,475 valid H5 and 13,454 valid H20 target rows each. BTC has 4,454 H5 / 4,439 H20; ETH has 3,305 H5 / 3,290 H20. The large `NO_PRIOR_ANCHOR` counts for crypto reflect pre-inception decision-calendar dates, not missing crypto history after launch.
+- These are marginal counts, not matched feature/target OOS counts. The common eligible dates must still be computed under the frozen PIT/staleness rule.
+- This gate does not inventory B1-B source volatility features or future variance targets. B1-B remains blocked on a separate narrow availability check for those fields.
+- No hypothesis verdict is assigned by this inventory. B1-A/B1-B experiment specifications are not yet frozen.
