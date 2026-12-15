@@ -36,12 +36,22 @@ def build(processed_path, panel_path):
             loaded[iid] = series
             valid = []
             for i in range(1, len(series["dates"])):
-                if series["segments"][i] == series["segments"][i-1] and series["returns"][i] == series["returns"][i]:
+                if series["segments"][i] == series["segments"][i-1] and np.isfinite(series["returns"][i]):
                     valid.append((abs(float(series["returns"][i])), series["dates"][i].strftime("%Y-%m-%d"),
-                                  float(series["returns"][i]), int(series["segments"][i])))
+                                  float(series["returns"][i]), int(series["segments"][i]),
+                                  series["dates"][i-1].strftime("%Y-%m-%d")))
             valid.sort(reverse=True)
-            jumps[iid] = [{"date": d, "log_return": r, "abs_log_return": a, "continuity_segment": seg}
-                          for a, d, r, seg in valid[:20]]
+            jumps[iid] = []
+            for absolute, end_date, log_return, segment, start_date in valid[:20]:
+                payload = [dict(row) for row in c.execute(
+                    """SELECT observation_date, source_candle_time, open, high, low, close,
+                              status, reason_code, continuity_segment
+                       FROM observations WHERE instrument_id=? AND observation_date IN (?,?)
+                       ORDER BY observation_date, source_candle_time""",
+                    (iid, start_date, end_date)).fetchall()]
+                jumps[iid].append({"date": end_date, "interval_start_date": start_date,
+                                   "log_return": log_return, "abs_log_return": absolute,
+                                   "continuity_segment": segment, "source_payload": payload})
             summaries[iid] = {"present": True, "counts_by_status": counts,
                               "first_usable": series["dates"][0].strftime("%Y-%m-%d") if len(series["dates"]) else None,
                               "last_usable": series["dates"][-1].strftime("%Y-%m-%d") if len(series["dates"]) else None,
@@ -134,7 +144,9 @@ def main():
     for iid, values in result["largest_absolute_returns"].items():
         lines.append(f"### {iid}")
         for v in values:
-            lines.append(f"- {v['date']}: return={v['log_return']:.6g}, abs={v['abs_log_return']:.6g}, segment={v['continuity_segment']}")
+            lines.append(f"- {v['interval_start_date']} → {v['date']}: return={v['log_return']:.6g}, abs={v['abs_log_return']:.6g}, segment={v['continuity_segment']}")
+            for payload in v["source_payload"]:
+                lines.append(f"  - source payload: {payload}")
     lines += ["","## Decision calendar",
               f"- n={result['decision_calendar']['n']}; {result['decision_calendar']['first']}..{result['decision_calendar']['last']}",
               "","## Required human action",
