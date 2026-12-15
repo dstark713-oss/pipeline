@@ -13,22 +13,11 @@
 
 Это последняя сохранённая оценка, а не текущая котировка. Обновлять только при появлении новой информации.
 
-## Рабочая аллокация (принята 2026-12-15)
+## Рабочая allocation — требуется повторная сборка по selector-only mandate
 
-| Инструмент | Рабочий вес |
-|---|---:|
-| SBER | 5.0% |
-| TATN | 5.0% |
-| YDEX | 2.5% |
-| T | 0.0% |
-| OZPH | 0.0% |
-| LKOH | 0.0% |
-| BAZA | 0.0% |
-| SBLB | 0.0% |
-| SBMM | 87.5% |
-| Новые фьючерсы | 0.0% нового риска |
+Последняя owner-accepted operational allocation из предыдущего цикла: SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%. Это historical operational state, **не доказанная текущая оптимальная allocation и не результат quant-only ticker selection**. В PM review от 15.12 ошибочно сохранена без нового обоснования; текущий состав equity sleeves должен быть пересобран из свежего quant union, не наследуя ticker picks/weights.
 
-Сумма = 100%. Принятая allocation считается рабочим исполненным состоянием по owner convention; broker confirmation не запрашивать без сообщённого отклонения. Это состояние заменяет предыдущую аллокацию 11–14 декабря.
+Non-equity cash/reserve sleeve SBMM is portfolio liquidity/risk allocation, not ticker selection by RS/Ridge. No active SBLB position in accepted state.
 
 ## Последние количественные сигналы
 
@@ -177,3 +166,15 @@ Owner-reported returns for the stated daily interval: portfolio 0.00%, SBMM +0.0
 - Allocation unchanged: SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%; all other named equities and SBLB 0%; new futures risk 0%.
 - Dynamic modeled-MDD allowance selected at -17.5% within policy endpoints [-15%, -30%], because local risk regime is distinctly adverse but not an absolute global collapse. This is a risk-budget objective, not measured portfolio MDD; current 12.5% equity sleeve's total-equity-loss stress alone is -12.5% NAV before costs and residual risks. Full model certification remains unavailable without portfolio covariance/NAV/futures.
 - Decision: HOLD existing SBER/TATN/YDEX weights; no additions. No new SIBN or other signal candidate despite quant eligibility: TATN already supplies oil/refining exposure with stronger balance-sheet profile, adding SIBN raises correlated commodity/geopolitical risk and its leverage is materially higher. Keep SBMM reserve.
+
+
+## Process correction — 2026-12-15 selector-only ticker selection
+
+Owner identified that the 15 Dec PM cycle carried forward previous SBER/TATN/YDEX holdings and weights without fresh quantitative justification, while also mentioning T, BAZA and SBLB. This was a valid process defect.
+
+- T and BAZA are not in current RS/Ridge union and are not active holdings: they must not be presented as candidate picks or considered for allocation. They were historical universe/zero-weight names and should not have entered current decision narrative.
+- SBLB is not in current quant dataset and is not an active position in the accepted working allocation (0%). It appeared only in stale legacy context; no active ticker-level grade or allocation consideration is warranted. Remove it from current scope.
+- Current quant selector union is strictly the 14 names listed in the 15 Dec signal snapshot. This is the only allowed stock-picking universe for new/maintained equity allocation absent a new signal.
+- Prior weights SBER/TATN/YDEX are a historical accepted operational state, not evidence that these weights remain optimal. Their current signals (SBER RS10/Ridge9, TATN RS1/Ridge1, YDEX Ridge8 only) establish signal membership, not their current portfolio weights.
+- The previous cycle's HOLD/no-change conclusion is withdrawn as insufficiently re-derived. Rebuild selection from quant outputs and portfolio risk budget. Do not anchor to existing names/weights. No fundamentals/narrative may add a name outside quant union or serve as ticker-picker; they may only inform compilation/risk characterization after quant eligibility.
+- Rules currently define quant as necessary gate but do not specify deterministic rank aggregation, cutoff within union, or rank-to-weight mapping. Therefore a single unique portfolio cannot be mathematically inferred from ranks alone. PM must make its selection method explicit and quant-derived (e.g. dual-selector intersection/consensus or declared rank aggregation), then use risk-budgeting for sizing; do not pretend existing allocations are validated by the signal.
