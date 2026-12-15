@@ -89,7 +89,7 @@ For the Russian-equity RS/Ridge tool, distinguish current signal health from his
 - Read `degradation.ridge.research_evidence_status` and the current/historical statuses when those fields are present.
 - `HEALTHY` current signal status describes the current tool checks; it is not by itself a claim of predictive or portfolio profitability.
 - `INCOMPLETE`, `UNAVAILABLE`, `STALE` or `DEGRADED` must be interpreted according to the tool's documented meaning. State the actual limitation without inventing missing folds or additional validation requirements.
-- Do not require a separate pristine lockbox/holdout as a Portfolio Agent policy. Do not infer independence from a fold name. Existing labels and partitions may be reported as provenance, but they do not create an extra PM gate.
+- Do not impose an extra pristine holdout/validation-partition requirement unless it exists in the approved Research Agent design or tool contract. Do not infer independence from a fold name. Existing labels and partitions are provenance, not an extra PM gate.
 - Do not modify the quant tool, its signal logic, research code, or research artifacts to make their outputs conform to Portfolio Agent preferences. If documentation and output conflict, report the discrepancy and follow the Research Agent → Tools → Portfolio Agent authority hierarchy.
 - Never infer a completed run from committed code alone.
 
