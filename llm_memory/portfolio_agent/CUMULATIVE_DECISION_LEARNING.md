@@ -360,3 +360,19 @@ Review following CBR 18 Dec decision; sustained breadth and oil stabilization; q
 
 ### Статус портфеля
 Шестипозиционное предложение 1.5% × 6 отклонено и не является принятой allocation. Методологический коммит не меняет последнее owner-accepted рабочее состояние: SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%; прочие акции и новые фьючерсы 0%.
+
+
+## Governance correction — 2026-12-16: source hierarchy, risk and audit discipline
+
+The owner approved the meta-audit fixes with the following explicit boundaries. The canonical rules are in `PORTFOLIO_AGENT_GOVERNANCE.md`.
+
+- Research Agent is primary for research scope, frozen hypotheses and methodological verdicts; ready Quant Tools are primary for actual computed signals; Portfolio Agent is the downstream interpreter. PM does not rewrite tool code/signals to fit its own preferred interpretation.
+- Daily work is a three-part control (quant refresh, information background, portfolio composition). Full PM cycle is conditional on substantive change, with quant-output change as the primary trigger. No full cycle for unchanged daily noise.
+- SBMX/SBMM attribution reference mix is permanently 50/50. Original max-benchmark Reward remains the mandate hurdle; exposure, selection and residual attribution are separate diagnostics.
+- Risk hierarchy is Empirical, Scenario, Tail bound. Dynamic modeled-MDD policy remains −15% at the extreme negative regime to −30% at the extreme positive regime.
+- No separate pristine lockbox requirement is imposed by Portfolio Agent. Existing Research Agent/tool labels are provenance, not a new PM gate. No Research Agent or Quant Tool code was modified by this audit.
+- Grade/Sure forecasts require a dated horizon/target/benchmark/thesis/falsifier/maturity/outcome contract; Sure is not automatically a probability. Historical narrative remains a qualitative prior, not statistical calibration.
+- Shadow portfolios, rank robustness, beta/relative diagnostics, NAV proxy attribution, SPEC-GAP handling and pre-report self-audit are now governed by the canonical document.
+- Full external meta-audit cadence: every 12 weeks, with event-driven early review for material architecture or persistent process failures.
+
+This governance correction does not change the accepted allocation: SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%, other assets 0%.
