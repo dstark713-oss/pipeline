@@ -10,7 +10,7 @@
 - **Stage 2 / Batch 1:** обе ветви KILLED: P1.1 US rates → NASDAQ/S&P500/BTC; P1.2 cross-market volatility transmission.
 - **Stage 2 / Batch 2:** все три confirmatory H5 отношения KILLED: P2.1 → IMOEX; P2.1 → CNYRUB_TOM; P2.2 → IMOEX.
 - **Stage 2 / Batch 3:** все три P3 отношения KILLED: NASDAQ→S&P500; BTC→S&P500; ETH→BTC. Отчёт user-run и reviewed.
-- **Следующий шаг:** Batch 4 / P4 — остаточная компонента IMOEX и её возможная дополнительная информация о будущей динамике RGBI. Пока только design proposal, не frozen и не разрешён к реализации.
+- **Следующий шаг:** Batch 4 / P4 — frozen и согласованная владельцем гипотеза: остаточная компонента IMOEX после учёта только Brent и CNY/RUB проверяется на дополнительную информацию о будущей динамике RGBI. S&P 500 исключён. Следующий шаг — focused Data Gate; реализация только после PASS.
 - **Batch 5 / P5:** заранее выбранные корреляционные пары остаются в очереди после Batch 4; не запускать раньше.
 - Selector и Sizing & Portfolio не реализуются на основании отдельных выживших гипотез без отдельного интеграционного этапа.
 
