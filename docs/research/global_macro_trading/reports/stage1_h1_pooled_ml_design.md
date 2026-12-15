@@ -219,3 +219,15 @@ The user approved the full specification on 2026-12-15. The implementation uses:
 - Local outputs: data/gm_dataset/h1_pooled_logreg/; report: stage1_h1_pooled_logreg_report.md.
 
 Implementation and tests are committed. Neither local unit tests nor the user's SQLite experiment have been run or runtime-verified by the assistant.
+
+
+## 14. Approved pooled Ridge implementation checkpoint
+
+Ridge implementation and synthetic tests are committed:
+- `scripts/global_macro_research/h1_pooled_ridge.py`
+- `scripts/global_macro_research/tests/test_h1_pooled_ridge.py`
+
+Frozen implementation: pooled Ridge alpha=1 on RS20_rank and RS60_rank, continuous within-date realized H20 percentile-rank target, average ties retained. Monthly expanding WF, minimum five calendar years and 800 training decision dates, strict H20 maturity purge. Predictor and target StandardScaler are train-only; OOS target predictions are inverse-transformed. Paired date-level Rank IC and Top5-All improvements versus simple RS20; full-calendar circular MBB block 40, 9,999 repetitions. Holm family four combines LogReg/Ridge × two primary incremental metrics and is finalized in the later three-way review.
+
+Local tests and SQLite run are pending user execution. No runtime verification is claimed.
+
