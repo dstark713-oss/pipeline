@@ -1,6 +1,6 @@
 # Current Research State
 
-**Last consolidated:** 2026-12-15  
+**Last consolidated:** 2026-12-15 (intra-class RS result reviewed)  
 **Primary program:** Global Macro Tool  
 **Repository:** `dstark713-oss/pipeline`, branch `main`
 
@@ -15,7 +15,7 @@ This file is the compact operational checkpoint. Detailed history belongs in [JO
 - **H5:** failed its predeclared primary gate. It is closed for this specification.
 - **H20:** passed all three registered statistical metrics after Holm correction. The user has decided to continue research from H20. Treat it as a working research signal, not a production strategy or independently validated edge.
 - **Pooled ML contour (LogReg + Ridge): CLOSED / KILLED as incremental challengers.** Both user-run H20 OOS reports were reviewed on 900 matched dates; neither showed incremental ranking value over simple RS20. Combined Holm-adjusted p-values are 1.0 for all four confirmatory tests. Consolidated result: [stage1_h1_pooled_ml_comparison.md](../../docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_comparison.md). Do not post-hoc tune or expand model families to rehabilitate this contour.
-- **Next active branch: simple intra-class RS20 / H20 Top-1.** Implementation and synthetic tests are committed; user-run tests and local SQLite experiment are pending. Four frozen groups: equities (3), crypto (2), commodities (3), and heterogeneous RGBI+CNY/RUB (2). Select one top RS20 per group; abstain on top-score ties. H5 deliberately excluded. This branch is independent and cannot rescue pooled ML failures.
+- **Intra-class RS20 / H20 Top-1: reviewed, only rates_fx passed.** User-run full frozen report reviewed: equities, crypto and commodities fail their class-level Holm gates; heterogeneous RGBI+CNY/RUB passes (n=4,587, mean selected-leader excess +0.00881234 log-return per H20 label, 95% CI [+0.00436455,+0.013815], Holm p=0.004). This is a relative-choice result inside a deliberately heterogeneous two-name group, not standalone alpha, a natural sector effect or executable strategy. Full report: [stage1_h1_intra_class_rs_report.md](../../docs/research/global_macro_trading/reports/stage1_h1_intra_class_rs_report.md). Branch result is reviewed; no follow-up robustness/portfolio experiment has been approved.
 - **No portfolio metrics or sizing yet** for this RS study. No Sharpe, CAGR, MDD, equity curve, turnover, costs, P&L or allocation claims.
 
 ## H1 pooled inter-class RS — reviewed result
