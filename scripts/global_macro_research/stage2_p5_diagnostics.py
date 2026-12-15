@@ -153,10 +153,17 @@ def diagnose(input_dir: Path) -> tuple[str, dict]:
         _describe_slice(blocks.iloc[: n // 2], "first chronological half"),
         _describe_slice(blocks.iloc[n // 2 :], "second chronological half"),
     ]
-    thirds = [
-        _describe_slice(part, f"chronological third {i + 1}")
-        for i, part in enumerate(np.array_split(blocks, 3)) if len(part)
-    ]
+    thirds = []
+    for i, index_chunk in enumerate(np.array_split(np.arange(n), 3)):
+        if len(index_chunk):
+            start_idx = int(index_chunk[0])
+            stop_idx = int(index_chunk[-1]) + 1
+            thirds.append(
+                _describe_slice(
+                    blocks.iloc[start_idx:stop_idx],
+                    f"chronological third {i + 1}",
+                )
+            )
 
     loo = []
     for idx in range(n):
