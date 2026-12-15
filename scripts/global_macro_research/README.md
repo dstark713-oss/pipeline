@@ -351,3 +351,24 @@ Outputs:
 - Report: `docs/research/global_macro_trading/reports/stage1_h1_intra_class_rs_report.md`
 
 A reduced bootstrap (`--bootstrap-repetitions 300`) is smoke/debug only. Assistant has committed code and synthetic tests but has not run local tests or the SQLite experiment; commit presence is not runtime verification.
+
+
+## Stage 2 / Batch 1 — frozen experiments
+
+Approved frozen designs:
+- `docs/research/global_macro_trading/designs/stage2_b1a_frozen_design.md`
+- `docs/research/global_macro_trading/designs/stage2_b1b_frozen_design.md`
+
+Scope and architecture:
+- `docs/research/global_macro_trading/reports/stage2_batch1_scope.md`
+
+Implementation order:
+1. B1-A: implement the rate-to-forward-return experiment against the canonical decision panel.
+2. B1-B: implement a separate realized-volatility feature/target builder from processed returns, then its OOS experiment. Do not extend the canonical decision panel.
+3. Add focused unit tests for feature timing, calendar alignment, target construction, purging and matched OOS dates before local execution.
+
+B1-B horizons: H1 exploratory, H5 primary, H20 secondary. B1-B uses trailing realized variance (RV20) only; no EWMA/GARCH. H1 cannot rescue a failed H5 primary test.
+
+The frozen designs specify monthly expanding walk-forward, 756-observation minimum training history, paired OOS evaluation, 9,999-repetition circular moving-block bootstrap (block 40, seed 29), and Holm correction across the three H5 confirmatory tests. Read the design documents for full feature, target, inference and reporting contracts.
+
+Commit presence does not imply tests or SQLite experiments have run. The assistant does not claim local execution; user-provided local output is required for runtime verification.
