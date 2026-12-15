@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import datetime, timezone
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -26,14 +27,14 @@ EXPECTED_GATE_STATUS = "PASS"
 
 
 def load_inputs(processed_path: Path, panel_path: Path):
-    with readonly(processed_path) as conn:
+    with closing(readonly(processed_path)) as conn:
         pm = metadata(conn)
         ids = {r[0] for r in conn.execute("SELECT instrument_id FROM instruments")}
         missing = sorted(set(REQUIRED) - ids)
         if missing:
             raise RuntimeError(f"Required P5 instruments missing: {missing}")
         series = {iid: load_series(conn, iid) for iid in REQUIRED}
-    with readonly(panel_path) as conn:
+    with closing(readonly(panel_path)) as conn:
         dm = metadata(conn)
         decisions = [
             r[0] for r in conn.execute(
