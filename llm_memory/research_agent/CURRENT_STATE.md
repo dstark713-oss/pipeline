@@ -11,7 +11,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 **Stage 2 / Batch 1–5 is closed.** Batch 1–4: all tested relationships KILLED. P5: 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. P5 diagnostic audit PASS. The survivor is a historical dependence finding, not alpha or automatic Selector admission. Next: consolidate evidence and design a separate Selector integration/ablation stage.
 
 - P4 frozen design: IMOEX residual after Brent and CNY/RUB only, tested against future RGBI; S&P 500 excluded. User-run report: [stage2_batch4_p4_results.md](../../docs/research/global_macro_trading/reports/stage2_batch4_p4_results.md). Result **KILLED**: H5 OOS N=2644, relative MSE reduction=-0.5851%, MDE 1% FAIL, paired block-bootstrap one-sided p=0.8435. H20 +0.6963% is secondary and cannot rescue H5.
-- Batch 5 / P5: all seven approved pairs; past-60 correlation vs future-H20 correlation; non-overlapping 80-observation blocks; 9,999 circular shifts (seed 29); Holm FWER 5%. Conditional dependence omitted. Frozen design: `stage2_p5_frozen_design.md`; implementation README: `stage2_p5_README.md`. Code/tests committed; no local runtime evidence yet.
+- Batch 5 / P5: **CLOSED**. Seven approved pairs; past-60 vs future-H20 dependence; non-overlapping 80-observation blocks; 9,999 circular shifts (seed 29); Holm FWER 5%. Result: 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. Diagnostic audit PASS. Full reports: `stage2_p5_results.md` and `stage2_p5_diagnostics.md`.
 
 ## Stage status
 
