@@ -74,7 +74,7 @@ def corr_from_cache(cache,d,w):
     if start<0: return np.nan
     n=float(w); sx,sy,sxx,syy,sxy=prefix[stop]-prefix[start]
     vx=sxx-sx*sx/n; vy=syy-sy*sy/n
-    if vx<=EPS or vy<=EPS: return np.nan
+    if vx<=n*EPS*EPS or vy<=n*EPS*EPS: return np.nan
     cov=sxy-sx*sy/n
     return float(np.clip(cov/np.sqrt(vx*vy),-1.0,1.0))
 
