@@ -1772,3 +1772,22 @@ Implementation commits:
 B1-A strict-target fixture correction: `0eb72690b2614613905270d1c0d57601a89f87c5`.
 
 No local tests or SQLite runs have been executed by the assistant. Commit presence is not runtime verification. Both Batch 1 experiments expose annual stability diagnostics but do not assign SURVIVED solely from statistical/practical gates because the frozen design did not numerically operationalize "no material temporal instability".
+
+    
+## 2026-12-15 — Stage 2 / Batch 2 frozen and implementation started
+
+Пользователь утвердил пороги P2.1 (Brent trailing 90th percentile; Copper confirmation trailing 50th percentile) и максимальный возраст источника 3 календарных дня; спецификация Batch 2 согласована.
+
+Зафиксированы:
+- docs/research/global_macro_trading/designs/stage2_p2_1_frozen_design.md
+- docs/research/global_macro_trading/designs/stage2_p2_2_frozen_design.md
+- docs/research/global_macro_trading/reports/stage2_batch2_scope.md
+
+Реализация:
+- stage2_batch2_common.py — общий read-only конструктор common-calendar features/targets, OLS walk-forward, purge, matched OOS, paired block bootstrap на полной canonical decision timeline с сохранением NaN gaps, annual и five-year diagnostics.
+- stage2_batch2_data_gate.py — lineage, инструментальное покрытие, matched source/target coverage, крупные Brent/Copper движения и ручной vendor-roll review. Автоматический gate не утверждает PASS до человеческого review.
+- stage2_p2_1_oil_shock.py и stage2_p2_2_oil_fx_interaction.py — отдельные эксперименты.
+- stage2_batch2_finalize.py — совместный Holm FWER 5% для трёх H5 primary тестов.
+- tests/test_stage2_batch2_common.py — тесты common calendar, continuity, forward target, OLS и bootstrap gaps.
+
+Эксперименты блокируются, пока data gate JSON не будет вручную переведён в PASS после проверки vendor-roll review. Локальные unit tests, SQLite gate и модели не запускались ассистентом; коммиты не являются runtime verification.
