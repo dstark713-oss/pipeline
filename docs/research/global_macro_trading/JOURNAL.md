@@ -1862,3 +1862,35 @@ python -m scripts.global_macro_research.stage2_batch4_data_gate
 
 
 **Техническое уточнение реализации Data Gate:** общий интервал строится между последовательными общими close-датами всех трёх исходных рядов; доходности IMOEX/Brent/CNYRUB вычисляются на одних и тех же start/end anchors, а не сопоставляются по одной конечной дате. RGBI forward targets начинаются строго после decision date по каноническому правилу decision panel. Поскольку frozen design не задаёт численный минимум «adequate matched OOS coverage», автоматическое прохождение проверок выдаёт `REVIEW_REQUIRED`, а не самовольный PASS. Только владелец после просмотра месячного H5 coverage может вручную повысить статус JSON до PASS.
+
+## 2026-12-15 — P4 OOS experiment implementation committed
+
+После owner review focused Data Gate и подтверждения календаря реализован runner строго по frozen design designs/stage2_p4_frozen_design.md. Гипотеза, факторы, target, горизонты, модель, критерии и очередь не менялись.
+
+Добавлены:
+- scripts/global_macro_research/stage2_batch4_p4_experiment.py
+- scripts/global_macro_research/tests/test_stage2_batch4_p4_experiment.py
+- обновлён scripts/global_macro_research/stage2_batch4_README.md
+
+Реализация:
+- exact shared source intervals для IMOEX, Brent и CNY/RUB;
+- expanding one-step-ahead OLS residual IMOEX_ret ~ const + Brent_ret + CNYRUB_ret; для интервала t коэффициенты обучаются только на интервалах строго раньше t; минимум 756 prior common intervals;
+- residual и соответствующие Brent/CNY/RUB returns доступны после закрытия общего source interval; decision использует последний интервал строго до даты решения, max age 3 календарных дня;
+- baseline: RGBI trailing H1/H5/H20 + contemporaneous Brent и CNY/RUB returns;
+- extended: те же baseline features + только lagged PIT IMOEX residual;
+- monthly expanding OLS walk-forward; минимум 756 complete-case training rows; полный target-end purge; matched OOS;
+- H5 — единственный confirmatory primary, MDE 1%, Holm family size 1; H20 — secondary и не может спасти H5;
+- paired circular moving-block bootstrap по полной canonical decision timeline: 9,999 repetitions, 40 calendar-day blocks, seed 29;
+- annual и five-year stability diagnostics. Статистический проход H5 остаётся STATISTICAL_PASS_PENDING_STABILITY_REVIEW, пока временная устойчивость не просмотрена; автоматического SURVIVED нет.
+
+Эксперимент блокируется, если локальный Data Gate JSON не имеет gate_status: PASS или fingerprints текущих SQLite не совпадают с gate. Локальный JSON должен быть вручную повышен владельцем после review; это не коммитится. S&P 500 и любые другие неутверждённые факторы исключены. Нет feature/lag/model fishing, portfolio metrics, sizing или Selector integration.
+
+Команды:
+```powershell
+python -m unittest scripts.global_macro_research.tests.test_stage2_batch4_p4_experiment -v
+python -m scripts.global_macro_research.stage2_batch4_p4_experiment
+```
+
+Outputs: локальные feature/target panel, OOS predictions, fold log, metrics, paired inference, annual/five-year diagnostics и run metadata под data/gm_dataset/stage2_batch4/p4/; компактный отчёт reports/stage2_batch4_p4_results.md.
+
+**Статус доказательств на момент commit:** runner, tests и docs committed; ассистент не запускал unit tests, пользовательские SQLite или OOS эксперимент. Результатов и вердикта P4 пока нет. Следующий шаг — пользовательский запуск тестов и runner; после него проверить report и diagnostics. Batch 5 не начинать до закрытия P4.
