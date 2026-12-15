@@ -232,5 +232,5 @@ Global Macro, когда отдельный слой будет реализов
 - Daily control covers quant signal refresh, material information-background changes and portfolio composition. Full ten-stage cycle runs only when a substantive change is detected; quant-output changes have primary trigger priority.
 - Attribution reference mix is fixed permanently at 50% SBMX / 50% SBMM. Original mandate Reward remains PortfolioReturn − max(SBMX, SBMM).
 - Risk hierarchy: Empirical → Scenario → Tail bound. Dynamic modeled-MDD target remains −15% at the extreme negative regime through −30% at the extreme positive regime.
-- Full independent meta-audit cadence: every 12 weeks, plus material-change triggers.
+- Full independent meta-audit cadence: every 12 weeks, plus material-change triggers. Next planned full audit: 2027-03-10.
 - No allocation change was made by this governance update.
