@@ -163,6 +163,8 @@ def analyse_pair(pair_id: str, pair_rows: list[dict], repetitions: int = SHIFT_R
             "pair_id": pair_id, "pair_verdict": "INSUFFICIENT",
             "reason": f"valid_nonoverlapping_blocks<{MIN_BLOCKS}",
             "block_n": len(blocks), "observed_beta": np.nan,
+            "complete_blocks_before_valid_corr_filter": block_meta["complete_blocks_before_valid_corr_filter"],
+            "block_metadata": block_meta,
             "shift_valid_repetitions": 0, "shift_p_raw": np.nan,
             "shift_p_holm": 1.0,
         }, blocks, [])
@@ -175,6 +177,8 @@ def analyse_pair(pair_id: str, pair_rows: list[dict], repetitions: int = SHIFT_R
             "pair_id": pair_id, "pair_verdict": "INSUFFICIENT",
             "reason": "observed_regression_slope_not_estimable",
             "block_n": len(blocks), "observed_beta": np.nan,
+            "complete_blocks_before_valid_corr_filter": block_meta["complete_blocks_before_valid_corr_filter"],
+            "block_metadata": block_meta,
             "shift_valid_repetitions": 0, "shift_p_raw": np.nan,
             "shift_p_holm": 1.0,
         }, blocks, [])
@@ -188,6 +192,8 @@ def analyse_pair(pair_id: str, pair_rows: list[dict], repetitions: int = SHIFT_R
             "pair_id": pair_id, "pair_verdict": "INSUFFICIENT",
             "reason": "one_or_more_of_9999_predeclared_shift_statistics_not_estimable",
             "block_n": len(blocks), "observed_beta": observed_beta,
+            "complete_blocks_before_valid_corr_filter": block_meta["complete_blocks_before_valid_corr_filter"],
+            "block_metadata": block_meta,
             "shift_valid_repetitions": valid_null_n, "shift_p_raw": np.nan,
             "shift_p_holm": 1.0,
         }, blocks, null_rows)
@@ -196,6 +202,8 @@ def analyse_pair(pair_id: str, pair_rows: list[dict], repetitions: int = SHIFT_R
         "pair_id": pair_id, "pair_verdict": "PENDING_HOLM",
         "reason": "awaiting_familywise_holm_adjustment",
         "block_n": len(blocks), "observed_beta": observed_beta,
+        "complete_blocks_before_valid_corr_filter": block_meta["complete_blocks_before_valid_corr_filter"],
+        "block_metadata": block_meta,
         "shift_valid_repetitions": len(null), "shift_p_raw": p_raw,
         "shift_p_holm": np.nan,
         "null_beta_mean": float(np.mean(null)),
