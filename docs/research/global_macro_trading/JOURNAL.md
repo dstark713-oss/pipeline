@@ -1745,3 +1745,30 @@ Implementation commits:
 - README: `3755135038fb8c236e835225ff715d7a1fa8b6b4`
 
 No tests or local SQLite run have been executed by the assistant. Commit presence is not runtime verification. The frozen design did not operationalize "no material temporal instability" numerically; implementation deliberately leaves final binary verdict review pending annual diagnostics rather than inventing a cutoff after observing results.
+
+
+## 2026-12-15 — Stage 2 Batch 1B implementation committed
+
+Implemented `scripts/global_macro_research/stage2_b1b_volatility_transmission.py` and focused tests in `scripts/global_macro_research/tests/test_stage2_b1b_volatility_transmission.py`.
+
+Implementation:
+- Reads processed returns and canonical decision dates in read-only mode; validates processing version and panel lineage.
+- Computes trailing source and recipient RV20 independently on each instrument's own observed calendar, strictly before decision date.
+- Computes future recipient RV H1/H5/H20 from the next H valid recipient returns; invalid/continuity-broken targets are excluded.
+- Baseline OLS: log recipient RV20. Extended OLS: log recipient RV20 + log source RV20.
+- Fixed directed pairs only: NASDAQ100->BTC, NASDAQ100->ETH, BTC->ETH.
+- No EWMA, GARCH, classifiers, panel extension, feature/target leakage or alternative-window search.
+- H1 exploratory, H5 primary, H20 secondary; monthly expanding walk-forward, 756 minimum training rows, target-end purge, matched OOS dates, 1% relative OOS MSE MDE, 9,999 circular moving-block bootstrap (block 40, seed 29), Holm family size 3 for H5.
+- Full canonical decision calendar retained in bootstrap timelines.
+- Writes feature/target panel, OOS predictions, aggregate and annual metrics, paired inference, fold log, run metadata and human-readable report.
+
+Test coverage includes exact RV20 windows, strict post-decision future RV construction, continuity-break rejection, OLS, Holm, bootstrap determinism/missing timeline positions, and walk-forward purge.
+
+Implementation commits:
+- B1-B implementation: `828a4f42e0c8b4ea1ce5b17618b41125705933ad`
+- B1-B tests: `e11dd56b3b322ba5a3c80001b8551fdb683cb761`
+- B1-B README: `78a977865ffc3a2bf39965b63c81e901504a2611`
+
+B1-A strict-target fixture correction: `0eb72690b2614613905270d1c0d57601a89f87c5`.
+
+No local tests or SQLite runs have been executed by the assistant. Commit presence is not runtime verification. Both Batch 1 experiments expose annual stability diagnostics but do not assign SURVIVED solely from statistical/practical gates because the frozen design did not numerically operationalize "no material temporal instability".
