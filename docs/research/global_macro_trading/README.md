@@ -13,7 +13,7 @@
 - **Stage 2 / Batch 4 / P4:** **KILLED** по пользовательскому OOS запуску. H5 OOS N=2644; relative MSE reduction=-0.5851%; MDE 1% FAIL; paired block-bootstrap one-sided p=0.8435. H20 +0.6963% — secondary и не спасает H5. [P4 results](reports/stage2_batch4_p4_results.md).
 - **Stage 2 / Batch 5 / P5:** **CLOSED**. 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. Diagnostic audit PASS; temporal stability weakens in later slices. The survivor is a historical dependence finding only, not a directional forecast or automatic Selector input. [P5 results](reports/stage2_p5_results.md), [diagnostics](reports/stage2_p5_diagnostics.md).
 - Selector и Sizing & Portfolio не реализуются на основании отдельных выживших гипотез без отдельного интеграционного этапа.
-- **Следующий этап:** Stage 3 — более сложные представления рынка (H6 unified state space; H2 forecasting future RS after H1 baseline; C9 factor decomposition; C4/C5 jumps and joint tails subject to statistical-power checks; C7 crypto weekend information). Selector и Sizing входят в Stage 4 Tool assembly.
+- **Финальная очередь Stage 3:** **C4/C5 → H6 → C9**. C4/C5 сначала проходят ограниченные feasibility/power gates и, при достаточной мощности, исследуются как risk/state-модули jump-risk и joint-tail-risk. Затем H6 unified state space. C9 factor decomposition — последней из-за четырёх компонентных модельных направлений и внешней факторной инфраструктуры. H2 закрыта (Ridge/LogReg на RS уже KILLED); C7 снята с активного приоритета без научного вердикта. [Решение и практическая ценность](reports/stage3_priority_decision_2026-12-15.md). Selector и Sizing входят в Stage 4 Tool assembly.
 
 ## Каноническая навигация
 
@@ -23,6 +23,7 @@
 - [JOURNAL.md](JOURNAL.md) — хронология решений, согласований, запусков и результатов.
 - [Stage 5 roadmap](reports/eda/stage5_research_roadmap.md) — утверждённая очередность исследования.
 - [P5 frozen design](designs/stage2_p5_frozen_design.md) — единственная утверждённая спецификация Batch 5.
+- [Stage 3 priority decision](reports/stage3_priority_decision_2026-12-15.md) — практическая ценность C4/C5, сравнение с H6 и C9, финальная инженерная очередь.
 - [P5 implementation README](../../../scripts/global_macro_research/stage2_p5_README.md) — тесты, Data Gate, runner и локальные outputs.
 - [H3 volatility design](reports/eda/stage1_h3_volatility_design.md) — H3-A/H3-B design.
 - [H3-A report](reports/stage1_h3_a_logreg_report.md) — бинарный volatility/state результат.
