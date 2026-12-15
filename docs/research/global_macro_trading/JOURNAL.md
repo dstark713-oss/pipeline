@@ -1686,3 +1686,7 @@ C1 остаётся KILLED в своей проверенной линейной
 
 
 Batch 1 implementation preparation: added read-only narrow inventory script scripts/global_macro_research/stage2_batch1_data_gate.py and unit test scripts/global_macro_research/tests/test_stage2_batch1_data_gate.py. It inventories only US13W/US5Y/US10Y and target assets NASDAQ100/S&P500/BTC/ETH in the processed database and canonical decision panel. It does not train models, mutate SQLite or perform a broad data audit. User-run and test status remain pending.
+
+### Batch 1 data gate output-path correction
+
+The gate emits a human-readable Markdown report, so its default output is `docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md`. The `data/` tree is reserved for machine-readable datasets and outputs. The script README and CURRENT_STATE point to this canonical location. The user's local gate report was reviewed in chat; no model fitting or hypothesis verdict was produced.
