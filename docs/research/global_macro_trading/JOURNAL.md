@@ -1859,3 +1859,6 @@ python -m scripts.global_macro_research.stage2_batch4_data_gate
 Артефакты запуска: `docs/research/global_macro_trading/reports/stage2_batch4_data_gate.md` и локальный JSON `data/gm_dataset/stage2_batch4/stage2_batch4_data_gate.json`. SQLite открывается read-only; machine JSON и базы не коммитятся.
 
 **Статус доказательств:** код, тесты и инструкции committed. Локальные unit-тесты и запуск на пользовательской SQLite не выполнялись и не подтверждены. До получения фактического отчёта P4 эксперимент не реализовывать. PASS означает только готовность данных, не SURVIVED/KILLED.
+
+
+**Техническое уточнение реализации Data Gate:** общий интервал строится между последовательными общими close-датами всех трёх исходных рядов; доходности IMOEX/Brent/CNYRUB вычисляются на одних и тех же start/end anchors, а не сопоставляются по одной конечной дате. RGBI forward targets начинаются строго после decision date по каноническому правилу decision panel. Поскольку frozen design не задаёт численный минимум «adequate matched OOS coverage», автоматическое прохождение проверок выдаёт `REVIEW_REQUIRED`, а не самовольный PASS. Только владелец после просмотра месячного H5 coverage может вручную повысить статус JSON до PASS.
