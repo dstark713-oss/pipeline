@@ -5,7 +5,6 @@ import json
 import sqlite3
 import numpy as np
 import pandas as pd
-from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
@@ -121,7 +120,7 @@ def main():
     lines=["# Stage 2 / Batch 2 — focused data gate","",
            f"**Gate status: {result['gate_status']}**","",
            "This gate reuses Stage 0. It does not repeat broad data-quality inventories and does not modify SQLite.",
-           "Automatic PASS only establishes lineage and instrument availability. Manual vendor-roll review remains mandatory before changing gate_status to PASS.","",
+           "Automatic checks establish lineage, instrument availability and matched primary coverage only. Manual vendor-roll review remains mandatory before changing gate_status to PASS.","",
            "## Lineage",""]
     lines += [f"- {k}: {'OK' if v else 'MISMATCH'}" for k,v in result["lineage"].items()]
     lines += ["","## Instrument coverage",""]
