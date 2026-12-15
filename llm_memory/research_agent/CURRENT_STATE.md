@@ -8,7 +8,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 
 ## Current decision and next work
 
-**Stage 2 / Batch 1–5 is closed.** Batch 1–4: all tested relationships KILLED. P5: 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. P5 diagnostic audit PASS. The survivor is a historical dependence finding, not alpha or automatic Selector admission. Next: consolidate evidence and design a separate Selector integration/ablation stage.
+**Stage 2 / Batch 1–5 is closed.** Batch 1–4: all tested relationships KILLED. P5: 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. P5 diagnostic audit PASS. The survivor is a historical dependence finding, not alpha or automatic Selector admission. Next: Stage 3, testing more complex market representations (H6 unified state space; H2 forecasting future RS after baseline H1; C9 factor decomposition; C4/C5 jumps and joint tails subject to power checks; C7 crypto weekend information). Selector and Sizing belong to Stage 4 Tool assembly, not the immediate next step.
 
 - P4 frozen design: IMOEX residual after Brent and CNY/RUB only, tested against future RGBI; S&P 500 excluded. User-run report: [stage2_batch4_p4_results.md](../../docs/research/global_macro_trading/reports/stage2_batch4_p4_results.md). Result **KILLED**: H5 OOS N=2644, relative MSE reduction=-0.5851%, MDE 1% FAIL, paired block-bootstrap one-sided p=0.8435. H20 +0.6963% is secondary and cannot rescue H5.
 - Batch 5 / P5: **CLOSED**. Seven approved pairs; past-60 vs future-H20 dependence; non-overlapping 80-observation blocks; 9,999 circular shifts (seed 29); Holm FWER 5%. Result: 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. Diagnostic audit PASS. Full reports: `stage2_p5_results.md` and `stage2_p5_diagnostics.md`.
