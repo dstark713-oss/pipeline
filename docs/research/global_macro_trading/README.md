@@ -2,20 +2,20 @@
 
 Это активная количественная исследовательская программа репозитория: построение Global Macro Tool для поиска и оценки возможностей на глобальных рынках и между классами активов.
 
-## Текущий статус — 2026-12-14
+## Текущий статус — 2026-12-15
 
-- **Data / processing / decision panel:** первый цикл принят и закрыт.
-- **Stage 4 EDA:** закрыта как описательный этап. Не является predictive validation, causal identification или стратегией.
-- **Stage 0:** общий исследовательский протокол утверждён и закрыт.
-- **Stage 1:** активная проверка отдельных гипотез.
-- **H3-A:** pooled Logistic Regression — Conditionally Survived как бинарный volatility/state signal. Не directional alpha и не готовый Risk Module.
-- **H3-B:** pooled GARCH не поддержан как универсальная модель; HAR-RV Killed в прямом сравнении; EWMA(0.94) оставлен рабочим estimator/benchmark, но не доказан как победитель и не валидирован для sizing.
-- **C1:** закрыта Not Survived в проверенной линейной incremental-prediction спецификации.
-- **H4 CNY/RUB:** Momentum-20, LinReg-slope-60 и bounded ARIMA закрыты как Killed в соответствующих замороженных спецификациях. Не возобновлять подбор вариантов задним числом.
-- **H1 pooled inter-class RS:** RS20 lookback на H5 не прошёл gate; на H20 все три зарегистрированные метрики прошли Holm gate. По решению владельца дальнейшая работа продолжается от H20. Это рабочий исследовательский сигнал, не готовая стратегия.
-- **Pooled ML H20:** закрыт как incremental challenger. LogReg и Ridge не улучшили простой RS20 на matched OOS; все четыре combined Holm-adjusted p=1.0.
-- **Следующий активный слой:** simple intra-class RS20 / H20 Top-1; реализация и synthetic tests committed, локальный запуск ожидается. Группы: Equities (3), Crypto (2), Commodities (3), Rates+FX (RGBI/CNYRUB, 2). H5 не добавляем.
-- **Global Macro Tool:** архитектура описана; полноценный end-to-end инструмент и виртуальный портфель ещё не собраны.
+- **Stage 0 / data foundation:** закрыт.
+- **Stage 4 EDA:** закрыта.
+- **Stage 1:** закрыт по проверенным гипотезам. Два вердикта: **SURVIVED** и **KILLED**.
+- **SURVIVED (4):**
+  1. H3-A Logistic Regression — классификация состояния волатильности.
+  2. H3-B EWMA(0.94) — оценка непрерывной волатильности.
+  3. H1 pooled inter-class RS20 / H20.
+  4. H1 rates_fx RS20 / H20 — простое правило выбора RGBI vs CNY/RUB.
+- **KILLED:** pooled GARCH, HAR-RV, pooled ML LogReg/Ridge, intra-class RS equities/crypto/commodities, C1 в проверенной линейной спецификации, H4 CNY/RUB Momentum/LinReg/conditional-dependence/ARIMA.
+- **Следующий этап:** Stage 2 — экономические межрыночные связи и состояния. Начинаем с пользовательской H5: заранее обоснованные экономические отношения между рынками.
+- Для rates_fx ML-слой не разрабатываем: оставляем простое правило RS20.
+- Selector и Sizing & Portfolio остаются последующими этапами; четыре выжившие гипотезы ещё не интегрированы в end-to-end инструмент.
 
 ## Каноническая навигация
 
