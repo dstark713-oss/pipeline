@@ -51,6 +51,21 @@ class P5CommonTests(unittest.TestCase):
         self.assertEqual(rows[1]["segment_id"], 0)
         self.assertEqual(rows[2]["segment_id"], 1)
 
+    def test_stale_intervals_are_excluded_and_break_continuity(self):
+        dates = pd.date_range("2024-01-01", periods=4, freq="D")
+        left = {"intervals": [
+            {"start": dates[i], "end": dates[i + 1], "return": 0.01, "segment": 0}
+            for i in range(3)
+        ]}
+        right = {"intervals": [
+            {"start": dates[i], "end": dates[i + 1], "return": 0.02, "segment": 0}
+            for i in range(3)
+        ]}
+        # No decision until Jan 10: every source interval is stale (>3 days).
+        rows, meta = build_pair_intervals(left, right, [pd.Timestamp("2024-01-10")], max_age_days=3)
+        self.assertEqual(rows, [])
+        self.assertEqual(meta["freshness_exclusions"]["stale_at_decision"], 3)
+
     def test_nonoverlapping_80_blocks_use_first60_then_final20(self):
         rows = make_interval_rows(240)
         blocks, meta = build_blocks(rows, "TEST")
