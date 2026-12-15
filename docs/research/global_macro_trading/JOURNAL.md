@@ -1633,3 +1633,21 @@ After closing the pooled ML challengers, implemented the separate deterministic 
 Frozen: trailing cumulative RS20; forecast H20 only; select one highest-score instrument per class/date; complete member cross-section with valid canonical H20 labels; abstain on RS20 top-score ties; no ticker-order tie-break. Primary outcome is selected leader's H20 cumulative log return less equal-weight class mean. Secondary top-1 hit rate awards fractional credit for future-return ties. Four class-specific tests, circular moving-block bootstrap over full decision calendar, 40 calendar-day blocks, 9,999 repetitions, Holm FWER family size four, minimum 800 eligible class-date observations. Equal-weight pooled class aggregate is descriptive support. No H5, portfolio metrics or sizing.
 
 Code `scripts/global_macro_research/h1_intra_class_rs.py`, tests `scripts/global_macro_research/tests/test_h1_intra_class_rs.py`. Commits: implementation `4f2774a349ca7d063ba143981db8b90d7cac0498`; tests `9f84fabcf07dcdceeeab20e5ae3af99927fc22bf`. Assistant has not run local tests or SQLite; awaiting user run.
+
+
+## 2026-12-15 — H1 intra-class RS20 / H20 Top-1 result reviewed
+
+User ran the frozen full inference and pushed `stage1_h1_intra_class_rs_report.md`; assistant reviewed the committed report. Four class-level tests used circular MBB over the full canonical calendar (40 calendar-day blocks, 9,999 repetitions), Holm FWER family size four, minimum 800 eligible class-date observations.
+
+| Group | n | Mean selected excess vs class mean | 95% CI | Holm p | Gate |
+|---|---:|---:|---:|---:|---|
+| Equities | 8,394 | +0.0012684 | [-0.00220416, +0.00467894] | 0.3678 | Fail |
+| Crypto | 3,270 | +0.00665068 | [-0.000755284, +0.0146312] | 0.1488 | Fail |
+| Commodities | 4,421 | +0.00276078 | [-0.00308745, +0.00898909] | 0.3678 | Fail |
+| Rates/FX (RGBI+CNY/RUB) | 4,587 | +0.00881234 | [+0.00436455, +0.013815] | 0.0040 | Pass |
+
+Only the predeclared rates_fx group passes its class-specific gate. Its descriptive top-1 hit rate is 0.581644. The equal-weight across-class mean excess is +0.0042892, 95% CI [+0.00101217,+0.00763305], p=.0065, but it is a descriptive aggregate and not a fifth Holm-adjusted confirmatory test; do not use it to imply all four classes validate.
+
+**Interpretation boundary:** rates_fx is a deliberately heterogeneous two-instrument comparison, not a natural sector or homogeneous asset class. The result supports historical relative selection between RGBI and CNY/RUB under this frozen rule; it does not establish standalone directional alpha, executable P&L, or a portfolio strategy. Evaluation is historical forward-origin, not untouched holdout; the registered Holm family covers these four class tests, not all prior research selection. Annual diagnostics show the result is not uniformly positive every year (notably negative 2013, 2018 and partial 2026), so do not claim invariant temporal stability. No robustness or portfolio follow-up has been approved.
+
+Decision: intra-class branch reviewed; equities/crypto/commodities fail frozen gates; rates_fx is the sole surviving relative-selection candidate. Assistant reviewed artifact and did not independently run SQLite or reproduce local inference. Current-state checkpoint updated in commit `953c025946bc8243d013a5d97938ba1619824dc8`.
