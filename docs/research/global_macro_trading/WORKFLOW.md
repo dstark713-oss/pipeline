@@ -1,5 +1,5 @@
 # Workflow исследовательского цикла
-**Текущая позиция:** Stage 4 EDA и Stage 0 закрыты; H3-A завершена на пользовательской базе со статусом Conditionally Survived; H3-B pooled-first реализация добавлена, далее локальные тесты и OOS-прогон. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [Stage 0 protocol](STAGE_0_RESEARCH_PROTOCOL.md), [H3 design](reports/eda/stage1_h3_volatility_design.md) и [module README](../../../scripts/global_macro_research/volatility/README.md).
+**Текущая позиция (2026-12-15):** Stage 0 и Stage 4 EDA закрыты; Stage 1 закрыт по проверенным гипотезам. Выжили четыре: H3-A Logistic Regression, H3-B EWMA(0.94), H1 pooled RS20/H20 и H1 rates_fx RS20/H20. Остальные проверенные гипотезы убиты. Следующий этап — Stage 2, экономические межрыночные связи, начиная с H5. См. [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md), [Stage 0 protocol](STAGE_0_RESEARCH_PROTOCOL.md), [H3 design](reports/eda/stage1_h3_volatility_design.md) и [module README](../../../scripts/global_macro_research/volatility/README.md).
 
 
 ```mermaid
