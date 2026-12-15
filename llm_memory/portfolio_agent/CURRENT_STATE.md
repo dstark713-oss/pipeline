@@ -138,19 +138,10 @@ Last reported weights: SBER 7.5%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; 
 5. Accepted allocation is treated as implemented; no broker evidence request. Revise only if owner reports deviation or failure.
 
 
-## Ridge OOS monitoring correction — 2026-12-14
+## Quant evidence interpretation — current rule
 
-The historical monitor previously filtered Stage 4 daily metrics to wf1–wf4 and therefore omitted the existing final_lockbox period from historical coverage. The correction is now committed directly to main:
+Portfolio Agent consumes the actual current output of the approved RS/Ridge tool. Current signal health and historical evidence status are distinct fields and must be interpreted according to the tool documentation. PM does not impose a separate pristine-holdout requirement, infer independence from fold labels, or modify tool code/research artifacts to create a preferred validation structure. The latest known signal snapshot and its reported status are summarized above; refresh before the next triggered full cycle.
 
-- include wf1–wf4 plus final_lockbox in the historical monitor;
-- pair Ridge and frozen RS by fold and formation date;
-- report paired date counts for each fold and explicit evidence completeness;
-- classify missing fold coverage as INCOMPLETE rather than presenting a partial history as complete;
-- keep current signal health separate from historical research-evidence completeness;
-- require Portfolio PM to withhold full Ridge research-evidence credit unless evidence is COMPLETE and the OOS monitor is HEALTHY;
-- label final_lockbox as previously inspected historical diagnostic evidence, not untouched independent confirmation.
-
-Runtime verification remains pending: focused unit tests and a full-data run must be executed in the user's local data environment. Generated latest.md/latest.json must be inspected after that run; committed code alone is not evidence that the full dataset was successfully monitored.
 
 
 ## Daily observation — 2026-12-15
@@ -168,28 +159,31 @@ Owner-reported returns for the stated daily interval: portfolio 0.00%, SBMM +0.0
 - Decision: HOLD existing SBER/TATN/YDEX weights; no additions. No new SIBN or other signal candidate despite quant eligibility: TATN already supplies oil/refining exposure with stronger balance-sheet profile, adding SIBN raises correlated commodity/geopolitical risk and its leverage is materially higher. Keep SBMM reserve.
 
 
-## Process correction — 2026-12-15 selector-only ticker selection
+## Process correction — 2026-12-15: selector-only reconstruction error
 
-Owner identified that the 15 Dec PM cycle carried forward previous SBER/TATN/YDEX holdings and weights without fresh quantitative justification, while also mentioning T, BAZA and SBLB. This was a valid process defect.
+The 15 Dec review correctly identified that a BUY/ADD must pass the quant gate, and that current quant coverage must be complete. It did **not** authorize a mechanical dual-selector intersection, rank-sum, equal-weight basket, or a rule that existing holdings must be rebuilt from selector overlap.
 
-- T and BAZA are not in current RS/Ridge union and are not active holdings: they must not be presented as candidate picks or considered for allocation. They were historical universe/zero-weight names and should not have entered current decision narrative.
-- SBLB is not in current quant dataset and is not an active position in the accepted working allocation (0%). It appeared only in stale legacy context; no active ticker-level grade or allocation consideration is warranted. Remove it from current scope.
-- Current quant selector union is strictly the 14 names listed in the 15 Dec signal snapshot. This is the only allowed stock-picking universe for new/maintained equity allocation absent a new signal.
-- Prior weights SBER/TATN/YDEX are a historical accepted operational state, not evidence that these weights remain optimal. Their current signals (SBER RS10/Ridge9, TATN RS1/Ridge1, YDEX Ridge8 only) establish signal membership, not their current portfolio weights.
-- The previous cycle's HOLD/no-change conclusion is withdrawn as insufficiently re-derived. Rebuild selection from quant outputs and portfolio risk budget. Do not anchor to existing names/weights. No fundamentals/narrative may add a name outside quant union or serve as ticker-picker; they may only inform compilation/risk characterization after quant eligibility.
-- Rules currently define quant as necessary gate but do not specify deterministic rank aggregation, cutoff within union, or rank-to-weight mapping. Therefore a single unique portfolio cannot be mathematically inferred from ranks alone. PM must make its selection method explicit and quant-derived (e.g. dual-selector intersection/consensus or declared rank aggregation), then use risk-budgeting for sizing; do not pretend existing allocations are validated by the signal.
+Correct interpretation:
+- The union of current approved quant selectors defines the eligible candidate set for new equity BUY/ADD decisions.
+- RS and Ridge remain separate evidence sources. Their overlap is informative but is not a mandatory gate; RS-only and Ridge-only candidates must be evaluated rather than automatically discarded.
+- Current holdings remain part of the decision scope even when outside the latest quant union; absence of a fresh signal prevents BUY/ADD but does not force automatic liquidation.
+- Fundamentals, valuation and narrative participate in nonlinear compilation after quant eligibility; they do not bypass the quant gate.
+- No rank aggregation, fixed candidate count or equal-weight sizing rule is implied. Portfolio Agent must explain the synthesis and sizing from the full evidence and risk budget.
+- The full актуальный quant union must be covered on each triggered full cycle.
+
+The earlier suggestion that the process required a deterministic dual-selector intersection/rank aggregation was an invented rule and is withdrawn.
 
 
-## Autonomous PM rebuild — 2026-12-15 (selector-only allocation reconstruction)
 
-The previously recorded 15 Dec HOLD/no-change decision was withdrawn as analytically unproven. This is a fresh allocation derivation, not an endorsement of inherited weights. Current quant report remains the 15 Dec 18:29 UTC HEALTHY report, full union 14, OOS monitor HEALTHY/COMPLETE 2,434 paired dates; latest historical OOS endpoint 2026-11-11 (34 days stale), lockbox previously inspected.
+## Rejected PM proposal — 2026-12-15 (historical error; not current allocation)
 
-### Selector method newly declared for this cycle
-- Eligible names are current RS TOP10 ∪ Ridge TOP10 (14-name union). To avoid discretionary fundamentals as ticker picker, PM uses the **dual-selector intersection** as the selected basket; this is a newly explicit operational rule for this allocation, not a pre-existing hard-coded policy.
-- Intersection and rank-sum: TATN (RS1/Ridge1; sum2), SIBN (2/2; sum4), DOMRF (6/4; sum10), LKOH (7/5; sum12), POSI (8/6; sum14), SBER (10/9; sum19). Their ordering is purely consensus rank sum.
-- One-selector-only names (FESH, CNRU, FLOT, HEAD, ROSN, MOEX, YDEX, NVTK) remain eligible union/watch candidates but are not in the intersection basket this cycle. This is a selector rule, not a negative fundamental verdict.
+**This entire proposal was rejected and is retained only as an audit trail of a Portfolio Agent process error. It did not change the accepted allocation and must not be treated as an active recommendation or working state.** The current known quant report at the time was the 15 Dec 18:29 UTC HEALTHY report, full union 14, historical monitor HEALTHY/COMPLETE with 2,434 paired dates; latest historical OOS endpoint 2026-11-11.
 
-### Proposed target (awaiting owner acceptance)
+### Rejected selector method (do not reuse)
+- The proposal used the RS/Ridge intersection and rank-sum as a mandatory selector. This was an invented rule, rejected by the owner and explicitly superseded by nonlinear evidence compilation.
+- The six-name intersection and the exclusion of one-selector-only candidates are historical details of the rejected proposal only. They are not a current selector, basket, or presumption about the merits of those names.
+
+### Rejected target (never accepted; do not execute)
 - Equal-weight consensus basket, deliberately avoiding pseudo-precision in rank-to-risk conversion: TATN 1.5%, SIBN 1.5%, DOMRF 1.5%, LKOH 1.5%, POSI 1.5%, SBER 1.5% = 9.0% equities.
 - SBMM 91.0%; other equities 0%; SBLB 0%; new futures 0%.
 - Equal weights only within the selector consensus set; total risk exposure scaled down to 9% due adverse local/global short-term regime, oil shock/downside, high policy rate and missing current portfolio covariance/NAV stress model. Do not treat 9% as a model-optimized weight.
@@ -225,6 +219,10 @@ Global Macro, когда отдельный слой будет реализов
 Создан и проверен файл `llm_memory/portfolio_agent/HISTORICAL_NARRATIVE_CALIBRATION.md` (v0.1). Это самостоятельный качественный исторический обзор режимов 2022/2023/2024/2025–2026 и нарративов нефтегазового сектора, банков/финансовой инфраструктуры, технологий/платформ, транспорта/логистики. Основан на публичных источниках; пользователь не предоставлял исторические CSV, ценовые датасеты или ежедневные отчёты. Не использовалась Python-песочница.
 
 Статус: qualitative reasoning prior, не обучение модели, не изменение весов GPT, не статистическая калибровка Grade/Sure и не quant signal. Использовать в ежедневном цикле только с проверкой текущей применимости, point-in-time ограничений, контрпримеров и свежих источников. Allocation не меняется этим исследовательским документом: последнее owner-confirmed состояние остаётся SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%, остальные активы 0%.
+
+
+
+**Final disposition:** the proposal above is not active. The owner-confirmed working allocation remains SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%, other assets 0%. No trade or allocation change is authorized by the rejected proposal.
 
 
 ## Governance update (2026-12-16)
