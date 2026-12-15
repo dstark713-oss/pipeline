@@ -52,6 +52,7 @@ For each pair:
 - each remaining segment is partitioned from its own beginning into non-overlapping 80-observation blocks;
 - the first 60 observations form the past dependence feature;
 - the final 20 observations form the future H20 dependence target;
+- each block is rejected if the target's 00:05 UTC availability is not strictly later than feature availability;
 - correlations are Fisher-z transformed for the slope statistic;
 - 9,999 circular shifts are generated with seed 29;
 - each shift is within each eligible continuous segment, with both shift and complement at least 80 observations;
