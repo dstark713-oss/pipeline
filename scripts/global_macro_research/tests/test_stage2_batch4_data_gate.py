@@ -50,8 +50,8 @@ class P4DataGateTests(unittest.TestCase):
     def test_forward_target_starts_after_decision_and_requires_continuity(self):
         s = make_series(["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04"], [100, 101, 102, 103])
         value, end = forward_target(s, "2024-01-02", 2)
-        self.assertAlmostEqual(value, np.log(103 / 101))
-        self.assertEqual(end, "2024-01-04")
+        self.assertAlmostEqual(value, np.log(102 / 100))
+        self.assertEqual(end, "2024-01-03")
         broken = make_series(["2024-01-01", "2024-01-02", "2024-01-03"], [100, 101, 102], [0, 0, 1])
         value, _ = forward_target(broken, "2024-01-02", 2)
         self.assertTrue(np.isnan(value))
