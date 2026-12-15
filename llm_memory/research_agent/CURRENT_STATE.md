@@ -157,3 +157,21 @@ User-run unit tests exposed an invalid synthetic fixture in test_rank_ic_retaine
 ### 2026-12-15 — Second pooled LogReg test-fixture correction
 
 The first fixture correction still failed its intended assertion: the test did not reliably establish the exact score tie after panel construction/reordering. Replaced positional .loc mutation with an explicit instrument-ID-to-probability mapping, then added precondition assertions on the exact ASSET_IDS-ordered vector: cutoff_tie must be true and all values must lie in [0,1]. This isolates fixture construction from incidental DataFrame row order and directly verifies the condition the evaluator receives. Commit: bbffbfc963740c95d965a8db9ca28f8d1d7e80e6. Awaiting rerun; no local execution claimed.
+
+
+### H1 pooled Ridge H20 — implementation committed, runtime pending (2026-12-15)
+
+User authorized implementation after reviewing pooled LogReg, whose interim OOS comparison showed negative Rank IC delta and effectively zero Top5-All delta versus RS20. Implemented the frozen Ridge challenger:
+- code: `scripts/global_macro_research/h1_pooled_ridge.py`
+- tests: `scripts/global_macro_research/tests/test_h1_pooled_ridge.py`
+- fixed alpha=1, predictors RS20_rank / RS60_rank, continuous H20 realized-return percentile-rank target, average ties retained;
+- monthly expanding WF, five calendar years + 800 eligible decision dates, strict label-maturity purge;
+- train-only scaling of X and y, inverse-transform OOS prediction;
+- paired Rank IC and Top5-All comparison vs frozen simple RS20; full-calendar circular MBB block 40, 9,999 reps; combined Holm family size four pending final three-way review.
+
+Commands:
+`python -m unittest scripts.global_macro_research.tests.test_h1_pooled_ridge -v`
+`python -m scripts.global_macro_research.h1_pooled_ridge`
+
+Commits: script `f7492f78b70f7e1679032640720c6663143a5c67`; tests `7b46bd9e55c42ce76237d498eb7d01cf3cd8e8ef`. Assistant has not run local tests or SQLite. Wait for user test and report before three-way comparison/final Holm.
+
