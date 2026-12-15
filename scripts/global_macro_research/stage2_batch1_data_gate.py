@@ -11,8 +11,9 @@ DEFAULT_PANEL = ROOT / "data" / "gm_dataset" / "global_macro_decision_panel.sqli
 DEFAULT_OUTPUT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "stage2_batch1_data_gate.md"
 
 RATE_IDS = ("US13W", "US5Y", "US10Y")
-TARGET_IDS = ("NASDAQ100_INDEX", "SP500_INDEX", "BTCUSDT_SPOT", "ETHUSDT_SPOT")
+TARGET_IDS = ("NASDAQ100_INDEX", "SP500_INDEX", "BTCUSDT_SPOT")
 HORIZONS = (5, 20)
+AGE_CAPS = (1, 3, 7, 14)
 
 
 def connect_readonly(path: Path) -> sqlite3.Connection:
@@ -28,123 +29,146 @@ def table_columns(conn: sqlite3.Connection, table: str) -> set[str]:
     return {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
 
 
+def _metadata(conn: sqlite3.Connection) -> dict[str, str]:
+    return {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM metadata")}
+
+
+def _date_set(conn: sqlite3.Connection, sql: str, params: tuple) -> set[str]:
+    return {r["decision_date"] for r in conn.execute(sql, params)}
+
+
 def build_report(processed_path: Path, panel_path: Path) -> str:
+    """Run only Batch 1-specific availability checks; Stage 0 owns the broad data audit."""
     lines = [
-        "# Stage 2 / Batch 1 — narrow data availability gate",
+        "# Stage 2 / Batch 1 — focused availability gate",
         "",
-        "Read-only inventory. This report does not train models or assign a hypothesis verdict.",
+        "Read-only, hypothesis-specific checks. Broad source-data quality and coverage are inherited from the closed Stage 0 audit and are not repeated here.",
+        "",
+        "## Processing lineage",
         "",
     ]
-    with closing(connect_readonly(processed_path)) as conn:
-        meta = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM metadata")}
-        lines += ["## Processed database", "", f"- Path: `{processed_path}`"]
-        for key in ("processing_version", "sample_upper_bound_inclusive", "source_inventory_fingerprint"):
-            lines.append(f"- {key}: {meta.get(key, 'MISSING')}")
-        columns = table_columns(conn, "observations")
-        required = {"instrument_id", "observation_date", "status", "close"}
-        lines.append(f"- observations schema required fields: {'OK' if required <= columns else 'MISSING ' + ', '.join(sorted(required-columns))}")
-        if "yield_change_bps_from_prev_observation" in columns:
-            lines.append("- yield_change_bps_from_prev_observation: present")
-        else:
-            lines.append("- yield_change_bps_from_prev_observation: MISSING")
-        for iid in RATE_IDS + TARGET_IDS:
-            rows = conn.execute(
-                """SELECT status, COUNT(*) AS n, MIN(observation_date) AS first_date,
-                          MAX(observation_date) AS last_date
-                   FROM observations WHERE instrument_id = ? GROUP BY status ORDER BY status""",
-                (iid,),
-            ).fetchall()
-            if not rows:
-                lines.append(f"- {iid}: NO ROWS")
-                continue
-            total = sum(row["n"] for row in rows)
-            usable = sum(row["n"] for row in rows if row["status"] == "USABLE")
-            first_date = min(row["first_date"] for row in rows if row["first_date"] is not None)
-            last_date = max(row["last_date"] for row in rows if row["last_date"] is not None)
-            status_counts = ", ".join(f"{row['status']}={row['n']}" for row in rows)
-            lines.append(f"- {iid}: total={total}; usable={usable}; dates={first_date}..{last_date}; {status_counts}")
 
+    with closing(connect_readonly(processed_path)) as conn:
+        processed_meta = _metadata(conn)
     with closing(connect_readonly(panel_path)) as conn:
-        meta = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM metadata")}
-        lines += ["", "## Decision panel", "", f"- Path: `{panel_path}`"]
-        for key in ("source_processing_version", "source_inventory_fingerprint", "sample_upper_bound_inclusive", "decision_timestamp_rule"):
-            lines.append(f"- {key}: {meta.get(key, 'MISSING')}")
+        panel_meta = _metadata(conn)
+        feature_cols = table_columns(conn, "features")
+        target_cols = table_columns(conn, "forward_targets")
         decision = conn.execute(
             "SELECT COUNT(*) AS n, MIN(decision_date) AS first_date, MAX(decision_date) AS last_date FROM decision_points"
         ).fetchone()
-        lines.append(f"- decision_points: n={decision['n']}; dates={decision['first_date']}..{decision['last_date']}")
-        feature_cols = table_columns(conn, "features")
-        needed = {"instrument_id", "decision_date", "feature_status", "pit_eligibility",
-                  "source_observation_date", "feature_age_days", "feature_yield_change_bps",
-                  "feature_change_interval_days"}
-        lines.append(f"- features schema: {'OK' if needed <= feature_cols else 'MISSING ' + ', '.join(sorted(needed-feature_cols))}")
-        lines.append(f"- feature_yield_change_bps: {'present' if 'feature_yield_change_bps' in feature_cols else 'MISSING'}")
-        if needed <= feature_cols:
+
+        lines += [
+            f"- processing_version: {processed_meta.get('processing_version', 'MISSING')}",
+            f"- panel source_processing_version: {panel_meta.get('source_processing_version', 'MISSING')}",
+            f"- sample_upper_bound_inclusive: processed={processed_meta.get('sample_upper_bound_inclusive', 'MISSING')}; panel={panel_meta.get('sample_upper_bound_inclusive', 'MISSING')}",
+            f"- source_inventory_fingerprint: processed={processed_meta.get('source_inventory_fingerprint', 'MISSING')}; panel={panel_meta.get('source_inventory_fingerprint', 'MISSING')}",
+            f"- decision_timestamp_rule: {panel_meta.get('decision_timestamp_rule', 'MISSING')}",
+            f"- decision_points: n={decision['n']}; dates={decision['first_date']}..{decision['last_date']}",
+        ]
+        metadata_match = (
+            processed_meta.get("processing_version") == panel_meta.get("source_processing_version")
+            and processed_meta.get("sample_upper_bound_inclusive") == panel_meta.get("sample_upper_bound_inclusive")
+            and processed_meta.get("source_inventory_fingerprint") == panel_meta.get("source_inventory_fingerprint")
+        )
+        lines.append(f"- processed/panel lineage match: {'OK' if metadata_match else 'MISMATCH — BLOCK BATCH 1'}")
+        lines += ["", "## B1-A — rate-feature and matched-target availability", ""]
+        required_features = {"instrument_id", "decision_date", "feature_status", "pit_eligibility",
+                             "source_observation_date", "feature_age_days", "feature_yield_change_bps"}
+        required_targets = {"instrument_id", "decision_date", "horizon_observations", "target_status", "target_return"}
+        lines.append(f"- features required schema: {'OK' if required_features <= feature_cols else 'MISSING ' + ', '.join(sorted(required_features-feature_cols))}")
+        lines.append(f"- forward_targets required schema: {'OK' if required_targets <= target_cols else 'MISSING ' + ', '.join(sorted(required_targets-target_cols))}")
+        lines.append(f"- feature freshness convention: {panel_meta.get('decision_timestamp_rule', 'not recorded')}")
+        lines.append("- PIT limitation: DATE_BASED_APPROXIMATION is the approved first-cycle convention, not certified publication-time PIT.")
+
+        if required_features <= feature_cols and required_targets <= target_cols:
+            # Show matched availability under several descriptive age caps. These are
+            # diagnostics only; no stale-age threshold is selected by this script.
+            rate_dates: dict[tuple[str, int], set[str]] = {}
             for iid in RATE_IDS:
-                rows = conn.execute(
-                    """SELECT feature_status, pit_eligibility, COUNT(*) AS n,
-                              SUM(CASE WHEN feature_yield_change_bps IS NOT NULL THEN 1 ELSE 0 END) AS with_change,
-                              AVG(feature_age_days) AS mean_age,
-                              MAX(feature_age_days) AS max_age,
-                              MIN(source_observation_date) AS first_source,
-                              MAX(source_observation_date) AS last_source,
-                              AVG(feature_change_interval_days) AS mean_change_interval
-                       FROM features WHERE instrument_id = ?
-                       GROUP BY feature_status, pit_eligibility ORDER BY feature_status, pit_eligibility""",
-                    (iid,),
-                ).fetchall()
-                if not rows:
-                    lines.append(f"- {iid} features: NO ROWS")
-                for row in rows:
-                    lines.append(
-                        f"- {iid} features [{row['feature_status']} / {row['pit_eligibility']}]: "
-                        f"n={row['n']}; with_yield_change={row['with_change']}; "
-                        f"mean_age_days={row['mean_age']}; max_age_days={row['max_age']}; "
-                        f"source_dates={row['first_source']}..{row['last_source']}; "
-                        f"mean_change_interval_days={row['mean_change_interval']}"
+                for age_cap in AGE_CAPS:
+                    rate_dates[(iid, age_cap)] = _date_set(
+                        conn,
+                        """SELECT decision_date FROM features
+                           WHERE instrument_id = ?
+                             AND feature_yield_change_bps IS NOT NULL
+                             AND pit_eligibility = 'DATE_BASED_APPROXIMATION'
+                             AND feature_age_days BETWEEN 1 AND ?
+                           GROUP BY decision_date""",
+                        (iid, age_cap),
                     )
-        target_cols = table_columns(conn, "forward_targets")
-        target_needed = {"instrument_id", "decision_date", "horizon_observations", "target_status", "target_return"}
-        lines.append(f"- forward_targets schema: {'OK' if target_needed <= target_cols else 'MISSING ' + ', '.join(sorted(target_needed-target_cols))}")
-        if target_needed <= target_cols:
-            for iid in TARGET_IDS:
-                for horizon in HORIZONS:
-                    rows = conn.execute(
-                        """SELECT target_status, COUNT(*) AS n,
-                                  SUM(CASE WHEN target_return IS NOT NULL THEN 1 ELSE 0 END) AS with_target,
-                                  MIN(target_start_close_date) AS first_start,
-                                  MAX(target_end_close_date) AS last_end
-                           FROM forward_targets
-                           WHERE instrument_id = ? AND horizon_observations = ?
-                           GROUP BY target_status ORDER BY target_status""",
-                        (iid, horizon),
-                    ).fetchall()
-                    if not rows:
-                        lines.append(f"- {iid} H{horizon}: NO ROWS")
-                    for row in rows:
-                        lines.append(
-                            f"- {iid} H{horizon} [{row['target_status']}]: "
-                            f"n={row['n']}; with_return={row['with_target']}; "
-                            f"target_dates={row['first_start']}..{row['last_end']}"
+            lines += [
+                "",
+                "### Matched eligible decision dates",
+                "",
+                "Counts below intersect each rate-feature availability cohort with a valid target row on the same decision date. Age caps are descriptive sensitivity cohorts (1/3/7/14 calendar days), not approved freshness rules.",
+                "",
+                "| Rate feature cohort | Target | Horizon | Rate dates | Target dates | Matched dates |",
+                "|---|---|---:|---:|---:|---:|",
+            ]
+            for cohort in (f"{iid} age≤{cap}d" for iid in RATE_IDS for cap in AGE_CAPS):
+                iid, cap_text = cohort.split(" age≤")
+                age_cap = int(cap_text[:-1])
+                eligible = rate_dates[(iid, age_cap)]
+                for target in TARGET_IDS:
+                    for horizon in HORIZONS:
+                        targets = _date_set(
+                            conn,
+                            """SELECT decision_date FROM forward_targets
+                               WHERE instrument_id = ? AND horizon_observations = ?
+                                 AND target_status = 'OK' AND target_return IS NOT NULL""",
+                            (target, horizon),
                         )
+                        lines.append(f"| {cohort} | {target} | H{horizon} | {len(eligible)} | {len(targets)} | {len(eligible & targets)} |")
+
+            for age_cap in AGE_CAPS:
+                joint = set.intersection(*(rate_dates[(iid, age_cap)] for iid in RATE_IDS))
+                lines += ["", f"**All-three-rate joint cohort, age≤{age_cap}d:** {len(joint)} decision dates."]
+                for target in TARGET_IDS:
+                    for horizon in HORIZONS:
+                        targets = _date_set(
+                            conn,
+                            """SELECT decision_date FROM forward_targets
+                               WHERE instrument_id = ? AND horizon_observations = ?
+                                 AND target_status = 'OK' AND target_return IS NOT NULL""",
+                            (target, horizon),
+                        )
+                        lines.append(f"- {target} H{horizon}: matched={len(joint & targets)}")
+        else:
+            lines += ["", "Matched-date calculation skipped because required decision-panel columns are missing."]
+
+        lines += [
+            "",
+            "## B1-B — volatility-state data availability",
+            "",
+            f"- features columns: {', '.join(sorted(feature_cols)) or 'NONE'}",
+            f"- forward_targets columns: {', '.join(sorted(target_cols)) or 'NONE'}",
+        ]
+        volatility_tokens = ("volatility", "variance", "realized_var", "rv_")
+        source_vol_cols = sorted(c for c in feature_cols if any(t in c.lower() for t in volatility_tokens))
+        target_var_cols = sorted(c for c in target_cols if any(t in c.lower() for t in volatility_tokens))
+        lines.append(f"- explicit source-volatility feature columns: {', '.join(source_vol_cols) if source_vol_cols else 'NONE'}")
+        lines.append(f"- explicit future-variance target columns: {', '.join(target_var_cols) if target_var_cols else 'NONE'}")
+        lines.append("- B1-B status: BLOCKED at panel-schema availability. The current canonical decision panel does not expose explicit source-volatility features or future-variance targets; do not infer their availability from price/return columns.")
+        lines.append("- Next B1-B task: define and build a narrow, separately tested panel extension from prior close-to-close returns, plus H5/H20 future variance targets, preserving the existing date-based convention and strict-prior feature rule.")
 
     lines += [
         "",
         "## Gate interpretation",
         "",
-        "- This inventory is descriptive only. It does not certify publication-time availability beyond the repository's date-based decision convention.",
-        "- Compare processed and decision-panel source metadata; any mismatch blocks the experiment.",
-        "- Rate markers with insufficient PIT coverage or stale observations must be excluded before the frozen feature subset is approved; do not silently substitute another rate series.",
-        "- A missing rate-change feature is not imputed. The exact eligible marker subset and common OOS dates must be fixed before model design is frozen.",
-        "- H5/H20 target coverage must be checked on matched dates for all target assets.",
-        "- No model fitting, hypothesis testing, tuning or portfolio metrics are performed by this script.",
+        "- Stage 0 already owns broad source-data quality, coverage, timestamp and continuity audit. This script deliberately does not repeat those row-level inventories.",
+        "- A lineage mismatch blocks both B1-A and B1-B.",
+        "- Matched-date counts are descriptive availability diagnostics, not OOS sample sizes; walk-forward train minimums, purge/embargo and matched OOS dates must still be applied in the frozen experiment design.",
+        "- The age-cap cohorts do not select a stale-feature policy. Approve one explicit rule before freezing B1-A.",
+        "- DATE_BASED_APPROXIMATION remains the accepted first-cycle timing convention; it must not be described as certified publication-time PIT.",
+        "- No model fitting, hypothesis testing, tuning, verdict or portfolio metric is produced.",
         "",
     ]
     return "\n".join(lines)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the narrow Stage 2 Batch 1 data/PIT availability gate.")
+    parser = argparse.ArgumentParser(description="Run focused Stage 2 Batch 1 availability checks without repeating Stage 0 audit.")
     parser.add_argument("--processed-db", type=Path, default=DEFAULT_PROCESSED)
     parser.add_argument("--decision-panel-db", type=Path, default=DEFAULT_PANEL)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
