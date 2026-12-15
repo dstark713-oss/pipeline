@@ -76,19 +76,30 @@ def load_series(conn: sqlite3.Connection, instrument_id: str) -> dict:
 
 
 def common_source_intervals(series: dict[str, dict]) -> list[dict]:
-    """Exact start/end interval intersection; date-label-only joins are forbidden."""
-    maps = {}
-    for iid in RESIDUAL_SOURCES:
-        maps[iid] = {(x["start"], x["end"]): x for x in series[iid]["intervals"]}
-    keys = set.intersection(*(set(m) for m in maps.values()))
+    """Build returns over identical consecutive shared-close anchors for all sources."""
+    date_maps = {
+        iid: {d: i for i, d in enumerate(series[iid]["dates"])}
+        for iid in RESIDUAL_SOURCES
+    }
+    shared_dates = sorted(set.intersection(*(set(m) for m in date_maps.values())))
     out = []
-    for start, end in sorted(keys):
-        out.append({
-            "start": start, "end": end,
-            "imoex_return": maps["IMOEX"][(start, end)]["return"],
-            "brent_return": maps["BRENT_FUT_YAHOO"][(start, end)]["return"],
-            "cnyrub_return": maps["CNYRUB_TOM"][(start, end)]["return"],
-        })
+    for start, end in zip(shared_dates, shared_dates[1:]):
+        row = {"start": start, "end": end}
+        valid = True
+        for iid, key in (("IMOEX", "imoex_return"),
+                         ("BRENT_FUT_YAHOO", "brent_return"),
+                         ("CNYRUB_TOM", "cnyrub_return")):
+            a, b = date_maps[iid][start], date_maps[iid][end]
+            item = series[iid]
+            if item["segments"][a] != item["segments"][b]:
+                valid = False
+                break
+            if item["close"][a] <= 0 or item["close"][b] <= 0:
+                valid = False
+                break
+            row[key] = float(np.log(item["close"][b] / item["close"][a]))
+        if valid:
+            out.append(row)
     return out
 
 
