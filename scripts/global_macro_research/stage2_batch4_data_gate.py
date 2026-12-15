@@ -120,7 +120,7 @@ def trailing_return(series: dict, decision: str, horizon: int) -> float:
 
 def forward_target(series: dict, decision: str, horizon: int) -> tuple[float, str | None]:
     dates, closes, segments = series["dates"], series["close"], series["segments"]
-    start = int(dates.searchsorted(pd.Timestamp(decision), side="left"))
+    start = int(dates.searchsorted(pd.Timestamp(decision), side="right"))
     prior, end = start - 1, start + horizon - 1
     if prior < 0 or end >= len(dates):
         return np.nan, None
