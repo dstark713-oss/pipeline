@@ -81,7 +81,7 @@ KILLED, если внешний volatility block не улучшает OOS loss/
     python -m unittest scripts.global_macro_research.tests.test_stage2_batch1_data_gate -v
     python -m scripts.global_macro_research.stage2_batch1_data_gate
 
-Скрипт читает обе SQLite базы в read-only режиме, проверяет только ставки US13W/US5Y/US10Y и целевые ряды NASDAQ100/S&P500/BTC/ETH, печатает coverage/PIT summary и сохраняет локальный отчёт в data/gm_dataset/stage2_batch1_data_gate.md. Он не обучает модели и не меняет базы.
+Скрипт читает обе SQLite базы в read-only режиме. Широкий аудит покрытия/качества исходных наблюдений повторно не выполняется: он закрыт на Stage 0. Gate проверяет только lineage metadata, нужные поля decision panel, matched dates для US13W/US5Y/US10Y × NASDAQ100/S&P500/BTC на H5/H20 и наличие полей для B1-B. Для B1-A выводятся диагностические age cohorts 1/3/7/14 дней без выбора порога свежести. Для B1-B проверяется наличие явных source-volatility features и future-variance targets; если их нет, это фиксируется как блокер отдельного расширения panel. Отчёт сохраняется в docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md. Базы не меняются.
 
 ## Общий data gate до реализации
 
