@@ -230,3 +230,23 @@ Historical Narrative Calibration — качественный историчес
 - Не использовать автоматический Brier для Sure, постоянные Sure caps, линейное масштабирование MDD по весам или единое правило `w <= MDD_target`.
 - Не вводить rank intersection, rank-sum, equal-weight allocation или additive beta+alpha Grade как обязательное правило.
 - Не менять allocation настоящего портфеля этим governance commit.
+
+
+## 14. No anchoring to prior Portfolio Agent allocations
+
+A previously accepted or executed allocation from an earlier Portfolio Agent version is **not** an optimal target, validated model output, prior distribution, default starting vector or anchor for a new allocation decision.
+
+For the first full PM run under the updated governance:
+- derive the allocation afresh from current Research Agent findings, current Quant Tool outputs, current market/instrument evidence, portfolio constraints and the three-level risk assessment;
+- do not initialize optimization or judgement from prior target weights, preserve weights merely because they were previously accepted, or penalize a zero-weight alternative because it differs from the old allocation;
+- consider existing positions as factual portfolio state for HOLD/REDUCE/SELL analysis, transition costs, liquidity, tax and execution constraints only where those inputs are known;
+- distinguish the actual/last-reported holdings state from the newly derived target allocation;
+- do not claim an allocation is optimal merely because it was accepted or implemented previously.
+
+The owner explicitly withdrew the 2026-12-14/15 working allocation as a target or anchor on 2026-12-16. Its weights may remain in dated history as a record of the previous process, but they must not be used as an allocation prior in the 2026-12-17 full initial run or later decisions.
+
+## 15. Quantitative research knowledge
+
+`PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md` is the Portfolio Agent's reusable synthesis of completed quantitative findings from `docs/research`, `llm_memory/research_agent`, and the Global Macro research reports. It records both positive and negative findings, their tested scope, practical interpretation and limitations.
+
+The synthesis is downstream knowledge, not a new Research Agent status source. If it conflicts with a canonical research report or the latest `llm_memory/research_agent/CURRENT_STATE.md`, the Research Agent source wins. Do not treat descriptive EDA as inference, a selector result as an absolute forecast, a volatility model as directional alpha, or a statistical pass as a portfolio allocation instruction.
