@@ -100,12 +100,8 @@ def circular_shift_null(
     rng = np.random.default_rng(seed)
     null_slopes = np.full(repetitions, np.nan, dtype=float)
     shift_records: list[dict] = []
-    attempts = 0
-    rep = 0
-    max_attempts = repetitions * 3
 
-    while rep < repetitions and attempts < max_attempts:
-        attempts += 1
+    for rep in range(repetitions):
         x_feature_parts, y_feature_parts = [], []
         x_target_parts, y_target_parts = [], []
         offsets = []
@@ -134,35 +130,29 @@ def circular_shift_null(
             x_target_parts.append(x_blocks[:, FEATURE_SIZE:])
             y_target_parts.append(y_blocks[:, FEATURE_SIZE:])
 
-        if not x_feature_parts:
-            continue
-        x_feature = np.vstack(x_feature_parts)
-        y_feature = np.vstack(y_feature_parts)
-        x_target = np.vstack(x_target_parts)
-        y_target = np.vstack(y_target_parts)
+        valid_block_n = 0
+        beta = np.nan
+        if x_feature_parts:
+            x_feature = np.vstack(x_feature_parts)
+            y_feature = np.vstack(y_feature_parts)
+            x_target = np.vstack(x_target_parts)
+            y_target = np.vstack(y_target_parts)
 
-        feature_corr = rowwise_corr(x_feature, y_feature)
-        target_corr = rowwise_corr(x_target, y_target)
-        feature_z = np.arctanh(np.clip(feature_corr, -1.0 + 1e-12, 1.0 - 1e-12))
-        target_z = np.arctanh(np.clip(target_corr, -1.0 + 1e-12, 1.0 - 1e-12))
-        valid = np.isfinite(feature_z) & np.isfinite(target_z)
-        beta = slope_with_intercept(feature_z[valid], target_z[valid])
-        if not np.isfinite(beta):
-            continue
+            feature_corr = rowwise_corr(x_feature, y_feature)
+            target_corr = rowwise_corr(x_target, y_target)
+            feature_z = np.arctanh(np.clip(feature_corr, -1.0 + 1e-12, 1.0 - 1e-12))
+            target_z = np.arctanh(np.clip(target_corr, -1.0 + 1e-12, 1.0 - 1e-12))
+            valid = np.isfinite(feature_z) & np.isfinite(target_z)
+            valid_block_n = int(valid.sum())
+            beta = slope_with_intercept(feature_z[valid], target_z[valid])
         null_slopes[rep] = beta
         shift_records.append({
             "replication": rep + 1,
             "slope": beta,
-            "valid_block_n": int(valid.sum()),
+            "valid_block_n": valid_block_n,
             "segment_offsets": ";".join(offsets),
         })
-        rep += 1
 
-    if rep < repetitions:
-        raise RuntimeError(
-            f"Only {rep}/{repetitions} finite circular-shift statistics after "
-            f"{attempts} attempts; null is not estimable."
-        )
     return null_slopes, shift_records
 
 
@@ -189,18 +179,18 @@ def analyse_pair(pair_id: str, pair_rows: list[dict], repetitions: int = SHIFT_R
             "shift_p_holm": 1.0,
         }, blocks, [])
 
-    try:
-        null, null_rows = circular_shift_null(
-            pair_rows, observed_beta, repetitions=repetitions, seed=SHIFT_SEED
-        )
-    except RuntimeError as exc:
+    null, null_rows = circular_shift_null(
+        pair_rows, observed_beta, repetitions=repetitions, seed=SHIFT_SEED
+    )
+    valid_null_n = int(np.isfinite(null).sum())
+    if valid_null_n != repetitions:
         return ({
             "pair_id": pair_id, "pair_verdict": "INSUFFICIENT",
-            "reason": f"circular_shift_null_not_estimable: {exc}",
+            "reason": "one_or_more_of_9999_predeclared_shift_statistics_not_estimable",
             "block_n": len(blocks), "observed_beta": observed_beta,
-            "shift_valid_repetitions": 0, "shift_p_raw": np.nan,
+            "shift_valid_repetitions": valid_null_n, "shift_p_raw": np.nan,
             "shift_p_holm": 1.0,
-        }, blocks, [])
+        }, blocks, null_rows)
     p_raw = float((1 + np.count_nonzero(null >= observed_beta)) / (1 + repetitions))
     return ({
         "pair_id": pair_id, "pair_verdict": "PENDING_HOLM",
