@@ -178,3 +178,23 @@ Owner identified that the 15 Dec PM cycle carried forward previous SBER/TATN/YDE
 - Prior weights SBER/TATN/YDEX are a historical accepted operational state, not evidence that these weights remain optimal. Their current signals (SBER RS10/Ridge9, TATN RS1/Ridge1, YDEX Ridge8 only) establish signal membership, not their current portfolio weights.
 - The previous cycle's HOLD/no-change conclusion is withdrawn as insufficiently re-derived. Rebuild selection from quant outputs and portfolio risk budget. Do not anchor to existing names/weights. No fundamentals/narrative may add a name outside quant union or serve as ticker-picker; they may only inform compilation/risk characterization after quant eligibility.
 - Rules currently define quant as necessary gate but do not specify deterministic rank aggregation, cutoff within union, or rank-to-weight mapping. Therefore a single unique portfolio cannot be mathematically inferred from ranks alone. PM must make its selection method explicit and quant-derived (e.g. dual-selector intersection/consensus or declared rank aggregation), then use risk-budgeting for sizing; do not pretend existing allocations are validated by the signal.
+
+
+## Autonomous PM rebuild — 2026-12-15 (selector-only allocation reconstruction)
+
+The previously recorded 15 Dec HOLD/no-change decision was withdrawn as analytically unproven. This is a fresh allocation derivation, not an endorsement of inherited weights. Current quant report remains the 15 Dec 18:29 UTC HEALTHY report, full union 14, OOS monitor HEALTHY/COMPLETE 2,434 paired dates; latest historical OOS endpoint 2026-11-11 (34 days stale), lockbox previously inspected.
+
+### Selector method newly declared for this cycle
+- Eligible names are current RS TOP10 ∪ Ridge TOP10 (14-name union). To avoid discretionary fundamentals as ticker picker, PM uses the **dual-selector intersection** as the selected basket; this is a newly explicit operational rule for this allocation, not a pre-existing hard-coded policy.
+- Intersection and rank-sum: TATN (RS1/Ridge1; sum2), SIBN (2/2; sum4), DOMRF (6/4; sum10), LKOH (7/5; sum12), POSI (8/6; sum14), SBER (10/9; sum19). Their ordering is purely consensus rank sum.
+- One-selector-only names (FESH, CNRU, FLOT, HEAD, ROSN, MOEX, YDEX, NVTK) remain eligible union/watch candidates but are not in the intersection basket this cycle. This is a selector rule, not a negative fundamental verdict.
+
+### Proposed target (awaiting owner acceptance)
+- Equal-weight consensus basket, deliberately avoiding pseudo-precision in rank-to-risk conversion: TATN 1.5%, SIBN 1.5%, DOMRF 1.5%, LKOH 1.5%, POSI 1.5%, SBER 1.5% = 9.0% equities.
+- SBMM 91.0%; other equities 0%; SBLB 0%; new futures 0%.
+- Equal weights only within the selector consensus set; total risk exposure scaled down to 9% due adverse local/global short-term regime, oil shock/downside, high policy rate and missing current portfolio covariance/NAV stress model. Do not treat 9% as a model-optimized weight.
+- Current accepted working allocation before owner acceptance remains SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%. Recommendation does not become implemented until owner says accepted.
+- Dynamic modeled-MDD target selected -16.5% (conservative region, but not absolute-negative endpoint), judgmental regime score -0.62/1 with high uncertainty; not an observed/model-certified MDD. Actual portfolio MDD cannot be certified absent NAV history, covariance, and complete current holdings/futures notional.
+
+### Context and triggers
+Russia long Grade -0.68/Sure0.84, short -0.52/Sure0.73; global long -0.28/Sure0.64, short -0.48/Sure0.72. CBR rate 14%, October inflation 6.9%, December survey 2026 CPI 7.4% and 2027 5.2%; Brent near $82.86 on 15 Dec amid demand concerns. Upcoming CBR meeting 18 Dec. Revisit after decision, inflation/FX/oil stabilization and quant rerun; remove/trim only under explicit updated decision, not mechanical one-day noise.
