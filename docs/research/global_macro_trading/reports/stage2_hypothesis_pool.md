@@ -1,7 +1,7 @@
 # Stage 2 — итоговый пул гипотез и приоритеты
 
 **Дата:** 2026-12-15  
-**Статус:** пул и очередность согласованы пользователем. Batch 1–3 завершены и KILLED по всем зарегистрированным отношениям; P4 — frozen design approved; focused Data Gate committed, local run pending; P5 — будущий батч после P4.  
+**Статус:** пул и очередность согласованы пользователем. Batch 1–3 завершены и KILLED по всем зарегистрированным отношениям; P4 — frozen design approved; focused Data Gate owner-reviewed/approved for PASS; P4 runner committed, user-run pending; P5 — будущий батч после P4.  
 **Назначение:** отбирать исследования по ожидаемой полезности для Global Macro Tool, а не по доступности данных или любопытству к рыночным рядам.
 
 ## Обязательное поле: EXPECTED_TOOL_CONTRIBUTION
@@ -25,7 +25,7 @@
 | 2 / P2.1 | Brent shock type / Copper confirmation | **KILLED**: IMOEX и CNYRUB_TOM |
 | 2 / P2.2 | Brent × CNY/RUB → IMOEX | **KILLED** |
 | 3 / P3 | Relative reaction speed | **KILLED**: NASDAQ→S&P500, BTC→S&P500, ETH→BTC |
-| 4 / P4 | IMOEX residual after Brent + CNY/RUB → RGBI | **FROZEN**: owner-approved; focused Data Gate committed, local run pending |
+| 4 / P4 | IMOEX residual after Brent + CNY/RUB → RGBI | **IMPLEMENTATION COMMITTED**: owner-approved frozen design; Data Gate reviewed; P4 runner/tests committed, user-run pending |
 | 5 / P5 | Classic economically motivated correlation pairs | Queued after Batch 4; not designed/frozen |
 
 Detailed evidence remains in the per-batch reports. KILLED applies to the tested frozen specifications, not to every conceivable economic relationship.
