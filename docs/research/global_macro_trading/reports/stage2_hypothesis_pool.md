@@ -1,7 +1,7 @@
 # Stage 2 — итоговый пул гипотез и приоритеты
 
 **Дата:** 2026-12-15  
-**Статус:** пул и очередность согласованы пользователем. Batch 1–3 завершены и KILLED по всем зарегистрированным отношениям; P4 — frozen design approved; focused Data Gate owner-reviewed/approved for PASS; P4 runner committed, user-run pending; P5 — будущий батч после P4.  
+**Статус:** пул и очередность согласованы пользователем. Batch 1–4 завершены; все проверенные отношения KILLED. P4 OOS user-run reviewed: H5 relative MSE reduction -0.5851%, p=0.8435, MDE FAIL. P5 остаётся следующим батчем Stage 2.  
 **Назначение:** отбирать исследования по ожидаемой полезности для Global Macro Tool, а не по доступности данных или любопытству к рыночным рядам.
 
 ## Обязательное поле: EXPECTED_TOOL_CONTRIBUTION
@@ -25,7 +25,7 @@
 | 2 / P2.1 | Brent shock type / Copper confirmation | **KILLED**: IMOEX и CNYRUB_TOM |
 | 2 / P2.2 | Brent × CNY/RUB → IMOEX | **KILLED** |
 | 3 / P3 | Relative reaction speed | **KILLED**: NASDAQ→S&P500, BTC→S&P500, ETH→BTC |
-| 4 / P4 | IMOEX residual after Brent + CNY/RUB → RGBI | **IMPLEMENTATION COMMITTED**: owner-approved frozen design; Data Gate reviewed; P4 runner/tests committed, user-run pending |
+| 4 / P4 | IMOEX residual after Brent + CNY/RUB → RGBI | **KILLED**: H5 relative OOS MSE reduction -0.5851%, MDE FAIL, paired block-bootstrap p=0.8435; H20 secondary +0.6963% cannot rescue H5 |
 | 5 / P5 | Classic economically motivated correlation pairs | Queued after Batch 4; not designed/frozen |
 
 Detailed evidence remains in the per-batch reports. KILLED applies to the tested frozen specifications, not to every conceivable economic relationship.
@@ -73,7 +73,7 @@ Detailed evidence remains in the per-batch reports. KILLED applies to the tested
 
 ### P4. Российская остаточная компонента и RGBI
 
-**Текущий батч.** Frozen design approved by owner: [stage2_p4_frozen_design.md](../designs/stage2_p4_frozen_design.md). Focused Data Gate reviewed by owner; owner approved promotion to PASS. Before execution, set local JSON gate_status to PASS. P4 experiment runner, tests and instructions are committed; local unit tests and experiment run remain pending.
+**Результат: KILLED.** User-run OOS report: [stage2_batch4_p4_results.md](stage2_batch4_p4_results.md). H5 relative OOS MSE reduction -0.5851% при MDE 1%; paired block-bootstrap one-sided p=0.8435. H20 +0.6963% остаётся secondary и не может спасти H5. Замороженная спецификация закрыта без дальнейшего перебора признаков/лагов/моделей.
 
 Owner-defined mechanism: IMOEX = Brent + CNY/RUB + domestic residual. Test whether the PIT residual after accounting only for Brent and CNY/RUB contains information about future RGBI dynamics. The residual is not equated mechanically with pure monetary policy; RGBI is a market proxy for domestic bond/rate conditions. S&P 500 is explicitly excluded.
 
