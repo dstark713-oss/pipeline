@@ -269,7 +269,7 @@ def bootstrap(values, repetitions=BOOTSTRAP_REPS, block=BOOTSTRAP_BLOCK, seed=BO
 
 
 def evaluate(pred, timeline_dates, repetitions=BOOTSTRAP_REPS, seed_offset=0):
-    metrics, annual, infer = [], [], []
+    metrics, annual, five_year, infer = [], [], [], []
     for h, g in pred.groupby("horizon"):
         g = g.sort_values("decision_date").copy()
         lb = np.square(g.actual.to_numpy(float)-g.baseline_prediction.to_numpy(float))
@@ -285,6 +285,13 @@ def evaluate(pred, timeline_dates, repetitions=BOOTSTRAP_REPS, seed_offset=0):
             e = np.square(y-gy.extended_prediction.to_numpy(float)).mean()
             annual.append({"horizon": int(h), "year": int(year), "n": len(gy),
                            "relative_mse_reduction": (b-e)/b if b > 0 else np.nan})
+        g["five_year_start"] = (g.year // 5) * 5
+        for start_year, gy in g.groupby("five_year_start"):
+            y = gy.actual.to_numpy(float)
+            b = np.square(y-gy.baseline_prediction.to_numpy(float)).mean()
+            e = np.square(y-gy.extended_prediction.to_numpy(float)).mean()
+            five_year.append({"horizon": int(h), "period": f"{int(start_year)}-{int(start_year)+4}",
+                              "n": len(gy), "relative_mse_reduction": (b-e)/b if b > 0 else np.nan})
         timeline = pd.DatetimeIndex(pd.to_datetime(timeline_dates)).sort_values().unique()
         delta_timeline = np.full(len(timeline), np.nan)
         positions = {d: i for i, d in enumerate(timeline)}
@@ -294,15 +301,16 @@ def evaluate(pred, timeline_dates, repetitions=BOOTSTRAP_REPS, seed_offset=0):
         inf.update({"horizon": int(h), "relative_mse_reduction": gain,
                     "mde_met": bool(gain >= MDE), "test_family": "confirmatory" if h == 5 else "secondary"})
         infer.append(inf)
-    return pd.DataFrame(metrics), pd.DataFrame(annual), pd.DataFrame(infer)
+    return pd.DataFrame(metrics), pd.DataFrame(annual), pd.DataFrame(five_year), pd.DataFrame(infer)
 
 
-def write_outputs(out_dir, report_path, panel, pred, folds, metrics, annual, inference, meta, label):
+def write_outputs(out_dir, report_path, panel, pred, folds, metrics, annual, five_year, inference, meta, label):
     out_dir.mkdir(parents=True, exist_ok=True)
     panel.to_csv(out_dir/"feature_target_panel.csv", index=False)
     pred.to_csv(out_dir/"oos_predictions.csv", index=False)
     metrics.to_csv(out_dir/"oos_metrics.csv", index=False)
     annual.to_csv(out_dir/"annual_oos_metrics.csv", index=False)
+    five_year.to_csv(out_dir/"five_year_stability.csv", index=False)
     inference.to_csv(out_dir/"paired_inference.csv", index=False)
     folds.to_csv(out_dir/"fold_log.csv", index=False)
     (out_dir/"run_metadata.json").write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
@@ -323,6 +331,9 @@ def write_outputs(out_dir, report_path, panel, pred, folds, metrics, annual, inf
     lines += ["", "## Annual stability", ""]
     for r in annual.itertuples():
         lines.append(f"- H{r.horizon} {r.year}: n={r.n}, relative MSE reduction={r.relative_mse_reduction:.3%}")
+    lines += ["", "## Five-year stability", ""]
+    for r in five_year.itertuples():
+        lines.append(f"- H{r.horizon} {r.period}: n={r.n}, relative MSE reduction={r.relative_mse_reduction:.3%}")
     lines += ["", "## Fold log", f"- Fitted: {int(folds.status.eq('FITTED').sum())}",
               f"- Skipped: {int(folds.status.ne('FITTED').sum())}", "",
               "## Review notes", "- H5 is primary; H20 is secondary and cannot rescue H5.",
@@ -342,8 +353,8 @@ def run_experiment(mode, target_id, output_dir, report_path, repetitions=BOOTSTR
         raise RuntimeError(f"Batch 2 data gate is not PASS: {gate.get('gate_status')}. Review report and gate JSON before modeling.")
     panel, meta, decision_dates = build_panel(PROCESSED, PANEL, mode, target_id)
     pred, folds = walk_forward(panel, mode, min_train=min_train)
-    metrics, annual, inference = evaluate(pred, decision_dates, repetitions=repetitions,
+    metrics, annual, five_year, inference = evaluate(pred, decision_dates, repetitions=repetitions,
         seed_offset=(0 if mode == "p21" else 1000) + (0 if target_id == "IMOEX" else 100))
-    write_outputs(output_dir, report_path, panel, pred, folds, metrics, annual, inference, meta, f"{mode.upper()} {target_id}")
+    write_outputs(output_dir, report_path, panel, pred, folds, metrics, annual, five_year, inference, meta, f"{mode.upper()} {target_id}")
     return {"panel": panel, "pred": pred, "folds": folds, "metrics": metrics,
-            "annual": annual, "inference": inference, "metadata": meta}
+            "annual": annual, "five_year": five_year, "inference": inference, "metadata": meta}
