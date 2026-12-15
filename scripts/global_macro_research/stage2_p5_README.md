@@ -30,7 +30,7 @@ The gate checks:
 - all nine canonical instrument IDs required by the seven fixed pairs;
 - usable observations and non-empty decision calendar;
 - exact equality of source interval start/end for both instruments;
-- source freshness at the earliest decision date strictly after the interval end, capped at three calendar days;
+- source freshness at the earliest decision date strictly after the interval end (00:05 UTC), capped at three calendar days;
 - continuity breaks and missing exact intervals;
 - pair-level counts of eligible non-overlapping 80-observation blocks.
 
