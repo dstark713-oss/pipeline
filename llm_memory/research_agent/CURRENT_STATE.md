@@ -24,7 +24,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 - **Stage 2 / Batch 1:** **KILLED**. P1.1 US rates→NASDAQ/S&P500/BTC; P1.2 cross-market volatility transmission. Reports: `stage2_b1a_results.md`, `stage2_b1b_results.md`.
 - **Stage 2 / Batch 2:** **KILLED**. P2.1→IMOEX, P2.1→CNYRUB_TOM, P2.2→IMOEX. Joint H5 Holm report: [stage2_batch2_primary_inference.md](../../docs/research/global_macro_trading/reports/stage2_batch2_primary_inference.md).
 - **Stage 2 / Batch 3:** **KILLED**. NASDAQ100→S&P500, BTC→S&P500, ETH→BTC. [Results](../../docs/research/global_macro_trading/reports/stage2_batch3_results.md); [Data Gate](../../docs/research/global_macro_trading/reports/stage2_batch3_data_gate.md). User-run; assistant reviewed committed artifacts, did not execute local tests/SQLite.
-- **Stage 2 / Batch 4:** P4 frozen and owner-approved; focused Data Gate code/tests/docs committed; local tests and SQLite run pending.
+- **Stage 2 / Batch 4:** P4 frozen and owner-approved; focused Data Gate reviewed and approved for PASS; P4 experiment runner/tests/docs committed. Local unit tests and OOS run pending.
 - **Stage 2 / Batch 5:** P5 queued after P4; not frozen.
 
 ## Stage 2 queue
