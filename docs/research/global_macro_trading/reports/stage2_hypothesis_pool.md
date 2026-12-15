@@ -73,9 +73,9 @@ Detailed evidence remains in the per-batch reports. KILLED applies to the tested
 
 ### P4. Российская остаточная компонента и RGBI
 
-**Следующий батч.** Предварительное design proposal: [stage2_p4_design_proposal.md](stage2_p4_design_proposal.md). Оно не является frozen design и не разрешает реализацию.
+**Следующий батч.** Frozen design approved by owner: [stage2_p4_frozen_design.md](../designs/stage2_p4_frozen_design.md). Focused Data Gate is required before implementation.
 
-Сначала объяснить IMOEX через заранее определённые внешние факторы, затем проверить, несёт ли остаточная компонента IMOEX дополнительную информацию о будущей динамике RGBI. Остаток не называется «ДКП»: он может содержать множество внутренних факторов.
+Owner-defined mechanism: IMOEX = Brent + CNY/RUB + domestic residual. Test whether the PIT residual after accounting only for Brent and CNY/RUB contains information about future RGBI dynamics. The residual is not equated mechanically with pure monetary policy; RGBI is a market proxy for domestic bond/rate conditions. S&P 500 is explicitly excluded.
 
 **EXPECTED_TOOL_CONTRIBUTION:** state-информация о внутреннем российском финансовом контексте, не сводимая к нефти и валюте.
 
