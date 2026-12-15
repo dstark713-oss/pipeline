@@ -1,6 +1,6 @@
 # Workflow исследовательского цикла
 
-**Текущая позиция (2026-12-15):** Stage 0 и Stage 4 EDA закрыты; Stage 1 закрыт (4 SURVIVED). Stage 2 Batch 1–4 закрыты; все проверенные отношения KILLED. P4: H5 OOS relative MSE reduction=-0.5851%, MDE 1% FAIL, paired block-bootstrap p=0.8435; H20 не спасает primary. См. [P4 results](reports/stage2_batch4_p4_results.md), [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md) и [пул Stage 2](reports/stage2_hypothesis_pool.md).
+**Текущая позиция (2026-12-15):** Stage 0 и Stage 4 EDA закрыты; Stage 1 закрыт (4 SURVIVED). Stage 2 Batch 1–4 закрыты, все проверенные отношения KILLED. P4: H5 OOS relative MSE reduction=-0.5851%, MDE 1% FAIL, paired block-bootstrap p=0.8435; H20 не спасает primary. P5 frozen design и код реализованы: 7 пар, будущая корреляция H20, неперекрывающиеся блоки 60+20, circular-shift null 9,999, Holm FWER 5%; conditional dependence исключена. Unit tests, локальный Data Gate и эксперимент ещё не запускались/не подтверждены. См. [P4 results](reports/stage2_batch4_p4_results.md), [P5 frozen design](designs/stage2_p5_frozen_design.md), [P5 run instructions](../../../scripts/global_macro_research/stage2_p5_README.md), [актуальный статус](../../../llm_memory/research_agent/CURRENT_STATE.md) и [пул Stage 2](reports/stage2_hypothesis_pool.md).
 
 ```mermaid
 flowchart TD
