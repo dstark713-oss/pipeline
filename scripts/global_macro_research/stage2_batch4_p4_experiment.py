@@ -322,7 +322,7 @@ def evaluate(pred: pd.DataFrame, decision_dates: list[str],
             delta[position[pd.Timestamp(date)]] = gain
         inf = circular_block_bootstrap(
             delta, repetitions=repetitions, block_days=BOOTSTRAP_BLOCK_DAYS,
-            seed=BOOTSTRAP_SEED + int(horizon),
+            seed=BOOTSTRAP_SEED,
         )
         inf.update({
             "horizon": int(horizon), "relative_mse_reduction": reduction,
