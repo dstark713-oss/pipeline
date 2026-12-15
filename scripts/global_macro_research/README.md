@@ -372,3 +372,43 @@ B1-B horizons: H1 exploratory, H5 primary, H20 secondary. B1-B uses trailing rea
 The frozen designs specify monthly expanding walk-forward, 756-observation minimum training history, paired OOS evaluation, 9,999-repetition circular moving-block bootstrap (block 40, seed 29), and Holm correction across the three H5 confirmatory tests. Read the design documents for full feature, target, inference and reporting contracts.
 
 Commit presence does not imply tests or SQLite experiments have run. The assistant does not claim local execution; user-provided local output is required for runtime verification.
+
+
+## Stage 2 / Batch 1A — US rates -> forward returns
+
+Frozen design: `docs/research/global_macro_trading/designs/stage2_b1a_frozen_design.md`.
+
+Pull latest code:
+
+    git pull origin main
+
+Run focused unit tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage2_b1a_rates -v
+
+Run the frozen B1-A experiment:
+
+    python -m scripts.global_macro_research.stage2_b1a_rates
+
+Inputs are read-only:
+- `data/gm_dataset/global_macro_processed.sqlite`
+- `data/gm_dataset/global_macro_decision_panel.sqlite`
+
+The implementation builds strict-prior own-history cumulative log-return features (1/5/20 valid observations), requires all US13W/US5Y/US10Y changes to be present with source age <=1 calendar day, and constructs future cumulative log-return targets directly from processed closes. It validates processing lineage and does not mutate or extend the canonical decision panel.
+
+B1-A compares OLS own-history baseline against the same OLS plus all three yield changes. H5 is primary; H20 secondary. Monthly expanding walk-forward, 756 minimum training rows, full-target-end purge, matched OOS dates, 1% relative OOS MSE MDE, 9,999 circular moving-block bootstrap repetitions (block 40, seed 29), and Holm FWER 5% across the three H5 target tests.
+
+Local machine-readable outputs under `data/gm_dataset/stage2_b1a/`:
+- feature_target_panel.csv
+- oos_predictions.csv
+- oos_metrics.csv
+- annual_oos_metrics.csv
+- paired_inference.csv
+- fold_log.csv
+- run_metadata.json
+
+Human-readable report: `docs/research/global_macro_trading/reports/stage2_b1a_results.md`.
+
+The bootstrap timeline retains the full canonical decision calendar, including dates excluded by the rate-freshness gate. The approved date-based approximation is not certified publication-time PIT. H20 cannot rescue H5.
+
+The frozen design requires no material temporal instability but does not define a numerical annual-stability cutoff. The report therefore exposes annual diagnostics and the statistical/practical gates without inventing a post-hoc automated stability threshold. Final SURVIVED/KILLED assignment requires review of those diagnostics. Assistant has not run the user's local SQLite experiment or local tests; commit presence is not runtime verification.
