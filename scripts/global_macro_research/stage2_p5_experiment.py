@@ -316,6 +316,7 @@ def render_report(result: dict[str, Any]) -> str:
             f"- Continuous segments: {row.get('continuous_segment_n', 0)}",
             f"- Shift-eligible segments: {row.get('shift_eligible_segment_n', 0)}",
             f"- Valid non-overlapping blocks: {row.get('block_n', 0)}",
+            f"- Blocks rejected because target was not yet available at feature time: {row.get('block_metadata', {}).get('blocks_rejected_target_not_future_at_feature_availability', 0)}",
             f"- Observed slope: {row.get('observed_beta')}",
             f"- Circular-shift repetitions: {row.get('shift_valid_repetitions', 0)}",
             f"- Raw empirical p-value: {row.get('shift_p_raw')}",
