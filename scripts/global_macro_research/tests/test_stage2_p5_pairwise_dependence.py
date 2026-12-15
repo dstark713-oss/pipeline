@@ -22,7 +22,7 @@ def make_interval_rows(n=240, segment=0, start="2020-01-01"):
             "left_return": float(x[i]), "right_return": float(y[i]),
             "left_segment": segment, "right_segment": segment,
             "segment_id": segment,
-            "availability_timestamp_utc": f"{dates[i + 1].strftime('%Y-%m-%d')}T00:05:00Z",
+            "availability_timestamp_utc": f"{(dates[i + 1] + pd.Timedelta(days=1)).strftime('%Y-%m-%d')}T00:05:00Z",
             "source_age_days": 1,
         })
     return rows
