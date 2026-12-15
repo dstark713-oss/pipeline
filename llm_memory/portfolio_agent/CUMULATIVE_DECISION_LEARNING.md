@@ -4,6 +4,9 @@
 
 Последняя компиляция: 2026-12-12. Документ объединяет логику владельца, независимую логику PM и реальность. Новые циклы интегрируются в общую картину, а не добавляются как разрозненные дневники.
 
+> **Актуальность:** датированные решения и веса ниже — история соответствующих циклов, а не действующие allocation targets. С 2026-12-16 предыдущая allocation SBER 5% / TATN 5% / YDEX 2.5% / SBMM 87.5% явно снята владельцем с роли целевой/оптимальной и запрещена как anchor. Текущие правила определяются `PORTFOLIO_AGENT_GOVERNANCE.md` и `CURRENT_STATE.md`. Исторические методологические интерпретации, позже отвергнутые владельцем, не являются инструкциями Portfolio Agent.
+
+
 ## Метод
 
 Сохраняются три объекта: (1) исходное дерево владельца; (2) независимое дерево PM, построенное до сравнения; (3) фактическая реальность — доходности, позиции, исполнение, бенчмарки и атрибуция.
@@ -270,6 +273,9 @@ No SELL/REDUCE: three holdings retain fresh quant eligibility, and none shows a 
 
 
 ## Owner audit / PM correction — selector-only ticker universe, 2026-12-15
+
+> **Historical review, partially superseded:** the following audit correctly identified anchoring to inherited weights and missing rule definitions, but its interpretation that “quant alone defines ticker selection and non-quant inputs may only characterize risk/scale” was not accepted as a final policy. The owner clarified on 2026-12-16 that quant eligibility is a necessary BUY/ADD gate, while fundamentals, valuation, narrative, macro, correlations and horizon interactions participate in nonlinear compilation and may affect the final decision among eligible candidates. No dual-selector intersection, rank-sum or equal-weight method is mandatory. The approved rule is in `PORTFOLIO_AGENT_GOVERNANCE.md`.
+
 
 Owner correctly challenged the latest cycle: PM anchored to inherited SBER/TATN/YDEX weights, used fundamental/sector narratives to choose between quant-qualified candidates, and carried T/BAZA/SBLB into the discussion despite those not belonging to current selector union/active allocation. This is a process error, not merely a presentation issue.
 
