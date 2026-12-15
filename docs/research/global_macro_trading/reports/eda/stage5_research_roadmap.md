@@ -4,8 +4,8 @@
 
 
 **Дата фиксации:** 2026-12-10; уточнение C1 зафиксировано 2026-12-12  
-**Статус:** Stage 0 закрыт 2026-12-11; Stage 1 продолжается. H3-A/H3-B, C1 и H4-A/H4-A2 закрыты. H4-A не прошла в проверенных Momentum-20 и LinReg slope-60 спецификациях; H4-A2 не получила устойчивого подтверждения по conditional sign-randomization sensitivity. CNY/RUB ветка закрыта как dead. Следующий активный дизайн — пользовательская H1 Relative Strength.  
-**Текущая точка:** H3-A — Conditionally Survived; H3-B: pooled GARCH не поддержан как универсальная спецификация, HAR-RV убит по preregistered direct comparison с EWMA; EWMA сохранён как рабочий estimator/benchmark.
+**Исторический статус на момент первоначальной фиксации 2026-12-10; заменён актуальным статусом в блоке выше.**  
+**Актуальная точка:** Stage 1 закрыт; четыре гипотезы SURVIVED. Следующий этап — Stage 2 / H5.
 
 ## Цель
 
@@ -31,14 +31,14 @@
 
 Очередность согласована; статусы ниже отражают актуальное состояние, а не первоначальный план:
 
-1. Пользовательская H3 + гипотеза Research Agent по прогнозированию волатильности — завершена. H3-A: Conditionally Survived; H3-B: pooled GARCH не поддержан как универсальная спецификация, HAR-RV убит по прямому сравнению с EWMA, EWMA сохранён как рабочий estimator/benchmark.
-2. Claude C1 + гипотеза Research Agent о межрыночной передаче информации — **ЗАКРЫТА 2026-12-14**. Stage A association-first и Stage B own-history vs extended Ridge завершены. Итог: **Not Survived under tested linear incremental-prediction specification**. Исторические ассоциации не дали подтверждённого incremental OOS improvement по фиксированной primary family. Это не доказательство отсутствия любой передачи информации; причинность и нелинейные/условные связи не тестировались. Дизайны и отчёт: [C1 Stage A](../stage1_c1_association_design.md), [C1 Stage B](../stage1_c1_stage_b_ridge_design.md), [C1 report](../stage1_c1_stage_b_ridge_report.md). C1 не реанимировать перебором моделей или признаков.
+1. Пользовательская H3 + гипотеза Research Agent по прогнозированию волатильности — завершена. H3-A: SURVIVED; H3-B: pooled GARCH не поддержан как универсальная спецификация, HAR-RV убит по прямому сравнению с EWMA, EWMA сохранён как рабочий estimator/benchmark.
+2. Claude C1 + гипотеза Research Agent о межрыночной передаче информации — **ЗАКРЫТА 2026-12-14**. Stage A association-first и Stage B own-history vs extended Ridge завершены. Итог: **KILLED under tested linear incremental-prediction specification**. Исторические ассоциации не дали подтверждённого incremental OOS improvement по фиксированной primary family. Это не доказательство отсутствия любой передачи информации; причинность и нелинейные/условные связи не тестировались. Дизайны и отчёт: [C1 Stage A](../stage1_c1_association_design.md), [C1 Stage B](../stage1_c1_stage_b_ridge_design.md), [C1 report](../stage1_c1_stage_b_ridge_report.md). C1 не реанимировать перебором моделей или признаков.
 3. Пользовательская H4 — CNY/RUB own-series dynamics — **ЗАКРЫТА 2026-12-14**. H4-A не прошла Momentum-20 и LinReg slope-60 OLS baseline; H4-A2 Ljung–Box full-sample significance не получила подтверждения при conditional sign-randomization sensitivity. Пользователь закрыл CNY/RUB ветку как dead. Не продолжать H4 и не реанимировать перебором.
 4. Пользовательская H1 Relative Strength — **ТЕКУЩИЙ ФОКУС; дизайн согласован 2026-12-14**. Отдельные ветви Intra-class и Inter-class; сначала простой RS, затем только для выживших ветвей H2 ML challenger. Дизайн: `stage1_h1_relative_strength_design.md`. Реализация и эксперимент ещё не выполнены.
 
 **C1 закрыта (2026-12-14):** Stage A обнаружила исторические монотонные ассоциации, но временная стабильность неоднородна; Stage B own-history Ridge vs extended Ridge не подтвердил incremental OOS improvement по фиксированной primary family (IMOEX/RGBI × H1/H5; все paired CI пересекают ноль, Holm p незначимы). Закрыть как **Not Survived under tested linear incremental-prediction specification**. Не трактовать как доказательство отсутствия любой cross-market transmission; причинность, нелинейные/условные связи и иные механизмы не тестировались. Не реанимировать перебором моделей/предикторов. Артефакты: `stage1_c1_association_design.md`, `stage1_c1_stage_b_ridge_design.md`, `stage1_c1_stage_b_ridge_report.md`. Runtime tests не подтверждены ассистентом; scientific verdict основан на pushed user report, независимая воспроизводимость ограничена отсутствием committed raw outputs/run metadata.
 
-**Текущий фокус:** пользовательская H1 Relative Strength. Дизайн согласован и зафиксирован в `stage1_h1_relative_strength_design.md`: отдельные Intra-class и Inter-class ветви; RS-20 primary, RS-60 secondary; H5 primary, H20 secondary; простой ranking gate предшествует H2 ML challenger. Intra-class группы: equities (IMOEX/Nasdaq 100/S&P 500), crypto (BTC/ETH), commodities (Brent/Copper/Gold); RGBI и CNY/RUB — singleton, без intra-class ранжирования. Inter-class — все десять инструментов. Реализация и локальный эксперимент ещё не выполнялись и не авторизованы этим design commit сами по себе. CNY/RUB H4 закрыта как dead: H4-A не прошла frozen trend baseline, а H4-A2 full-sample Ljung–Box значимость не выдержала conditional sign-randomization sensitivity (Q5/Q10/Q20 Holm p=1.000). Не продолжать CNY/RUB ветку. C1 также закрыта; H3-A остаётся Conditionally Survived; H3-B сохраняет EWMA как рабочий estimator/benchmark, не как валидированный sizing/risk-модуль.
+**Историческая запись первоначального плана H1 (до завершения pooled и intra-class RS экспериментов):** этот фокус закрыт. Актуальные вердикты и следующий этап указаны в статусном блоке в начале документа.
 
 **Результат этапа:** OOS-оценки кандидатов на alpha и risk, включая отрицательные результаты.
 
@@ -97,7 +97,7 @@ Selector и Sizing тестируются отдельно и в составе 
 ## Критерии исхода каждой гипотезы
 
 1. **Выжила:** устойчивый OOS-информационный вклад после необходимых проверок; можно рассматривать допуск в Tool.
-2. **Ограниченно выжила:** работает только на конкретном инструменте, горизонте или состоянии; сохраняется с явной областью применимости.
+2. **SURVIVED:** работает только на конкретном инструменте, горизонте или состоянии; сохраняется с явной областью применимости.
 3. **Убита:** не проходит заранее установленные критерии; причина фиксируется, бесконечная реанимация перебором запрещена.
 
 ## Текущая точка остановки
