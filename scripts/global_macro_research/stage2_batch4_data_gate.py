@@ -292,10 +292,20 @@ def build(processed_path: Path = DEFAULT_PROCESSED, panel_path: Path = DEFAULT_P
         "matched_h5_oos_coverage_exists": len(monthly_oos) > 0,
         "rgbI_h20_coverage_exists": len(h20_ready) > 0,
     }
-    status = "PASS" if all(checks.values()) else "BLOCKED"
+    # The frozen design requires "adequate" matched OOS coverage but deliberately
+    # does not define a numerical minimum. Do not invent one in code: require
+    # owner review of the reported monthly fold counts before manual promotion.
+    status = "REVIEW_REQUIRED" if all(checks.values()) else "BLOCKED"
 
     return {
         "gate_status": status,
+        "manual_review_required": status == "REVIEW_REQUIRED",
+        "manual_review_instruction": (
+            "Review monthly_oos_folds_with_h5_after_756_train_and_purge_n and the per-month counts. "
+            "The frozen design sets no numerical minimum for adequate matched OOS coverage. "
+            "Only the owner may change gate_status to PASS in this JSON after judging coverage adequate; "
+            "do not change the frozen design or automatic checks."
+        ) if status == "REVIEW_REQUIRED" else None,
         "automatic_checks": checks,
         "lineage": lineage,
         "required_instruments": list(REQUIRED),
@@ -366,7 +376,9 @@ def render_report(result: dict) -> str:
     lines += ["", "### Exclusions by reason", ""]
     lines += [f"- {k}: {v}" for k, v in dc["rejection_counts"].items()]
     lines += ["", "## Decision", "",
-        "- PASS certifies only structural data readiness under the frozen specification.",
+        "- REVIEW_REQUIRED means all automatic checks pass, but the owner must review monthly matched H5 OOS coverage. The frozen design does not specify a numeric minimum for adequacy.",
+        "- After review, the owner may manually change gate_status to PASS in the JSON only; do not alter automatic checks or the frozen design.",
+        "- BLOCKED means one or more automatic checks failed.",
         "- The expanding residual, target models, bootstrap and OOS metrics have not been run.",
         "- No empirical verdict is assigned by this gate.", ""]
     return "\n".join(lines)
