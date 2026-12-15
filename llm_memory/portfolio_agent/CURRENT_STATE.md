@@ -1,6 +1,6 @@
 # Актуальное состояние портфельного мандата
 
-Последняя компиляция: 2026-12-15. Это рабочий снимок, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
+Последняя компиляция: 2026-12-16. Количественный сигнал в этом снимке остаётся датирован 2026-12-15; governance update не является новым сигналом. Это рабочий снимок, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
 
 ## Режим и риск
 
@@ -13,9 +13,9 @@
 
 Это последняя сохранённая оценка, а не текущая котировка. Обновлять только при появлении новой информации.
 
-## Рабочая allocation — требуется повторная сборка по selector-only mandate
+## Рабочая allocation — последнее owner-accepted состояние
 
-Последняя owner-accepted operational allocation из предыдущего цикла: SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%. Это historical operational state, **не доказанная текущая оптимальная allocation и не результат quant-only ticker selection**. В PM review от 15.12 ошибочно сохранена без нового обоснования; текущий состав equity sleeves должен быть пересобран из свежего quant union, не наследуя ticker picks/weights.
+SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%; прочие активы 0%. Это принятое рабочее состояние. Meta-audit и governance update не меняют allocation и не дают разрешения на новые сделки. При следующем содержательном триггере Portfolio Agent обязан провести полный анализ по актуальному quant union, но не считать сам факт аудита основанием для пересборки или изменения капитала.
 
 Non-equity cash/reserve sleeve SBMM is portfolio liquidity/risk allocation, not ticker selection by RS/Ridge. No active SBLB position in accepted state.
 
@@ -29,7 +29,7 @@ Ridge Target B/H20 TOP10: TATN #1 (0.570581), SIBN #2 (0.555921), ROSN #3 (0.551
 
 Union = 14 unique names: TATN, SIBN, FESH, CNRU, FLOT, DOMRF, LKOH, POSI, HEAD, SBER, ROSN, MOEX, YDEX, NVTK. Ridge version ridge-b-h20-b47f36edc847; 150,611 training rows; period 2005-12-21 — 2026-11-22; last matured endpoint 2026-12-14; alpha 1000, 10 features.
 
-Historical OOS monitor HEALTHY; evidence coverage COMPLETE, 2,434 paired dates: wf1 549, wf2 550, wf3 395, wf4 410, previously inspected final_lockbox 530. Last OOS bar 2026-11-11 (34 calendar days old). Ridge-minus-RS lift: 63d +1.4635 pp (Ridge -4.9478%, RS -6.4113%); 126d +0.3968 pp (Ridge -3.2284%, RS -3.6252%); 252d +2.8173 pp (Ridge +1.1377%, RS -1.6796%). COMPLETE includes a previously inspected lockbox; not pristine untouched independent confirmation. HEALTHY current fit and positive relative lift do not guarantee absolute positive returns, especially at short windows.
+Historical OOS monitor HEALTHY; research evidence status COMPLETE; 2,434 paired dates. Last OOS bar 2026-11-11. Ridge-minus-RS lift: 63d +1.4635 pp (Ridge -4.9478%, RS -6.4113%); 126d +0.3968 pp (Ridge -3.2284%, RS -3.6252%); 252d +2.8173 pp (Ridge +1.1377%, RS -1.6796%). This is relative selector evidence; it does not guarantee positive absolute returns, especially at short windows. Portfolio Agent uses the tool's reported status and does not impose a separate pristine-holdout requirement.
 
 RS and Ridge scores remain distinct ranks, not calibrated return forecasts.
 
@@ -225,3 +225,14 @@ Global Macro, когда отдельный слой будет реализов
 Создан и проверен файл `llm_memory/portfolio_agent/HISTORICAL_NARRATIVE_CALIBRATION.md` (v0.1). Это самостоятельный качественный исторический обзор режимов 2022/2023/2024/2025–2026 и нарративов нефтегазового сектора, банков/финансовой инфраструктуры, технологий/платформ, транспорта/логистики. Основан на публичных источниках; пользователь не предоставлял исторические CSV, ценовые датасеты или ежедневные отчёты. Не использовалась Python-песочница.
 
 Статус: qualitative reasoning prior, не обучение модели, не изменение весов GPT, не статистическая калибровка Grade/Sure и не quant signal. Использовать в ежедневном цикле только с проверкой текущей применимости, point-in-time ограничений, контрпримеров и свежих источников. Allocation не меняется этим исследовательским документом: последнее owner-confirmed состояние остаётся SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%, остальные активы 0%.
+
+
+## Governance update (2026-12-16)
+
+- Canonical operating rules: `PORTFOLIO_AGENT_GOVERNANCE.md`.
+- Authority: Research Agent → ready Quant Tools → Portfolio Agent. PM interprets outputs and does not rewrite quant code/signals or research hypotheses.
+- Daily control covers quant signal refresh, material information-background changes and portfolio composition. Full ten-stage cycle runs only when a substantive change is detected; quant-output changes have primary trigger priority.
+- Attribution reference mix is fixed permanently at 50% SBMX / 50% SBMM. Original mandate Reward remains PortfolioReturn − max(SBMX, SBMM).
+- Risk hierarchy: Empirical → Scenario → Tail bound. Dynamic modeled-MDD target remains −15% at the extreme negative regime through −30% at the extreme positive regime.
+- Full independent meta-audit cadence: every 12 weeks, plus material-change triggers.
+- No allocation change was made by this governance update.
