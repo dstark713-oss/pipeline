@@ -183,7 +183,7 @@ Commits: script `f7492f78b70f7e1679032640720c6663143a5c67`; tests `7b46bd9e55c42
 - Both used 900 matched OOS dates versus frozen simple RS20.
 - LogReg delta Rank IC -0.00457912 (95% CI [-0.00929629, -0.000744314]); Top5-All +0.00000793816 (CI [-0.000148608, +0.000155361]).
 - Ridge delta Rank IC -0.00514478 (CI [-0.011437, +0.000895812]); Top5-All +0.0000609963 (CI [-0.000275416, +0.000520796]).
-- Combined Holm family of four positive-improvement tests: adjusted p=1.0 for every test. Neither model meets advancement gate. Pooled ML contour closed; no post-hoc model/feature/parameter fishing. Simple RS20/H20 remains a research candidate only. Next branch: simple intra-class RS.
+- Combined Holm family of four positive-improvement tests: adjusted p=1.0 for every test. Neither model meets advancement gate. Pooled ML contour closed; no post-hoc model/feature/parameter fishing. Simple RS20/H20 remains a research candidate only. Intra-class RS20/H20 Top-1 is now implemented and committed; its local tests and SQLite run are pending.
 
 
 ## Intra-class RS20 H20 — implementation committed, run pending (2026-12-15)
