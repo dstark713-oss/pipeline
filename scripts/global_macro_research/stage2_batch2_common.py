@@ -142,10 +142,14 @@ def build_panel(processed_path, panel_path, mode, target_id):
         ra, age_a, source_date = source_at(common, decision, "return_a")
         rb, age_b, _ = source_at(common, decision, "return_b")
         own = [own_trailing(series[target_id], decision, h) for h in (1, 5, 20)]
+        target_prior = int(series[target_id]["dates"].searchsorted(decision_ts, side="left") - 1)
+        target_source_date = series[target_id]["dates"][target_prior].strftime("%Y-%m-%d") if target_prior >= 0 else None
+        target_age = (decision_ts - pd.Timestamp(target_source_date)).days if target_source_date else np.nan
         target_values = {h: forward_target(series[target_id], decision, h) for h in HORIZONS}
         source_row = common.loc[common.date.eq(pd.Timestamp(source_date))].iloc[-1] if source_date is not None else None
         base = {"decision_date": decision, "source_date": source_date,
                 "source_age_days": max(age_a, age_b) if np.isfinite(age_a) and np.isfinite(age_b) else np.nan,
+                "target_source_date": target_source_date, "target_feature_age_days": target_age,
                 "source_interval_start_date": source_row.interval_start_date if source_row is not None else None,
                 "source_interval_days": source_row.interval_days if source_row is not None else np.nan,
                 "source_a_return": ra, "source_b_return": rb,
@@ -170,12 +174,12 @@ def build_panel(processed_path, panel_path, mode, target_id):
             base[f"target_end_h{h}"] = end_date
         rows.append(base)
     panel = pd.DataFrame(rows)
-    panel = panel.loc[panel.source_age_days.le(MAX_AGE_DAYS)].copy()
+    panel = panel.loc[panel.source_age_days.le(MAX_AGE_DAYS) & panel.target_feature_age_days.le(MAX_AGE_DAYS)].copy()
     meta = {"processing_version": pm.get("processing_version"),
             "source_inventory_fingerprint": pm.get("source_inventory_fingerprint"),
             "decision_timestamp_rule": dm.get("decision_timestamp_rule"),
             "mode": mode, "target_id": target_id,
-            "common_calendar_n": int(len(common)), "max_source_age_days": MAX_AGE_DAYS,
+            "common_calendar_n": int(len(common)), "max_source_age_days": MAX_AGE_DAYS, "max_target_own_feature_age_days": MAX_AGE_DAYS,
             "feature_calendar": "Common observed source dates; strictly prior to decision date."}
     return panel, meta, decision_dates
 
