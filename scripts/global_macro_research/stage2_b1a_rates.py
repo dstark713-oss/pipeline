@@ -160,7 +160,7 @@ def _forward_target(series: dict, decision: np.datetime64, horizon: int) -> tupl
 def build_feature_target_panel(
     processed_db: Path = DEFAULT_PROCESSED,
     decision_panel_db: Path = DEFAULT_PANEL,
-) -> tuple[pd.DataFrame, dict]:
+) -> tuple[pd.DataFrame, dict, list[str]]:
     """Strict-prior own-return features, fresh rate changes and future log-return labels."""
     with closing(_readonly(processed_db)) as conn:
         processed_meta = dict(conn.execute("SELECT key,value FROM metadata"))
@@ -252,7 +252,7 @@ def build_feature_target_panel(
         "target_definition": "Sum of next H valid close-to-close log returns after decision date; continuity breaks invalidate target.",
         "timing_limitation": "DATE_BASED_APPROXIMATION; daily closes do not certify publication-time PIT or intraday synchronization.",
     }
-    return panel, metadata
+    return panel, metadata, [str(x)[:10] for x in decision_dates]
 
 
 def walk_forward(panel: pd.DataFrame, min_train: int = MIN_TRAIN) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -425,9 +425,9 @@ def run(processed_db: Path = DEFAULT_PROCESSED, decision_panel_db: Path = DEFAUL
         output_dir: Path = DEFAULT_OUT, report_path: Path = DEFAULT_REPORT,
         repetitions: int = BOOTSTRAP_REPS, min_train: int = MIN_TRAIN) -> dict:
     started = time.time()
-    panel, metadata = build_feature_target_panel(processed_db, decision_panel_db)
+    panel, metadata, canonical_decision_dates = build_feature_target_panel(processed_db, decision_panel_db)
     predictions, folds = walk_forward(panel, min_train=min_train)
-    timeline = panel.decision_date.drop_duplicates().sort_values().dt.strftime("%Y-%m-%d").tolist()
+    timeline = canonical_decision_dates
     metrics, annual, inference = evaluate(predictions, timeline, repetitions=repetitions)
     output_dir.mkdir(parents=True, exist_ok=True)
     panel.to_csv(output_dir / "feature_target_panel.csv", index=False)
