@@ -5,7 +5,7 @@ Run from the repository root:
     python -m unittest scripts.global_macro_research.tests.test_stage2_batch1_data_gate -v
     python -m scripts.global_macro_research.stage2_batch1_data_gate
 
-The read-only inventory checks only US13W/US5Y/US10Y and NASDAQ100/S&P500/BTC/ETH coverage in the processed database and canonical decision panel. It writes `data/gm_dataset/stage2_batch1_data_gate.md`. It does not train models or modify the SQLite inputs.
+The read-only inventory checks only US13W/US5Y/US10Y and NASDAQ100/S&P500/BTC/ETH coverage in the processed database and canonical decision panel. It writes the human-readable report to `docs/research/global_macro_trading/reports/stage2_batch1_data_gate.md`. The `data/` directory remains reserved for machine-readable datasets and outputs. It does not train models or modify the SQLite inputs.
 
 # Global Macro research scripts
 
