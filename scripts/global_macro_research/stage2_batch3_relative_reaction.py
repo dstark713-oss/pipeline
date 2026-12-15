@@ -84,7 +84,7 @@ def trailing_sum(series, decision, window):
 
 def forward_target(series, decision, horizon):
     dates, returns, segments = series["dates"], series["returns"], series["segments"]
-    start = int(dates.searchsorted(pd.Timestamp(decision), side="right"))
+    start = int(dates.searchsorted(pd.Timestamp(decision), side="left"))
     prior, end = start - 1, start + horizon - 1
     if prior < 0 or end >= len(dates):
         return np.nan, None
