@@ -216,8 +216,8 @@ def walk_forward(panel, mode, min_train=MIN_TRAIN):
             xx, xe_x = tr[ext].to_numpy(float), te[ext].to_numpy(float)
             if mode == "p22":
                 mu = tr[["source_a_return", "source_b_return"]].mean().to_numpy(float)
-                sd = tr[["source_a_return", "source_b_return"]].std(ddof=0).replace(0, 1).to_numpy(float) if isinstance(tr[["source_a_return", "source_b_return"]].std(ddof=0), pd.Series) else np.ones(2)
-                # Recompute robustly; train-only scaling applied to train and test.
+                sd = tr[["source_a_return", "source_b_return"]].std(ddof=0).to_numpy(float)
+                # Train-only scaling is applied unchanged to the test fold.
                 sd = np.asarray(sd, float)
                 if not np.isfinite(sd).all() or (sd == 0).any():
                     sd = np.where(np.isfinite(sd) & (sd != 0), sd, 1.0)
