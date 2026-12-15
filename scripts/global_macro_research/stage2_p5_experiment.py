@@ -127,8 +127,8 @@ def circular_shift_null(
             y_blocks = y_shifted[:n_blocks * BLOCK_SIZE].reshape(n_blocks, BLOCK_SIZE)[usable_idx]
             x_feature_parts.append(x_blocks[:, :FEATURE_SIZE])
             y_feature_parts.append(y_blocks[:, :FEATURE_SIZE])
-            x_target_parts.append(x_blocks[:, FEATURE_SIZE:])
-            y_target_parts.append(y_blocks[:, FEATURE_SIZE:])
+            x_target_parts.append(x_blocks[:, FEATURE_SIZE:FEATURE_SIZE + TARGET_SIZE])
+            y_target_parts.append(y_blocks[:, FEATURE_SIZE:FEATURE_SIZE + TARGET_SIZE])
 
         valid_block_n = 0
         beta = np.nan
