@@ -279,3 +279,37 @@ Human-readable report:
 - docs/research/global_macro_trading/reports/stage1_h1_pooled_logreg_report.md
 
 The assistant has committed implementation and tests but has not executed them against the user's local environment or SQLite databases. Commit presence is not runtime verification.
+
+
+## User H1 — Stage 1: pooled inter-class Ridge (H20)
+
+Frozen design: `docs/research/global_macro_trading/reports/stage1_h1_pooled_ml_design.md`.
+
+Pull latest code:
+
+    git pull origin main
+
+Run synthetic tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_h1_pooled_ridge -v
+
+Run the full frozen experiment:
+
+    python -m scripts.global_macro_research.h1_pooled_ridge
+
+Ridge uses the same fixed ten-instrument pool, H20 forward targets, RS20_rank and RS60_rank predictors, monthly expanding walk-forward, five-calendar-year / 800 eligible-date minimum, strict matured-label purge and train-only scaling as pooled LogReg. Target is the within-date H20 realized-return percentile rank, with average ties retained. Fixed Ridge alpha=1; no tuning. Both predictor and target standardization are fitted on train rows only, and OOS predictions are inverse-transformed to the rank scale.
+
+Paired comparison versus frozen simple RS20 uses Rank IC and Top5-All on the same OOS dates; Top5 metrics exclude dates with a fifth/sixth score cutoff tie. Circular moving-block bootstrap over the complete canonical decision calendar: block 40 calendar days, 9,999 repetitions. The four-test Holm family (LogReg/Ridge × Rank IC/Top5-All) is finalized only after reviewing both challenger outputs.
+
+Outputs:
+- data/gm_dataset/h1_pooled_ridge/feature_target_panel.csv
+- data/gm_dataset/h1_pooled_ridge/oos_predictions.csv
+- data/gm_dataset/h1_pooled_ridge/daily_metrics.csv
+- data/gm_dataset/h1_pooled_ridge/fold_diagnostics.csv
+- data/gm_dataset/h1_pooled_ridge/annual_metrics.csv
+- data/gm_dataset/h1_pooled_ridge/inference.csv
+- data/gm_dataset/h1_pooled_ridge/run_metadata.json
+- docs/research/global_macro_trading/reports/stage1_h1_pooled_ridge_report.md
+
+The assistant has committed code and synthetic tests but has not run them or the local SQLite experiment. Commit presence is not runtime verification.
+
