@@ -1930,7 +1930,7 @@ Frozen design: [stage2_p5_frozen_design.md](designs/stage2_p5_frozen_design.md).
 - stage2_p5_data_gate.py: lineage, required instrument IDs, usable observations, decision calendar, pair-level exact interval/continuity/freshness/block coverage.
 - stage2_p5_experiment.py: pair-level OLS slope, ровно 9,999 circular shifts с seed 29, исключение wrap-crossing block, empirical one-sided p-value и Holm adjustment по фиксированному семейству из семи пар. Неоцениваемые shift statistics не пересэмплируются: соответствующая пара получает INSUFFICIENT.
 - Unit tests: test_stage2_p5_pairwise_dependence.py и test_stage2_p5_data_gate.py.
-- Run instructions: [stage2_p5_README.md](../../scripts/global_macro_research/stage2_p5_README.md).
+- Run instructions: [stage2_p5_README.md](../../../scripts/global_macro_research/stage2_p5_README.md).
 
 Локальные outputs предусмотрены под data/gm_dataset/stage2_batch5/; базы SQLite открываются read-only. В Git не добавляются локальные базы, gate JSON, block panel и null distribution.
 
