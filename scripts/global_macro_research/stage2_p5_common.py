@@ -57,6 +57,7 @@ def load_series(conn: sqlite3.Connection, instrument_id: str) -> dict[str, Any]:
         by_day[d] for d in sorted(by_day)
         if by_day[d]["status"] == "USABLE"
         and by_day[d]["close"] is not None
+        and np.isfinite(float(by_day[d]["close"]))
         and float(by_day[d]["close"]) > 0
     ]
     dates = pd.to_datetime([r["observation_date"] for r in usable])
