@@ -13,7 +13,8 @@
 - **C1:** закрыта Not Survived в проверенной линейной incremental-prediction спецификации.
 - **H4 CNY/RUB:** Momentum-20, LinReg-slope-60 и bounded ARIMA закрыты как Killed в соответствующих замороженных спецификациях. Не возобновлять подбор вариантов задним числом.
 - **H1 pooled inter-class RS:** RS20 lookback на H5 не прошёл gate; на H20 все три зарегистрированные метрики прошли Holm gate. По решению владельца дальнейшая работа продолжается от H20. Это рабочий исследовательский сигнал, не готовая стратегия.
-- **Следующий исследовательский слой:** pooled ML challenger на H20, сначала Ridge / Elastic Net, сравнение с простым RS20 на тех же OOS датах. Intra-class RS остаётся отдельной веткой и не смешивается с pooled результатом.
+- **Pooled ML H20:** закрыт как incremental challenger. LogReg и Ridge не улучшили простой RS20 на matched OOS; все четыре combined Holm-adjusted p=1.0.
+- **Следующий активный слой:** simple intra-class RS20 / H20 Top-1; реализация и synthetic tests committed, локальный запуск ожидается. Группы: Equities (3), Crypto (2), Commodities (3), Rates+FX (RGBI/CNYRUB, 2). H5 не добавляем.
 - **Global Macro Tool:** архитектура описана; полноценный end-to-end инструмент и виртуальный портфель ещё не собраны.
 
 ## Каноническая навигация
