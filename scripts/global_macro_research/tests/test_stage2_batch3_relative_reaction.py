@@ -36,7 +36,7 @@ class Batch3Tests(unittest.TestCase):
 
     def test_forward_target_rejects_segment_transition(self):
         s=series(["2024-01-01","2024-01-02","2024-01-03","2024-01-04"],[100,101,102,103],[0,0,1,1])
-        value,_=forward_target(s,"2024-01-01",2)
+        value,_=forward_target(s,"2024-01-02",2)
         self.assertTrue(np.isnan(value))
 
     def test_ols_recovers_linear_relation(self):
