@@ -117,8 +117,11 @@ class P5CircularShiftTests(unittest.TestCase):
         self.assertEqual(len(a), 100)
         np.testing.assert_allclose(a, b)
         self.assertEqual(a_rows, b_rows)
-        self.assertTrue(all(4 <= row["valid_block_n"] <= 10 for row in a_rows))
         self.assertTrue(all(row["segment_offsets"] for row in a_rows))
+        for row in a_rows:
+            offset = int(row["segment_offsets"].split(":")[1])
+            expected_n = 10 - int(offset % BLOCK_SIZE != 0)
+            self.assertEqual(row["valid_block_n"], expected_n)
 
     def test_circular_shift_rejects_segments_too_short(self):
         rows = make_interval_rows(159)
