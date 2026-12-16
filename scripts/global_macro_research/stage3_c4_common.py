@@ -7,6 +7,8 @@ from scipy.signal import lfilter
 
 from scripts.global_macro_research.volatility.data import (
     ASSET_IDS,
+    DEFAULT_DB,
+    DEFAULT_DECISION_DB,
     InstrumentSeries,
     load_decision_dates,
     load_processed,
