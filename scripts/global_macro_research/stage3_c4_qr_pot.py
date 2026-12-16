@@ -16,6 +16,8 @@ from scripts.global_macro_research.stage3_c4_common import (
 
 TAIL_ALPHA = 0.05
 QR_TAU = 1.0 - TAIL_ALPHA
+# Provisional numerical-estimation guards only; not independent-event or OOS pass criteria.
+# Their final evaluation role must be frozen explicitly before C4.4.
 MIN_QR_TRAIN_ROWS = 100
 MIN_POT_EXCEEDANCES = 30
 FEATURE_COLUMNS = (
@@ -414,15 +416,20 @@ def forecast_origin_models(
     outputs: list[dict] = []
     for horizon in HORIZONS:
         scale = float(row.get(f"ewma_scale_h{horizon}", np.nan))
+        qr_fit = fitted[horizon]["QUANTILE_REGRESSION"]
+        qr_forecast = predict_quantile_regression(qr_fit, features, scale)
+        qr_forecast.update({
+            "fit_n_train": qr_fit.get("n_train"),
+            "fit_objective": qr_fit.get("objective"),
+            "fit_solver": qr_fit.get("solver"),
+            "fit_coefficients": qr_fit.get("coefficients"),
+            "fit_feature_means": qr_fit.get("feature_means"),
+            "fit_feature_scales": qr_fit.get("feature_scales"),
+        })
+        pot_forecast = predict_pot_gpd(fitted[horizon]["POT_GPD"], scale)
         for model_id, forecast in (
-            (
-                "QUANTILE_REGRESSION",
-                predict_quantile_regression(fitted[horizon]["QUANTILE_REGRESSION"], features, scale),
-            ),
-            (
-                "POT_GPD",
-                predict_pot_gpd(fitted[horizon]["POT_GPD"], scale),
-            ),
+            ("QUANTILE_REGRESSION", qr_forecast),
+            ("POT_GPD", pot_forecast),
         ):
             outputs.append({
                 "decision_date": pd.Timestamp(decision_date),
