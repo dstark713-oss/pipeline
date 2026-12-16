@@ -217,7 +217,7 @@ def _overlap_cluster_count(frame: pd.DataFrame, horizon: int) -> int:
     cluster_end = pd.Timestamp.min
     for start, end in valid.itertuples(index=False, name=None):
         start, end = pd.Timestamp(start), pd.Timestamp(end)
-        if clusters == 0 or start > cluster_end:
+        if clusters == 0 or start >= cluster_end:
             clusters += 1
             cluster_end = end
         elif end > cluster_end:
