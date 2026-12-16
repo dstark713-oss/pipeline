@@ -10,6 +10,8 @@ import pandas as pd
 from scripts.global_macro_research.stage3_c4_common import (
     ACCEPTED_TARGET_STATUSES,
     ASSET_IDS,
+    DEFAULT_DB,
+    DEFAULT_DECISION_DB,
     DEFAULT_JSON,
     DEFAULT_REPORT,
     HORIZONS,
@@ -199,8 +201,8 @@ def render_report(result: dict) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="C4.0 read-only data and tail-support gate")
-    parser.add_argument("--processed-db", type=Path, default=Path("data/gm_dataset/global_macro_processed.sqlite"))
-    parser.add_argument("--decision-panel-db", type=Path, default=Path("data/gm_dataset/global_macro_decision_panel.sqlite"))
+    parser.add_argument("--processed-db", type=Path, default=DEFAULT_DB)
+    parser.add_argument("--decision-panel-db", type=Path, default=DEFAULT_DECISION_DB)
     parser.add_argument("--json", type=Path, default=DEFAULT_JSON)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     args = parser.parse_args()
