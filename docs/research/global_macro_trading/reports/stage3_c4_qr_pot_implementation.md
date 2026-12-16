@@ -34,7 +34,7 @@ The implementation uses the approved ten-instrument universe and H5/H20 cumulati
 - Exceedance probability `p_u`, GPD shape `xi` and scale `beta` are estimated from that fold's training sample only.
 - GPD is fitted by maximum likelihood with location fixed at zero for positive excesses.
 - VaR(5%) is extrapolated from the fitted tail using the empirical `p_u`.
-- ES is emitted only when `xi < 1) and the result is finite. If `xi >= 1`, VaR remains available while ES is null and marked `INFINITE_ES`.
+- ES is emitted only when `xi < 1` and the result is finite. If `xi >= 1`, VaR remains available while ES is null and marked `INFINITE_ES`.
 - Threshold, GPD parameters and EWMA normalization are never fitted on OOS outcomes.
 
 ### Provisional numerical guards
