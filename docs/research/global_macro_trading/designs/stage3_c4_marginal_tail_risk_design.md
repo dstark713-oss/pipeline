@@ -133,7 +133,7 @@ Gaussian 5% VaR/ES are derived from this scale. This is a baseline distributiona
 
 Existing implementation is in `scripts/global_macro_research/volatility/h3b.py`. It uses one pooled parameter set (`omega`, `alpha`, `beta`) and a common pooled initialization, while preserving separate instrument sequences in the likelihood/filter. Its current objective is Gaussian quasi-likelihood. This is the existing Gaussian GARCH benchmark; do not silently relabel it Student-t.
 
-The current implementation and its runtime/failure statuses must be reused and audited before C4 changes. No change to its variance recursion is implied by the C4 design.
+The current implementation and its runtime/failure statuses must be reused and audited before C4 changes. No change to its variance recursion is implied by the C4 design. The committed H3-B report records 144 unique pooled-GARCH fold fits, of which 19 failed optimization (13.2%). C4.0 must diagnose these failures before the Student-t challenger is approved for implementation; adding a heavier-tailed likelihood must not be used to conceal or bypass an unstable variance fit.
 
 ## 7. Proposed model specifications — owner approval required
 
