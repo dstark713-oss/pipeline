@@ -225,6 +225,8 @@ def gaussian_garch_path_forecasts(
             "horizon": int(horizon),
             "var_lower": q,
             "es_lower": float(np.mean(tail)),
+            "forecast_variance": float(np.var(values, ddof=1)),
+            "forecast_scale": float(np.std(values, ddof=1)),
             "mc_se_var": float(np.std(batch_q, ddof=1) / np.sqrt(n_batches)),
             "mc_se_es": float(np.std(batch_e, ddof=1) / np.sqrt(n_batches)),
             "mc_paths": int(n_paths),
