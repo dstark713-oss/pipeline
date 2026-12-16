@@ -58,11 +58,19 @@ def prepare_shared_fold_parameters(
     fold_start,
 ) -> dict[str, Any]:
     """Fit each pooled GARCH family once per fold in the parent/orchestrator."""
+    if threadpool_limits is None:
+        raise RuntimeError(
+            "threadpoolctl is required to enforce the C4 five-process/one-thread CPU budget"
+        )
+    with threadpool_limits(limits=1):
+        initial_variance = _pooled_initial_variance(series, pd.Timestamp(fold_start))
+        gaussian = fit_gaussian_garch_fold(series, fold_start)
+        student_t = fit_student_t_garch_fold(series, fold_start)
     return {
         "fold_start": pd.Timestamp(fold_start),
-        "initial_variance": _pooled_initial_variance(series, pd.Timestamp(fold_start)),
-        "gaussian_garch": fit_gaussian_garch_fold(series, fold_start),
-        "student_t_garch": fit_student_t_garch_fold(series, fold_start),
+        "initial_variance": initial_variance,
+        "gaussian_garch": gaussian,
+        "student_t_garch": student_t,
     }
 
 
@@ -191,9 +199,12 @@ def run_c4_fold_workers(
     seed: int = DEFAULT_SEED,
 ) -> tuple[list[dict], dict[str, Any]]:
     """Run ten instrument tasks with a hard process cap and return normalized rows."""
-    if max_workers != MAX_WORKERS:
-        if max_workers < 1 or max_workers > MAX_WORKERS:
-            raise ValueError(f"max_workers must be between 1 and {MAX_WORKERS}")
+    if max_workers < 1 or max_workers > MAX_WORKERS:
+        raise ValueError(f"max_workers must be between 1 and {MAX_WORKERS}")
+    if threadpool_limits is None:
+        raise RuntimeError(
+            "threadpoolctl is required to enforce the C4 five-process/one-thread CPU budget"
+        )
     if set(series) != set(ASSET_IDS):
         raise ValueError("C4 worker registry must contain exactly the fixed ten instruments")
     fold_start = pd.Timestamp(fold_start)
@@ -268,9 +279,8 @@ def run_c4_fold_workers(
             int(item["worker_pid"]) for item in results
             if item.get("worker_pid") is not None
         }),
-        "inner_thread_limit": (
-            1 if all(item["inner_thread_limit"] == 1 for item in results) else None
-        ),
+        "inner_thread_limit": 1,
+        "cpu_budget": "at most five worker processes, one numerical-library thread per process",
         "fold_start": fold_start.isoformat(),
     }
     return rows, metadata
