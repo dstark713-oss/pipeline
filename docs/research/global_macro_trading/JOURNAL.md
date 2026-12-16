@@ -2137,7 +2137,7 @@ Synthetic tests cover unit variance, standardized density/Jacobian, invalid nu, 
 - Каждый worker обрабатывает один инструмент, H5/H20 и все пять моделей.
 - Один assembler сохраняет фиксированный десятиинструментальный registry, явные статусы missing/failed/insufficient и один контракт C4.
 - Research output содержит все пять candidate forecasts; Selector field остаётся `NOT_PROMOTED` до C4.4 и отдельного owner decision.
-- Внутренние numerical-library threads ограничиваются одним на worker через `threadpoolctl`, если библиотека доступна.
+- Внутренние numerical-library threads ограничиваются одним на worker через обязательную зависимость `threadpoolctl`; при её отсутствии fold runner завершится с явной ошибкой, а не запустится с неограниченным числом потоков.
 
 C4.3 committed:
 - `stage3_c4_qr_pot.py`: три утверждённых own-history features, train-only standardization, linear quantile regression через pinball-loss LP, train-only POT threshold 90%, empirical exceedance probability и GPD MLE; VaR/ES преобразуются через causal EWMA H-scale.
