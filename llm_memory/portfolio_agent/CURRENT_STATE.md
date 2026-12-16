@@ -13,7 +13,7 @@
 | **Итого** | **100.0%** |
 
 - Рабочие веса приняты как исполненные по прямому подтверждению владельца; отдельная брокерская сверка не требуется.
-- Ранее сообщённая открытая позиция SIBN futures остаётся отдельной от cash allocation: её notional/margin по-прежнему неизвестны. Подтверждение нулевого риска новых futures не означает, что старая SIBN позиция закрыта.
+- **Owner correction (2026-12-16): SIBN futures давно закрыт.** Не учитывать его как текущую экспозицию, не запрашивать notional/margin и не переносить старое предположение об открытой позиции в следующие циклы. Это не отменяет оценки SIBN как cash-equity кандидата и его нефтяной факторной нагрузки.
 - С 2026-12-17 разрешён быстрый Daily Run: (1) свежий quant snapshot и проверка изменений сигналов/здоровья; (2) существенный информационный фон; (3) текущий состав портфеля и отклонения от owner-accepted весов.
 - Если существенных изменений нет, зафиксировать краткий контроль без полного цикла и без изменения весов. При существенном изменении, особенно quant output, запустить полный PM cycle по DAILY_PM_OPERATING_PROTOCOL.
 - Не считать proposal pending approval. Не возвращаться к прежним весам и не использовать их как anchor.
@@ -101,7 +101,7 @@ Scale: Long/Short Grade in [−1,+1], Sure in [0,1]. These are ex-ante PM judgme
 - TATN: best quant evidence across both selectors, but commodity exposure and negative local regime argue against adding. Retain a smaller core.
 - SBER: strong operating franchise and best current fundamental visibility; Ridge #2 offsets weaker RS #10. Retain as the largest equity weight, but reduce concentration and account for capital/credit-cycle pressure.
 - YDEX: Ridge-only eligibility is valid; fundamentals are strong enough for a small retained growth sleeve, but no current valuation proof for adding.
-- SIBN: high rank in both selectors does not override overlapping oil exposure, leverage and the existing separate futures exposure. No new cash-equity or futures addition.
+- SIBN: high rank in both selectors does not override overlapping oil exposure and leverage. Futures position is closed per owner correction (2026-12-16); no current SIBN futures exposure is assumed. No new cash-equity or futures addition.
 - FLOT, CNRU, POSI and LKOH are credible watchlist alternatives, not automatic purchases. Current valuation, downside sensitivity and portfolio marginal risk are not sufficiently established to displace cash.
 - FESH's RS #1 is not enough: quant rank is not a business-quality score. No add.
 - DOMRF, HEAD, NVTK, ROSN and MOEX remain eligible candidates but fail the current risk/valuation compilation for a new position.
@@ -112,7 +112,7 @@ Scale: Long/Short Grade in [−1,+1], Sure in [0,1]. These are ex-ante PM judgme
 - Empirical layer: current complete portfolio NAV series and trade/fee ledger unavailable; no defensible empirical portfolio MDD estimate.
 - Scenario layer: no certified current covariance/stress model or futures notional/margin snapshot. Treat sector common factors explicitly: oil complex (TATN/SIBN/LKOH/ROSN/NVTK), domestic credit/property (SBER/DOMRF/CNRU), and transport/logistics (FESH/FLOT).
 - Tail bound: a complete loss of the proposed 8% equity sleeve contributes −8% NAV before futures, fees, liquidity effects or other residual exposures. This does not certify the −18% target.
-- Previously reported open SIBN futures position is outside the cash-equity allocation; its current notional, margin and stop/risk are not present in the snapshot. No increase; it must remain separately monitored. New futures risk = 0.
+- SIBN futures position was closed long before 2026-12-16, per owner correction. It is not a current exposure and requires no ongoing notional/margin monitoring. New futures risk = 0.
 
 ### 10. Fresh allocation proposal — not yet owner-approved
 | Instrument | Target weight |
@@ -132,7 +132,7 @@ Trade-off: high reserve protects optionality and limits adverse-regime exposure,
 ### 11. Unknowns / invalidation
 - Valuation multiples and intrinsic-value ranges are not refreshed for the full union; this blocks confident new purchases.
 - Exact NAV weights, cash flows, fees and sleeve attribution are unavailable.
-- SIBN futures notional/margin and current execution details are unavailable.
+- SIBN futures are closed; no current SIBN futures notional/margin or execution details are relevant to the active portfolio state.
 - Reconsider equity risk after the 18.12 CBR decision, a sustained improvement in inflation/rate expectations, oil stabilization and broad market breadth, not one session of rebound.
 - Revisit candidate weights if quant ranks/status change materially, valuation becomes compelling, fundamentals deteriorate, or common-factor stress increases.
 
