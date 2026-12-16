@@ -340,7 +340,7 @@ Owner-approved model scope:
 - conditional path simulation for multi-step Gaussian and Student-t GARCH forecasts;
 - C5 remains deferred without a scientific verdict.
 
-The model specifications and staged implementation were approved by the owner on 2026-12-16. C4.0 Data Gate has since been user-run and reported PASS. C4.1 EWMA-Gaussian and Gaussian GARCH adapters are committed; their focused local tests remain pending user execution.
+The model specifications and staged implementation were approved by the owner on 2026-12-16. C4.0 Data Gate has since been user-run and reported PASS. C4.1 EWMA-Gaussian and Gaussian GARCH adapters are committed; the user reported focused tests passed without failures, so C4.1 is accepted. C4.2 pooled Student-t GARCH code and synthetic tests are committed; user-run tests are pending.
 
 Still to freeze before C4.4 OOS:
 - exact confirmatory comparison family and practical-effect/MDE criterion;
@@ -378,7 +378,8 @@ A GPD fit is unusable if it violates support constraints, fails convergence, has
 The owner has approved the model specifications and staged implementation. This authorizes implementation work, not automatic promotion of any model.
 
 - C4.0 is complete and owner-reviewed via the user-run PASS report. It may identify model × instrument × horizon cells as INSUFFICIENT; it may not alter the approved universe or substitute new features/models.
-- C4.1 EWMA-Gaussian and Gaussian GARCH adapters are committed with synthetic tests. Local test execution and review are pending. C4.2 Student-t implementation follows after C4.1 tests are reviewed.
+- C4.1 EWMA-Gaussian and Gaussian GARCH adapters are committed; user-run synthetic tests passed.
+- C4.2 pooled Student-t GARCH and synthetic tests are committed; user-run test execution is pending.
 - Each subsequent phase must add unit/synthetic tests and a local run command. User-run execution is distinct from code committed by the agent.
 - C4.4 OOS execution is prohibited until the complete evaluation family, practical-effect criterion, simulation settings and reporting contract are frozen in a versioned pre-experiment note.
 - Any change to target, feature set, threshold, model family, asset universe, or fold geometry requires explicit owner approval before implementation.
