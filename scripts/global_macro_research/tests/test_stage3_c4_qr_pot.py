@@ -165,8 +165,10 @@ class Stage3C4FoldAndOriginTests(unittest.TestCase):
 
     def test_training_rows_enforce_target_end_purge(self):
         panel = self._panel()
-        train = _training_rows(panel, "IMOEX", 5, pd.Timestamp("2020-04-01"))
-        self.assertTrue((train["target_end_close_date_h5"] < pd.Timestamp("2020-04-01")).all())
+        fold_start = pd.Timestamp("2020-03-01")
+        train = _training_rows(panel, "IMOEX", 5, fold_start)
+        self.assertTrue((train["decision_date"] < fold_start).all())
+        self.assertTrue((train["target_end_close_date_h5"] < fold_start).all())
         self.assertEqual(len(train), 2)
 
     def test_origin_adapter_emits_two_models_and_two_horizons(self):
