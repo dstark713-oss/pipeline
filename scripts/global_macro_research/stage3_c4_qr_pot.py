@@ -36,6 +36,8 @@ def _finite_segment_history(series, source_close_date) -> np.ndarray:
         return np.asarray([], dtype=float)
     values = np.asarray(series.returns, dtype=float)
     segment_ids = np.asarray(series.segments)
+    if not np.isfinite(values[end]):
+        return np.asarray([], dtype=float)
     segment_id = segment_ids[end]
     indices = np.flatnonzero(
         (segment_ids[: end + 1] == segment_id) & np.isfinite(values[: end + 1])
