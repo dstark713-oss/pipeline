@@ -2023,7 +2023,7 @@ Original C5 used broad “joint tails / contagion” language without a sufficie
 - Target: cumulative H5/H20 future log return; lower 5% conditional quantile is primary; ES(5%) secondary.
 - EWMA(0.94): reuse the existing H3-B implementation and semantics; no lambda tuning or rewrite.
 - Gaussian GARCH(1,1): retain existing H3-B pooled Gaussian quasi-likelihood implementation as a benchmark.
-- Student-t GARCH(1,1): add as a separate proposed distributional variation, preserving the existing variance recursion and pooled architecture; standardized t innovations with estimated degrees of freedom \`nu > 2\`.
+- Student-t GARCH(1,1): add as a separate proposed distributional variation, preserving the existing variance recursion and pooled architecture; standardized t innovations with estimated degrees of freedom `nu > 2`.
 - Model candidates proposed for owner review: per-asset/horizon linear Quantile Regression and per-asset/horizon EVT/POT using Generalized Pareto exceedances on standardized H-horizon losses.
 - No external predictors, no jump classifier, no Hawkes process, no joint-tail C5 work, no strategy/PnL/portfolio sizing, no Selector or production integration.
 
