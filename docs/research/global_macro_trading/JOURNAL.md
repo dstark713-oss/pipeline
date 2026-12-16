@@ -2080,3 +2080,20 @@ The 90th-percentile threshold is calculated within each monthly expanding train 
 `python -m scripts.global_macro_research.stage3_c4_data_gate`
 
 C4.1 baseline adapters remain blocked until the C4.0 report is reviewed.
+
+## 2026-12-16 — C4.1 Gaussian baseline adapters committed
+
+C4.0 user-run Data Gate report was reviewed: PASS across the ten-instrument universe, H5/H20 target coverage and causal EWMA scale availability. The report retains the historical H3-B Gaussian GARCH optimizer failure record of 19/144 fits (13.2%).
+
+C4.1 implementation committed:
+- scripts/global_macro_research/stage3_c4_baselines.py
+- scripts/global_macro_research/tests/test_stage3_c4_baselines.py
+- docs/research/global_macro_trading/reports/stage3_c4_baseline_adapters.md
+
+EWMA-Gaussian calls the unchanged H3-B EWMA forecast and analytically maps its H-horizon scale to lower 5% VaR/ES. Gaussian GARCH fold fitting calls the unchanged pooled H3-B Gaussian fit with expanding raw-return history. At each origin, the adapter filters the latest finite asset segment and simulates conditional Gaussian GARCH paths; common paths produce H5 and H20 cumulative returns. Failed GARCH fits propagate as missing/failed GARCH forecasts and are never substituted with EWMA.
+
+Initial Monte Carlo defaults are 100,000 paths, 20 batches, seed 29 with deterministic per-origin streams. Batch dispersion reports numerical simulation error, not statistical confidence. These defaults are provisional; training-only/synthetic numerical diagnostics and the final OOS simulation contract remain to be frozen before C4.4.
+
+Synthetic tests cover Gaussian VaR/ES signs, exact H3-B EWMA reuse, failure-status preservation, constant-variance Gaussian limit, deterministic GARCH simulation, invalid parameter rejection and per-origin two-model/two-horizon output.
+
+**Execution status:** adapter code and tests are committed; the assistant has not executed the tests. No C4.1 local run, OOS model comparison or experiment has been claimed. Next action is user-run focused unittest, then review of the test output. C4.2 Student-t and C4.3 QR/POT remain untouched.
