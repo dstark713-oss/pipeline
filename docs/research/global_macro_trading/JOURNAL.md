@@ -2170,3 +2170,24 @@ Commits:
 - Test: `09b684140aefc2c68a59835e6e8ef97e25294fe8`
 
 Execution: assistant inspected GitHub code and fixture but did not run Python tests. User should rerun focused C4.3 suite.
+
+
+## 2026-12-17 — C4.3 accepted; C4.4 OOS protocol frozen
+
+Пользователь сообщил, что focused C4.3 QR/POT-GPD and canonical C4 module tests прошли: **PASS**. C4.3 принят как implementation stage. Это подтверждает пользовательский запуск синтетических тестов, но не реальный fold fit и не качество OOS-прогнозов.
+
+Пользователь полностью согласовал C4.4 pre-experiment protocol. Frozen specification:
+- 10 инструментов × H5/H20; все пять ранее утверждённых моделей; own-history only.
+- Primary score: pinball loss для lower 5% return VaR, positive-loss convention; secondary score: FZ0 joint VaR/ES для моделей с конечным ES. QR исключён из ES scoring, POT при xi >= 1 не выдаёт конечный ES.
+- Три challengers (Student-t GARCH, QR, POT-GPD) каждый сравниваются с обеими базами (EWMA-Gaussian и Gaussian GARCH): фиксированное семейство 120 paired comparisons.
+- Для SURVIVED challenger обязан улучшить обе базы минимум на 1%, иметь положительный paired-bootstrap CI и Holm-adjusted one-sided p < 0.05 в обоих сравнениях, пройти VaR underestimation calibration и все coverage/support gates.
+- Paired moving-block bootstrap: 40 календарных дней, 9,999 репликаций, seed 29, без circular wrap; Holm FWER 5% на 120 сравнениях.
+- Отдельная VaR underestimation calibration family: 60 challenger × instrument × horizon checks, one-sided test above nominal 5%, Holm FWER 5%.
+- Минимальная временная поддержка: 30 неперекрывающихся 40-дневных OOS blocks; это не утверждение статистической независимости. Forecast coverage минимум 80%; минимум 30 фактических VaR exceedances; для POT-specific SURVIVED — минимум 20 OOS exceedance clusters. Кластеры разделяются H usable observations без exceedance.
+- C4.3 numerical guards (QR >=100 train rows; POT >=60 train losses и >=30 train exceedances) остаются только минимальными условиями численной оценки, не inferential sufficiency.
+- GARCH Monte Carlo жёстко зафиксирован: **500,000 paths per origin**, ровно 20 batches × 25,000; common paths for H5/H20; deterministic seed per instrument/date from base seed 29. Ни адаптивного увеличения, ни retry/селективного rerun, ни 100K/1M альтернатив. VaR MC SE <=1% и ES MC SE <=2% forecast EWMA H-scale; при нарушении — INSUFFICIENT_MC_PRECISION без повторного запуска.
+- OOS не запускается до реализации runner/scoring/bootstrap/calibration/support gates и readiness tests.
+
+Frozen document: `designs/stage3_c4_4_frozen_oos_protocol.md`. Коммит спецификации: `0dffae64c6776432806b12d4fb520755300a4499`.
+
+**Текущий статус:** C4.0 Data Gate PASS; C4.1/C4.2/C4.3 accepted after user-reported tests PASS; C4.4 protocol FROZEN / OWNER APPROVED; implementation/readiness work next. No OOS run, model verdict or Selector promotion.
