@@ -2124,3 +2124,29 @@ Synthetic tests cover unit variance, standardized density/Jacobian, invalid nu, 
 Это подтверждает синтетическую/модульную корректность проверенных контрактов, но не качество модели на реальных OOS-данных. Ни один реальный expanding-fold fit, OOS VaR/ES comparison или модельный verdict не выполнен.
 
 Следующий этап реализации: C4.3 — per-asset/per-horizon Quantile Regression и POT-GPD adapters. Сохраняются ранее утверждённые границы: все 10 инструментов, H5/H20, только own-history predictors, QR с тремя фиксированными признаками, POT threshold quantile 90% с численным порогом и всеми параметрами, оценёнными исключительно на допустимой train-части каждого expanding fold. OOS остаётся заблокирован до отдельной фиксации comparison family, practical-effect criterion, Monte Carlo precision и dependence-aware bootstrap settings.
+
+
+## 2026-12-17 — C4 module architecture and C4.3 implementation committed
+
+Пользователь утвердил продолжение C4.3 после отдельного коммита архитектуры C4.
+
+Сначала зафиксирована архитектура `stage3_c4_module_architecture.md` (commit `ac13d79`):
+- 10 инструментов — десять внутренних instrument tasks, но один логический C4 module.
+- Жёсткий максимум пять worker-процессов; не десять и не unbounded pool.
+- Pooled Gaussian GARCH и pooled Student-t GARCH оцениваются по одному разу на monthly fold и передаются worker-процессам как общие параметры.
+- Каждый worker обрабатывает один инструмент, H5/H20 и все пять моделей.
+- Один assembler сохраняет фиксированный десятиинструментальный registry, явные статусы missing/failed/insufficient и один контракт C4.
+- Research output содержит все пять candidate forecasts; Selector field остаётся `NOT_PROMOTED` до C4.4 и отдельного owner decision.
+- Внутренние numerical-library threads ограничиваются одним на worker через `threadpoolctl`, если библиотека доступна.
+
+C4.3 committed:
+- `stage3_c4_qr_pot.py`: три утверждённых own-history features, train-only standardization, linear quantile regression через pinball-loss LP, train-only POT threshold 90%, empirical exceedance probability и GPD MLE; VaR/ES преобразуются через causal EWMA H-scale.
+- QR не выдаёт искусственный ES: поле null, статус `NOT_ESTIMATED_BY_QR`.
+- POT ES остаётся unavailable при `xi >= 1`; support и численная валидность проверяются.
+- Threshold, p_u, xi, beta и predictor scaling оцениваются только на допустимых training rows с target-end purge.
+- `stage3_c4_module.py`: shared GARCH fits once per fold, max-five process pool, instrument-level task isolation, execution metadata, duplicate checking, JSON-safe canonical module assembly.
+- Tests: `test_stage3_c4_qr_pot.py`, `test_stage3_c4_module.py`.
+
+**Важная оговорка:** implementation guards 100 QR training rows and 30 POT exceedances / 60 total POT rows are provisional numerical-estimation safeguards. They are not independent tail episode thresholds and are not approved OOS pass criteria. Their role must be reviewed and frozen before C4.4.
+
+**Execution status:** code/tests/docs committed. Focused tests have not yet been reported as run by the user. Assistant has not run local tests, real SQLite fold fits, OOS comparison or bootstrap. No model verdict or Selector promotion.
