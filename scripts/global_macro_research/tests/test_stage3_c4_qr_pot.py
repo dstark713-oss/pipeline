@@ -8,6 +8,7 @@ import pandas as pd
 from scripts.global_macro_research.stage3_c4_qr_pot import (
     FEATURE_COLUMNS,
     _training_rows,
+    build_c4_feature_panel,
     fit_pot_gpd,
     fit_quantile_regression,
     forecast_origin_models,
@@ -38,6 +39,36 @@ class Stage3C4QuantileRegressionTests(unittest.TestCase):
         self.assertAlmostEqual(
             result["log_rv5_rv20"], np.log(0.25), places=14
         )
+
+    def test_feature_panel_is_invariant_to_future_returns(self):
+        dates = np.arange(
+            np.datetime64("2020-01-01"),
+            np.datetime64("2020-02-10"),
+            dtype="datetime64[D]",
+        )
+        returns = np.full(len(dates), np.nan)
+        returns[1:] = 0.001
+        closes = np.full(len(dates), 100.0)
+        segments = np.zeros(len(dates), dtype=int)
+        base = InstrumentSeries(
+            "IMOEX", dates, closes, segments, returns,
+            np.full(len(dates), "USABLE", dtype=object),
+        )
+        altered_returns = returns.copy()
+        altered_returns[21:] = 0.5
+        altered = InstrumentSeries(
+            "IMOEX", dates, closes, segments, altered_returns,
+            np.full(len(dates), "USABLE", dtype=object),
+        )
+        panel = pd.DataFrame([{
+            "instrument_id": "IMOEX",
+            "source_close_date": pd.Timestamp(dates[20]),
+            "ewma_daily_variance_h5": 0.0001,
+        }])
+        first = build_c4_feature_panel(panel, {"IMOEX": base})
+        second = build_c4_feature_panel(panel, {"IMOEX": altered})
+        for column in FEATURE_COLUMNS:
+            self.assertAlmostEqual(first.loc[0, column], second.loc[0, column], places=14)
 
     def test_features_require_contiguous_twenty_observations(self):
         result = own_history_features(np.asarray([0.01] * 19), 0.0001)
