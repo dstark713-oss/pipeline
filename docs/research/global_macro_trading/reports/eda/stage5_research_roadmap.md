@@ -1,18 +1,5 @@
 > **Authoritative Stage 3 decision — 2026-12-16 (supersedes the 2026-12-15 C4/C5 order):** active engineering order is **C4 Marginal Tail Risk → H6 → C9**. C4 covers all ten tradable instruments, H5/H20 cumulative returns, conditional left VaR(5%) primary and ES(5%) secondary, using own-asset history only. Reuse EWMA(0.94), retain Gaussian GARCH and propose a Student-t GARCH variation; Quantile Regression and EVT/POT specifications await owner approval. C5 is deferred without a scientific KILLED verdict; no joint-tail design or compute is authorized. H2 is closed; C7 is deprioritized, not scientifically KILLED; C9 remains conceptually agreed but technically unfrozen. Details: [C4 Marginal Tail Risk design](../../designs/stage3_c4_marginal_tail_risk_design.md) and [Stage 3 engineering decision](../stage3_priority_decision_2026-12-15.md).
 
-## Superseding decision — 2026-12-16: C4 Marginal Tail Risk / C5 deferred
-
-This decision supersedes the earlier C4/C5-first plan in this document.
-
-- Active C4 scope: **Marginal Tail Risk**, all ten tradable instruments, H5/H20 cumulative future returns, conditional 5% left VaR primary and ES secondary.
-- C4 is now a predictive risk-model experiment, not the original descriptive drift/jump decomposition. Own-asset history only; no VIX/DXY/S&P500/Brent trigger set.
-- Existing EWMA(0.94) is to be reused. Existing Gaussian GARCH(1,1) remains a baseline; a Student-t innovation variation is proposed.
-- Quantile Regression and EVT/POT are model proposals awaiting owner approval. No implementation or experiment until the exact model specification is approved.
-- C5 is deferred without a scientific KILLED verdict. No pair map, joint-tail model or compute is authorized. The Tail Risk Layer remains an architectural concept; only Marginal Tail Risk is active.
-- Rationale: descriptive tail summaries do not provide a forecast target; Stage 2 weakened generic cross-market transmission priors; C5 lacks a sufficiently precise economic mechanism and incremental forecast target beyond marginal tail risk.
-- Detailed design and model proposals: [C4 Marginal Tail Risk design](../../designs/stage3_c4_marginal_tail_risk_design.md).
-
-
 > **Authoritative update 2026-12-15:** Stage 2 pool is consolidated across all three idea sources without author attribution. EXPECTED_TOOL_CONTRIBUTION is mandatory for every proposed H-module. The approved priority pool and exclusions are in [stage2_hypothesis_pool.md](../stage2_hypothesis_pool.md); Batch 1 scope and its data gate are in [stage2_batch1_scope.md](../stage2_batch1_scope.md). Older planning sections below are historical and are superseded wherever they conflict with this update.
 
 # Stage 5 — согласованный план дальнейшей исследовательской работы
