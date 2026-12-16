@@ -68,3 +68,16 @@ Reusable Russian-equity findings are in [KNOWLEDGE.md](KNOWLEDGE.md); the detail
 - Put live statuses, results and next actions in CURRENT_STATE.
 - Put chronological decisions and detailed experiment history in the research journal and result reports.
 - Consolidate repeated state instead of appending another copy of the same facts.
+
+
+## Current Stage 3 research decision (2026-12-16)
+
+- Active order: **C4 Marginal Tail Risk → H6 → C9**. C5 is deferred without a scientific KILLED verdict.
+- C4 scope is approved for **all ten** tradable instruments, H5/H20 cumulative future log returns, conditional left VaR(5%) primary and ES(5%) secondary. First cycle uses own-asset history only; do not add VIX/DXY/S&P500/Brent or other external triggers.
+- Reuse the existing H3-B EWMA(0.94) implementation and preserve its semantics. Retain the existing pooled Gaussian GARCH(1,1) as baseline; propose a separate Student-t innovation variation with standardized t innovations and estimated nu > 2.
+- Linear per-asset/horizon Quantile Regression and per-asset/horizon EVT/POT-GPD are model proposals only. The exact model specifications require explicit owner approval before implementation. No code, tests, Data Gate or experiment until approval.
+- C4 is a forecast of marginal conditional left-tail risk, not descriptive kurtosis/event clustering, jump classification, directional alpha, strategy, portfolio sizing or automatic Risk Manager integration.
+- C5 has no approved pair map, joint-tail model, copula or compute allocation. Reopening requires a specific economic mechanism and incremental forecast target beyond marginal tail forecasts.
+- Rationale for refactor: descriptive tail summaries alone are extended EDA, not a model output; Stage 2 weakened generic cross-market transmission priors; the old C4 trigger list lacked asset-specific causal/economic channels; C5's broad contagion formulation did not identify a sufficiently precise actionable forecast target.
+- Canonical design: `docs/research/global_macro_trading/designs/stage3_c4_marginal_tail_risk_design.md`. Operational state: `llm_memory/research_agent/CURRENT_STATE.md`. Journal: `docs/research/global_macro_trading/JOURNAL.md`.
+
