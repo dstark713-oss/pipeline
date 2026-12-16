@@ -164,7 +164,7 @@ Trade-off: high reserve protects optionality and limits adverse-regime exposure,
 
 Эти веса являются текущим owner-accepted working state до следующего принятого решения. Старые веса SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5% не являются target/prior/anchor и сохраняются только как исторический снимок.
 
-Ранее сообщённая открытая SIBN futures позиция не включена в cash allocation. Её текущие notional/margin неизвестны; нулевой риск новых futures не означает, что эта старая позиция закрыта.
+**Correction 2026-12-16:** SIBN futures давно закрыт. Это не текущая экспозиция; notional/margin мониторинг не требуется.
 
 С 2026-12-17 действует быстрый Daily Run по трём блокам: quant refresh, существенный информационный фон, состав портфеля. При отсутствии существенных изменений фиксируется краткий контроль без полного цикла и изменения весов. При существенном триггере выполняется полный цикл по DAILY_PM_OPERATING_PROTOCOL.
 
@@ -276,7 +276,7 @@ Current report HEALTHY, 50/50 adjusted-price PIT names valid, 49 complete model 
 - SBER: dual-selector signal, but RS #10 and Ridge #7 are only mid/low TOP10 placements; trim latest reported 7.5% toward 5% target, not add.
 - T / OZPH: no quant gate, target weight 0% for now. Previous consensus weights 2.5% each are superseded by this quant-gated allocation; no new purchases.
 - SBLB: long-duration OFZ fund, not cash substitute. With no durable local regime improvement, 2.5% reported position is REDUCE to 0%; do not treat one-day equity rebound as an OFZ trigger. Redirect to SBMM.
-- No new futures. Existing POSI/ROSN/SIBN futures status remains unverified; reconcile broker ledger. If any remain open, do not add and close/reduce in line with previously approved exit instructions unless an explicitly re-underwritten risk decision says otherwise.
+- Historical status as recorded on 2026-12-14: POSI/ROSN/SIBN futures status was then unverified and broker reconciliation was requested. This historical note is superseded for SIBN by the owner correction dated 2026-12-16: SIBN futures had long been closed. Do not treat that old uncertainty as current SIBN exposure.
 
 ### Accepted allocation for execution — working implemented state (2026-12-14)
 Last reported weights: SBER 7.5%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; BAZA 0%; SBLB 2.5%; SBMM 82.5%. Accepted target: SBER 5.0%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; BAZA 0%; SBLB 0%; SBMM 87.5%; new futures risk 0%. Sum 100%. Changes: SBER -2.5 pp, SBLB -2.5 pp, SBMM +5.0 pp; other listed weights unchanged. Treat accepted allocation as implemented working state, not a pending proposal; no broker confirmation request unless owner reports a deviation. Total equity allocation 12.5%, cash-management sleeve 87.5%. This allocation has a 12.5% equity sleeve, but exposure weight is not a substitute for the regime-dependent modeled-MDD target. The target must be set from the current investment-regime assessment within the approved −15% to −30% boundary; actual modeled MDD cannot be certified without NAV series, stress covariance, current holdings and execution data. Under a deliberately extreme 100%-loss-on-equities stress, the 12.5% equity sleeve alone contributes -12.5% NAV before cash/fees/other instruments; this is a bound scenario, not expected MDD.
