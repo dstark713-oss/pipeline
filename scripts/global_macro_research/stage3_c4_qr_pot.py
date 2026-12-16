@@ -109,6 +109,7 @@ def _training_rows(
     loss_col = f"standardized_loss_h{horizon}"
     rows = panel.loc[
         panel["instrument_id"].eq(instrument_id)
+        & (panel["decision_date"] < pd.Timestamp(fold_start))
         & panel[status_col].isin(ACCEPTED_TARGET_STATUSES)
         & panel[end_col].notna()
         & (panel[end_col] < pd.Timestamp(fold_start))
