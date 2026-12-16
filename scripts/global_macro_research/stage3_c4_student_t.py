@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 from scipy.special import gammaln
+from scipy.signal import lfilter
 
 from scripts.global_macro_research.stage3_c4_baselines import (
     DEFAULT_BATCHES,
@@ -88,11 +89,7 @@ def _student_t_nll(
 
 def _filter_variance_matrix(innovations: np.ndarray, beta: float) -> np.ndarray:
     """Vectorized scalar GARCH recursion without changing H3-B timing."""
-    output = np.empty_like(innovations)
-    output[:, 0] = innovations[:, 0]
-    for j in range(1, innovations.shape[1]):
-        output[:, j] = innovations[:, j] + beta * output[:, j - 1]
-    return output
+    return lfilter([1.0], [1.0, -beta], innovations, axis=1)
 
 
 def fit_student_t_garch_fold(
