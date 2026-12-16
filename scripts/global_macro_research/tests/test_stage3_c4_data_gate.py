@@ -129,13 +129,13 @@ class Stage3C4DataGateTests(unittest.TestCase):
     def test_overlap_cluster_count_groups_only_overlapping_target_intervals(self):
         frame = pd.DataFrame({
             "target_start_close_date_h5": pd.to_datetime([
-                "2020-01-01", "2020-01-03", "2020-02-01"
+                "2020-01-01", "2020-01-03", "2020-01-07", "2020-02-01"
             ]),
             "target_end_close_date_h5": pd.to_datetime([
-                "2020-01-05", "2020-01-07", "2020-02-05"
+                "2020-01-05", "2020-01-07", "2020-01-09", "2020-02-05"
             ]),
         })
-        self.assertEqual(_overlap_cluster_count(frame, 5), 2)
+        self.assertEqual(_overlap_cluster_count(frame, 5), 3)
 
     def test_fold_support_purges_targets_ending_on_fold_start(self):
         records = []
