@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
+from scripts.global_macro_research.volatility.data import InstrumentSeries
 from scripts.global_macro_research.stage3_c4_qr_pot import (
     FEATURE_COLUMNS,
     _training_rows,
