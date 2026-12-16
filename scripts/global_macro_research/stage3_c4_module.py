@@ -355,8 +355,7 @@ def assemble_c4_module(
     ]
     module_status = (
         "OK" if all(status == "OK" for status in all_statuses)
-        else "PARTIAL" if any(status == "OK" for status in all_statuses)
-        else "FAILED" if any(status == "FAILED" for status in all_statuses)
+        else "PARTIAL" if any(status != "NOT_RUN" for status in all_statuses)
         else "NO_RESULT"
     )
     return {
