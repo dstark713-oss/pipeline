@@ -50,6 +50,10 @@ The experiment already rebuilds the report automatically. This command can be us
 - Vendor continuous futures labels remain marked; they are not executable P&L.
 
 
+## Stage 3 / C4 Marginal Tail Risk
+
+C4 reuses the H3-B EWMA(0.94) implementation and retains the Gaussian pooled GARCH(1,1) as a baseline. The proposed Student-t GARCH, per-asset Quantile Regression and per-asset/horizon POT-GPD specifications are documented in `docs/research/global_macro_trading/designs/stage3_c4_marginal_tail_risk_design.md`. These model proposals are pending owner approval; no C4 implementation is authorized yet.
+
 ## H3-B: pooled quantitative volatility forecast
 
 Run from the repository root:
