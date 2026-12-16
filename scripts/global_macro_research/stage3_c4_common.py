@@ -1,17 +1,12 @@
 from __future__ import annotations
 
 from pathlib import Path
-import sqlite3
-
 import numpy as np
 import pandas as pd
 from scipy.signal import lfilter
 
 from scripts.global_macro_research.volatility.data import (
     ASSET_IDS,
-    ASSETS,
-    DEFAULT_DB,
-    DEFAULT_DECISION_DB,
     InstrumentSeries,
     load_decision_dates,
     load_processed,
@@ -26,21 +21,7 @@ DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports"
 HORIZONS = (5, 20)
 ACCEPTED_TARGET_STATUSES = {"OK", "VENDOR_CONTINUOUS_ASSUMPTION"}
 POT_THRESHOLD_QUANTILE = 0.90
-TAIL_PROBABILITY = 0.05
 VENDOR_STATUS = {"BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO"}
-
-
-def readonly(path: Path) -> sqlite3.Connection:
-    if not path.exists():
-        raise FileNotFoundError(f"SQLite database not found: {path}")
-    conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA query_only=ON")
-    return conn
-
-
-def metadata(conn: sqlite3.Connection) -> dict[str, str]:
-    return {row["key"]: row["value"] for row in conn.execute("SELECT key,value FROM metadata")}
 
 
 def build_c4_target_panel(
@@ -265,6 +246,7 @@ def build_fold_support(
                 test_n = int(asset["decision_date"].dt.to_period("M").eq(month).sum())
                 train = asset.loc[
                     asset[status_col].isin(ACCEPTED_TARGET_STATUSES)
+                    & (asset["decision_date"] < fold_start)
                     & asset[end_col].notna()
                     & (asset[end_col] < fold_start)
                     & np.isfinite(asset[loss_col])
