@@ -1,6 +1,6 @@
 # Stage 3 / C4.1 — EWMA-Gaussian and Gaussian GARCH baseline adapters
 
-**Status:** implementation committed; local tests not yet run; no OOS experiment executed.  
+**Status:** implementation committed; user reported focused synthetic tests passed; C4.1 accepted. No OOS experiment executed.  
 **Date:** 2026-12-16  
 **Parent gate:** C4.0 Data Gate PASS (user-run report).
 
@@ -69,4 +69,4 @@ Synthetic tests cover:
 
 ## Boundary
 
-A code commit is not an executed test. The user must run the focused tests locally. C4.1 completion also requires reviewing the test output. No model is yet promoted, and no OOS experiment is authorized by this implementation note.
+The user reported that the focused synthetic test suite passed without failures. C4.1 is accepted as an implementation stage. No model is promoted and no OOS experiment is authorized by this implementation note.
