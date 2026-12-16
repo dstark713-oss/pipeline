@@ -10,7 +10,7 @@ This decision supersedes the earlier C4/C5-first plan in this document.
 - Quantile Regression and EVT/POT are model proposals awaiting owner approval. No implementation or experiment until the exact model specification is approved.
 - C5 is deferred without a scientific KILLED verdict. No pair map, joint-tail model or compute is authorized. The Tail Risk Layer remains an architectural concept; only Marginal Tail Risk is active.
 - Rationale: descriptive tail summaries do not provide a forecast target; Stage 2 weakened generic cross-market transmission priors; C5 lacks a sufficiently precise economic mechanism and incremental forecast target beyond marginal tail risk.
-- Detailed design and model proposals: [C4 Marginal Tail Risk design](designs/stage3_c4_marginal_tail_risk_design.md).
+- Detailed design and model proposals: [C4 Marginal Tail Risk design](../designs/stage3_c4_marginal_tail_risk_design.md).
 
 
 **Дата:** 2026-12-15  
