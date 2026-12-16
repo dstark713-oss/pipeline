@@ -567,7 +567,7 @@ The calling sequence for a future fold runner is:
 4. Run ten instrument tasks with `run_c4_fold_workers(..., max_workers=5)`.
 5. Assemble one module per decision date with `assemble_c4_modules(rows, execution_metadata)`.
 
-The process pool is hard-capped at five child processes. Each worker limits numerical-library inner threads to one when `threadpoolctl` is available. The ten instrument tasks never create ten C4 modules: the assembler always returns the fixed ten-instrument registry under one `C4_MARGINAL_TAIL_RISK` contract. Missing instruments/models remain in the schema with explicit statuses. The Selector-facing field remains `NOT_PROMOTED` until a separate C4.4 OOS decision.
+The process pool is hard-capped at five child processes. Each worker and the parent pooled-fit stage limit numerical-library inner threads to one; `threadpoolctl` is required and missing dependency blocks execution. The ten instrument tasks never create ten C4 modules: the assembler always returns the fixed ten-instrument registry under one `C4_MARGINAL_TAIL_RISK` contract. Missing instruments/models remain in the schema with explicit statuses. The Selector-facing field remains `NOT_PROMOTED` until a separate C4.4 OOS decision.
 
 Provisional numerical guards currently require 100 complete QR training rows and 30 POT exceedances (plus 60 total POT training rows). These are not independent-event thresholds or final OOS pass criteria; their inferential role must be frozen before C4.4. No OOS run is authorized by C4.3 implementation.
 
