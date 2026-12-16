@@ -100,7 +100,7 @@ class Stage3C4StudentTGarchTests(unittest.TestCase):
     def test_fit_returns_explicit_insufficient_status(self):
         dates = np.arange(
             np.datetime64("2020-01-01"),
-            np.datetime64("2020-01-01") + np.timedelta64(50, "D"),
+            np.datetime64("2020-01-01") + np.timedelta64(5, "D"),
         )
         series = {}
         for j, iid in enumerate(ASSET_IDS):
