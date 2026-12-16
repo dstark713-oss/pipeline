@@ -110,6 +110,20 @@ class Stage3C4ModuleArchitectureTests(unittest.TestCase):
         self.assertEqual(module["instruments"][ASSET_IDS[0]]["status"], "OK")
         self.assertEqual(module["instruments"][ASSET_IDS[2]]["status"], "NO_RESULT")
 
+    def test_assembler_normalizes_nonfinite_values_for_json(self):
+        decision_date = pd.Timestamp("2020-12-02")
+        row = {
+            "decision_date": decision_date,
+            "instrument_id": ASSET_IDS[0],
+            "horizon": 5,
+            "model": MODEL_IDS[0],
+            "status": "FAILED",
+            "var_lower": np.nan,
+        }
+        module = assemble_c4_module(decision_date, [row])
+        value = module["instruments"][ASSET_IDS[0]]["horizons"]["5"][MODEL_IDS[0]]["var_lower"]
+        self.assertIsNone(value)
+
     def test_assembler_rejects_duplicate_result_keys(self):
         decision_date = pd.Timestamp("2020-12-02")
         row = {
