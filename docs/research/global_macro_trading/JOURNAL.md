@@ -1997,3 +1997,47 @@ Frozen design: [stage2_p5_frozen_design.md](designs/stage2_p5_frozen_design.md).
 - C7 / crypto weekend: снята с активного приоритета по практической полезности; это не научный KILLED.
 - P5 NASDAQ100–S&P500 survivor сохраняется как историческая зависимость, не становится автоматически сигналом C9 или Selector.
 - Ни одна новая гипотеза не получила frozen design или runtime execution этим решением. Для C4/C5 первым шагом будут только ограниченные feasibility/power gates.
+
+
+## 2026-12-16 — C4/C5 architectural refactor: Marginal Tail Risk active, Joint Tail Risk deferred
+
+The owner accepted the unified **Tail Risk Layer** as an architectural concept, approved C4's predictive Marginal Tail Risk framing and rejected the current C5 proposal as too immature to consume research resources.
+
+### Why the original C4 was refactored
+
+Original C4 proposed a two-component jump/drift description for RGBI, CNY/RUB and IMOEX, with VIX, DXY, S&P500 and Brent as possible triggers. The owner challenged both the economic rationale for those generic triggers and the value of a descriptive study that would end with kurtosis, skewness and event clusters but no forecast target.
+
+Stage 2 results materially weaken the prior for generic cross-market transmission: the tested US-rates branch, volatility-transmission branch, oil-shock branches and P4 IMOEX-residual-to-RGBI specification were killed. These results do not prove that no cross-market tail relation can exist, but they do not justify retaining VIX/DXY/S&P500/Brent as generic C4 triggers. The original C4's descriptive outputs would largely extend EDA and would not by themselves change a model or risk decision.
+
+**Refactor:** C4 now asks whether own-asset information can forecast the conditional left tail of future H5/H20 returns. The target is conditional VaR(5%), with ES(5%) secondary. All ten tradable instruments are in scope. The first cycle uses own-asset history only; no external triggers. Existing EWMA(0.94) is reused; Gaussian GARCH remains a baseline; a Student-t GARCH variation is proposed. Quantile Regression and EVT/POT are proposed as direct tail challengers. The exact model specifications remain pending owner approval.
+
+### Why C5 was deferred
+
+Original C5 used broad “joint tails / contagion” language without a sufficiently narrow economic channel or a demonstrated forecast decision beyond individual marginal tail estimates. The owner considers the broad cross-asset contagion story plausible mainly for the US layer, not automatically for commodities and Russian assets. P5 does not directly falsify joint-tail dependence, but its results reduce confidence in broad generic cross-market relationships. P5's NASDAQ100/S&P500 survivor is ordinary correlation persistence, not proof of incremental joint-tail predictability.
+
+**Decision:** C5 is deferred, not KILLED. No pair map, copula, joint-tail model, generative simulation or compute is authorized. Reopening requires a specific economic mechanism, an actionable target, and incremental OOS information beyond marginal tail forecasts.
+
+### Approved scope and boundaries
+
+- Universe: all ten tradable instruments (IMOEX, BTC, ETH, NASDAQ100, S&P500, Copper, Brent, Gold, RGBI, CNY/RUB).
+- Target: cumulative H5/H20 future log return; lower 5% conditional quantile is primary; ES(5%) secondary.
+- EWMA(0.94): reuse the existing H3-B implementation and semantics; no lambda tuning or rewrite.
+- Gaussian GARCH(1,1): retain existing H3-B pooled Gaussian quasi-likelihood implementation as a benchmark.
+- Student-t GARCH(1,1): add as a separate proposed distributional variation, preserving the existing variance recursion and pooled architecture; standardized t innovations with estimated degrees of freedom \`nu > 2\`.
+- Model candidates proposed for owner review: per-asset/horizon linear Quantile Regression and per-asset/horizon EVT/POT using Generalized Pareto exceedances on standardized H-horizon losses.
+- No external predictors, no jump classifier, no Hawkes process, no joint-tail C5 work, no strategy/PnL/portfolio sizing, no Selector or production integration.
+
+### Implementation status and next stage plan
+
+Committed documentation only. No C4 code, tests, Data Gate, model fit or experiment has been implemented or run.
+
+1. C4.0: audit/reuse EWMA and Gaussian GARCH; run a bounded all-10 × H5/H20 data/target/tail-episode feasibility gate.
+2. C4.1: build baseline VaR/ES adapters and numerical tests.
+3. C4.2: implement/test Student-t GARCH after model approval.
+4. C4.3: implement/test Quantile Regression and POT-GPD after model approval.
+5. C4.4: monthly expanding PIT OOS experiment with purged H5/H20 targets, VaR scoring/calibration, secondary ES scoring, block inference and multiplicity correction.
+6. C4.5: owner review of per-asset/per-horizon SURVIVED/KILLED/INSUFFICIENT results and decision on a later Risk Manager interface.
+
+Detailed proposal: [C4 Marginal Tail Risk design](designs/stage3_c4_marginal_tail_risk_design.md).
+
+**Evidence provenance:** GitHub code and design files for H3-B were inspected. EWMA(0.94) and Gaussian pooled GARCH code were reviewed; no local tests were executed by the assistant. New design and documentation are committed; C4 remains NOT IMPLEMENTED / NOT RUN. A commit is not evidence of runtime success.
