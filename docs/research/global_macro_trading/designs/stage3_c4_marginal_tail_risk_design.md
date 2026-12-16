@@ -1,6 +1,6 @@
 # Stage 3 / C4 — Marginal Tail Risk design
 
-**Status:** FROZEN / OWNER APPROVED — scope, targets, five model specifications, POT threshold and PIT protocol approved 2026-12-16. Staged implementation is authorized. OOS evaluation remains gated by completion of C4.0 and a separate pre-experiment freeze.  
+**Status:** FROZEN / OWNER APPROVED — scope, targets, five model specifications, POT threshold and PIT protocol approved 2026-12-16. C4.0–C4.3 implementation stages accepted after user-run PASS reports. C4.4 OOS comparison protocol separately frozen / owner-approved 2026-12-17; OOS execution remains gated by implementation and readiness checks.  
 **Date:** 2026-12-16  
 **Layer:** Tail Risk Layer → Marginal Tail Risk  
 **Supersedes:** the original C4 jump/drift formulation as the active Stage 3 task. The original hypothesis is retained in the journal as historical motivation, not as the current estimand.
@@ -382,8 +382,9 @@ The owner has approved the model specifications and staged implementation. This 
 - C4.2 pooled Student-t GARCH and synthetic tests are committed; user-run focused tests passed.
 - C4.3 linear Quantile Regression and POT-GPD adapters are committed. QR uses train-only feature standardization and direct pinball-loss LP estimation; POT estimates the 90th-percentile threshold, exceedance probability and GPD parameters from each fold's admissible training rows only. Provisional computational guards (100 QR rows; 30 POT exceedances / 60 total rows) are implementation safeguards, not approved inferential thresholds; their role must be frozen before C4.4.
 - C4 module architecture is committed: ten instrument tasks, maximum five worker processes, one pooled Gaussian and one pooled Student-t fit per fold, one canonical ten-instrument module contract, explicit partial/failure statuses and no Selector promotion.
-- C4.3 focused synthetic tests are committed but user-run execution is pending. No OOS run or real fold model fitting has been performed.
-- Each subsequent phase must add unit/synthetic tests and a local run command. User-run execution is distinct from code committed by the agent.
-- C4.4 OOS execution is prohibited until the complete evaluation family, practical-effect criterion, simulation settings and reporting contract are frozen in a versioned pre-experiment note.
+- C4.3 focused synthetic tests are committed; the user reported PASS on 2026-12-17. This accepts the implementation stage but does not establish real-data forecast quality.
+- C4.4 comparison and inference protocol is frozen in [stage3_c4_4_frozen_oos_protocol.md](stage3_c4_4_frozen_oos_protocol.md): 120 paired comparisons, 1% minimum improvement, paired 40-calendar-day moving-block bootstrap (9,999, seed 29), Holm FWER 5%, separate 60-check VaR underestimation calibration family, explicit coverage/tail-support gates, and fixed GARCH Monte Carlo of 500,000 paths per origin (20 × 25,000), with no adaptive increase or rerun.
+- Each subsequent implementation phase must add unit/synthetic tests and a local run command. User-run execution is distinct from code committed by the agent.
+- C4.4 OOS execution remains prohibited until the runner and readiness checks implement the frozen protocol and pass user-run tests/review.
 - Any change to target, feature set, threshold, model family, asset universe, or fold geometry requires explicit owner approval before implementation.
 - No portfolio sizing, Selector admission, Risk Manager production integration or automated execution is authorized by C4 survival alone.
