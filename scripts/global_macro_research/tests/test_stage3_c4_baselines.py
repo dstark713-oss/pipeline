@@ -9,8 +9,10 @@ from scripts.global_macro_research.stage3_c4_baselines import (
     _normal_var_es,
     ewma_gaussian_forecast,
     gaussian_garch_path_forecasts,
+    forecast_origin_baselines,
 )
 from scripts.global_macro_research.volatility.h3b import _ewma_forecast
+from scripts.global_macro_research.volatility.data import ASSET_IDS, InstrumentSeries
 
 
 class Stage3C4BaselineAdapterTests(unittest.TestCase):
@@ -96,6 +98,50 @@ class Stage3C4BaselineAdapterTests(unittest.TestCase):
         )
         self.assertEqual(result[5]["status"], "GARCH_OPTIMIZATION_FAILED")
         self.assertTrue(np.isnan(result[5]["var_lower"]))
+
+    def test_origin_adapter_emits_both_models_for_both_horizons(self):
+        dates = np.arange(
+            np.datetime64("2020-01-01"),
+            np.datetime64("2020-01-01") + np.timedelta64(100, "D"),
+        )
+        series = {}
+        for j, iid in enumerate(ASSET_IDS):
+            returns = np.full(len(dates), np.nan, dtype=float)
+            returns[1:] = (j + 1) * 0.0001
+            closes = np.full(len(dates), 100.0 + j)
+            for k in range(1, len(dates)):
+                closes[k] = closes[k - 1] * np.exp(returns[k])
+            series[iid] = InstrumentSeries(
+                iid, dates, closes, np.zeros(len(dates), dtype=int),
+                returns, np.full(len(dates), "USABLE", dtype=object),
+            )
+        rows = forecast_origin_baselines(
+            series,
+            ASSET_IDS[0],
+            source_close_date=__import__("pandas").Timestamp(dates[60]),
+            decision_date=__import__("pandas").Timestamp(dates[61]),
+            fold_start=__import__("pandas").Timestamp(dates[50]),
+            garch_params={
+                "status": "OK",
+                "omega": 1e-8,
+                "alpha": 0.05,
+                "beta": 0.90,
+                "initial_variance": 1e-8,
+            },
+            n_paths=2_000,
+            n_batches=2,
+        )
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(
+            {(row["model"], row["horizon"]) for row in rows},
+            {
+                ("EWMA_GAUSSIAN", 5),
+                ("EWMA_GAUSSIAN", 20),
+                ("GAUSSIAN_GARCH_1_1", 5),
+                ("GAUSSIAN_GARCH_1_1", 20),
+            },
+        )
+        self.assertTrue(all(row["status"] == "OK" for row in rows))
 
     def test_simulation_rejects_invalid_garch_stationarity(self):
         with self.assertRaises(ValueError):
