@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+import pandas as pd
 from scipy.stats import norm
 
 from scripts.global_macro_research.stage3_c4_baselines import (
@@ -118,9 +119,9 @@ class Stage3C4BaselineAdapterTests(unittest.TestCase):
         rows = forecast_origin_baselines(
             series,
             ASSET_IDS[0],
-            source_close_date=__import__("pandas").Timestamp(dates[60]),
-            decision_date=__import__("pandas").Timestamp(dates[61]),
-            fold_start=__import__("pandas").Timestamp(dates[50]),
+            source_close_date=pd.Timestamp(dates[60]),
+            decision_date=pd.Timestamp(dates[61]),
+            fold_start=pd.Timestamp(dates[50]),
             garch_params={
                 "status": "OK",
                 "omega": 1e-8,
