@@ -525,3 +525,21 @@ Run C4.0 and C4.1 focused tests together:
 The EWMA adapter calls the existing H3-B _ewma_forecast and maps its H5/H20 variance forecast to Gaussian lower-tail VaR/ES. The Gaussian GARCH adapter fits through the existing pooled H3-B _fit_pooled_garch on expanding raw-return history and simulates conditional Gaussian GARCH paths to obtain cumulative H5/H20 VaR/ES. Failed GARCH fits remain failed; there is no EWMA fallback.
 
 Initial simulation defaults: 100,000 paths / 20 batches / seed 29, deterministic per instrument and decision origin. Batch standard errors are numerical Monte Carlo diagnostics, not statistical confidence intervals. These settings are provisional until checked on training-only origins and frozen before C4.4 OOS. No OOS scoring or experiment is implemented in C4.1.
+
+
+## Stage 3 / C4.2 — pooled Student-t GARCH
+
+Implementation:
+- scripts/global_macro_research/stage3_c4_student_t.py
+- tests: scripts/global_macro_research/tests/test_stage3_c4_student_t.py
+- implementation note: docs/research/global_macro_trading/reports/stage3_c4_student_t_implementation.md
+
+Run focused tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_student_t -v
+
+Run all focused C4 tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_data_gate scripts.global_macro_research.tests.test_stage3_c4_baselines scripts.global_macro_research.tests.test_stage3_c4_student_t -v
+
+The Student-t model retains the H3-B pooled GARCH(1,1) variance recursion and pooled initialization, adding one estimated shared nu > 2 and standardized unit-variance Student-t innovations. Fold fitting is strictly expanding/PIT. Conditional Student-t path simulation produces cumulative H5/H20 VaR/ES. Failed fits remain failed; there is no Gaussian/EWMA fallback. Code and synthetic tests are committed; user-run tests are pending.
