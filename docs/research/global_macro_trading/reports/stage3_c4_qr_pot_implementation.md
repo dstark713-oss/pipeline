@@ -36,6 +36,7 @@ The implementation uses the approved ten-instrument universe and H5/H20 cumulati
 - VaR(5%) is extrapolated from the fitted tail using the empirical `p_u`.
 - ES is emitted only when `xi < 1` and the result is finite. If `xi >= 1`, VaR remains available while ES is null and marked `INFINITE_ES`.
 - Threshold, GPD parameters and EWMA normalization are never fitted on OOS outcomes.
+- The expanding-fold training selector enforces both `decision_date < fold_start` and strict `target_end_close_date < fold_start`, matching the C4 Data Gate's admissibility rule.
 
 ### Provisional numerical guards
 
