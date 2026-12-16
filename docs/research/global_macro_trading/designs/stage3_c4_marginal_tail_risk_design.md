@@ -1,6 +1,6 @@
 # Stage 3 / C4 — Marginal Tail Risk design
 
-**Status:** scope and target approved by owner; model specifications are proposed by Research Agent and await owner approval. No implementation or experiment is authorized by this document until the model-spec review is complete.  
+**Status:** FROZEN / OWNER APPROVED — scope, targets, five model specifications, POT threshold and PIT protocol approved 2026-12-16. Staged implementation is authorized. OOS evaluation remains gated by completion of C4.0 and a separate pre-experiment freeze.  
 **Date:** 2026-12-16  
 **Layer:** Tail Risk Layer → Marginal Tail Risk  
 **Supersedes:** the original C4 jump/drift formulation as the active Stage 3 task. The original hypothesis is retained in the journal as historical motivation, not as the current estimand.
@@ -102,7 +102,7 @@ No H1/H60, event-direction target, jump classifier, conditional mean target or p
 
 First cycle uses own-asset history only. No VIX, DXY, S&P500, Brent or other cross-asset trigger is admitted as a predictor.
 
-Candidate own-history information for model proposals:
+Approved own-history information:
 - EWMA conditional variance and H-horizon scale;
 - trailing realized variance at short and medium windows;
 - downside realized variance / downside share of total realized variance;
@@ -110,7 +110,7 @@ Candidate own-history information for model proposals:
 
 All transformations are PIT. Scaling and model fitting are train-fold-only. No full-sample standardization, future information, forward-fill, synthetic observations or zero-return imputation.
 
-The exact feature list for the Quantile Regression challenger is proposed in §7.3 and requires owner approval before implementation.
+The exact Quantile Regression feature definitions are fixed in §7.4 and are train-fold transformed only.
 
 ## 6. Reuse of existing volatility components
 
@@ -133,11 +133,11 @@ Gaussian 5% VaR/ES are derived from this scale. This is a baseline distributiona
 
 Existing implementation is in `scripts/global_macro_research/volatility/h3b.py`. It uses one pooled parameter set (`omega`, `alpha`, `beta`) and a common pooled initialization, while preserving separate instrument sequences in the likelihood/filter. Its current objective is Gaussian quasi-likelihood. This is the existing Gaussian GARCH benchmark; do not silently relabel it Student-t.
 
-The current implementation and its runtime/failure statuses must be reused and audited before C4 changes. No change to its variance recursion is implied by the C4 design. The committed H3-B report records 144 unique pooled-GARCH fold fits, of which 19 failed optimization (13.2%). C4.0 must diagnose these failures before the Student-t challenger is approved for implementation; adding a heavier-tailed likelihood must not be used to conceal or bypass an unstable variance fit.
+The current implementation and its runtime/failure statuses must be reused and audited before C4 changes. No change to its variance recursion is implied by the C4 design. The committed H3-B report records 144 unique pooled-GARCH fold fits, of which 19 failed optimization (13.2%). C4.0 must diagnose these failures before Student-t implementation; the approved Student-t challenger must not be used to conceal or bypass an unstable variance fit.
 
-## 7. Proposed model specifications — owner approval required
+## 7. Approved model specifications
 
-The following model families are proposals, not approved implementation instructions yet. Their inclusion in this design document does not authorize coding. Owner approval is required for the exact specifications and any unresolved numerical choices.
+The five model specifications below are approved for staged implementation. Numerical implementation controls that require empirical calibration (for example, Monte Carlo path count and simulation error) must be set using training/synthetic diagnostics before OOS evaluation and then frozen. They must not be tuned against OOS outcomes.
 
 ### 7.1 Model A — EWMA-Gaussian baseline
 
@@ -190,7 +190,9 @@ Proposed specification:
   `L_{i,t,H} = -R_{i,t,H} / s_EWMA(i,t,H)`;
 - estimate the conditional 95th percentile of loss, equivalent to the lower 5th percentile of return;
 - linear Quantile Regression, no cross-asset predictors and no pooled common slope assumption;
-- proposed compact predictors: (1) log(RV5/RV20), (2) downside share of RV20, (3) latest negative return standardized by the current EWMA daily volatility;
+- fixed compact predictors: (1) `log(RV5 / RV20)`, (2) downside share of RV20, (3) latest negative return standardized by the current EWMA daily volatility;
+- RV5/RV20 and downside share use only the preceding 5/20 usable returns, strictly before decision time; downside share is the sum of squared negative returns divided by total squared returns over the preceding 20 usable returns;
+- the latest negative standardized return is `min(r_t, 0) / sqrt(h_t)`, where `h_t` is the causal EWMA daily variance available at decision time;
 - standardize predictors using training data only;
 - no feature search, no rolling-window sweep and no hyperparameter tuning against OOS;
 - transform the predicted standardized loss quantile back using the contemporaneous EWMA H-horizon scale.
@@ -222,7 +224,7 @@ Important dependence issue:
 - The runs diagnostic is a power/independence diagnostic; it must not silently replace the marginal target distribution with cluster maxima.
 - If the effective number of tail episodes is inadequate, POT returns `INSUFFICIENT`. It must not be rescued by lowering the threshold after inspecting OOS performance.
 
-Threshold sensitivity at 85%/95% may be shown as a predeclared diagnostic only; it cannot select a better threshold post hoc or rescue a failed 90% primary specification.
+90th percentile is the sole approved primary threshold. No 85%/95% alternative-threshold sweep or threshold selection is permitted in this experiment.
 
 POT outputs VaR and, when `xi < 1` and numerically stable, ES. POT is not assumed to be superior merely because it is an EVT method.
 
@@ -246,7 +248,7 @@ Walk-forward:
 - a training row is admissible only when its full H5/H20 target interval ends strictly before the forecast fold begins;
 - matched OOS dates across models;
 - overlapping H20 labels are not treated as independent;
-- dependence-aware moving-block bootstrap by decision dates; proposed primary block length 40 calendar days, subject to explicit confirmation in the frozen implementation spec;
+- dependence-aware moving-block bootstrap by decision dates, with fixed primary block length 40 calendar days and seed 29; the same resampled date blocks are used across compared models to preserve pairing;
 - all preprocessing and model estimation occur inside each fold.
 
 Reporting:
@@ -274,18 +276,19 @@ The first executable stage is a bounded feasibility gate, not a descriptive EDA 
 - expected Monte Carlo cost and quantile numerical error for Gaussian and Student-t GARCH;
 - whether all ten instruments can support the same evaluation protocol.
 
-The gate must not silently drop instruments. An instrument/horizon can be `INSUFFICIENT` while remaining in the report and universe.
-
-No model is implemented if the gate shows that the available history cannot support its target with defensible uncertainty.
+The gate must not silently drop instruments. An instrument/horizon/model can be `INSUFFICIENT` while remaining in the report and universe. Feasibility is decided per model × instrument × horizon; insufficient POT support does not automatically block EWMA/GARCH/QR for that asset. Core data-panel or PIT defects block downstream implementation until resolved.
 
 ## 10. Stage plan
 
 **C4.0 — Existing implementation audit and feasibility**
 - inspect and test the EWMA adapter against the existing H3-B implementation;
 - audit Gaussian GARCH parameter/forecast/status semantics and the recorded optimizer failure rate;
-- build only the local data/target feasibility report for all ten assets × H5/H20;
-- estimate tail episode counts, target overlap and expected POT/QR support;
-- no model fitting beyond diagnostics, no OOS claims.
+- build the local data/target feasibility report for all ten assets × H5/H20;
+- calculate tail counts, independent exceedance episodes, temporal concentration, target overlap and per-model support;
+- verify PIT scale construction and label-end purge rules;
+- establish the simulation numerical-error budget for Gaussian/Student-t GARCH using synthetic/train-only diagnostics;
+- publish a feasibility report and freeze the exact OOS comparison family / practical-effect criterion before OOS execution;
+- no OOS model claims.
 
 **C4.1 — Baseline adapters**
 - reuse EWMA(0.94);
@@ -306,7 +309,8 @@ No model is implemented if the gate shows that the available history cannot supp
 **C4.4 — OOS experiment**
 - monthly expanding WF, PIT/purge, matched predictions;
 - VaR primary scoring/calibration; ES secondary scoring;
-- multiplicity correction and temporal stability review;
+- VaR: pinball loss and calibration; ES: one fixed Fissler–Ziegel joint VaR/ES score (lower is better), only for models with valid ES;
+- multiplicity correction and temporal stability review under the pre-frozen comparison family;
 - user-run local tests and experiment; assistant reviews committed reports and artifacts. No claim of execution until results are observed.
 
 **C4.5 — Owner decision and integration contract**
@@ -342,3 +346,36 @@ Awaiting owner approval:
 - exact MDE, confirmatory family and final promotion criteria.
 
 No code or experiment may begin until the pending model specification is approved. This document records the proposed design and approved scope; it is not a frozen implementation contract.
+
+## 12. Point-in-time parameter provenance and look-ahead controls
+
+Every forecast is generated at the canonical decision timestamp (00:05 UTC) using only information available at that timestamp. For every training row with origin date t:
+
+- the H5/H20 target is formed only from the canonical forward-target panel and retains its exact target-end timestamp;
+- the EWMA scale s_EWMA(t,H) is computed causally from returns available at t, before the future target interval begins;
+- the standardized training loss L(t,H) = -R(t,H) / s_EWMA(t,H) uses that origin-specific, already-known scale;
+- a training row is eligible for a fold only if its full target interval has ended strictly before the fold's first forecast decision timestamp;
+- no label whose target interval overlaps the forecast fold is admitted to training.
+
+For each POT asset × horizon × expanding fold, and only after the admissible training rows are selected:
+
+1. calculate u as the empirical 90th percentile of that fold's training standardized losses;
+2. calculate p_u = count(L > u) / N_train from that same training sample (do not hard-code it to 0.10);
+3. fit GPD maximum likelihood to the training exceedances only, estimating xi and beta;
+4. compute VaR/ES from those fold-specific estimates and the contemporaneous causal EWMA scale.
+
+The threshold, exceedance probability and GPD parameters are re-estimated at each expanding fold. No full-sample threshold, parameter, scale, predictor normalization or diagnostic result may flow into a forecast. The 90th-percentile rule is fixed ex ante; the numerical value of the threshold is train-estimated.
+
+Dependence-aware uncertainty must preserve the chronology of decision dates. The POT bootstrap resamples date blocks and repeats the complete estimation pipeline inside each bootstrap replicate (including threshold and GPD refit); it must not bootstrap a fixed set of already-estimated exceedances as if they were independent. OOS score comparisons use paired date-block resampling with the same blocks for all models.
+
+A GPD fit is unusable if it violates support constraints, fails convergence, has non-finite parameters/forecasts, or produces an undefined ES where ES is being evaluated. Such cases receive explicit failure/INSUFFICIENT statuses; no clipping, silent fallback or threshold substitution is allowed.
+
+## 13. Implementation authorization and phase gates
+
+The owner has approved the model specifications and staged implementation. This authorizes implementation work, not automatic promotion of any model.
+
+- C4.0 must finish and be reviewed before full model implementation. It may identify model × instrument × horizon cells as INSUFFICIENT; it may not alter the approved universe or substitute new features/models.
+- Each subsequent phase must add unit/synthetic tests and a local run command. User-run execution is distinct from code committed by the agent.
+- C4.4 OOS execution is prohibited until the complete evaluation family, practical-effect criterion, simulation settings and reporting contract are frozen in a versioned pre-experiment note.
+- Any change to target, feature set, threshold, model family, asset universe, or fold geometry requires explicit owner approval before implementation.
+- No portfolio sizing, Selector admission, Risk Manager production integration or automated execution is authorized by C4 survival alone.
