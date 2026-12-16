@@ -340,7 +340,7 @@ Owner-approved model scope:
 - conditional path simulation for multi-step Gaussian and Student-t GARCH forecasts;
 - C5 remains deferred without a scientific verdict.
 
-The model specifications and staged implementation were approved by the owner on 2026-12-16. C4.0 Data Gate has since been user-run and reported PASS. C4.1 EWMA-Gaussian and Gaussian GARCH adapters are committed; the user reported focused tests passed without failures, so C4.1 is accepted. C4.2 pooled Student-t GARCH code and synthetic tests are committed; user-run tests are pending.
+The model specifications and staged implementation were approved by the owner on 2026-12-16. C4.0 Data Gate was user-run and reported PASS. C4.1 EWMA-Gaussian and Gaussian GARCH adapters are committed and accepted after user-reported focused tests passed. C4.2 pooled Student-t GARCH is committed and accepted after user-reported focused tests passed on 2026-12-17. C4.3 QR/POT-GPD adapters, the max-five-worker execution engine and the single canonical C4 module assembler are now committed; focused user-run tests are pending.
 
 Still to freeze before C4.4 OOS:
 - exact confirmatory comparison family and practical-effect/MDE criterion;
@@ -379,7 +379,10 @@ The owner has approved the model specifications and staged implementation. This 
 
 - C4.0 is complete and owner-reviewed via the user-run PASS report. It may identify model × instrument × horizon cells as INSUFFICIENT; it may not alter the approved universe or substitute new features/models.
 - C4.1 EWMA-Gaussian and Gaussian GARCH adapters are committed; user-run synthetic tests passed.
-- C4.2 pooled Student-t GARCH and synthetic tests are committed; user-run test execution is pending.
+- C4.2 pooled Student-t GARCH and synthetic tests are committed; user-run focused tests passed.
+- C4.3 linear Quantile Regression and POT-GPD adapters are committed. QR uses train-only feature standardization and direct pinball-loss LP estimation; POT estimates the 90th-percentile threshold, exceedance probability and GPD parameters from each fold's admissible training rows only. Provisional computational guards (100 QR rows; 30 POT exceedances / 60 total rows) are implementation safeguards, not approved inferential thresholds; their role must be frozen before C4.4.
+- C4 module architecture is committed: ten instrument tasks, maximum five worker processes, one pooled Gaussian and one pooled Student-t fit per fold, one canonical ten-instrument module contract, explicit partial/failure statuses and no Selector promotion.
+- C4.3 focused synthetic tests are committed but user-run execution is pending. No OOS run or real fold model fitting has been performed.
 - Each subsequent phase must add unit/synthetic tests and a local run command. User-run execution is distinct from code committed by the agent.
 - C4.4 OOS execution is prohibited until the complete evaluation family, practical-effect criterion, simulation settings and reporting contract are frozen in a versioned pre-experiment note.
 - Any change to target, feature set, threshold, model family, asset universe, or fold geometry requires explicit owner approval before implementation.
