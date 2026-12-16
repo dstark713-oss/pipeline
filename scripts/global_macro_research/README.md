@@ -480,3 +480,28 @@ The assistant has committed code but has not run local tests, the SQLite Data Ga
     python -m scripts.global_macro_research.stage2_batch2_finalize
 
 The finalizer applies one joint Holm correction to the three H5 primary tests and writes stage2_batch2/joint_h5_holm.csv plus a human-readable report. A statistical/MDE pass remains pending annual and five-year stability review before SURVIVED is assigned. H20 cannot rescue H5.
+
+
+## Stage 3 / C4.0 — Marginal Tail Risk feasibility gate
+
+Frozen design: docs/research/global_macro_trading/designs/stage3_c4_marginal_tail_risk_design.md.
+
+Run focused tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_data_gate -v
+
+Run the read-only local Data Gate:
+
+    python -m scripts.global_macro_research.stage3_c4_data_gate
+
+Optional database paths:
+
+    python -m scripts.global_macro_research.stage3_c4_data_gate --processed-db data/gm_dataset/global_macro_processed.sqlite --decision-panel-db data/gm_dataset/global_macro_decision_panel.sqlite
+
+Outputs:
+- data/gm_dataset/stage3_c4/stage3_c4_data_gate.json
+- docs/research/global_macro_trading/reports/stage3_c4_data_gate.md
+
+C4.0 builds cumulative future H5/H20 log-return targets using the canonical H3-B decision/anchor/continuity geometry, attaches causal EWMA(0.94) scales using the existing H3-B recursion and a pooled initial variance estimated before each monthly fold, and reports train-only 90th-percentile POT support by instrument/horizon/fold. Target rows are purged unless their target-end date is strictly before the fold start.
+
+The gate is read-only with respect to SQLite inputs. It does not fit GARCH, Student-t, QR or GPD; it does not run bootstrap inference or OOS comparisons. The report's overlap-cluster count groups exceedances whose forward target intervals overlap; it is a mechanical overlap diagnostic, not a claim of statistical independence. No minimum independent-event threshold is imposed before owner review.
