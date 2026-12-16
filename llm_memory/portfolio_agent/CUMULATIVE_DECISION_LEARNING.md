@@ -13,7 +13,7 @@
 
 Это не прогноз и не предложение, а owner-confirmed executed working state. Предыдущие веса SBER 5% / TATN 5% / YDEX 2.5% / SBMM 87.5% остаются только историческим состоянием и не должны восстанавливаться как anchor. С 17.12.2026 разрешён lightweight Daily Run по трём блокам: quant refresh, существенный информационный фон, состав портфеля. Полный цикл запускается только при существенном триггере согласно DAILY_PM_OPERATING_PROTOCOL.
 
-Ограничение сохраняется: ранее сообщённая открытая SIBN futures позиция не подтверждена как закрытая; её notional/margin неизвестны. Нулевой лимит на новые futures не равен нулевой совокупной futures exposure.
+**Correction 2026-12-16:** владелец уточнил, что SIBN futures был закрыт давно. Все более ранние записи о непроверенном/возможно открытом SIBN futures отражают прежнее состояние информации на дату соответствующего цикла и не описывают текущую экспозицию. С 2026-12-16 SIBN futures считается закрытым; текущий notional/margin не требуется отслеживать. Не переносить старое предположение об открытой позиции в будущие циклы.
 # Кумулятивное обучение: владелец, PM и рынок
 
 > Архивные циклы A/B ниже сохраняют прежний owner-vs-PM формат как исторические данные. Они не являются шаблоном будущего процесса и не предполагают консенсус. С 2026-12-13 PM действует автономно; новые циклы интегрируются по утверждённому Decision & Learning Loop.
@@ -426,7 +426,7 @@ Market read: Russia remains negative under 14% key rate, October inflation 6.87%
 
 PM Grades (subjective, not calibrated probabilities): Russia long −0.58/Sure .76, short −0.48/.72; Global long −0.25/.58, short −0.38/.65. Ticker Grades and synthesis are recorded in CURRENT_STATE.
 
-Fresh target proposal, not owner-approved: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92%, all other cash equities/SBLB 0%, new futures 0%. No BUY/ADD; reduce equity concentration in adverse local regime. Dynamic modeled-MDD target −18%, a judgmental budget objective and not certified actual MDD. SIBN futures exposure is separate and not quantified in the available snapshot.
+Fresh target proposal, not owner-approved: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92%, all other cash equities/SBLB 0%, new futures 0%. No BUY/ADD; reduce equity concentration in adverse local regime. Dynamic modeled-MDD target −18%, a judgmental budget objective and not certified actual MDD. SIBN futures were closed long before 2026-12-16, per owner correction; no current futures exposure.
 
 Learning:
 1. Quant health does not erase stale historical OOS evidence.
