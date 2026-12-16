@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from scipy.optimize import linprog
+from scipy.sparse import csr_matrix, eye, hstack
 from scipy.stats import genpareto
 
 from scripts.global_macro_research.stage3_c4_common import (
@@ -152,7 +153,10 @@ def fit_quantile_regression(
 
     # Variables are [beta(p), positive residual(n), negative residual(n)].
     objective = np.r_[np.zeros(p), np.full(n, tau), np.full(n, 1.0 - tau)]
-    equality = np.column_stack([x, np.eye(n), -np.eye(n)])
+    equality = hstack(
+        [csr_matrix(x), eye(n, format="csr"), -eye(n, format="csr")],
+        format="csc",
+    )
     bounds = [(None, None)] * p + [(0.0, None)] * (2 * n)
     result = linprog(
         objective,
