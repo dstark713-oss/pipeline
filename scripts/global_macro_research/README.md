@@ -505,3 +505,23 @@ Outputs:
 C4.0 builds cumulative future H5/H20 log-return targets using the canonical H3-B decision/anchor/continuity geometry, attaches causal EWMA(0.94) scales using the existing H3-B recursion and a pooled initial variance estimated before each monthly fold, and reports train-only 90th-percentile POT support by instrument/horizon/fold. Target rows are purged unless their target-end date is strictly before the fold start.
 
 The gate is read-only with respect to SQLite inputs. It does not fit GARCH, Student-t, QR or GPD; it does not run bootstrap inference or OOS comparisons. The report's overlap-cluster count groups exceedances whose forward target intervals overlap; it is a mechanical overlap diagnostic, not a claim of statistical independence. No minimum independent-event threshold is imposed before owner review.
+
+
+## Stage 3 / C4.1 — EWMA-Gaussian and Gaussian GARCH adapters
+
+Implementation:
+- scripts/global_macro_research/stage3_c4_baselines.py
+- tests: scripts/global_macro_research/tests/test_stage3_c4_baselines.py
+- design/implementation note: docs/research/global_macro_trading/reports/stage3_c4_baseline_adapters.md
+
+Run focused tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_baselines -v
+
+Run C4.0 and C4.1 focused tests together:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_data_gate scripts.global_macro_research.tests.test_stage3_c4_baselines -v
+
+The EWMA adapter calls the existing H3-B _ewma_forecast and maps its H5/H20 variance forecast to Gaussian lower-tail VaR/ES. The Gaussian GARCH adapter fits through the existing pooled H3-B _fit_pooled_garch on expanding raw-return history and simulates conditional Gaussian GARCH paths to obtain cumulative H5/H20 VaR/ES. Failed GARCH fits remain failed; there is no EWMA fallback.
+
+Initial simulation defaults: 100,000 paths / 20 batches / seed 29, deterministic per instrument and decision origin. Batch standard errors are numerical Monte Carlo diagnostics, not statistical confidence intervals. These settings are provisional until checked on training-only origins and frozen before C4.4 OOS. No OOS scoring or experiment is implemented in C4.1.
