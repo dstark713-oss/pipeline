@@ -2097,3 +2097,21 @@ Initial Monte Carlo defaults are 100,000 paths, 20 batches, seed 29 with determi
 Synthetic tests cover Gaussian VaR/ES signs, exact H3-B EWMA reuse, failure-status preservation, constant-variance Gaussian limit, deterministic GARCH simulation, invalid parameter rejection and per-origin two-model/two-horizon output.
 
 **Execution status:** adapter code and tests are committed; the assistant has not executed the tests. No C4.1 local run, OOS model comparison or experiment has been claimed. Next action is user-run focused unittest, then review of the test output. C4.2 Student-t and C4.3 QR/POT remain untouched.
+
+
+## 2026-12-16 — C4.1 accepted; C4.2 Student-t GARCH implementation committed
+
+Пользователь сообщил, что focused C4.1 synthetic tests прошли без падений. C4.1 EWMA-Gaussian and Gaussian GARCH baseline adapters are therefore accepted as a tested implementation stage (user-run; assistant did not independently execute the local suite).
+
+C4.2 implementation committed:
+- scripts/global_macro_research/stage3_c4_student_t.py
+- scripts/global_macro_research/tests/test_stage3_c4_student_t.py
+- docs/research/global_macro_trading/reports/stage3_c4_student_t_implementation.md
+
+Student-t GARCH changes the innovation distribution only: same H3-B pooled initialization, shared omega/alpha/beta, finite-segment handling, GARCH(1,1) variance recursion, monthly expanding cutoff and equal instrument weighting. Adds one shared estimated nu > 2; innovations are standardized to unit variance. Student-t likelihood is fitted directly, and conditional Student-t paths generate cumulative H5/H20 VaR/ES. Fit and simulation failures propagate explicitly; no fallback to Gaussian or EWMA.
+
+The optimizer's numerical domain is 2.05 <= nu <= 200. Boundary diagnostics are exposed. Initial path settings reuse C4.1 provisional defaults (100,000 / 20 batches / seed 29) and remain unfrozen for C4.4 OOS.
+
+Synthetic tests cover unit variance, standardized density/Jacobian, invalid nu, exact variance-recursion parity with H3-B, one-step Student-t quantile, deterministic simulation, failure propagation and insufficient-history status.
+
+**Execution status:** C4.1 tests are user-reported PASS. C4.2 code and tests are committed but have not yet been reported as run. No Student-t fold fit or Gaussian-vs-Student-t OOS comparison has been executed. Next: user runs focused C4.2 tests; after review, C4.3 QR/POT implementation.
