@@ -543,3 +543,33 @@ Run all focused C4 tests:
     python -m unittest scripts.global_macro_research.tests.test_stage3_c4_data_gate scripts.global_macro_research.tests.test_stage3_c4_baselines scripts.global_macro_research.tests.test_stage3_c4_student_t -v
 
 The Student-t model retains the H3-B pooled GARCH(1,1) variance recursion and pooled initialization, adding one estimated shared nu > 2 and standardized unit-variance Student-t innovations. Fold fitting is strictly expanding/PIT. Conditional Student-t path simulation produces cumulative H5/H20 VaR/ES. Failed fits remain failed; there is no Gaussian/EWMA fallback. Code and synthetic tests are committed; user-run tests are pending.
+
+
+## Stage 3 / C4.3 — Quantile Regression, POT-GPD and canonical C4 module
+
+Focused tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_qr_pot -v
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_module -v
+
+Combined C4 focused suite:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_data_gate scripts.global_macro_research.tests.test_stage3_c4_baselines scripts.global_macro_research.tests.test_stage3_c4_student_t scripts.global_macro_research.tests.test_stage3_c4_qr_pot scripts.global_macro_research.tests.test_stage3_c4_module -v
+
+Implementation:
+- `stage3_c4_qr_pot.py`: causal own-history features, train-only linear QR at tau=0.95, train-only 90th-percentile POT threshold, GPD MLE, VaR/ES transforms and explicit insufficiency/failure statuses.
+- `stage3_c4_module.py`: pooled Gaussian and Student-t GARCH fit preparation once per monthly fold, max-five process worker pool, one instrument task per worker, one canonical ten-instrument C4 module assembler.
+
+The calling sequence for a future fold runner is:
+1. Build the canonical target panel and causal EWMA scales with `stage3_c4_common.py`.
+2. Add own-history predictors with `build_c4_feature_panel(panel, series)`.
+3. Fit shared pooled parameters once with `prepare_shared_fold_parameters(series, fold_start)`.
+4. Run ten instrument tasks with `run_c4_fold_workers(..., max_workers=5)`.
+5. Assemble one module per decision date with `assemble_c4_modules(rows, execution_metadata)`.
+
+The process pool is hard-capped at five child processes. Each worker limits numerical-library inner threads to one when `threadpoolctl` is available. The ten instrument tasks never create ten C4 modules: the assembler always returns the fixed ten-instrument registry under one `C4_MARGINAL_TAIL_RISK` contract. Missing instruments/models remain in the schema with explicit statuses. The Selector-facing field remains `NOT_PROMOTED` until a separate C4.4 OOS decision.
+
+Provisional numerical guards currently require 100 complete QR training rows and 30 POT exceedances (plus 60 total POT training rows). These are not independent-event thresholds or final OOS pass criteria; their inferential role must be frozen before C4.4. No OOS run is authorized by C4.3 implementation.
+
+Architecture: `docs/research/global_macro_trading/reports/stage3_c4_module_architecture.md`.
+Implementation note: `docs/research/global_macro_trading/reports/stage3_c4_qr_pot_implementation.md`.
