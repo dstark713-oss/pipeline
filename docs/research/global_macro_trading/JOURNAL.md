@@ -2150,3 +2150,23 @@ C4.3 committed:
 **Важная оговорка:** implementation guards 100 QR training rows and 30 POT exceedances / 60 total POT rows are provisional numerical-estimation safeguards. They are not independent tail episode thresholds and are not approved OOS pass criteria. Their role must be reviewed and frozen before C4.4.
 
 **Execution status:** code/tests/docs committed. Focused tests have not yet been reported as run by the user. Assistant has not run local tests, real SQLite fold fits, OOS comparison or bootstrap. No model verdict or Selector promotion.
+
+
+## 2026-12-17 — C4.3 target-end purge test correction
+
+Пользователь сообщил о падении `test_training_rows_enforce_target_end_purge`: функция вернула 3 строки, тест ожидал 2.
+
+Разбор показал две вещи:
+1. В тесте fold_start был задан как 2020-04-01. Все три первых target-end даты (2020-01-06, 2020-02-06, 2020-03-06) строго раньше этой границы. Возврат трёх строк был корректен; ошибочным было ожидание 2.
+2. В production helper `_training_rows` отсутствовал явный фильтр `decision_date < fold_start`, хотя C4 Data Gate уже использовал его наряду с `target_end_close_date < fold_start`. По нормальным данным target-end condition обычно косвенно исключает origin из текущего fold, но явное совпадение обоих условий нужно для строгого и согласованного контракта.
+
+Исправления:
+- В `stage3_c4_qr_pot.py` добавлен явный `decision_date < fold_start`.
+- В тесте fold_start изменён на 2020-03-01: январская и февральская цели допустимы, мартовская цель заканчивается 2020-03-06 и обязана быть исключена.
+- Тест теперь проверяет оба инварианта: decision date и target-end строго раньше fold start; ожидаемые 2 строки следуют из фикстуры.
+
+Commits:
+- Code: `31b52f00e47da285225b248bc93df87fa1ce399e`
+- Test: `09b684140aefc2c68a59835e6e8ef97e25294fe8`
+
+Execution: assistant inspected GitHub code and fixture but did not run Python tests. User should rerun focused C4.3 suite.
