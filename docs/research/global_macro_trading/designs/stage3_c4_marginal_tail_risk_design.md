@@ -248,7 +248,7 @@ Walk-forward:
 - a training row is admissible only when its full H5/H20 target interval ends strictly before the forecast fold begins;
 - matched OOS dates across models;
 - overlapping H20 labels are not treated as independent;
-- dependence-aware moving-block bootstrap by decision dates, with fixed primary block length 40 calendar days and seed 29; the same resampled date blocks are used across compared models to preserve pairing;
+- dependence-aware moving-block bootstrap by decision dates; block length and seed are frozen in the C4.0 pre-experiment note using training-only diagnostics, before any OOS comparison; the same resampled date blocks are used across compared models to preserve pairing;
 - all preprocessing and model estimation occur inside each fold.
 
 Reporting:
