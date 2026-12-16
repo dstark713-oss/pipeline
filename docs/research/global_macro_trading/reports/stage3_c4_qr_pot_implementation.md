@@ -51,7 +51,7 @@ Overlapping H5/H20 targets remain dependent. This C4.3 point-estimation adapter 
 The architecture is committed separately in `stage3_c4_module_architecture.md`.
 
 - Ten instrument-level tasks are dispatched to a process pool capped at five workers.
-- Worker-local numerical-library thread count is limited to one with `threadpoolctl` when available.
+- `threadpoolctl` is required; parent pooled fits and each worker are limited to one numerical-library thread. The runner fails fast if this dependency is missing.
 - The parent computes the pooled Gaussian GARCH fit once per fold and the pooled Student-t GARCH fit once per fold. Their parameters are shared with all ten workers.
 - Each worker handles one instrument, both horizons and all five model families.
 - Parent loads/prepares data; workers receive compact instrument-level data and fold parameters.
