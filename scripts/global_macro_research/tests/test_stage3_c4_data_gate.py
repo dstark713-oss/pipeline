@@ -9,6 +9,7 @@ from scripts.global_macro_research.stage3_c4_common import (
     ASSET_IDS,
     _ewma_variance_path,
     _overlap_cluster_count,
+    _pooled_initial_variance,
     add_causal_ewma_scales,
     build_c4_target_panel,
     build_fold_support,
@@ -82,6 +83,25 @@ class Stage3C4DataGateTests(unittest.TestCase):
         self.assertEqual(status, "OK")
         last_finite = np.flatnonzero(np.isfinite(returns))[-1]
         self.assertAlmostEqual(forecast / 5.0, path[last_finite], places=14)
+
+    def test_pooled_initial_variance_uses_only_returns_before_cutoff(self):
+        series, dates = self.make_series()
+        cutoff = pd.Timestamp(dates[60])
+        baseline = _pooled_initial_variance(series, cutoff)
+        for iid in ASSET_IDS:
+            original = series[iid]
+            returns = original.returns.copy()
+            returns[60:] = 10.0
+            series[iid] = InstrumentSeries(
+                original.instrument_id,
+                original.dates,
+                original.closes,
+                original.segments,
+                returns,
+                original.statuses,
+            )
+        changed_future = _pooled_initial_variance(series, cutoff)
+        self.assertAlmostEqual(baseline, changed_future, places=16)
 
     def test_ewma_path_is_causal_to_future_return_changes(self):
         returns_a = np.asarray([0.01, -0.02, 0.015, 0.004, -0.003])
