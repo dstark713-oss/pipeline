@@ -2115,3 +2115,12 @@ The optimizer's numerical domain is 2.05 <= nu <= 200. Boundary diagnostics are 
 Synthetic tests cover unit variance, standardized density/Jacobian, invalid nu, exact variance-recursion parity with H3-B, one-step Student-t quantile, deterministic simulation, failure propagation and insufficient-history status.
 
 **Execution status:** C4.1 tests are user-reported PASS. C4.2 code and tests are committed but have not yet been reported as run. No Student-t fold fit or Gaussian-vs-Student-t OOS comparison has been executed. Next: user runs focused C4.2 tests; after review, C4.3 QR/POT implementation.
+
+
+## 2026-12-17 — C4.2 Student-t GARCH accepted after user-run tests
+
+Пользователь сообщил, что focused tests для `stage3_c4_student_t.py` прошли без ошибок. C4.2 принят как реализованный и протестированный компонент. Тесты запускал пользователь локально; ассистент не заявляет самостоятельного выполнения тестов.
+
+Это подтверждает синтетическую/модульную корректность проверенных контрактов, но не качество модели на реальных OOS-данных. Ни один реальный expanding-fold fit, OOS VaR/ES comparison или модельный verdict не выполнен.
+
+Следующий этап реализации: C4.3 — per-asset/per-horizon Quantile Regression и POT-GPD adapters. Сохраняются ранее утверждённые границы: все 10 инструментов, H5/H20, только own-history predictors, QR с тремя фиксированными признаками, POT threshold quantile 90% с численным порогом и всеми параметрами, оценёнными исключительно на допустимой train-части каждого expanding fold. OOS остаётся заблокирован до отдельной фиксации comparison family, practical-effect criterion, Monte Carlo precision и dependence-aware bootstrap settings.
