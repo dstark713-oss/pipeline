@@ -184,6 +184,8 @@ def fit_student_t_garch_fold(
         "alpha": alpha,
         "beta": beta,
         "nu": nu,
+        "nu_at_lower_bound": bool(np.isclose(nu, NU_MIN, rtol=0.0, atol=1e-5)),
+        "nu_at_upper_bound": bool(np.isclose(nu, NU_MAX, rtol=0.0, atol=1e-3)),
         "initial_variance": initial_variance,
         "n_returns": int(len(pooled)),
         "n_instruments": int(sum(bool(samples[iid]) for iid in ASSET_IDS)),
