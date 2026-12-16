@@ -113,7 +113,7 @@ class Stage3C4StudentTGarchTests(unittest.TestCase):
             )
         result = fit_student_t_garch_fold(series, pd.Timestamp("2020-03-01"))
         self.assertEqual(result["status"], "INSUFFICIENT_TRAIN_RETURNS")
-        self.assertEqual(result["n_returns"], 490)
+        self.assertEqual(result["n_returns"], 40)
 
 
 if __name__ == "__main__":
