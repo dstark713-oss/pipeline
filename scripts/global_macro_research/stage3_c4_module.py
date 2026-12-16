@@ -166,6 +166,8 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
 def _peak_concurrency(worker_results: list[dict]) -> int:
     events: list[tuple[int, int]] = []
     for result in worker_results:
+        if result.get("worker_pid") is None:
+            continue
         events.append((int(result["worker_started_ns"]), 1))
         events.append((int(result["worker_ended_ns"]), -1))
     # End events sort before start events at an identical timestamp.
@@ -262,7 +264,10 @@ def run_c4_fold_workers(
         "instrument_tasks_submitted": int(len(payloads)),
         "instrument_tasks_completed": int(len(results)),
         "observed_max_concurrency": _peak_concurrency(results),
-        "worker_pids": sorted({int(item["worker_pid"]) for item in results}),
+        "worker_pids": sorted({
+            int(item["worker_pid"]) for item in results
+            if item.get("worker_pid") is not None
+        }),
         "inner_thread_limit": (
             1 if all(item["inner_thread_limit"] == 1 for item in results) else None
         ),
