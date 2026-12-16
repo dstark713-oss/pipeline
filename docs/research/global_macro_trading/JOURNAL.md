@@ -2060,6 +2060,6 @@ Detailed proposal: [C4 Marginal Tail Risk design](designs/stage3_c4_marginal_tai
 
 **План реализации:** C4.0 — аудит существующих EWMA/GARCH семантик, PIT/target feasibility, хвостовые counts и independent episodes, поддержка QR/POT по asset × horizon, simulation error budget; затем C4.1 baseline adapters; C4.2 Student-t GARCH; C4.3 QR и POT; C4.4 OOS walk-forward после отдельной фиксации comparison family, practical-effect criterion, Monte Carlo и bootstrap settings; C4.5 owner verdicts и решение о последующем интерфейсе. Недостаточность POT на отдельном asset × horizon не блокирует остальные модели; инструмент не удаляется из universe, статус `INSUFFICIENT` сохраняется явно.
 
-C5 остаётся deferred без научного вердикта. Никаких joint-tail/c copula/generative работ не добавлено. Никакой Selector, sizing, portfolio или production Risk Manager интеграции C4 этим согласованием не разрешено.
+C5 остаётся deferred без научного вердикта. Никаких joint-tail, copula/generative работ не добавлено. Никакой Selector, sizing, portfolio или production Risk Manager интеграции C4 этим согласованием не разрешено.
 
 **На момент коммита:** утверждены документы и план; код, unit tests, Data Gate, локальный запуск и OOS эксперимент ещё не выполнены.
