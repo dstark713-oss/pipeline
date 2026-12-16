@@ -1,0 +1,322 @@
+from __future__ import annotations
+
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from contextlib import nullcontext
+from dataclasses import dataclass
+import os
+import time
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from scripts.global_macro_research.stage3_c4_baselines import (
+    DEFAULT_BATCHES,
+    DEFAULT_PATHS,
+    DEFAULT_SEED,
+    ewma_gaussian_forecast,
+    fit_gaussian_garch_fold,
+    gaussian_garch_path_forecasts,
+    _stable_origin_seed,
+)
+from scripts.global_macro_research.stage3_c4_common import (
+    HORIZONS,
+    _pooled_initial_variance,
+)
+from scripts.global_macro_research.stage3_c4_qr_pot import (
+    FEATURE_COLUMNS,
+    fit_origin_models,
+    forecast_origin_models,
+)
+from scripts.global_macro_research.stage3_c4_student_t import (
+    fit_student_t_garch_fold,
+    student_t_garch_path_forecasts,
+    _stable_seed,
+)
+from scripts.global_macro_research.volatility.data import ASSET_IDS, InstrumentSeries
+from scripts.global_macro_research.volatility.h3b import _history_for_forecast
+
+try:
+    from threadpoolctl import threadpool_limits
+except ImportError:  # pragma: no cover - depends on local numerical stack
+    threadpool_limits = None
+
+MAX_WORKERS = 5
+MODEL_IDS = (
+    "EWMA_GAUSSIAN",
+    "GAUSSIAN_GARCH_1_1",
+    "STUDENT_T_GARCH_1_1",
+    "QUANTILE_REGRESSION",
+    "POT_GPD",
+)
+MODULE_ID = "C4_MARGINAL_TAIL_RISK"
+MODULE_VERSION = "1.0"
+
+
+def prepare_shared_fold_parameters(
+    series: dict[str, InstrumentSeries],
+    fold_start,
+) -> dict[str, Any]:
+    """Fit each pooled GARCH family once per fold in the parent/orchestrator."""
+    return {
+        "fold_start": pd.Timestamp(fold_start),
+        "initial_variance": _pooled_initial_variance(series, pd.Timestamp(fold_start)),
+        "gaussian_garch": fit_gaussian_garch_fold(series, fold_start),
+        "student_t_garch": fit_student_t_garch_fold(series, fold_start),
+    }
+
+
+def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
+    """Compute one instrument's five model families and both horizons for one fold."""
+    started = time.monotonic_ns()
+    instrument_id = payload["instrument_id"]
+    instrument: InstrumentSeries = payload["instrument"]
+    instrument_panel: pd.DataFrame = payload["instrument_panel"]
+    fold_start = pd.Timestamp(payload["fold_start"])
+    shared = payload["shared"]
+    simulation = payload["simulation"]
+
+    def calculate() -> list[dict]:
+        fitted_c43 = fit_origin_models(instrument_panel, instrument_id, fold_start)
+        month_mask = instrument_panel["decision_date"].dt.to_period("M").eq(fold_start.to_period("M"))
+        origins = instrument_panel.loc[month_mask].sort_values("decision_date")
+        records: list[dict] = []
+
+        for _, origin in origins.iterrows():
+            decision_date = pd.Timestamp(origin["decision_date"])
+            source_close_date = origin["source_close_date"]
+            common = {
+                "decision_date": decision_date,
+                "source_close_date": source_close_date,
+                "fold_start": fold_start,
+                "instrument_id": instrument_id,
+            }
+            history = _history_for_forecast(
+                instrument, source_close_date, rolling_years=None
+            )
+            seed = _stable_origin_seed(
+                simulation["seed"], instrument_id, decision_date
+            )
+            ewma = {
+                horizon: ewma_gaussian_forecast(
+                    history, shared["initial_variance"], horizon
+                )
+                for horizon in HORIZONS
+            }
+            gaussian = gaussian_garch_path_forecasts(
+                history,
+                shared["gaussian_garch"],
+                HORIZONS,
+                n_paths=simulation["n_paths"],
+                n_batches=simulation["n_batches"],
+                seed=seed,
+            )
+            student = student_t_garch_path_forecasts(
+                history,
+                shared["student_t_garch"],
+                HORIZONS,
+                n_paths=simulation["n_paths"],
+                n_batches=simulation["n_batches"],
+                seed=_stable_seed(simulation["seed"], instrument_id, decision_date),
+            )
+            for horizon in HORIZONS:
+                for model_id, forecast in (
+                    ("EWMA_GAUSSIAN", ewma[horizon]),
+                    ("GAUSSIAN_GARCH_1_1", gaussian[horizon]),
+                    ("STUDENT_T_GARCH_1_1", student[horizon]),
+                ):
+                    records.append({
+                        **common,
+                        "horizon": int(horizon),
+                        "model": model_id,
+                        **forecast,
+                    })
+            records.extend(
+                forecast_origin_models(
+                    instrument_panel,
+                    instrument_id,
+                    decision_date,
+                    fitted_c43,
+                )
+            )
+        return records
+
+    context = threadpool_limits(limits=1) if threadpool_limits is not None else nullcontext()
+    with context:
+        records = calculate()
+    ended = time.monotonic_ns()
+    return {
+        "instrument_id": instrument_id,
+        "worker_pid": os.getpid(),
+        "worker_started_ns": started,
+        "worker_ended_ns": ended,
+        "inner_thread_limit": 1 if threadpool_limits is not None else None,
+        "records": records,
+    }
+
+
+def _peak_concurrency(worker_results: list[dict]) -> int:
+    events: list[tuple[int, int]] = []
+    for result in worker_results:
+        events.append((int(result["worker_started_ns"]), 1))
+        events.append((int(result["worker_ended_ns"]), -1))
+    # End events sort before start events at an identical timestamp.
+    events.sort(key=lambda item: (item[0], item[1]))
+    active = peak = 0
+    for _, delta in events:
+        active += delta
+        peak = max(peak, active)
+    return int(peak)
+
+
+def run_c4_fold_workers(
+    panel: pd.DataFrame,
+    series: dict[str, InstrumentSeries],
+    fold_start,
+    shared_parameters: dict[str, Any],
+    *,
+    max_workers: int = MAX_WORKERS,
+    n_paths: int = DEFAULT_PATHS,
+    n_batches: int = DEFAULT_BATCHES,
+    seed: int = DEFAULT_SEED,
+) -> tuple[list[dict], dict[str, Any]]:
+    """Run ten instrument tasks with a hard process cap and return normalized rows."""
+    if max_workers != MAX_WORKERS:
+        if max_workers < 1 or max_workers > MAX_WORKERS:
+            raise ValueError(f"max_workers must be between 1 and {MAX_WORKERS}")
+    if set(series) != set(ASSET_IDS):
+        raise ValueError("C4 worker registry must contain exactly the fixed ten instruments")
+    fold_start = pd.Timestamp(fold_start)
+    simulation = {
+        "n_paths": int(n_paths),
+        "n_batches": int(n_batches),
+        "seed": int(seed),
+    }
+    payloads = []
+    for instrument_id in ASSET_IDS:
+        instrument_panel = panel.loc[
+            panel["instrument_id"].eq(instrument_id)
+        ].copy()
+        payloads.append({
+            "instrument_id": instrument_id,
+            "instrument": series[instrument_id],
+            "instrument_panel": instrument_panel,
+            "fold_start": fold_start,
+            "shared": shared_parameters,
+            "simulation": simulation,
+        })
+
+    results: list[dict] = []
+    with ProcessPoolExecutor(max_workers=min(int(max_workers), MAX_WORKERS)) as executor:
+        futures = [executor.submit(_instrument_fold_worker, payload) for payload in payloads]
+        for future in as_completed(futures):
+            results.append(future.result())
+
+    rows = [row for result in results for row in result["records"]]
+    metadata = {
+        "configured_max_workers": int(min(int(max_workers), MAX_WORKERS)),
+        "instrument_tasks_submitted": int(len(payloads)),
+        "instrument_tasks_completed": int(len(results)),
+        "observed_max_concurrency": _peak_concurrency(results),
+        "worker_pids": sorted({int(item["worker_pid"]) for item in results}),
+        "inner_thread_limit": (
+            1 if all(item["inner_thread_limit"] == 1 for item in results) else None
+        ),
+        "fold_start": fold_start.isoformat(),
+    }
+    return rows, metadata
+
+
+def assemble_c4_module(
+    decision_date,
+    rows: list[dict],
+    execution_metadata: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Assemble all instrument/model rows into one stable C4 module contract."""
+    date = pd.Timestamp(decision_date)
+    registry: dict[str, Any] = {
+        iid: {
+            "status": "NO_RESULT",
+            "horizons": {
+                str(h): {
+                    model: {
+                        "status": "NOT_RUN",
+                        "var_lower": None,
+                        "es_lower": None,
+                    }
+                    for model in MODEL_IDS
+                }
+                for h in HORIZONS
+            },
+        }
+        for iid in ASSET_IDS
+    }
+    seen: set[tuple] = set()
+    for row in rows:
+        if pd.Timestamp(row["decision_date"]) != date:
+            continue
+        iid = row["instrument_id"]
+        horizon = int(row["horizon"])
+        model = row["model"]
+        if iid not in registry:
+            raise ValueError(f"result instrument is outside fixed C4 registry: {iid}")
+        if horizon not in HORIZONS or model not in MODEL_IDS:
+            raise ValueError(f"unknown C4 horizon/model: {horizon}/{model}")
+        key = (date, iid, horizon, model)
+        if key in seen:
+            raise ValueError(f"duplicate C4 result key: {key}")
+        seen.add(key)
+        forecast = {
+            key: value
+            for key, value in row.items()
+            if key not in {"decision_date", "instrument_id", "horizon", "model"}
+        }
+        registry[iid]["horizons"][str(horizon)][model] = forecast
+
+    for iid, instrument in registry.items():
+        statuses = [
+            instrument["horizons"][str(h)][model].get("status", "NOT_RUN")
+            for h in HORIZONS for model in MODEL_IDS
+        ]
+        instrument["status"] = (
+            "OK" if all(status == "OK" for status in statuses)
+            else "PARTIAL" if any(status not in {"NOT_RUN", "FAILED"} for status in statuses)
+            else "FAILED" if any(status == "FAILED" for status in statuses)
+            else "NO_RESULT"
+        )
+
+    all_statuses = [
+        registry[iid]["horizons"][str(h)][model].get("status", "NOT_RUN")
+        for iid in ASSET_IDS for h in HORIZONS for model in MODEL_IDS
+    ]
+    module_status = (
+        "OK" if all(status == "OK" for status in all_statuses)
+        else "PARTIAL" if any(status == "OK" for status in all_statuses)
+        else "FAILED" if any(status == "FAILED" for status in all_statuses)
+        else "NO_RESULT"
+    )
+    return {
+        "module": MODULE_ID,
+        "module_version": MODULE_VERSION,
+        "decision_date": date.date().isoformat(),
+        "status": module_status,
+        "instruments": registry,
+        "selector_contract": {
+            "status": "NOT_PROMOTED",
+            "selected_forecasts": None,
+            "reason": "C4 candidate models require the separate C4.4 OOS protocol and owner promotion decision.",
+        },
+        "execution": execution_metadata or {},
+    }
+
+
+def assemble_c4_modules(
+    rows: list[dict],
+    execution_metadata: dict[str, Any] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Build one canonical C4 module object for each decision date in a fold."""
+    dates = sorted({pd.Timestamp(row["decision_date"]) for row in rows})
+    return {
+        date.date().isoformat(): assemble_c4_module(date, rows, execution_metadata)
+        for date in dates
+    }
