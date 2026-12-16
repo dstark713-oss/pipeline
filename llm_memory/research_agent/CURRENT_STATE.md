@@ -75,7 +75,7 @@ The canonical hypothesis definitions and order are in [stage2_hypothesis_pool.md
 - Architecture: [ARCHITECTURE.md](../../docs/research/global_macro_trading/ARCHITECTURE.md)
 - Journal: [JOURNAL.md](../../docs/research/global_macro_trading/JOURNAL.md)
 - Stage 2 pool: [stage2_hypothesis_pool.md](../../docs/research/global_macro_trading/reports/stage2_hypothesis_pool.md)
-- C4 Marginal Tail Risk design: [stage3_c4_marginal_tail_risk_design.md](../../docs/research/global_macro_trading/designs/stage3_c4_marginal_tail_risk_design.md) (scope approved; model specifications pending owner approval).
+- C4 Marginal Tail Risk design: [stage3_c4_marginal_tail_risk_design.md](../../docs/research/global_macro_trading/designs/stage3_c4_marginal_tail_risk_design.md) (FROZEN / OWNER APPROVED; staged implementation authorized; OOS remains gated by C4.0 and pre-experiment freeze).
 - P5 frozen design: [stage2_p5_frozen_design.md](../../docs/research/global_macro_trading/designs/stage2_p5_frozen_design.md)
 - P5 implementation workflow: [stage2_p5_README.md](../../scripts/global_macro_research/stage2_p5_README.md)
 - Stage 3 priority decision: [C4/C5 → H6 → C9](../../docs/research/global_macro_trading/reports/stage3_priority_decision_2026-12-15.md)
