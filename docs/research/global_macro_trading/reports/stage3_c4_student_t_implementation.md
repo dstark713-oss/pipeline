@@ -1,6 +1,6 @@
 # Stage 3 / C4.2 — Pooled Student-t GARCH(1,1)
 
-**Status:** implementation and synthetic tests committed; user-run tests pending. No fold fit or OOS experiment executed.  
+**Status:** implementation and synthetic tests committed; user reported focused tests PASS on 2026-12-17. No fold fit or OOS experiment executed.  
 **Date:** 2026-12-16  
 **Parent:** C4.0 Data Gate PASS; C4.1 baseline adapters accepted after user reported all focused tests passed.
 
@@ -83,4 +83,4 @@ Combined C4 focused tests:
 
 ## Boundary
 
-The code and synthetic tests are committed, but have not yet been run by the user. No real fold has been fitted, no Gaussian-vs-Student-t OOS comparison has been run, and no model verdict is claimed. C4.3 QR/POT remains the next implementation stage after C4.2 tests are reviewed.
+The user reported that the focused Student-t test suite passed without failures on 2026-12-17. This is user-run test evidence; the assistant did not independently execute the local suite. No real fold has been fitted, no Gaussian-vs-Student-t OOS comparison has been run, and no model verdict is claimed. C4.3 QR/POT remains the next implementation stage after C4.2 tests are reviewed.
