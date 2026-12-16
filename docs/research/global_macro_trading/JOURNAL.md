@@ -2041,3 +2041,25 @@ Committed documentation only. No C4 code, tests, Data Gate, model fit or experim
 Detailed proposal: [C4 Marginal Tail Risk design](designs/stage3_c4_marginal_tail_risk_design.md).
 
 **Evidence provenance:** GitHub code and design files for H3-B were inspected. EWMA(0.94) and Gaussian pooled GARCH code were reviewed; no local tests were executed by the assistant. New design and documentation are committed; C4 remains NOT IMPLEMENTED / NOT RUN. A commit is not evidence of runtime success.
+
+
+## 2026-12-16 — C4 Marginal Tail Risk model specifications approved
+
+Пользователь дал полное согласование C4 model specs и staged implementation. Статус C4: **FROZEN / OWNER APPROVED**. Это разрешение на поэтапную разработку, не научный вердикт и не разрешение на OOS запуск до pre-experiment freeze.
+
+**Неизменяемый scope:** все 10 tradable instruments; H5/H20 cumulative future log returns; conditional lower VaR(5%) — primary, ES(5%) — secondary; собственная история каждого актива, без внешних триггеров; decision timestamp 00:05 UTC; monthly expanding walk-forward; строгий target-end purge.
+
+**Утверждённые модели:**
+1. EWMA-Gaussian: переиспользовать H3-B EWMA(0.94), без перенастройки и переписывания семантики.
+2. Gaussian GARCH(1,1): существующая pooled реализация как baseline; optimizer failures явно сохранять, без fallback на EWMA.
+3. Student-t GARCH(1,1): та же pooled variance recursion, один общий оценённый nu>2, standardized Student-t innovations; H5/H20 distribution через conditional path simulation.
+4. Quantile Regression: отдельная модель на актив × горизонт; standardized H-loss; linear 95th percentile regression; фиксированные собственные признаки: log(RV5/RV20), downside share RV20, latest negative return / causal EWMA daily volatility. Никакого feature search или OOS tuning.
+5. POT-GPD: отдельная модель на актив × горизонт; standardized H-loss; единственный основной threshold — 90-й перцентиль train distribution; p_u, xi и beta оцениваются на тех же train rows; VaR/ES из GPD при соблюдении support и конечности ES.
+
+**POT look-ahead contract:** для каждого origin t масштаб s_EWMA(t,H) известен на decision time и вычислен только по прошлым данным. В train допускается только target, полностью завершившийся строго до начала OOS fold. В каждом expanding fold заново оцениваются u, p_u, xi и beta; запрещены full-sample threshold/parameters/transforms. Dependence-aware bootstrap должен пересобирать полную процедуру POT внутри каждого train resample, а OOS model comparison — использовать paired date blocks. 90% threshold не перебирается и не заменяется альтернативой.
+
+**План реализации:** C4.0 — аудит существующих EWMA/GARCH семантик, PIT/target feasibility, хвостовые counts и independent episodes, поддержка QR/POT по asset × horizon, simulation error budget; затем C4.1 baseline adapters; C4.2 Student-t GARCH; C4.3 QR и POT; C4.4 OOS walk-forward после отдельной фиксации comparison family, practical-effect criterion, Monte Carlo и bootstrap settings; C4.5 owner verdicts и решение о последующем интерфейсе. Недостаточность POT на отдельном asset × horizon не блокирует остальные модели; инструмент не удаляется из universe, статус `INSUFFICIENT` сохраняется явно.
+
+C5 остаётся deferred без научного вердикта. Никаких joint-tail/c copula/generative работ не добавлено. Никакой Selector, sizing, portfolio или production Risk Manager интеграции C4 этим согласованием не разрешено.
+
+**На момент коммита:** утверждены документы и план; код, unit tests, Data Gate, локальный запуск и OOS эксперимент ещё не выполнены.
