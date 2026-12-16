@@ -13,6 +13,13 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 - P4 frozen design: IMOEX residual after Brent and CNY/RUB only, tested against future RGBI; S&P 500 excluded. User-run report: [stage2_batch4_p4_results.md](../../docs/research/global_macro_trading/reports/stage2_batch4_p4_results.md). Result **KILLED**: H5 OOS N=2644, relative MSE reduction=-0.5851%, MDE 1% FAIL, paired block-bootstrap one-sided p=0.8435. H20 +0.6963% is secondary and cannot rescue H5.
 - Batch 5 / P5: **CLOSED**. Seven approved pairs; past-60 vs future-H20 dependence; non-overlapping 80-observation blocks; 9,999 circular shifts (seed 29); Holm FWER 5%. Result: 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. Diagnostic audit PASS. Full reports: `stage2_p5_results.md` and `stage2_p5_diagnostics.md`.
 
+## Stage 3 / C4 execution status
+
+- C4 Marginal Tail Risk design: FROZEN / OWNER APPROVED; all five model specifications and the 90% POT threshold approved.
+- C4.0 code committed: `scripts/global_macro_research/stage3_c4_common.py`, `scripts/global_macro_research/stage3_c4_data_gate.py`; focused synthetic tests: `scripts/global_macro_research/tests/test_stage3_c4_data_gate.py`.
+- C4.0 gate is read-only. It builds PIT H5/H20 cumulative-return targets, causal H3-B EWMA scales, monthly train-only 90th-percentile support counts, and target-overlap cluster diagnostics. It does not fit models or run OOS.
+- Tests and local Data Gate have **not** been executed by the assistant or reported as user-run. Next action: user runs the focused unittest command and Data Gate, then commits the generated Markdown report (machine JSON remains local). C4.1 is gated on review of that report.
+
 ## Stage status
 
 - **Stage 0 / data foundation:** closed.
