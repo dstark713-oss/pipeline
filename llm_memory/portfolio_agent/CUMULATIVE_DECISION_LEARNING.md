@@ -396,3 +396,26 @@ This correction supersedes any earlier interpretation in this learning archive t
 The owner explicitly clarified that the allocation SBER 5% / TATN 5% / YDEX 2.5% / SBMM 87.5%, produced by the previous Portfolio Agent version and accepted at the time, is **not an optimal allocation** and must not anchor future decisions. It is historical evidence of a prior process output only. The 2026-12-17 full run is the first fresh baseline under the updated governance; it must derive target weights independently from current research, tools, evidence, fundamentals/valuation and risk. Existing holdings remain relevant as portfolio state and transition constraints, not as target weights to preserve. From 2026-12-18, run the lightweight daily control unless a substantive trigger requires a full cycle.
 
 The owner also directed Portfolio Agent to absorb completed quantitative research findings, not merely Research Agent process documentation. The canonical synthesis is `PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md`, built from `docs/research`, `llm_memory/research_agent`, and `docs/research/global_macro_trading/reports/eda` plus completed experiment reports. It includes supported, limited, killed and descriptive findings, with scope and limitations. It does not override the Research Agent's current state or current tool outputs.
+
+
+## Первый полный PM baseline по новым правилам — 2026-12-16
+
+Owner correction: вчера 15.12, сегодня 16.12 — первая полная сборка по новой методологии; быстрый Daily Run начинается 17.12. Предыдущий план 17/18 декабря отменён.
+
+Owner-reported daily result 16.12: portfolio +0.13%, SBMM +0.03%, SBMX +0.49%. Mandate Reward = −0.36 pp. Fixed 50/50 mix = +0.26%; mix-relative = −0.13 pp. Exact attribution unavailable. Previous daily rewards: 14.12 −0.78 pp; 15.12 −0.03 pp. Repeated short sample lag is a diagnostic only, not a reason to raise risk.
+
+Fresh quant snapshot 16.12 HEALTHY. RS top: FESH, TATN, SIBN, CNRU, DOMRF, FLOT, LKOH, POSI, HEAD, SBER. Ridge top: TATN, SBER, SIBN, YDEX, LKOH, POSI, NVTK, ROSN, MOEX, DOMRF. Union 14. Model output changes materially from 15.12; full cycle triggered. Historical OOS monitor's last bar remains 11.11.2026, so current fit health and historical evidence freshness are distinct.
+
+Market read: Russia remains negative under 14% key rate, October inflation 6.87%, December analyst survey 2026 CPI 7.4% / GDP 0.7%, 2027 CPI 5.2% / GDP 1.1%, upcoming CBR decision 18.12. MOEX's 15.12 close was a three-month low with weak breadth; 16.12 rebound is not a confirmed regime shift. Oil rebounded from four-month lows but supply surplus/demand concerns remain.
+
+PM Grades (subjective, not calibrated probabilities): Russia long −0.58/Sure .76, short −0.48/.72; Global long −0.25/.58, short −0.38/.65. Ticker Grades and synthesis are recorded in CURRENT_STATE.
+
+Fresh target proposal, not owner-approved: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92%, all other cash equities/SBLB 0%, new futures 0%. No BUY/ADD; reduce equity concentration in adverse local regime. Dynamic modeled-MDD target −18%, a judgmental budget objective and not certified actual MDD. SIBN futures exposure is separate and not quantified in the available snapshot.
+
+Learning:
+1. Quant health does not erase stale historical OOS evidence.
+2. Strong relative ranks do not imply positive absolute expected returns in a negative local regime.
+3. High rank in a commodity name must be discounted for common oil exposure already present in the portfolio.
+4. Good reported operating growth is not enough for BUY/ADD without valuation and marginal-risk evidence.
+5. Daily benchmark lag is monitored, not optimized away by increasing risk.
+6. Allocation weights are a fresh risk-budget judgement, not a mapping from ranks or prior holdings.
