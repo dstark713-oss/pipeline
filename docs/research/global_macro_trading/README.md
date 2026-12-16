@@ -13,7 +13,7 @@
 - **Stage 2 / Batch 4 / P4:** **KILLED** по пользовательскому OOS запуску. H5 OOS N=2644; relative MSE reduction=-0.5851%; MDE 1% FAIL; paired block-bootstrap one-sided p=0.8435. H20 +0.6963% — secondary и не спасает H5. [P4 results](reports/stage2_batch4_p4_results.md).
 - **Stage 2 / Batch 5 / P5:** **CLOSED**. 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. Diagnostic audit PASS; temporal stability weakens in later slices. The survivor is a historical dependence finding only, not a directional forecast or automatic Selector input. [P5 results](reports/stage2_p5_results.md), [diagnostics](reports/stage2_p5_diagnostics.md).
 - Selector и Sizing & Portfolio не реализуются на основании отдельных выживших гипотез без отдельного интеграционного этапа.
-- **Актуальная очередь Stage 3:** **C4 Marginal Tail Risk → H6 → C9**. C4 охватывает все 10 инструментов, H5/H20, conditional left VaR 5% (primary) и ES (secondary); own-asset history only. EWMA(0.94) переиспользуется; Gaussian GARCH остаётся baseline; Student-t GARCH, Quantile Regression и EVT/POT предложены и ждут согласования модельных спецификаций. C5 отложена без научного вердикта: joint-tail дизайн и вычисления не утверждены. [C4 design](designs/stage3_c4_marginal_tail_risk_design.md), [Stage 3 priority decision](reports/stage3_priority_decision_2026-12-15.md). H2 закрыта; C7 снята с активного приоритета без научного вердикта. Selector и Sizing входят в Stage 4 Tool assembly.
+- **Актуальная очередь Stage 3:** **C4 Marginal Tail Risk → H6 → C9**. C4 охватывает все 10 инструментов, H5/H20, conditional left VaR 5% (primary) и ES (secondary); own-asset history only. Модельные спецификации FROZEN / OWNER APPROVED: EWMA-Gaussian, Gaussian GARCH, pooled Student-t GARCH с общим nu>2, per-asset/horizon Quantile Regression с тремя фиксированными own-history features, per-asset/horizon POT-GPD с train-only threshold 90%. Реализация идёт по фазам C4.0 feasibility → baselines → Student-t → QR/POT → отдельный OOS freeze и эксперимент. C5 отложена без научного вердикта: joint-tail дизайн и вычисления не утверждены. [C4 design](designs/stage3_c4_marginal_tail_risk_design.md), [Stage 3 priority decision](reports/stage3_priority_decision_2026-12-15.md). H2 закрыта; C7 снята с активного приоритета без научного вердикта. Selector и Sizing входят в Stage 4 Tool assembly.
 
 ## Каноническая навигация
 
@@ -22,7 +22,7 @@
 - [ARCHITECTURE.md](ARCHITECTURE.md) — архитектура исследовательского контура и технические контракты.
 - [JOURNAL.md](JOURNAL.md) — хронология решений, согласований, запусков и результатов.
 - [Stage 5 roadmap](reports/eda/stage5_research_roadmap.md) — утверждённая очередность исследования.
-- [C4 Marginal Tail Risk design](designs/stage3_c4_marginal_tail_risk_design.md) — approved scope; model proposals pending owner review.
+- [C4 Marginal Tail Risk design](designs/stage3_c4_marginal_tail_risk_design.md) — frozen owner-approved model specifications, PIT controls and staged implementation gates.
 - [P5 frozen design](designs/stage2_p5_frozen_design.md) — единственная утверждённая спецификация Batch 5.
 - [Stage 3 priority decision](reports/stage3_priority_decision_2026-12-15.md) — практическая ценность C4/C5, сравнение с H6 и C9, финальная инженерная очередь.
 - [P5 implementation README](../../../scripts/global_macro_research/stage2_p5_README.md) — тесты, Data Gate, runner и локальные outputs.
