@@ -18,7 +18,7 @@ This is the compact operational checkpoint. Detailed history belongs in [JOURNAL
 - C4 Marginal Tail Risk design: FROZEN / OWNER APPROVED; all five model specifications and the 90% POT threshold approved.
 - C4.0 code committed: `scripts/global_macro_research/stage3_c4_common.py`, `scripts/global_macro_research/stage3_c4_data_gate.py`; focused synthetic tests: `scripts/global_macro_research/tests/test_stage3_c4_data_gate.py`.
 - C4.0 gate is read-only. It builds PIT H5/H20 cumulative-return targets, causal H3-B EWMA scales, monthly train-only 90th-percentile support counts, and target-overlap cluster diagnostics. It does not fit models or run OOS.
-- Tests and local Data Gate have **not** been executed by the assistant or reported as user-run. Next action: user runs the focused unittest command and Data Gate, then commits the generated Markdown report (machine JSON remains local). C4.1 is gated on review of that report.
+- User-run C4.0 Data Gate report is committed and reviewed: PASS across ten instruments × H5/H20 structural coverage. C4.1 baseline adapters are committed: `scripts/global_macro_research/stage3_c4_baselines.py` and `scripts/global_macro_research/tests/test_stage3_c4_baselines.py`. EWMA calls the unchanged H3-B forecast; Gaussian GARCH reuses the pooled H3-B expanding fit and simulates conditional paths for VaR/ES. Focused tests have not yet been reported as run. Next: user runs C4.1 tests; after review, C4.2 Student-t is next. OOS remains blocked by the separate pre-experiment freeze.
 
 ## Stage status
 
