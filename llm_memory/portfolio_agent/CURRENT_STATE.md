@@ -1,8 +1,119 @@
 # Актуальное состояние портфельного мандата
 
-Последняя компиляция: 2026-12-16. Количественный сигнал в этом снимке остаётся датирован 2026-12-15; governance update не является новым сигналом. Это рабочий снимок, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
+Последняя компиляция: 2026-12-16 после первого полного PM-цикла по новым правилам. Quant signal/data date: 2026-12-16. Это рабочий снимок, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
 
 **Правило чтения состояния:** актуальные owner-accepted веса, последний доступный quant snapshot, последняя датированная оценка режима и раздел Governance update задают рабочее состояние. Остальные датированные decision/review sections ниже — исторические записи. Разделы с пометками rejected/withdrawn/proposed не являются активными рекомендациями. При конфликте исторической записи с последним явно owner-accepted состоянием приоритет у последнего owner-accepted состояния.
+
+
+## Первый полный автономный PM-цикл по новой методологии — 2026-12-16
+
+Это первичная baseline-сборка по обновлённому governance, перенесённая владельцем с 17 на 16 декабря. С 17.12 начинается быстрый Daily Run. Старые веса не использовались как target/prior; последнее известное рабочее состояние использовано только для оценки перехода.
+
+### 1. Input / data-quality gate
+- Quant snapshot: signal/data date 2026-12-16; generated 17:44:07 UTC; HEALTHY.
+- PIT TOP50: 50/50 valid adjusted-close; 49 complete model candidates.
+- RS 240/60 и Ridge Target B/H20: HEALTHY.
+- Historical OOS monitor reports HEALTHY/COMPLETE, 2,434 paired dates; latest historical OOS bar 2026-11-11 (35 calendar days old). This is historical selector evidence, not fresh confirmation of today's absolute return.
+- Current quant union: 14 names. Full coverage completed below.
+- Input limitation: no fresh valuation multiples/price targets for all 14, no current NAV/cash-flow/transaction ledger, no certified current futures gross notional or margin.
+
+### 2. Daily reflection / reward
+Owner-reported 2026-12-16: portfolio +0.13%, SBMM +0.03%, SBMX +0.49%.
+- Mandate Reward = +0.13% − max(+0.03%, +0.49%) = −0.36 pp.
+- Fixed 50/50 benchmark mix = +0.26%; portfolio relative to mix = −0.13 pp.
+- No valid selection/exposure attribution without exact NAV weights, sleeve returns, transactions, flows and costs.
+Single-day observation only. Do not change risk because of one daily result.
+
+### 3. Cumulative reflection
+- 2026-12-14: portfolio +0.03%, SBMM +0.04%, SBMX +0.81%; Reward −0.78 pp.
+- 2026-12-15: portfolio 0.00%, SBMM +0.03%, SBMX −0.07%; Reward −0.03 pp.
+- 2026-12-16: Reward −0.36 pp.
+Three consecutive observations lag the mandate hurdle. This is a participation/benchmark-lag diagnostic, not proof of poor selection or a reason to increase equity risk. Keep tracking on matched intervals and total-return basis.
+
+### 4. Reasoning corrections
+- Correct calendar: 15.12 yesterday; 16.12 first full portfolio rebuild; 17.12 first lightweight daily run.
+- Previous allocation 5% SBER / 5% TATN / 2.5% YDEX / 87.5% SBMM is not a target, prior or starting vector. It is only the last known working holdings snapshot for transition analysis.
+- RS/Ridge overlap, rank-sum and equal-weight baskets are not selection rules.
+- No changes to Research Agent or Quant Tool code.
+
+### 5. Market context
+As of 16.12:
+- Russia long Grade −0.58 / Sure 0.76; short Grade −0.48 / Sure 0.72.
+- Global long Grade −0.25 / Sure 0.58; short Grade −0.38 / Sure 0.65.
+Grades are PM judgments, not calibrated probabilities.
+- CBR key rate 14%; October inflation 6.87%; December analyst survey median: 2026 CPI 7.4%, 2027 CPI 5.2%, 2026 GDP 0.7%, 2027 GDP 1.1%, average 2027 key rate 13.5%. Next CBR decision 18.12.
+- MOEX fell 1.12% on 15.12 to a three-month low; breadth 158 decliners vs 85 advancers and RVI rose to 35.67. On 16.12 the index rebounded around 0.7% intraday; this is not regime confirmation.
+- Brent settled near $83.17 on 15.12, a four-month low, then rebounded above $85 on 16.12 amid a US inventory draw and shipping incidents. Demand/supply concerns remain: IEA expectation of a 2027 surplus is a counterweight to the geopolitical premium.
+- Local regime remains negative: high real financing costs, inflation above target, weak growth forecasts, oil demand/supply uncertainty and geopolitical/logistics risk. Global short-term conditions are also fragile.
+
+### 6. Quant input audit
+RS 240/60 TOP10:
+1 FESH 2 TATN 3 SIBN 4 CNRU 5 DOMRF 6 FLOT 7 LKOH 8 POSI 9 HEAD 10 SBER.
+Ridge Target B/H20 TOP10:
+1 TATN 2 SBER 3 SIBN 4 YDEX 5 LKOH 6 POSI 7 NVTK 8 ROSN 9 MOEX 10 DOMRF.
+Union (14): TATN, SIBN, FESH, CNRU, FLOT, DOMRF, LKOH, POSI, HEAD, SBER, ROSN, MOEX, YDEX, NVTK.
+Ridge version ridge-b-h20-e57274e3848b; 150,660 training rows; train period 2005-12-21 to 2026-11-23; last matured label 2026-12-15; alpha 1000; 10 features.
+RS and Ridge scores remain distinct ranks, not calibrated return forecasts.
+
+### 7. Per-ticker Grades
+Scale: Long/Short Grade in [−1,+1], Sure in [0,1]. These are ex-ante PM judgments, not calibrated probabilities. Fundamental and valuation coverage is uneven; confidence is deliberately limited where current valuation or fresh reporting was unavailable.
+
+| Ticker | RS | Ridge | Long Grade / Sure | Short Grade / Sure | Main synthesis |
+|---|---:|---:|---:|---:|---|
+| TATN | 2 | 1 | +0.45 / 0.65 | −0.35 / 0.65 | Strongest combined quant evidence; integrated oil/refining and prior strong FCF, but oil-price, tax and local fuel risks. |
+| SBER | 10 | 2 | +0.50 / 0.70 | −0.20 / 0.60 | Strong 11M profit/ROE; credit risk still 1.4%, Core Tier 1 ratio pressure and expensive funding. |
+| YDEX | — | 4 | +0.50 / 0.65 | −0.15 / 0.60 | 9M revenue +16%, EBITDA +30%, adjusted profit +46%, 2026 EBITDA guidance restored; growth deceleration, CAPEX and valuation risk. |
+| SIBN | 3 | 3 | +0.15 / 0.55 | −0.50 / 0.70 | Strong quant and 9M operating results; oil-factor duplication, higher debt and tax/FX sensitivity. |
+| CNRU | 4 | — | +0.30 / 0.55 | −0.30 / 0.60 | 9M revenue +18.9%, adjusted EBITDA +50.7%; housing/transaction cycle and high-rate sensitivity. |
+| FLOT | 6 | — | +0.35 / 0.55 | −0.35 / 0.65 | 9M TCE revenue +65%, EBITDA +114%; sanctions, fleet access, insurance and charter-rate volatility. |
+| LKOH | 7 | 5 | +0.25 / 0.55 | −0.40 / 0.65 | Cash-generation history and quant eligibility; foreign-asset, sanctions and valuation uncertainty. |
+| POSI | 8 | 6 | +0.30 / 0.55 | −0.20 / 0.55 | 9M shipments +54%, revenue +48%, leverage down to 0.76x; IFRS loss remains and Q4 seasonality matters. |
+| DOMRF | 5 | 10 | +0.10 / 0.55 | −0.45 / 0.65 | 9M net profit +39%; housing/project-finance and credit-cycle exposure under restrictive rates. |
+| FESH | 1 | — | +0.05 / 0.50 | −0.45 / 0.60 | RS leader, but past volume growth did not reliably convert into profitability; fresh valuation/fundamental confirmation insufficient. |
+| HEAD | 9 | — | +0.05 / 0.50 | −0.30 / 0.60 | Q3 revenue approximately flat; strong margin, but hiring cycle and vacancy demand are cooling risks. |
+| NVTK | — | 7 | +0.10 / 0.50 | −0.40 / 0.65 | LNG/resource franchise, offset by project execution, specialized shipping and sanctions constraints. |
+| ROSN | — | 8 | +0.10 / 0.50 | −0.45 / 0.65 | Scale and integrated assets; high CAPEX, debt and sanctions/market-access risks. |
+| MOEX | — | 9 | +0.20 / 0.50 | −0.20 / 0.50 | Volatility/turnover can support activity revenue; depends on market activity, regulation and infrastructure. |
+
+### 8. Nonlinear compilation
+- TATN: best quant evidence across both selectors, but commodity exposure and negative local regime argue against adding. Retain a smaller core.
+- SBER: strong operating franchise and best current fundamental visibility; Ridge #2 offsets weaker RS #10. Retain as the largest equity weight, but reduce concentration and account for capital/credit-cycle pressure.
+- YDEX: Ridge-only eligibility is valid; fundamentals are strong enough for a small retained growth sleeve, but no current valuation proof for adding.
+- SIBN: high rank in both selectors does not override overlapping oil exposure, leverage and the existing separate futures exposure. No new cash-equity or futures addition.
+- FLOT, CNRU, POSI and LKOH are credible watchlist alternatives, not automatic purchases. Current valuation, downside sensitivity and portfolio marginal risk are not sufficiently established to displace cash.
+- FESH's RS #1 is not enough: quant rank is not a business-quality score. No add.
+- DOMRF, HEAD, NVTK, ROSN and MOEX remain eligible candidates but fail the current risk/valuation compilation for a new position.
+- No BUY/ADD today. This is a deliberate abstention, not a mechanical refusal to act because of selector disagreement.
+
+### 9. Risk budget
+- Dynamic modeled-MDD target selected: −18.0%. Regime is materially adverse but not judged an absolute-negative tail state; therefore not the −15% endpoint. This is a PM risk-budget target, not a measured or certified portfolio MDD.
+- Empirical layer: current complete portfolio NAV series and trade/fee ledger unavailable; no defensible empirical portfolio MDD estimate.
+- Scenario layer: no certified current covariance/stress model or futures notional/margin snapshot. Treat sector common factors explicitly: oil complex (TATN/SIBN/LKOH/ROSN/NVTK), domestic credit/property (SBER/DOMRF/CNRU), and transport/logistics (FESH/FLOT).
+- Tail bound: a complete loss of the proposed 8% equity sleeve contributes −8% NAV before futures, fees, liquidity effects or other residual exposures. This does not certify the −18% target.
+- Previously reported open SIBN futures position is outside the cash-equity allocation; its current notional, margin and stop/risk are not present in the snapshot. No increase; it must remain separately monitored. New futures risk = 0.
+
+### 10. Fresh allocation proposal — not yet owner-approved
+| Instrument | Target weight |
+|---|---:|
+| SBER | 3.5% |
+| TATN | 2.5% |
+| YDEX | 2.0% |
+| SBMM | 92.0% |
+| All other cash equities / SBLB | 0.0% |
+| New futures risk | 0.0% |
+| **Total** | **100.0%** |
+
+This target was rebuilt from current evidence and the risk budget, not carried forward from the previous PM allocation. Relative to the last known working holdings snapshot (SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%), transition would be: SBER −1.5 pp, TATN −2.5 pp, YDEX −0.5 pp, SBMM +4.5 pp. The proposal is not implemented until owner approval. If actual holdings or open futures differ from the last known state, recalculate transition and total NAV risk before execution.
+
+Trade-off: high reserve protects optionality and limits adverse-regime exposure, but will lag materially if the equity market rebounds. The mandate hurdle remains active; do not solve the benchmark lag by increasing risk without evidence.
+
+### 11. Unknowns / invalidation
+- Valuation multiples and intrinsic-value ranges are not refreshed for the full union; this blocks confident new purchases.
+- Exact NAV weights, cash flows, fees and sleeve attribution are unavailable.
+- SIBN futures notional/margin and current execution details are unavailable.
+- Reconsider equity risk after the 18.12 CBR decision, a sustained improvement in inflation/rate expectations, oil stabilization and broad market breadth, not one session of rebound.
+- Revisit candidate weights if quant ranks/status change materially, valuation becomes compelling, fundamentals deteriorate, or common-factor stress increases.
+
 
 ## Режим и риск
 
@@ -21,21 +132,21 @@
 
 Последний сообщённый состав может использоваться только как историческая/последняя известная информация о holdings, если он нужен для анализа перехода, HOLD/REDUCE/SELL, издержек или фактической экспозиции. Он не задаёт целевые веса. Фактическое состояние портфеля на 17 декабря сверяется с доступным owner input; неизвестные исполнения не выдумывать.
 
-**17 декабря 2026:** полный первый PM-прогон по новой методологии. Allocation выводится заново на основе актуальных данных, полного актуального quant union, информационного фона, fundamentals/valuation, compilation и risk budget. Не якориться на старых весах. Нулевые позиции и отсутствие сделок являются допустимыми результатами.
+**16 декабря 2026:** первый полный PM-прогон по новой методологии завершён; свежая allocation предложена заново и ожидает owner approval.
 
-**С 18 декабря 2026:** лёгкий ежедневный контроль по трём блокам (quant, информационный фон, состав портфеля); полный цикл только при существенном изменении по правилам Governance.
+**С 17 декабря 2026:** лёгкий ежедневный контроль по трём блокам (quant, информационный фон, состав портфеля); полный цикл только при существенном изменении по правилам Governance.
 
 Non-equity cash/reserve sleeve SBMM is portfolio liquidity/risk allocation, not ticker selection by RS/Ridge. No active SBLB position in accepted state.
 
 ## Последние количественные сигналы
 
-RS/Ridge signal date **2026-12-15**, generated 18:29:06 UTC; data through 2026-12-15. Status HEALTHY: PIT TOP50 50/50 adjusted-close valid, 49 complete model candidates.
+RS/Ridge signal date **2026-12-16**, generated 17:44:07 UTC; data through 2026-12-16. Status HEALTHY: PIT TOP50 50/50 adjusted-close valid, 49 complete model candidates.
 
-RS 240/60 TOP10: TATN #1 (1.000000), SIBN #2 (0.979167), FESH #3 (0.958333), CNRU #4 (0.937500), FLOT #5 (0.916667), DOMRF #6 (0.895833), LKOH #7 (0.875000), POSI #8 (0.854167), HEAD #9 (0.833333), SBER #10 (0.812500).
+RS 240/60 TOP10: FESH #1, TATN #2, SIBN #3, CNRU #4, DOMRF #5, FLOT #6, LKOH #7, POSI #8, HEAD #9, SBER #10.
 
-Ridge Target B/H20 TOP10: TATN #1 (0.570581), SIBN #2 (0.555921), ROSN #3 (0.551527), DOMRF #4 (0.546561), LKOH #5 (0.546154), POSI #6 (0.545862), MOEX #7 (0.545722), YDEX #8 (0.545656), SBER #9 (0.545208), NVTK #10 (0.541633).
+Ridge Target B/H20 TOP10: TATN #1, SBER #2, SIBN #3, YDEX #4, LKOH #5, POSI #6, NVTK #7, ROSN #8, MOEX #9, DOMRF #10.
 
-Union = 14 unique names: TATN, SIBN, FESH, CNRU, FLOT, DOMRF, LKOH, POSI, HEAD, SBER, ROSN, MOEX, YDEX, NVTK. Ridge version ridge-b-h20-b47f36edc847; 150,611 training rows; period 2005-12-21 — 2026-11-22; last matured endpoint 2026-12-14; alpha 1000, 10 features.
+Union = 14 unique names: TATN, SIBN, FESH, CNRU, FLOT, DOMRF, LKOH, POSI, HEAD, SBER, ROSN, MOEX, YDEX, NVTK. Ridge version ridge-b-h20-e57274e3848b; 150,660 training rows; period 2005-12-21 — 2026-11-23; last matured endpoint 2026-12-15; alpha 1000, 10 features.
 
 Historical OOS monitor HEALTHY; research evidence status COMPLETE; 2,434 paired dates. Last OOS bar 2026-11-11. Ridge-minus-RS lift: 63d +1.4635 pp (Ridge -4.9478%, RS -6.4113%); 126d +0.3968 pp (Ridge -3.2284%, RS -3.6252%); 252d +2.8173 pp (Ridge +1.1377%, RS -1.6796%). This is relative selector evidence; it does not guarantee positive absolute returns, especially at short windows. Portfolio Agent uses the tool's reported status and does not impose a separate pristine-holdout requirement.
 
@@ -246,7 +357,7 @@ Global Macro, когда отдельный слой будет реализов
 
 ## Owner correction — allocation de-anchoring (2026-12-16)
 
-Владелец отменил статус ранее принятой allocation SBER 5% / TATN 5% / YDEX 2.5% / SBMM 87.5% как оптимальной или целевой. Она принадлежит предыдущей версии Portfolio Agent и не может использоваться как anchor, prior или starting vector. Все упоминания этих весов в датированных записях ниже являются историей предыдущего решения, а не действующим target. Следующий полный прогон 2026-12-17 — первичный на новых настройках и должен вывести allocation заново. С 2026-12-18 действует лёгкая ежедневная версия.
+Владелец отменил статус ранее принятой allocation SBER 5% / TATN 5% / YDEX 2.5% / SBMM 87.5% как оптимальной или целевой. Она принадлежит предыдущей версии Portfolio Agent и не может использоваться как anchor, prior или starting vector. Все упоминания этих весов в датированных записях ниже являются историей предыдущего решения, а не действующим target. Первый полный прогон по новым настройкам завершён 2026-12-16; свежая allocation находится в CURRENT_STATE и ожидает owner approval. С 2026-12-17 действует лёгкая ежедневная версия.
 
 ## Quantitative knowledge calibration
 
