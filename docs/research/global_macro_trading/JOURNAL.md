@@ -2063,3 +2063,20 @@ Detailed proposal: [C4 Marginal Tail Risk design](designs/stage3_c4_marginal_tai
 C5 остаётся deferred без научного вердикта. Никаких joint-tail, copula/generative работ не добавлено. Никакой Selector, sizing, portfolio или production Risk Manager интеграции C4 этим согласованием не разрешено.
 
 **На момент коммита:** утверждены документы и план; код, unit tests, Data Gate, локальный запуск и OOS эксперимент ещё не выполнены.
+## 2026-12-16 — C4.0 feasibility gate implementation committed
+
+После approval создан первый узкий implementation slice:
+- `scripts/global_macro_research/stage3_c4_common.py` — canonical C4 H5/H20 cumulative log-return targets; causal monthly-fold EWMA(0.94) scales using the H3-B recursion and pooled initialization; train-only 90th-percentile support summaries; overlap-based exceedance clustering.
+- `scripts/global_macro_research/stage3_c4_data_gate.py` — read-only SQLite Data Gate, per-asset × horizon coverage and monthly train support report, H3-B optimizer-failure provenance (144 unique fits / 19 failures / 13.2%).
+- `scripts/global_macro_research/tests/test_stage3_c4_data_gate.py` — synthetic tests for target geometry, continuity breaks, EWMA parity/causality, train-only pooled seed, target-window overlap and strict target-end purge.
+- Run instructions added to `scripts/global_macro_research/README.md`.
+
+The 90th-percentile threshold is calculated within each monthly expanding train fold; p_u is empirical count(L>u)/N_train. The overlap-cluster diagnostic groups exceedances only when their forward target intervals share return intervals; it is not labelled statistical independence. No minimum independent-event cutoff was invented: C4.0 reports counts for review.
+
+**Execution status:** files and tests are committed; no local unit test, SQLite Data Gate or OOS experiment has been run or verified. The user must run:
+
+`python -m unittest scripts.global_macro_research.tests.test_stage3_c4_data_gate -v`
+
+`python -m scripts.global_macro_research.stage3_c4_data_gate`
+
+C4.1 baseline adapters remain blocked until the C4.0 report is reviewed.
