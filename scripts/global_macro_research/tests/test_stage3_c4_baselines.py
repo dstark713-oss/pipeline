@@ -1,0 +1,118 @@
+from __future__ import annotations
+
+import unittest
+
+import numpy as np
+from scipy.stats import norm
+
+from scripts.global_macro_research.stage3_c4_baselines import (
+    _normal_var_es,
+    ewma_gaussian_forecast,
+    gaussian_garch_path_forecasts,
+)
+from scripts.global_macro_research.volatility.h3b import _ewma_forecast
+
+
+class Stage3C4BaselineAdapterTests(unittest.TestCase):
+    def test_normal_var_es_sign_and_order(self):
+        scale = 0.02
+        var, es = _normal_var_es(scale)
+        expected_var = scale * norm.ppf(0.05)
+        expected_es = -scale * norm.pdf(norm.ppf(0.05)) / 0.05
+        self.assertAlmostEqual(var, expected_var, places=14)
+        self.assertAlmostEqual(es, expected_es, places=14)
+        self.assertLess(es, var)
+        self.assertLess(var, 0.0)
+
+    def test_ewma_adapter_reuses_h3b_variance_forecast(self):
+        returns = np.asarray([0.01, -0.02, 0.015, np.nan, 0.004, -0.003])
+        initial_variance = 0.0002
+        variance, status = _ewma_forecast(returns, initial_variance, 5)
+        result = ewma_gaussian_forecast(returns, initial_variance, 5)
+        self.assertEqual(status, "OK")
+        self.assertEqual(result["status"], "OK")
+        self.assertAlmostEqual(result["forecast_variance"], variance, places=14)
+        self.assertAlmostEqual(result["forecast_scale"], np.sqrt(variance), places=14)
+        self.assertLess(result["es_lower"], result["var_lower"])
+
+    def test_ewma_adapter_preserves_failure_status(self):
+        result = ewma_gaussian_forecast(np.asarray([np.nan, np.nan]), 0.0001, 5)
+        self.assertEqual(result["status"], "NO_VALID_RETURN_HISTORY")
+        self.assertTrue(np.isnan(result["var_lower"]))
+
+    def test_gaussian_garch_paths_match_constant_variance_normal_limit(self):
+        paths = 40_000
+        result = gaussian_garch_path_forecasts(
+            np.asarray([0.001, -0.002, 0.0015]),
+            {
+                "status": "OK",
+                "omega": 0.0001,
+                "alpha": 0.0,
+                "beta": 0.0,
+                "initial_variance": 0.0001,
+            },
+            horizons=(5, 20),
+            n_paths=paths,
+            n_batches=10,
+            seed=123,
+        )
+        for horizon in (5, 20):
+            self.assertEqual(result[horizon]["status"], "OK")
+            scale = np.sqrt(horizon * 0.0001)
+            expected_var = scale * norm.ppf(0.05)
+            expected_es = -scale * norm.pdf(norm.ppf(0.05)) / 0.05
+            self.assertLess(abs(result[horizon]["var_lower"] - expected_var), 0.0012)
+            self.assertLess(abs(result[horizon]["es_lower"] - expected_es), 0.0018)
+            self.assertEqual(result[horizon]["mc_paths"], paths)
+            self.assertGreaterEqual(result[horizon]["mc_tail_paths"], 1_900)
+            self.assertGreaterEqual(result[horizon]["mc_se_var"], 0.0)
+            self.assertGreaterEqual(result[horizon]["mc_se_es"], 0.0)
+
+    def test_gaussian_garch_simulation_is_reproducible(self):
+        returns = np.asarray([0.001, -0.002, 0.0015, 0.0005])
+        params = {
+            "status": "OK",
+            "omega": 0.00001,
+            "alpha": 0.08,
+            "beta": 0.88,
+            "initial_variance": 0.0001,
+        }
+        kwargs = dict(
+            horizons=(5, 20), n_paths=10_000, n_batches=10, seed=77
+        )
+        first = gaussian_garch_path_forecasts(returns, params, **kwargs)
+        second = gaussian_garch_path_forecasts(returns, params, **kwargs)
+        for horizon in (5, 20):
+            self.assertEqual(first[horizon]["var_lower"], second[horizon]["var_lower"])
+            self.assertEqual(first[horizon]["es_lower"], second[horizon]["es_lower"])
+
+    def test_failed_garch_fit_is_not_replaced_by_another_model(self):
+        result = gaussian_garch_path_forecasts(
+            np.asarray([0.01, -0.01]),
+            {"status": "GARCH_OPTIMIZATION_FAILED"},
+            horizons=(5, 20),
+            n_paths=10_000,
+            n_batches=10,
+        )
+        self.assertEqual(result[5]["status"], "GARCH_OPTIMIZATION_FAILED")
+        self.assertTrue(np.isnan(result[5]["var_lower"]))
+
+    def test_simulation_rejects_invalid_garch_stationarity(self):
+        with self.assertRaises(ValueError):
+            gaussian_garch_path_forecasts(
+                np.asarray([0.01, -0.01]),
+                {
+                    "status": "OK",
+                    "omega": 0.00001,
+                    "alpha": 0.2,
+                    "beta": 0.9,
+                    "initial_variance": 0.0001,
+                },
+                horizons=(5,),
+                n_paths=10_000,
+                n_batches=10,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
