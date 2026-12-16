@@ -86,6 +86,7 @@ class Stage3C4ModuleArchitectureTests(unittest.TestCase):
         self.assertEqual(metadata["instrument_tasks_completed"], 10)
         self.assertLessEqual(metadata["observed_max_concurrency"], 5)
         self.assertLessEqual(len(metadata["worker_pids"]), 5)
+        self.assertEqual(metadata["inner_thread_limit"], 1)
         self.assertEqual(len(rows), 10 * len(HORIZONS) * len(MODEL_IDS))
 
     def test_assembler_keeps_one_fixed_ten_instrument_module(self):
