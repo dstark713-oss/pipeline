@@ -1,6 +1,6 @@
 # Stage 3 / C4.3 — Quantile Regression and EVT/POT-GPD implementation
 
-**Status:** IMPLEMENTED / COMMITTED; focused user-run tests pending  
+**Status:** IMPLEMENTED / COMMITTED / ACCEPTED after user-reported focused tests PASS  
 **Date:** 2026-12-17  
 **Scope:** C4.3 adapters and bounded C4 module assembly. No OOS run, model verdict or Selector promotion.
 
@@ -78,6 +78,8 @@ Coverage includes frozen feature calculations, missing-feature handling, QR fit/
 
 ## 6. Execution boundary
 
-**Not run by this commit:** local unit tests, real SQLite processing, monthly fold model fitting, OOS VaR/ES comparison, dependence-aware bootstrap, C4.4 inference or Selector integration.
+The user reported that the focused C4.3 QR/POT and canonical module test suites passed. This is user-run synthetic-test evidence; the assistant did not independently execute the local suite.
 
-The user must run the focused tests locally and report the result. A successful synthetic test suite will validate code contracts only; it will not establish forecast quality or statistical survival.
+Not run: real SQLite processing, monthly fold model fitting, OOS VaR/ES comparison, dependence-aware bootstrap or Selector integration. Passing synthetic tests validates the tested code contracts only; it does not establish forecast quality or statistical survival.
+
+The next stage is C4.4 under the frozen protocol `docs/research/global_macro_trading/designs/stage3_c4_4_frozen_oos_protocol.md`. No OOS run is authorized until the C4.4 runner and readiness checks are implemented and reviewed.
