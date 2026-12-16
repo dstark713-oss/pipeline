@@ -276,6 +276,21 @@ def run_c4_fold_workers(
     return rows, metadata
 
 
+def _json_safe(value):
+    """Normalize numpy/pandas values and non-finite floats for strict JSON output."""
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, (pd.Timestamp,)):
+        return value.isoformat()
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, float) and not np.isfinite(value):
+        return None
+    return value
+
+
 def assemble_c4_module(
     decision_date,
     rows: list[dict],
@@ -320,7 +335,7 @@ def assemble_c4_module(
             for key, value in row.items()
             if key not in {"decision_date", "instrument_id", "horizon", "model"}
         }
-        registry[iid]["horizons"][str(horizon)][model] = forecast
+        registry[iid]["horizons"][str(horizon)][model] = _json_safe(forecast)
 
     for iid, instrument in registry.items():
         statuses = [
@@ -355,7 +370,7 @@ def assemble_c4_module(
             "selected_forecasts": None,
             "reason": "C4 candidate models require the separate C4.4 OOS protocol and owner promotion decision.",
         },
-        "execution": execution_metadata or {},
+        "execution": _json_safe(execution_metadata or {}),
     }
 
 
