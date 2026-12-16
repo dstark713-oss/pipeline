@@ -91,6 +91,14 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
                 "fold_start": fold_start,
                 "instrument_id": instrument_id,
             }
+            if pd.isna(source_close_date):
+                for horizon in HORIZONS:
+                    for model_id in MODEL_IDS:
+                        records.append({
+                            **common, "horizon": int(horizon), "model": model_id,
+                            "status": "NO_SOURCE_CLOSE", "var_lower": np.nan, "es_lower": np.nan,
+                        })
+                continue
             history = _history_for_forecast(
                 instrument, source_close_date, rolling_years=None
             )
@@ -208,9 +216,45 @@ def run_c4_fold_workers(
 
     results: list[dict] = []
     with ProcessPoolExecutor(max_workers=min(int(max_workers), MAX_WORKERS)) as executor:
-        futures = [executor.submit(_instrument_fold_worker, payload) for payload in payloads]
-        for future in as_completed(futures):
-            results.append(future.result())
+        future_payloads = {
+            executor.submit(_instrument_fold_worker, payload): payload
+            for payload in payloads
+        }
+        for future in as_completed(future_payloads):
+            payload = future_payloads[future]
+            try:
+                results.append(future.result())
+            except Exception as exc:
+                # A failed child task is localized to its instrument; other workers still complete.
+                failed_rows = []
+                asset_panel = payload["instrument_panel"]
+                month_mask = asset_panel["decision_date"].dt.to_period("M").eq(
+                    pd.Timestamp(fold_start).to_period("M")
+                )
+                for _, origin in asset_panel.loc[month_mask].iterrows():
+                    for horizon in HORIZONS:
+                        for model_id in MODEL_IDS:
+                            failed_rows.append({
+                                "decision_date": pd.Timestamp(origin["decision_date"]),
+                                "source_close_date": origin.get("source_close_date", pd.NaT),
+                                "fold_start": pd.Timestamp(fold_start),
+                                "instrument_id": payload["instrument_id"],
+                                "horizon": int(horizon),
+                                "model": model_id,
+                                "status": "WORKER_FAILED",
+                                "worker_error": str(exc),
+                                "var_lower": np.nan,
+                                "es_lower": np.nan,
+                            })
+                now = time.monotonic_ns()
+                results.append({
+                    "instrument_id": payload["instrument_id"],
+                    "worker_pid": None,
+                    "worker_started_ns": now,
+                    "worker_ended_ns": now,
+                    "inner_thread_limit": None,
+                    "records": failed_rows,
+                })
 
     rows = [row for result in results for row in result["records"]]
     metadata = {
