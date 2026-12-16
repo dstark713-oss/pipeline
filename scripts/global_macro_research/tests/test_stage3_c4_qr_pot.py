@@ -171,6 +171,16 @@ class Stage3C4FoldAndOriginTests(unittest.TestCase):
         self.assertTrue((train["target_end_close_date_h5"] < fold_start).all())
         self.assertEqual(len(train), 2)
 
+    def test_training_rows_exclude_current_fold_origin_even_if_label_end_is_earlier(self):
+        panel = self._panel()
+        fold_start = pd.Timestamp("2020-03-01")
+        malformed = panel.iloc[[0]].copy()
+        malformed["decision_date"] = fold_start
+        malformed["target_end_close_date_h5"] = fold_start - pd.Timedelta(days=1)
+        panel = pd.concat([panel, malformed], ignore_index=True)
+        train = _training_rows(panel, "IMOEX", 5, fold_start)
+        self.assertFalse(train["decision_date"].eq(fold_start).any())
+
     def test_origin_adapter_emits_two_models_and_two_horizons(self):
         panel = self._panel()
         # A fitted QR/POT object is injected to isolate the forecast assembler.
