@@ -327,25 +327,28 @@ The gate must not silently drop instruments. An instrument/horizon/model can be 
 - No strategy, Sharpe/PnL, portfolio backtest, position sizing or MDD optimization.
 - No automatic promotion to Tail Risk Layer production status.
 
-## 12. Approval boundary
+## 12. Approval record and remaining pre-experiment freeze
 
-Owner-approved scope:
-- all ten tradable instruments;
-- H5/H20 cumulative future return targets;
-- conditional 5% left VaR as primary and ES as secondary;
+Owner-approved model scope:
+- all ten tradable instruments; H5/H20 cumulative future log-return targets;
+- conditional lower 5% VaR as primary and ES as secondary;
 - own-asset history only; no external triggers;
-- reuse existing EWMA(0.94);
-- retain Gaussian GARCH as baseline and add a Student-t GARCH variation;
-- no active C5 work.
+- reuse of existing EWMA(0.94) and pooled Gaussian GARCH(1,1);
+- pooled Student-t GARCH(1,1) with shared nu>2;
+- per-asset/horizon Quantile Regression with the three fixed own-history features in §7.4;
+- per-asset/horizon POT-GPD with the train-only 90th-percentile threshold, empirical exceedance probability, and dependence-aware date-block bootstrap;
+- conditional path simulation for multi-step Gaussian and Student-t GARCH forecasts;
+- C5 remains deferred without a scientific verdict.
 
-Awaiting owner approval:
-- exact Student-t GARCH pooled likelihood and shared-`nu` parameterization;
-- Quantile Regression feature list and per-asset/horizon fitting;
-- POT threshold, GPD estimation and overlap-aware inference details;
-- GARCH path-simulation size / variance reduction;
-- exact MDE, confirmatory family and final promotion criteria.
+The model specifications and staged implementation were approved by the owner on 2026-12-16. C4.0 Data Gate has since been user-run and reported PASS. C4.1 EWMA-Gaussian and Gaussian GARCH adapters are committed; their focused local tests remain pending user execution.
 
-No code or experiment may begin until the pending model specification is approved. This document records the proposed design and approved scope; it is not a frozen implementation contract.
+Still to freeze before C4.4 OOS:
+- exact confirmatory comparison family and practical-effect/MDE criterion;
+- OOS simulation path count, variance-reduction choice and acceptable Monte Carlo numerical-error tolerance;
+- bootstrap block length, repetitions and seed;
+- final model promotion criteria and reporting contract.
+
+These are pre-experiment controls, not permission to change the approved target, predictors, model families, POT threshold or fold geometry. No OOS run is authorized until the complete pre-experiment note is committed.
 
 ## 12. Point-in-time parameter provenance and look-ahead controls
 
@@ -374,7 +377,8 @@ A GPD fit is unusable if it violates support constraints, fails convergence, has
 
 The owner has approved the model specifications and staged implementation. This authorizes implementation work, not automatic promotion of any model.
 
-- C4.0 must finish and be reviewed before full model implementation. It may identify model × instrument × horizon cells as INSUFFICIENT; it may not alter the approved universe or substitute new features/models.
+- C4.0 is complete and owner-reviewed via the user-run PASS report. It may identify model × instrument × horizon cells as INSUFFICIENT; it may not alter the approved universe or substitute new features/models.
+- C4.1 EWMA-Gaussian and Gaussian GARCH adapters are committed with synthetic tests. Local test execution and review are pending. C4.2 Student-t implementation follows after C4.1 tests are reviewed.
 - Each subsequent phase must add unit/synthetic tests and a local run command. User-run execution is distinct from code committed by the agent.
 - C4.4 OOS execution is prohibited until the complete evaluation family, practical-effect criterion, simulation settings and reporting contract are frozen in a versioned pre-experiment note.
 - Any change to target, feature set, threshold, model family, asset universe, or fold geometry requires explicit owner approval before implementation.
