@@ -14,8 +14,8 @@ This decision supersedes the earlier C4/C5-first plan in this document.
 - Detailed design and model proposals: [C4 Marginal Tail Risk design](../designs/stage3_c4_marginal_tail_risk_design.md).
 
 
-**Дата:** 2026-12-15  
-**Статус:** решение об очередности зафиксировано; frozen designs не утверждены; код и эксперименты не запускались.
+**Дата исходного решения:** 2026-12-15; superseding C4 approval: 2026-12-16.  
+**Статус:** Stage 3 order remains C4 → H6 → C9. C4 design and all five model specifications are frozen / owner-approved; staged implementation is authorized. At this update, code, tests, Data Gate and experiments have not yet been run.
 
 ## Финальный порядок
 
