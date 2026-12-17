@@ -393,14 +393,14 @@ def render_report(
         "",
         "## All five model-level OOS metrics",
         "",
-        "| Instrument | H | Model | Coverage | Mean pinball | Mean FZ0 | Breaches | Clusters |",
-        "|---|---:|---|---:|---:|---:|---:|---:|",
+        "| Instrument | H | Model | Status | Coverage | Mean pinball | Mean FZ0 | Breaches | Clusters |",
+        "|---|---:|---|---|---:|---:|---:|---:|---:|",
     ]
     for row in model_metrics.itertuples(index=False):
         pinball = "—" if not np.isfinite(row.mean_pinball) else f"{row.mean_pinball:.7g}"
         fz0 = "—" if not np.isfinite(row.mean_fz0) else f"{row.mean_fz0:.7g}"
         lines.append(
-            f"| {row.instrument_id} | H{row.horizon} | {row.model} | {row.coverage:.1%} | "
+            f"| {row.instrument_id} | H{row.horizon} | {row.model} | {row.status} | {row.coverage:.1%} | "
             f"{pinball} | {fz0} | {row.n_breaches} | {row.breach_clusters} |"
         )
     lines += [
