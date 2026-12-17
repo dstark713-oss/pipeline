@@ -253,8 +253,9 @@ def run_c4_fold_workers(
     n_paths: int = DEFAULT_PATHS,
     n_batches: int = DEFAULT_BATCHES,
     seed: int = DEFAULT_SEED,
+    executor=None,
 ) -> tuple[list[dict], dict[str, Any]]:
-    """Run ten instrument tasks with a hard process cap and return normalized rows."""
+    """Run ten instrument tasks; reuse a caller-owned pool when supplied."""
     if max_workers < 1 or max_workers > MAX_WORKERS:
         raise ValueError(f"max_workers must be between 1 and {MAX_WORKERS}")
     if threadpool_limits is None:
@@ -284,9 +285,11 @@ def run_c4_fold_workers(
         })
 
     results: list[dict] = []
-    with ProcessPoolExecutor(max_workers=min(int(max_workers), MAX_WORKERS)) as executor:
+    owns_executor = executor is None
+    active_executor = executor or ProcessPoolExecutor(max_workers=min(int(max_workers), MAX_WORKERS))
+    try:
         future_payloads = {
-            executor.submit(_instrument_fold_worker, payload): payload
+            active_executor.submit(_instrument_fold_worker, payload): payload
             for payload in payloads
         }
         for future in as_completed(future_payloads):
@@ -324,6 +327,9 @@ def run_c4_fold_workers(
                     "inner_thread_limit": None,
                     "records": failed_rows,
                 })
+    finally:
+        if owns_executor:
+            active_executor.shutdown(wait=True)
 
     rows = [row for result in results for row in result["records"]]
     metadata = {
