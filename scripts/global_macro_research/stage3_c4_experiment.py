@@ -156,7 +156,6 @@ def run_readiness_checks() -> dict[str, Any]:
             "method": "RANDOMIZED_SCRAMBLED_SOBOL",
             "garch_recursion_backend": GARCH_KERNEL_BACKEND,
             "student_t_inverse_cdf_backend": STUDENT_T_PPF_BACKEND,
-        "student_t_inverse_cdf_max_abs_error": float(transform_errors.max()) if len(transform_errors) else None,
             "student_t_inverse_cdf_max_abs_error": float(spline_error),
             "paths_per_origin": FIXED_PATHS,
             "batches": FIXED_BATCHES,
