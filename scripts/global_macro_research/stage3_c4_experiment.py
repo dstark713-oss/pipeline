@@ -49,7 +49,11 @@ from scripts.global_macro_research.stage3_c4_qr_pot import (
     MIN_POT_EXCEEDANCES,
     MIN_QR_TRAIN_ROWS,
 )
-from scripts.global_macro_research.stage3_c4_student_t import _stable_seed
+from scripts.global_macro_research.stage3_c4_student_t import (
+    DEFAULT_BATCHES as STUDENT_DEFAULT_BATCHES,
+    DEFAULT_PATHS as STUDENT_DEFAULT_PATHS,
+    _stable_seed,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = ROOT / "data" / "gm_dataset" / "stage3_c4_4"
@@ -79,6 +83,8 @@ def run_readiness_checks() -> dict[str, Any]:
     checks: dict[str, bool] = {}
     checks["garch_path_count_fixed_500k"] = DEFAULT_PATHS == FIXED_PATHS
     checks["garch_batches_fixed_20"] = DEFAULT_BATCHES == FIXED_BATCHES
+    checks["student_t_paths_match_fixed_contract"] = STUDENT_DEFAULT_PATHS == FIXED_PATHS
+    checks["student_t_batches_match_fixed_contract"] = STUDENT_DEFAULT_BATCHES == FIXED_BATCHES
     checks["garch_batch_size_fixed_25k"] = DEFAULT_PATHS // DEFAULT_BATCHES == 25_000
     checks["simulation_seed_fixed_29"] = DEFAULT_SEED == FIXED_SEED
     checks["worker_cap_fixed_five"] = MAX_WORKERS == FIXED_WORKERS
@@ -129,7 +135,10 @@ def run_readiness_checks() -> dict[str, Any]:
 
 
 def _attach_realized_targets(rows: list[dict], panel: pd.DataFrame) -> list[dict]:
-    lookup = panel.set_index(["decision_date", "instrument_id"], drop=False)
+    key_columns = ["decision_date", "instrument_id"]
+    if panel.duplicated(key_columns).any():
+        raise ValueError("C4 target panel must have one row per decision date and instrument")
+    lookup = panel.set_index(key_columns, drop=False)
     enriched: list[dict] = []
     for source in rows:
         row = dict(source)
