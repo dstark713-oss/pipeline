@@ -23,15 +23,15 @@ class Stage3C4ExperimentReadinessTests(unittest.TestCase):
         result = run_readiness_checks()
         self.assertEqual(result["status"], "PASS")
         self.assertTrue(all(result["checks"].values()))
-        self.assertEqual(result["simulation"]["paths_per_origin"], 500_000)
+        self.assertEqual(result["simulation"]["paths_per_origin"], 40_960)
         self.assertEqual(result["simulation"]["batches"], 20)
-        self.assertEqual(result["simulation"]["paths_per_batch"], 25_000)
+        self.assertEqual(result["simulation"]["paths_per_batch"], 2_048)
         self.assertEqual(result["cpu"]["max_worker_processes"], 5)
         self.assertEqual(result["families"]["paired_comparisons"], 120)
         self.assertEqual(result["families"]["calibration_checks"], 60)
 
     def test_runner_constants_are_frozen(self):
-        self.assertEqual(FIXED_PATHS, 500_000)
+        self.assertEqual(FIXED_PATHS, 40_960)
         self.assertEqual(FIXED_BATCHES, 20)
         self.assertEqual(FIXED_SEED, 29)
         self.assertEqual(FIXED_WORKERS, 5)
