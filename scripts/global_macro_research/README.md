@@ -584,7 +584,7 @@ Implementation:
 - `stage3_c4_evaluation.py`: positive-loss VaR pinball score, FZ0 VaR/ES score, paired 40-calendar-day moving-block bootstrap without circular wrap, Holm adjustment, 120 fixed paired comparisons, 60 fixed calibration checks, forecast coverage, breach and cluster support, local model verdicts.
 - `stage3_c4_experiment.py`: monthly expanding walk-forward runner, causal C4 target/scale/feature panel assembly, shared pooled GARCH fit once per fold, max-five worker orchestration, realized-target attachment, canonical module snapshots, local output/report generation and deterministic readiness checks.
 - `stage3_c4_module.py`: fixed Monte Carlo precision gate; Gaussian/Student-t GARCH forecasts that fail the frozen numerical tolerance are marked `INSUFFICIENT_MC_PRECISION`, never rerun with more paths.
-- `stage3_c4_baselines.py` / Student-t adapter: default path count fixed at 500,000; exactly 20 batches of 25,000; seed 29.
+- `stage3_c4_baselines.py` / Student-t adapter: default path count fixed at 40,960; exactly 20 independent scrambled Sobol replicates × 2,048; seed 29.
 - Tests: `test_stage3_c4_evaluation.py`, `test_stage3_c4_experiment.py`, plus updated `test_stage3_c4_module.py`.
 
 Run C4.4 focused tests:

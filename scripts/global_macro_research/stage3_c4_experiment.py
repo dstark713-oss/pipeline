@@ -156,6 +156,7 @@ def run_readiness_checks() -> dict[str, Any]:
             "method": "RANDOMIZED_SCRAMBLED_SOBOL",
             "garch_recursion_backend": GARCH_KERNEL_BACKEND,
             "student_t_inverse_cdf_backend": STUDENT_T_PPF_BACKEND,
+        "student_t_inverse_cdf_max_abs_error": float(transform_errors.max()) if len(transform_errors) else None,
             "student_t_inverse_cdf_max_abs_error": float(spline_error),
             "paths_per_origin": FIXED_PATHS,
             "batches": FIXED_BATCHES,
@@ -289,8 +290,12 @@ def build_oos_forecasts(
         raise RuntimeError("C4.4 runner produced no forecast rows")
     forecasts["decision_date"] = pd.to_datetime(forecasts["decision_date"])
     forecasts["target_end_close_date"] = pd.to_datetime(forecasts["target_end_close_date"])
+    transform_errors = pd.to_numeric(
+        forecasts.get("innovation_transform_max_abs_error", pd.Series(dtype=float)),
+        errors="coerce",
+    ).dropna()
     run_metadata = {
-        "protocol": "stage3_c4_4_frozen_oos_protocol_v2.md",
+        "protocol": "stage3_c4_4_frozen_oos_protocol_v3.md",
         "simulation_method": "RANDOMIZED_SCRAMBLED_SOBOL",
         "garch_recursion_backend": GARCH_KERNEL_BACKEND,
         "student_t_inverse_cdf_backend": STUDENT_T_PPF_BACKEND,
