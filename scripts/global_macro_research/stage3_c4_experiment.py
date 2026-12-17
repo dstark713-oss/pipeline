@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -204,45 +205,50 @@ def build_oos_forecasts(
     all_rows: list[dict] = []
     fold_metadata: list[dict] = []
     module_snapshots: list[dict] = []
-    for fold_start in fold_starts:
-        fold_start = pd.Timestamp(fold_start)
-        shared = prepare_shared_fold_parameters(series, fold_start)
-        rows, execution = run_c4_fold_workers(
-            panel,
-            series,
-            fold_start,
-            shared,
-            max_workers=FIXED_WORKERS,
-            n_paths=FIXED_PATHS,
-            n_batches=FIXED_BATCHES,
-            seed=FIXED_SEED,
-        )
-        enriched = _attach_realized_targets(rows, panel)
-        all_rows.extend(enriched)
-        print(
-            f"C4.4 fold {fold_start.date()} complete: "
-            f"{execution['instrument_tasks_completed']}/{execution['instrument_tasks_submitted']} tasks; "
-            f"peak workers={execution['observed_max_concurrency']}"
-        )
-        fold_metadata.append({
-            "fold_start": fold_start,
-            "shared_gaussian_garch_status": shared["gaussian_garch"].get("status"),
-            "shared_student_t_garch_status": shared["student_t_garch"].get("status"),
-            "shared_initial_variance": shared.get("initial_variance"),
-            "execution": execution,
-        })
-        rows_by_date: dict[pd.Timestamp, list[dict]] = {}
-        for row in enriched:
-            rows_by_date.setdefault(pd.Timestamp(row["decision_date"]), []).append(row)
-        for decision_date in sorted(rows_by_date):
-            module_snapshots.append(
-                assemble_c4_module(
-                    decision_date,
-                    _selector_safe_snapshot_rows(rows_by_date[decision_date]),
-                    execution,
-                )
+    executor = ProcessPoolExecutor(max_workers=FIXED_WORKERS)
+    try:
+        for fold_start in fold_starts:
+            fold_start = pd.Timestamp(fold_start)
+            shared = prepare_shared_fold_parameters(series, fold_start)
+            rows, execution = run_c4_fold_workers(
+                panel,
+                series,
+                fold_start,
+                shared,
+                max_workers=FIXED_WORKERS,
+                n_paths=FIXED_PATHS,
+                n_batches=FIXED_BATCHES,
+                seed=FIXED_SEED,
+                    executor=executor,
             )
+            enriched = _attach_realized_targets(rows, panel)
+            all_rows.extend(enriched)
+            print(
+                f"C4.4 fold {fold_start.date()} complete: "
+                f"{execution['instrument_tasks_completed']}/{execution['instrument_tasks_submitted']} tasks; "
+                f"peak workers={execution['observed_max_concurrency']}"
+            )
+            fold_metadata.append({
+                "fold_start": fold_start,
+                "shared_gaussian_garch_status": shared["gaussian_garch"].get("status"),
+                "shared_student_t_garch_status": shared["student_t_garch"].get("status"),
+                "shared_initial_variance": shared.get("initial_variance"),
+                "execution": execution,
+            })
+            rows_by_date: dict[pd.Timestamp, list[dict]] = {}
+            for row in enriched:
+                rows_by_date.setdefault(pd.Timestamp(row["decision_date"]), []).append(row)
+            for decision_date in sorted(rows_by_date):
+                module_snapshots.append(
+                    assemble_c4_module(
+                        decision_date,
+                        _selector_safe_snapshot_rows(rows_by_date[decision_date]),
+                        execution,
+                    )
+                )
 
+    finally:
+        executor.shutdown(wait=True)
     forecasts = pd.DataFrame.from_records(all_rows)
     if forecasts.empty:
         raise RuntimeError("C4.4 runner produced no forecast rows")
