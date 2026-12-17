@@ -38,14 +38,16 @@ SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; прочие cash equities/SBLB 0%;
         ↓
 5. MARKET CONTEXT
    5.1 Текущее словесное состояние рынка/режима
-   5.2 Ожидание состояния на коротком горизонте (1–4 недели) и 5.3 на длинном (3–6 месяцев)
+   5.2 Ожидание состояния на коротком горизонте (1–4 недели)
+   5.3 Ожидание состояния на длинном горизонте (3–6 месяцев)
         ↓
 6. INPUT QUANT
    Freshness, universe, coverage, model, target/horizon, cutoff, OOS and health
         ↓
-7. PER-TICKER GRADES
+7. PER-TICKER STATE ASSESSMENTS
    7.1 Текущее словесное состояние тикера
-   7.2 Ожидание состояния на коротком горизонте (1–4 недели) и 7.3 на длинном (3–6 месяцев)
+   7.2 Ожидание состояния на коротком горизонте (1–4 недели)
+   7.3 Ожидание состояния на длинном горизонте (3–6 месяцев)
         ↓
 8. COMPILATION
    Combine Market Context + verbal ticker-state assessments + Quant + fundamentals/valuation
