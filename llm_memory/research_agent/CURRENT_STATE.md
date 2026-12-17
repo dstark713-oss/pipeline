@@ -101,3 +101,14 @@ Portfolio decisions, real-account context and execution governance belong to `ll
 - Worker origin iteration changed from pandas iterrows() to itertuples().
 - Instrument-fold workers emit cumulative stage timings for QR/POT fit, history extraction, EWMA, Gaussian GARCH, Student-t GARCH and QR/POT forecast work; active kernel backend is stored in run metadata.
 - A focused kernel-equivalence test was added. These changes are committed but tests, readiness and real OOS runtime have not yet been rerun. One-hour ceiling is not verified.
+
+
+### C4.4 runtime optimization checkpoint — Student-t inverse CDF, 2026-12-18
+
+- Qwen audit's leading finding: repeated `stdtrit` transforms dominate likely runtime because pooled `nu` is fixed per monthly fold. Exact runtime share is machine/library dependent and not yet confirmed on user environment.
+- Implemented protocol v3 numerical realization: 4,097-node cubic spline in normal-score space on u=[0.001,0.999], exact `stdtrit` outside this interval, dense per-`nu` validation <=1e-9, no tail extrapolation.
+- Added per-forecast transform diagnostics and readiness check.
+- Hoisted squared returns outside repeated Student-t likelihood objective.
+- Added parent pooled-fit timing metadata.
+- README corrected from stale 500k-path wording to 40,960 Sobol paths.
+- Tests and OOS have not yet been rerun. No claim that 1-hour runtime has been achieved.

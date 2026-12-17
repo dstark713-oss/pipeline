@@ -77,15 +77,24 @@ def prepare_shared_fold_parameters(
         raise RuntimeError(
             "threadpoolctl is required to enforce the C4 five-process/one-thread CPU budget"
         )
+    fit_timings = {}
     with threadpool_limits(limits=1):
+        started = time.perf_counter()
         initial_variance = _pooled_initial_variance(series, pd.Timestamp(fold_start))
+        fit_timings["initial_variance"] = time.perf_counter() - started
+        started = time.perf_counter()
         gaussian = fit_gaussian_garch_fold(series, fold_start)
+        fit_timings["gaussian_garch"] = time.perf_counter() - started
+        started = time.perf_counter()
         student_t = fit_student_t_garch_fold(series, fold_start)
+        fit_timings["student_t_garch"] = time.perf_counter() - started
+    fit_timings["total"] = float(sum(fit_timings.values()))
     return {
         "fold_start": pd.Timestamp(fold_start),
         "initial_variance": initial_variance,
         "gaussian_garch": gaussian,
         "student_t_garch": student_t,
+        "fit_timings_seconds": fit_timings,
     }
 
 

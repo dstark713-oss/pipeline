@@ -2282,3 +2282,21 @@ The Gaussian and Student-t adapters now share a GARCH path-recursion kernel. Num
 Added per-instrument-fold cumulative timing for QR/POT fitting, history extraction, EWMA, Gaussian GARCH, Student-t GARCH and QR/POT forecast assembly. The active recursion backend is written into run metadata. Added a deterministic test comparing the helper against the reference vectorized recursion.
 
 **Evidence status:** code committed only. Assistant did not run tests, readiness, local benchmarks or OOS. The speedup and one-hour ceiling are unverified. If runtime metadata reports NUMPY, install Numba in the research environment to activate the compiled kernel.
+
+
+## 2026-12-18 — C4.4 Student-t inverse-CDF optimization (protocol v3)
+
+Qwen's review identified repeated `scipy.special.stdtrit` evaluation as the likely dominant runtime cost: pooled Student-t `nu` is constant within a monthly fold, but the same inverse-CDF function was being recomputed for every Sobol uniform at every origin. This is a credible algorithmic bottleneck; its exact runtime share must be measured on the user's environment.
+
+Committed:
+- Central-interval cubic spline approximation of Student-t quantiles in normal-score coordinates, 4,097 nodes over u ∈ [0.001, 0.999].
+- Exact `stdtrit` fallback outside the central interval, with no tail extrapolation.
+- Dense exact-SciPy validation per cached fold `nu`, max absolute quantile error <=1e-9; failure blocks the worker.
+- Forecast-level transform backend/error/tail-fallback diagnostics.
+- Hoisted squared-return matrix out of the repeated Student-t SLSQP objective.
+- Parent shared-fit stage timings (initial variance, Gaussian GARCH fit, Student-t GARCH fit, total).
+- Readiness and focused tests for the inverse-CDF approximation.
+- README corrected to the active 40,960-path Sobol contract.
+- New protocol v3 documents this numerical implementation revision; all v2 statistical and simulation settings remain unchanged.
+
+**Evidence status:** commit only. No repository tests, readiness or OOS were run by the assistant. Local isolated numerical experiments showed central-interval interpolation errors within the 1e-9 bound for representative `nu` values and a faster transform than exact `stdtrit` over all draws; actual machine/runtime impact remains unverified.

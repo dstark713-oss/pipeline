@@ -59,6 +59,9 @@ from scripts.global_macro_research.stage3_c4_student_t import (
     DEFAULT_BATCHES as STUDENT_DEFAULT_BATCHES,
     DEFAULT_PATHS as STUDENT_DEFAULT_PATHS,
     _stable_seed,
+    STUDENT_T_PPF_BACKEND,
+    STUDENT_T_PPF_MAX_ABS_ERROR,
+    _student_t_ppf_table,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,6 +96,14 @@ def run_readiness_checks() -> dict[str, Any]:
     checks["student_t_batches_match_fixed_contract"] = STUDENT_DEFAULT_BATCHES == FIXED_BATCHES
     checks["garch_sobol_batch_size_fixed_2048"] = DEFAULT_PATHS // DEFAULT_BATCHES == 2_048
     checks["simulation_seed_fixed_29"] = DEFAULT_SEED == FIXED_SEED
+    try:
+        _, _, _, spline_error = _student_t_ppf_table(8.0)
+        checks["student_t_ppf_spline_matches_exact"] = (
+            np.isfinite(spline_error) and spline_error <= STUDENT_T_PPF_MAX_ABS_ERROR
+        )
+    except Exception:
+        spline_error = np.inf
+        checks["student_t_ppf_spline_matches_exact"] = False
     checks["sobol_replicates_are_power_of_two"] = (DEFAULT_PATHS // DEFAULT_BATCHES) == 2**11
     sobol_probe = _sobol_uniform_batches(29, 3, 8, 2)
     sobol_repeat = _sobol_uniform_batches(29, 3, 8, 2)
@@ -144,6 +155,8 @@ def run_readiness_checks() -> dict[str, Any]:
         "simulation": {
             "method": "RANDOMIZED_SCRAMBLED_SOBOL",
             "garch_recursion_backend": GARCH_KERNEL_BACKEND,
+            "student_t_inverse_cdf_backend": STUDENT_T_PPF_BACKEND,
+            "student_t_inverse_cdf_max_abs_error": float(spline_error),
             "paths_per_origin": FIXED_PATHS,
             "batches": FIXED_BATCHES,
             "paths_per_batch": FIXED_PATHS // FIXED_BATCHES,
@@ -254,6 +267,7 @@ def build_oos_forecasts(
                 "shared_gaussian_garch_status": shared["gaussian_garch"].get("status"),
                 "shared_student_t_garch_status": shared["student_t_garch"].get("status"),
                 "shared_initial_variance": shared.get("initial_variance"),
+                "parent_shared_fit_timings_seconds": shared.get("fit_timings_seconds", {}),
                 "execution": execution,
             })
             rows_by_date: dict[pd.Timestamp, list[dict]] = {}
@@ -279,6 +293,10 @@ def build_oos_forecasts(
         "protocol": "stage3_c4_4_frozen_oos_protocol_v2.md",
         "simulation_method": "RANDOMIZED_SCRAMBLED_SOBOL",
         "garch_recursion_backend": GARCH_KERNEL_BACKEND,
+        "student_t_inverse_cdf_backend": STUDENT_T_PPF_BACKEND,
+        "total_parent_shared_fit_seconds": float(sum(
+            item.get("parent_shared_fit_timings_seconds", {}).get("total", 0.0) for item in fold_metadata
+        )),
         "universe": list(ASSET_IDS),
         "horizons": list(HORIZONS),
         "models": list(MODEL_IDS),

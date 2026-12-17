@@ -134,3 +134,21 @@ A further compute-only optimization is committed on 2026-12-18:
 - A deterministic regression test compares the compiled/fallback helper against the reference vectorized recursion.
 
 No model, target, feature, fold, simulation budget, precision gate, bootstrap or inference rule is changed. No local test, runtime benchmark or OOS experiment has been run by the assistant. The one-hour target remains unverified.
+
+
+## C4.4 Student-t inverse-CDF acceleration and parent-fit instrumentation — 2026-12-18
+
+Qwen's code audit identified the Student-t inverse-CDF call as the dominant candidate bottleneck. The finding is structurally credible because pooled `nu` is fixed for the full monthly fold while `stdtrit` was evaluated independently for every Sobol uniform at every origin.
+
+Implemented numerical-only acceleration:
+- A fold-specific cubic spline approximates `t_ppf` in normal-score coordinates on u ∈ [0.001, 0.999], using 4,097 z-grid nodes.
+- Outside that central interval, exact `scipy.special.stdtrit` is used. No tail extrapolation.
+- Each table is validated against exact SciPy on 4,097 deterministic probabilities; max absolute quantile error must be <=1e-9 or execution fails explicitly.
+- Tables are cached by pooled `nu` within each worker process.
+- Forecast records include transform backend, validation error and exact-tail fallback count.
+- Student-t fit now computes the padded squared-return matrix once outside the SLSQP objective rather than recomputing it on every objective evaluation.
+- Parent fold preparation now records initial-variance, Gaussian-fit, Student-t-fit and total elapsed seconds. Fold metadata exposes this separately from worker timings.
+
+Protocol v3 documents the numerical transform revision. README stale 500,000-path execution statements were corrected to the active v2 40,960-path Sobol contract.
+
+**Evidence status:** code and documentation committed; assistant did not run repository tests, readiness or full OOS. A local isolated microbenchmark on this environment showed the central spline transform faster than calling exact `stdtrit` for every draw, but this is not a user-machine benchmark and does not establish end-to-end runtime. The one-hour target remains unverified. Analytic-gradient changes, fit pipelining, C++ and other secondary optimizations are deferred until parent/worker timing data identifies their value.

@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import hashlib
+from functools import lru_cache
 from typing import Iterable
 
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
-from scipy.special import gammaln, stdtrit
+from scipy.interpolate import CubicSpline
+from scipy.special import gammaln, ndtr, ndtri, stdtrit
 from scipy.signal import lfilter
 
 from scripts.global_macro_research.stage3_c4_baselines import (
@@ -28,6 +30,62 @@ from scripts.global_macro_research.volatility.h3b import (
 NU_MIN = 2.05
 NU_MAX = 200.0
 MIN_TRAIN_RETURNS = 100
+
+# Approximate only the central interval; exact stdtrit handles both tails.
+STUDENT_T_PPF_U_MIN = 1e-3
+STUDENT_T_PPF_GRID_SIZE = 4_097
+STUDENT_T_PPF_MAX_ABS_ERROR = 1e-9
+STUDENT_T_PPF_VALIDATION_POINTS = 4_097
+STUDENT_T_PPF_BACKEND = "CUBIC_SPLINE_NORMAL_SCORE_WITH_EXACT_TAILS"
+
+@lru_cache(maxsize=8)
+def _student_t_ppf_table(nu: float):
+    """Build and validate a fold-specific t-quantile spline in normal-score space."""
+    nu = float(nu)
+    if not np.isfinite(nu) or not NU_MIN <= nu <= NU_MAX:
+        raise ValueError(f"Student-t nu must be within [{NU_MIN}, {NU_MAX}]")
+    z_min = float(ndtri(STUDENT_T_PPF_U_MIN))
+    z_max = float(ndtri(1.0 - STUDENT_T_PPF_U_MIN))
+    z_grid = np.linspace(z_min, z_max, STUDENT_T_PPF_GRID_SIZE, dtype=float)
+    u_grid = ndtr(z_grid)
+    t_grid = stdtrit(nu, u_grid)
+    coefficients = np.asarray(CubicSpline(z_grid, t_grid).c, dtype=float)
+    step = float(z_grid[1] - z_grid[0])
+    u_probe = np.linspace(STUDENT_T_PPF_U_MIN, 1.0 - STUDENT_T_PPF_U_MIN, STUDENT_T_PPF_VALIDATION_POINTS)
+    z_probe = ndtri(u_probe)
+    interval = np.floor((z_probe - z_min) / step).astype(np.int64)
+    interval = np.clip(interval, 0, STUDENT_T_PPF_GRID_SIZE - 2)
+    dx = z_probe - (z_min + interval * step)
+    approx = ((coefficients[0, interval] * dx + coefficients[1, interval]) * dx + coefficients[2, interval]) * dx + coefficients[3, interval]
+    exact = stdtrit(nu, u_probe)
+    max_abs_error = float(np.max(np.abs(approx - exact)))
+    if not np.isfinite(max_abs_error) or max_abs_error > STUDENT_T_PPF_MAX_ABS_ERROR:
+        raise RuntimeError(f"Student-t inverse-CDF spline failed validation: max_abs_error={max_abs_error:.3e}")
+    return z_min, step, coefficients, max_abs_error
+
+def _standardized_student_t_shocks(uniforms: np.ndarray, nu: float) -> tuple[np.ndarray, dict]:
+    """Fast standardized t shocks; exact scipy inverse CDF is retained in both tails."""
+    values = np.clip(np.asarray(uniforms, dtype=float), np.finfo(float).eps, 1.0 - np.finfo(float).eps)
+    flat = values.reshape(-1)
+    central = (flat >= STUDENT_T_PPF_U_MIN) & (flat <= 1.0 - STUDENT_T_PPF_U_MIN)
+    quantiles = np.empty_like(flat)
+    z_min, step, coefficients, max_abs_error = _student_t_ppf_table(float(nu))
+    if np.any(central):
+        z = ndtri(flat[central])
+        interval = np.floor((z - z_min) / step).astype(np.int64)
+        interval = np.clip(interval, 0, STUDENT_T_PPF_GRID_SIZE - 2)
+        dx = z - (z_min + interval * step)
+        quantiles[central] = ((coefficients[0, interval] * dx + coefficients[1, interval]) * dx + coefficients[2, interval]) * dx + coefficients[3, interval]
+    tail = ~central
+    if np.any(tail):
+        quantiles[tail] = stdtrit(float(nu), flat[tail])
+    standardized = quantiles.reshape(values.shape) * np.sqrt((float(nu) - 2.0) / float(nu))
+    return standardized, {
+        "backend": STUDENT_T_PPF_BACKEND,
+        "max_abs_error": max_abs_error,
+        "exact_tail_fallback_count": int(np.count_nonzero(tail))
+    }
+
 
 
 def _standardized_student_t_logpdf(z: np.ndarray, nu: float) -> np.ndarray:
@@ -54,6 +112,7 @@ def _student_t_nll(
     beta: float,
     nu: float,
     initial_variance: float,
+    squared_returns: np.ndarray | None = None,
 ) -> float:
     """Equal-weighted mean Student-t negative log likelihood across active assets."""
     if (
@@ -62,7 +121,7 @@ def _student_t_nll(
     ):
         return 1e15
 
-    squared = np.square(returns_matrix)
+    squared = np.square(returns_matrix) if squared_returns is None else squared_returns
     innovations = np.empty_like(returns_matrix)
     innovations[:, 0] = initial_variance
     if returns_matrix.shape[1] > 1:
@@ -144,12 +203,13 @@ def fit_student_t_garch_fold(
         valid_matrix[row_index, :len(segment)] = True
     asset_codes = np.asarray(segment_assets, dtype=int)
     scale = initial_variance
+    squared_returns = np.square(returns_matrix)
 
     def objective(parameters: np.ndarray) -> float:
         omega, alpha, beta, nu = map(float, parameters)
         return _student_t_nll(
             returns_matrix, valid_matrix, asset_codes,
-            omega, alpha, beta, nu, initial_variance,
+            omega, alpha, beta, nu, initial_variance, squared_returns,
         )
 
     x0 = np.asarray([max(scale * 0.05, 1e-12), 0.05, 0.90, 8.0])
@@ -287,12 +347,14 @@ def student_t_garch_path_forecasts(
     batch_var = {h: [] for h in requested}
     batch_es = {h: [] for h in requested}
     path_offset = 0
-    t_scale = np.sqrt((nu - 2.0) / nu)
+    transform_tail_fallback_count = 0
+    transform_max_abs_error = np.nan
     uniform_batches = _sobol_uniform_batches(seed, max_horizon, batch_size, n_batches)
 
     for uniforms in uniform_batches:
-        clipped = np.clip(uniforms, np.finfo(float).eps, 1.0 - np.finfo(float).eps)
-        shocks = stdtrit(nu, clipped) * t_scale
+        shocks, transform_diagnostics = _standardized_student_t_shocks(uniforms, nu)
+        transform_max_abs_error = transform_diagnostics["max_abs_error"]
+        transform_tail_fallback_count += transform_diagnostics["exact_tail_fallback_count"]
         batch_sums = _garch_path_sums(
             shocks, next_variance, omega, alpha_g, beta, requested
         )
@@ -325,6 +387,9 @@ def student_t_garch_path_forecasts(
             "mc_paths": int(n_paths),
             "mc_batches": int(n_batches),
             "mc_method": "RANDOMIZED_SCRAMBLED_SOBOL",
+            "innovation_transform_backend": STUDENT_T_PPF_BACKEND,
+            "innovation_transform_max_abs_error": float(transform_max_abs_error),
+            "innovation_transform_exact_tail_fallback_count": int(transform_tail_fallback_count),
             "mc_tail_paths": int(len(tail)),
             "initial_forecast_variance": float(next_variance),
             "nu": nu,

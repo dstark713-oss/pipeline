@@ -524,7 +524,7 @@ Run C4.0 and C4.1 focused tests together:
 
 The EWMA adapter calls the existing H3-B _ewma_forecast and maps its H5/H20 variance forecast to Gaussian lower-tail VaR/ES. The Gaussian GARCH adapter fits through the existing pooled H3-B _fit_pooled_garch on expanding raw-return history and simulates conditional Gaussian GARCH paths to obtain cumulative H5/H20 VaR/ES. Failed GARCH fits remain failed; there is no EWMA fallback.
 
-Final C4.4 simulation contract: 500,000 paths / 20 batches × 25,000 / base seed 29, deterministic per instrument and decision origin. Batch standard errors are numerical Monte Carlo diagnostics, not statistical confidence intervals. The C4.4 runner enforces VaR MC SE <=1% and ES MC SE <=2% of the causal EWMA H-horizon scale; failed precision is INSUFFICIENT_MC_PRECISION with no path increase or rerun. No OOS scoring or experiment is implemented in C4.1.
+Final C4.4 simulation contract: 40,960 paths / 20 independent scrambled Sobol replicates × 2,048 / base seed 29, deterministic per instrument and decision origin. Batch standard errors are numerical Monte Carlo diagnostics, not statistical confidence intervals. The C4.4 runner enforces VaR MC SE <=1% and ES MC SE <=2% of the causal EWMA H-horizon scale; failed precision is INSUFFICIENT_MC_PRECISION with no path increase or rerun. No OOS scoring or experiment is implemented in C4.1.
 
 
 ## Stage 3 / C4.2 — pooled Student-t GARCH
@@ -605,8 +605,15 @@ The readiness command must report PASS before the full OOS command is considered
 
     python -m scripts.global_macro_research.stage3_c4_experiment --execute-oos
 
-The full command uses 500,000 paths per origin for both GARCH families, 20 batches, maximum five worker processes and one numerical-library thread per process. It may be computationally expensive. Do not execute it until the focused tests and readiness checks have passed and the owner has reviewed the runner.
+The full command uses 40,960 paths per origin for both GARCH families, 20 independent scrambled Sobol replicates, maximum five worker processes and one numerical-library thread per process. It may be computationally expensive. Do not execute it until the focused tests and readiness checks have passed and the owner has reviewed the runner.
 
 Local outputs are written under `data/gm_dataset/stage3_c4_4/`: OOS forecasts, all five model metrics, paired comparisons, VaR calibration, local verdicts, POT diagnostics, GARCH Monte Carlo diagnostics, fold metadata and one canonical module snapshot per decision date. Human-readable report: `docs/research/global_macro_trading/reports/stage3_c4_4_oos_report.md`.
 
 **Execution status at commit:** code and tests committed; assistant has not run local tests, readiness checks, SQLite processing, real fold fits, 500K-path simulation, OOS scoring or bootstrap. No OOS verdict and no Selector promotion.
+
+
+### C4.4 Student-t inverse-CDF numerical implementation v3
+
+The Student-t model continues to use the standardized Student-t inverse CDF on the same scrambled Sobol uniforms. To avoid recomputing the same pooled-fold transform for every origin, the implementation now uses a fold-specific cubic spline in normal-score space on the central probability interval [0.001, 0.999]. The two outer tails use exact `scipy.special.stdtrit`; no tail extrapolation is performed. Each worker-process table is validated against exact SciPy values on a deterministic dense probe grid, with maximum absolute quantile error <=1e-9. The selected transform backend and observed validation error are recorded in run metadata and each Student-t forecast.
+
+This changes only the numerical implementation of the inverse CDF. The pooled nu, standardized Student-t distribution, uniforms, seeds, 40,960 paths, 20 independent scrambles, GARCH recursion, MC precision gates and all OOS inference rules remain unchanged. See `stage3_c4_4_frozen_oos_protocol_v3.md`.

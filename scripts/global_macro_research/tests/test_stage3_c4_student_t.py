@@ -11,6 +11,9 @@ from scripts.global_macro_research.stage3_c4_baselines import _sobol_uniform_bat
 from scripts.global_macro_research.stage3_c4_student_t import (
     _filter_variance_matrix,
     _standardized_student_t_logpdf,
+    _standardized_student_t_shocks,
+    STUDENT_T_PPF_MAX_ABS_ERROR,
+    STUDENT_T_PPF_U_MIN,
     fit_student_t_garch_fold,
     student_t_garch_path_forecasts,
 )
@@ -54,6 +57,22 @@ class Stage3C4StudentTGarchTests(unittest.TestCase):
             expected = _garch_filter(values, omega, alpha, beta, initial)
             np.testing.assert_allclose(actual[i, :len(values)], expected, rtol=1e-13, atol=1e-15)
 
+    def test_student_t_ppf_spline_matches_exact_scipy_and_uses_exact_tails(self):
+        for nu in (2.05, 2.2, 3.0, 8.0, 40.0, 150.0, 200.0):
+            uniforms = np.concatenate([
+                np.asarray([np.finfo(float).eps, 1e-6, 1e-4, STUDENT_T_PPF_U_MIN,
+                            0.01, 0.05, 0.5, 0.95, 0.99,
+                            1.0 - STUDENT_T_PPF_U_MIN, 1.0 - 1e-4,
+                            1.0 - 1e-6, 1.0 - np.finfo(float).eps]),
+                np.linspace(STUDENT_T_PPF_U_MIN, 1.0 - STUDENT_T_PPF_U_MIN, 20_001),
+            ])
+            actual, diagnostics = _standardized_student_t_shocks(uniforms, nu)
+            clipped = np.clip(uniforms, np.finfo(float).eps, 1.0 - np.finfo(float).eps)
+            expected = stdtrit(nu, clipped) * np.sqrt((nu - 2.0) / nu)
+            np.testing.assert_allclose(actual, expected, rtol=0.0, atol=STUDENT_T_PPF_MAX_ABS_ERROR)
+            self.assertLessEqual(diagnostics["max_abs_error"], STUDENT_T_PPF_MAX_ABS_ERROR)
+            expected_tail_count = int(np.count_nonzero((clipped < STUDENT_T_PPF_U_MIN) | (clipped > 1.0 - STUDENT_T_PPF_U_MIN)))
+            self.assertEqual(diagnostics["exact_tail_fallback_count"], expected_tail_count)
     def test_student_t_path_quantile_matches_one_step_theory(self):
         nu = 5.0
         variance = 0.0004
@@ -90,8 +109,8 @@ class Stage3C4StudentTGarchTests(unittest.TestCase):
             batch_es.append(float(np.mean(values[values <= q])))
         expected_var_se = float(np.std(batch_var, ddof=1) / np.sqrt(20))
         expected_es_se = float(np.std(batch_es, ddof=1) / np.sqrt(20))
-        self.assertAlmostEqual(result["mc_se_var"], expected_var_se, places=14)
-        self.assertAlmostEqual(result["mc_se_es"], expected_es_se, places=14)
+        self.assertAlmostEqual(result["mc_se_var"], expected_var_se, delta=1e-10)
+        self.assertAlmostEqual(result["mc_se_es"], expected_es_se, delta=1e-10)
 
     def test_student_t_paths_are_reproducible_and_propagate_fit_failure(self):
         params = {
