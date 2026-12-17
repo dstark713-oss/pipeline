@@ -36,11 +36,11 @@ A failed pooled GARCH fit produces a failed/missing GARCH forecast status. It is
 
 ## Initial simulation controls
 
-Adapter defaults are 100,000 paths, 20 equal batches, seed 29. Each origin's stream is deterministically keyed by the base seed, instrument ID and decision date. The same simulated path generates H5 and H20 outcomes.
+The initial adapter used 100,000 paths, 20 equal batches, seed 29. This provisional default was superseded by the owner-approved C4.4 contract: 500,000 paths per origin, 20 batches × 25,000, base seed 29. Each origin's stream is deterministically keyed by the base seed, instrument ID and decision date. The same simulated path generates H5 and H20 outcomes.
 
 Batch-to-batch standard errors for VaR and ES are reported as Monte Carlo numerical-error diagnostics. They are not statistical confidence intervals for the true conditional quantile/ES.
 
-These defaults are implementation starting values, **not yet the frozen C4.4 OOS simulation contract**. Before OOS, path count and acceptable numerical-error tolerance must be checked on synthetic cases and training-only origins, then frozen in the pre-experiment note. No OOS result may be used to adjust them.
+The frozen C4.4 runner enforces the 500,000-path contract and the owner-approved MC precision tolerances (VaR SE <=1%, ES SE <=2% of causal EWMA H-scale). Failed precision becomes INSUFFICIENT_MC_PRECISION; no path increase or rerun is permitted. The lower path-count arguments remain only for small synthetic unit tests.
 
 ## Files
 
