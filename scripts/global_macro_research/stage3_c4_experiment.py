@@ -241,7 +241,63 @@ def build_oos_forecasts(
     }
 
 
-def render_report(result: dict[str, Any], run_metadata: dict[str, Any]) -> str:
+def build_diagnostic_frames(forecasts: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Summarize POT fit provenance and fixed-path GARCH Monte Carlo diagnostics."""
+    pot = forecasts.loc[forecasts["model"].eq("POT_GPD")].copy()
+    pot_rows: list[dict] = []
+    for (iid, horizon), group in pot.groupby(["instrument_id", "horizon"], sort=False):
+        valid = group.loc[group["status"].eq("OK")]
+        row = {
+            "instrument_id": iid,
+            "horizon": int(horizon),
+            "n_forecast_origins": int(len(group)),
+            "n_valid_pot_forecasts": int(len(valid)),
+            "n_fit_status_ok": int(group["status"].eq("OK").sum()),
+        }
+        for column in ("n_train", "n_exceedances", "threshold_u", "p_u", "xi", "beta"):
+            values = pd.to_numeric(valid[column], errors="coerce").dropna() if column in valid else pd.Series(dtype=float)
+            row[f"median_{column}"] = float(values.median()) if len(values) else np.nan
+        row["infinite_es_count"] = int(valid.get("es_status", pd.Series(dtype=object)).eq("INFINITE_ES").sum())
+        row["other_es_unavailable_count"] = int(valid.get("es_status", pd.Series(dtype=object)).isin(["ES_NUMERICALLY_INVALID", "UNAVAILABLE"]).sum())
+        pot_rows.append(row)
+
+    garch = forecasts.loc[
+        forecasts["model"].isin(["GAUSSIAN_GARCH_1_1", "STUDENT_T_GARCH_1_1"])
+    ].copy()
+    mc_rows: list[dict] = []
+    for (iid, horizon, model), group in garch.groupby(
+        ["instrument_id", "horizon", "model"], sort=False
+    ):
+        attempted = group.loc[pd.to_numeric(group.get("mc_paths"), errors="coerce").notna()].copy()
+        attempted["relative_mc_se_var"] = (
+            pd.to_numeric(attempted["mc_se_var"], errors="coerce")
+            / pd.to_numeric(attempted["mc_reference_ewma_scale"], errors="coerce")
+        )
+        attempted["relative_mc_se_es"] = (
+            pd.to_numeric(attempted["mc_se_es"], errors="coerce")
+            / pd.to_numeric(attempted["mc_reference_ewma_scale"], errors="coerce")
+        )
+        mc_rows.append({
+            "instrument_id": iid,
+            "horizon": int(horizon),
+            "model": model,
+            "n_forecast_origins": int(len(group)),
+            "n_mc_attempted": int(len(attempted)),
+            "n_precision_pass": int(attempted.get("mc_precision_pass", pd.Series(dtype=bool)).fillna(False).sum()),
+            "n_precision_fail": int((~attempted.get("mc_precision_pass", pd.Series(False, index=attempted.index)).fillna(False)).sum()),
+            "median_relative_mc_se_var": float(attempted["relative_mc_se_var"].median()) if len(attempted) else np.nan,
+            "median_relative_mc_se_es": float(attempted["relative_mc_se_es"].median()) if len(attempted) else np.nan,
+        })
+    return pd.DataFrame(pot_rows), pd.DataFrame(mc_rows)
+
+
+def render_report(
+    result: dict[str, Any],
+    run_metadata: dict[str, Any],
+    forecasts: pd.DataFrame,
+    pot_diagnostics: pd.DataFrame,
+    mc_diagnostics: pd.DataFrame,
+) -> str:
     comparisons = result["comparisons"]
     calibration = result["calibration"]
     verdicts = result["verdicts"]
@@ -280,6 +336,49 @@ def render_report(result: dict[str, Any], run_metadata: dict[str, Any]) -> str:
             f"{'PASS' if row.both_baselines_passed else 'FAIL'} | "
             f"{'PASS' if row.support_ok else 'INSUFFICIENT'} | "
             f"{row.calibration_holm_p:.5g} | {'YES' if row.underestimation_confirmed else 'NO'} |"
+        )
+    lines += [
+        "",
+        "## All five model-level OOS metrics",
+        "",
+        "| Instrument | H | Model | Coverage | Mean pinball | Mean FZ0 | Breaches | Clusters |",
+        "|---|---:|---|---:|---:|---:|---:|---:|",
+    ]
+    for row in model_metrics.itertuples(index=False):
+        pinball = "—" if not np.isfinite(row.mean_pinball) else f"{row.mean_pinball:.7g}"
+        fz0 = "—" if not np.isfinite(row.mean_fz0) else f"{row.mean_fz0:.7g}"
+        lines.append(
+            f"| {row.instrument_id} | H{row.horizon} | {row.model} | {row.coverage:.1%} | "
+            f"{pinball} | {fz0} | {row.n_breaches} | {row.breach_clusters} |"
+        )
+    lines += [
+        "",
+        "## POT-GPD fit diagnostics",
+        "",
+        "| Instrument | H | Valid forecasts | Median train N | Median exceedances | Median u | Median p_u | Median xi | Median beta | Infinite ES |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for row in pot_diagnostics.itertuples(index=False):
+        def fmt(value):
+            return "—" if not np.isfinite(value) else f"{value:.5g}"
+        lines.append(
+            f"| {row.instrument_id} | H{row.horizon} | {row.n_valid_pot_forecasts} | "
+            f"{fmt(row.median_n_train)} | {fmt(row.median_n_exceedances)} | {fmt(row.median_threshold_u)} | "
+            f"{fmt(row.median_p_u)} | {fmt(row.median_xi)} | {fmt(row.median_beta)} | {row.infinite_es_count} |"
+        )
+    lines += [
+        "",
+        "## GARCH Monte Carlo precision diagnostics",
+        "",
+        "| Instrument | H | Model | MC attempted | Precision pass | Precision fail | Median VaR SE / EWMA scale | Median ES SE / EWMA scale |",
+        "|---|---:|---|---:|---:|---:|---:|---:|",
+    ]
+    for row in mc_diagnostics.itertuples(index=False):
+        var_se = "—" if not np.isfinite(row.median_relative_mc_se_var) else f"{row.median_relative_mc_se_var:.3%}"
+        es_se = "—" if not np.isfinite(row.median_relative_mc_se_es) else f"{row.median_relative_mc_se_es:.3%}"
+        lines.append(
+            f"| {row.instrument_id} | H{row.horizon} | {row.model} | {row.n_mc_attempted} | "
+            f"{row.n_precision_pass} | {row.n_precision_fail} | {var_se} | {es_se} |"
         )
     lines += [
         "",
@@ -334,12 +433,15 @@ def execute_oos(
 ) -> dict[str, Any]:
     forecasts, fold_metadata, auxiliary = build_oos_forecasts(processed_db, decision_panel_db)
     evaluation = evaluate_c4_oos(forecasts)
+    pot_diagnostics, mc_diagnostics = build_diagnostic_frames(forecasts)
     output_dir.mkdir(parents=True, exist_ok=True)
     forecasts.to_csv(output_dir / "oos_forecasts.csv", index=False)
     evaluation["model_metrics"].to_csv(output_dir / "model_metrics.csv", index=False)
     evaluation["comparisons"].to_csv(output_dir / "paired_comparisons.csv", index=False)
     evaluation["calibration"].to_csv(output_dir / "var_calibration.csv", index=False)
     evaluation["verdicts"].to_csv(output_dir / "model_verdicts.csv", index=False)
+    pot_diagnostics.to_csv(output_dir / "pot_diagnostics.csv", index=False)
+    mc_diagnostics.to_csv(output_dir / "garch_mc_diagnostics.csv", index=False)
     with (output_dir / "fold_metadata.json").open("w", encoding="utf-8") as handle:
         json.dump(_json_safe(fold_metadata), handle, ensure_ascii=False, indent=2)
     with (output_dir / "module_snapshots.jsonl").open("w", encoding="utf-8") as handle:
@@ -348,7 +450,10 @@ def execute_oos(
     with (output_dir / "run_metadata.json").open("w", encoding="utf-8") as handle:
         json.dump(_json_safe(auxiliary["run_metadata"]), handle, ensure_ascii=False, indent=2)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(render_report(evaluation, auxiliary["run_metadata"]), encoding="utf-8")
+    report_path.write_text(
+        render_report(evaluation, auxiliary["run_metadata"], forecasts, pot_diagnostics, mc_diagnostics),
+        encoding="utf-8",
+    )
     return {
         "status": "COMPLETED",
         "output_dir": str(output_dir),
