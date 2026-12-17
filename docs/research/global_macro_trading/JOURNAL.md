@@ -2255,3 +2255,20 @@ Implemented without changing the frozen statistical protocol:
 - Added regression coverage asserting that insufficient temporal support does not invoke bootstrap and fixed family sizes remain intact.
 
 No local tests, benchmark, SQLite processing or OOS run was executed by the assistant. User must run the full focused C4 suite and readiness command before `--execute-oos`.
+
+
+## C4.4 compute revision — randomized quasi-Monte Carlo, 2026-12-18
+
+The first live OOS attempt demonstrated an unacceptable runtime: approximately two hours had elapsed while the expanding folds had only reached 2005, implying roughly 5–6 hours for the forecast layer alone. This is not operationally acceptable for a single component of the eventual research/Selector/Sizer pipeline.
+
+Owner decision: prioritize an approximately one-hour end-to-end ceiling. Preserve the statistical model families, own-history features, PIT/purge rules, monthly expanding folds, H5/H20 targets, fixed comparison/calibration families, bootstrap settings, Holm correction, practical-effect gates and verdict rules. First reduce simulation cost using a more sample-efficient numerical method rather than changing inferential strictness.
+
+Implemented compute-contract revision:
+- Replace 500,000 ordinary pseudo-random paths/origin with 40,960 randomized quasi-Monte Carlo paths/origin.
+- Exactly 20 independent scrambled Sobol replicates × 2,048 paths per replicate; 20-dimensional points cover the H20 path and also generate H5 from the same path.
+- Gaussian and Student-t GARCH share the same Sobol uniforms at each origin, transformed through the respective inverse CDFs.
+- Replicate-based numerical SE remains subject to the original VaR <=1% and ES <=2% causal EWMA H-scale precision gates.
+- Precision failures remain `INSUFFICIENT_MC_PRECISION`; no adaptive increase, retry or selective rerun.
+- Production readiness now validates 40,960 / 20 / 2,048 and protocol v2.
+
+This is an explicit numerical-method and simulation-budget change. It is not yet empirically validated on the user's machine. The intended 12.2× path-count reduction is not a measured runtime speedup, and no claim is made that the one-hour ceiling has been achieved. Full test suite and a complete OOS run must validate implementation, precision-gate pass rates and actual elapsed time before this becomes an accepted runtime baseline. Previous 500,000-path v1 design remains historical and is superseded for C4.4 execution only.
