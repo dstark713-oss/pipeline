@@ -417,11 +417,24 @@ def evaluate_c4_oos(
                         "target_return": "target_challenger",
                     })
                     paired = left.merge(right, on="decision_date", how="inner", validate="one_to_one")
-                    paired = paired.loc[
+                    both_targets_finite = (
                         np.isfinite(paired["target_baseline"])
                         & np.isfinite(paired["target_challenger"])
-                        & np.isclose(paired["target_baseline"], paired["target_challenger"], rtol=0.0, atol=1e-12)
-                    ].sort_values("decision_date")
+                    )
+                    if (
+                        both_targets_finite.any()
+                        and not np.isclose(
+                            paired.loc[both_targets_finite, "target_baseline"],
+                            paired.loc[both_targets_finite, "target_challenger"],
+                            rtol=0.0,
+                            atol=1e-12,
+                        ).all()
+                    ):
+                        raise ValueError(
+                            f"mismatched realized targets in paired comparison: {iid} H{horizon} "
+                            f"{challenger} vs {baseline}"
+                        )
+                    paired = paired.loc[both_targets_finite].sort_values("decision_date")
                     if len(paired):
                         loss_base = pinball_loss(
                             -paired["target_baseline"].to_numpy(float),
