@@ -2191,3 +2191,31 @@ Execution: assistant inspected GitHub code and fixture but did not run Python te
 Frozen document: `designs/stage3_c4_4_frozen_oos_protocol.md`. Коммит спецификации: `0dffae64c6776432806b12d4fb520755300a4499`.
 
 **Текущий статус:** C4.0 Data Gate PASS; C4.1/C4.2/C4.3 accepted after user-reported tests PASS; C4.4 protocol FROZEN / OWNER APPROVED; implementation/readiness work next. No OOS run, model verdict or Selector promotion.
+
+
+## 2026-12-17 — C4.4 evaluation engine and OOS runner committed
+
+Пользователь подтвердил C4.4 frozen design и фиксированные 500,000 Monte Carlo paths/origin. Реализован программный контур, не запускающий OOS автоматически.
+
+Код:
+- `scripts/global_macro_research/stage3_c4_evaluation.py`: positive-loss pinball VaR score, FZ0 VaR/ES score, paired moving-block bootstrap (40 calendar days, 9,999, seed 29, no circular wrap), Holm adjustment, fixed 120 comparison family, fixed 60 calibration family, coverage, matched-date support, VaR breaches/clusters and local model verdicts.
+- `scripts/global_macro_research/stage3_c4_experiment.py`: deterministic readiness checks, monthly expanding OOS runner, current C4.0 Data Gate recheck, train-only C4 panel/features, shared GARCH fits once per fold, max-five worker orchestration, realized-target attachment, canonical module snapshots and output/report assembly.
+- `scripts/global_macro_research/stage3_c4_module.py`: extracted MC precision gate; Gaussian/Student-t GARCH forecasts that fail the fixed precision or path-count checks become `INSUFFICIENT_MC_PRECISION`, without retry.
+- `scripts/global_macro_research/stage3_c4_baselines.py`: default Monte Carlo path count changed from 100,000 to 500,000; 20 batches and seed 29 remain fixed. Student-t adapter imports the same constants.
+- Tests: `test_stage3_c4_evaluation.py`, `test_stage3_c4_experiment.py`, updated `test_stage3_c4_module.py`.
+
+Important implementation details:
+- Comparison support requires >=80% individual and matched-pair forecast coverage, >=30 realized VaR breaches for both models on matched dates, >=30 non-overlapping 40-calendar-day temporal blocks, and an estimable paired bootstrap.
+- POT-specific SURVIVED additionally requires >=20 OOS exceedance clusters.
+- Holm families remain exactly 120 comparisons and 60 calibration checks; unavailable tests stay in their family with p=1.
+- The production runner passes 500,000 paths/origin, exactly 20 × 25,000, seed 29; it checks both GARCH families against MC SE tolerances (VaR <=1%, ES <=2% of causal EWMA H-scale). No adaptive increase or rerun.
+- Default runner invocation performs readiness checks only and does not load SQLite or execute OOS. Full OOS requires explicit `--execute-oos`; before that, current C4.0 Data Gate must return PASS.
+
+Documentation:
+- `scripts/global_macro_research/README.md`
+- `docs/research/global_macro_trading/reports/stage3_c4_4_implementation.md`
+- `llm_memory/research_agent/CURRENT_STATE.md`
+- `docs/research/global_macro_trading/WORKFLOW.md`
+- `docs/research/global_macro_trading/README.md`
+
+**Execution status:** implementation and tests are committed. Assistant has not run local tests, readiness checks, SQLite processing, real fold fits, 500K path simulation, OOS scoring or bootstrap. User-run focused C4 suite and readiness PASS are the next gate. No OOS verdict and no Selector promotion.
