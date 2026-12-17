@@ -456,6 +456,7 @@ def evaluate_c4_oos(
                     support_ok = (
                         base_metric["coverage"] >= MIN_FORECAST_COVERAGE
                         and challenger_metric["coverage"] >= MIN_FORECAST_COVERAGE
+                        and base_metric["n_breaches"] >= MIN_OOS_EXCEEDANCES
                         and challenger_metric["n_breaches"] >= MIN_OOS_EXCEEDANCES
                         and temporal_blocks >= MIN_NONOVERLAPPING_BLOCKS
                         and boot.status == "OK"
