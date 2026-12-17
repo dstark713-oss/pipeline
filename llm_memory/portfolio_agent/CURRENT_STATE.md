@@ -536,3 +536,24 @@ Portfolio Agent must use `PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md` as a reusable sour
 8. **Mandate balance clarified.** The 17.12 result demonstrates strong downside protection relative to SBMX on a sharply negative equity-benchmark day, while the portfolio still missed SBMM and therefore the max-benchmark Reward. Four exact daily Rewards (14–17.12) are -0.78, -0.03, -0.36, -0.07 pp respectively. This short sample is a diagnostic, not proof of structural failure or a reason by itself to raise risk. Do not sum daily Reward gaps and label the result cumulative total return.
 
 **Decision:** no allocation change authorized by this audit. Owner-approved allocation remains SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; other cash equities/SBLB 0%; futures 0%. NVTK factor classification and marginal contribution, portfolio sleeve counterfactuals, and futures framework are explicit follow-up research items.
+
+
+## Owner confirmation — HOLD / allocation reaffirmed as executed (2026-12-17)
+
+После рассмотрения независимого аудита Qwen PM принял решение **HOLD без изменений**. Владелец подтвердил, что портфель сегодня не трогает; текущая allocation подтверждена как фактически исполненное состояние на 2026-12-17:
+
+| Инструмент | Фактически исполненный вес |
+|---|---:|
+| SBER | 3.5% |
+| TATN | 2.5% |
+| YDEX | 2.0% |
+| SBMM | 92.0% |
+| Прочие cash equities / SBLB | 0.0% |
+| Futures | 0.0% |
+| **Итого** | **100.0%** |
+
+Новых BUY / ADD / REDUCE / SELL и новых futures позиций нет. Это подтверждение неизменности уже исполненной allocation, а не новая заявка или ожидающее исполнения предложение.
+
+Основание: аудит выявил фактическую ошибку в классификации NVTK и ошибку идентификации SIBN, а также важные направления дальнейшего анализа (контрфактическая оценка equity sleeve, de-anchoring current holdings, отдельная framework для futures). Однако ни один из этих пунктов пока не предоставляет достаточного количественного основания для изменения весов сегодня. Исправления и исследования не должны автоматически менять allocation.
+
+Открытые задачи сохраняются: (1) факторная модель NVTK как отдельного gas/LNG/export-energy фактора; (2) сравнение equity sleeve 8/10/12/15% по доходности, Reward и downside risk; (3) контрфактический тест текущих holdings против полного eligible universe; (4) отдельный derivatives risk framework до рассмотрения любых futures.
