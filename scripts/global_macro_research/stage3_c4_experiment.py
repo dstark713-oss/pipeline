@@ -434,8 +434,8 @@ def render_report(
         "",
         "## Calibration and tail support",
         "",
-        "| Instrument | H | Challenger | Coverage | Breaches | Breach rate | Clusters | 40d blocks | Calibration Holm p |",
-        "|---|---:|---|---:|---:|---:|---:|---:|---:|",
+        "| Instrument | H | Challenger | Coverage | Breaches | Breach rate | 95% CI | Clusters | 40d blocks | Calibration Holm p |",
+        "|---|---:|---|---:|---:|---:|---|---:|---:|---:|",
     ]
     model_index = model_metrics.set_index(["instrument_id", "horizon", "model"])
     for row in calibration.itertuples(index=False):
@@ -443,6 +443,7 @@ def render_report(
         lines.append(
             f"| {row.instrument_id} | H{row.horizon} | {row.model} | {metric['coverage']:.1%} | "
             f"{row.n_breaches} | {'—' if not np.isfinite(row.breach_rate) else f'{row.breach_rate:.2%}'} | "
+            f"{'—' if not np.isfinite(row.ci_lower) else f'[{row.ci_lower:.2%}, {row.ci_upper:.2%}]'} | "
             f"{metric['breach_clusters']} | {metric['nonoverlapping_40d_blocks']} | {row.p_holm:.5g} |"
         )
     lines += [
