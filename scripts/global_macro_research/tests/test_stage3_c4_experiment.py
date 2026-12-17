@@ -1,0 +1,61 @@
+from __future__ import annotations
+
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from scripts.global_macro_research.stage3_c4_experiment import (
+    FIXED_BATCHES,
+    FIXED_PATHS,
+    FIXED_SEED,
+    FIXED_WORKERS,
+    _attach_realized_targets,
+    run_readiness_checks,
+)
+from scripts.global_macro_research.stage3_c4_common import ASSET_IDS
+
+
+class Stage3C4ExperimentReadinessTests(unittest.TestCase):
+    def test_readiness_checks_pass_without_loading_market_data(self):
+        result = run_readiness_checks()
+        self.assertEqual(result["status"], "PASS")
+        self.assertTrue(all(result["checks"].values()))
+        self.assertEqual(result["simulation"]["paths_per_origin"], 500_000)
+        self.assertEqual(result["simulation"]["batches"], 20)
+        self.assertEqual(result["simulation"]["paths_per_batch"], 25_000)
+        self.assertEqual(result["cpu"]["max_worker_processes"], 5)
+        self.assertEqual(result["families"]["paired_comparisons"], 120)
+        self.assertEqual(result["families"]["calibration_checks"], 60)
+
+    def test_runner_constants_are_frozen(self):
+        self.assertEqual(FIXED_PATHS, 500_000)
+        self.assertEqual(FIXED_BATCHES, 20)
+        self.assertEqual(FIXED_SEED, 29)
+        self.assertEqual(FIXED_WORKERS, 5)
+
+    def test_target_join_preserves_status_and_masks_unavailable_future_target(self):
+        date = pd.Timestamp("2024-01-03")
+        panel = pd.DataFrame([{
+            "decision_date": date,
+            "instrument_id": ASSET_IDS[0],
+            "target_return_h5": -0.02,
+            "target_status_h5": "OK",
+            "target_end_close_date_h5": date + pd.Timedelta(days=5),
+            "target_return_h20": np.nan,
+            "target_status_h20": "NO_FUTURE_HORIZON",
+            "target_end_close_date_h20": pd.NaT,
+        }])
+        rows = [
+            {"decision_date": date, "instrument_id": ASSET_IDS[0], "horizon": 5, "model": "EWMA_GAUSSIAN"},
+            {"decision_date": date, "instrument_id": ASSET_IDS[0], "horizon": 20, "model": "EWMA_GAUSSIAN"},
+        ]
+        enriched = _attach_realized_targets(rows, panel)
+        self.assertEqual(enriched[0]["target_return"], -0.02)
+        self.assertEqual(enriched[0]["target_status"], "OK")
+        self.assertTrue(np.isnan(enriched[1]["target_return"]))
+        self.assertEqual(enriched[1]["target_status"], "NO_FUTURE_HORIZON")
+
+
+if __name__ == "__main__":
+    unittest.main()
