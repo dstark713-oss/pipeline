@@ -22,7 +22,7 @@
 
 # Актуальное состояние портфельного мандата
 
-### Словесная оценка состояния — новый активный формат (срез 2026-12-16)
+### Словесная оценка состояния — актуальный срез 2026-12-17
 
 Числовые PM Grade/Sure из прежних циклов выведены из активного использования: это были субъективные оценки без статистической калибровки. Исторические значения не переводятся механически в слова и не переписываются задним числом. Текущая оценка ниже сформирована заново по фактическим основаниям.
 
@@ -32,29 +32,30 @@
 
 | Объект | Текущее состояние | Ожидание, короткий горизонт | Ожидание, длинный горизонт |
 |---|---|---|---|
-| Россия / локальный рынок | негативное | негативное, с риском кратких отскоков и высокой чувствительностью к решению ЦБ | умеренно негативное → нейтральное, только при устойчивом смягчении инфляции и ставок |
-| Глобальный рынок | умеренно негативное | умеренно негативное, хрупкое и чувствительное к ставкам/сырьевым шокам | нейтральное → умеренно позитивное при сохранении роста и отсутствии нового финансового/сырьевого шока |
+| Россия / локальный рынок | негативное | негативное, высокая чувствительность к решению ЦБ и инфляционным данным | умеренно негативное → нейтральное только при устойчивом снижении инфляции и ставок |
+| Глобальный рынок | умеренно негативное | умеренно негативное, повышенная волатильность из-за энергетического/геополитического шока | нейтральное, с потенциалом улучшения при нормализации поставок и сохранении роста |
 
-**Тикеры полного quant union (14/14)**
+**Тикеры актуального quant union (15/15)**
 
 | Тикер | Текущее состояние | Ожидание, короткий горизонт | Ожидание, длинный горизонт |
 |---|---|---|---|
-| TATN | нейтральное | умеренно негативное | умеренно позитивное |
-| SBER | умеренно позитивное | нейтральное | умеренно позитивное |
-| YDEX | умеренно позитивное | нейтральное | позитивное |
-| SIBN | нейтральное | негативное | нейтральное |
+| SIBN | нейтральное | умеренно позитивное | нейтральное |
+| FESH | нейтральное | нейтральное | нейтральное |
+| TATN | умеренно позитивное | умеренно позитивное | нейтральное → умеренно позитивное |
 | CNRU | нейтральное | умеренно негативное | нейтральное |
-| FLOT | нейтральное | умеренно негативное | нейтральное |
-| LKOH | нейтральное | умеренно негативное | нейтральное |
-| POSI | нейтральное | умеренно негативное | умеренно позитивное |
+| FLOT | нейтральное | нейтральное → умеренно позитивное | нейтральное |
 | DOMRF | умеренно негативное | негативное | нейтральное |
-| FESH | нейтральное | негативное | нейтральное |
+| POSI | нейтральное | умеренно негативное | умеренно позитивное |
+| LKOH | нейтральное | умеренно позитивное | нейтральное |
 | HEAD | нейтральное | умеренно негативное | нейтральное |
-| NVTK | нейтральное | умеренно негативное | умеренно позитивное |
-| ROSN | нейтральное | негативное | нейтральное |
+| SBER | умеренно позитивное | нейтральное → умеренно негативное | умеренно позитивное |
+| YDEX | умеренно позитивное | нейтральное | умеренно позитивное |
+| ROSN | нейтральное | умеренно позитивное | нейтральное |
 | MOEX | нейтральное | умеренно негативное | нейтральное |
+| NVTK | нейтральное | умеренно позитивное | умеренно позитивное |
+| PHOR | умеренно негативное | негативное | нейтральное → умеренно негативное |
 
-Это качественная baseline-оценка, основанная на текущем режиме, последней доступной фундаментальной информации и известных факторных/санкционных рисках. Отсутствие свежей valuation для полного union ограничивает долгосрочные оценки. Не трактовать таблицу как рейтинг ожидаемой доходности. В следующих циклах сравнивать новое текущее состояние с этим датированным срезом; ожидания проверять по maturity и фактическому состоянию. Allocation и все прочие правила не меняются.
+Словесные оценки являются PM-суждениями, а не выводом из quant rank. Quant rank описывает относительное положение в срезе и не доказывает абсолютный рост. Для SIBN/PHOR и части кандидатов valuation и полный актуальный фундаментальный срез отсутствуют; долгосрочные ожидания ограничены. Не трактовать таблицу как рейтинг ожидаемой доходности. Сравнивать следующие текущие состояния с этим датированным срезом, прогнозы проверять по maturity. Allocation и прочие правила не меняются.
 
 
 Последняя компиляция: 2026-12-16 после первого полного PM-цикла по новым правилам. Quant signal/data date: 2026-12-16. Это рабочий снимок, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
@@ -171,16 +172,15 @@ Trade-off: high reserve protects optionality and limits adverse-regime exposure,
 - Revisit candidate weights if quant ranks/status change materially, valuation becomes compelling, fundamentals deteriorate, or common-factor stress increases.
 
 
-## Режим и риск
+## Режим и риск — актуальный срез 2026-12-17
 
-Последняя согласованная оценка на 2026-12-11:
-- Глобальный режим: -1.
-- Российский локальный режим: -1.
-- Макро: стагнация, риск рецессии, инфляционная инерция, жёсткие денежные условия, геополитические и инфраструктурные риски.
-- Допустимая моделируемая MDD определяется динамически по инвестиционному режиму. Границы: −15% при абсолютном негативе и −30% при абсолютном позитиве. 15% не является фиксированным максимумом или постоянным target; PM обязан оценивать степень позитива/негатива режима и обосновывать выбранную точку внутри диапазона. Моделируемая MDD не гарантирует фактическую просадку.
-- В негативном локальном режиме новые покупки требуют сильного подтверждения. Относительная сила не означает положительную абсолютную доходность.
-
-Это последняя сохранённая оценка, а не текущая котировка. Обновлять только при появлении новой информации.
+- Россия: текущее состояние негативное; короткий горизонт негативный; длинный горизонт умеренно негативное → нейтральное при подтверждённом замедлении инфляции и смягчении ставок.
+- Глобальный режим: умеренно негативное состояние; короткий горизонт умеренно негативный и волатильный; длинный горизонт нейтральный при условии нормализации энергетических поставок.
+- Ноябрьская инфляция РФ ускорилась до 7,29% г/г с 6,87% в октябре; месячный рост цен 0,81%. Заседание ЦБ 18.12.2026: консенсус 29 из 30 опрошенных экономистов — сохранение 14%, при этом часть аналитиков ожидает жёсткую риторику.
+- Нефтяной шок поставок поддерживает экспортёров на коротком горизонте, но не отменяет риска слабого спроса и прогнозируемого профицита нефти в 2027 году.
+- Динамический target моделируемой MDD сохраняется на −18% как рабочая точка materially adverse, но не абсолютного негативного режима. Это PM risk-budget judgment, не измеренная фактическая MDD и не гарантия просадки.
+- Empirical layer: полноценный актуальный NAV/trade/fee ledger отсутствует. Scenario layer: нет подтверждённой свежей covariance/stress матрицы на текущие позиции. Tail bound: текущий equity sleeve 8% NAV; полный убыток этого sleeve дал бы около −8% NAV до дополнительных эффектов. Это не доказывает, что портфельная MDD ограничена этим уровнем.
+- Фьючерсная экспозиция — 0%; SIBN futures закрыт давно и не учитывается как текущая позиция.
 
 ## Allocation status — owner-accepted and executed
 
@@ -204,19 +204,112 @@ Trade-off: high reserve protects optionality and limits adverse-regime exposure,
 
 Следующий исторический baseline и proposal-раздел выше/ниже сохраняют состояние на момент принятия решения; если их формулировки расходятся с этим owner-accepted state, приоритет имеет текущая allocation здесь и в верхнем authoritative status block.
 
-## Последние количественные сигналы
+## Последние количественные сигналы — 2026-12-17
 
-RS/Ridge signal date **2026-12-16**, generated 17:44:07 UTC; data through 2026-12-16. Status HEALTHY: PIT TOP50 50/50 adjusted-close valid, 49 complete model candidates.
+RS/Ridge signal date **2026-12-17**, generated **2026-12-17T18:10:14.785122Z**, data through 2026-12-17. Overall status **HEALTHY**; PIT TOP50 50/50 valid adjusted-close; 49 complete model candidates.
 
-RS 240/60 TOP10: FESH #1, TATN #2, SIBN #3, CNRU #4, DOMRF #5, FLOT #6, LKOH #7, POSI #8, HEAD #9, SBER #10.
+**RS 240/60 TOP10:** 1 SIBN, 2 FESH, 3 TATN, 4 CNRU, 5 FLOT, 6 DOMRF, 7 POSI, 8 LKOH, 9 HEAD, 10 SBER.
 
-Ridge Target B/H20 TOP10: TATN #1, SBER #2, SIBN #3, YDEX #4, LKOH #5, POSI #6, NVTK #7, ROSN #8, MOEX #9, DOMRF #10.
+**Ridge Target B/H20 TOP10:** 1 TATN, 2 SIBN, 3 LKOH, 4 SBER, 5 YDEX, 6 ROSN, 7 MOEX, 8 NVTK, 9 POSI, 10 PHOR.
 
-Union = 14 unique names: TATN, SIBN, FESH, CNRU, FLOT, DOMRF, LKOH, POSI, HEAD, SBER, ROSN, MOEX, YDEX, NVTK. Ridge version ridge-b-h20-e57274e3848b; 150,660 training rows; period 2005-12-21 — 2026-11-23; last matured endpoint 2026-12-15; alpha 1000, 10 features.
+**Union — 15 unique names:** SIBN, FESH, TATN, CNRU, FLOT, DOMRF, POSI, LKOH, HEAD, SBER, YDEX, ROSN, MOEX, NVTK, PHOR.
 
-Historical OOS monitor HEALTHY; research evidence status COMPLETE; 2,434 paired dates. Last OOS bar 2026-11-11. Ridge-minus-RS lift: 63d +1.4635 pp (Ridge -4.9478%, RS -6.4113%); 126d +0.3968 pp (Ridge -3.2284%, RS -3.6252%); 252d +2.8173 pp (Ridge +1.1377%, RS -1.6796%). This is relative selector evidence; it does not guarantee positive absolute returns, especially at short windows. Portfolio Agent uses the tool's reported status and does not impose a separate pristine-holdout requirement.
+Ridge version **ridge-b-h20-a7325d150cda**; 150,709 training rows; training period 2005-12-21 — 2026-11-24; last matured label 2026-12-16; alpha 1000; 10 features. No look-ahead: only labels whose H20 endpoint is strictly earlier than signal date are eligible.
 
-RS and Ridge scores remain distinct ranks, not calibrated return forecasts.
+Historical OOS monitor: **HEALTHY / COMPLETE**, 2,434 paired dates; latest historical OOS bar 2026-11-11, 36 calendar days old. This is historical relative-selector evidence, not fresh absolute-return confirmation. Previously inspected final_lockbox is part of historical coverage and is not an untouched independent confirmation sample.
+
+**Изменения к 2026-12-16:** SIBN rose from RS #3/Ridge #3 to RS #1/Ridge #2; FESH RS #1→#2; TATN RS #2→#3 while retaining Ridge #1; LKOH Ridge #5→#3; SBER Ridge #2→#4; YDEX Ridge #4→#5; PHOR entered Ridge TOP10 and union; DOMRF left Ridge TOP10 but remains RS TOP10. Union expanded 14→15.
+
+RS/Ridge scores are distinct relative ranks, not calibrated return forecasts or position weights. Current HEALTHY status confirms technical signal generation only; it does not prove positive absolute returns or authorize a trade.
+
+## Full PM cycle — 2026-12-17 (triggered by quant change)
+
+### 1. Input / data-quality gate
+- Latest committed RS/Ridge report: signal/data date 2026-12-17; generated 18:10:14 UTC; overall HEALTHY.
+- PIT TOP50 50/50 valid adjusted-close; 49 complete candidates; RS and Ridge independently HEALTHY.
+- Historical OOS: HEALTHY/COMPLETE, 2,434 paired dates; last historical bar 2026-11-11 (36 calendar days old). Do not call this fresh OOS confirmation.
+- Current quant union expanded from 14 to 15 with PHOR; all 15 names reviewed.
+- No fresh comprehensive valuation package or verified current portfolio NAV/transaction/fee ledger available. Public quote-derived P&L is proxy only.
+
+### 2. Daily reflection & reward
+Public quote snapshot for 17.12 suggests SBER approximately −0.19% (source discrepancy to another quote), TATN +1.47%, YDEX +0.11%, SBMM +0.03%. Applying working weights 3.5/2.5/2.0/92.0 gives a rough portfolio price-return proxy around +0.05% to +0.06%, before distributions, costs and exact cutoff reconciliation.
+SBMX public quotes cluster around +0.14% to +0.18%, while SBMM is +0.03%. Indicative mandate Reward is therefore roughly −0.08 to −0.13 pp; fixed 50/50 SBMX/SBMM reference mix is around +0.09% to +0.11%, implying proxy underperformance around −0.03 to −0.05 pp. These are not certified actual NAV results. Keep the official daily Reward unfinalized until matched official closing/total-return series and the owner's actual portfolio return are reconciled.
+The 14–16 Dec owner-reported Rewards remain −0.78, −0.03 and −0.36 pp respectively. The 17 Dec proxy is directionally another lagging session, not a verified fourth exact Reward observation. Do not aggregate daily proxy values as cumulative performance.
+
+### 3. Cumulative reflection
+- Four sessions cannot establish a stable portfolio-skill conclusion. Three exact owner-reported observations already lagged the mandate hurdle; the current fourth is only a market-price proxy.
+- High cash reserve is doing what it was designed to do: reducing participation in equity moves. It also creates a structural risk of lagging SBMX during equity rebounds. This is the known trade-off, not by itself a reason to increase exposure.
+- The daily performance gap must be assessed over matched total-return windows, not by chasing the latest benchmark.
+
+### 4. Reasoning corrections
+- Quant ranks are relative cross-sectional evidence, not absolute directional states. Do not mechanically promote SIBN to bullish because it became RS #1 and Ridge #2.
+- PHOR's Ridge entry makes it quant-eligible for compilation, not automatically investable.
+- The fresh quant change is material, so the full cycle is triggered. This does not imply a mandatory allocation change.
+
+### 5. Market context
+- Russia remains **negative**; short horizon **negative**; long horizon **moderately negative → neutral** only if inflation and rates sustainably improve.
+- Global regime remains **moderately negative**; short horizon **moderately negative/volatile**; long horizon **neutral** conditional on normalization of energy supply risks.
+- Rosstat November CPI: 7.29% y/y versus 6.87% in October; monthly CPI +0.81%. Weekly inflation remained elevated in December. The 18 Dec CBR meeting consensus is overwhelmingly a 14% hold (29 of 30 economists in the Vedomosti poll), with some expectation of hawkish rhetoric.
+- Brent rose above $88 intraday on 17 Dec after tanker attacks and supply-disruption fears. This supports near-term oil pricing but is a geopolitical risk premium, not a clean demand-led growth signal. Weak demand and expected 2027 supply surplus remain counterarguments.
+- Local index data providers show inconsistent 17 Dec session values/cutoffs; no precise MOEX close/breadth conclusion is recorded from those conflicting feeds.
+
+### 6. Quant input audit
+RS 240/60: SIBN #1, FESH #2, TATN #3, CNRU #4, FLOT #5, DOMRF #6, POSI #7, LKOH #8, HEAD #9, SBER #10.
+Ridge H20: TATN #1, SIBN #2, LKOH #3, SBER #4, YDEX #5, ROSN #6, MOEX #7, NVTK #8, POSI #9, PHOR #10.
+Union 15: SIBN, FESH, TATN, CNRU, FLOT, DOMRF, POSI, LKOH, HEAD, SBER, YDEX, ROSN, MOEX, NVTK, PHOR.
+Current source health is HEALTHY. Ridge model a7325d150cda, 150,709 training rows, last matured endpoint 16 Dec. Historical OOS is COMPLETE but latest bar is 36 days old.
+
+### 7. Per-ticker verbal assessment
+See the active 15-name table above. The main changes from the previous snapshot are SIBN stronger relative rank; TATN still Ridge #1; LKOH and SBER strengthened in Ridge; PHOR is a new Ridge-only candidate. These ranks do not mechanically change absolute verbal states.
+
+### 8. Nonlinear compilation
+- **SBER:** keep. Current holding; business profitability remains strong (10M26 net profit +17.6% y/y, ROE 22.9%, cost of risk 1.4%), but high rates, capital consumption and credit-cycle risks argue against adding without valuation evidence.
+- **TATN:** keep. Both selectors remain strong; short-term oil shock helps, but oil-factor concentration, tax/regulatory risk and weak local regime prevent automatic ADD.
+- **YDEX:** keep. Ridge #5 supports eligibility; 9M26 revenue +16%, adjusted EBITDA +30%, adjusted net profit +46%. However, forecast visibility was affected by data-centre attacks and capex remains material; no valuation proof for ADD.
+- **SIBN:** watch, no BUY/ADD. RS #1 and Ridge #2 are a strong relative signal, and near-term oil pricing helps. But 9M EBITDA growth was materially tax-driven; construction repayments left only RUB 63bn cash after construction financing, with debt/FX/financing risks. No fresh valuation and adding would increase oil-factor concentration.
+- **PHOR:** watch, no BUY/ADD. Ridge-only #10 is a valid quant gate input, but 9M net debt rose to RUB 359bn (2.61x EBITDA), operating cash flow fell, and fertilizer pricing/margins remain uncertain. World Bank outlook expects fertilizer price index decline in 2027; shipping constraints create upside risk but not a sufficient investment thesis.
+- **LKOH / ROSN / NVTK:** oil price support improves short-term context, but common oil exposure and unresolved sanctions/capex/tax/valuation risks mean no new position.
+- **FESH / FLOT:** strong or improved RS rank and possible logistics/freight sensitivity are worth monitoring; no verified evidence yet that the move translates into durable earnings and attractive valuation.
+- **CNRU / DOMRF:** high-rate and housing-credit exposure remains a short-term headwind.
+- **POSI / HEAD / MOEX:** no new evidence sufficient to overcome current demand, valuation, execution or market-activity risks.
+- No BUY/ADD. The new names do not yet displace the current holdings or cash reserve after nonlinear compilation.
+
+### 9. Risk budget
+- Market regime remains materially adverse, not absolute-negative tail: maintain modeled-MDD target at −18% as a working PM risk-budget point. This is not a measured MDD or guarantee.
+- Empirical portfolio MDD cannot be independently calculated without a complete NAV series and transaction/fee/flow ledger.
+- Scenario layer remains limited by absence of a certified current covariance/stress matrix. Common-factor concentration is chiefly oil/commodity exposure across TATN, SIBN, LKOH, ROSN and NVTK; current portfolio holds only TATN among them.
+- Current equity sleeve remains 8% NAV; complete loss of the sleeve contributes approximately −8% NAV before liquidity, gap, cost and other residual effects. This is a simple tail bound, not a portfolio MDD estimate.
+- No futures positions; SIBN futures remains closed.
+
+### 10. Allocation
+**Maintain owner-approved working allocation unchanged:**
+- SBER 3.5%
+- TATN 2.5%
+- YDEX 2.0%
+- SBMM 92.0%
+- Other equities / SBLB 0%
+- Futures 0%
+
+No BUY/ADD/REDUCE/SELL today. The quant update changes candidate ordering and adds PHOR to the union, but does not yet provide enough incremental evidence to justify a capital change. Do not raise equity risk to chase the benchmark.
+
+### 11. Unknowns / checkpoints
+- Obtain matched official 17 Dec total-return or adjusted-price closes for SBER, TATN, YDEX, SBMM and SBMX to finalize daily Reward.
+- Refresh valuation and latest issuer disclosures for the full union before considering new positions.
+- Watch 18 Dec CBR decision and guidance; a hold at 14% is consensus, not a fact until announced.
+- Monitor whether tanker disruptions persist and whether Brent's rise is sustained or fades as alternative routes/supply respond.
+- Reassess oil-factor exposure and PHOR debt/cash conversion on next material fundamental or price change.
+- No current SIBN futures exposure; no broker reconciliation required absent owner-reported deviation.
+
+### Self-audit
+- Full current quant union covered: PASS (15/15).
+- Current-signal health and historical OOS freshness separated: PASS.
+- Verbal state format used; no numeric Grade/Sure: PASS.
+- BUY/ADD gate respected: PASS.
+- Allocation totals 100%: PASS.
+- No prior allocation anchoring or stale SIBN futures exposure: PASS.
+- Daily Reward and index close: PARTIAL / proxy only; not treated as verified actual NAV.
+- Research Agent and Quant Tool code untouched.
+
 
 ## Архивный нарративный скоркард (неактивен)
 
