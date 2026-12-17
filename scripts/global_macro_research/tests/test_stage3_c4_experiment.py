@@ -11,6 +11,7 @@ from scripts.global_macro_research.stage3_c4_experiment import (
     FIXED_SEED,
     FIXED_WORKERS,
     _attach_realized_targets,
+    build_diagnostic_frames,
     _selector_safe_snapshot_rows,
     run_readiness_checks,
 )
@@ -34,6 +35,33 @@ class Stage3C4ExperimentReadinessTests(unittest.TestCase):
         self.assertEqual(FIXED_BATCHES, 20)
         self.assertEqual(FIXED_SEED, 29)
         self.assertEqual(FIXED_WORKERS, 5)
+
+    def test_diagnostics_handle_no_successful_pot_or_garch_simulation(self):
+        frame = pd.DataFrame([
+            {
+                "instrument_id": ASSET_IDS[0],
+                "horizon": 5,
+                "model": "POT_GPD",
+                "status": "INSUFFICIENT_EXCEEDANCES",
+            },
+            {
+                "instrument_id": ASSET_IDS[0],
+                "horizon": 5,
+                "model": "GAUSSIAN_GARCH_1_1",
+                "status": "GARCH_OPTIMIZATION_FAILED",
+            },
+            {
+                "instrument_id": ASSET_IDS[0],
+                "horizon": 5,
+                "model": "STUDENT_T_GARCH_1_1",
+                "status": "STUDENT_T_OPTIMIZATION_FAILED",
+            },
+        ])
+        pot, mc = build_diagnostic_frames(frame)
+        self.assertEqual(len(pot), 1)
+        self.assertEqual(len(mc), 2)
+        self.assertTrue(mc["n_mc_attempted"].eq(0).all())
+        self.assertTrue(mc["n_precision_fail"].eq(0).all())
 
     def test_selector_snapshot_strips_all_realized_forward_labels(self):
         rows = [{
