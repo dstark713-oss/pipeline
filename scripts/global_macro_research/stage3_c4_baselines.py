@@ -4,7 +4,10 @@ import hashlib
 from typing import Iterable
 
 import numpy as np
-from scipy.stats import norm
+from functools import lru_cache
+
+from scipy.special import ndtri
+from scipy.stats import qmc, norm
 
 from scripts.global_macro_research.stage3_c4_common import (
     HORIZONS,
@@ -20,9 +23,26 @@ from scripts.global_macro_research.volatility.h3b import (
 )
 
 TAIL_ALPHA = 0.05
-DEFAULT_PATHS = 500_000
+# Randomized quasi-Monte Carlo: 20 independent scrambled Sobol replicates x 2,048 paths.
+# Fixed total: 40,960 paths/origin; every replicate is a power-of-two net.
 DEFAULT_BATCHES = 20
+DEFAULT_PATHS = 40_960
 DEFAULT_SEED = 29
+
+
+@lru_cache(maxsize=2)
+def _sobol_uniform_batches(seed: int, dimension: int, batch_size: int, n_batches: int):
+    """Return deterministic independent scrambled Sobol replicates for one origin."""
+    if dimension < 1 or batch_size < 1 or n_batches < 1:
+        raise ValueError("Sobol dimensions, batch size and batch count must be positive")
+    if batch_size & (batch_size - 1):
+        raise ValueError("Sobol batch size must be a power of two")
+    batches = []
+    for batch_index in range(int(n_batches)):
+        batch_seed = (int(seed) + 0x9E3779B9 * (batch_index + 1)) % (2**32)
+        engine = qmc.Sobol(d=int(dimension), scramble=True, seed=batch_seed)
+        batches.append(engine.random_base2(m=int(np.log2(batch_size))))
+    return tuple(batches)
 
 
 def _normal_var_es(scale: float, alpha: float = TAIL_ALPHA) -> tuple[float, float]:
@@ -183,18 +203,19 @@ def gaussian_garch_path_forecasts(
         }
 
     max_horizon = requested[-1]
-    rng = np.random.default_rng(seed)
     cumulative = {h: np.empty(n_paths, dtype=float) for h in requested}
     batch_var: dict[int, list[float]] = {h: [] for h in requested}
     batch_es: dict[int, list[float]] = {h: [] for h in requested}
     batch_size = n_paths // n_batches
     path_offset = 0
+    uniform_batches = _sobol_uniform_batches(seed, max_horizon, batch_size, n_batches)
 
-    for _ in range(n_batches):
+    for uniforms in uniform_batches:
+        # Student-t uses the same Sobol uniforms through its own inverse CDF.
+        shocks = ndtri(np.clip(uniforms, np.finfo(float).eps, 1.0 - np.finfo(float).eps))
         variance = np.full(batch_size, next_variance, dtype=float)
         path_sum = np.zeros(batch_size, dtype=float)
         batch_sums = {h: None for h in requested}
-        shocks = rng.standard_normal((batch_size, max_horizon))
 
         for step in range(1, max_horizon + 1):
             simulated_return = np.sqrt(variance) * shocks[:, step - 1]
