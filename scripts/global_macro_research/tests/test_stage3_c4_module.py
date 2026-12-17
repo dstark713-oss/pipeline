@@ -127,6 +127,23 @@ class Stage3C4ModuleArchitectureTests(unittest.TestCase):
         value = module["instruments"][ASSET_IDS[0]]["horizons"]["5"][MODEL_IDS[0]]["var_lower"]
         self.assertIsNone(value)
 
+    def test_module_snapshot_normalizes_missing_source_close_timestamp(self):
+        decision_date = pd.Timestamp("2020-12-02")
+        row = {
+            "decision_date": decision_date,
+            "source_close_date": pd.NaT,
+            "instrument_id": ASSET_IDS[0],
+            "horizon": 5,
+            "model": MODEL_IDS[0],
+            "status": "NO_SOURCE_CLOSE",
+            "var_lower": np.nan,
+            "es_lower": np.nan,
+        }
+        module = assemble_c4_module(decision_date, [row])
+        forecast = module["instruments"][ASSET_IDS[0]]["horizons"]["5"][MODEL_IDS[0]]
+        self.assertIsNone(forecast["source_close_date"])
+        self.assertIsNone(forecast["var_lower"])
+
     def test_assembler_rejects_duplicate_result_keys(self):
         decision_date = pd.Timestamp("2020-12-02")
         row = {
