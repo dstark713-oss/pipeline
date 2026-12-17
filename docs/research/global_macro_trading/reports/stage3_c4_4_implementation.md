@@ -59,7 +59,7 @@ stage3_c4_experiment.py:
 5. Runs ten instrument tasks through the existing maximum-five-worker process pool.
 6. Uses existing C4.3 train-only QR/POT fits with target-end purge.
 7. Attaches realized H5/H20 outcomes only after forecasts have been generated.
-8. Assembles one canonical C4 module snapshot per decision date; Selector status remains NOT_PROMOTED.
+8. Strips all realized forward-label fields before assembling one canonical C4 module snapshot per decision date; the Selector-facing contract contains forecasts/known-at-origin metadata only and remains NOT_PROMOTED.
 9. Computes all registered scores, bootstrap tests, Holm corrections, calibration gates and local verdicts.
 
 Local outputs are written under data/gm_dataset/stage3_c4_4/:
