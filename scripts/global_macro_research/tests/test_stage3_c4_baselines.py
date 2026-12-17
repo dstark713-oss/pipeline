@@ -71,6 +71,20 @@ class Stage3C4BaselineAdapterTests(unittest.TestCase):
             self.assertGreaterEqual(result[horizon]["mc_se_var"], 0.0)
             self.assertGreaterEqual(result[horizon]["mc_se_es"], 0.0)
 
+        # Independently reproduce the 10 batch quantiles/ES values and their standard errors.
+        rng = np.random.default_rng(123)
+        batch_var_5, batch_es_5 = [], []
+        for _ in range(10):
+            shocks = rng.standard_normal((paths // 10, 20))
+            values = np.sqrt(0.0001) * np.cumsum(shocks, axis=1)[:, 4]
+            q = float(np.quantile(values, 0.05, method="linear"))
+            batch_var_5.append(q)
+            batch_es_5.append(float(np.mean(values[values <= q])))
+        expected_var_se = float(np.std(batch_var_5, ddof=1) / np.sqrt(10))
+        expected_es_se = float(np.std(batch_es_5, ddof=1) / np.sqrt(10))
+        self.assertAlmostEqual(result[5]["mc_se_var"], expected_var_se, places=14)
+        self.assertAlmostEqual(result[5]["mc_se_es"], expected_es_se, places=14)
+
     def test_gaussian_garch_simulation_is_reproducible(self):
         returns = np.asarray([0.001, -0.002, 0.0015, 0.0005])
         params = {
