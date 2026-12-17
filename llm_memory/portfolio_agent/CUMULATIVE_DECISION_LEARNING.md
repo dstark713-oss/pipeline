@@ -457,3 +457,32 @@ Learning:
 Для будущей качественной калибровки: фиксировать оценку до исхода; по maturity сравнивать ожидаемое и фактическое состояние на том же горизонте; отдельно разбирать причинные механизмы, контрпримеры и пропущенные факты. Не считать попадание в широкую категорию доказательством прогнозного мастерства и не делать статистических заявлений без достаточной однородной выборки.
 
 Это корректировка только оценочного языка и его исторического контроля. Она не меняет quant-gate, compilation, risk budget, динамический MDD, BUY/ADD/HOLD/SELL правила или owner-approved allocation.
+
+
+## Daily PM cycle — 2026-12-17 (fresh quant trigger)
+
+### Quant update
+- Signal/data date 2026-12-17; generated 18:10:14 UTC; current RS/Ridge status HEALTHY.
+- PIT TOP50 50/50 valid adjusted-close; 49 complete candidates.
+- RS TOP10: SIBN, FESH, TATN, CNRU, FLOT, DOMRF, POSI, LKOH, HEAD, SBER.
+- Ridge H20 TOP10: TATN, SIBN, LKOH, SBER, YDEX, ROSN, MOEX, NVTK, POSI, PHOR.
+- Union expanded 14→15 with PHOR. SIBN moved to RS #1/Ridge #2; TATN retained Ridge #1. Ridge model version a7325d150cda; last matured endpoint 2026-12-16.
+- Historical OOS remains HEALTHY/COMPLETE, 2,434 paired dates, latest bar 2026-11-11 (36 calendar days old). This is historical selector evidence, not fresh absolute-return confirmation.
+
+### Market and fundamental evidence
+- Rosstat November CPI accelerated to 7.29% y/y from 6.87% in October; November monthly CPI +0.81%. CBR meeting 18.12 consensus overwhelmingly expects 14% hold, but hawkish communication risk remains.
+- Brent rose above $88 intraday on 17.12 amid tanker attacks and supply-disruption concerns. Short-term support for oil producers is offset by weak demand and 2027 supply-surplus expectations.
+- SIBN 9M26 EBITDA increased materially, but tax reductions were a major contributor and construction financing repayments left RUB 63bn cash after construction financing; strong relative ranks do not erase cash-conversion/debt risks.
+- PHOR is a new Ridge-only candidate. Net debt around RUB 359bn / 2.61x EBITDA, weaker operating cash flow and 2027 fertilizer-price headwinds limit the investment case despite supply-disruption upside risk.
+- SBER 10M26 net profit +17.6% y/y, ROE 22.9%, cost of risk 1.4%; strong operating results coexist with high-rate and capital/credit-cycle risks.
+- YDEX 9M26 revenue +16%, adjusted EBITDA +30%, adjusted net profit +46%; 2026 guidance visibility was previously affected by data-centre attacks and capex remains material.
+
+### Portfolio result and decision
+- Public quote-based proxy for 17.12: SBER −0.19% (source discrepancy), TATN +1.47%, YDEX +0.11%, SBMM +0.03%. Applying working weights gives roughly +0.05% to +0.06% price-return proxy before distributions/costs.
+- SBMX quotes clustered around +0.14% to +0.18%; mandate Reward proxy approximately −0.08 to −0.13 pp. Exact Reward remains unfinalized pending matched official closes/total-return series and actual portfolio return.
+- No false cumulative compounding. The three owner-reported exact Rewards for 14–16 Dec remain −0.78, −0.03 and −0.36 pp. The 17 Dec proxy is not a verified fourth exact observation.
+- Full PM cycle triggered by material quant change and union expansion. All 15 candidates reviewed. No BUY/ADD/REDUCE/SELL justified after compilation; maintain owner-approved SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, no futures.
+- Dynamic modeled-MDD target remains −18% as a working risk-budget point in a materially adverse but not absolute-negative regime. Empirical portfolio MDD remains unverified without a complete NAV/flows/fees ledger.
+
+### Learning / process note
+Relative-selector rank changes are not absolute directional forecasts. PHOR's admission to the quant union is eligibility for compilation, not a buy signal. SIBN's jump to the top of both selectors does not justify an automatic oil-sector addition. The high-cash allocation continues to trade lower participation for downside optionality; benchmark lag alone is not sufficient evidence to increase risk.
