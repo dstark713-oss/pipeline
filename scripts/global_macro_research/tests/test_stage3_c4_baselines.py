@@ -86,6 +86,26 @@ class Stage3C4BaselineAdapterTests(unittest.TestCase):
         self.assertAlmostEqual(result[5]["mc_se_var"], expected_var_se, places=14)
         self.assertAlmostEqual(result[5]["mc_se_es"], expected_es_se, places=14)
 
+    def test_garch_path_kernel_matches_reference_recursion(self):
+        from scripts.global_macro_research.stage3_c4_baselines import (
+            GARCH_KERNEL_BACKEND, _garch_path_sums,
+        )
+        shocks = np.random.default_rng(20261218).normal(size=(257, 20))
+        actual = _garch_path_sums(shocks, 0.0002, 1e-6, 0.08, 0.88, (5, 20))
+        variance = np.full(shocks.shape[0], 0.0002)
+        cumulative = np.zeros(shocks.shape[0])
+        expected = np.empty((2, shocks.shape[0]))
+        for step in range(1, 21):
+            simulated = np.sqrt(variance) * shocks[:, step - 1]
+            cumulative += simulated
+            variance = 1e-6 + 0.08 * np.square(simulated) + 0.88 * variance
+            if step == 5:
+                expected[0] = cumulative
+            elif step == 20:
+                expected[1] = cumulative
+        np.testing.assert_allclose(actual, expected, rtol=1e-13, atol=1e-15)
+        self.assertIn(GARCH_KERNEL_BACKEND, {"NUMBA", "NUMPY"})
+
     def test_gaussian_garch_simulation_is_reproducible(self):
         returns = np.asarray([0.001, -0.002, 0.0015, 0.0005])
         params = {

@@ -44,6 +44,60 @@ def _sobol_uniform_batches(seed: int, dimension: int, batch_size: int, n_batches
     return tuple(batches)
 
 
+# Numba is optional; the vectorized NumPy path remains the portable fallback.
+try:
+    from numba import njit
+except ImportError:  # pragma: no cover - optional acceleration dependency
+    njit = None
+
+
+if njit is not None:
+    @njit(cache=True)
+    def _garch_path_sums_numba(shocks, initial_variance, omega, alpha_g, beta, horizons):
+        """Compiled scalar GARCH recursion; one output row per requested horizon."""
+        n_paths, max_horizon = shocks.shape
+        output = np.empty((len(horizons), n_paths), dtype=np.float64)
+        for path_index in range(n_paths):
+            variance = initial_variance
+            cumulative_return = 0.0
+            horizon_index = 0
+            for step in range(max_horizon):
+                simulated_return = np.sqrt(variance) * shocks[path_index, step]
+                cumulative_return += simulated_return
+                variance = omega + alpha_g * simulated_return * simulated_return + beta * variance
+                if horizon_index < len(horizons) and step + 1 == horizons[horizon_index]:
+                    output[horizon_index, path_index] = cumulative_return
+                    horizon_index += 1
+        return output
+else:
+    _garch_path_sums_numba = None
+
+
+GARCH_KERNEL_BACKEND = "NUMBA" if _garch_path_sums_numba is not None else "NUMPY"
+
+
+def _garch_path_sums(shocks, initial_variance, omega, alpha_g, beta, horizons):
+    """Return cumulative simulated returns at requested horizons (H × paths)."""
+    requested = np.asarray(tuple(int(h) for h in horizons), dtype=np.int64)
+    if _garch_path_sums_numba is not None:
+        return _garch_path_sums_numba(
+            np.ascontiguousarray(shocks, dtype=np.float64),
+            float(initial_variance), float(omega), float(alpha_g), float(beta), requested,
+        )
+    variance = np.full(shocks.shape[0], initial_variance, dtype=float)
+    path_sum = np.zeros(shocks.shape[0], dtype=float)
+    output = np.empty((len(requested), shocks.shape[0]), dtype=float)
+    horizon_index = 0
+    for step in range(1, shocks.shape[1] + 1):
+        simulated_return = np.sqrt(variance) * shocks[:, step - 1]
+        path_sum += simulated_return
+        variance = omega + alpha_g * np.square(simulated_return) + beta * variance
+        if horizon_index < len(requested) and step == requested[horizon_index]:
+            output[horizon_index] = path_sum
+            horizon_index += 1
+    return output
+
+
 def _normal_var_es(scale: float, alpha: float = TAIL_ALPHA) -> tuple[float, float]:
     """Return lower-tail return VaR and ES for N(0, scale**2)."""
     if not np.isfinite(scale) or scale <= 0:
@@ -212,19 +266,12 @@ def gaussian_garch_path_forecasts(
     for uniforms in uniform_batches:
         # Student-t uses the same Sobol uniforms through its own inverse CDF.
         shocks = ndtri(np.clip(uniforms, np.finfo(float).eps, 1.0 - np.finfo(float).eps))
-        variance = np.full(batch_size, next_variance, dtype=float)
-        path_sum = np.zeros(batch_size, dtype=float)
-        batch_sums = {h: None for h in requested}
+        batch_sums = _garch_path_sums(
+            shocks, next_variance, omega, alpha_g, beta, requested
+        )
 
-        for step in range(1, max_horizon + 1):
-            simulated_return = np.sqrt(variance) * shocks[:, step - 1]
-            path_sum += simulated_return
-            variance = omega + alpha_g * np.square(simulated_return) + beta * variance
-            if step in batch_sums:
-                batch_sums[step] = path_sum.copy()
-
-        for horizon in requested:
-            values = batch_sums[horizon]
+        for horizon_index, horizon in enumerate(requested):
+            values = batch_sums[horizon_index]
             start, end = path_offset, path_offset + batch_size
             cumulative[horizon][start:end] = values
             q = float(np.quantile(values, alpha, method="linear"))

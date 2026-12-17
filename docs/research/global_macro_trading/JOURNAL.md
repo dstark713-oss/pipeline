@@ -2273,3 +2273,12 @@ Implemented compute-contract revision:
 - Each persistent worker now receives the full immutable market panel and instrument series once through its process initializer. Per-fold task payloads carry only small metadata and fitted fold parameters, removing repeated full-panel/series serialization across expanding folds.
 
 This is an explicit numerical-method and simulation-budget change. It is not yet empirically validated on the user's machine. The intended 12.2× path-count reduction is not a measured runtime speedup, and no claim is made that the one-hour ceiling has been achieved. Full test suite and a complete OOS run must validate implementation, precision-gate pass rates and actual elapsed time before this becomes an accepted runtime baseline. Previous 500,000-path v1 design remains historical and is superseded for C4.4 execution only.
+
+
+## 2026-12-18 — C4.4 compiled path-recursion optimization
+
+The Gaussian and Student-t adapters now share a GARCH path-recursion kernel. Numba is an optional compiled backend (njit(cache=True)); when unavailable, a vectorized NumPy fallback preserves the existing recursion. The kernel emits only requested horizon cumulative returns and avoids per-step dictionary/copy bookkeeping. The worker's daily origin loop now uses itertuples() rather than iterrows().
+
+Added per-instrument-fold cumulative timing for QR/POT fitting, history extraction, EWMA, Gaussian GARCH, Student-t GARCH and QR/POT forecast assembly. The active recursion backend is written into run metadata. Added a deterministic test comparing the helper against the reference vectorized recursion.
+
+**Evidence status:** code committed only. Assistant did not run tests, readiness, local benchmarks or OOS. The speedup and one-hour ceiling are unverified. If runtime metadata reports NUMPY, install Numba in the research environment to activate the compiled kernel.

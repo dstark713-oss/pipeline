@@ -13,6 +13,7 @@ from scripts.global_macro_research.stage3_c4_baselines import (
     DEFAULT_BATCHES,
     DEFAULT_PATHS,
     DEFAULT_SEED,
+    GARCH_KERNEL_BACKEND,
     ewma_gaussian_forecast,
     fit_gaussian_garch_fold,
     gaussian_garch_path_forecasts,
@@ -146,15 +147,21 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
     shared = payload["shared"]
     simulation = payload["simulation"]
 
-    def calculate() -> list[dict]:
+    def calculate() -> tuple[list[dict], dict[str, float]]:
+        timings = {name: 0.0 for name in (
+            "qr_pot_fit", "history", "ewma", "gaussian_garch",
+            "student_t_garch", "qr_pot_forecast",
+        )}
+        stage_started = time.perf_counter()
         fitted_c43 = fit_origin_models(instrument_panel, instrument_id, fold_start)
+        timings["qr_pot_fit"] += time.perf_counter() - stage_started
         month_mask = instrument_panel["decision_date"].dt.to_period("M").eq(fold_start.to_period("M"))
         origins = instrument_panel.loc[month_mask].sort_values("decision_date")
         records: list[dict] = []
 
-        for _, origin in origins.iterrows():
-            decision_date = pd.Timestamp(origin["decision_date"])
-            source_close_date = origin["source_close_date"]
+        for origin in origins.itertuples(index=False):
+            decision_date = pd.Timestamp(origin.decision_date)
+            source_close_date = origin.source_close_date
             common = {
                 "decision_date": decision_date,
                 "source_close_date": source_close_date,
@@ -169,18 +176,23 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
                             "status": "NO_SOURCE_CLOSE", "var_lower": np.nan, "es_lower": np.nan,
                         })
                 continue
+            stage_started = time.perf_counter()
             history = _history_for_forecast(
                 instrument, source_close_date, rolling_years=None
             )
+            timings["history"] += time.perf_counter() - stage_started
             seed = _stable_origin_seed(
                 simulation["seed"], instrument_id, decision_date
             )
+            stage_started = time.perf_counter()
             ewma = {
                 horizon: ewma_gaussian_forecast(
                     history, shared["initial_variance"], horizon
                 )
                 for horizon in HORIZONS
             }
+            timings["ewma"] += time.perf_counter() - stage_started
+            stage_started = time.perf_counter()
             gaussian = gaussian_garch_path_forecasts(
                 history,
                 shared["gaussian_garch"],
@@ -189,6 +201,8 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
                 n_batches=simulation["n_batches"],
                 seed=seed,
             )
+            timings["gaussian_garch"] += time.perf_counter() - stage_started
+            stage_started = time.perf_counter()
             student = student_t_garch_path_forecasts(
                 history,
                 shared["student_t_garch"],
@@ -197,6 +211,7 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
                 n_batches=simulation["n_batches"],
                 seed=_stable_seed(simulation["seed"], instrument_id, decision_date),
             )
+            timings["student_t_garch"] += time.perf_counter() - stage_started
             # C4.4 fixed Monte Carlo precision gate. No adaptive rerun is permitted.
             for horizon in HORIZONS:
                 reference_scale = float(ewma[horizon].get("forecast_scale", np.nan))
@@ -220,6 +235,7 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
                         "model": model_id,
                         **forecast,
                     })
+            stage_started = time.perf_counter()
             records.extend(
                 forecast_origin_models(
                     instrument_panel,
@@ -228,11 +244,12 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
                     fitted_c43,
                 )
             )
-        return records
+            timings["qr_pot_forecast"] += time.perf_counter() - stage_started
+        return records, timings
 
     context = threadpool_limits(limits=1) if threadpool_limits is not None else nullcontext()
     with context:
-        records = calculate()
+        records, stage_timings = calculate()
     ended = time.monotonic_ns()
     return {
         "instrument_id": instrument_id,
@@ -240,6 +257,7 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
         "worker_started_ns": started,
         "worker_ended_ns": ended,
         "inner_thread_limit": 1 if threadpool_limits is not None else None,
+        "stage_timings_seconds": stage_timings,
         "records": records,
     }
 
@@ -354,6 +372,10 @@ def run_c4_fold_workers(
         "instrument_tasks_submitted": int(len(payloads)),
         "instrument_tasks_completed": int(len(results)),
         "observed_max_concurrency": _peak_concurrency(results),
+        "worker_stage_timings_seconds": {
+            item["instrument_id"]: item.get("stage_timings_seconds", {})
+            for item in results if item.get("stage_timings_seconds") is not None
+        },
         "worker_pids": sorted({
             int(item["worker_pid"]) for item in results
             if item.get("worker_pid") is not None

@@ -121,3 +121,16 @@ Then run deterministic readiness:
 - The 60 calibration and 120 paired-comparison families remain fixed. Before bootstrap, deterministic coverage, breach-count, matched-coverage, temporal-block and POT-cluster support gates are evaluated. Cells that cannot receive an inferential verdict skip resampling and retain status `INSUFFICIENT` with raw p=1 in the unchanged Holm family.
 - Eligible cells still use 9,999 repetitions, 40-calendar-day blocks, seed 29 and the same no-wrap moving-block procedure. No path counts, thresholds, features, model specifications, folds, or decision rules were changed.
 - No local benchmark or OOS run has been performed by the assistant. Runtime improvement must be measured on the user's machine after the focused tests; the largest expected savings are avoiding repeated Windows process startup and skipping resampling for unsupported cells.
+
+
+## C4.4 compute optimization — compiled GARCH path recursion
+
+A further compute-only optimization is committed on 2026-12-18:
+- Gaussian and Student-t adapters now share one GARCH path-recursion helper. When Numba is installed, the recursion is compiled with njit(cache=True) and computes only requested H5/H20 cumulative outputs.
+- If Numba is absent, the helper falls back to the vectorized NumPy recursion. This preserves portability, but does not provide the compiled-kernel speedup.
+- The active backend (NUMBA or NUMPY) is recorded in run metadata.
+- Worker origin iteration uses itertuples() instead of iterrows().
+- Each instrument-fold worker records cumulative stage timings for QR/POT fitting, history extraction, EWMA, Gaussian GARCH, Student-t GARCH and QR/POT forecasting. Summed worker seconds are not wall-clock elapsed time.
+- A deterministic regression test compares the compiled/fallback helper against the reference vectorized recursion.
+
+No model, target, feature, fold, simulation budget, precision gate, bootstrap or inference rule is changed. No local test, runtime benchmark or OOS experiment has been run by the assistant. The one-hour target remains unverified.

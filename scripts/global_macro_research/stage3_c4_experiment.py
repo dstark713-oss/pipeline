@@ -13,6 +13,7 @@ from scripts.global_macro_research.stage3_c4_baselines import (
     DEFAULT_BATCHES,
     DEFAULT_PATHS,
     DEFAULT_SEED,
+    GARCH_KERNEL_BACKEND,
     _stable_origin_seed,
     _sobol_uniform_batches,
 )
@@ -142,6 +143,7 @@ def run_readiness_checks() -> dict[str, Any]:
         "checks": checks,
         "simulation": {
             "method": "RANDOMIZED_SCRAMBLED_SOBOL",
+            "garch_recursion_backend": GARCH_KERNEL_BACKEND,
             "paths_per_origin": FIXED_PATHS,
             "batches": FIXED_BATCHES,
             "paths_per_batch": FIXED_PATHS // FIXED_BATCHES,
@@ -276,6 +278,7 @@ def build_oos_forecasts(
     run_metadata = {
         "protocol": "stage3_c4_4_frozen_oos_protocol_v2.md",
         "simulation_method": "RANDOMIZED_SCRAMBLED_SOBOL",
+        "garch_recursion_backend": GARCH_KERNEL_BACKEND,
         "universe": list(ASSET_IDS),
         "horizons": list(HORIZONS),
         "models": list(MODEL_IDS),

@@ -14,6 +14,7 @@ from scripts.global_macro_research.stage3_c4_baselines import (
     DEFAULT_PATHS,
     DEFAULT_SEED,
     TAIL_ALPHA,
+    _garch_path_sums,
     _sobol_uniform_batches,
 )
 from scripts.global_macro_research.stage3_c4_common import HORIZONS
@@ -292,18 +293,12 @@ def student_t_garch_path_forecasts(
     for uniforms in uniform_batches:
         clipped = np.clip(uniforms, np.finfo(float).eps, 1.0 - np.finfo(float).eps)
         shocks = stdtrit(nu, clipped) * t_scale
-        variance = np.full(batch_size, next_variance, dtype=float)
-        path_sum = np.zeros(batch_size, dtype=float)
-        batch_sums = {}
-        for step in range(1, max_horizon + 1):
-            simulated_return = np.sqrt(variance) * shocks[:, step - 1]
-            path_sum += simulated_return
-            variance = omega + alpha_g * np.square(simulated_return) + beta * variance
-            if step in requested:
-                batch_sums[step] = path_sum.copy()
+        batch_sums = _garch_path_sums(
+            shocks, next_variance, omega, alpha_g, beta, requested
+        )
 
-        for horizon in requested:
-            values = batch_sums[horizon]
+        for horizon_index, horizon in enumerate(requested):
+            values = batch_sums[horizon_index]
             start, end = path_offset, path_offset + batch_size
             cumulative[horizon][start:end] = values
             q = float(np.quantile(values, alpha, method="linear"))
