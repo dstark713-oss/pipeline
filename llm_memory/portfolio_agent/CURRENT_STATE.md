@@ -22,6 +22,41 @@
 
 # Актуальное состояние портфельного мандата
 
+### Словесная оценка состояния — новый активный формат (срез 2026-12-16)
+
+Числовые PM Grade/Sure из прежних циклов выведены из активного использования: это были субъективные оценки без статистической калибровки. Исторические значения не переводятся механически в слова и не переписываются задним числом. Текущая оценка ниже сформирована заново по фактическим основаниям.
+
+Словарь: крайне негативное / негативное / умеренно негативное / нейтральное / умеренно позитивное / позитивное / крайне позитивное. Короткий горизонт — 1–4 недели; длинный — 3–6 месяцев. Оценка описывает состояние/инвестиционную среду, а не вероятность доходности и не команду на сделку.
+
+**Рынки и режимы**
+
+| Объект | Текущее состояние | Ожидание, короткий горизонт | Ожидание, длинный горизонт |
+|---|---|---|---|
+| Россия / локальный рынок | негативное | негативное, с риском кратких отскоков и высокой чувствительностью к решению ЦБ | умеренно негативное → нейтральное, только при устойчивом смягчении инфляции и ставок |
+| Глобальный рынок | умеренно негативное | умеренно негативное, хрупкое и чувствительное к ставкам/сырьевым шокам | нейтральное → умеренно позитивное при сохранении роста и отсутствии нового финансового/сырьевого шока |
+
+**Тикеры полного quant union (14/14)**
+
+| Тикер | Текущее состояние | Ожидание, короткий горизонт | Ожидание, длинный горизонт |
+|---|---|---|---|
+| TATN | нейтральное | умеренно негативное | умеренно позитивное |
+| SBER | умеренно позитивное | нейтральное | умеренно позитивное |
+| YDEX | умеренно позитивное | нейтральное | позитивное |
+| SIBN | нейтральное | негативное | нейтральное |
+| CNRU | нейтральное | умеренно негативное | нейтральное |
+| FLOT | нейтральное | умеренно негативное | нейтральное |
+| LKOH | нейтральное | умеренно негативное | нейтральное |
+| POSI | нейтральное | умеренно негативное | умеренно позитивное |
+| DOMRF | умеренно негативное | негативное | нейтральное |
+| FESH | нейтральное | негативное | нейтральное |
+| HEAD | нейтральное | умеренно негативное | нейтральное |
+| NVTK | нейтральное | умеренно негативное | умеренно позитивное |
+| ROSN | нейтральное | негативное | нейтральное |
+| MOEX | нейтральное | умеренно негативное | нейтральное |
+
+Это качественная baseline-оценка, основанная на текущем режиме, последней доступной фундаментальной информации и известных факторных/санкционных рисках. Отсутствие свежей valuation для полного union ограничивает долгосрочные оценки. Не трактовать таблицу как рейтинг ожидаемой доходности. В следующих циклах сравнивать новое текущее состояние с этим датированным срезом; ожидания проверять по maturity и фактическому состоянию. Allocation и все прочие правила не меняются.
+
+
 Последняя компиляция: 2026-12-16 после первого полного PM-цикла по новым правилам. Quant signal/data date: 2026-12-16. Это рабочий снимок, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
 
 **Правило чтения состояния:** актуальные owner-accepted веса, последний доступный quant snapshot, последняя датированная оценка режима и раздел Governance update задают рабочее состояние. Остальные датированные decision/review sections ниже — исторические записи. Разделы с пометками rejected/withdrawn/proposed не являются активными рекомендациями. При конфликте исторической записи с последним явно owner-accepted состоянием приоритет у последнего owner-accepted состояния.
@@ -60,9 +95,9 @@ Three consecutive observations lag the mandate hurdle. This is a participation/b
 
 ### 5. Market context
 As of 16.12:
-- Russia long Grade −0.58 / Sure 0.76; short Grade −0.48 / Sure 0.72.
-- Global long Grade −0.25 / Sure 0.58; short Grade −0.38 / Sure 0.65.
-Grades are PM judgments, not calibrated probabilities.
+- Россия: текущее состояние негативное; короткий горизонт негативный с риском кратких отскоков; длинный горизонт умеренно негативное → нейтральное при устойчивом смягчении инфляции и ставок.
+- Глобальный рынок: текущее состояние умеренно негативное; короткий горизонт умеренно негативное и хрупкое; длинный горизонт нейтральное → умеренно позитивное при сохранении роста и отсутствии нового шока.
+Это словесные суждения PM, не статистически откалиброванные вероятности.
 - CBR key rate 14%; October inflation 6.87%; December analyst survey median: 2026 CPI 7.4%, 2027 CPI 5.2%, 2026 GDP 0.7%, 2027 GDP 1.1%, average 2027 key rate 13.5%. Next CBR decision 18.12.
 - MOEX fell 1.12% on 15.12 to a three-month low; breadth 158 decliners vs 85 advancers and RVI rose to 35.67. On 16.12 the index rebounded around 0.7% intraday; this is not regime confirmation.
 - Brent settled near $83.17 on 15.12, a four-month low, then rebounded above $85 on 16.12 amid a US inventory draw and shipping incidents. Demand/supply concerns remain: IEA expectation of a 2027 surplus is a counterweight to the geopolitical premium.
@@ -77,25 +112,24 @@ Union (14): TATN, SIBN, FESH, CNRU, FLOT, DOMRF, LKOH, POSI, HEAD, SBER, ROSN, M
 Ridge version ridge-b-h20-e57274e3848b; 150,660 training rows; train period 2005-12-21 to 2026-11-23; last matured label 2026-12-15; alpha 1000; 10 features.
 RS and Ridge scores remain distinct ranks, not calibrated return forecasts.
 
-### 7. Per-ticker Grades
-Scale: Long/Short Grade in [−1,+1], Sure in [0,1]. These are ex-ante PM judgments, not calibrated probabilities. Fundamental and valuation coverage is uneven; confidence is deliberately limited where current valuation or fresh reporting was unavailable.
+### 7. Словесная оценка тикеров (14/14 quant union)
 
-| Ticker | RS | Ridge | Long Grade / Sure | Short Grade / Sure | Main synthesis |
-|---|---:|---:|---:|---:|---|
-| TATN | 2 | 1 | +0.45 / 0.65 | −0.35 / 0.65 | Strongest combined quant evidence; integrated oil/refining and prior strong FCF, but oil-price, tax and local fuel risks. |
-| SBER | 10 | 2 | +0.50 / 0.70 | −0.20 / 0.60 | Strong 11M profit/ROE; credit risk still 1.4%, Core Tier 1 ratio pressure and expensive funding. |
-| YDEX | — | 4 | +0.50 / 0.65 | −0.15 / 0.60 | 9M revenue +16%, EBITDA +30%, adjusted profit +46%, 2026 EBITDA guidance restored; growth deceleration, CAPEX and valuation risk. |
-| SIBN | 3 | 3 | +0.15 / 0.55 | −0.50 / 0.70 | Strong quant and 9M operating results; oil-factor duplication, higher debt and tax/FX sensitivity. |
-| CNRU | 4 | — | +0.30 / 0.55 | −0.30 / 0.60 | 9M revenue +18.9%, adjusted EBITDA +50.7%; housing/transaction cycle and high-rate sensitivity. |
-| FLOT | 6 | — | +0.35 / 0.55 | −0.35 / 0.65 | 9M TCE revenue +65%, EBITDA +114%; sanctions, fleet access, insurance and charter-rate volatility. |
-| LKOH | 7 | 5 | +0.25 / 0.55 | −0.40 / 0.65 | Cash-generation history and quant eligibility; foreign-asset, sanctions and valuation uncertainty. |
-| POSI | 8 | 6 | +0.30 / 0.55 | −0.20 / 0.55 | 9M shipments +54%, revenue +48%, leverage down to 0.76x; IFRS loss remains and Q4 seasonality matters. |
-| DOMRF | 5 | 10 | +0.10 / 0.55 | −0.45 / 0.65 | 9M net profit +39%; housing/project-finance and credit-cycle exposure under restrictive rates. |
-| FESH | 1 | — | +0.05 / 0.50 | −0.45 / 0.60 | RS leader, but past volume growth did not reliably convert into profitability; fresh valuation/fundamental confirmation insufficient. |
-| HEAD | 9 | — | +0.05 / 0.50 | −0.30 / 0.60 | Q3 revenue approximately flat; strong margin, but hiring cycle and vacancy demand are cooling risks. |
-| NVTK | — | 7 | +0.10 / 0.50 | −0.40 / 0.65 | LNG/resource franchise, offset by project execution, specialized shipping and sanctions constraints. |
-| ROSN | — | 8 | +0.10 / 0.50 | −0.45 / 0.65 | Scale and integrated assets; high CAPEX, debt and sanctions/market-access risks. |
-| MOEX | — | 9 | +0.20 / 0.50 | −0.20 / 0.50 | Volatility/turnover can support activity revenue; depends on market activity, regulation and infrastructure. |
+| Тикер | RS | Ridge | Текущее состояние | Короткий горизонт | Длинный горизонт | Основной конфликт / риск |
+|---|---:|---:|---|---|---|---|
+| TATN | 2 | 1 | нейтральное | умеренно негативное | умеренно позитивное | сильные quant-сигналы и FCF против нефти, налогов и локального режима |
+| SBER | 10 | 2 | умеренно позитивное | нейтральное | умеренно позитивное | сильный бизнес и Ridge против кредитного цикла и капитала |
+| YDEX | — | 4 | умеренно позитивное | нейтральное | позитивное | рост бизнеса против оценки, CAPEX и отсутствия RS |
+| SIBN | 3 | 3 | нейтральное | негативное | нейтральное | сильный quant против долга и дублирования нефтяного фактора |
+| CNRU | 4 | — | нейтральное | умеренно негативное | нейтральное | рост операционных показателей против высокой ставки и жилищного цикла |
+| FLOT | 6 | — | нейтральное | умеренно негативное | нейтральное | рост ставок фрахта против санкций, флота и логистики |
+| LKOH | 7 | 5 | нейтральное | умеренно негативное | нейтральное | денежная генерация против нефтяного/санкционного и зарубежного риска |
+| POSI | 8 | 6 | нейтральное | умеренно негативное | умеренно позитивное | рост отгрузок и снижение долга против убытка, оценки и бюджетной цикличности |
+| DOMRF | 5 | 10 | умеренно негативное | негативное | нейтральное | прибыль растёт, но ипотека и кредитный цикл чувствительны к ставкам |
+| FESH | 1 | — | нейтральное | негативное | нейтральное | RS-лидерство не подтверждает устойчивую прибыльность |
+| HEAD | 9 | — | нейтральное | умеренно негативное | нейтральное | маржинальность против охлаждения найма и спроса |
+| NVTK | — | 7 | нейтральное | умеренно негативное | умеренно позитивное | ресурсная база против технологий, перевозок и санкций |
+| ROSN | — | 8 | нейтральное | негативное | нейтральное | масштаб бизнеса против CAPEX, долга, санкций и фискального изъятия |
+| MOEX | — | 9 | нейтральное | умеренно негативное | нейтральное | доходы от активности/ставок против снижения оборотов и рыночной активности |
 
 ### 8. Nonlinear compilation
 - TATN: best quant evidence across both selectors, but commodity exposure and negative local regime argue against adding. Retain a smaller core.
@@ -184,22 +218,9 @@ Historical OOS monitor HEALTHY; research evidence status COMPLETE; 2,434 paired 
 
 RS and Ridge scores remain distinct ranks, not calibrated return forecasts.
 
-## Последний нарративный скоркард
+## Архивный нарративный скоркард (неактивен)
 
-Оценки только нарративные. Порядок: локальный режим 1/5/20 сессий; долгосрочный нарратив 20/60/120 сессий.
-
-| Инструмент | Локальный | Долгосрочный |
-|---|---|---|
-| SBER | 0/0/0 | 0/0/0 |
-| YDEX | +1/+1/+1 | +1/+1/0 |
-| TATN | -1/-1/0 | 0/0/0 |
-| T | 0/0/0 | 0/0/0 |
-| LKOH | -1/-1/-1 | -1/-1/0 |
-| OZPH | 0/0/0 | 0/0/0 |
-| BAZA | 0/0/0 | 0/0/0 |
-| Фонд ОФЗ | -1/-1/0 | 0/+1/+1 |
-
-Не смешивать этот общий скоркард с индивидуальной гипотезой владельца.
+Прежний скоркард использовал числовые категории −1/0/+1 и несколько временных окон. Он не был статистически калиброван и не является действующей шкалой. Не использовать его в новых решениях и не переводить старые значения в новый словарь. Для актуального состояния и ожиданий использовать только три поля из раздела «Словесная оценка состояния».
 
 ## Фундаментальные опорные тезисы
 
@@ -294,6 +315,10 @@ Last reported weights: SBER 7.5%; TATN 5.0%; YDEX 2.5%; T 0%; OZPH 0%; LKOH 0%; 
 Portfolio Agent consumes the actual current output of the approved RS/Ridge tool. Current signal health and historical evidence status are distinct fields and must be interpreted according to the tool documentation. PM does not impose a separate pristine-holdout requirement, infer independence from fold labels, or modify tool code/research artifacts to create a preferred validation structure. The latest known signal snapshot and its reported status are summarized above; refresh before the next triggered full cycle.
 
 
+
+## Архив исторических PM-циклов и оценок
+
+Все последующие датированные записи ниже сохранены как исторические артефакты. Содержащиеся в них Grade/Sure, числовые режимные баллы и старые allocation относятся только к моменту соответствующей записи; они не являются активным форматом или текущим состоянием. Не переписывать задним числом. Новые циклы используют словесный формат из актуального раздела выше и последнюю owner-approved allocation.
 
 ## Daily observation — 2026-12-15
 
