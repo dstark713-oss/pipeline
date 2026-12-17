@@ -211,6 +211,11 @@ def build_oos_forecasts(
         )
         enriched = _attach_realized_targets(rows, panel)
         all_rows.extend(enriched)
+        print(
+            f"C4.4 fold {fold_start.date()} complete: "
+            f"{execution['instrument_tasks_completed']}/{execution['instrument_tasks_submitted']} tasks; "
+            f"peak workers={execution['observed_max_concurrency']}"
+        )
         fold_metadata.append({
             "fold_start": fold_start,
             "shared_gaussian_garch_status": shared["gaussian_garch"].get("status"),
