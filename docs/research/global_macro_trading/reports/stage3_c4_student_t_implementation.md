@@ -56,7 +56,7 @@ student_t_garch_path_forecasts:
 
 Failed fit statuses propagate. No Gaussian or EWMA fallback is permitted.
 
-Initial simulation defaults reuse C4.1's provisional 100,000 paths / 20 batches / seed 29. They are not yet the frozen C4.4 OOS simulation contract. The same training-only numerical-error review must be completed before OOS.
+The initial implementation inherited C4.1's provisional 100,000 paths / 20 batches / seed 29. This was superseded by the owner-approved C4.4 contract: 500,000 paths per origin, exactly 20 batches × 25,000, base seed 29. The production runner enforces the fixed MC precision gate (VaR SE <=1%, ES SE <=2% of causal EWMA H-scale); failures become INSUFFICIENT_MC_PRECISION without path increase or rerun.
 
 ## Files
 
