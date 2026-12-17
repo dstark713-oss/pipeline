@@ -16,6 +16,7 @@ Committed modules:
 - Updated scripts/global_macro_research/README.md
 
 Tests:
+- Updated C4.1/C4.2 simulation tests independently reproduce deterministic batch VaR/ES estimates and verify the reported Monte Carlo standard errors.
 - scripts/global_macro_research/tests/test_stage3_c4_evaluation.py
 - scripts/global_macro_research/tests/test_stage3_c4_experiment.py
 - Updated scripts/global_macro_research/tests/test_stage3_c4_module.py
