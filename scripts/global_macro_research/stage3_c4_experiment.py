@@ -50,7 +50,6 @@ from scripts.global_macro_research.stage3_c4_qr_pot import (
     MIN_QR_TRAIN_ROWS,
 )
 from scripts.global_macro_research.stage3_c4_student_t import _stable_seed
-from scripts.global_macro_research.volatility.data import DEFAULT_REPORT if False else ASSET_IDS
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = ROOT / "data" / "gm_dataset" / "stage3_c4_4"
