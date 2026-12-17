@@ -128,6 +128,7 @@ class Stage3C4EvaluationTests(unittest.TestCase):
             & result["comparisons"]["horizon"].eq(20)
         ]
         self.assertFalse(pot_h20_comparisons["support_ok"].any())
+        self.assertTrue(pot_h20_comparisons["p_one_sided_raw"].eq(1.0).all())
 
     def test_evaluator_rejects_duplicate_forecast_keys(self):
         frame = _synthetic_forecasts().iloc[:5].copy()
