@@ -100,9 +100,24 @@ class Stage3C4EvaluationTests(unittest.TestCase):
         self.assertEqual(len(result["calibration"]), 60)
         self.assertEqual(len(result["model_metrics"]), 100)
         self.assertEqual(len(result["verdicts"]), 60)
-        self.assertTrue(result["comparisons"]["support_ok"].all())
         self.assertTrue(result["calibration"]["status"].eq("OK").all())
-        self.assertTrue(result["verdicts"]["verdict"].eq("KILLED").all())
+        pot_h20 = result["verdicts"].loc[
+            result["verdicts"]["model"].eq("POT_GPD")
+            & result["verdicts"]["horizon"].eq(20)
+        ]
+        self.assertTrue(pot_h20["verdict"].eq("INSUFFICIENT").all())
+        non_pot = result["verdicts"].loc[
+            ~(
+                result["verdicts"]["model"].eq("POT_GPD")
+                & result["verdicts"]["horizon"].eq(20)
+            )
+        ]
+        self.assertTrue(non_pot["verdict"].eq("KILLED").all())
+        pot_h20_comparisons = result["comparisons"].loc[
+            result["comparisons"]["challenger"].eq("POT_GPD")
+            & result["comparisons"]["horizon"].eq(20)
+        ]
+        self.assertFalse(pot_h20_comparisons["support_ok"].any())
 
     def test_evaluator_rejects_duplicate_forecast_keys(self):
         frame = _synthetic_forecasts().iloc[:5].copy()
