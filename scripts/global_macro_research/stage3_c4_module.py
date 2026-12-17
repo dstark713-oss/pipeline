@@ -421,7 +421,7 @@ def assemble_c4_module(
         "selector_contract": {
             "status": "NOT_PROMOTED",
             "selected_forecasts": None,
-            "reason": "C4 candidate models require the separate C4.4 OOS protocol and owner promotion decision.",
+            "reason": "C4 candidate models require completed C4.4 OOS evaluation and an explicit owner promotion decision.",
         },
         "execution": _json_safe(execution_metadata or {}),
     }
