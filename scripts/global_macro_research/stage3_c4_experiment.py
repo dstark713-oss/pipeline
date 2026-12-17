@@ -32,6 +32,7 @@ from scripts.global_macro_research.stage3_c4_evaluation import (
     BOOTSTRAP_REPETITIONS,
     BOOTSTRAP_SEED,
     CHALLENGERS,
+    MIN_POT_EXCEEDANCE_CLUSTERS,
     MODEL_IDS as EVALUATION_MODEL_IDS,
     evaluate_c4_oos,
     fz0_score,
@@ -100,6 +101,7 @@ def run_readiness_checks() -> dict[str, Any]:
         and BOOTSTRAP_SEED == 29
     )
     checks["estimator_guards_preserved"] = MIN_QR_TRAIN_ROWS == 100 and MIN_POT_EXCEEDANCES == 30
+    checks["pot_oos_cluster_minimum_fixed_20"] = MIN_POT_EXCEEDANCE_CLUSTERS == 20
     checks["gaussian_student_seed_contract_matches"] = (
         _stable_origin_seed(29, "IMOEX", pd.Timestamp("2025-01-02"))
         == _stable_seed(29, "IMOEX", pd.Timestamp("2025-01-02"))
