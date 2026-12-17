@@ -165,6 +165,14 @@ def _attach_realized_targets(rows: list[dict], panel: pd.DataFrame) -> list[dict
     return enriched
 
 
+def _selector_safe_snapshot_rows(rows: list[dict]) -> list[dict]:
+    """Remove realized forward labels before assembling the Selector-facing C4 contract."""
+    return [
+        {key: value for key, value in row.items() if not key.startswith("target_")}
+        for row in rows
+    ]
+
+
 def build_oos_forecasts(
     processed_db: Path = DEFAULT_DB,
     decision_panel_db: Path = DEFAULT_DECISION_DB,
@@ -228,7 +236,11 @@ def build_oos_forecasts(
             rows_by_date.setdefault(pd.Timestamp(row["decision_date"]), []).append(row)
         for decision_date in sorted(rows_by_date):
             module_snapshots.append(
-                assemble_c4_module(decision_date, rows_by_date[decision_date], execution)
+                assemble_c4_module(
+                    decision_date,
+                    _selector_safe_snapshot_rows(rows_by_date[decision_date]),
+                    execution,
+                )
             )
 
     forecasts = pd.DataFrame.from_records(all_rows)
