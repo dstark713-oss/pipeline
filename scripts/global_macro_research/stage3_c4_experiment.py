@@ -469,6 +469,9 @@ def execute_oos(
     output_dir: Path = OUTPUT_DIR,
     report_path: Path = DEFAULT_REPORT,
 ) -> dict[str, Any]:
+    readiness = run_readiness_checks()
+    if readiness.get("status") != "PASS":
+        raise RuntimeError("C4.4 OOS execution blocked: deterministic readiness checks are not PASS")
     forecasts, fold_metadata, auxiliary = build_oos_forecasts(processed_db, decision_panel_db)
     evaluation = evaluate_c4_oos(forecasts)
     pot_diagnostics, mc_diagnostics = build_diagnostic_frames(forecasts)
