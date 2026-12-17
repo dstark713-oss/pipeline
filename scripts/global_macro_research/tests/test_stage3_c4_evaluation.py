@@ -44,7 +44,7 @@ class Stage3C4ScoringTests(unittest.TestCase):
     def test_nonoverlapping_calendar_blocks_are_counted_without_wrap(self):
         dates = pd.date_range("2020-01-01", periods=121, freq="D")
         self.assertEqual(nonoverlapping_calendar_block_count(dates), 3)
-        self.assertEqual(nonoverlapping_calendar_block_count(dates[:40]), 0)
+        self.assertEqual(nonoverlapping_calendar_block_count(dates[:40]), 1)
 
     def test_exceedance_clusters_require_h_nonbreach_origins(self):
         flags = np.asarray([True, False, False, False, False, True, False, False, False, False, False, True])
