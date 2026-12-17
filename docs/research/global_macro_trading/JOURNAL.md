@@ -2270,5 +2270,6 @@ Implemented compute-contract revision:
 - Replicate-based numerical SE remains subject to the original VaR <=1% and ES <=2% causal EWMA H-scale precision gates.
 - Precision failures remain `INSUFFICIENT_MC_PRECISION`; no adaptive increase, retry or selective rerun.
 - Production readiness now validates 40,960 / 20 / 2,048 and protocol v2.
+- Each persistent worker now receives the full immutable market panel and instrument series once through its process initializer. Per-fold task payloads carry only small metadata and fitted fold parameters, removing repeated full-panel/series serialization across expanding folds.
 
 This is an explicit numerical-method and simulation-budget change. It is not yet empirically validated on the user's machine. The intended 12.2× path-count reduction is not a measured runtime speedup, and no claim is made that the one-hour ceiling has been achieved. Full test suite and a complete OOS run must validate implementation, precision-gate pass rates and actual elapsed time before this becomes an accepted runtime baseline. Previous 500,000-path v1 design remains historical and is superseded for C4.4 execution only.
