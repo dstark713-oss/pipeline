@@ -75,6 +75,8 @@ def holm_adjust(p_values: list[float] | np.ndarray) -> np.ndarray:
 
 def _calendar_blocks(dates: np.ndarray, block_days: int) -> list[np.ndarray]:
     """All non-wrapping moving blocks with a complete calendar span in the sample."""
+    if block_days < 1:
+        raise ValueError("block_days must be positive")
     values = pd.to_datetime(np.asarray(dates)).to_numpy(dtype="datetime64[ns]")
     if len(values) == 0:
         return []
@@ -101,6 +103,8 @@ def nonoverlapping_calendar_block_count(
     block_days: int = BOOTSTRAP_BLOCK_DAYS,
 ) -> int:
     """Count occupied, non-overlapping calendar bins anchored at the first date."""
+    if block_days < 1:
+        raise ValueError("block_days must be positive")
     values = pd.DatetimeIndex(pd.to_datetime(np.asarray(dates))).dropna().sort_values().unique()
     if len(values) == 0:
         return 0
@@ -142,6 +146,10 @@ def paired_moving_block_bootstrap(
     samples identical temporal blocks for the paired observations, never wraps
     the end of the sample to its beginning, and tests a positive mean.
     """
+    if repetitions < 1:
+        raise ValueError("repetitions must be positive")
+    if min_nonoverlapping_blocks < 1:
+        raise ValueError("min_nonoverlapping_blocks must be positive")
     date_values = pd.DatetimeIndex(pd.to_datetime(np.asarray(dates)))
     data = np.asarray(values, dtype=float)
     if date_values.ndim != 1 or data.ndim != 1 or len(date_values) != len(data):
