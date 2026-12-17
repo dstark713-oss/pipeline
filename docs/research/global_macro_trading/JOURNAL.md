@@ -2244,3 +2244,14 @@ Added deterministic independent recomputation tests for both GARCH simulation ad
 - Student-t GARCH test does the same for the one-step standardized Student-t case with 100,000 paths, 20 batches and seed 29.
 
 This verifies the numerical batch-SE calculation used by the frozen C4.4 precision gate, in addition to the previously added gate threshold/path-count tests. These tests are committed but have not yet been run by the assistant or re-reported by the user. The complete focused C4 suite must be rerun before readiness PASS.
+
+
+### C4.4 OOS runtime acceleration — 2026-12-18
+
+Implemented without changing the frozen statistical protocol:
+- Reuse one five-process worker pool across all monthly folds. Previously each fold created and destroyed a new process pool; this repeated Windows process startup overhead is removed.
+- Precheck calibration support before running bootstrap.
+- Precheck paired-comparison support (both model coverages, matched coverage, both breach counts, temporal blocks and POT cluster count) before running bootstrap. Unsupported rows remain in the fixed 120/60 families with p=1; supported rows still run the exact 9,999-repetition, 40-day, seed-29 bootstrap.
+- Added regression coverage asserting that insufficient temporal support does not invoke bootstrap and fixed family sizes remain intact.
+
+No local tests, benchmark, SQLite processing or OOS run was executed by the assistant. User must run the full focused C4 suite and readiness command before `--execute-oos`.
