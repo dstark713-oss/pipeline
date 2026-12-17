@@ -596,6 +596,10 @@ def evaluate_c4_oos(
         "protocol": {
             "comparison_family_size": 120,
             "calibration_family_size": 60,
+            "var_tail_alpha": ALPHA,
+            "pinball_tau": TAU,
+            "calibration_nominal_breach_rate": ALPHA,
+            "bootstrap_ci_level": 0.95,
             "bootstrap_block_days": BOOTSTRAP_BLOCK_DAYS,
             "bootstrap_repetitions": int(bootstrap_repetitions),
             "bootstrap_seed": int(bootstrap_seed),
