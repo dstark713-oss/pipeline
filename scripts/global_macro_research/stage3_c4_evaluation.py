@@ -469,12 +469,36 @@ def evaluate_c4_oos(
                             float((base_score - challenger_score) / base_score)
                             if base_score > 0 else np.nan
                         )
-                        boot = paired_moving_block_bootstrap(
-                            paired["decision_date"].to_numpy(),
-                            improvement,
-                            repetitions=bootstrap_repetitions,
-                            seed=bootstrap_seed,
+                        pre_base_breaches = int(
+                            ((-paired["target_baseline"]) > (-paired["var_baseline"])).sum()
                         )
+                        pre_challenger_flags = (
+                            (-paired["target_challenger"]) > (-paired["var_challenger"])
+                        ).to_numpy(bool)
+                        pre_challenger_breaches = int(pre_challenger_flags.sum())
+                        pre_challenger_clusters = int(exceedance_cluster_count(pre_challenger_flags, horizon))
+                        pre_paired_coverage = float(len(paired) / admissible_n) if admissible_n else 0.0
+                        bootstrap_support_precheck = (
+                            metrics[baseline]["coverage"] >= MIN_FORECAST_COVERAGE
+                            and metrics[challenger]["coverage"] >= MIN_FORECAST_COVERAGE
+                            and pre_paired_coverage >= MIN_FORECAST_COVERAGE
+                            and pre_base_breaches >= MIN_OOS_EXCEEDANCES
+                            and pre_challenger_breaches >= MIN_OOS_EXCEEDANCES
+                            and temporal_blocks >= MIN_NONOVERLAPPING_BLOCKS
+                            and (challenger != "POT_GPD" or pre_challenger_clusters >= MIN_POT_EXCEEDANCE_CLUSTERS)
+                        )
+                        if bootstrap_support_precheck:
+                            boot = paired_moving_block_bootstrap(
+                                paired["decision_date"].to_numpy(),
+                                improvement,
+                                repetitions=bootstrap_repetitions,
+                                seed=bootstrap_seed,
+                            )
+                        else:
+                            boot = BootstrapResult(
+                                "INSUFFICIENT", float(np.mean(improvement)),
+                                np.nan, np.nan, 1.0, 0, 0,
+                            )
                         p_raw = boot.p_one_sided if boot.status == "OK" else 1.0
                         ci_low, ci_high = boot.ci_lower, boot.ci_upper
                         fz_valid = (
