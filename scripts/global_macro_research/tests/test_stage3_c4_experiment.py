@@ -23,6 +23,7 @@ class Stage3C4ExperimentReadinessTests(unittest.TestCase):
         result = run_readiness_checks()
         self.assertEqual(result["status"], "PASS")
         self.assertTrue(all(result["checks"].values()))
+        self.assertEqual(result["simulation"]["method"], "RANDOMIZED_SCRAMBLED_SOBOL")
         self.assertEqual(result["simulation"]["paths_per_origin"], 40_960)
         self.assertEqual(result["simulation"]["batches"], 20)
         self.assertEqual(result["simulation"]["paths_per_batch"], 2_048)
