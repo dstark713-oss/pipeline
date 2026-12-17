@@ -371,6 +371,15 @@ def evaluate_c4_oos(
                     calibration_status = "INSUFFICIENT"
                     p_value = 1.0
                     calibration = None
+                calibration_support_ok = (
+                    calibration_status == "OK"
+                    and metrics[model]["coverage"] >= MIN_FORECAST_COVERAGE
+                    and metrics[model]["n_breaches"] >= MIN_OOS_EXCEEDANCES
+                    and temporal_blocks >= MIN_NONOVERLAPPING_BLOCKS
+                )
+                if not calibration_support_ok:
+                    calibration_status = "INSUFFICIENT"
+                    p_value = 1.0
                 calibration_rows.append({
                     "instrument_id": iid,
                     "horizon": int(horizon),
@@ -493,6 +502,8 @@ def evaluate_c4_oos(
                             or paired_challenger_clusters >= MIN_POT_EXCEEDANCE_CLUSTERS
                         )
                     )
+                    if not support_ok:
+                        p_raw = 1.0
                     comparison_rows.append({
                         "instrument_id": iid,
                         "horizon": int(horizon),
