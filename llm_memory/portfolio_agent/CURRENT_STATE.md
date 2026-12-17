@@ -512,3 +512,27 @@ Global Macro, когда отдельный слой будет реализов
 ## Quantitative knowledge calibration
 
 Portfolio Agent must use `PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md` as a reusable source of quantitative findings, alongside canonical Research Agent reports and current state. It covers Russian-equity PIT TOP50 research and Global Macro findings separately, including positive, negative and descriptive evidence. The knowledge synthesis does not override the Research Agent's latest status or current Quant Tool output.
+
+
+## Owner-reported exact daily result and independent audit — 2026-12-17
+
+**Exact owner-reported daily returns supersede the earlier public-quote proxy recorded below in the historical 17.12 cycle note:**
+- Portfolio: -0.04%.
+- SBMM: +0.03%.
+- SBMX: -1.28%.
+- Mandate hurdle = max(SBMM, SBMX) = +0.03%; exact daily Reward = -0.07 percentage points.
+- Portfolio relative to SBMX: +1.24 pp.
+- Fixed 50/50 attribution mix return = (-1.28% + 0.03%) / 2 = -0.625%; portfolio relative to this mix = +0.585 pp.
+- Therefore 17.12 was not a lagging session versus SBMX. It beat the equity benchmark materially, but missed the stricter mandate hurdle because SBMM was positive. Owner-reported exact result replaces the previous quote-based proxy; do not retain the old proxy as the 17.12 result.
+
+**Independent Qwen audit: PM disposition**
+1. **SIBN identity correction accepted.** SIBN is Gazprom Neft, not Surgutneftegas. Correct the issuer identity wherever the prior analysis mislabeled it. The oil-factor overlap hypothesis with TATN remains plausible but must be supported by factor/correlation and stress evidence, not sector label alone.
+2. **NVTK factor correction accepted.** Novatek is primarily gas/LNG, not an oil producer. The prior blanket grouping of NVTK with common oil exposure was too coarse and is withdrawn. Reclassify as a distinct gas/LNG/export-energy factor. This does not establish that it is a low-correlation diversifier: LNG contract pricing, energy prices, sanctions, infrastructure and export exposure can create shared stress drivers. Reassess with empirical rolling correlations, factor attribution and scenario stress before sizing.
+3. **TATN rank statement corrected.** On the 17.12 quant snapshot TATN is RS #3 and Ridge #1, not #1/#1. SIBN is RS #1 and Ridge #2. Both are strong relative signals; rank does not itself settle marginal portfolio preference.
+4. **Risk-budget arithmetic rejected.** 8% / 18% = 44% is arithmetically correct but has no valid interpretation as “44% of MDD budget used.” The -8% figure is a simple tail bound from total loss of the current 8% equity sleeve; -18% is a dynamic modeled-MDD objective for the portfolio. These are different risk measures. The ratio does not quantify unused risk capacity or authorize an automatic increase.
+5. **Equity-sleeve sizing remains an open challenge, not a confirmed process defect.** An 8% equity sleeve may be too conservative, but that cannot be established from the invalid 44% ratio, HEALTHY quant status, or benchmark lag alone. Test counterfactual sleeves (e.g. 8%, 10%, 12%, 15%) using comparable expected-return assumptions, current covariance/factor exposures, drawdown scenarios, liquidity and downside stress. Do not promote 12–15% to a target without that analysis.
+6. **Futures suggestions are not free risk.** Futures create gross exposure, leverage, margin/liquidation, gap, basis, roll and liquidity risks even if cash-equity sleeve is unchanged. SIBN futures remain closed; current futures exposure is zero. LKOH/ROSN/SIBN futures are possible research candidates only if a dedicated derivative signal, contract/basis assessment, sizing and portfolio-risk framework is established. Relative cash-equity selector ranks alone do not authorize futures trades.
+7. **Anchoring challenge retained for next full comparison.** Changing weights on 16.12 and holding them on 17.12 is not by itself proof against anchoring. Run a de-anchoring counterfactual: if starting from cash today, would the PM initiate each current holding at its current weight, and how do SIBN, NVTK, LKOH, ROSN and other eligible candidates compare on marginal expected return, valuation and portfolio risk? No forced replacement follows from this test.
+8. **Mandate balance clarified.** The 17.12 result demonstrates strong downside protection relative to SBMX on a sharply negative equity-benchmark day, while the portfolio still missed SBMM and therefore the max-benchmark Reward. Four exact daily Rewards (14–17.12) are -0.78, -0.03, -0.36, -0.07 pp respectively. This short sample is a diagnostic, not proof of structural failure or a reason by itself to raise risk. Do not sum daily Reward gaps and label the result cumulative total return.
+
+**Decision:** no allocation change authorized by this audit. Owner-approved allocation remains SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; other cash equities/SBLB 0%; futures 0%. NVTK factor classification and marginal contribution, portfolio sleeve counterfactuals, and futures framework are explicit follow-up research items.
