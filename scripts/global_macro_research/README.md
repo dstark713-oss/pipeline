@@ -569,7 +569,7 @@ The calling sequence for a future fold runner is:
 
 The process pool is hard-capped at five child processes. Each worker and the parent pooled-fit stage limit numerical-library inner threads to one; `threadpoolctl` is required and missing dependency blocks execution. The ten instrument tasks never create ten C4 modules: the assembler always returns the fixed ten-instrument registry under one `C4_MARGINAL_TAIL_RISK` contract. Missing instruments/models remain in the schema with explicit statuses. The Selector-facing field remains `NOT_PROMOTED` until a separate C4.4 OOS decision.
 
-Numerical guards require 100 complete QR training rows and 30 POT exceedances (plus 60 total POT training rows). They are estimator execution minima only, not independent-event thresholds or OOS inferential pass criteria. The user reported focused C4.3 tests PASS; this accepts the implementation stage, not forecast quality. C4.4 protocol is separately frozen; OOS remains blocked until runner/readiness tests pass and the implementation is reviewed.
+Numerical guards require 100 complete QR training rows and 30 POT exceedances (plus 60 total POT training rows). They are estimator execution minima only, not independent-event thresholds or OOS inferential pass criteria. The user reported focused C4.3 tests PASS; this accepts the implementation stage, not forecast quality. C4.4 protocol is separately frozen and the runner is committed; OOS remains blocked until focused user-run tests and readiness PASS, followed by owner review.
 
 Architecture: `docs/research/global_macro_trading/reports/stage3_c4_module_architecture.md`.
 Implementation note: `docs/research/global_macro_trading/reports/stage3_c4_qr_pot_implementation.md`.
