@@ -58,7 +58,7 @@
 Словесные оценки являются PM-суждениями, а не выводом из quant rank. Quant rank описывает относительное положение в срезе и не доказывает абсолютный рост. Для SIBN/PHOR и части кандидатов valuation и полный актуальный фундаментальный срез отсутствуют; долгосрочные ожидания ограничены. Не трактовать таблицу как рейтинг ожидаемой доходности. Сравнивать следующие текущие состояния с этим датированным срезом, прогнозы проверять по maturity. Allocation и прочие правила не меняются.
 
 
-Последняя компиляция: 2026-12-16 после первого полного PM-цикла по новым правилам. Quant signal/data date: 2026-12-16. Это рабочий снимок, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
+Последняя компиляция: 2026-12-17 после полного PM-цикла, вызванного существенным обновлением quant output. Quant signal/data date: 2026-12-17. Первый полный цикл 16.12 остаётся историческим baseline; актуальный снимок и решение 17.12 имеют приоритет. Это рабочее состояние, не неизменяемая история. Перед каждым новым решением проверять свежесть данных.
 
 **Правило чтения состояния:** актуальные owner-accepted веса, последний доступный quant snapshot, последняя датированная оценка режима и раздел Governance update задают рабочее состояние. Остальные датированные decision/review sections ниже — исторические записи. Разделы с пометками rejected/withdrawn/proposed не являются активными рекомендациями. При конфликте исторической записи с последним явно owner-accepted состоянием приоритет у последнего owner-accepted состояния.
 
@@ -232,8 +232,8 @@ RS/Ridge scores are distinct relative ranks, not calibrated return forecasts or 
 - No fresh comprehensive valuation package or verified current portfolio NAV/transaction/fee ledger available. Public quote-derived P&L is proxy only.
 
 ### 2. Daily reflection & reward
-Public quote snapshot for 17.12 suggests SBER approximately −0.19% (source discrepancy to another quote), TATN +1.47%, YDEX +0.11%, SBMM +0.03%. Applying working weights 3.5/2.5/2.0/92.0 gives a rough portfolio price-return proxy around +0.05% to +0.06%, before distributions, costs and exact cutoff reconciliation.
-SBMX public quotes cluster around +0.14% to +0.18%, while SBMM is +0.03%. Indicative mandate Reward is therefore roughly −0.08 to −0.13 pp; fixed 50/50 SBMX/SBMM reference mix is around +0.09% to +0.11%, implying proxy underperformance around −0.03 to −0.05 pp. These are not certified actual NAV results. Keep the official daily Reward unfinalized until matched official closing/total-return series and the owner's actual portfolio return are reconciled.
+Public quote snapshot for 17.12 suggests SBER approximately −0.19% (source discrepancy to another quote), TATN +1.47%, YDEX +0.11%, SBMM +0.03%. Applying working weights 3.5/2.5/2.0/92.0 gives a rough portfolio price-return proxy around +0.055% to +0.064%, before distributions, costs and exact cutoff reconciliation.
+Most SBMX public quotes cluster around +0.14% to +0.18%, while one feed reports −0.18%; SBMM is +0.03%. Because of this source conflict, indicative mandate Reward spans roughly −0.08 to −0.13 pp under the majority quote set, but the official Reward remains unfinalized; fixed 50/50 SBMX/SBMM reference mix is around +0.09% to +0.11%, implying proxy underperformance around −0.03 to −0.05 pp. These are not certified actual NAV results. Keep the official daily Reward unfinalized until matched official closing/total-return series and the owner's actual portfolio return are reconciled.
 The 14–16 Dec owner-reported Rewards remain −0.78, −0.03 and −0.36 pp respectively. The 17 Dec proxy is directionally another lagging session, not a verified fourth exact Reward observation. Do not aggregate daily proxy values as cumulative performance.
 
 ### 3. Cumulative reflection
