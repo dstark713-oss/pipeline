@@ -518,3 +518,12 @@ This is a clear downside-protection win versus SBMX, but not a mandate win becau
 Owner-reported exact daily Rewards: 14.12 -0.78 pp; 15.12 -0.03 pp; 16.12 -0.36 pp; 17.12 -0.07 pp. The 17.12 outcome materially changes the interpretation of that session: portfolio strongly beat SBMX on a down day, but still missed the max(SBMX, SBMM) hurdle because SBMM was positive. Four observations are too few to establish structural underperformance or forecast skill. Do not sum daily Reward gaps and label the sum cumulative total return; cumulative returns require compounding matched portfolio and benchmark series with flows treated consistently.
 
 **Disposition:** no allocation change follows from this audit. Working allocation remains SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other cash equities/SBLB 0%, futures 0%. Next research priorities: correct NVTK factor treatment, marginal candidate-vs-holding comparison, counterfactual sleeve sizing, and a properly specified derivatives framework if futures are to be reconsidered.
+
+
+## Owner-confirmed executed allocation — HOLD, 2026-12-17
+
+После независимого аудита Qwen PM не выносит изменений на согласование: **HOLD без изменений**. Владелец подтвердил, что сегодня портфель не трогает. Allocation повторно зафиксирована как фактически исполненная на 17.12.2026: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, прочие cash equities/SBLB 0%, futures 0%. Новых сделок и новых futures позиций нет.
+
+Причина HOLD: найденные ошибки и пробелы требуют исправления исследовательской логики, но пока не дают количественно обоснованного основания менять портфель. NVTK нужно оценивать как отдельный gas/LNG/export-energy фактор; размер equity sleeve сравнить на вариантах 8/10/12/15%; проверить de-anchoring текущих позиций; разработать отдельную систему derivative signals и risk controls до рассмотрения фьючерсов. Ни одна из этих задач не является автоматическим разрешением на увеличение риска или замену бумаг.
+
+Это owner-confirmed фактическое состояние, не proposal и не pending execution.
