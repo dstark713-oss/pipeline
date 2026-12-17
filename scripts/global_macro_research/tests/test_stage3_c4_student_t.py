@@ -4,8 +4,10 @@ import unittest
 
 import numpy as np
 import pandas as pd
+from scipy.special import stdtrit
 from scipy.stats import t as student_t
 
+from scripts.global_macro_research.stage3_c4_baselines import _sobol_uniform_batches
 from scripts.global_macro_research.stage3_c4_student_t import (
     _filter_variance_matrix,
     _standardized_student_t_logpdf,
@@ -78,11 +80,10 @@ class Stage3C4StudentTGarchTests(unittest.TestCase):
         self.assertLess(result["es_lower"], result["var_lower"])
         self.assertEqual(result["mc_paths"], n_paths)
 
-        rng = np.random.default_rng(29)
         batch_var, batch_es = [], []
         innovation_scale = np.sqrt((nu - 2.0) / nu)
-        for _ in range(20):
-            draws = rng.standard_t(nu, size=(n_paths // 20, 1)) * innovation_scale
+        for uniforms in _sobol_uniform_batches(29, 1, n_paths // 20, 20):
+            draws = stdtrit(nu, np.clip(uniforms, np.finfo(float).eps, 1.0 - np.finfo(float).eps)) * innovation_scale
             values = scale * draws[:, 0]
             q = float(np.quantile(values, 0.05, method="linear"))
             batch_var.append(q)
