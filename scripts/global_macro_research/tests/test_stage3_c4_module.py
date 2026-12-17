@@ -156,47 +156,47 @@ class Stage3C4ModuleArchitectureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assemble_c4_module(decision_date, [row, row])
 
-    def test_frozen_monte_carlo_defaults_are_500k_by_20(self):
-        self.assertEqual(DEFAULT_PATHS, 500_000)
+    def test_frozen_sobol_monte_carlo_defaults_are_40960_by_20(self):
+        self.assertEqual(DEFAULT_PATHS, 40_960)
         self.assertEqual(DEFAULT_BATCHES, 20)
-        self.assertEqual(DEFAULT_PATHS // DEFAULT_BATCHES, 25_000)
+        self.assertEqual(DEFAULT_PATHS // DEFAULT_BATCHES, 2_048)
 
     def test_mc_precision_gate_passes_only_with_fixed_paths_and_tolerances(self):
         forecast = {
             "status": "OK",
-            "mc_paths": 500_000,
+            "mc_paths": 40_960,
             "mc_batches": 20,
             "mc_se_var": 0.0001,
             "mc_se_es": 0.0002,
         }
         passed = apply_mc_precision_gate(
-            forecast, 0.02, n_paths=500_000, n_batches=20
+            forecast, 0.02, n_paths=40_960, n_batches=20
         )
         self.assertEqual(passed["status"], "OK")
         self.assertTrue(passed["mc_precision_pass"])
 
         wrong_paths = apply_mc_precision_gate(
             {**forecast, "mc_paths": 1_000_000},
-            0.02, n_paths=500_000, n_batches=20,
+            0.02, n_paths=40_960, n_batches=20,
         )
         self.assertEqual(wrong_paths["status"], "INSUFFICIENT_MC_PRECISION")
 
         high_error = apply_mc_precision_gate(
             {**forecast, "mc_se_es": 0.0005},
-            0.02, n_paths=500_000, n_batches=20,
+            0.02, n_paths=40_960, n_batches=20,
         )
         self.assertEqual(high_error["status"], "INSUFFICIENT_MC_PRECISION")
 
         missing_diagnostics = apply_mc_precision_gate(
             {"status": "OK"},
-            0.02, n_paths=500_000, n_batches=20,
+            0.02, n_paths=40_960, n_batches=20,
         )
         self.assertEqual(missing_diagnostics["status"], "INSUFFICIENT_MC_PRECISION")
 
     def test_mc_precision_gate_never_overwrites_upstream_fit_failure(self):
         result = apply_mc_precision_gate(
             {"status": "GARCH_OPTIMIZATION_FAILED"},
-            0.02, n_paths=500_000, n_batches=20,
+            0.02, n_paths=40_960, n_batches=20,
         )
         self.assertEqual(result["status"], "GARCH_OPTIMIZATION_FAILED")
 
