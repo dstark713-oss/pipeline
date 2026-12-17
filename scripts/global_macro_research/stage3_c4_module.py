@@ -84,13 +84,25 @@ def apply_mc_precision_gate(
     result = dict(forecast)
     if result.get("status") != "OK":
         return result
-    reference = float(ewma_reference_scale)
-    se_var = float(result.get("mc_se_var", np.nan))
-    se_es = float(result.get("mc_se_es", np.nan))
-    paths_ok = (
-        int(result.get("mc_paths", 0)) == int(n_paths)
-        and int(result.get("mc_batches", 0)) == int(n_batches)
-    )
+    try:
+        reference = float(ewma_reference_scale)
+    except (TypeError, ValueError):
+        reference = np.nan
+    try:
+        se_var = float(result.get("mc_se_var", np.nan))
+    except (TypeError, ValueError):
+        se_var = np.nan
+    try:
+        se_es = float(result.get("mc_se_es", np.nan))
+    except (TypeError, ValueError):
+        se_es = np.nan
+    try:
+        paths_ok = (
+            int(result.get("mc_paths", 0)) == int(n_paths)
+            and int(result.get("mc_batches", 0)) == int(n_batches)
+        )
+    except (TypeError, ValueError):
+        paths_ok = False
     precision_ok = (
         np.isfinite(reference) and reference > 0.0
         and np.isfinite(se_var) and np.isfinite(se_es)
