@@ -8,6 +8,7 @@ import pandas as pd
 from scripts.global_macro_research.stage3_c4_evaluation import (
     BASELINES,
     CHALLENGERS,
+    _calendar_blocks,
     MODEL_IDS,
     evaluate_c4_oos,
     exceedance_cluster_count,
@@ -61,6 +62,15 @@ class Stage3C4ScoringTests(unittest.TestCase):
         self.assertAlmostEqual(first.ci_lower, 0.2)
         self.assertAlmostEqual(first.ci_upper, 0.2)
         self.assertGreaterEqual(first.eligible_moving_blocks, 2)
+
+    def test_moving_blocks_do_not_wrap_last_observations_to_first(self):
+        dates = pd.date_range("2020-01-01", periods=100, freq="D")
+        blocks = _calendar_blocks(dates.to_numpy(), 40)
+        self.assertTrue(blocks)
+        for block in blocks:
+            selected = dates[block]
+            self.assertLess((selected.max() - selected.min()).days, 40)
+            self.assertTrue(np.all(np.diff(selected.to_numpy()).astype("timedelta64[D]").astype(int) >= 0))
 
     def test_bootstrap_insufficient_support_is_explicit(self):
         dates = pd.date_range("2020-01-01", periods=300, freq="D")
