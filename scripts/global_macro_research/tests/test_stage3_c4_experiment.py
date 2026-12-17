@@ -11,6 +11,7 @@ from scripts.global_macro_research.stage3_c4_experiment import (
     FIXED_SEED,
     FIXED_WORKERS,
     _attach_realized_targets,
+    _build_target_lookup,
     build_diagnostic_frames,
     _selector_safe_snapshot_rows,
     run_readiness_checks,
@@ -97,7 +98,10 @@ class Stage3C4ExperimentReadinessTests(unittest.TestCase):
             {"decision_date": date, "instrument_id": ASSET_IDS[0], "horizon": 5, "model": "EWMA_GAUSSIAN"},
             {"decision_date": date, "instrument_id": ASSET_IDS[0], "horizon": 20, "model": "EWMA_GAUSSIAN"},
         ]
+        lookup = _build_target_lookup(panel)
+        enriched_cached = _attach_realized_targets(rows, panel, lookup)
         enriched = _attach_realized_targets(rows, panel)
+        self.assertEqual(enriched_cached, enriched)
         self.assertEqual(enriched[0]["target_return"], -0.02)
         self.assertEqual(enriched[0]["target_status"], "OK")
         self.assertTrue(np.isnan(enriched[1]["target_return"]))
