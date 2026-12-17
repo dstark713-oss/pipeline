@@ -78,6 +78,20 @@ class Stage3C4StudentTGarchTests(unittest.TestCase):
         self.assertLess(result["es_lower"], result["var_lower"])
         self.assertEqual(result["mc_paths"], n_paths)
 
+        rng = np.random.default_rng(29)
+        batch_var, batch_es = [], []
+        innovation_scale = np.sqrt((nu - 2.0) / nu)
+        for _ in range(20):
+            draws = rng.standard_t(nu, size=(n_paths // 20, 1)) * innovation_scale
+            values = scale * draws[:, 0]
+            q = float(np.quantile(values, 0.05, method="linear"))
+            batch_var.append(q)
+            batch_es.append(float(np.mean(values[values <= q])))
+        expected_var_se = float(np.std(batch_var, ddof=1) / np.sqrt(20))
+        expected_es_se = float(np.std(batch_es, ddof=1) / np.sqrt(20))
+        self.assertAlmostEqual(result["mc_se_var"], expected_var_se, places=14)
+        self.assertAlmostEqual(result["mc_se_es"], expected_es_se, places=14)
+
     def test_student_t_paths_are_reproducible_and_propagate_fit_failure(self):
         params = {
             "status": "OK", "omega": 1e-5, "alpha": 0.08, "beta": 0.88,
