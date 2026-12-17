@@ -1,0 +1,396 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from scripts.global_macro_research.stage3_c4_baselines import (
+    DEFAULT_BATCHES,
+    DEFAULT_PATHS,
+    DEFAULT_SEED,
+    _stable_origin_seed,
+)
+from scripts.global_macro_research.stage3_c4_common import (
+    ASSET_IDS,
+    DEFAULT_DB,
+    DEFAULT_DECISION_DB,
+    HORIZONS,
+    ACCEPTED_TARGET_STATUSES,
+    add_causal_ewma_scales,
+    build_c4_target_panel,
+    load_c4_inputs,
+)
+from scripts.global_macro_research.stage3_c4_evaluation import (
+    ALPHA,
+    BASELINES,
+    BOOTSTRAP_BLOCK_DAYS,
+    BOOTSTRAP_REPETITIONS,
+    BOOTSTRAP_SEED,
+    CHALLENGERS,
+    MODEL_IDS as EVALUATION_MODEL_IDS,
+    evaluate_c4_oos,
+    fz0_score,
+    holm_adjust,
+    pinball_loss,
+)
+from scripts.global_macro_research.stage3_c4_module import (
+    MAX_WORKERS,
+    MODEL_IDS,
+    assemble_c4_module,
+    prepare_shared_fold_parameters,
+    run_c4_fold_workers,
+)
+from scripts.global_macro_research.stage3_c4_qr_pot import (
+    build_c4_feature_panel,
+    MIN_POT_EXCEEDANCES,
+    MIN_QR_TRAIN_ROWS,
+)
+from scripts.global_macro_research.stage3_c4_student_t import _stable_seed
+from scripts.global_macro_research.volatility.data import DEFAULT_REPORT if False else ASSET_IDS
+
+ROOT = Path(__file__).resolve().parents[2]
+OUTPUT_DIR = ROOT / "data" / "gm_dataset" / "stage3_c4_4"
+DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "stage3_c4_4_oos_report.md"
+FIXED_PATHS = 500_000
+FIXED_BATCHES = 20
+FIXED_SEED = 29
+FIXED_WORKERS = 5
+
+
+def _json_safe(value: Any):
+    if isinstance(value, dict):
+        return {str(k): _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, (pd.Timestamp,)):
+        return value.isoformat()
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, float) and not np.isfinite(value):
+        return None
+    return value
+
+
+def run_readiness_checks() -> dict[str, Any]:
+    """Deterministic checks only; does not load SQLite or run OOS forecasts."""
+    checks: dict[str, bool] = {}
+    checks["garch_path_count_fixed_500k"] = DEFAULT_PATHS == FIXED_PATHS
+    checks["garch_batches_fixed_20"] = DEFAULT_BATCHES == FIXED_BATCHES
+    checks["garch_batch_size_fixed_25k"] = DEFAULT_PATHS // DEFAULT_BATCHES == 25_000
+    checks["simulation_seed_fixed_29"] = DEFAULT_SEED == FIXED_SEED
+    checks["worker_cap_fixed_five"] = MAX_WORKERS == FIXED_WORKERS
+    checks["single_canonical_model_registry"] = tuple(MODEL_IDS) == tuple(EVALUATION_MODEL_IDS)
+    checks["fixed_ten_asset_registry"] = len(ASSET_IDS) == 10
+    checks["fixed_horizon_registry"] = tuple(HORIZONS) == (5, 20)
+    checks["comparison_family_120"] = len(CHALLENGERS) * len(BASELINES) * len(ASSET_IDS) * len(HORIZONS) == 120
+    checks["calibration_family_60"] = len(CHALLENGERS) * len(ASSET_IDS) * len(HORIZONS) == 60
+    checks["bootstrap_contract_fixed"] = (
+        BOOTSTRAP_BLOCK_DAYS == 40
+        and BOOTSTRAP_REPETITIONS == 9_999
+        and BOOTSTRAP_SEED == 29
+    )
+    checks["estimator_guards_preserved"] = MIN_QR_TRAIN_ROWS == 100 and MIN_POT_EXCEEDANCES == 30
+    checks["gaussian_student_seed_contract_matches"] = (
+        _stable_origin_seed(29, "IMOEX", pd.Timestamp("2025-01-02"))
+        == _stable_seed(29, "IMOEX", pd.Timestamp("2025-01-02"))
+    )
+    checks["threadpoolctl_available"] = __import__(
+        "scripts.global_macro_research.stage3_c4_module",
+        fromlist=["threadpool_limits"],
+    ).threadpool_limits is not None
+
+    # Synthetic score sanity checks are independent of any market data.
+    checks["pinball_positive_loss_sanity"] = bool(
+        np.isclose(pinball_loss(np.asarray([2.0]), np.asarray([1.0]))[0], 0.95)
+    )
+    checks["fz0_finite_sanity"] = bool(
+        np.isfinite(fz0_score(np.asarray([2.0]), np.asarray([1.0]), np.asarray([1.5]))[0])
+    )
+    checks["holm_fixed_family_sanity"] = bool(
+        len(holm_adjust(np.ones(120))) == 120
+        and np.allclose(holm_adjust(np.ones(120)), 1.0)
+    )
+    return {
+        "status": "PASS" if all(checks.values()) else "BLOCKED",
+        "checks": checks,
+        "simulation": {
+            "paths_per_origin": FIXED_PATHS,
+            "batches": FIXED_BATCHES,
+            "paths_per_batch": FIXED_PATHS // FIXED_BATCHES,
+            "seed": FIXED_SEED,
+        },
+        "cpu": {"max_worker_processes": FIXED_WORKERS, "inner_threads_per_process": 1},
+        "families": {"paired_comparisons": 120, "calibration_checks": 60},
+        "note": "Readiness only. No SQLite data is loaded, no GARCH paths are simulated and no OOS result is produced.",
+    }
+
+
+def _attach_realized_targets(rows: list[dict], panel: pd.DataFrame) -> list[dict]:
+    lookup = panel.set_index(["decision_date", "instrument_id"], drop=False)
+    enriched: list[dict] = []
+    for source in rows:
+        row = dict(source)
+        key = (pd.Timestamp(row["decision_date"]), row["instrument_id"])
+        try:
+            target = lookup.loc[key]
+        except KeyError:
+            target = None
+        horizon = int(row["horizon"])
+        if target is None:
+            row["target_return"] = np.nan
+            row["target_status"] = "NO_TARGET_PANEL_ROW"
+            row["target_end_close_date"] = pd.NaT
+        else:
+            row["target_return"] = target.get(f"target_return_h{horizon}", np.nan)
+            row["target_status"] = target.get(f"target_status_h{horizon}", "NO_TARGET")
+            row["target_end_close_date"] = target.get(f"target_end_close_date_h{horizon}", pd.NaT)
+            if row["target_status"] not in ACCEPTED_TARGET_STATUSES:
+                row["target_return"] = np.nan
+        enriched.append(row)
+    return enriched
+
+
+def build_oos_forecasts(
+    processed_db: Path = DEFAULT_DB,
+    decision_panel_db: Path = DEFAULT_DECISION_DB,
+) -> tuple[pd.DataFrame, list[dict], dict[str, Any]]:
+    """Run all monthly expanding folds under the frozen five-model C4.4 contract."""
+    if DEFAULT_PATHS != FIXED_PATHS or DEFAULT_BATCHES != FIXED_BATCHES or DEFAULT_SEED != FIXED_SEED:
+        raise RuntimeError("C4.4 GARCH Monte Carlo constants differ from the frozen protocol")
+    if MAX_WORKERS != FIXED_WORKERS:
+        raise RuntimeError("C4.4 worker cap differs from the frozen five-process architecture")
+
+    _, series, decision_dates = load_c4_inputs(processed_db, decision_panel_db)
+    target_panel = build_c4_target_panel(series, decision_dates)
+    scaled_panel = add_causal_ewma_scales(target_panel, series, decision_dates)
+    panel = build_c4_feature_panel(scaled_panel, series)
+    decision_frame = pd.DataFrame({"decision_date": pd.to_datetime(decision_dates)})
+    decision_frame["month"] = decision_frame["decision_date"].dt.to_period("M")
+    fold_starts = (
+        decision_frame.groupby("month", sort=True)["decision_date"]
+        .min()
+        .sort_values()
+        .tolist()
+    )
+
+    all_rows: list[dict] = []
+    fold_metadata: list[dict] = []
+    module_snapshots: list[dict] = []
+    for fold_start in fold_starts:
+        fold_start = pd.Timestamp(fold_start)
+        shared = prepare_shared_fold_parameters(series, fold_start)
+        rows, execution = run_c4_fold_workers(
+            panel,
+            series,
+            fold_start,
+            shared,
+            max_workers=FIXED_WORKERS,
+            n_paths=FIXED_PATHS,
+            n_batches=FIXED_BATCHES,
+            seed=FIXED_SEED,
+        )
+        enriched = _attach_realized_targets(rows, panel)
+        all_rows.extend(enriched)
+        fold_metadata.append({
+            "fold_start": fold_start,
+            "shared_gaussian_garch_status": shared["gaussian_garch"].get("status"),
+            "shared_student_t_garch_status": shared["student_t_garch"].get("status"),
+            "shared_initial_variance": shared.get("initial_variance"),
+            "execution": execution,
+        })
+        dates_in_fold = sorted({
+            pd.Timestamp(row["decision_date"]) for row in enriched
+        })
+        for decision_date in dates_in_fold:
+            snapshot_rows = [
+                row for row in enriched
+                if pd.Timestamp(row["decision_date"]) == decision_date
+            ]
+            module_snapshots.append(
+                assemble_c4_module(decision_date, snapshot_rows, execution)
+            )
+
+    forecasts = pd.DataFrame.from_records(all_rows)
+    if forecasts.empty:
+        raise RuntimeError("C4.4 runner produced no forecast rows")
+    forecasts["decision_date"] = pd.to_datetime(forecasts["decision_date"])
+    forecasts["target_end_close_date"] = pd.to_datetime(forecasts["target_end_close_date"])
+    run_metadata = {
+        "protocol": "stage3_c4_4_frozen_oos_protocol.md",
+        "universe": list(ASSET_IDS),
+        "horizons": list(HORIZONS),
+        "models": list(MODEL_IDS),
+        "fold_count": int(len(fold_starts)),
+        "forecast_rows": int(len(forecasts)),
+        "first_fold": pd.Timestamp(fold_starts[0]).isoformat() if fold_starts else None,
+        "last_fold": pd.Timestamp(fold_starts[-1]).isoformat() if fold_starts else None,
+        "paths_per_origin": FIXED_PATHS,
+        "batches": FIXED_BATCHES,
+        "paths_per_batch": FIXED_PATHS // FIXED_BATCHES,
+        "seed": FIXED_SEED,
+        "max_workers": FIXED_WORKERS,
+        "inner_threads_per_worker": 1,
+        "oos_execution": True,
+    }
+    return forecasts, fold_metadata, {
+        "run_metadata": run_metadata,
+        "module_snapshots": module_snapshots,
+    }
+
+
+def render_report(result: dict[str, Any], run_metadata: dict[str, Any]) -> str:
+    comparisons = result["comparisons"]
+    calibration = result["calibration"]
+    verdicts = result["verdicts"]
+    model_metrics = result["model_metrics"]
+    counts = verdicts["verdict"].value_counts().to_dict()
+    lines = [
+        "# Stage 3 / C4.4 — OOS Marginal Tail Risk Evaluation",
+        "",
+        "**Execution status:** COMPLETED",
+        "",
+        "This report is generated only by the explicit OOS execution command. It does not authorize Selector promotion.",
+        "",
+        "## Frozen execution contract",
+        "",
+        f"- Forecast rows: {run_metadata['forecast_rows']}",
+        f"- Monthly expanding folds: {run_metadata['fold_count']}",
+        f"- GARCH Monte Carlo: {run_metadata['paths_per_origin']:,} paths/origin; {run_metadata['batches']} batches × {run_metadata['paths_per_batch']:,}; seed {run_metadata['seed']}",
+        f"- Maximum worker processes: {run_metadata['max_workers']}; one numerical-library thread per process",
+        f"- Comparison family: {len(comparisons)} fixed paired comparisons",
+        f"- Calibration family: {len(calibration)} fixed VaR underestimation checks",
+        "",
+        "## Challenger verdict counts",
+        "",
+        f"- SURVIVED: {counts.get('SURVIVED', 0)}",
+        f"- KILLED: {counts.get('KILLED', 0)}",
+        f"- INSUFFICIENT: {counts.get('INSUFFICIENT', 0)}",
+        "",
+        "## Per instrument × horizon × challenger",
+        "",
+        "| Instrument | H | Challenger | Verdict | Both baselines | Coverage/support | Calibration Holm p | Underestimation |",
+        "|---|---:|---|---|---|---|---:|---|",
+    ]
+    for row in verdicts.itertuples(index=False):
+        lines.append(
+            f"| {row.instrument_id} | H{row.horizon} | {row.model} | {row.verdict} | "
+            f"{'PASS' if row.both_baselines_passed else 'FAIL'} | "
+            f"{'PASS' if row.support_ok else 'INSUFFICIENT'} | "
+            f"{row.calibration_holm_p:.5g} | {'YES' if row.underestimation_confirmed else 'NO'} |"
+        )
+    lines += [
+        "",
+        "## Paired VaR pinball comparisons",
+        "",
+        "| Instrument | H | Challenger | Baseline | Relative improvement | Bootstrap CI | Holm p | Paired N | Support |",
+        "|---|---:|---|---|---:|---|---:|---:|---|",
+    ]
+    for row in comparisons.itertuples(index=False):
+        rel = "—" if not np.isfinite(row.relative_improvement) else f"{row.relative_improvement:.2%}"
+        ci = "—" if not np.isfinite(row.bootstrap_ci_lower) else f"[{row.bootstrap_ci_lower:.6g}, {row.bootstrap_ci_upper:.6g}]"
+        lines.append(
+            f"| {row.instrument_id} | H{row.horizon} | {row.challenger} | {row.baseline} | "
+            f"{rel} | {ci} | {row.p_holm:.5g} | {row.n_paired} | "
+            f"{'PASS' if row.support_ok else 'INSUFFICIENT'} |"
+        )
+    lines += [
+        "",
+        "## Calibration and tail support",
+        "",
+        "| Instrument | H | Challenger | Coverage | Breaches | Breach rate | Clusters | 40d blocks | Calibration Holm p |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    model_index = model_metrics.set_index(["instrument_id", "horizon", "model"])
+    for row in calibration.itertuples(index=False):
+        metric = model_index.loc[(row.instrument_id, row.horizon, row.model)]
+        lines.append(
+            f"| {row.instrument_id} | H{row.horizon} | {row.model} | {metric['coverage']:.1%} | "
+            f"{row.n_breaches} | {'—' if not np.isfinite(row.breach_rate) else f'{row.breach_rate:.2%}'} | "
+            f"{metric['breach_clusters']} | {metric['nonoverlapping_40d_blocks']} | {row.p_holm:.5g} |"
+        )
+    lines += [
+        "",
+        "## Interpretation boundary",
+        "",
+        "- Pinball loss is the primary VaR score; FZ0 is secondary and only computed where both models provide valid finite ES.",
+        "- A SURVIVED result is local to one challenger × instrument × horizon and means the frozen OOS forecast criteria were met against both baselines.",
+        "- KILLED means the registered data/support gates were met but one or more survival criteria failed.",
+        "- INSUFFICIENT means the frozen coverage, temporal-support, tail-support, calibration or inference requirements prevented a verdict.",
+        "- No averaging across assets is used to conceal local failures.",
+        "- These results do not establish PnL, tradability, portfolio utility, Selector admission or production Risk Manager suitability.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def execute_oos(
+    processed_db: Path = DEFAULT_DB,
+    decision_panel_db: Path = DEFAULT_DECISION_DB,
+    output_dir: Path = OUTPUT_DIR,
+    report_path: Path = DEFAULT_REPORT,
+) -> dict[str, Any]:
+    forecasts, fold_metadata, auxiliary = build_oos_forecasts(processed_db, decision_panel_db)
+    evaluation = evaluate_c4_oos(forecasts)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    forecasts.to_csv(output_dir / "oos_forecasts.csv", index=False)
+    evaluation["model_metrics"].to_csv(output_dir / "model_metrics.csv", index=False)
+    evaluation["comparisons"].to_csv(output_dir / "paired_comparisons.csv", index=False)
+    evaluation["calibration"].to_csv(output_dir / "var_calibration.csv", index=False)
+    evaluation["verdicts"].to_csv(output_dir / "model_verdicts.csv", index=False)
+    with (output_dir / "fold_metadata.json").open("w", encoding="utf-8") as handle:
+        json.dump(_json_safe(fold_metadata), handle, ensure_ascii=False, indent=2)
+    with (output_dir / "module_snapshots.jsonl").open("w", encoding="utf-8") as handle:
+        for module in auxiliary["module_snapshots"]:
+            handle.write(json.dumps(_json_safe(module), ensure_ascii=False) + "\n")
+    with (output_dir / "run_metadata.json").open("w", encoding="utf-8") as handle:
+        json.dump(_json_safe(auxiliary["run_metadata"]), handle, ensure_ascii=False, indent=2)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(render_report(evaluation, auxiliary["run_metadata"]), encoding="utf-8")
+    return {
+        "status": "COMPLETED",
+        "output_dir": str(output_dir),
+        "report": str(report_path),
+        "run_metadata": auxiliary["run_metadata"],
+        "verdict_counts": evaluation["verdicts"]["verdict"].value_counts().to_dict(),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="C4.4 readiness checks and frozen OOS experiment")
+    parser.add_argument(
+        "--execute-oos",
+        action="store_true",
+        help="Explicitly execute the full C4.4 OOS walk-forward experiment (500k GARCH paths/origin).",
+    )
+    parser.add_argument("--processed-db", type=Path, default=DEFAULT_DB)
+    parser.add_argument("--decision-panel-db", type=Path, default=DEFAULT_DECISION_DB)
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
+    parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    args = parser.parse_args()
+
+    readiness = run_readiness_checks()
+    print(f"C4.4 readiness: {readiness['status']}")
+    for name, passed in readiness["checks"].items():
+        print(f"- {name}: {'PASS' if passed else 'FAIL'}")
+    if readiness["status"] != "PASS":
+        raise SystemExit(2)
+    if not args.execute_oos:
+        print("No OOS data loaded and no forecast run. Use --execute-oos only after readiness review.")
+        return
+    result = execute_oos(
+        args.processed_db,
+        args.decision_panel_db,
+        args.output_dir,
+        args.report,
+    )
+    print(f"C4.4 OOS: {result['status']}")
+    print(f"Report: {result['report']}")
+    print(f"Outputs: {result['output_dir']}")
+
+
+if __name__ == "__main__":
+    main()
