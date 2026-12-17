@@ -2235,3 +2235,12 @@ Final review corrections before user-run tests:
 These are implementation clarifications/enforcements of the already approved protocol, not changes to target, feature set, model family, universe, horizon, fold geometry or inferential thresholds.
 
 **Execution remains pending:** no assistant-run tests, readiness checks, real-data fold fits or OOS experiment. User-run focused C4 tests and readiness PASS are still required.
+
+
+### C4.4 Monte Carlo readiness test extension — 2026-12-17
+
+Added deterministic independent recomputation tests for both GARCH simulation adapters:
+- Gaussian GARCH test recreates the same 10 batches from seed 123 in the constant-variance case, independently calculates each batch's H5 VaR and ES, and checks that reported mc_se_var / mc_se_es equal the sample standard deviation of batch estimates divided by sqrt(10).
+- Student-t GARCH test does the same for the one-step standardized Student-t case with 100,000 paths, 20 batches and seed 29.
+
+This verifies the numerical batch-SE calculation used by the frozen C4.4 precision gate, in addition to the previously added gate threshold/path-count tests. These tests are committed but have not yet been run by the assistant or re-reported by the user. The complete focused C4 suite must be rerun before readiness PASS.
