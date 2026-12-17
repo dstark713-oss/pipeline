@@ -87,7 +87,7 @@ def _synthetic_forecasts() -> pd.DataFrame:
     for iid in ASSET_IDS:
         for horizon in (5, 20):
             for i, date in enumerate(dates):
-                # Exactly 5% breaches against the common -2% lower-return VaR.
+                # Approximately nominal 5% breaches against the common -2% lower-return VaR.
                 target = -0.04 if i % 20 == 0 else 0.001
                 for model in MODEL_IDS:
                     records.append({
