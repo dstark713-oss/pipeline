@@ -87,7 +87,7 @@ def _calendar_blocks(dates: np.ndarray, block_days: int) -> list[np.ndarray]:
     blocks: list[np.ndarray] = []
     for start_date in unique_dates:
         end_date = start_date + delta
-        if end_date > last:
+        if end_date > last + np.timedelta64(1, "D"):
             continue
         left = int(np.searchsorted(values, start_date, side="left"))
         right = int(np.searchsorted(values, end_date, side="left"))
@@ -108,7 +108,7 @@ def nonoverlapping_calendar_block_count(
     last = pd.Timestamp(values[-1]).normalize()
     count = 0
     cursor = start
-    while cursor + pd.Timedelta(days=block_days) <= last:
+    while cursor + pd.Timedelta(days=block_days - 1) <= last:
         end = cursor + pd.Timedelta(days=block_days)
         if np.any((values >= cursor) & (values < end)):
             count += 1
