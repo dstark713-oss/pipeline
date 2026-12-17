@@ -218,16 +218,12 @@ def build_oos_forecasts(
             "shared_initial_variance": shared.get("initial_variance"),
             "execution": execution,
         })
-        dates_in_fold = sorted({
-            pd.Timestamp(row["decision_date"]) for row in enriched
-        })
-        for decision_date in dates_in_fold:
-            snapshot_rows = [
-                row for row in enriched
-                if pd.Timestamp(row["decision_date"]) == decision_date
-            ]
+        rows_by_date: dict[pd.Timestamp, list[dict]] = {}
+        for row in enriched:
+            rows_by_date.setdefault(pd.Timestamp(row["decision_date"]), []).append(row)
+        for decision_date in sorted(rows_by_date):
             module_snapshots.append(
-                assemble_c4_module(decision_date, snapshot_rows, execution)
+                assemble_c4_module(decision_date, rows_by_date[decision_date], execution)
             )
 
     forecasts = pd.DataFrame.from_records(all_rows)
