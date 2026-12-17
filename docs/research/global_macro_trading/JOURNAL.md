@@ -2219,3 +2219,19 @@ Documentation:
 - `docs/research/global_macro_trading/README.md`
 
 **Execution status:** implementation and tests are committed. Assistant has not run local tests, readiness checks, SQLite processing, real fold fits, 500K path simulation, OOS scoring or bootstrap. User-run focused C4 suite and readiness PASS are the next gate. No OOS verdict and no Selector promotion.
+
+
+### C4.4 implementation hardening notes — 2026-12-17
+
+Final review corrections before user-run tests:
+- Comparison support now checks both individual model coverage and matched-pair coverage (each >=80%), >=30 VaR breaches for both models on matched dates, >=30 non-overlapping 40-calendar-day blocks, and the POT-specific >=20-cluster requirement.
+- Any comparison that fails a support gate receives raw p=1 and remains in the fixed 120-member Holm family. Calibration checks that fail their own support gates receive p=1 and remain in the fixed 60-member family.
+- Paired evaluation now fails loudly if two models joined on the same decision date have different realized-target availability or different realized target values. It does not silently drop inconsistent labels.
+- Realized forward labels are stripped before the canonical Selector-facing C4 module snapshot is assembled. Future target returns remain only in the local evaluation panel; no target_return, target_status or target_end_close_date enters the module contract.
+- Current C4.0 Data Gate is rerun against local databases before OOS and must return PASS. Default runner invocation performs deterministic readiness checks only; OOS requires explicit --execute-oos.
+- Report includes all five model metrics/statuses, 120 comparisons, 60 calibration checks and confidence intervals, POT fit diagnostics, GARCH Monte Carlo precision diagnostics, current Data Gate status and observed worker concurrency.
+- Historical 100,000-path C4.1/C4.2 defaults are explicitly superseded by the frozen 500,000-path C4.4 contract.
+
+These are implementation clarifications/enforcements of the already approved protocol, not changes to target, feature set, model family, universe, horizon, fold geometry or inferential thresholds.
+
+**Execution remains pending:** no assistant-run tests, readiness checks, real-data fold fits or OOS experiment. User-run focused C4 tests and readiness PASS are still required.
