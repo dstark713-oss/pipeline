@@ -44,6 +44,7 @@ from scripts.global_macro_research.stage3_c4_module import (
     MAX_WORKERS,
     MODEL_IDS,
     assemble_c4_module,
+    initialize_c4_worker,
     prepare_shared_fold_parameters,
     run_c4_fold_workers,
 )
@@ -207,7 +208,11 @@ def build_oos_forecasts(
     all_rows: list[dict] = []
     fold_metadata: list[dict] = []
     module_snapshots: list[dict] = []
-    executor = ProcessPoolExecutor(max_workers=FIXED_WORKERS)
+    executor = ProcessPoolExecutor(
+        max_workers=FIXED_WORKERS,
+        initializer=initialize_c4_worker,
+        initargs=(panel, series),
+    )
     try:
         for fold_start in fold_starts:
             fold_start = pd.Timestamp(fold_start)
