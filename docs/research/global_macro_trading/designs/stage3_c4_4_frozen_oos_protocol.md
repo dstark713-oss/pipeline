@@ -2,6 +2,8 @@
 
 **Status:** FROZEN / OWNER APPROVED  
 **Approval date:** 2026-12-17  
+
+> **Superseded for C4.4 execution compute settings:** see `stage3_c4_4_frozen_oos_protocol_v2.md` (2026-12-18). All non-compute statistical rules remain in force; v2 replaces only the GARCH simulation method and path budget.
 **Scope:** Pre-experiment protocol for C4 Marginal Tail Risk. This document authorizes the OOS experiment only after implementation readiness checks; it does not itself execute the experiment or promote a model to Selector.
 
 ## 1. Research question and immutable scope
