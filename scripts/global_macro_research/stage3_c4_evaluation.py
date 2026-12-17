@@ -275,11 +275,12 @@ def _model_cell_metrics(cell: pd.DataFrame, admissible_n: int, horizon: int) -> 
         }
     scored = _score_rows(valid)
     breaches = scored["breach"].to_numpy(bool)
+    coverage = float(len(scored) / admissible_n) if admissible_n else 0.0
     return {
-        "status": "OK",
+        "status": "OK" if coverage >= MIN_FORECAST_COVERAGE else "PARTIAL",
         "n_admissible": int(admissible_n),
         "n_valid": int(len(scored)),
-        "coverage": float(len(scored) / admissible_n) if admissible_n else 0.0,
+        "coverage": coverage,
         "mean_pinball": float(scored["pinball"].mean()),
         "mean_fz0": float(scored["fz0"].mean()) if scored["fz0"].notna().any() else np.nan,
         "n_breaches": int(breaches.sum()),
