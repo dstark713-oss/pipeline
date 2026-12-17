@@ -1,0 +1,110 @@
+# Stage 3 / C4.4 — OOS evaluation implementation
+
+**Status:** IMPLEMENTED / COMMITTED; focused user-run tests pending  
+**Date:** 2026-12-17  
+**Frozen protocol:** [stage3_c4_4_frozen_oos_protocol.md](../designs/stage3_c4_4_frozen_oos_protocol.md)
+
+## 1. Implementation scope
+
+C4.4 implementation adds the evaluation and execution layer without changing the owner-approved model definitions, predictors, targets, universe, horizon, fold geometry or inferential thresholds.
+
+Committed modules:
+- scripts/global_macro_research/stage3_c4_evaluation.py
+- scripts/global_macro_research/stage3_c4_experiment.py
+- Updated scripts/global_macro_research/stage3_c4_module.py
+- Updated scripts/global_macro_research/stage3_c4_baselines.py
+- Updated scripts/global_macro_research/README.md
+
+Tests:
+- scripts/global_macro_research/tests/test_stage3_c4_evaluation.py
+- scripts/global_macro_research/tests/test_stage3_c4_experiment.py
+- Updated scripts/global_macro_research/tests/test_stage3_c4_module.py
+
+## 2. Scoring and inferential implementation
+
+stage3_c4_evaluation.py implements:
+- Positive-loss convention and 95th-percentile pinball loss for primary VaR scoring.
+- FZ0 joint VaR/ES score for models with valid finite ES. QR remains excluded from ES scoring; POT with non-finite ES remains VaR-eligible.
+- Paired moving-block bootstrap over 40-calendar-day blocks, 9,999 repetitions, seed 29, with no circular wrap.
+- Non-overlapping temporal-block support accounting.
+- Holm step-down adjustment.
+- Fixed 120 paired challenger-vs-baseline comparison rows and fixed 60 VaR underestimation calibration rows. Insufficient rows remain in their registered families with p=1.
+- Per-model coverage, pinball, FZ0, VaR breach rate/count and breach clusters.
+- Matched-date comparison coverage, paired breach support, POT-specific 20-cluster gate, local SURVIVED/KILLED/INSUFFICIENT verdicts.
+
+The comparison support gate checks individual model coverage and paired coverage. Both models in a pair must have at least 30 realized VaR breaches on the matched dates, and the matched series must support the frozen bootstrap. This prevents a model from appearing better by abstaining on difficult dates.
+
+## 3. Fixed GARCH Monte Carlo contract
+
+The baseline default was changed from 100,000 to **500,000 paths per origin**. Student-t imports the same frozen defaults.
+
+- Exactly 20 batches × 25,000 paths.
+- Base seed 29; deterministic instrument/date seed.
+- Common simulated paths produce H5 and H20 outcomes within each GARCH family.
+- The worker applies the frozen precision gate against the causal EWMA H-horizon scale:
+  - VaR MC SE <= 1% of reference scale.
+  - ES MC SE <= 2% of reference scale.
+- Wrong path/batch counts or failed numerical precision produce INSUFFICIENT_MC_PRECISION.
+- No adaptive path increase, retry, selective rerun or fallback is implemented.
+
+The production OOS runner passes only the fixed 500,000 / 20 / 29 configuration and validates those constants before starting. The lower path-count arguments remain available in the worker adapter for small synthetic unit tests; they are not used by the production C4.4 runner.
+
+## 4. Walk-forward runner and outputs
+
+stage3_c4_experiment.py:
+1. Loads the canonical processed and decision-panel SQLite sources read-only through the existing C4 loader.
+2. Builds C4 target panel, causal EWMA scales and frozen own-history feature panel.
+3. Iterates monthly expanding folds.
+4. Fits shared pooled Gaussian and Student-t GARCH parameters once per fold.
+5. Runs ten instrument tasks through the existing maximum-five-worker process pool.
+6. Uses existing C4.3 train-only QR/POT fits with target-end purge.
+7. Attaches realized H5/H20 outcomes only after forecasts have been generated.
+8. Assembles one canonical C4 module snapshot per decision date; Selector status remains NOT_PROMOTED.
+9. Computes all registered scores, bootstrap tests, Holm corrections, calibration gates and local verdicts.
+
+Local outputs are written under data/gm_dataset/stage3_c4_4/:
+- oos_forecasts.csv
+- model_metrics.csv
+- paired_comparisons.csv
+- var_calibration.csv
+- model_verdicts.csv
+- pot_diagnostics.csv
+- garch_mc_diagnostics.csv
+- fold_metadata.json
+- module_snapshots.jsonl
+- run_metadata.json
+
+Human-readable output:
+- docs/research/global_macro_trading/reports/stage3_c4_4_oos_report.md
+
+## 5. Safe execution boundary
+
+Default command runs deterministic readiness checks only:
+
+    python -m scripts.global_macro_research.stage3_c4_experiment
+
+It does not load SQLite, fit models, simulate paths or inspect OOS results.
+
+The full OOS experiment requires the explicit flag:
+
+    python -m scripts.global_macro_research.stage3_c4_experiment --execute-oos
+
+Do not use the explicit OOS command until the focused test suite and readiness checks have passed and the runner has been reviewed.
+
+## 6. Required user-run tests
+
+Focused C4.4 tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_evaluation -v
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_experiment -v
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_module -v
+
+Complete focused C4 suite:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_data_gate scripts.global_macro_research.tests.test_stage3_c4_baselines scripts.global_macro_research.tests.test_stage3_c4_student_t scripts.global_macro_research.tests.test_stage3_c4_qr_pot scripts.global_macro_research.tests.test_stage3_c4_module scripts.global_macro_research.tests.test_stage3_c4_evaluation scripts.global_macro_research.tests.test_stage3_c4_experiment -v
+
+Then run deterministic readiness:
+
+    python -m scripts.global_macro_research.stage3_c4_experiment
+
+**Execution provenance:** code and tests are committed. The assistant has not executed local tests, readiness checks, SQLite processing, monthly fold fits, 500,000-path Monte Carlo, OOS scoring or bootstrap. No model verdict or Selector promotion has been produced.
