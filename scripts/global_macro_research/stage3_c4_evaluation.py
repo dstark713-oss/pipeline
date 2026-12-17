@@ -356,17 +356,28 @@ def evaluate_c4_oos(
                 if len(valid):
                     scored = _score_rows(valid)
                     indicator = scored["breach"].to_numpy(float)
-                    calibration = paired_moving_block_bootstrap(
-                        scored["decision_date"].to_numpy(),
-                        indicator - ALPHA,
-                        repetitions=bootstrap_repetitions,
-                        seed=bootstrap_seed,
-                    )
                     rate = float(indicator.mean())
-                    lower_rate = float(ALPHA + calibration.ci_lower) if calibration.status == "OK" else np.nan
-                    upper_rate = float(ALPHA + calibration.ci_upper) if calibration.status == "OK" else np.nan
-                    calibration_status = calibration.status
-                    p_value = calibration.p_one_sided if calibration.status == "OK" else 1.0
+                    calibration_support_precheck = (
+                        metrics[model]["coverage"] >= MIN_FORECAST_COVERAGE
+                        and metrics[model]["n_breaches"] >= MIN_OOS_EXCEEDANCES
+                        and temporal_blocks >= MIN_NONOVERLAPPING_BLOCKS
+                    )
+                    if calibration_support_precheck:
+                        calibration = paired_moving_block_bootstrap(
+                            scored["decision_date"].to_numpy(),
+                            indicator - ALPHA,
+                            repetitions=bootstrap_repetitions,
+                            seed=bootstrap_seed,
+                        )
+                        calibration_status = calibration.status
+                        lower_rate = float(ALPHA + calibration.ci_lower) if calibration.status == "OK" else np.nan
+                        upper_rate = float(ALPHA + calibration.ci_upper) if calibration.status == "OK" else np.nan
+                        p_value = calibration.p_one_sided if calibration.status == "OK" else 1.0
+                    else:
+                        calibration = None
+                        calibration_status = "INSUFFICIENT"
+                        lower_rate = upper_rate = np.nan
+                        p_value = 1.0
                 else:
                     rate = lower_rate = upper_rate = np.nan
                     calibration_status = "INSUFFICIENT"
