@@ -1,3 +1,5 @@
+> **Active-method notice (2026-12-17):** Historical entries containing numeric Grade/Sure and older instructions to use them are preserved as records of prior methodology only. They are superseded by the verbal assessment contract in PORTFOLIO_AGENT_GOVERNANCE.md: current state, short-horizon expected state, long-horizon expected state. Do not revive old numeric scales or rewrite historical entries.
+
 
 
 ## Owner acceptance and execution — 2026-12-16
