@@ -61,7 +61,7 @@ from scripts.global_macro_research.stage3_c4_student_t import (
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = ROOT / "data" / "gm_dataset" / "stage3_c4_4"
 DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "stage3_c4_4_oos_report.md"
-FIXED_PATHS = 500_000
+FIXED_PATHS = 40_960
 FIXED_BATCHES = 20
 FIXED_SEED = 29
 FIXED_WORKERS = 5
@@ -84,12 +84,13 @@ def _json_safe(value: Any):
 def run_readiness_checks() -> dict[str, Any]:
     """Deterministic checks only; does not load SQLite or run OOS forecasts."""
     checks: dict[str, bool] = {}
-    checks["garch_path_count_fixed_500k"] = DEFAULT_PATHS == FIXED_PATHS
+    checks["garch_path_count_fixed_40960"] = DEFAULT_PATHS == FIXED_PATHS
     checks["garch_batches_fixed_20"] = DEFAULT_BATCHES == FIXED_BATCHES
     checks["student_t_paths_match_fixed_contract"] = STUDENT_DEFAULT_PATHS == FIXED_PATHS
     checks["student_t_batches_match_fixed_contract"] = STUDENT_DEFAULT_BATCHES == FIXED_BATCHES
-    checks["garch_batch_size_fixed_25k"] = DEFAULT_PATHS // DEFAULT_BATCHES == 25_000
+    checks["garch_sobol_batch_size_fixed_2048"] = DEFAULT_PATHS // DEFAULT_BATCHES == 2_048
     checks["simulation_seed_fixed_29"] = DEFAULT_SEED == FIXED_SEED
+    checks["sobol_replicates_are_power_of_two"] = (DEFAULT_PATHS // DEFAULT_BATCHES) == 2**11
     checks["worker_cap_fixed_five"] = MAX_WORKERS == FIXED_WORKERS
     checks["single_canonical_model_registry"] = tuple(MODEL_IDS) == tuple(EVALUATION_MODEL_IDS)
     checks["fixed_ten_asset_registry"] = len(ASSET_IDS) == 10
@@ -255,7 +256,7 @@ def build_oos_forecasts(
     forecasts["decision_date"] = pd.to_datetime(forecasts["decision_date"])
     forecasts["target_end_close_date"] = pd.to_datetime(forecasts["target_end_close_date"])
     run_metadata = {
-        "protocol": "stage3_c4_4_frozen_oos_protocol.md",
+        "protocol": "stage3_c4_4_frozen_oos_protocol_v2.md",
         "universe": list(ASSET_IDS),
         "horizons": list(HORIZONS),
         "models": list(MODEL_IDS),
@@ -534,7 +535,7 @@ def main() -> None:
     parser.add_argument(
         "--execute-oos",
         action="store_true",
-        help="Explicitly execute the full C4.4 OOS walk-forward experiment (500k GARCH paths/origin).",
+        help="Explicitly execute the full C4.4 OOS walk-forward experiment (40,960 randomized Sobol paths/origin).",
     )
     parser.add_argument("--processed-db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--decision-panel-db", type=Path, default=DEFAULT_DECISION_DB)
