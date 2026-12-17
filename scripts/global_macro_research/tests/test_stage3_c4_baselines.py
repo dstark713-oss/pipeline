@@ -4,10 +4,12 @@ import unittest
 
 import numpy as np
 import pandas as pd
+from scipy.special import ndtri
 from scipy.stats import norm
 
 from scripts.global_macro_research.stage3_c4_baselines import (
     _normal_var_es,
+    _sobol_uniform_batches,
     ewma_gaussian_forecast,
     gaussian_garch_path_forecasts,
     forecast_origin_baselines,
@@ -72,10 +74,9 @@ class Stage3C4BaselineAdapterTests(unittest.TestCase):
             self.assertGreaterEqual(result[horizon]["mc_se_es"], 0.0)
 
         # Independently reproduce the 10 batch quantiles/ES values and their standard errors.
-        rng = np.random.default_rng(123)
         batch_var_5, batch_es_5 = [], []
-        for _ in range(10):
-            shocks = rng.standard_normal((paths // 10, 20))
+        for uniforms in _sobol_uniform_batches(123, 20, paths // 10, 10):
+            shocks = ndtri(np.clip(uniforms, np.finfo(float).eps, 1.0 - np.finfo(float).eps))
             values = np.sqrt(0.0001) * np.cumsum(shocks, axis=1)[:, 4]
             q = float(np.quantile(values, 0.05, method="linear"))
             batch_var_5.append(q)
