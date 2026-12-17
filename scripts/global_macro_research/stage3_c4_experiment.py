@@ -475,6 +475,7 @@ def execute_oos(
         raise RuntimeError("C4.4 OOS execution blocked: deterministic readiness checks are not PASS")
     forecasts, fold_metadata, auxiliary = build_oos_forecasts(processed_db, decision_panel_db)
     evaluation = evaluate_c4_oos(forecasts)
+    auxiliary["run_metadata"]["evaluation_protocol"] = evaluation["protocol"]
     pot_diagnostics, mc_diagnostics = build_diagnostic_frames(forecasts)
     output_dir.mkdir(parents=True, exist_ok=True)
     forecasts.to_csv(output_dir / "oos_forecasts.csv", index=False)
