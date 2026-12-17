@@ -1,6 +1,6 @@
 # Stage 3 / C4 — Marginal Tail Risk design
 
-**Status:** FROZEN / OWNER APPROVED — scope, targets, five model specifications, POT threshold and PIT protocol approved 2026-12-16. C4.0–C4.3 implementation stages accepted after user-run PASS reports. C4.4 OOS comparison protocol separately frozen / owner-approved 2026-12-17; OOS execution remains gated by implementation and readiness checks.  
+**Status:** FROZEN / OWNER APPROVED — scope, targets, five model specifications, POT threshold and PIT protocol approved 2026-12-16. C4.0–C4.3 implementation stages accepted after user-run PASS reports. C4.4 OOS comparison protocol separately frozen / owner-approved 2026-12-17; runner implementation is committed, while user-run tests/readiness PASS and owner review remain before OOS execution.  
 **Date:** 2026-12-16  
 **Layer:** Tail Risk Layer → Marginal Tail Risk  
 **Supersedes:** the original C4 jump/drift formulation as the active Stage 3 task. The original hypothesis is retained in the journal as historical motivation, not as the current estimand.
