@@ -51,6 +51,21 @@ MODEL_IDS = (
 MODULE_ID = "C4_MARGINAL_TAIL_RISK"
 MODULE_VERSION = "1.0"
 
+# Populated once per process by ProcessPoolExecutor.initializer. Fold tasks then
+# carry only small fold-specific metadata instead of repeatedly pickling market data.
+_WORKER_SERIES = None
+_WORKER_INSTRUMENT_PANELS = None
+
+
+def initialize_c4_worker(panel: pd.DataFrame, series: dict[str, InstrumentSeries]) -> None:
+    """Install immutable C4 market inputs once in each worker process."""
+    global _WORKER_SERIES, _WORKER_INSTRUMENT_PANELS
+    _WORKER_SERIES = series
+    _WORKER_INSTRUMENT_PANELS = {
+        iid: panel.loc[panel["instrument_id"].eq(iid)].copy()
+        for iid in ASSET_IDS
+    }
+
 
 def prepare_shared_fold_parameters(
     series: dict[str, InstrumentSeries],
@@ -123,8 +138,10 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
     """Compute one instrument's five model families and both horizons for one fold."""
     started = time.monotonic_ns()
     instrument_id = payload["instrument_id"]
-    instrument: InstrumentSeries = payload["instrument"]
-    instrument_panel: pd.DataFrame = payload["instrument_panel"]
+    if _WORKER_SERIES is None or _WORKER_INSTRUMENT_PANELS is None:
+        raise RuntimeError("C4 worker market inputs were not initialized")
+    instrument: InstrumentSeries = _WORKER_SERIES[instrument_id]
+    instrument_panel: pd.DataFrame = _WORKER_INSTRUMENT_PANELS[instrument_id]
     fold_start = pd.Timestamp(payload["fold_start"])
     shared = payload["shared"]
     simulation = payload["simulation"]
@@ -270,23 +287,23 @@ def run_c4_fold_workers(
         "n_batches": int(n_batches),
         "seed": int(seed),
     }
-    payloads = []
-    for instrument_id in ASSET_IDS:
-        instrument_panel = panel.loc[
-            panel["instrument_id"].eq(instrument_id)
-        ].copy()
-        payloads.append({
+    payloads = [
+        {
             "instrument_id": instrument_id,
-            "instrument": series[instrument_id],
-            "instrument_panel": instrument_panel,
             "fold_start": fold_start,
             "shared": shared_parameters,
             "simulation": simulation,
-        })
+        }
+        for instrument_id in ASSET_IDS
+    ]
 
     results: list[dict] = []
     owns_executor = executor is None
-    active_executor = executor or ProcessPoolExecutor(max_workers=min(int(max_workers), MAX_WORKERS))
+    active_executor = executor or ProcessPoolExecutor(
+        max_workers=min(int(max_workers), MAX_WORKERS),
+        initializer=initialize_c4_worker,
+        initargs=(panel, series),
+    )
     try:
         future_payloads = {
             active_executor.submit(_instrument_fold_worker, payload): payload
@@ -299,7 +316,7 @@ def run_c4_fold_workers(
             except Exception as exc:
                 # A failed child task is localized to its instrument; other workers still complete.
                 failed_rows = []
-                asset_panel = payload["instrument_panel"]
+                asset_panel = panel.loc[panel["instrument_id"].eq(payload["instrument_id"])]
                 month_mask = asset_panel["decision_date"].dt.to_period("M").eq(
                     pd.Timestamp(fold_start).to_period("M")
                 )
