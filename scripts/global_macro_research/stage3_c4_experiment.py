@@ -371,7 +371,7 @@ def render_report(
         "",
         f"- Forecast rows: {run_metadata['forecast_rows']}",
         f"- Monthly expanding folds: {run_metadata['fold_count']}",
-        f"- GARCH Monte Carlo: {run_metadata['paths_per_origin']:,} paths/origin; {run_metadata['batches']} batches × {run_metadata['paths_per_batch']:,}; seed {run_metadata['seed']}",
+        f"- GARCH randomized QMC: {run_metadata['paths_per_origin']:,} paths/origin; {run_metadata['batches']} independent scrambled Sobol replicates × {run_metadata['paths_per_batch']:,}; seed {run_metadata['seed']}",
         f"- Maximum worker processes: {run_metadata['max_workers']}; observed peak: {run_metadata['observed_peak_worker_concurrency']}; one numerical-library thread per process",
         f"- Data Gate: {run_metadata['current_data_gate_status']}; instrument tasks completed/submitted: {run_metadata['total_instrument_tasks_completed']}/{run_metadata['total_instrument_tasks_submitted']}",
         f"- Comparison family: {len(comparisons)} fixed paired comparisons",
