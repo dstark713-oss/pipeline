@@ -137,7 +137,7 @@ The current implementation and its runtime/failure statuses must be reused and a
 
 ## 7. Approved model specifications
 
-The five model specifications below are approved for staged implementation. Numerical implementation controls that require empirical calibration (for example, Monte Carlo path count and simulation error) must be set using training/synthetic diagnostics before OOS evaluation and then frozen. They must not be tuned against OOS outcomes.
+The five model specifications below are approved for staged implementation. Numerical implementation controls are now frozen in the C4.4 pre-experiment protocol using synthetic/analytical sizing and fixed numerical tolerances. They must not be tuned against OOS outcomes.
 
 ### 7.1 Model A — EWMA-Gaussian baseline
 
@@ -155,7 +155,7 @@ This model is not expected to solve heavy tails. It establishes how much the tai
 - Preserve the existing pooled parameterization and separate asset sequences.
 - Record optimizer failures as missing forecasts with explicit statuses; never silently replace them with EWMA values.
 
-For multi-step VaR/ES, the proposed implementation is conditional path simulation using the fitted Gaussian GARCH recursion, rather than assuming that a sum of future GARCH returns is exactly Gaussian with variance equal to the sum of expected variances. This is more faithful to the conditional heteroskedastic process. Simulation size, variance-reduction method and Monte Carlo error gate must be frozen before implementation.
+For multi-step VaR/ES, the proposed implementation is conditional path simulation using the fitted Gaussian GARCH recursion, rather than assuming that a sum of future GARCH returns is exactly Gaussian with variance equal to the sum of expected variances. This is more faithful to the conditional heteroskedastic process. The C4.4 protocol freezes plain pseudo-random conditional path simulation (no variance-reduction scheme), 500,000 paths per origin, 20 batches × 25,000, seed 29, and the VaR/ES Monte Carlo precision gates. No OOS-driven path-count or precision adjustment is allowed.
 
 ### 7.3 Model C — Student-t GARCH(1,1) challenger
 
@@ -259,7 +259,7 @@ Reporting:
 - confidence intervals and multiplicity-adjusted comparisons;
 - vendor continuous-series caveats.
 
-A model cannot pass on lower average loss alone. It must also have acceptable VaR calibration and no evidence that the result is driven by one isolated historical episode. The practical effect threshold / MDE and exact confirmatory comparison family must be frozen before the experiment, not selected after seeing OOS.
+A model cannot pass on lower average loss alone. It must also have acceptable VaR calibration and sufficient temporal/tail support. The practical-effect threshold (1%) and exact confirmatory comparison family (120 paired comparisons) are frozen in C4.4 and cannot be selected after seeing OOS.
 
 ## 9. Feasibility gate before model implementation
 
@@ -287,14 +287,14 @@ The gate must not silently drop instruments. An instrument/horizon/model can be 
 - calculate tail counts, independent exceedance episodes, temporal concentration, target overlap and per-model support;
 - verify PIT scale construction and label-end purge rules;
 - establish the simulation numerical-error budget for Gaussian/Student-t GARCH using synthetic/train-only diagnostics;
-- publish a feasibility report and freeze the exact OOS comparison family / practical-effect criterion before OOS execution;
+- retain the completed C4.0 feasibility report and implement the frozen C4.4 comparison family / practical-effect criterion;
 - no OOS model claims.
 
 **C4.1 — Baseline adapters**
 - reuse EWMA(0.94);
 - reuse Gaussian GARCH(1,1);
 - implement deterministic H5/H20 VaR/ES forecast adapters and tests;
-- verify simulation numerical error before OOS.
+- verify fixed-path simulation numerical error and readiness checks before OOS.
 
 **C4.2 — Student-t GARCH**
 - implement the shared-`nu` Student-t likelihood and fit diagnostics;
