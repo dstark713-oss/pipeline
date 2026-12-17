@@ -393,7 +393,8 @@ def evaluate_c4_oos(
                     "p_one_sided_raw": float(p_value),
                     "p_holm": 1.0,
                     "underestimation_confirmed": False,
-                    "bootstrap_repetitions": int(bootstrap_repetitions) if calibration_status == "OK" else 0,
+                    "bootstrap_repetitions": int(bootstrap_repetitions)
+                    if calibration is not None and calibration.status == "OK" else 0,
                 })
 
             # Fixed 120 paired comparison family: three challengers × two baselines × ten × two.
