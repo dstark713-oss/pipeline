@@ -329,6 +329,7 @@ def student_t_garch_path_forecasts(
             "mc_se_es": float(np.std(batch_e, ddof=1) / np.sqrt(n_batches)),
             "mc_paths": int(n_paths),
             "mc_batches": int(n_batches),
+            "mc_method": "RANDOMIZED_SCRAMBLED_SOBOL",
             "mc_tail_paths": int(len(tail)),
             "initial_forecast_variance": float(next_variance),
             "nu": nu,
