@@ -348,6 +348,8 @@ def _json_safe(value):
         return {str(key): _json_safe(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [_json_safe(item) for item in value]
+    if value is pd.NaT or value is pd.NA:
+        return None
     if isinstance(value, (pd.Timestamp,)):
         return value.isoformat()
     if isinstance(value, np.generic):
