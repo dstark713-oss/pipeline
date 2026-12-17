@@ -417,10 +417,14 @@ def evaluate_c4_oos(
                         "target_return": "target_challenger",
                     })
                     paired = left.merge(right, on="decision_date", how="inner", validate="one_to_one")
-                    both_targets_finite = (
-                        np.isfinite(paired["target_baseline"])
-                        & np.isfinite(paired["target_challenger"])
-                    )
+                    baseline_target_finite = np.isfinite(paired["target_baseline"])
+                    challenger_target_finite = np.isfinite(paired["target_challenger"])
+                    if not np.array_equal(baseline_target_finite, challenger_target_finite):
+                        raise ValueError(
+                            f"mismatched target availability in paired comparison: {iid} H{horizon} "
+                            f"{challenger} vs {baseline}"
+                        )
+                    both_targets_finite = baseline_target_finite & challenger_target_finite
                     if (
                         both_targets_finite.any()
                         and not np.isclose(
