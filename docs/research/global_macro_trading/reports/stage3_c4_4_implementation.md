@@ -35,11 +35,13 @@ stage3_c4_evaluation.py implements:
 
 The comparison support gate checks individual model coverage and paired coverage. Both models in a pair must have at least 30 realized VaR breaches on the matched dates, and the matched series must support the frozen bootstrap. This prevents a model from appearing better by abstaining on difficult dates.
 
-## 3. Fixed GARCH Monte Carlo contract
+## 3. Fixed randomized quasi-Monte Carlo contract
 
-The baseline default was changed from 100,000 to **500,000 paths per origin**. Student-t imports the same frozen defaults.
+The frozen numerical method and exact budget are specified in `designs/stage3_c4_4_frozen_oos_protocol_v2.md`. The previous v1 500,000 pseudo-random contract is retained only as historical design provenance.
 
-- Exactly 20 batches × 25,000 paths.
+The initial 500,000-path pseudo-random contract was superseded on 2026-12-18 by protocol v2: **40,960 paths per origin** using randomized quasi-Monte Carlo. Student-t imports the same frozen defaults and shares the underlying Sobol uniforms with Gaussian GARCH.
+
+- Exactly 20 independent scrambled Sobol replicates × 2,048 paths; each replicate is a power-of-two net.
 - Base seed 29; deterministic instrument/date seed.
 - Common simulated paths produce H5 and H20 outcomes within each GARCH family.
 - The worker applies the frozen precision gate against the causal EWMA H-horizon scale:
@@ -48,7 +50,7 @@ The baseline default was changed from 100,000 to **500,000 paths per origin**. S
 - Wrong path/batch counts or failed numerical precision produce INSUFFICIENT_MC_PRECISION.
 - No adaptive path increase, retry, selective rerun or fallback is implemented.
 
-The production OOS runner passes only the fixed 500,000 / 20 / 29 configuration and validates those constants before starting. The lower path-count arguments remain available in the worker adapter for small synthetic unit tests; they are not used by the production C4.4 runner.
+The production OOS runner passes only the fixed 40,960 / 20 / 29 randomized-Sobol configuration and validates those constants before starting. The lower path-count arguments remain available in the worker adapter for small synthetic unit tests; they are not used by the production C4.4 runner.
 
 ## 4. Walk-forward runner and outputs
 
@@ -110,7 +112,7 @@ Then run deterministic readiness:
 
     python -m scripts.global_macro_research.stage3_c4_experiment
 
-**Execution provenance:** acceleration code and regression tests are committed. The assistant has not executed local tests, readiness checks, SQLite processing, monthly fold fits, 500,000-path Monte Carlo, OOS scoring or bootstrap. No model verdict or Selector promotion has been produced.
+**Execution provenance:** acceleration code and regression tests are committed. The assistant has not executed local tests, readiness checks, SQLite processing, monthly fold fits, 40,960-path randomized-QMC simulation, OOS scoring or bootstrap. No model verdict or Selector promotion has been produced.
 
 
 ## 7. Runtime optimization, protocol unchanged
