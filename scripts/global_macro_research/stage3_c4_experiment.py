@@ -219,7 +219,7 @@ def build_oos_forecasts(
                 n_paths=FIXED_PATHS,
                 n_batches=FIXED_BATCHES,
                 seed=FIXED_SEED,
-                    executor=executor,
+                executor=executor,
             )
             enriched = _attach_realized_targets(rows, panel)
             all_rows.extend(enriched)
