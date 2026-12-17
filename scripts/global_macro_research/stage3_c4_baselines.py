@@ -35,13 +35,12 @@ def _sobol_uniform_batches(seed: int, dimension: int, batch_size: int, n_batches
     """Return deterministic independent scrambled Sobol replicates for one origin."""
     if dimension < 1 or batch_size < 1 or n_batches < 1:
         raise ValueError("Sobol dimensions, batch size and batch count must be positive")
-    if batch_size & (batch_size - 1):
-        raise ValueError("Sobol batch size must be a power of two")
     batches = []
     for batch_index in range(int(n_batches)):
         batch_seed = (int(seed) + 0x9E3779B9 * (batch_index + 1)) % (2**32)
         engine = qmc.Sobol(d=int(dimension), scramble=True, seed=batch_seed)
-        batches.append(engine.random_base2(m=int(np.log2(batch_size))))
+        exponent = int(np.ceil(np.log2(batch_size)))
+        batches.append(engine.random_base2(m=exponent)[:batch_size])
     return tuple(batches)
 
 
