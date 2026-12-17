@@ -170,6 +170,12 @@ class Stage3C4ModuleArchitectureTests(unittest.TestCase):
         )
         self.assertEqual(high_error["status"], "INSUFFICIENT_MC_PRECISION")
 
+        missing_diagnostics = apply_mc_precision_gate(
+            {"status": "OK"},
+            0.02, n_paths=500_000, n_batches=20,
+        )
+        self.assertEqual(missing_diagnostics["status"], "INSUFFICIENT_MC_PRECISION")
+
     def test_mc_precision_gate_never_overwrites_upstream_fit_failure(self):
         result = apply_mc_precision_gate(
             {"status": "GARCH_OPTIMIZATION_FAILED"},
