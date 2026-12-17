@@ -52,7 +52,7 @@ The production OOS runner passes only the fixed 500,000 / 20 / 29 configuration 
 ## 4. Walk-forward runner and outputs
 
 stage3_c4_experiment.py:
-1. Loads the canonical processed and decision-panel SQLite sources read-only through the existing C4 loader.
+1. Re-runs the current C4.0 Data Gate against the supplied local SQLite files and blocks OOS unless its current status is PASS; then loads the canonical processed and decision-panel sources read-only.
 2. Builds C4 target panel, causal EWMA scales and frozen own-history feature panel.
 3. Iterates monthly expanding folds.
 4. Fits shared pooled Gaussian and Student-t GARCH parameters once per fold.
@@ -73,6 +73,7 @@ Local outputs are written under data/gm_dataset/stage3_c4_4/:
 - fold_metadata.json
 - module_snapshots.jsonl
 - run_metadata.json
+- data_gate.json
 
 Human-readable output:
 - docs/research/global_macro_trading/reports/stage3_c4_4_oos_report.md
