@@ -152,3 +152,14 @@ Implemented numerical-only acceleration:
 Protocol v3 documents the numerical transform revision. README stale 500,000-path execution statements were corrected to the active v2 40,960-path Sobol contract.
 
 **Evidence status:** code and documentation committed; assistant did not run repository tests, readiness or full OOS. A local isolated microbenchmark on this environment showed the central spline transform faster than calling exact `stdtrit` for every draw, but this is not a user-machine benchmark and does not establish end-to-end runtime. The one-hour target remains unverified. Analytic-gradient changes, fit pipelining, C++ and other secondary optimizations are deferred until parent/worker timing data identifies their value.
+
+
+### C4.4 secondary hot-path cleanup — 2026-12-18
+
+The Qwen audit also identified repeated per-origin pandas/index work. Implemented the low-risk cases:
+- `forecast_origin_models` accepts the already-resolved origin row from the worker's `itertuples()` loop, avoiding a full instrument-panel boolean scan for every origin. The original DataFrame lookup path remains available to existing callers.
+- The realized-target MultiIndex is now built once per OOS run and reused across monthly folds instead of rebuilding it for every fold.
+- Execution metadata is normalized to JSON-safe values once per fold and reused across that fold's daily module snapshots rather than recursively normalizing the same worker metadata for every date.
+- Added regression coverage for the pre-resolved-origin path and cached target lookup path.
+
+These are lookup/serialization changes only; no forecast values, target labels, model parameters, fold membership or statistical criteria are changed. Parent fit timing is now separately visible, so the proposed fit/worker pipelining and analytic Student-t gradient remain deferred until measured evidence justifies them.

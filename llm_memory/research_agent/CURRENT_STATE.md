@@ -112,3 +112,14 @@ Portfolio decisions, real-account context and execution governance belong to `ll
 - Added parent pooled-fit timing metadata.
 - README corrected from stale 500k-path wording to 40,960 Sobol paths.
 - Tests and OOS have not yet been rerun. No claim that 1-hour runtime has been achieved.
+
+
+### C4.4 secondary hot-path cleanup — 2026-12-18
+
+The Qwen audit also identified repeated per-origin pandas/index work. Implemented the low-risk cases:
+- `forecast_origin_models` accepts the already-resolved origin row from the worker's `itertuples()` loop, avoiding a full instrument-panel boolean scan for every origin. The original DataFrame lookup path remains available to existing callers.
+- The realized-target MultiIndex is now built once per OOS run and reused across monthly folds instead of rebuilding it for every fold.
+- Execution metadata is normalized to JSON-safe values once per fold and reused across that fold's daily module snapshots rather than recursively normalizing the same worker metadata for every date.
+- Added regression coverage for the pre-resolved-origin path and cached target lookup path.
+
+These are lookup/serialization changes only; no forecast values, target labels, model parameters, fold membership or statistical criteria are changed. Parent fit timing is now separately visible, so the proposed fit/worker pipelining and analytic Student-t gradient remain deferred until measured evidence justifies them.

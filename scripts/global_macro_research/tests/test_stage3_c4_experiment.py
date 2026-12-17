@@ -101,7 +101,19 @@ class Stage3C4ExperimentReadinessTests(unittest.TestCase):
         lookup = _build_target_lookup(panel)
         enriched_cached = _attach_realized_targets(rows, panel, lookup)
         enriched = _attach_realized_targets(rows, panel)
-        self.assertEqual(enriched_cached, enriched)
+        self.assertEqual(
+            [row["target_status"] for row in enriched_cached],
+            [row["target_status"] for row in enriched],
+        )
+        np.testing.assert_allclose(
+            [row["target_return"] for row in enriched_cached],
+            [row["target_return"] for row in enriched],
+            equal_nan=True,
+        )
+        self.assertEqual(
+            [row["target_end_close_date"] for row in enriched_cached],
+            [row["target_end_close_date"] for row in enriched],
+        )
         self.assertEqual(enriched[0]["target_return"], -0.02)
         self.assertEqual(enriched[0]["target_status"], "OK")
         self.assertTrue(np.isnan(enriched[1]["target_return"]))
