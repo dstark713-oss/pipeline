@@ -57,11 +57,12 @@ stage3_c4_experiment.py:
 2. Builds C4 target panel, causal EWMA scales and frozen own-history feature panel.
 3. Iterates monthly expanding folds.
 4. Fits shared pooled Gaussian and Student-t GARCH parameters once per fold.
-5. Runs ten instrument tasks through the existing maximum-five-worker process pool.
+5. Runs ten instrument tasks through one persistent maximum-five-worker process pool reused across all monthly folds (rather than repeatedly spawning/shutting down workers per fold).
 6. Uses existing C4.3 train-only QR/POT fits with target-end purge.
 7. Attaches realized H5/H20 outcomes only after forecasts have been generated.
 8. Strips all realized forward-label fields before assembling one canonical C4 module snapshot per decision date; the Selector-facing contract contains forecasts/known-at-origin metadata only and remains NOT_PROMOTED.
-9. Computes all registered scores, bootstrap tests, Holm corrections, calibration gates and local verdicts.
+9. Applies deterministic support gates before bootstrap; unsupported fixed-family slots receive p=1 without executing 9,999 unnecessary resamples. Supported cells retain the frozen 9,999-repetition procedure.
+10. Computes all registered scores, bootstrap tests, Holm corrections, calibration gates and local verdicts.
 
 Local outputs are written under data/gm_dataset/stage3_c4_4/:
 - oos_forecasts.csv
@@ -109,4 +110,12 @@ Then run deterministic readiness:
 
     python -m scripts.global_macro_research.stage3_c4_experiment
 
-**Execution provenance:** code and tests are committed. The assistant has not executed local tests, readiness checks, SQLite processing, monthly fold fits, 500,000-path Monte Carlo, OOS scoring or bootstrap. No model verdict or Selector promotion has been produced.
+**Execution provenance:** acceleration code and regression tests are committed. The assistant has not executed local tests, readiness checks, SQLite processing, monthly fold fits, 500,000-path Monte Carlo, OOS scoring or bootstrap. No model verdict or Selector promotion has been produced.
+
+
+## 7. Runtime optimization, protocol unchanged
+
+- `build_oos_forecasts` creates one five-process `ProcessPoolExecutor` for the entire monthly walk-forward loop and shuts it down once after the final fold. `run_c4_fold_workers` accepts a caller-owned executor while preserving standalone ownership behavior for existing callers/tests.
+- The 60 calibration and 120 paired-comparison families remain fixed. Before bootstrap, deterministic coverage, breach-count, matched-coverage, temporal-block and POT-cluster support gates are evaluated. Cells that cannot receive an inferential verdict skip resampling and retain status `INSUFFICIENT` with raw p=1 in the unchanged Holm family.
+- Eligible cells still use 9,999 repetitions, 40-calendar-day blocks, seed 29 and the same no-wrap moving-block procedure. No path counts, thresholds, features, model specifications, folds, or decision rules were changed.
+- No local benchmark or OOS run has been performed by the assistant. Runtime improvement must be measured on the user's machine after the focused tests; the largest expected savings are avoiding repeated Windows process startup and skipping resampling for unsupported cells.
