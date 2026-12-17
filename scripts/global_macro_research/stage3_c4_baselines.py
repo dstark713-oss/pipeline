@@ -20,7 +20,7 @@ from scripts.global_macro_research.volatility.h3b import (
 )
 
 TAIL_ALPHA = 0.05
-DEFAULT_PATHS = 100_000
+DEFAULT_PATHS = 500_000
 DEFAULT_BATCHES = 20
 DEFAULT_SEED = 29
 
