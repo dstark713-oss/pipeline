@@ -315,6 +315,9 @@ def evaluate_c4_oos(
     unknown_models = set(frame["model"].dropna()) - set(MODEL_IDS)
     if unknown_models:
         raise ValueError(f"C4.4 input contains unknown model IDs: {sorted(unknown_models)}")
+    unknown_horizons = set(frame["horizon"].dropna().astype(int)) - set(HORIZONS)
+    if unknown_horizons:
+        raise ValueError(f"C4.4 input contains horizons outside the frozen H5/H20 set: {sorted(unknown_horizons)}")
 
     comparison_rows: list[dict] = []
     calibration_rows: list[dict] = []
