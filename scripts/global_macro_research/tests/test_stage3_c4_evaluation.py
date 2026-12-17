@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -129,6 +130,17 @@ class Stage3C4EvaluationTests(unittest.TestCase):
         ]
         self.assertFalse(pot_h20_comparisons["support_ok"].any())
         self.assertTrue(pot_h20_comparisons["p_one_sided_raw"].eq(1.0).all())
+
+    def test_insufficient_temporal_support_skips_bootstrap_for_fixed_families(self):
+        frame = _synthetic_forecasts()
+        frame = frame.loc[frame["decision_date"] < pd.Timestamp("2019-02-01")].copy()
+        with patch("scripts.global_macro_research.stage3_c4_evaluation.paired_moving_block_bootstrap") as bootstrap:
+            result = evaluate_c4_oos(frame, bootstrap_repetitions=9_999)
+        bootstrap.assert_not_called()
+        self.assertEqual(len(result["comparisons"]), 120)
+        self.assertEqual(len(result["calibration"]), 60)
+        self.assertTrue(result["comparisons"]["p_one_sided_raw"].eq(1.0).all())
+        self.assertTrue(result["calibration"]["p_one_sided_raw"].eq(1.0).all())
 
     def test_evaluator_rejects_duplicate_forecast_keys(self):
         frame = _synthetic_forecasts().iloc[:5].copy()
