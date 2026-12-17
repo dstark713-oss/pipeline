@@ -40,7 +40,7 @@ class Stage3C4ScoringTests(unittest.TestCase):
 
     def test_holm_adjustment_retains_family_slots(self):
         adjusted = holm_adjust([0.01, 0.04, 1.0, 0.03])
-        np.testing.assert_allclose(adjusted, [0.04, 0.06, 1.0, 0.06])
+        np.testing.assert_allclose(adjusted, [0.04, 0.09, 1.0, 0.09])
 
     def test_nonoverlapping_calendar_blocks_are_counted_without_wrap(self):
         dates = pd.date_range("2020-01-01", periods=121, freq="D")
