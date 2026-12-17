@@ -453,16 +453,33 @@ def evaluate_c4_oos(
 
                     base_metric = metrics[baseline]
                     challenger_metric = metrics[challenger]
+                    paired_coverage = float(len(paired) / admissible_n) if admissible_n else 0.0
+                    if len(paired):
+                        paired_base_breaches = int(
+                            ((-paired["target_baseline"]) > (-paired["var_baseline"])).sum()
+                        )
+                        paired_challenger_breaches = int(
+                            ((-paired["target_challenger"]) > (-paired["var_challenger"])).sum()
+                        )
+                        paired_challenger_clusters = int(exceedance_cluster_count(
+                            ((-paired["target_challenger"]) > (-paired["var_challenger"])).to_numpy(bool),
+                            horizon,
+                        ))
+                    else:
+                        paired_base_breaches = 0
+                        paired_challenger_breaches = 0
+                        paired_challenger_clusters = 0
                     support_ok = (
                         base_metric["coverage"] >= MIN_FORECAST_COVERAGE
                         and challenger_metric["coverage"] >= MIN_FORECAST_COVERAGE
-                        and base_metric["n_breaches"] >= MIN_OOS_EXCEEDANCES
-                        and challenger_metric["n_breaches"] >= MIN_OOS_EXCEEDANCES
+                        and paired_coverage >= MIN_FORECAST_COVERAGE
+                        and paired_base_breaches >= MIN_OOS_EXCEEDANCES
+                        and paired_challenger_breaches >= MIN_OOS_EXCEEDANCES
                         and temporal_blocks >= MIN_NONOVERLAPPING_BLOCKS
                         and boot.status == "OK"
                         and (
                             challenger != "POT_GPD"
-                            or challenger_metric["breach_clusters"] >= MIN_POT_EXCEEDANCE_CLUSTERS
+                            or paired_challenger_clusters >= MIN_POT_EXCEEDANCE_CLUSTERS
                         )
                     )
                     comparison_rows.append({
@@ -484,6 +501,10 @@ def evaluate_c4_oos(
                         "challenger_fz0": fz_challenger,
                         "baseline_coverage": float(base_metric["coverage"]),
                         "challenger_coverage": float(challenger_metric["coverage"]),
+                        "paired_coverage": paired_coverage,
+                        "paired_baseline_breaches": paired_base_breaches,
+                        "paired_challenger_breaches": paired_challenger_breaches,
+                        "paired_challenger_breach_clusters": paired_challenger_clusters,
                         "challenger_breaches": int(challenger_metric["n_breaches"]),
                         "challenger_breach_clusters": int(challenger_metric["breach_clusters"]),
                         "nonoverlapping_40d_blocks": int(temporal_blocks),
