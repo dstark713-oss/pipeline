@@ -268,7 +268,13 @@ def build_diagnostic_frames(forecasts: pd.DataFrame) -> tuple[pd.DataFrame, pd.D
     for (iid, horizon, model), group in garch.groupby(
         ["instrument_id", "horizon", "model"], sort=False
     ):
-        attempted = group.loc[pd.to_numeric(group.get("mc_paths"), errors="coerce").notna()].copy()
+        if "mc_paths" in group:
+            attempted = group.loc[pd.to_numeric(group["mc_paths"], errors="coerce").notna()].copy()
+        else:
+            attempted = group.iloc[0:0].copy()
+        for column in ("mc_se_var", "mc_se_es", "mc_reference_ewma_scale", "mc_precision_pass"):
+            if column not in attempted:
+                attempted[column] = pd.Series(dtype=float if column != "mc_precision_pass" else bool)
         attempted["relative_mc_se_var"] = (
             pd.to_numeric(attempted["mc_se_var"], errors="coerce")
             / pd.to_numeric(attempted["mc_reference_ewma_scale"], errors="coerce")
