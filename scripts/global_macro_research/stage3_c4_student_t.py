@@ -6,7 +6,7 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
-from scipy.special import gammaln
+from scipy.special import gammaln, stdtrit
 from scipy.signal import lfilter
 
 from scripts.global_macro_research.stage3_c4_baselines import (
@@ -14,6 +14,7 @@ from scripts.global_macro_research.stage3_c4_baselines import (
     DEFAULT_PATHS,
     DEFAULT_SEED,
     TAIL_ALPHA,
+    _sobol_uniform_batches,
 )
 from scripts.global_macro_research.stage3_c4_common import HORIZONS
 from scripts.global_macro_research.volatility.data import ASSET_IDS, InstrumentSeries
@@ -279,7 +280,6 @@ def student_t_garch_path_forecasts(
             for h in requested
         }
 
-    rng = np.random.default_rng(seed)
     max_horizon = requested[-1]
     batch_size = n_paths // n_batches
     cumulative = {h: np.empty(n_paths, dtype=float) for h in requested}
@@ -287,12 +287,14 @@ def student_t_garch_path_forecasts(
     batch_es = {h: [] for h in requested}
     path_offset = 0
     t_scale = np.sqrt((nu - 2.0) / nu)
+    uniform_batches = _sobol_uniform_batches(seed, max_horizon, batch_size, n_batches)
 
-    for _ in range(n_batches):
+    for uniforms in uniform_batches:
+        clipped = np.clip(uniforms, np.finfo(float).eps, 1.0 - np.finfo(float).eps)
+        shocks = stdtrit(nu, clipped) * t_scale
         variance = np.full(batch_size, next_variance, dtype=float)
         path_sum = np.zeros(batch_size, dtype=float)
         batch_sums = {}
-        shocks = rng.standard_t(nu, size=(batch_size, max_horizon)) * t_scale
         for step in range(1, max_horizon + 1):
             simulated_return = np.sqrt(variance) * shocks[:, step - 1]
             path_sum += simulated_return
