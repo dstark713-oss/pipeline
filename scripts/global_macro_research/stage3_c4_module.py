@@ -134,6 +134,33 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
                 n_batches=simulation["n_batches"],
                 seed=_stable_seed(simulation["seed"], instrument_id, decision_date),
             )
+            # C4.4 fixed Monte Carlo precision gate. No adaptive rerun is permitted.
+            for horizon in HORIZONS:
+                reference_scale = float(ewma[horizon].get("forecast_scale", np.nan))
+                for forecast in (gaussian[horizon], student[horizon]):
+                    if forecast.get("status") != "OK":
+                        continue
+                    mc_se_var = float(forecast.get("mc_se_var", np.nan))
+                    mc_se_es = float(forecast.get("mc_se_es", np.nan))
+                    paths_ok = (
+                        int(forecast.get("mc_paths", 0)) == int(simulation["n_paths"])
+                        and int(forecast.get("mc_batches", 0)) == int(simulation["n_batches"])
+                    )
+                    precision_ok = (
+                        np.isfinite(reference_scale)
+                        and reference_scale > 0.0
+                        and np.isfinite(mc_se_var)
+                        and np.isfinite(mc_se_es)
+                        and mc_se_var <= 0.01 * reference_scale
+                        and mc_se_es <= 0.02 * reference_scale
+                    )
+                    forecast["mc_reference_ewma_scale"] = reference_scale
+                    forecast["mc_var_tolerance"] = 0.01 * reference_scale if np.isfinite(reference_scale) else np.nan
+                    forecast["mc_es_tolerance"] = 0.02 * reference_scale if np.isfinite(reference_scale) else np.nan
+                    forecast["mc_precision_pass"] = bool(paths_ok and precision_ok)
+                    if not forecast["mc_precision_pass"]:
+                        forecast["raw_simulation_status"] = forecast["status"]
+                        forecast["status"] = "INSUFFICIENT_MC_PRECISION"
             for horizon in HORIZONS:
                 for model_id, forecast in (
                     ("EWMA_GAUSSIAN", ewma[horizon]),
