@@ -11,6 +11,7 @@ from scripts.global_macro_research.stage3_c4_experiment import (
     FIXED_SEED,
     FIXED_WORKERS,
     _attach_realized_targets,
+    _selector_safe_snapshot_rows,
     run_readiness_checks,
 )
 from scripts.global_macro_research.stage3_c4_common import ASSET_IDS
@@ -33,6 +34,23 @@ class Stage3C4ExperimentReadinessTests(unittest.TestCase):
         self.assertEqual(FIXED_BATCHES, 20)
         self.assertEqual(FIXED_SEED, 29)
         self.assertEqual(FIXED_WORKERS, 5)
+
+    def test_selector_snapshot_strips_all_realized_forward_labels(self):
+        rows = [{
+            "decision_date": pd.Timestamp("2024-01-03"),
+            "instrument_id": ASSET_IDS[0],
+            "horizon": 5,
+            "model": "EWMA_GAUSSIAN",
+            "status": "OK",
+            "var_lower": -0.02,
+            "es_lower": -0.03,
+            "target_return": -0.04,
+            "target_status": "OK",
+            "target_end_close_date": pd.Timestamp("2024-01-08"),
+        }]
+        safe = _selector_safe_snapshot_rows(rows)
+        self.assertIn("var_lower", safe[0])
+        self.assertFalse(any(key.startswith("target_") for key in safe[0]))
 
     def test_target_join_preserves_status_and_masks_unavailable_future_target(self):
         date = pd.Timestamp("2024-01-03")
