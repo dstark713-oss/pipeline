@@ -410,15 +410,25 @@ def forecast_origin_models(
     instrument_id: str,
     decision_date,
     fitted: dict[int, dict[str, dict[str, Any]]],
+    *,
+    origin_values: dict[str, Any] | None = None,
 ) -> list[dict]:
     """Produce the two C4.3 forecasts for one instrument and decision date."""
-    origin = panel.loc[
-        panel["instrument_id"].eq(instrument_id)
-        & (panel["decision_date"] == pd.Timestamp(decision_date))
-    ]
-    if len(origin) != 1:
-        raise ValueError("C4 origin must resolve to exactly one instrument/date row")
-    row = origin.iloc[0]
+    if origin_values is None:
+        origin = panel.loc[
+            panel["instrument_id"].eq(instrument_id)
+            & (panel["decision_date"] == pd.Timestamp(decision_date))
+        ]
+        if len(origin) != 1:
+            raise ValueError("C4 origin must resolve to exactly one instrument/date row")
+        row = origin.iloc[0]
+    else:
+        if (
+            origin_values.get("instrument_id") != instrument_id
+            or pd.Timestamp(origin_values.get("decision_date")) != pd.Timestamp(decision_date)
+        ):
+            raise ValueError("provided C4 origin row does not match instrument/date")
+        row = origin_values
     features = {name: float(row[name]) for name in FEATURE_COLUMNS}
     outputs: list[dict] = []
     for horizon in HORIZONS:

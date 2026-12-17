@@ -251,6 +251,7 @@ def _instrument_fold_worker(payload: dict[str, Any]) -> dict[str, Any]:
                     instrument_id,
                     decision_date,
                     fitted_c43,
+                    origin_values=origin._asdict(),
                 )
             )
             timings["qr_pot_forecast"] += time.perf_counter() - stage_started
@@ -417,6 +418,8 @@ def assemble_c4_module(
     decision_date,
     rows: list[dict],
     execution_metadata: dict[str, Any] | None = None,
+    *,
+    execution_metadata_is_json_safe: bool = False,
 ) -> dict[str, Any]:
     """Assemble all instrument/model rows into one stable C4 module contract."""
     date = pd.Timestamp(decision_date)
@@ -491,7 +494,7 @@ def assemble_c4_module(
             "selected_forecasts": None,
             "reason": "C4 candidate models require completed C4.4 OOS evaluation and an explicit owner promotion decision.",
         },
-        "execution": _json_safe(execution_metadata or {}),
+        "execution": (execution_metadata or {}) if execution_metadata_is_json_safe else _json_safe(execution_metadata or {}),
     }
 
 

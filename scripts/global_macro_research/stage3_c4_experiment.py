@@ -169,11 +169,17 @@ def run_readiness_checks() -> dict[str, Any]:
     }
 
 
-def _attach_realized_targets(rows: list[dict], panel: pd.DataFrame) -> list[dict]:
+def _build_target_lookup(panel: pd.DataFrame) -> pd.DataFrame:
     key_columns = ["decision_date", "instrument_id"]
     if panel.duplicated(key_columns).any():
         raise ValueError("C4 target panel must have one row per decision date and instrument")
-    lookup = panel.set_index(key_columns, drop=False)
+    return panel.set_index(key_columns, drop=False)
+
+
+def _attach_realized_targets(
+    rows: list[dict], panel: pd.DataFrame, target_lookup: pd.DataFrame | None = None
+) -> list[dict]:
+    lookup = target_lookup if target_lookup is not None else _build_target_lookup(panel)
     enriched: list[dict] = []
     for source in rows:
         row = dict(source)
@@ -224,6 +230,7 @@ def build_oos_forecasts(
     target_panel = build_c4_target_panel(series, decision_dates)
     scaled_panel = add_causal_ewma_scales(target_panel, series, decision_dates)
     panel = build_c4_feature_panel(scaled_panel, series)
+    target_lookup = _build_target_lookup(panel)
     decision_frame = pd.DataFrame({"decision_date": pd.to_datetime(decision_dates)})
     decision_frame["month"] = decision_frame["decision_date"].dt.to_period("M")
     fold_starts = (
@@ -256,7 +263,7 @@ def build_oos_forecasts(
                 seed=FIXED_SEED,
                 executor=executor,
             )
-            enriched = _attach_realized_targets(rows, panel)
+            enriched = _attach_realized_targets(rows, panel, target_lookup)
             all_rows.extend(enriched)
             print(
                 f"C4.4 fold {fold_start.date()} complete: "
@@ -271,6 +278,7 @@ def build_oos_forecasts(
                 "parent_shared_fit_timings_seconds": shared.get("fit_timings_seconds", {}),
                 "execution": execution,
             })
+            execution_for_snapshots = _json_safe(execution)
             rows_by_date: dict[pd.Timestamp, list[dict]] = {}
             for row in enriched:
                 rows_by_date.setdefault(pd.Timestamp(row["decision_date"]), []).append(row)
@@ -279,7 +287,8 @@ def build_oos_forecasts(
                     assemble_c4_module(
                         decision_date,
                         _selector_safe_snapshot_rows(rows_by_date[decision_date]),
-                        execution,
+                        execution_for_snapshots,
+                        execution_metadata_is_json_safe=True,
                     )
                 )
 
