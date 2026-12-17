@@ -390,8 +390,8 @@ def render_report(
         "",
         "## Paired VaR pinball comparisons",
         "",
-        "| Instrument | H | Challenger | Baseline | Relative improvement | Bootstrap CI | Holm p | Paired N | Support |",
-        "|---|---:|---|---|---:|---|---:|---:|---|",
+        "| Instrument | H | Challenger | Baseline | Relative improvement | Bootstrap CI | Holm p | Paired N | Paired coverage | Breaches C/B | Support |",
+        "|---|---:|---|---|---:|---|---:|---:|---:|---:|---|",
     ]
     for row in comparisons.itertuples(index=False):
         rel = "—" if not np.isfinite(row.relative_improvement) else f"{row.relative_improvement:.2%}"
@@ -399,6 +399,7 @@ def render_report(
         lines.append(
             f"| {row.instrument_id} | H{row.horizon} | {row.challenger} | {row.baseline} | "
             f"{rel} | {ci} | {row.p_holm:.5g} | {row.n_paired} | "
+            f"{row.paired_coverage:.1%} | {row.paired_challenger_breaches}/{row.paired_baseline_breaches} | "
             f"{'PASS' if row.support_ok else 'INSUFFICIENT'} |"
         )
     lines += [
