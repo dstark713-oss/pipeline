@@ -459,6 +459,10 @@ def evaluate_c4_oos(
                         and challenger_metric["n_breaches"] >= MIN_OOS_EXCEEDANCES
                         and temporal_blocks >= MIN_NONOVERLAPPING_BLOCKS
                         and boot.status == "OK"
+                        and (
+                            challenger != "POT_GPD"
+                            or challenger_metric["breach_clusters"] >= MIN_POT_EXCEEDANCE_CLUSTERS
+                        )
                     )
                     comparison_rows.append({
                         "instrument_id": iid,
