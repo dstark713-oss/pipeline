@@ -14,6 +14,7 @@ from scripts.global_macro_research.stage3_c4_baselines import (
     DEFAULT_SEED,
     _stable_origin_seed,
 )
+from scripts.global_macro_research.stage3_c4_data_gate import build as build_c4_data_gate
 from scripts.global_macro_research.stage3_c4_common import (
     ASSET_IDS,
     DEFAULT_DB,
@@ -172,6 +173,11 @@ def build_oos_forecasts(
     if MAX_WORKERS != FIXED_WORKERS:
         raise RuntimeError("C4.4 worker cap differs from the frozen five-process architecture")
 
+    data_gate = build_c4_data_gate(processed_db, decision_panel_db)
+    if data_gate.get("gate_status") != "PASS":
+        raise RuntimeError(
+            "C4.4 OOS execution blocked: current C4.0 Data Gate is not PASS"
+        )
     _, series, decision_dates = load_c4_inputs(processed_db, decision_panel_db)
     target_panel = build_c4_target_panel(series, decision_dates)
     scaled_panel = add_causal_ewma_scales(target_panel, series, decision_dates)
@@ -243,10 +249,22 @@ def build_oos_forecasts(
         "max_workers": FIXED_WORKERS,
         "inner_threads_per_worker": 1,
         "oos_execution": True,
+        "current_data_gate_status": data_gate.get("gate_status"),
+        "observed_peak_worker_concurrency": int(max(
+            (item["execution"].get("observed_max_concurrency", 0) for item in fold_metadata),
+            default=0,
+        )),
+        "total_instrument_tasks_submitted": int(sum(
+            item["execution"].get("instrument_tasks_submitted", 0) for item in fold_metadata
+        )),
+        "total_instrument_tasks_completed": int(sum(
+            item["execution"].get("instrument_tasks_completed", 0) for item in fold_metadata
+        )),
     }
     return forecasts, fold_metadata, {
         "run_metadata": run_metadata,
         "module_snapshots": module_snapshots,
+        "data_gate": data_gate,
     }
 
 
@@ -330,7 +348,8 @@ def render_report(
         f"- Forecast rows: {run_metadata['forecast_rows']}",
         f"- Monthly expanding folds: {run_metadata['fold_count']}",
         f"- GARCH Monte Carlo: {run_metadata['paths_per_origin']:,} paths/origin; {run_metadata['batches']} batches × {run_metadata['paths_per_batch']:,}; seed {run_metadata['seed']}",
-        f"- Maximum worker processes: {run_metadata['max_workers']}; one numerical-library thread per process",
+        f"- Maximum worker processes: {run_metadata['max_workers']}; observed peak: {run_metadata['observed_peak_worker_concurrency']}; one numerical-library thread per process",
+        f"- Data Gate: {run_metadata['current_data_gate_status']}; instrument tasks completed/submitted: {run_metadata['total_instrument_tasks_completed']}/{run_metadata['total_instrument_tasks_submitted']}",
         f"- Comparison family: {len(comparisons)} fixed paired comparisons",
         f"- Calibration family: {len(calibration)} fixed VaR underestimation checks",
         "",
@@ -465,6 +484,8 @@ def execute_oos(
             handle.write(json.dumps(_json_safe(module), ensure_ascii=False) + "\n")
     with (output_dir / "run_metadata.json").open("w", encoding="utf-8") as handle:
         json.dump(_json_safe(auxiliary["run_metadata"]), handle, ensure_ascii=False, indent=2)
+    with (output_dir / "data_gate.json").open("w", encoding="utf-8") as handle:
+        json.dump(_json_safe(auxiliary["data_gate"]), handle, ensure_ascii=False, indent=2)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(
         render_report(evaluation, auxiliary["run_metadata"], forecasts, pot_diagnostics, mc_diagnostics),
