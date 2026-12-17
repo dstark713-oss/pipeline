@@ -128,6 +128,7 @@ def run_readiness_checks() -> dict[str, Any]:
         "status": "PASS" if all(checks.values()) else "BLOCKED",
         "checks": checks,
         "simulation": {
+            "method": "RANDOMIZED_SCRAMBLED_SOBOL",
             "paths_per_origin": FIXED_PATHS,
             "batches": FIXED_BATCHES,
             "paths_per_batch": FIXED_PATHS // FIXED_BATCHES,
@@ -257,6 +258,7 @@ def build_oos_forecasts(
     forecasts["target_end_close_date"] = pd.to_datetime(forecasts["target_end_close_date"])
     run_metadata = {
         "protocol": "stage3_c4_4_frozen_oos_protocol_v2.md",
+        "simulation_method": "RANDOMIZED_SCRAMBLED_SOBOL",
         "universe": list(ASSET_IDS),
         "horizons": list(HORIZONS),
         "models": list(MODEL_IDS),
