@@ -524,7 +524,7 @@ Run C4.0 and C4.1 focused tests together:
 
 The EWMA adapter calls the existing H3-B _ewma_forecast and maps its H5/H20 variance forecast to Gaussian lower-tail VaR/ES. The Gaussian GARCH adapter fits through the existing pooled H3-B _fit_pooled_garch on expanding raw-return history and simulates conditional Gaussian GARCH paths to obtain cumulative H5/H20 VaR/ES. Failed GARCH fits remain failed; there is no EWMA fallback.
 
-Initial simulation defaults: 100,000 paths / 20 batches / seed 29, deterministic per instrument and decision origin. Batch standard errors are numerical Monte Carlo diagnostics, not statistical confidence intervals. These settings are provisional until checked on training-only origins and frozen before C4.4 OOS. No OOS scoring or experiment is implemented in C4.1.
+Final C4.4 simulation contract: 500,000 paths / 20 batches × 25,000 / base seed 29, deterministic per instrument and decision origin. Batch standard errors are numerical Monte Carlo diagnostics, not statistical confidence intervals. The C4.4 runner enforces VaR MC SE <=1% and ES MC SE <=2% of the causal EWMA H-horizon scale; failed precision is INSUFFICIENT_MC_PRECISION with no path increase or rerun. No OOS scoring or experiment is implemented in C4.1.
 
 
 ## Stage 3 / C4.2 — pooled Student-t GARCH
@@ -542,7 +542,7 @@ Run all focused C4 tests:
 
     python -m unittest scripts.global_macro_research.tests.test_stage3_c4_data_gate scripts.global_macro_research.tests.test_stage3_c4_baselines scripts.global_macro_research.tests.test_stage3_c4_student_t -v
 
-The Student-t model retains the H3-B pooled GARCH(1,1) variance recursion and pooled initialization, adding one estimated shared nu > 2 and standardized unit-variance Student-t innovations. Fold fitting is strictly expanding/PIT. Conditional Student-t path simulation produces cumulative H5/H20 VaR/ES. Failed fits remain failed; there is no Gaussian/EWMA fallback. Code and synthetic tests are committed; user-run tests are pending.
+The Student-t model retains the H3-B pooled GARCH(1,1) variance recursion and pooled initialization, adding one estimated shared nu > 2 and standardized unit-variance Student-t innovations. Fold fitting is strictly expanding/PIT. Conditional Student-t path simulation produces cumulative H5/H20 VaR/ES. Failed fits remain failed; there is no Gaussian/EWMA fallback. User reported focused C4.2 synthetic tests PASS; this is implementation evidence, not an OOS model verdict.
 
 
 ## Stage 3 / C4.3 — Quantile Regression, POT-GPD and canonical C4 module
@@ -569,7 +569,44 @@ The calling sequence for a future fold runner is:
 
 The process pool is hard-capped at five child processes. Each worker and the parent pooled-fit stage limit numerical-library inner threads to one; `threadpoolctl` is required and missing dependency blocks execution. The ten instrument tasks never create ten C4 modules: the assembler always returns the fixed ten-instrument registry under one `C4_MARGINAL_TAIL_RISK` contract. Missing instruments/models remain in the schema with explicit statuses. The Selector-facing field remains `NOT_PROMOTED` until a separate C4.4 OOS decision.
 
-Provisional numerical guards currently require 100 complete QR training rows and 30 POT exceedances (plus 60 total POT training rows). These are not independent-event thresholds or final OOS pass criteria; their inferential role must be frozen before C4.4. No OOS run is authorized by C4.3 implementation.
+Numerical guards require 100 complete QR training rows and 30 POT exceedances (plus 60 total POT training rows). They are estimator execution minima only, not independent-event thresholds or OOS inferential pass criteria. The user reported focused C4.3 tests PASS; this accepts the implementation stage, not forecast quality. C4.4 protocol is separately frozen; OOS remains blocked until runner/readiness tests pass and the implementation is reviewed.
 
 Architecture: `docs/research/global_macro_trading/reports/stage3_c4_module_architecture.md`.
 Implementation note: `docs/research/global_macro_trading/reports/stage3_c4_qr_pot_implementation.md`.
+
+
+## Stage 3 / C4.4 — frozen OOS scoring, inference and walk-forward runner
+
+Frozen protocol:
+- `docs/research/global_macro_trading/designs/stage3_c4_4_frozen_oos_protocol.md`
+
+Implementation:
+- `stage3_c4_evaluation.py`: positive-loss VaR pinball score, FZ0 VaR/ES score, paired 40-calendar-day moving-block bootstrap without circular wrap, Holm adjustment, 120 fixed paired comparisons, 60 fixed calibration checks, forecast coverage, breach and cluster support, local model verdicts.
+- `stage3_c4_experiment.py`: monthly expanding walk-forward runner, causal C4 target/scale/feature panel assembly, shared pooled GARCH fit once per fold, max-five worker orchestration, realized-target attachment, canonical module snapshots, local output/report generation and deterministic readiness checks.
+- `stage3_c4_module.py`: fixed Monte Carlo precision gate; Gaussian/Student-t GARCH forecasts that fail the frozen numerical tolerance are marked `INSUFFICIENT_MC_PRECISION`, never rerun with more paths.
+- `stage3_c4_baselines.py` / Student-t adapter: default path count fixed at 500,000; exactly 20 batches of 25,000; seed 29.
+- Tests: `test_stage3_c4_evaluation.py`, `test_stage3_c4_experiment.py`, plus updated `test_stage3_c4_module.py`.
+
+Run C4.4 focused tests:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_evaluation -v
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_experiment -v
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_module -v
+
+Run the complete focused C4 suite:
+
+    python -m unittest scripts.global_macro_research.tests.test_stage3_c4_data_gate scripts.global_macro_research.tests.test_stage3_c4_baselines scripts.global_macro_research.tests.test_stage3_c4_student_t scripts.global_macro_research.tests.test_stage3_c4_qr_pot scripts.global_macro_research.tests.test_stage3_c4_module scripts.global_macro_research.tests.test_stage3_c4_evaluation scripts.global_macro_research.tests.test_stage3_c4_experiment -v
+
+Run deterministic readiness checks only (no SQLite load, no GARCH path simulation and no OOS forecasts):
+
+    python -m scripts.global_macro_research.stage3_c4_experiment
+
+The readiness command must report PASS before the full OOS command is considered. The explicit OOS command is:
+
+    python -m scripts.global_macro_research.stage3_c4_experiment --execute-oos
+
+The full command uses 500,000 paths per origin for both GARCH families, 20 batches, maximum five worker processes and one numerical-library thread per process. It may be computationally expensive. Do not execute it until the focused tests and readiness checks have passed and the owner has reviewed the runner.
+
+Local outputs are written under `data/gm_dataset/stage3_c4_4/`: OOS forecasts, all five model metrics, paired comparisons, VaR calibration, local verdicts, POT diagnostics, GARCH Monte Carlo diagnostics, fold metadata and one canonical module snapshot per decision date. Human-readable report: `docs/research/global_macro_trading/reports/stage3_c4_4_oos_report.md`.
+
+**Execution status at commit:** code and tests committed; assistant has not run local tests, readiness checks, SQLite processing, real fold fits, 500K-path simulation, OOS scoring or bootstrap. No OOS verdict and no Selector promotion.
