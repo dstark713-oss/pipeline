@@ -14,6 +14,7 @@ from scripts.global_macro_research.stage3_c4_baselines import (
     DEFAULT_PATHS,
     DEFAULT_SEED,
     _stable_origin_seed,
+    _sobol_uniform_batches,
 )
 from scripts.global_macro_research.stage3_c4_data_gate import build as build_c4_data_gate
 from scripts.global_macro_research.stage3_c4_common import (
@@ -92,6 +93,17 @@ def run_readiness_checks() -> dict[str, Any]:
     checks["garch_sobol_batch_size_fixed_2048"] = DEFAULT_PATHS // DEFAULT_BATCHES == 2_048
     checks["simulation_seed_fixed_29"] = DEFAULT_SEED == FIXED_SEED
     checks["sobol_replicates_are_power_of_two"] = (DEFAULT_PATHS // DEFAULT_BATCHES) == 2**11
+    sobol_probe = _sobol_uniform_batches(29, 3, 8, 2)
+    sobol_repeat = _sobol_uniform_batches(29, 3, 8, 2)
+    checks["sobol_seed_reproducibility"] = all(
+        np.array_equal(left, right) for left, right in zip(sobol_probe, sobol_repeat)
+    )
+    checks["sobol_replicates_use_independent_scrambles"] = not np.array_equal(
+        sobol_probe[0], sobol_probe[1]
+    )
+    checks["sobol_uniforms_inside_open_unit_interval"] = all(
+        np.all((batch > 0.0) & (batch < 1.0)) for batch in sobol_probe
+    )
     checks["worker_cap_fixed_five"] = MAX_WORKERS == FIXED_WORKERS
     checks["single_canonical_model_registry"] = tuple(MODEL_IDS) == tuple(EVALUATION_MODEL_IDS)
     checks["fixed_ten_asset_registry"] = len(ASSET_IDS) == 10
