@@ -5,9 +5,9 @@ Phase 2 is implemented as a modular package. It does not modify the Phase 1 Matc
 ## Module map
 
 - `data.py`: read-only SQLite access, canonical decision dates, fixed target/source universe, future labels. Treasury yield markers are converted to basis-point changes.
-- `features.py`: NumPy precomputation of L1/L2 features, exact-interval cross-market alignment, continuity-safe rolling statistics, feature provenance registry and PIT panel.
+- `features.py`: NumPy precomputation and vectorized PIT panel/forward-label assembly, exact-interval cross-market alignment, continuity-safe rolling statistics, feature provenance registry.
 - `availability.py`: fold-local 80% per-feature coverage and 80% complete-case row gates. No imputation.
-- `model.py`: train-only robust scaling, Elastic Net Logistic Regression, purged chronological inner selection, train-fold climatology.
+- `model.py`: train-only robust scaling, Elastic Net Logistic Regression, purged chronological inner selection with the one-SE anchor rule, train-fold climatology.
 - `walk_forward.py`: monthly expanding outer folds, horizon purge, OOS probability records and leakage assertion.
 - `metrics.py`: descriptive probability metrics, binary comparison against Phase 1 Matching on exact shared dates, human-readable report.
 - `runner.py`: end-to-end orchestration and machine-readable outputs.
