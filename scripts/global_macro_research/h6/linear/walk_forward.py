@@ -62,6 +62,10 @@ def run_linear_walk_forward(
             usable = ticker_panel.loc[valid].copy()
             if usable.empty:
                 continue
+            # Match Phase 1's stale-close control: one decision per target source close.
+            usable = usable.sort_values("decision_date").drop_duplicates(
+                "source_close_date", keep="first"
+            )
             usable["fold_month"] = usable.decision_date.dt.to_period("M")
 
             for month in sorted(usable.fold_month.unique()):
