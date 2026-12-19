@@ -150,8 +150,13 @@ def select_hyperparameters(
         inner_train = train.loc[train_mask].copy()
         inner_val = train.loc[validation_mask].copy()
         end_col = f"target_end_close_date_h{horizon}"
+        target_col = f"future_return_h{horizon}"
         validation_start = inner_val.decision_date.min()
         inner_train = inner_train.loc[inner_train[end_col].lt(validation_start)]
+        # Define quintile cutoffs on all eligible inner-training labels, before
+        # feature-availability filtering, so the target scale is not feature-selected.
+        inner_train_all_returns = inner_train[target_col].to_numpy(dtype=float)
+        _, inner_cutoffs = make_labels(inner_train_all_returns, target_type)
         availability = select_fold_features(inner_train, feature_columns)
         if not availability.available:
             return dict(ANCHOR), {
@@ -173,10 +178,10 @@ def select_hyperparameters(
                 "inner_log_loss": np.nan,
                 "inner_convergence_warnings": 0,
             }
-        y_train_raw = inner_train[f"future_return_h{horizon}"].to_numpy(dtype=float)
-        y_val_raw = inner_val[f"future_return_h{horizon}"].to_numpy(dtype=float)
-        y_train, cutoffs = make_labels(y_train_raw, target_type)
-        y_val, _ = make_labels(y_val_raw, target_type, cutoffs)
+        y_train_raw = inner_train[target_col].to_numpy(dtype=float)
+        y_val_raw = inner_val[target_col].to_numpy(dtype=float)
+        y_train, _ = make_labels(y_train_raw, target_type, inner_cutoffs)
+        y_val, _ = make_labels(y_val_raw, target_type, inner_cutoffs)
         prepared.append((
             inner_train.loc[:, retained].to_numpy(dtype=float),
             y_train, val_x, y_val, len(np.unique(y_train))
