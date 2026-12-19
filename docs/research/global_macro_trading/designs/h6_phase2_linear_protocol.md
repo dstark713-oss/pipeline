@@ -87,8 +87,8 @@ No Cartesian grid or additional values. The only uncertainties being tested are 
 
 ### Inner selection
 
-- Three chronological expanding validation splits inside each outer training fold.
-- Inner training labels must end strictly before the first decision date of the corresponding validation block (horizon purge).
+- Three chronological expanding validation splits inside each outer training fold. The warm-up is the earliest sequence of whole months that supplies at least 252 valid training rows; the remaining months are divided into three consecutive validation blocks.
+- Each inner training block must contain at least 252 valid rows. Inner training labels must end strictly before the first decision date of the corresponding validation block (horizon purge).
 - All feature availability filtering, scaling, and quintile cutoffs are refitted using inner-training data only.
 - Select by mean validation log loss across the three splits. Accuracy is not a selection metric.
 - If fewer than three valid chronological splits can be formed, use anchor B without tuning and record the reason.
