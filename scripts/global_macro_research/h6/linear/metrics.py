@@ -45,7 +45,11 @@ def evaluate_predictions(predictions: pd.DataFrame) -> pd.DataFrame:
             "mean_feature_count": float(group.feature_count.mean()),
             "mean_train_n": float(group.train_n.mean()),
             "mean_oos_feature_coverage": float(group.oos_feature_coverage.mean()),
-            "convergence_warnings": int(group.convergence_warnings.sum()),
+            "final_fit_convergence_warnings": int(group.convergence_warnings.sum()),
+            "inner_fit_convergence_warnings": int(group.inner_convergence_warnings.sum()),
+            "convergence_warnings_total": int(
+                group.convergence_warnings.sum() + group.inner_convergence_warnings.sum()
+            ),
         })
         for cls in range(n_classes):
             rows[-1][f"support_class_{cls}"] = int(np.sum(y == cls))
