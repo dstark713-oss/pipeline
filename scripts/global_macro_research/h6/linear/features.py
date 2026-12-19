@@ -188,6 +188,12 @@ def precompute_features(
     features["l2_own_skew_252"] = _rolling(r, seg, 252, _skew)
     features["l2_own_excess_kurtosis_252"] = _rolling(r, seg, 252, _excess_kurtosis)
     features["l2_downside_upside_ratio_63"] = _rolling(r, seg, 63, _down_up_ratio)
+    mean_abs_63 = features["own_mean_abs_63"]
+    rms_63 = np.sqrt(features["own_mean_squared_63"])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        mean_abs_to_rms_63 = mean_abs_63 / rms_63
+    mean_abs_to_rms_63[~np.isfinite(mean_abs_to_rms_63) | (rms_63 <= 0)] = np.nan
+    features["l2_mean_abs_to_rms_63"] = mean_abs_to_rms_63
     low_flags, high_flags = _tail_flags(r, seg)
     features["l2_lower_tail_frequency_63"] = _rolling(
         low_flags, seg, 63, _mean
@@ -278,6 +284,8 @@ def _registry_entry(target_id: str, name: str) -> dict:
         formula = "population fourth central moment / population variance squared minus 3 over 252 own returns"
     elif name == "l2_downside_upside_ratio_63":
         formula = "mean squared negative return / mean squared positive return over 63 own returns; missing if denominator is zero"
+    elif name == "l2_mean_abs_to_rms_63":
+        formula = "mean absolute return / square root of mean squared return over the same 63 own returns"
     elif name.startswith("l2_lower_tail_frequency_63"):
         formula = "share of last 63 returns below each return's own prior-252 q05 threshold"
     elif name.startswith("l2_upper_tail_frequency_63"):
