@@ -39,9 +39,13 @@ def run_linear_walk_forward(
                 f"__l2_interaction_{source_id}_external",
             )
         ]
+        precomputed_features = [
+            name for name in candidate_features
+            if not name.startswith("l2_interaction_")
+        ]
         required_columns = [
             "instrument_id", "decision_date", "source_close_date",
-            *candidate_features, *component_columns,
+            *precomputed_features, *component_columns,
             *[f"future_return_h{h}" for h in HORIZONS],
             *[f"target_end_close_date_h{h}" for h in HORIZONS],
         ]
