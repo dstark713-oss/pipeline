@@ -28,6 +28,7 @@ All windows are counts of the instrument's own usable observations and never cro
 - Rolling sample standard deviation, mean absolute return and mean squared return over 63, 126 and 252 observations.
 - Ratios RV63/RV126 and RV63/RV252, where RV is rolling sample standard deviation and denominator is positive.
 - For BTC/ETH only, a separate Friday-close to Sunday-close weekend return when both endpoints exist in the same continuity segment. It is not mixed with ordinary daily returns.
+- For BTC/ETH, the other crypto-asset's Friday-to-Sunday return is a separate cross-market feature only when the exact Friday/Sunday interval matches; no calendar approximation.
 
 ### L1 cross-market features
 
