@@ -372,7 +372,7 @@ def _registry_entry(target_id: str, name: str) -> dict:
     elif name.startswith("l2_upper_tail_frequency_63"):
         formula = "share of last 63 returns above each return's own prior-252 q95 threshold"
     elif name.startswith("l2_interaction_"):
-        formula = "exact-interval external return multiplied by indicator that latest absolute own return exceeds prior-252 median absolute return"
+        formula = "exact-interval external return multiplied by indicator that latest absolute own return exceeds the outer/inner training-fold q75 threshold"
     else:
         formula = "registered EDA-derived feature"
     return {
