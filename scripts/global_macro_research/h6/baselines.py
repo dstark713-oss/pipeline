@@ -501,7 +501,7 @@ def write_report(
         f"- Neighbors: fixed k={k_neighbors}; folds require at least {min_train_rows} eligible training rows.",
         "- Walk-forward: monthly expanding folds; every training target end is strictly before the first OOS decision date in the fold.",
         "- Conditional outputs: median return, empirical up/down probabilities and train-fold quintile probabilities.",
-        "- Random TOP-5: one deterministic draw per decision date/horizon from the PIT feature-eligible universe; missing realized labels are not used to select names.",
+        "- Random TOP-5: one deterministic draw per decision date/horizon from the target universe with a usable target close known by decision date; matching-feature availability and future-label availability do not affect selection.",
         "",
         "## Availability",
         "",
