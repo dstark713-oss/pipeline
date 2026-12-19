@@ -2,14 +2,14 @@
 
 Это активная количественная исследовательская программа репозитория: построение Global Macro Tool для поиска и оценки возможностей на глобальных рынках и между классами активов.
 
-## Текущий статус — 2026-12-19
+## Текущий статус — 2026-12-20
 
 - **Stage 0 / data foundation, Stage 4 EDA:** закрыты.
 - **Stage 1:** закрыт; четыре survivors: H3-A volatility-state classification, H3-B EWMA(0.94), H1 pooled inter-class RS20/H20, H1 rates_fx RS20/H20 (RGBI vs CNY/RUB).
 - **Stage 2:** Batches 1–4 KILLED; P5 закрыт с одним историческим survivor (NASDAQ100/S&P500 correlation persistence), пятью KILLED и одним INSUFFICIENT. P5 survivor не является alpha или автоматическим Selector input.
 - **C4.4:** OOS run завершён и reviewed. 577,690 forecast rows, 444 monthly folds, Data Gate PASS, 4,440/4,440 tasks, 40,960 Sobol paths/origin (20 × 2,048). Формальный протокол: 0 challenger SURVIVED, 0 KILLED, 60 INSUFFICIENT; детали и все пять модельных метрик — [C4.4 OOS report](reports/stage3_c4_4_oos_report.md).
 - **Независимое архитектурное решение по пяти моделям:** EWMA-Gaussian SURVIVED как единственный retained candidate для C4 marginal VaR; POT-GPD KILLED для допуска, поскольку положительные matched VaR ячейки не имеют статистически подтверждённого превосходства над EWMA (paired CI пересекают ноль, Holm significance отсутствует); Gaussian GARCH, Student-t GARCH и текущая QR-спецификация KILLED. Ни одна модель не продвинута в Selector. Подробное различие формального протокола и архитектурного решения — [Research Agent state](../../../llm_memory/research_agent/CURRENT_STATE.md).
-- **Следующий этап:** H6 — три независимые исходные концепции сохранены отдельно и не скомпилированы: (1) исходная per-ticker гипотеза владельца о расширенном пространстве признаков и регуляризованных моделях; (2) дизайн ChatGPT о классификации общих рыночных состояний и условных профилях ценовой реакции; (3) оригинальный дизайн Qwen с LOIO-family идентификацией, в исходной версии использующий H3-A volatility-expansion target, который не согласован владельцем. Ни одна версия не frozen и не authorized for implementation. См. три документа в разделе навигации. C5 deferred without scientific verdict; C9 follows H6 and remains technically unfrozen.
+- **H6:** реализация разрешена и идёт по трём фазам в `scripts/global_macro_research/h6/`: (1) Matching + Random TOP-5 baselines; (2) linear layer; (3) nonlinear layer + formal comparison. Фаза 1 реализована и локально запущена пользователем: 111,390 panel rows, 85,327 matching OOS forecasts, 11,520 random date/horizon draws. Результаты описательные, без inferential verdict. После исправления одного тестового ожидания тесты ещё не подтверждены повторным запуском. См. [H6 Phase 1 protocol](designs/h6_phase1_baseline_protocol.md) и запись в [JOURNAL.md](JOURNAL.md).
 - Длинные/дорогие OOS-прогоны и повтор C4.4 не предлагаются без отдельного явного разрешения владельца.
 
 ## Каноническая навигация
