@@ -8,8 +8,8 @@
 - **Stage 1:** закрыт; четыре survivors: H3-A volatility-state classification, H3-B EWMA(0.94), H1 pooled inter-class RS20/H20, H1 rates_fx RS20/H20 (RGBI vs CNY/RUB).
 - **Stage 2:** Batches 1–4 KILLED; P5 закрыт с одним историческим survivor (NASDAQ100/S&P500 correlation persistence), пятью KILLED и одним INSUFFICIENT. P5 survivor не является alpha или автоматическим Selector input.
 - **C4.4:** OOS run завершён и reviewed. 577,690 forecast rows, 444 monthly folds, Data Gate PASS, 4,440/4,440 tasks, 40,960 Sobol paths/origin (20 × 2,048). Формальный протокол: 0 challenger SURVIVED, 0 KILLED, 60 INSUFFICIENT; детали и все пять модельных метрик — [C4.4 OOS report](reports/stage3_c4_4_oos_report.md).
-- **Независимое архитектурное решение по пяти моделям:** EWMA-Gaussian SURVIVED как основной VaR reference; POT-GPD SURVIVED только как специализированный исследовательский кандидат, без доказанной incremental VaR superiority над EWMA; Gaussian GARCH, Student-t GARCH и текущая QR-спецификация KILLED. Ни одна модель не продвинута в Selector. Подробное различие формального протокола и архитектурного решения — [Research Agent state](../../../llm_memory/research_agent/CURRENT_STATE.md).
-- **Следующий этап:** H6 concept/design proposal — единое пространство состояний для инструментов при сохранении инструмент-специфичных реакций. H6 не frozen и не authorized for implementation. C5 deferred without scientific verdict; C9 follows H6 and remains technically unfrozen.
+- **Независимое архитектурное решение по пяти моделям:** EWMA-Gaussian SURVIVED как единственный retained candidate для C4 marginal VaR; POT-GPD KILLED для допуска, поскольку положительные matched VaR ячейки не имеют статистически подтверждённого превосходства над EWMA (paired CI пересекают ноль, Holm significance отсутствует); Gaussian GARCH, Student-t GARCH и текущая QR-спецификация KILLED. Ни одна модель не продвинута в Selector. Подробное различие формального протокола и архитектурного решения — [Research Agent state](../../../llm_memory/research_agent/CURRENT_STATE.md).
+- **Следующий этап:** H6 concept/design proposal — единое пространство состояний для инструментов при сохранении инструмент-специфичных реакций. H6 не frozen и не authorized for implementation. Независимый дизайн ChatGPT и отдельный промт для дизайна Qwen добавлены; после них ожидается дизайн пользователя и компиляция. C5 deferred without scientific verdict; C9 follows H6 and remains technically unfrozen.
 - Длинные/дорогие OOS-прогоны и повтор C4.4 не предлагаются без отдельного явного разрешения владельца.
 
 ## Каноническая навигация
@@ -19,6 +19,8 @@
 - [ARCHITECTURE.md](ARCHITECTURE.md) — архитектура исследовательского контура и технические контракты.
 - [JOURNAL.md](JOURNAL.md) — хронология решений, согласований, запусков и результатов.
 - [Stage 5 roadmap](reports/eda/stage5_research_roadmap.md) — утверждённая очередность исследования.
+- [H6 ChatGPT independent design proposal](designs/h6_shared_market_state_design_chatgpt.md) — proposed architecture, no tests or implementation authorization.
+- [Qwen H6 independent design prompt](prompts/qwen_h6_independent_design_prompt.md) — request for a separate model/feature design.
 - [C4 Marginal Tail Risk design](designs/stage3_c4_marginal_tail_risk_design.md) — frozen owner-approved model specifications, PIT controls and staged implementation gates.
 - [C4.4 frozen OOS protocol](designs/stage3_c4_4_frozen_oos_protocol.md) — owner-approved scoring, comparison family, bootstrap, calibration, tail-support and fixed Monte Carlo contract.
 - [C4.4 implementation report](reports/stage3_c4_4_implementation.md) — runner, evaluation engine, test commands and explicit OOS execution gate.
