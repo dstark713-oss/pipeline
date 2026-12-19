@@ -114,19 +114,25 @@ def _exact_interval_alignment(
 
 
 def _tail_flags(returns: np.ndarray, segments: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Each return is compared with q05/q95 of the preceding 252 returns only."""
+    """Vectorized PIT flags: each return is compared with its preceding 252 returns."""
     n = len(returns)
     lower = np.full(n, np.nan, dtype=float)
     upper = np.full(n, np.nan, dtype=float)
-    for j in range(253, n):
-        prior = returns[j - 252 : j]
-        if not np.isfinite(prior).all():
-            continue
-        if not np.all(segments[j - 252 : j + 1] == segments[j]):
-            continue
-        q05, q95 = np.quantile(prior, [0.05, 0.95])
-        lower[j] = float(returns[j] < q05)
-        upper[j] = float(returns[j] > q95)
+    if n <= 253:
+        return lower, upper
+    prior_windows = sliding_window_view(returns[1:-1], 252)
+    current = returns[253:]
+    segment_windows = sliding_window_view(segments[1:], 253)
+    valid = (
+        np.isfinite(prior_windows).all(axis=1)
+        & np.isfinite(current)
+        & np.all(segment_windows == segment_windows[:, :1], axis=1)
+    )
+    if valid.any():
+        q05, q95 = np.quantile(prior_windows[valid], [0.05, 0.95], axis=1)
+        positions = 253 + np.flatnonzero(valid)
+        lower[positions] = (current[valid] < q05).astype(float)
+        upper[positions] = (current[valid] > q95).astype(float)
     return lower, upper
 
 
