@@ -6,7 +6,8 @@ import numpy as np
 
 from scripts.global_macro_research.h6.linear.data import InstrumentSeries, calculate_returns
 from scripts.global_macro_research.h6.linear.features import (
-    _exact_interval_alignment, _rolling, _sum, _tail_flags, _weekend_return,
+    _exact_interval_alignment, _future_labels_vectorized, _rolling, _sum,
+    _tail_flags, _weekend_return,
 )
 
 
@@ -20,6 +21,28 @@ class FeaturePrimitiveTests(unittest.TestCase):
             np.asarray(returns or [np.nan] + [0.01]*(n-1), dtype=float),
         )
 
+
+
+    def test_vectorized_future_label_matches_phase1_convention(self):
+        series = self._series()
+        values, end_dates, statuses = _future_labels_vectorized(
+            series, np.asarray([0]), np.asarray([1]), 2
+        )
+        self.assertAlmostEqual(values[0], .02)
+        self.assertEqual(str(end_dates[0]), "2026-01-03")
+        self.assertEqual(statuses[0], "OK")
+
+    def test_vectorized_future_label_rejects_continuity_gap(self):
+        series = self._series(
+            segments=[0, 0, 1, 1, 1],
+            returns=[np.nan, .01, np.nan, .03, .04],
+        )
+        values, end_dates, statuses = _future_labels_vectorized(
+            series, np.asarray([0]), np.asarray([1]), 2
+        )
+        self.assertTrue(np.isnan(values[0]))
+        self.assertEqual(str(end_dates[0]), "2026-01-03")
+        self.assertEqual(statuses[0], "CONTINUITY_BREAK_OR_INVALID_RETURN")
 
     def test_treasury_yield_changes_are_converted_to_basis_points(self):
         changes = calculate_returns(
