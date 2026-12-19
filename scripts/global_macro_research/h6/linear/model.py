@@ -100,27 +100,29 @@ def fit_predict(
 
 def _inner_splits(train: pd.DataFrame, horizon: int) -> list[tuple[np.ndarray, np.ndarray]]:
     months = np.asarray(sorted(train["decision_date"].dt.to_period("M").unique()))
-    if len(months) < 4:
+    # Reserve the first 252 months as the minimum initial estimation history;
+    # divide only the later months into three chronological validation blocks.
+    if len(months) < MIN_INNER_TRAIN_ROWS + 3:
         return []
-    chunks = np.array_split(months, 4)
+    validation_chunks = np.array_split(months[MIN_INNER_TRAIN_ROWS:], 3)
+    if any(len(chunk) == 0 for chunk in validation_chunks):
+        return []
     splits = []
     end_col = f"target_end_close_date_h{horizon}"
-    for i in range(1, 4):
-        validation_months = chunks[i]
-        if len(validation_months) == 0:
-            continue
+    month_values = train.decision_date.dt.to_period("M")
+    for validation_months in validation_chunks:
         validation_start = train.loc[
-            train.decision_date.dt.to_period("M").isin(validation_months),
-            "decision_date",
+            month_values.isin(validation_months), "decision_date"
         ].min()
         train_mask = (
             train.decision_date.lt(validation_start)
             & train[end_col].lt(validation_start)
         ).to_numpy()
-        validation_mask = train.decision_date.dt.to_period("M").isin(validation_months).to_numpy()
-        if int(train_mask.sum()) >= MIN_INNER_TRAIN_ROWS and validation_mask.any():
-            splits.append((train_mask, validation_mask))
-    return splits if len(splits) == 3 else []
+        validation_mask = month_values.isin(validation_months).to_numpy()
+        if int(train_mask.sum()) < MIN_INNER_TRAIN_ROWS or not validation_mask.any():
+            return []
+        splits.append((train_mask, validation_mask))
+    return splits
 
 
 def select_hyperparameters(
