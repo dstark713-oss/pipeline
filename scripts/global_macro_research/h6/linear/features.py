@@ -29,7 +29,8 @@ def _lag(values: np.ndarray, lag: int) -> np.ndarray:
 
 
 def _rolling(
-    values: np.ndarray, segments: np.ndarray, window: int, statistic: Callable
+    values: np.ndarray, segments: np.ndarray, window: int, statistic: Callable,
+    extra_segments: np.ndarray | None = None,
 ) -> np.ndarray:
     """Vectorized segment-safe trailing statistic; values are close-indexed returns."""
     out = np.full(len(values), np.nan, dtype=float)
@@ -41,6 +42,9 @@ def _rolling(
     valid = np.isfinite(windows).all(axis=1) & np.all(
         seg_windows == seg_windows[:, :1], axis=1
     )
+    if extra_segments is not None:
+        extra_windows = sliding_window_view(extra_segments, window + 1)
+        valid &= np.all(extra_windows == extra_windows[:, :1], axis=1)
     if valid.any():
         computed = statistic(windows[valid])
         end_indices = np.arange(window, len(values))[valid]
@@ -50,6 +54,10 @@ def _rolling(
 
 def _mean(w: np.ndarray) -> np.ndarray:
     return np.mean(w, axis=1)
+
+
+def _sum(w: np.ndarray) -> np.ndarray:
+    return np.sum(w, axis=1)
 
 
 def _std(w: np.ndarray) -> np.ndarray:
@@ -85,21 +93,24 @@ def _down_up_ratio(w: np.ndarray) -> np.ndarray:
 
 def _exact_interval_alignment(
     target: InstrumentSeries, source: InstrumentSeries
-) -> np.ndarray:
-    lookup: dict[tuple[str, str], float] = {}
+) -> tuple[np.ndarray, np.ndarray]:
+    lookup: dict[tuple[str, str], tuple[float, int]] = {}
     for j in range(1, len(source.dates)):
         value = source.returns[j]
         if np.isfinite(value):
-            lookup[(str(source.dates[j - 1]), str(source.dates[j]))] = float(value)
+            lookup[(str(source.dates[j - 1]), str(source.dates[j]))] = (
+                float(value), int(source.segments[j])
+            )
     aligned = np.full(len(target.dates), np.nan, dtype=float)
+    aligned_segments = np.full(len(target.dates), -1, dtype=int)
     for j in range(1, len(target.dates)):
         if not np.isfinite(target.returns[j]):
             continue
         key = (str(target.dates[j - 1]), str(target.dates[j]))
-        value = lookup.get(key)
-        if value is not None:
-            aligned[j] = value
-    return aligned
+        match = lookup.get(key)
+        if match is not None:
+            aligned[j], aligned_segments[j] = match
+    return aligned, aligned_segments
 
 
 def _tail_flags(returns: np.ndarray, segments: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -146,7 +157,7 @@ def precompute_features(
 
     for lag in OWN_LAGS:
         features[f"own_return_lag_{lag}"] = _lag(r, lag)
-        features[f"own_cum_return_{lag}"] = _rolling(r, seg, lag, np.sum)
+        features[f"own_cum_return_{lag}"] = _rolling(r, seg, lag, _sum)
     for lag in SHORT_LAGS:
         features[f"own_abs_return_lag_{lag}"] = _lag(np.abs(r), lag)
         features[f"own_squared_return_lag_{lag}"] = _lag(r ** 2, lag)
@@ -181,15 +192,15 @@ def precompute_features(
         features["own_weekend_return"] = _weekend_return(target)
 
     for source_id in SOURCE_MAP[target_id]:
-        aligned = _exact_interval_alignment(target, series[source_id])
+        aligned, aligned_segments = _exact_interval_alignment(target, series[source_id])
         for lag in CROSS_WINDOWS:
             features[f"ext_{source_id}_return_lag_{lag}"] = _lag(aligned, lag)
             features[f"ext_{source_id}_cum_return_{lag}"] = _rolling(
-                aligned, seg, lag, np.sum
+                aligned, seg, lag, _sum, aligned_segments
             )
 
     interaction_source = MATCHING_SOURCE[target_id]
-    aligned = _exact_interval_alignment(target, series[interaction_source])
+    aligned, _ = _exact_interval_alignment(target, series[interaction_source])
     interaction = np.full(n, np.nan, dtype=float)
     for j in range(253, n):
         prior = r[j - 252 : j]
