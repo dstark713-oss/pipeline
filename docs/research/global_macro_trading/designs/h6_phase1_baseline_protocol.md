@@ -30,7 +30,7 @@ All return windows must be complete and remain inside one processed continuity s
 - Scaling is median/IQR, fitted on the training fold only. If IQR is numerically zero, use training standard deviation; if that is also zero, use 1.
 - Euclidean distance on the four scaled coordinates.
 - Fixed k=50 nearest historical analogues; folds require at least 252 eligible training rows. No adaptive k.
-- The model emits the empirical conditional distribution of neighbor returns: median return, probability of positive/negative return, and quintile probabilities.
+- The model emits the empirical conditional distribution of neighbor returns: median return, probability of positive/non-positive return, and quintile probabilities.
 - Quintile cutoffs are the 20/40/60/80% quantiles of training-fold target returns. Ties are assigned deterministically with searchsorted(..., side="right").
 
 The fixed k and minimum history are design choices, not empirically optimized hyperparameters. They must not be tuned against OOS outcomes.
@@ -51,7 +51,7 @@ No statistical test, multiplicity adjustment, portfolio metric, PnL, or model-su
 
 ## 5. Random TOP-5 benchmark
 
-For every decision date and horizon, one seeded random sample of five eligible target tickers is selected from those with valid future labels. The realized mean and median future returns are recorded. The selected tickers and eligible universe size are retained for auditability.
+For every decision date and horizon, one seeded random sample of five tickers is selected from the universe whose complete four-coordinate feature vector is available at that decision date. Future-label availability is not used to select names. If a selected ticker has no realized H5/H20 label, it remains in the selected list and is counted as missing; realized mean/median are calculated only over observed selected outcomes. The selected tickers and both eligibility/realization counts are retained for auditability.
 
 This is a single reproducible random draw per date/horizon, not a Monte Carlo distribution and not a formal test. It is a chance reference only.
 
