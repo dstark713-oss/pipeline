@@ -31,21 +31,21 @@ The GARCH Monte Carlo diagnostics contain negative `Precision fail` counts. Thos
 These are architectural judgements for the next design stage, not replacements for the formal C4.4 protocol output and not Selector promotions:
 
 - **EWMA-Gaussian — SURVIVED:** retain as the primary marginal VaR reference/candidate. It has near-100% forecast availability and competitive pinball scores. Its own 5% calibration was not formally tested in the registered calibration family; do not claim universal calibration.
-- **POT-GPD — SURVIVED as a specialist research candidate:** retain its EVT tail representation and finite-ES output where valid. Matched VaR comparisons do **not** establish incremental superiority over EWMA; most paired point estimates are negative and positive cells are not Holm-significant. It is not a VaR winner and is **NOT_PROMOTED**.
+- **POT-GPD — KILLED for C4 admission:** matched VaR comparisons do not establish incremental improvement over EWMA. The few positive cells have paired uncertainty intervals crossing zero and do not survive Holm correction. An ES output does not compensate for failure to establish incremental VaR value under the primary task. Do not retain POT as a C4/Selector candidate. This kills the tested POT-GPD specification for this admission decision, not EVT as a mathematical model class in every possible future task.
 - **Gaussian GARCH(1,1) — KILLED:** current pooled specification has material partial forecast availability and no convincing incremental value for this task.
 - **Pooled Student-t GARCH(1,1) — KILLED:** partial availability and weak matched VaR performance do not justify retaining this current specification.
 - **Quantile Regression — KILLED as the current universal specification:** it produces tail quantiles and often reasonable breach rates, but does not demonstrate consistent incremental value over EWMA across the universe; it has no ES output. This does not kill quantile regression as a model class.
 
-**Selector status:** no C4 model is promoted. EWMA and POT remain research candidates for a later conditional-utility decision; do not treat either as an automatic buy/sell or sizing signal.
+**C4 candidate status:** EWMA-Gaussian is the sole retained model for the C4 marginal VaR task. It is a reference/candidate, not a proven universally calibrated model and not an automatic trading or sizing signal. POT-GPD and the other three challengers are not admitted. Selector promotion remains a separate decision.
 
 ## Stage 3 order and next action
 
 - **C4:** completed; current five-model disposition recorded above.
 - **C5:** deferred without a scientific KILLED verdict. No joint-tail experiment is approved.
-- **H6:** next active workstream. Build a concept/design proposal for a shared cross-instrument state representation, with instrument-specific conditional responses. No H6 experiment is yet frozen or authorized.
+- **H6:** next active workstream. Three independent design inputs are being assembled: ChatGPT proposal [H6 design](../../docs/research/global_macro_trading/designs/h6_shared_market_state_design_chatgpt.md), Qwen prompt [Qwen design brief](../../docs/research/global_macro_trading/prompts/qwen_h6_independent_design_prompt.md), and the user's forthcoming design. No H6 experiment or test matrix is frozen; no implementation is authorized.
 - **C9:** follows H6; factor/residual decomposition for NASDAQ100 and BTC remains conceptually agreed but technically unfrozen.
 
-The next deliverable is an H6 concept proposal that answers, before code:
+The next deliverable is a compiled owner-reviewed H6 concept proposal that answers, before code:
 1. What concrete downstream decision should a shared state representation improve?
 2. What is the smallest defensible set of common state coordinates, using only information available at decision time?
 3. How will coordinates be made comparable across instruments without assuming identical distributions or reactions?
