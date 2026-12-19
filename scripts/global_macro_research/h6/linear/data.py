@@ -89,10 +89,10 @@ def load_series(path: Path = DEFAULT_DB) -> tuple[dict, dict[str, InstrumentSeri
         if len(records) > 1:
             same_segment = segments[1:] == segments[:-1]
             idx = np.flatnonzero(same_segment) + 1
-            if iid in {"US5Y", "US10Y"}:
-                # Yahoo Treasury index quotes are 10x the yield in percent;
-                # a 0.1 quote-point move therefore equals 1 basis point.
-                returns[idx] = np.diff(closes)[same_segment] * 10.0
+            if iid in {"US5Y", "US10Y", "US13W"}:
+                # Yahoo Treasury yield closes are quoted in percentage points:
+                # a 0.01 percentage-point move equals one basis point.
+                returns[idx] = np.diff(closes)[same_segment] * 100.0
             else:
                 positive = (closes[1:] > 0) & (closes[:-1] > 0)
                 valid = same_segment & positive
