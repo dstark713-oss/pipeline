@@ -76,6 +76,7 @@ def run_linear_walk_forward(
                 retained = list(availability.retained_features)
                 x_train = train_complete.loc[:, retained].to_numpy(dtype=float)
                 y_return = train_complete[target_col].to_numpy(dtype=float)
+                y_return_all = train[target_col].to_numpy(dtype=float)
                 test_x_all = test.loc[:, retained].to_numpy(dtype=float)
                 test_complete_mask = np.isfinite(test_x_all).all(axis=1)
                 test_complete = test.loc[test_complete_mask].copy()
@@ -90,7 +91,8 @@ def run_linear_walk_forward(
                     continue
 
                 for target_type in ("binary", "quintile"):
-                    y_train, cutoffs = make_labels(y_return, target_type)
+                    y_train_all, cutoffs = make_labels(y_return_all, target_type)
+                    y_train, _ = make_labels(y_return, target_type, cutoffs)
                     n_classes = 2 if target_type == "binary" else 5
                     if len(np.unique(y_train)) < 2:
                         folds.append({
@@ -117,7 +119,7 @@ def run_linear_walk_forward(
 
                     y_test_return = test_complete[target_col].to_numpy(dtype=float)
                     y_test, _ = make_labels(y_test_return, target_type, cutoffs)
-                    climate = climatology_probabilities(y_train, n_classes)
+                    climate = climatology_probabilities(y_train_all, n_classes)
                     climate_matrix = np.repeat(climate.reshape(1, -1), len(y_test), axis=0)
                     for i, row in enumerate(test_complete.to_dict("records")):
                         record = {
