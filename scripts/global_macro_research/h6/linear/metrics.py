@@ -140,7 +140,8 @@ def build_report(
         "## Hyperparameter selection",
         "",
         folds.groupby(["target_type", "selected_config"], dropna=False).size().rename("folds").to_string()
-        if not folds.empty else "No fold selections.",
+        if not folds.empty and {"target_type", "selected_config"}.issubset(folds.columns)
+        else "No fold selections.",
         "",
         "## Feature coverage",
         "",
