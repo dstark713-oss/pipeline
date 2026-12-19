@@ -17,7 +17,7 @@ class AvailabilityAndModelTests(unittest.TestCase):
         frame = pd.DataFrame({
             "a": [1., 2., 3., 4., 5., 6., 7., 8., 9., 10.],
             "b": [1., 2., 3., 4., 5., 6., 7., 8., np.nan, 10.],
-            "c": [np.nan, np.nan, 1., 1., 1., 1., 1., 1., 1., 1.],
+            "c": [np.nan, np.nan, np.nan, 1., 1., 1., 1., 1., 1., 1.],
         })
         result = select_fold_features(frame, ["a", "b", "c"])
         self.assertTrue(result.available)
