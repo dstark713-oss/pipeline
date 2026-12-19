@@ -170,6 +170,7 @@ def select_hyperparameters(
                 "tuning_status": "ANCHOR_EMPTY_INNER_VALIDATION",
                 "inner_splits": len(splits),
                 "inner_log_loss": np.nan,
+                "inner_convergence_warnings": 0,
             }
         y_train_raw = inner_train[f"future_return_h{horizon}"].to_numpy(dtype=float)
         y_val_raw = inner_val[f"future_return_h{horizon}"].to_numpy(dtype=float)
