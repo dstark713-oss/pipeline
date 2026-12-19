@@ -1,6 +1,6 @@
 # H6 Phase 1 — Baseline protocol
 
-**Status:** implementation specification committed; local data execution and empirical results pending.  
+**Status:** IMPLEMENTED / USER-RUN / UNIT TESTS PASS (10/10). Descriptive results are recorded in the research journal; the Random TOP-5 realized-outcome summary remains unreviewed because its local aggregate was not included in the pasted report.  
 **Scope:** owner-authored H6 design only. No ChatGPT shared-state model or Qwen model is included in this phase.
 
 ## 1. Baseline inventory
@@ -88,4 +88,4 @@ The one-observation exact external interval may reduce usable matching coverage,
 
 The random TOP-5 benchmark is not statistically meaningful from a single draw and must not be presented as inferential evidence. It is retained because the owner explicitly requested a random-purchase baseline.
 
-No empirical result is claimed by this document.
+This document freezes the Phase 1 method. User-run descriptive results and limitations are recorded in `docs/research/global_macro_trading/JOURNAL.md`. The Random TOP-5 benchmark was executed (11,520 date/horizon draws), but its realized mean/median aggregate was not present in the pasted report and is not interpreted here. No inferential or survival claim is made.
