@@ -243,29 +243,52 @@ def precompute_features(
                     aligned, seg, lag, _sum, aligned_segments
                 )
 
-    interaction_source = MATCHING_SOURCE[target_id]
-    aligned, _ = _exact_interval_alignment(target, series[interaction_source])
-    interaction = np.full(n, np.nan, dtype=float)
-    if n > 253:
-        prior_windows = sliding_window_view(r[1:-1], 252)
-        current = r[253:]
-        external = aligned[253:]
-        segment_windows = sliding_window_view(seg[1:], 253)
-        valid = (
-            np.isfinite(prior_windows).all(axis=1)
-            & np.isfinite(current)
-            & np.isfinite(external)
-            & np.all(segment_windows == segment_windows[:, :1], axis=1)
-        )
-        if valid.any():
-            thresholds = np.median(np.abs(prior_windows[valid]), axis=1)
-            positions = 253 + np.flatnonzero(valid)
-            interaction[positions] = external[valid] * (
-                np.abs(current[valid]) > thresholds
-            ).astype(float)
-    features[f"l2_interaction_{interaction_source}"] = interaction
-
     return features
+
+
+def precompute_interaction_components(
+    target_id: str, series: dict[str, InstrumentSeries]
+) -> dict[str, np.ndarray]:
+    """Raw PIT components; the q75 threshold is fitted separately inside each train fold."""
+    target = series[target_id]
+    source_id = MATCHING_SOURCE[target_id]
+    external, _ = _exact_interval_alignment(target, series[source_id])
+    return {
+        f"__l2_interaction_{source_id}_own_abs": np.abs(target.returns),
+        f"__l2_interaction_{source_id}_external": external,
+    }
+
+
+def materialize_fold_interactions(
+    train: pd.DataFrame,
+    test: pd.DataFrame,
+    candidate_features: list[str],
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
+    """Fit q75 own-movement thresholds on training rows only, then transform both samples."""
+    train = train.copy()
+    test = test.copy()
+    thresholds: dict[str, float] = {}
+    for feature in candidate_features:
+        if not feature.startswith("l2_interaction_"):
+            continue
+        source_id = feature[len("l2_interaction_"):]
+        own_col = f"__l2_interaction_{source_id}_own_abs"
+        external_col = f"__l2_interaction_{source_id}_external"
+        own_train = train[own_col].to_numpy(dtype=float)
+        finite_train = own_train[np.isfinite(own_train)]
+        threshold = (
+            float(np.quantile(finite_train, 0.75))
+            if len(finite_train) else np.nan
+        )
+        thresholds[feature] = threshold
+        for frame in (train, test):
+            own = frame[own_col].to_numpy(dtype=float)
+            external = frame[external_col].to_numpy(dtype=float)
+            values = np.full(len(frame), np.nan, dtype=float)
+            valid = np.isfinite(own) & np.isfinite(external) & np.isfinite(threshold)
+            values[valid] = external[valid] * (own[valid] > threshold).astype(float)
+            frame[feature] = values
+    return train, test, thresholds
 
 
 def _registry_entry(target_id: str, name: str) -> dict:
@@ -429,6 +452,10 @@ def build_feature_panel(
         feature_arrays = precompute_features(target_id, series)
         for name in sorted(feature_arrays):
             registry.append(_registry_entry(target_id, name))
+        interaction_source = MATCHING_SOURCE[target_id]
+        interaction_name = f"l2_interaction_{interaction_source}"
+        registry.append(_registry_entry(target_id, interaction_name))
+        interaction_components = precompute_interaction_components(target_id, series)
 
         prior_indices = np.searchsorted(target.dates, decision_dates, side="left") - 1
         future_indices = np.searchsorted(target.dates, decision_dates, side="left")
@@ -448,6 +475,11 @@ def build_feature_panel(
             valid_anchor = prior_indices >= 0
             feature_values[valid_anchor] = values[prior_indices[valid_anchor]]
             data[name] = feature_values
+        for name, values in interaction_components.items():
+            component_values = np.full(len(decision_dates), np.nan, dtype=float)
+            valid_anchor = prior_indices >= 0
+            component_values[valid_anchor] = values[prior_indices[valid_anchor]]
+            data[name] = component_values
 
         for horizon in HORIZONS:
             labels, end_dates, statuses = _future_labels_vectorized(
