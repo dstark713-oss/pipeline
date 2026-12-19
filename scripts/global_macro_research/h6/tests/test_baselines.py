@@ -65,6 +65,19 @@ class BaselinePrimitiveTests(unittest.TestCase):
         )
         value, _, status = _future_label(broken, 3, 1, 2)
         self.assertTrue(np.isnan(value))
+        self.assertEqual(status, "CONTINUITY_BREAK")
+
+    def test_future_label_rejects_invalid_return(self) -> None:
+        series = self._series()
+        invalid = InstrumentSeries(
+            series.instrument_id,
+            series.dates,
+            series.closes,
+            np.asarray([0, 0, 0, 0, 0]),
+            np.asarray([np.nan, 0.01, np.nan, 0.03, 0.04]),
+        )
+        value, _, status = _future_label(invalid, 2, 1, 2)
+        self.assertTrue(np.isnan(value))
         self.assertEqual(status, "CONTINUITY_BREAK_OR_INVALID_RETURN")
 
     def test_robust_scaling_is_train_only_and_handles_constant_columns(self) -> None:
