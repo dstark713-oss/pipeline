@@ -184,6 +184,7 @@ def select_hyperparameters(
 
     n_classes = 2 if target_type == "binary" else 5
     scores = []
+    split_losses_by_config = []
     warning_totals = []
     for params in PARAMETER_GRID:
         losses = []
@@ -202,6 +203,7 @@ def select_hyperparameters(
             p = np.clip(probs[np.arange(len(yval)), yval], 1e-12, 1.0)
             losses.append(float(-np.mean(np.log(p))))
         scores.append(float(np.mean(losses)) if valid and len(losses) == 3 else np.inf)
+        split_losses_by_config.append(losses if valid and len(losses) == 3 else [])
         warning_totals.append(warnings_total)
 
     best_score = min(scores)
@@ -212,15 +214,25 @@ def select_hyperparameters(
             "inner_log_loss": np.nan,
             "inner_convergence_warnings": int(sum(warning_totals)),
         }
-    if abs(scores[1] - best_score) <= 1e-12:
-        best_idx = 1
+    best_idx = int(np.argmin(scores))
+    best_split_losses = np.asarray(split_losses_by_config[best_idx], dtype=float)
+    best_standard_error = float(
+        np.std(best_split_losses, ddof=1) / np.sqrt(len(best_split_losses))
+    )
+    anchor_within_one_se = scores[1] <= best_score + best_standard_error
+    if anchor_within_one_se:
+        selected_idx = 1
+        status = "TUNED_ANCHOR_WITHIN_ONE_SE" if best_idx != 1 else "TUNED_ANCHOR_BEST"
     else:
-        best_idx = int(np.argmin(scores))
-    return dict(PARAMETER_GRID[best_idx]), {
-        "tuning_status": "TUNED",
+        selected_idx = best_idx
+        status = "TUNED_ALTERNATIVE_CLEARLY_BETTER"
+    return dict(PARAMETER_GRID[selected_idx]), {
+        "tuning_status": status,
         "inner_splits": 3,
-        "inner_log_loss": float(scores[best_idx]),
-        "inner_convergence_warnings": int(warning_totals[best_idx]),
+        "inner_log_loss": float(scores[selected_idx]),
+        "inner_convergence_warnings": int(warning_totals[selected_idx]),
+        "inner_standard_error_best": best_standard_error,
+        "inner_anchor_within_one_se": bool(anchor_within_one_se),
         "inner_scores": {p["config_id"]: float(s) for p, s in zip(PARAMETER_GRID, scores)},
     }
 
