@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 
@@ -140,6 +142,15 @@ def run_linear_walk_forward(
                             "inner_tuning_status": tuning["tuning_status"],
                             "inner_splits": int(tuning["inner_splits"]),
                             "inner_log_loss": float(tuning["inner_log_loss"]),
+                            "inner_standard_error_best": float(tuning.get("inner_standard_error_best", np.nan)),
+                            "inner_anchor_within_one_se": bool(tuning.get("inner_anchor_within_one_se", False)),
+                            "inner_config_scores": json.dumps(
+                                {
+                                    key: (float(value) if np.isfinite(value) else None)
+                                    for key, value in tuning.get("inner_scores", {}).items()
+                                },
+                                sort_keys=True,
+                            ),
                             "inner_convergence_warnings": int(tuning["inner_convergence_warnings"]),
                             "convergence_warnings": int(convergence_count),
                             "fold_month": str(month),
@@ -164,6 +175,15 @@ def run_linear_walk_forward(
                         "selected_l1_ratio": params["l1_ratio"],
                         "tuning_status": tuning["tuning_status"],
                         "inner_log_loss": tuning["inner_log_loss"],
+                        "inner_standard_error_best": tuning.get("inner_standard_error_best", np.nan),
+                        "inner_anchor_within_one_se": tuning.get("inner_anchor_within_one_se", False),
+                        "inner_config_scores": json.dumps(
+                            {
+                                key: (float(value) if np.isfinite(value) else None)
+                                for key, value in tuning.get("inner_scores", {}).items()
+                            },
+                            sort_keys=True,
+                        ),
                         "inner_convergence_warnings": tuning["inner_convergence_warnings"],
                         "convergence_warnings": convergence_count,
                     })
