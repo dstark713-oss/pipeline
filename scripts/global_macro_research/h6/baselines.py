@@ -346,7 +346,7 @@ def run_matching_walk_forward(
                         neighbor_classes, minlength=5
                     ).astype(float) / float(k_neighbors)
                     p_up = float(np.mean(neighbor_returns > 0.0))
-                    p_down = float(np.mean(neighbor_returns < 0.0))
+                    p_down = float(np.mean(neighbor_returns <= 0.0))
                     actual = float(test_row[target_col])
                     actual_class = int(_quintile_labels(np.asarray([actual]), cutoffs)[0])
                     result = {
@@ -360,7 +360,7 @@ def run_matching_walk_forward(
                         "actual_quintile": actual_class,
                         "predicted_median_return": float(np.median(neighbor_returns)),
                         "predicted_p_up": p_up,
-                        "predicted_p_down": p_down,
+                        "predicted_p_non_positive": p_down,
                         "predicted_quintile": int(np.argmax(probabilities)),
                         "neighbor_count": int(k_neighbors),
                         "mean_neighbor_distance": float(np.mean(distances)),
@@ -432,30 +432,37 @@ def build_random_top5_benchmark(
 ) -> pd.DataFrame:
     """One reproducible random cross-sectional TOP-N draw per date/horizon.
 
-    Descriptive chance reference only; not a statistical test or portfolio simulation.
+    Eligibility uses only the PIT feature vector, never future-label availability.
+    Missing realized outcomes among selected names remain missing in the audit row.
     """
     rng = np.random.default_rng(seed)
     rows: list[dict] = []
+    feature_valid = np.isfinite(panel[list(FEATURE_COLUMNS)].to_numpy(dtype=float)).all(axis=1)
+    eligible_panel = panel.loc[feature_valid].copy()
     for horizon in HORIZONS:
         target_col = f"future_return_h{horizon}"
-        valid = panel.loc[np.isfinite(panel[target_col].to_numpy(dtype=float))].copy()
-        for decision, group in valid.groupby("decision_date", sort=True):
+        for decision, group in eligible_panel.groupby("decision_date", sort=True):
             group = group.sort_values("instrument_id")
             if len(group) < top_n:
                 continue
             selected_positions = rng.choice(len(group), size=top_n, replace=False)
             selected = group.iloc[np.sort(selected_positions)]
+            realized = selected[target_col].dropna().to_numpy(dtype=float)
             rows.append({
                 "decision_date": pd.Timestamp(decision),
                 "horizon": horizon,
-                "eligible_tickers": int(len(group)),
+                "eligible_tickers_at_decision": int(len(group)),
                 "selected_tickers": ";".join(selected.instrument_id.astype(str)),
                 "random_top_n": int(top_n),
-                "mean_selected_future_return": float(selected[target_col].mean()),
-                "median_selected_future_return": float(selected[target_col].median()),
+                "realized_n": int(len(realized)),
+                "mean_selected_future_return": (
+                    float(np.mean(realized)) if len(realized) else np.nan
+                ),
+                "median_selected_future_return": (
+                    float(np.median(realized)) if len(realized) else np.nan
+                ),
             })
     return pd.DataFrame(rows)
-
 
 def write_report(
     path: Path,
@@ -480,7 +487,7 @@ def write_report(
         f"- Neighbors: fixed k={k_neighbors}; folds require at least {min_train_rows} eligible training rows.",
         "- Walk-forward: monthly expanding folds; every training target end is strictly before the first OOS decision date in the fold.",
         "- Conditional outputs: median return, empirical up/down probabilities and train-fold quintile probabilities.",
-        "- Random TOP-5: one deterministic draw per decision date/horizon; descriptive benchmark only.",
+        "- Random TOP-5: one deterministic draw per decision date/horizon from the PIT feature-eligible universe; missing realized labels are not used to select names.",
         "",
         "## Availability",
         "",
@@ -534,12 +541,13 @@ def run_baselines(
     metrics.to_csv(paths["metrics"], index=False)
     random_benchmark.to_csv(paths["random"], index=False)
 
+    panel = panel.copy()
+    panel["matching_vector_valid"] = np.isfinite(
+        panel[list(FEATURE_COLUMNS)].to_numpy(dtype=float)
+    ).all(axis=1)
     availability = panel.groupby("instrument_id").agg(
         panel_rows=("decision_date", "size"),
-        valid_matching_rows=(
-            "external_exact_interval_return",
-            lambda x: int(np.isfinite(x.to_numpy(dtype=float)).sum()),
-        ),
+        valid_matching_rows=("matching_vector_valid", "sum"),
     ).reset_index()
     availability.to_csv(paths["panel_diagnostics"], index=False)
 
