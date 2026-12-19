@@ -143,7 +143,7 @@ def _weekend_return(series: InstrumentSeries) -> np.ndarray:
     for j, day in enumerate(series.dates):
         if weekdays[j] != 6:
             continue
-        friday = str(pd.Timestamp(day) - pd.Timedelta(days=2))
+        friday = (pd.Timestamp(day) - pd.Timedelta(days=2)).date().isoformat()
         i = date_to_idx.get(friday)
         if i is None or series.segments[i] != series.segments[j]:
             continue
