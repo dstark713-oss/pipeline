@@ -161,7 +161,7 @@ def _exact_weekend_alignment(
     for j, day in enumerate(source.dates):
         if not np.isfinite(source_weekend[j]):
             continue
-        friday = str(pd.Timestamp(day) - pd.Timedelta(days=2))
+        friday = (pd.Timestamp(day) - pd.Timedelta(days=2)).date().isoformat()
         source_lookup[(friday, str(day))] = float(source_weekend[j])
 
     target_weekend = _weekend_return(target)
@@ -169,7 +169,7 @@ def _exact_weekend_alignment(
     for j, day in enumerate(target.dates):
         if not np.isfinite(target_weekend[j]):
             continue
-        friday = str(pd.Timestamp(day) - pd.Timedelta(days=2))
+        friday = (pd.Timestamp(day) - pd.Timedelta(days=2)).date().isoformat()
         value = source_lookup.get((friday, str(day)))
         if value is not None:
             aligned[j] = value
