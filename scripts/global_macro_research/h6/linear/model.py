@@ -1,0 +1,217 @@
+from __future__ import annotations
+
+import warnings
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.linear_model import LogisticRegression
+
+from .availability import select_fold_features
+from .data import SEED
+
+PARAMETER_GRID = (
+    {"config_id": "A", "C": 0.1, "l1_ratio": 0.5},
+    {"config_id": "B", "C": 1.0, "l1_ratio": 0.5},
+    {"config_id": "C", "C": 10.0, "l1_ratio": 0.5},
+    {"config_id": "D", "C": 1.0, "l1_ratio": 0.1},
+    {"config_id": "E", "C": 1.0, "l1_ratio": 0.9},
+)
+ANCHOR = PARAMETER_GRID[1]
+MIN_INNER_TRAIN_ROWS = 252
+MAX_ITER = 2500
+TOL = 1e-3
+
+
+@dataclass(frozen=True)
+class Scaler:
+    center: np.ndarray
+    scale: np.ndarray
+
+
+def fit_robust_scaler(x: np.ndarray) -> Scaler:
+    center = np.median(x, axis=0)
+    q25, q75 = np.quantile(x, [0.25, 0.75], axis=0)
+    scale = q75 - q25
+    fallback = np.std(x, axis=0, ddof=1) if len(x) > 1 else np.ones(x.shape[1])
+    scale = np.where(scale > 1e-12, scale, fallback)
+    scale = np.where(np.isfinite(scale) & (scale > 1e-12), scale, 1.0)
+    return Scaler(center=center, scale=scale)
+
+
+def transform(x: np.ndarray, scaler: Scaler) -> np.ndarray:
+    return (np.asarray(x, dtype=float) - scaler.center) / scaler.scale
+
+
+def make_labels(
+    returns: np.ndarray, target_type: str, cutoffs: np.ndarray | None = None
+) -> tuple[np.ndarray, np.ndarray | None]:
+    values = np.asarray(returns, dtype=float)
+    if target_type == "binary":
+        return (values > 0.0).astype(int), None
+    if target_type != "quintile":
+        raise ValueError(f"Unknown target_type: {target_type}")
+    if cutoffs is None:
+        cutoffs = np.quantile(values, [0.2, 0.4, 0.6, 0.8])
+    return np.searchsorted(cutoffs, values, side="right").astype(int), np.asarray(cutoffs)
+
+
+def _new_model(params: dict) -> LogisticRegression:
+    return LogisticRegression(
+        penalty="elasticnet",
+        solver="saga",
+        C=float(params["C"]),
+        l1_ratio=float(params["l1_ratio"]),
+        class_weight=None,
+        random_state=SEED,
+        max_iter=MAX_ITER,
+        tol=TOL,
+    )
+
+
+def fit_predict(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_test: np.ndarray,
+    params: dict,
+    n_classes: int,
+) -> tuple[np.ndarray, int]:
+    if len(np.unique(y_train)) < 2:
+        raise ValueError("TRAINING_HAS_FEWER_THAN_TWO_CLASSES")
+    scaler = fit_robust_scaler(x_train)
+    xtr = transform(x_train, scaler)
+    xte = transform(x_test, scaler)
+    model = _new_model(params)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ConvergenceWarning)
+        model.fit(xtr, y_train)
+    convergence_count = sum(
+        issubclass(w.category, ConvergenceWarning) for w in caught
+    )
+    raw = model.predict_proba(xte)
+    aligned = np.zeros((len(xte), n_classes), dtype=float)
+    for col, class_id in enumerate(model.classes_):
+        aligned[:, int(class_id)] = raw[:, col]
+    row_sum = aligned.sum(axis=1, keepdims=True)
+    aligned = np.divide(aligned, row_sum, out=np.full_like(aligned, 1.0 / n_classes), where=row_sum > 0)
+    return aligned, convergence_count
+
+
+def _inner_splits(train: pd.DataFrame, horizon: int) -> list[tuple[np.ndarray, np.ndarray]]:
+    months = np.asarray(sorted(train["decision_date"].dt.to_period("M").unique()))
+    if len(months) < 4:
+        return []
+    chunks = np.array_split(months, 4)
+    splits = []
+    end_col = f"target_end_close_date_h{horizon}"
+    for i in range(1, 4):
+        validation_months = chunks[i]
+        if len(validation_months) == 0:
+            continue
+        validation_start = train.loc[
+            train.decision_date.dt.to_period("M").isin(validation_months),
+            "decision_date",
+        ].min()
+        train_mask = (
+            train.decision_date.lt(validation_start)
+            & train[end_col].lt(validation_start)
+        ).to_numpy()
+        validation_mask = train.decision_date.dt.to_period("M").isin(validation_months).to_numpy()
+        if int(train_mask.sum()) >= MIN_INNER_TRAIN_ROWS and validation_mask.any():
+            splits.append((train_mask, validation_mask))
+    return splits if len(splits) == 3 else []
+
+
+def select_hyperparameters(
+    train: pd.DataFrame,
+    feature_columns: list[str],
+    horizon: int,
+    target_type: str,
+) -> tuple[dict, dict]:
+    """Three purged chronological validation splits; no OOS rows are accessed."""
+    splits = _inner_splits(train, horizon)
+    if len(splits) != 3:
+        return dict(ANCHOR), {
+            "tuning_status": "ANCHOR_NO_THREE_VALID_INNER_SPLITS",
+            "inner_splits": len(splits),
+            "inner_log_loss": np.nan,
+        }
+
+    prepared = []
+    for train_mask, validation_mask in splits:
+        inner_train = train.loc[train_mask].copy()
+        inner_val = train.loc[validation_mask].copy()
+        end_col = f"target_end_close_date_h{horizon}"
+        validation_start = inner_val.decision_date.min()
+        inner_train = inner_train.loc[inner_train[end_col].lt(validation_start)]
+        availability = select_fold_features(inner_train, feature_columns)
+        if not availability.available:
+            return dict(ANCHOR), {
+                "tuning_status": "ANCHOR_INNER_AVAILABILITY_GATE",
+                "inner_splits": len(splits),
+                "inner_log_loss": np.nan,
+            }
+        inner_train = inner_train.loc[availability.train_mask].copy()
+        retained = list(availability.retained_features)
+        val_x = inner_val.loc[:, retained].to_numpy(dtype=float)
+        val_mask = np.isfinite(val_x).all(axis=1)
+        inner_val = inner_val.loc[val_mask].copy()
+        val_x = val_x[val_mask]
+        if len(inner_val) == 0:
+            return dict(ANCHOR), {
+                "tuning_status": "ANCHOR_EMPTY_INNER_VALIDATION",
+                "inner_splits": len(splits),
+                "inner_log_loss": np.nan,
+            }
+        y_train_raw = inner_train[f"future_return_h{horizon}"].to_numpy(dtype=float)
+        y_val_raw = inner_val[f"future_return_h{horizon}"].to_numpy(dtype=float)
+        y_train, cutoffs = make_labels(y_train_raw, target_type)
+        y_val, _ = make_labels(y_val_raw, target_type, cutoffs)
+        prepared.append((
+            inner_train.loc[:, retained].to_numpy(dtype=float),
+            y_train, val_x, y_val, len(np.unique(y_train))
+        ))
+
+    n_classes = 2 if target_type == "binary" else 5
+    scores = []
+    for params in PARAMETER_GRID:
+        losses = []
+        valid = True
+        for xtr, ytr, xval, yval, n_unique in prepared:
+            if n_unique < 2:
+                valid = False
+                break
+            try:
+                probs, _ = fit_predict(xtr, ytr, xval, params, n_classes)
+            except (ValueError, FloatingPointError):
+                valid = False
+                break
+            p = np.clip(probs[np.arange(len(yval)), yval], 1e-12, 1.0)
+            losses.append(float(-np.mean(np.log(p))))
+        scores.append(float(np.mean(losses)) if valid and len(losses) == 3 else np.inf)
+
+    best_score = min(scores)
+    if not np.isfinite(best_score):
+        return dict(ANCHOR), {
+            "tuning_status": "ANCHOR_ALL_CONFIGS_FAILED",
+            "inner_splits": 3,
+            "inner_log_loss": np.nan,
+        }
+    if abs(scores[1] - best_score) <= 1e-12:
+        best_idx = 1
+    else:
+        best_idx = int(np.argmin(scores))
+    return dict(PARAMETER_GRID[best_idx]), {
+        "tuning_status": "TUNED",
+        "inner_splits": 3,
+        "inner_log_loss": float(scores[best_idx]),
+        "inner_scores": {p["config_id"]: float(s) for p, s in zip(PARAMETER_GRID, scores)},
+    }
+
+
+def climatology_probabilities(y_train: np.ndarray, n_classes: int) -> np.ndarray:
+    counts = np.bincount(np.asarray(y_train, dtype=int), minlength=n_classes).astype(float)
+    if counts.sum() == 0:
+        return np.full(n_classes, 1.0 / n_classes)
+    return counts / counts.sum()
