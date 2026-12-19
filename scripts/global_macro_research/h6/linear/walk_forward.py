@@ -140,6 +140,7 @@ def run_linear_walk_forward(
                             "inner_tuning_status": tuning["tuning_status"],
                             "inner_splits": int(tuning["inner_splits"]),
                             "inner_log_loss": float(tuning["inner_log_loss"]),
+                            "inner_convergence_warnings": int(tuning["inner_convergence_warnings"]),
                             "convergence_warnings": int(convergence_count),
                             "fold_month": str(month),
                             "train_max_target_end_date": train_complete[end_col].max(),
@@ -163,6 +164,7 @@ def run_linear_walk_forward(
                         "selected_l1_ratio": params["l1_ratio"],
                         "tuning_status": tuning["tuning_status"],
                         "inner_log_loss": tuning["inner_log_loss"],
+                        "inner_convergence_warnings": tuning["inner_convergence_warnings"],
                         "convergence_warnings": convergence_count,
                     })
 
