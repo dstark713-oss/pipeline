@@ -72,7 +72,7 @@ def run_linear(
             {"config_id": "D", "C": 1.0, "l1_ratio": 0.1},
             {"config_id": "E", "C": 1.0, "l1_ratio": 0.9},
         ],
-        "inner_validation": "3 chronological expanding splits, horizon purged, mean log loss",
+        "inner_validation": "3 chronological expanding splits, horizon purged, mean log loss with one-standard-error anchor preference",
         "seed": 29,
         "max_iter": 2500,
         "tol": 1e-3,
