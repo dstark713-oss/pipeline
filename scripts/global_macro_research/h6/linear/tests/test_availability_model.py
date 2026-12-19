@@ -7,7 +7,7 @@ import pandas as pd
 
 from scripts.global_macro_research.h6.linear.availability import select_fold_features
 from scripts.global_macro_research.h6.linear.model import (
-    PARAMETER_GRID, climatology_probabilities, fit_predict, make_labels,
+    PARAMETER_GRID, _inner_splits, climatology_probabilities, fit_predict, make_labels,
 )
 
 
@@ -50,6 +50,22 @@ class AvailabilityAndModelTests(unittest.TestCase):
         self.assertEqual(probs.shape, (20, 2))
         np.testing.assert_allclose(probs.sum(axis=1), 1.0)
         self.assertGreaterEqual(warnings_count, 0)
+
+
+    def test_inner_splits_are_chronological_and_horizon_purged(self):
+        dates = pd.date_range("2000-01-01", periods=300, freq="MS")
+        frame = pd.DataFrame({
+            "decision_date": dates,
+            "target_end_close_date_h5": dates + pd.Timedelta(days=5),
+        })
+        splits = _inner_splits(frame, 5)
+        self.assertEqual(len(splits), 3)
+        for train_mask, validation_mask in splits:
+            train = frame.loc[train_mask]
+            validation = frame.loc[validation_mask]
+            self.assertLess(train.decision_date.max(), validation.decision_date.min())
+            self.assertLess(train.target_end_close_date_h5.max(), validation.decision_date.min())
+            self.assertGreaterEqual(len(train), 252)
 
     def test_climatology_probabilities(self):
         p = climatology_probabilities(np.asarray([0, 0, 1, 2]), 5)
