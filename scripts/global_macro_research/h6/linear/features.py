@@ -368,6 +368,7 @@ def _registry_entry(target_id: str, name: str) -> dict:
         "availability_rule": "train-only feature coverage >= 80%; no imputation",
         "continuity_rule": "rolling windows remain within one continuity segment; external windows require exact interval and source/target continuity",
         "status": "ACCEPTED",
+        "exclusion_reason": None,
         "provenance": "EDA_ONLY_REGISTERED",
     }
 
