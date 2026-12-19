@@ -1,0 +1,248 @@
+from __future__ import annotations
+
+from collections.abc import Callable
+
+import numpy as np
+import pandas as pd
+from numpy.lib.stride_tricks import sliding_window_view
+
+from .data import HORIZONS, SOURCE_MAP, TARGET_IDS, InstrumentSeries, future_label
+
+OWN_LAGS = (1, 2, 3, 5, 10, 20, 40, 60, 120, 240)
+SHORT_LAGS = (1, 2, 3, 5, 10, 20)
+ROLL_WINDOWS = (63, 126, 252)
+CROSS_WINDOWS = (1, 2, 3, 5, 10, 20)
+MATCHING_SOURCE = {
+    "IMOEX": "SP500_INDEX", "RGBI": "CNYRUB_TOM",
+    "CNYRUB_TOM": "BRENT_FUT_YAHOO", "SP500_INDEX": "VIX",
+    "NASDAQ100_INDEX": "SP500_INDEX", "BTCUSDT_SPOT": "ETHUSDT_SPOT",
+    "ETHUSDT_SPOT": "BTCUSDT_SPOT", "BRENT_FUT_YAHOO": "COPPER_FUT_YAHOO",
+    "GOLD_FUT_YAHOO": "DXY", "COPPER_FUT_YAHOO": "BRENT_FUT_YAHOO",
+}
+
+
+def _lag(values: np.ndarray, lag: int) -> np.ndarray:
+    out = np.full(len(values), np.nan, dtype=float)
+    if lag < len(values):
+        out[lag:] = values[1 : len(values) - lag + 1]
+    return out
+
+
+def _rolling(
+    values: np.ndarray, segments: np.ndarray, window: int, statistic: Callable
+) -> np.ndarray:
+    """Vectorized segment-safe trailing statistic; values are close-indexed returns."""
+    out = np.full(len(values), np.nan, dtype=float)
+    if len(values) <= window:
+        return out
+    raw = values[1:]
+    windows = sliding_window_view(raw, window)
+    seg_windows = sliding_window_view(segments, window + 1)
+    valid = np.isfinite(windows).all(axis=1) & np.all(
+        seg_windows == seg_windows[:, :1], axis=1
+    )
+    if valid.any():
+        computed = statistic(windows[valid])
+        end_indices = np.arange(window, len(values))[valid]
+        out[end_indices] = np.asarray(computed, dtype=float)
+    return out
+
+
+def _mean(w: np.ndarray) -> np.ndarray:
+    return np.mean(w, axis=1)
+
+
+def _std(w: np.ndarray) -> np.ndarray:
+    return np.std(w, axis=1, ddof=1)
+
+
+def _skew(w: np.ndarray) -> np.ndarray:
+    centered = w - np.mean(w, axis=1, keepdims=True)
+    sd = np.std(w, axis=1, ddof=0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        result = np.mean(centered ** 3, axis=1) / (sd ** 3)
+    result[sd <= 1e-12] = np.nan
+    return result
+
+
+def _excess_kurtosis(w: np.ndarray) -> np.ndarray:
+    centered = w - np.mean(w, axis=1, keepdims=True)
+    variance = np.mean(centered ** 2, axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        result = np.mean(centered ** 4, axis=1) / (variance ** 2) - 3.0
+    result[variance <= 1e-24] = np.nan
+    return result
+
+
+def _down_up_ratio(w: np.ndarray) -> np.ndarray:
+    down = np.mean(np.minimum(w, 0.0) ** 2, axis=1)
+    up = np.mean(np.maximum(w, 0.0) ** 2, axis=1)
+    out = np.full(len(w), np.nan, dtype=float)
+    valid = np.isfinite(up) & (up > 0.0)
+    out[valid] = down[valid] / up[valid]
+    return out
+
+
+def _exact_interval_alignment(
+    target: InstrumentSeries, source: InstrumentSeries
+) -> np.ndarray:
+    lookup: dict[tuple[str, str], float] = {}
+    for j in range(1, len(source.dates)):
+        value = source.returns[j]
+        if np.isfinite(value):
+            lookup[(str(source.dates[j - 1]), str(source.dates[j]))] = float(value)
+    aligned = np.full(len(target.dates), np.nan, dtype=float)
+    for j in range(1, len(target.dates)):
+        if not np.isfinite(target.returns[j]):
+            continue
+        key = (str(target.dates[j - 1]), str(target.dates[j]))
+        value = lookup.get(key)
+        if value is not None:
+            aligned[j] = value
+    return aligned
+
+
+def _tail_flags(returns: np.ndarray, segments: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Each return is compared with q05/q95 of the preceding 252 returns only."""
+    n = len(returns)
+    lower = np.full(n, np.nan, dtype=float)
+    upper = np.full(n, np.nan, dtype=float)
+    for j in range(253, n):
+        prior = returns[j - 252 : j]
+        if not np.isfinite(prior).all():
+            continue
+        if not np.all(segments[j - 252 : j + 1] == segments[j]):
+            continue
+        q05, q95 = np.quantile(prior, [0.05, 0.95])
+        lower[j] = float(returns[j] < q05)
+        upper[j] = float(returns[j] > q95)
+    return lower, upper
+
+
+def _weekend_return(series: InstrumentSeries) -> np.ndarray:
+    out = np.full(len(series.dates), np.nan, dtype=float)
+    weekdays = np.asarray([pd.Timestamp(d).weekday() for d in series.dates], dtype=int)
+    date_to_idx = {str(d): i for i, d in enumerate(series.dates)}
+    for j, day in enumerate(series.dates):
+        if weekdays[j] != 6:
+            continue
+        friday = str(pd.Timestamp(day) - pd.Timedelta(days=2))
+        i = date_to_idx.get(friday)
+        if i is None or series.segments[i] != series.segments[j]:
+            continue
+        if series.closes[i] > 0 and series.closes[j] > 0:
+            out[j] = np.log(series.closes[j] / series.closes[i])
+    return out
+
+
+def precompute_features(
+    target_id: str, series: dict[str, InstrumentSeries]
+) -> dict[str, np.ndarray]:
+    target = series[target_id]
+    r = target.returns
+    seg = target.segments
+    n = len(r)
+    features: dict[str, np.ndarray] = {}
+
+    for lag in OWN_LAGS:
+        features[f"own_return_lag_{lag}"] = _lag(r, lag)
+        features[f"own_cum_return_{lag}"] = _rolling(r, seg, lag, np.sum)
+    for lag in SHORT_LAGS:
+        features[f"own_abs_return_lag_{lag}"] = _lag(np.abs(r), lag)
+        features[f"own_squared_return_lag_{lag}"] = _lag(r ** 2, lag)
+    for window in ROLL_WINDOWS:
+        features[f"own_std_{window}"] = _rolling(r, seg, window, _std)
+        features[f"own_mean_abs_{window}"] = _rolling(np.abs(r), seg, window, _mean)
+        features[f"own_mean_squared_{window}"] = _rolling(r ** 2, seg, window, _mean)
+
+    rv63, rv126, rv252 = (
+        features["own_std_63"], features["own_std_126"], features["own_std_252"]
+    )
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio_63_126 = rv63 / rv126
+        ratio_63_252 = rv63 / rv252
+    ratio_63_126[~np.isfinite(ratio_63_126) | (rv126 <= 0)] = np.nan
+    ratio_63_252[~np.isfinite(ratio_63_252) | (rv252 <= 0)] = np.nan
+    features["own_std_ratio_63_126"] = ratio_63_126
+    features["own_std_ratio_63_252"] = ratio_63_252
+
+    features["l2_own_skew_252"] = _rolling(r, seg, 252, _skew)
+    features["l2_own_excess_kurtosis_252"] = _rolling(r, seg, 252, _excess_kurtosis)
+    features["l2_downside_upside_ratio_63"] = _rolling(r, seg, 63, _down_up_ratio)
+    low_flags, high_flags = _tail_flags(r, seg)
+    features["l2_lower_tail_frequency_63"] = _rolling(
+        low_flags, seg, 63, _mean
+    )
+    features["l2_upper_tail_frequency_63"] = _rolling(
+        high_flags, seg, 63, _mean
+    )
+
+    if target_id in {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}:
+        features["own_weekend_return"] = _weekend_return(target)
+
+    for source_id in SOURCE_MAP[target_id]:
+        aligned = _exact_interval_alignment(target, series[source_id])
+        for lag in CROSS_WINDOWS:
+            features[f"ext_{source_id}_return_lag_{lag}"] = _lag(aligned, lag)
+            features[f"ext_{source_id}_cum_return_{lag}"] = _rolling(
+                aligned, seg, lag, np.sum
+            )
+
+    interaction_source = MATCHING_SOURCE[target_id]
+    aligned = _exact_interval_alignment(target, series[interaction_source])
+    interaction = np.full(n, np.nan, dtype=float)
+    for j in range(253, n):
+        prior = r[j - 252 : j]
+        if (
+            np.isfinite(r[j]) and np.isfinite(aligned[j])
+            and np.isfinite(prior).all()
+            and np.all(seg[j - 252 : j + 1] == seg[j])
+        ):
+            threshold = float(np.median(np.abs(prior)))
+            interaction[j] = aligned[j] * float(abs(r[j]) > threshold)
+    features[f"l2_interaction_{interaction_source}"] = interaction
+
+    return features
+
+
+def build_feature_panel(
+    series: dict[str, InstrumentSeries], decision_dates: np.ndarray
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Precompute each target's features once, then assemble the PIT decision panel."""
+    rows: list[dict] = []
+    registry: list[dict] = []
+    for target_id in TARGET_IDS:
+        target = series[target_id]
+        feature_arrays = precompute_features(target_id, series)
+        for name in sorted(feature_arrays):
+            registry.append({
+                "instrument_id": target_id,
+                "feature_name": name,
+                "layer": "L2" if name.startswith("l2_") else "L1",
+                "provenance": "EDA_ONLY_REGISTERED",
+            })
+        for decision in decision_dates:
+            prior_idx = int(np.searchsorted(target.dates, decision, side="left") - 1)
+            future_idx = int(np.searchsorted(target.dates, decision, side="left"))
+            row = {
+                "instrument_id": target_id,
+                "decision_date": pd.Timestamp(decision),
+                "source_close_date": (
+                    pd.Timestamp(target.dates[prior_idx]) if prior_idx >= 0 else pd.NaT
+                ),
+                "feature_status": "OK" if prior_idx >= 1 else "INSUFFICIENT_HISTORY",
+            }
+            for name, values in feature_arrays.items():
+                row[name] = float(values[prior_idx]) if prior_idx >= 0 else np.nan
+            for horizon in HORIZONS:
+                value, end_date, status = future_label(
+                    target, future_idx, prior_idx, horizon
+                ) if prior_idx >= 0 else (np.nan, pd.NaT, "NO_ANCHOR_CLOSE")
+                row[f"future_return_h{horizon}"] = value
+                row[f"target_end_close_date_h{horizon}"] = end_date
+                row[f"target_status_h{horizon}"] = status
+            rows.append(row)
+    panel = pd.DataFrame(rows)
+    for col in ("decision_date", "source_close_date", "target_end_close_date_h5", "target_end_close_date_h20"):
+        panel[col] = pd.to_datetime(panel[col])
+    return panel, pd.DataFrame(registry)
