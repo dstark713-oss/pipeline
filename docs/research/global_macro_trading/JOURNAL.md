@@ -2458,7 +2458,10 @@ The owner approved the complete Phase 2 design and authorized implementation dir
 - Train-only median/IQR scaling with the registered fallback.
 - Five fixed Elastic Net configurations; three purged chronological inner validation splits; mean log loss for selection with a one-standard-error preference for central anchor B. If three valid splits cannot be formed, use B.
 - Quintile cutoffs and train-fold class-frequency climatology are calculated from all eligible training labels before feature filtering; the model itself is fitted on complete-case rows.
-- The L2 conditional interaction uses an exact-interval external return multiplied by a high-own-movement indicator. Its q75 threshold is fitted from eligible training rows only and refitted separately in each inner split; it is never estimated from validation/OOS rows.
+- L2 includes rolling skew/kurtosis, downside/upside semivariance ratio, mean-absolute/RMS ratio, PIT tail-frequency features and the conditional cross-market interaction.
+- The L2 conditional interaction uses an exact-interval external return multiplied by a high-own-movement indicator. Its linearly interpolated q75 threshold is fitted from eligible training rows only and refitted separately in each inner split; it is never estimated from validation/OOS rows.
+- BTC/ETH weekend returns remain separate from daily returns; the second crypto's weekend return is included only on an exact matching Friday/Sunday interval.
+- Repeated decision dates mapping to the same target source close are deduplicated, keeping the earliest date, consistent with Phase 1.
 - Phase 1 Matching comparison is restricted to binary direction on exact shared ticker/horizon/date rows. Quintile comparison is not made because Phase 1 and Phase 2 estimate quintile cutoffs on different feature-eligible training samples.
 
 **Implementation modules**
