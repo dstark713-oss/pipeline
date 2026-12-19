@@ -1,5 +1,7 @@
 # H6 package
 
+**Status (2026-12-20):** Phase 1 Matching + Random TOP-5 is implemented and user-run; the 10-test baseline suite passed locally (10/10). Phase 1 is closed for progression to design review of Phase 2. Random TOP-5 realized-outcome aggregates were not included in the reviewed report, so that descriptive benchmark remains uninterpreted. No Phase 2 code is authorized until its design is approved.
+
 All new H6 implementation files and tests belong in this package, not in the parent scripts/global_macro_research/ directory.
 
 ## Phase 1: baselines
