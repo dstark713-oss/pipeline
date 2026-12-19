@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+import unittest
+
+import numpy as np
+
+from scripts.global_macro_research.h6.linear.data import InstrumentSeries
+from scripts.global_macro_research.h6.linear.features import (
+    _exact_interval_alignment, _rolling, _sum, _tail_flags, _weekend_return,
+)
+
+
+class FeaturePrimitiveTests(unittest.TestCase):
+    def _series(self, iid="X", dates=None, segments=None, returns=None, closes=None):
+        dates = np.asarray(dates or [f"2026-01-{i:02d}" for i in range(1, 6)], dtype="datetime64[D]")
+        n = len(dates)
+        return InstrumentSeries(
+            iid, dates, np.asarray(closes or np.arange(100, 100+n), dtype=float),
+            np.asarray(segments or [0]*n, dtype=int),
+            np.asarray(returns or [np.nan] + [0.01]*(n-1), dtype=float),
+        )
+
+    def test_rolling_sum_is_rowwise_and_segment_safe(self):
+        values = np.asarray([np.nan, 1., 2., 3., 4.])
+        segments = np.asarray([0, 0, 0, 0, 0])
+        result = _rolling(values, segments, 2, _sum)
+        self.assertTrue(np.isnan(result[1]))
+        self.assertAlmostEqual(result[2], 3.0)
+        self.assertAlmostEqual(result[4], 7.0)
+
+    def test_rolling_window_does_not_cross_target_gap(self):
+        values = np.asarray([np.nan, 1., 2., np.nan, 4., 5.])
+        segments = np.asarray([0, 0, 0, 1, 1, 1])
+        result = _rolling(values, segments, 2, _sum)
+        self.assertTrue(np.isnan(result[3]))
+        self.assertTrue(np.isnan(result[4]))
+        self.assertAlmostEqual(result[5], 9.0)
+
+    def test_external_alignment_requires_exact_interval(self):
+        target = self._series()
+        source = self._series(
+            dates=["2026-01-01", "2026-01-02", "2026-01-04", "2026-01-05", "2026-01-06"],
+            returns=[np.nan, .1, .2, .3, .4],
+        )
+        aligned, source_segments = _exact_interval_alignment(target, source)
+        self.assertAlmostEqual(aligned[1], .1)
+        self.assertTrue(np.isnan(aligned[2]))
+        self.assertTrue(np.isnan(aligned[3]))
+        self.assertTrue(np.isnan(aligned[4]))
+        self.assertEqual(source_segments[1], 0)
+
+    def test_external_rolling_window_respects_source_segment(self):
+        target_segments = np.zeros(5, dtype=int)
+        source_segments = np.asarray([-1, 0, 1, 1, 1])
+        aligned = np.asarray([np.nan, .1, .2, .3, .4])
+        result = _rolling(aligned, target_segments, 2, _sum, source_segments)
+        self.assertTrue(np.isnan(result[2]))
+        self.assertTrue(np.isnan(result[3]))
+        self.assertAlmostEqual(result[4], .7)
+
+    def test_tail_threshold_excludes_current_return(self):
+        returns = np.asarray([np.nan] + [.001]*252 + [1.0, .001, .001])
+        segments = np.zeros(len(returns), dtype=int)
+        lower, upper = _tail_flags(returns, segments)
+        self.assertTrue(np.isnan(upper[252]))
+        self.assertEqual(upper[253], 1.0)
+        self.assertEqual(lower[253], 0.0)
+
+    def test_weekend_return_is_separate_friday_to_sunday(self):
+        series = self._series(
+            dates=["2026-01-02", "2026-01-04", "2026-01-05"],
+            closes=[100., 102., 103.],
+            returns=[np.nan, .02, .01],
+        )
+        weekend = _weekend_return(series)
+        self.assertAlmostEqual(weekend[1], np.log(1.02))
+        self.assertTrue(np.isnan(weekend[2]))
+
+
+if __name__ == "__main__":
+    unittest.main()
