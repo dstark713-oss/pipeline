@@ -117,13 +117,13 @@ def run_linear_walk_forward(
                     y_test, _ = make_labels(y_test_return, target_type, cutoffs)
                     climate = climatology_probabilities(y_train, n_classes)
                     climate_matrix = np.repeat(climate.reshape(1, -1), len(y_test), axis=0)
-                    for i, (_, row) in enumerate(test_complete.iterrows()):
+                    for i, row in enumerate(test_complete.to_dict("records")):
                         record = {
                             "instrument_id": ticker,
                             "horizon": horizon,
                             "target_type": target_type,
-                            "decision_date": row.decision_date,
-                            "source_close_date": row.source_close_date,
+                            "decision_date": row["decision_date"],
+                            "source_close_date": row["source_close_date"],
                             "target_end_close_date": row[end_col],
                             "actual_return": float(row[target_col]),
                             "actual_class": int(y_test[i]),
