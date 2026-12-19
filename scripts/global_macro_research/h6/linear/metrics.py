@@ -81,6 +81,11 @@ def compare_matching_direction(
         suffixes=("_linear", "_matching"),
     )
     rows = []
+    if not np.array_equal(
+        joined.actual_class.to_numpy(dtype=int),
+        joined.actual_direction.to_numpy(dtype=int),
+    ):
+        raise AssertionError("Matching and Linear binary direction labels disagree on shared dates")
     for (ticker, horizon), group in joined.groupby(["instrument_id", "horizon"], sort=True):
         y = group.actual_class.to_numpy(dtype=int)
         linear_p = np.clip(group.p_model_1.to_numpy(dtype=float), 1e-12, 1 - 1e-12)
