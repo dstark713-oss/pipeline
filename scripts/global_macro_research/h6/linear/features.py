@@ -243,7 +243,7 @@ def precompute_features(
 def _registry_entry(target_id: str, name: str) -> dict:
     layer = "L2" if name.startswith("l2_") else "L1"
     source_path = (
-        "docs/research/global_macro_trading/designs/h6_eda_only_feature_pool_layer2_chatgpt.md"
+        "docs/research/global_macro_trading/designs/h6_phase2_linear_protocol.md"
         if layer == "L2"
         else "docs/research/global_macro_trading/designs/h6_eda_only_feature_pool_layer1.md"
     )
