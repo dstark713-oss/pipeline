@@ -2345,3 +2345,32 @@ The user pushed the completed C4.4 OOS report. The assistant reviewed the commit
 - C9 follows H6 and remains technically unfrozen.
 
 **Research Agent correction:** raw model-level Pinball means over each model's available forecasts are not a fair paired comparison when forecast coverage differs. Use matched-origin paired comparisons for incremental VaR claims. Earlier claims that POT was better than EWMA in a fixed count of cells based on unmatched means are withdrawn; the matched comparison is authoritative for that question.
+
+
+## 2026-12-19 — Owner correction: POT-GPD KILLED for C4 admission; H6 design competition opened
+
+The owner rejected the previous assistant disposition that retained POT-GPD as a specialist candidate. The owner decision is accepted and supersedes the 2026-12-19 entry above wherever it conflicts.
+
+**C4 model disposition**
+- **EWMA-Gaussian — SURVIVED / sole retained C4 marginal VaR candidate.** This does not establish that its 5% calibration is universally correct; its own calibration family was not formally tested in C4.4.
+- **POT-GPD — KILLED for C4 admission.** Matched VaR comparisons do not demonstrate incremental improvement over EWMA. Positive cells have paired uncertainty intervals crossing zero and do not survive Holm correction. An ES output cannot compensate for failure on the primary VaR objective. POT is not retained as a C4/Selector candidate.
+- **Gaussian GARCH, pooled Student-t GARCH and current Quantile Regression — KILLED** under the current C4 specifications.
+- No C4 model is automatically promoted to Selector. EWMA is the only retained C4 candidate/reference for subsequent architecture review.
+
+This is an owner-accepted architectural disposition based on the committed report, distinct from the formal protocol tally of 0 SURVIVED / 0 KILLED / 60 INSUFFICIENT. No C4.4 rerun or additional test run was performed or authorized.
+
+**H6 design competition**
+The user requested three independent design inputs before compiling a final experiment specification:
+1. ChatGPT's independent full H6 design with concrete features and model candidates.
+2. Qwen's independent design, requested through a dedicated prompt.
+3. The user's own design, to be supplied later.
+
+Committed ChatGPT proposal:
+- `docs/research/global_macro_trading/designs/h6_shared_market_state_design_chatgpt.md`
+
+Committed Qwen prompt:
+- `docs/research/global_macro_trading/prompts/qwen_h6_independent_design_prompt.md`
+
+Both are design-only. No tests, test matrix, thresholds, or implementation are selected. The proposed ChatGPT architecture uses observable common state plus a low-dimensional latent state, instrument-local features, and partially pooled instrument-specific response coefficients. It reuses H3-A volatility expansion H5/H20 as the first target so H6 can be compared with an existing survivor. This is a proposal, not an approved design.
+
+Next step: receive Qwen's independent design and the user's proposal, compare assumptions and failure modes, then compile one final owner-review design. Only after that should the test matrix and test budget be chosen.
