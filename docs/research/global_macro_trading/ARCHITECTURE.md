@@ -1,6 +1,6 @@
 # Архитектура глобальной макроисследовательской системы
 
-**Статус на 2026-12-11:** реализованы загрузка, обработка, point-in-time decision panel и модульная Stage 4 EDA. Decision panel принята; Stage 4 EDA закрыта как описательный этап. Stage 5 пока находится на уровне согласованного roadmap и независимых пулов гипотез: моделирование, OOS-проверки и бэктесты не начинались. Global Macro Tool ещё не собран.
+**Статус на 2026-12-19:** data foundation и Stage 4 EDA закрыты; Stage 1 и Stage 2 закрыты по проверенным гипотезам. Stage 3 C4.4 OOS выполнен и reviewed; пять модельных disposition и ограничения записаны в [CURRENT_STATE](../../../llm_memory/research_agent/CURRENT_STATE.md) и [C4.4 OOS report](reports/stage3_c4_4_oos_report.md). Следующий этап — только H6 concept/design proposal; он не frozen и не разрешён к реализации. C5 deferred; C9 follows H6. Global Macro Tool, Selector и Sizing & Portfolio как рабочая система ещё не собраны.
 
 ## Цель системы
 
