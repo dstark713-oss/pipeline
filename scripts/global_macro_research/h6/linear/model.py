@@ -10,6 +10,7 @@ from sklearn.linear_model import LogisticRegression
 
 from .availability import select_fold_features
 from .data import SEED
+from .features import materialize_fold_interactions
 
 PARAMETER_GRID = (
     {"config_id": "A", "C": 0.1, "l1_ratio": 0.5},
@@ -153,6 +154,9 @@ def select_hyperparameters(
         target_col = f"future_return_h{horizon}"
         validation_start = inner_val.decision_date.min()
         inner_train = inner_train.loc[inner_train[end_col].lt(validation_start)]
+        inner_train, inner_val, _ = materialize_fold_interactions(
+            inner_train, inner_val, feature_columns
+        )
         # Define quintile cutoffs on all eligible inner-training labels, before
         # feature-availability filtering, so the target scale is not feature-selected.
         inner_train_all_returns = inner_train[target_col].to_numpy(dtype=float)
