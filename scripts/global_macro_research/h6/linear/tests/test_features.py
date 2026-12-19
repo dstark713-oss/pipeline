@@ -111,6 +111,8 @@ class FeaturePrimitiveTests(unittest.TestCase):
         entry = _registry_entry("SP500_INDEX", "ext_US10Y_cum_change_bps_5")
         self.assertEqual(entry["source_instrument_id"], "US10Y")
         self.assertIn("basis-point", entry["formula"])
+        self.assertEqual(entry["eda_heading"], "Cross-asset dependence; Lead/lag scan")
+        self.assertEqual(entry["status"], "ACCEPTED")
 
 
     def test_mean_absolute_to_rms_feature_matches_registered_formula(self):
