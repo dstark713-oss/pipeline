@@ -100,16 +100,20 @@ def fit_predict(
 
 def _inner_splits(train: pd.DataFrame, horizon: int) -> list[tuple[np.ndarray, np.ndarray]]:
     months = np.asarray(sorted(train["decision_date"].dt.to_period("M").unique()))
-    # Reserve the first 252 months as the minimum initial estimation history;
-    # divide only the later months into three chronological validation blocks.
-    if len(months) < MIN_INNER_TRAIN_ROWS + 3:
+    month_values = train.decision_date.dt.to_period("M")
+    month_counts = train.groupby(month_values).size().reindex(months).to_numpy()
+    initial_month_count = int(
+        np.searchsorted(np.cumsum(month_counts), MIN_INNER_TRAIN_ROWS, side="left") + 1
+    )
+    # Reserve enough earliest months to reach 252 rows, then split the remainder
+    # into three chronological validation blocks.
+    if len(months) - initial_month_count < 3:
         return []
-    validation_chunks = np.array_split(months[MIN_INNER_TRAIN_ROWS:], 3)
+    validation_chunks = np.array_split(months[initial_month_count:], 3)
     if any(len(chunk) == 0 for chunk in validation_chunks):
         return []
     splits = []
     end_col = f"target_end_close_date_h{horizon}"
-    month_values = train.decision_date.dt.to_period("M")
     for validation_months in validation_chunks:
         validation_start = train.loc[
             month_values.isin(validation_months), "decision_date"
