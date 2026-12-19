@@ -48,6 +48,7 @@ US5Y/US10Y marker changes are represented as basis-point changes, not log return
 ## 3. Point-in-time construction and computational design
 
 - Decision dates come from the canonical decision-panel SQLite; source and panel metadata must match Phase 1 checks.
+- For each ticker/horizon, retain only the earliest decision date mapping to a given target `source_close_date`, matching Phase 1's stale-close deduplication and preventing repeated weighting while the target market is closed.
 - Features at decision date D use only observations strictly before D.
 - Future labels begin at the first usable target close on/after D, exactly as Phase 1.
 - Training rows are eligible only when their decision date precedes the outer test month and their H5/H20 target end close date is strictly before the first decision date in that month.
