@@ -1,10 +1,10 @@
 # H6 package
 
-**Status (2026-12-20):** Phase 1 Matching + Random TOP-5 is implemented and user-run; the 10-test baseline suite passed locally (10/10). Phase 1 is closed for progression to design review of Phase 2. Random TOP-5 realized-outcome aggregates were not included in the reviewed report, so that descriptive benchmark remains uninterpreted. No Phase 2 code is authorized until its design is approved.
+**Status (2026-12-20):** Phase 1 Matching + Random TOP-5 is closed; the user-reported unit suite passed 10/10 and the descriptive report is reviewed. Phase 2 Elastic Net protocol is owner-approved and implementation is committed. Phase 2 user-run unit tests and experiment remain pending; no test or OOS execution is claimed by the assistant. Phase 3 remains locked until Phase 2 is reviewed and closed.
 
-All new H6 implementation files and tests belong in this package, not in the parent scripts/global_macro_research/ directory.
+All H6 implementation files and tests stay under this package. Phase 2 is a separate subpackage at `h6/linear/`; do not collapse modules into a monolithic script or move them to the parent research directory.
 
-## Phase 1: baselines
+## Phase 1: Matching and Random TOP-5
 
 Synthetic tests:
 
@@ -12,12 +12,32 @@ Synthetic tests:
 python -m unittest scripts.global_macro_research.h6.tests.test_baselines -v
 ~~~
 
-Matching and random TOP-5 run:
+Run:
 
 ~~~powershell
 python -m scripts.global_macro_research.h6.run_baselines
 ~~~
 
-Default output directory: data/gm_dataset/h6_baselines/.
+Machine-readable outputs: `data/gm_dataset/h6_baselines/`.
 
-The source SQLite databases are read-only. The runner does not launch the linear or nonlinear layer and does not perform significance tests.
+## Phase 2: Elastic Net linear layer
+
+The package/module map, feature definitions, availability gates, tuning protocol and commands are documented in `h6/linear/README.md`.
+
+Run focused tests:
+
+~~~powershell
+python -m unittest discover -s scripts/global_macro_research/h6/linear/tests -v
+~~~
+
+Run the Phase 2 experiment only after the focused tests pass:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.linear.run_linear
+~~~
+
+Machine-readable outputs: `data/gm_dataset/h6_linear/`.
+
+Human-readable local report: `docs/research/global_macro_trading/reports/h6_phase2_linear_report.md`.
+
+The processed and decision-panel SQLite databases are read-only. Phase 2 performs no inferential testing, portfolio simulation or Selector promotion. Phase 3 is not authorized to start until Phase 2 tests and user-run results have been reviewed.
