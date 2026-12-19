@@ -1,0 +1,180 @@
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .availability import select_fold_features
+from .data import HORIZONS, TARGET_IDS
+from .model import (
+    climatology_probabilities,
+    fit_predict,
+    make_labels,
+    select_hyperparameters,
+)
+
+
+def run_linear_walk_forward(
+    panel: pd.DataFrame, registry: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    predictions: list[dict] = []
+    folds: list[dict] = []
+    feature_audit: list[dict] = []
+
+    for ticker in TARGET_IDS:
+        ticker_panel = panel.loc[panel.instrument_id.eq(ticker)].sort_values("decision_date").copy()
+        candidate_features = registry.loc[
+            registry.instrument_id.eq(ticker), "feature_name"
+        ].astype(str).tolist()
+        for horizon in HORIZONS:
+            target_col = f"future_return_h{horizon}"
+            end_col = f"target_end_close_date_h{horizon}"
+            valid = (
+                np.isfinite(ticker_panel[target_col].to_numpy(dtype=float))
+                & ticker_panel[end_col].notna().to_numpy()
+            )
+            usable = ticker_panel.loc[valid].copy()
+            if usable.empty:
+                continue
+            usable["fold_month"] = usable.decision_date.dt.to_period("M")
+
+            for month in sorted(usable.fold_month.unique()):
+                test = usable.loc[usable.fold_month.eq(month)].copy()
+                cutoff = test.decision_date.min()
+                train = usable.loc[
+                    usable.decision_date.lt(cutoff) & usable[end_col].lt(cutoff)
+                ].copy()
+                fold_base = {
+                    "instrument_id": ticker,
+                    "horizon": horizon,
+                    "fold_month": str(month),
+                    "fold_start": cutoff,
+                    "train_rows_before_filter": int(len(train)),
+                    "oos_candidate_rows": int(len(test)),
+                }
+                if len(train) < 252:
+                    folds.append({**fold_base, "fold_status": "INSUFFICIENT_TRAIN_HISTORY"})
+                    continue
+
+                availability = select_fold_features(train, candidate_features)
+                for name, coverage in availability.feature_coverage.items():
+                    feature_audit.append({
+                        **fold_base, "feature_name": name,
+                        "train_feature_coverage": coverage,
+                        "retained": name in availability.retained_features,
+                    })
+                if not availability.available:
+                    folds.append({
+                        **fold_base, "fold_status": availability.reason,
+                        "retained_feature_count": len(availability.retained_features),
+                        "complete_row_coverage": availability.complete_row_coverage,
+                    })
+                    continue
+
+                train_complete = train.loc[availability.train_mask].copy()
+                retained = list(availability.retained_features)
+                x_train = train_complete.loc[:, retained].to_numpy(dtype=float)
+                y_return = train_complete[target_col].to_numpy(dtype=float)
+                test_x_all = test.loc[:, retained].to_numpy(dtype=float)
+                test_complete_mask = np.isfinite(test_x_all).all(axis=1)
+                test_complete = test.loc[test_complete_mask].copy()
+                x_test = test_x_all[test_complete_mask]
+                if test_complete.empty:
+                    folds.append({
+                        **fold_base, "fold_status": "NO_COMPLETE_OOS_ROWS",
+                        "retained_feature_count": len(retained),
+                        "complete_row_coverage": availability.complete_row_coverage,
+                        "oos_feature_coverage": 0.0,
+                    })
+                    continue
+
+                for target_type in ("binary", "quintile"):
+                    y_train, cutoffs = make_labels(y_return, target_type)
+                    n_classes = 2 if target_type == "binary" else 5
+                    if len(np.unique(y_train)) < 2:
+                        folds.append({
+                            **fold_base, "target_type": target_type,
+                            "fold_status": "TRAINING_HAS_FEWER_THAN_TWO_CLASSES",
+                            "retained_feature_count": len(retained),
+                        })
+                        continue
+
+                    params, tuning = select_hyperparameters(
+                        train, candidate_features, horizon, target_type
+                    )
+                    try:
+                        probs, convergence_count = fit_predict(
+                            x_train, y_train, x_test, params, n_classes
+                        )
+                    except (ValueError, FloatingPointError) as exc:
+                        folds.append({
+                            **fold_base, "target_type": target_type,
+                            "fold_status": f"MODEL_FIT_FAILED:{type(exc).__name__}",
+                            "retained_feature_count": len(retained),
+                        })
+                        continue
+
+                    y_test_return = test_complete[target_col].to_numpy(dtype=float)
+                    y_test, _ = make_labels(y_test_return, target_type, cutoffs)
+                    climate = climatology_probabilities(y_train, n_classes)
+                    climate_matrix = np.repeat(climate.reshape(1, -1), len(y_test), axis=0)
+                    for i, (_, row) in enumerate(test_complete.iterrows()):
+                        record = {
+                            "instrument_id": ticker,
+                            "horizon": horizon,
+                            "target_type": target_type,
+                            "decision_date": row.decision_date,
+                            "source_close_date": row.source_close_date,
+                            "target_end_close_date": row[end_col],
+                            "actual_return": float(row[target_col]),
+                            "actual_class": int(y_test[i]),
+                            "predicted_class": int(np.argmax(probs[i])),
+                            "train_n": int(len(train_complete)),
+                            "train_rows_before_filter": int(len(train)),
+                            "feature_count": int(len(retained)),
+                            "retained_features": ";".join(retained),
+                            "complete_row_coverage": availability.complete_row_coverage,
+                            "oos_feature_coverage": float(test_complete_mask.mean()),
+                            "selected_config": params["config_id"],
+                            "selected_C": float(params["C"]),
+                            "selected_l1_ratio": float(params["l1_ratio"]),
+                            "inner_tuning_status": tuning["tuning_status"],
+                            "inner_splits": int(tuning["inner_splits"]),
+                            "inner_log_loss": float(tuning["inner_log_loss"]),
+                            "convergence_warnings": int(convergence_count),
+                            "fold_month": str(month),
+                            "train_max_target_end_date": train_complete[end_col].max(),
+                        }
+                        for cls in range(n_classes):
+                            record[f"p_model_{cls}"] = float(probs[i, cls])
+                            record[f"p_climatology_{cls}"] = float(climate_matrix[i, cls])
+                        predictions.append(record)
+
+                    folds.append({
+                        **fold_base,
+                        "target_type": target_type,
+                        "fold_status": "OK",
+                        "retained_feature_count": len(retained),
+                        "complete_row_coverage": availability.complete_row_coverage,
+                        "oos_feature_coverage": float(test_complete_mask.mean()),
+                        "train_n": len(train_complete),
+                        "oos_pred_n": len(test_complete),
+                        "selected_config": params["config_id"],
+                        "selected_C": params["C"],
+                        "selected_l1_ratio": params["l1_ratio"],
+                        "tuning_status": tuning["tuning_status"],
+                        "inner_log_loss": tuning["inner_log_loss"],
+                        "convergence_warnings": convergence_count,
+                    })
+
+    pred = pd.DataFrame(predictions)
+    fold_df = pd.DataFrame(folds)
+    audit_df = pd.DataFrame(feature_audit)
+    if not pred.empty:
+        for col in ("decision_date", "source_close_date", "target_end_close_date", "train_max_target_end_date"):
+            pred[col] = pd.to_datetime(pred[col])
+        if not (pred.train_max_target_end_date < pred.decision_date).all():
+            raise AssertionError("Training label leakage: train target reaches OOS decision date")
+        pred = pred.sort_values(
+            ["instrument_id", "horizon", "target_type", "decision_date"]
+        ).reset_index(drop=True)
+    return pred, fold_df, audit_df
