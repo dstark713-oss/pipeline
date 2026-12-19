@@ -158,6 +158,7 @@ def select_hyperparameters(
                 "tuning_status": "ANCHOR_INNER_AVAILABILITY_GATE",
                 "inner_splits": len(splits),
                 "inner_log_loss": np.nan,
+                "inner_convergence_warnings": 0,
             }
         inner_train = inner_train.loc[availability.train_mask].copy()
         retained = list(availability.retained_features)
