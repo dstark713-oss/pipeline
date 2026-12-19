@@ -201,10 +201,11 @@ def precompute_features(
 
     for source_id in SOURCE_MAP[target_id]:
         aligned, aligned_segments = _exact_interval_alignment(target, series[source_id])
+        unit = "change_bps" if source_id in {"US5Y", "US10Y", "US13W"} else "return"
         for lag in CROSS_WINDOWS:
-            features[f"ext_{source_id}_return_lag_{lag}"] = _lag(aligned, lag)
+            features[f"ext_{source_id}_{unit}_lag_{lag}"] = _lag(aligned, lag)
             if lag > 1:
-                features[f"ext_{source_id}_cum_return_{lag}"] = _rolling(
+                features[f"ext_{source_id}_cum_{unit}_{lag}"] = _rolling(
                     aligned, seg, lag, _sum, aligned_segments
                 )
 
@@ -234,7 +235,8 @@ def _registry_entry(target_id: str, name: str) -> dict:
     )
     source_id = None
     if name.startswith("ext_"):
-        source_id = name[len("ext_"):].split("_return_", 1)[0]
+        suffix = "_change_bps_" if "_change_bps_" in name else "_return_"
+        source_id = name[len("ext_"):].split(suffix, 1)[0]
     elif name.startswith("l2_interaction_"):
         source_id = name[len("l2_interaction_"):]
     if name.startswith("own_return_lag_"):
@@ -255,10 +257,10 @@ def _registry_entry(target_id: str, name: str) -> dict:
         formula = "ratio of the named trailing sample standard deviations"
     elif name == "own_weekend_return":
         formula = "Friday-close to Sunday-close log-return, separate from daily returns"
-    elif name.startswith("ext_") and "_return_lag_" in name:
-        formula = "source return on the exact matched target interval at lag k"
-    elif name.startswith("ext_") and "_cum_return_" in name:
-        formula = "sum of source returns on exact matched target intervals over k target observations"
+    elif name.startswith("ext_") and ("_return_lag_" in name or "_change_bps_lag_" in name):
+        formula = "source log-return or basis-point yield change on the exact matched target interval at lag k"
+    elif name.startswith("ext_") and ("_cum_return_" in name or "_cum_change_bps_" in name):
+        formula = "sum of source log-returns or basis-point yield changes on exact matched target intervals over k target observations"
     elif name == "l2_own_skew_252":
         formula = "population third central moment / population standard deviation cubed over 252 own returns"
     elif name == "l2_own_excess_kurtosis_252":
