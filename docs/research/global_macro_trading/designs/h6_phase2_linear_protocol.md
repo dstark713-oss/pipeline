@@ -11,7 +11,7 @@ Test whether a regularized linear conditional model extracts useful information 
 - Separate model per ticker, horizon (H5/H20), and target type (binary direction / five return quintiles).
 - No pooled cross-ticker model, regression target, portfolio/PnL metric, or Selector promotion.
 - Binary: positive vs non-positive cumulative future log return; exact zero is non-positive.
-- Quintiles: outer-training-fold 20/40/60/80% return cutoffs; ties use `searchsorted(side="right")`.
+- Quintiles: outer-training-fold 20/40/60/80% return cutoffs calculated from all eligible training labels before feature-availability filtering; ties use `searchsorted(side="right")`. Model fitting then uses the complete-case subset with those frozen fold cutoffs.
 
 ## 2. Feature provenance and fixed pool
 
@@ -89,14 +89,14 @@ No Cartesian grid or additional values. The only uncertainties being tested are 
 
 - Three chronological expanding validation splits inside each outer training fold. The warm-up is the earliest sequence of whole months that supplies at least 252 valid training rows; the remaining months are divided into three consecutive validation blocks.
 - Each inner training block must contain at least 252 valid rows. Inner training labels must end strictly before the first decision date of the corresponding validation block (horizon purge).
-- All feature availability filtering, scaling, and quintile cutoffs are refitted using inner-training data only.
+- Feature availability filtering and scaling are refitted using inner-training data only. Inner quintile cutoffs are calculated from all eligible inner-training labels before feature filtering, then applied to the complete-case model sample and validation labels.
 - Select by mean validation log loss across the three splits. Accuracy is not a selection metric.
 - If fewer than three valid chronological splits can be formed, use anchor B without tuning and record the reason.
 - Apply a one-standard-error anchor rule: calculate the standard error of the best configuration's three split-level losses. If anchor B is within one standard error of the best mean log loss, select B; otherwise select the lowest-loss configuration. This operationalizes the approved preference for the central anchor when alternatives are only cosmetically better. No OOS result is used for selection.
 
 ## 6. Train-fold climatology
 
-Add a diagnostic, not a model: binary probabilities equal the outer-training positive/non-positive frequencies; quintile probabilities equal outer-training class frequencies. These are calculated from the same eligible outer training labels, with no features and no fitting. They answer whether Elastic Net improves on the historical class base rate, which constant 0.5 and uniform 0.2 references cannot answer. Climatology is not used to select Elastic Net hyperparameters.
+Add a diagnostic, not a model: binary probabilities equal the outer-training positive/non-positive frequencies; quintile probabilities equal outer-training class frequencies using the same all-label quintile cutoffs. These are calculated from all eligible outer training labels before feature filtering, with no features and no fitting. They answer whether Elastic Net improves on the historical class base rate, which constant 0.5 and uniform 0.2 references cannot answer. Climatology is not used to select Elastic Net hyperparameters.
 
 ## 7. Outputs and evaluation
 
