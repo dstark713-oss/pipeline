@@ -92,7 +92,7 @@ No Cartesian grid or additional values. The only uncertainties being tested are 
 - All feature availability filtering, scaling, and quintile cutoffs are refitted using inner-training data only.
 - Select by mean validation log loss across the three splits. Accuracy is not a selection metric.
 - If fewer than three valid chronological splits can be formed, use anchor B without tuning and record the reason.
-- Exact numerical ties select B; otherwise select the lowest mean log loss. No OOS result is used for selection.
+- Apply a one-standard-error anchor rule: calculate the standard error of the best configuration's three split-level losses. If anchor B is within one standard error of the best mean log loss, select B; otherwise select the lowest-loss configuration. This operationalizes the approved preference for the central anchor when alternatives are only cosmetically better. No OOS result is used for selection.
 
 ## 6. Train-fold climatology
 
