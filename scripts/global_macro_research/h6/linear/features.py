@@ -157,7 +157,9 @@ def precompute_features(
 
     for lag in OWN_LAGS:
         features[f"own_return_lag_{lag}"] = _lag(r, lag)
-        features[f"own_cum_return_{lag}"] = _rolling(r, seg, lag, _sum)
+        # A one-observation cumulative return is exactly the lag-1 return.
+        if lag > 1:
+            features[f"own_cum_return_{lag}"] = _rolling(r, seg, lag, _sum)
     for lag in SHORT_LAGS:
         features[f"own_abs_return_lag_{lag}"] = _lag(np.abs(r), lag)
         features[f"own_squared_return_lag_{lag}"] = _lag(r ** 2, lag)
@@ -195,9 +197,10 @@ def precompute_features(
         aligned, aligned_segments = _exact_interval_alignment(target, series[source_id])
         for lag in CROSS_WINDOWS:
             features[f"ext_{source_id}_return_lag_{lag}"] = _lag(aligned, lag)
-            features[f"ext_{source_id}_cum_return_{lag}"] = _rolling(
-                aligned, seg, lag, _sum, aligned_segments
-            )
+            if lag > 1:
+                features[f"ext_{source_id}_cum_return_{lag}"] = _rolling(
+                    aligned, seg, lag, _sum, aligned_segments
+                )
 
     interaction_source = MATCHING_SOURCE[target_id]
     aligned, _ = _exact_interval_alignment(target, series[interaction_source])
