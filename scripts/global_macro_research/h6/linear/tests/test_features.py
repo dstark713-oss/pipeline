@@ -3,11 +3,13 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+import pandas as pd
 
 from scripts.global_macro_research.h6.linear.data import InstrumentSeries, calculate_returns
 from scripts.global_macro_research.h6.linear.features import (
     _exact_interval_alignment, _exact_weekend_alignment, _future_labels_vectorized, _registry_entry,
-    _rolling, _sum, _tail_flags, _weekend_return, precompute_features,
+    _rolling, _sum, _tail_flags, _weekend_return,
+    materialize_fold_interactions, precompute_features,
 )
 
 
@@ -139,6 +141,29 @@ class FeaturePrimitiveTests(unittest.TestCase):
         aligned = _exact_weekend_alignment(target, source)
         self.assertAlmostEqual(aligned[1], np.log(1.1))
         self.assertTrue(np.isnan(aligned[2]))
+
+
+    def test_interaction_q75_is_fitted_on_train_only(self):
+        own_col = "__l2_interaction_X_own_abs"
+        ext_col = "__l2_interaction_X_external"
+        train = pd.DataFrame({
+            own_col: [1., 2., 3., 4.],
+            ext_col: [10., 20., 30., 40.],
+        })
+        test = pd.DataFrame({
+            own_col: [100., 3.],
+            ext_col: [50., 30.],
+        })
+        train_out, test_out, thresholds = materialize_fold_interactions(
+            train, test, ["l2_interaction_X"]
+        )
+        self.assertAlmostEqual(thresholds["l2_interaction_X"], 3.25)
+        np.testing.assert_allclose(
+            train_out["l2_interaction_X"].to_numpy(), [0., 0., 0., 40.]
+        )
+        np.testing.assert_allclose(
+            test_out["l2_interaction_X"].to_numpy(), [50., 0.]
+        )
 
     def test_weekend_return_is_separate_friday_to_sunday(self):
         series = self._series(
