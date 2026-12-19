@@ -43,7 +43,7 @@ def _rolling(
         seg_windows == seg_windows[:, :1], axis=1
     )
     if extra_segments is not None:
-        extra_windows = sliding_window_view(extra_segments, window + 1)
+        extra_windows = sliding_window_view(extra_segments[1:], window)
         valid &= np.all(extra_windows == extra_windows[:, :1], axis=1)
     if valid.any():
         computed = statistic(windows[valid])
