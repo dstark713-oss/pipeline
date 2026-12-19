@@ -28,7 +28,7 @@ Layer 1 уже покрывает:
 - лаговые абсолютные и квадратные доходности;
 - rolling scale 63/126/252 и простые отношения масштабов;
 - лаговые/накопленные доходности заранее разрешённых межрыночных пар;
-- trailing Pearson/Spearman по этим парам;
+- cross-asset pair map из EDA, но без готовых trailing Pearson/Spearman признаков;
 - отдельную crypto weekend return;
 - условно-статистический matching vector из собственной cumulative return H5/H20, RV63 и одного заранее выбранного внешнего ряда на каждый ticker.
 
