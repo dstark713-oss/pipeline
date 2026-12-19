@@ -235,7 +235,10 @@ def _registry_entry(target_id: str, name: str) -> dict:
     )
     source_id = None
     if name.startswith("ext_"):
-        suffix = "_change_bps_" if "_change_bps_" in name else "_return_"
+        suffix = next(
+            token for token in ("_cum_change_bps_", "_cum_return_", "_change_bps_", "_return_")
+            if token in name
+        )
         source_id = name[len("ext_"):].split(suffix, 1)[0]
     elif name.startswith("l2_interaction_"):
         source_id = name[len("l2_interaction_"):]
