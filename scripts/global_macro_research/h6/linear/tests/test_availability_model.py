@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.global_macro_research.h6.linear.availability import select_fold_features
+from scripts.global_macro_research.h6.linear.metrics import _probability_metrics
 from scripts.global_macro_research.h6.linear.model import (
     PARAMETER_GRID, _inner_splits, climatology_probabilities, fit_predict, make_labels,
 )
@@ -66,6 +67,14 @@ class AvailabilityAndModelTests(unittest.TestCase):
             self.assertLess(train.decision_date.max(), validation.decision_date.min())
             self.assertLess(train.target_end_close_date_h5.max(), validation.decision_date.min())
             self.assertGreaterEqual(len(train), 252)
+
+
+    def test_binary_brier_uses_positive_class_probability_once(self):
+        result = _probability_metrics(
+            np.asarray([1, 0]),
+            np.asarray([[0.2, 0.8], [0.7, 0.3]]),
+        )
+        self.assertAlmostEqual(result["brier"], (0.2**2 + 0.3**2) / 2)
 
     def test_climatology_probabilities(self):
         p = climatology_probabilities(np.asarray([0, 0, 1, 2]), 5)
