@@ -142,6 +142,7 @@ def select_hyperparameters(
             "tuning_status": "ANCHOR_NO_THREE_VALID_INNER_SPLITS",
             "inner_splits": len(splits),
             "inner_log_loss": np.nan,
+            "inner_convergence_warnings": 0,
         }
 
     prepared = []
@@ -181,21 +182,25 @@ def select_hyperparameters(
 
     n_classes = 2 if target_type == "binary" else 5
     scores = []
+    warning_totals = []
     for params in PARAMETER_GRID:
         losses = []
+        warnings_total = 0
         valid = True
         for xtr, ytr, xval, yval, n_unique in prepared:
             if n_unique < 2:
                 valid = False
                 break
             try:
-                probs, _ = fit_predict(xtr, ytr, xval, params, n_classes)
+                probs, warning_count = fit_predict(xtr, ytr, xval, params, n_classes)
+                warnings_total += warning_count
             except (ValueError, FloatingPointError):
                 valid = False
                 break
             p = np.clip(probs[np.arange(len(yval)), yval], 1e-12, 1.0)
             losses.append(float(-np.mean(np.log(p))))
         scores.append(float(np.mean(losses)) if valid and len(losses) == 3 else np.inf)
+        warning_totals.append(warnings_total)
 
     best_score = min(scores)
     if not np.isfinite(best_score):
@@ -203,6 +208,7 @@ def select_hyperparameters(
             "tuning_status": "ANCHOR_ALL_CONFIGS_FAILED",
             "inner_splits": 3,
             "inner_log_loss": np.nan,
+            "inner_convergence_warnings": int(sum(warning_totals)),
         }
     if abs(scores[1] - best_score) <= 1e-12:
         best_idx = 1
@@ -212,6 +218,7 @@ def select_hyperparameters(
         "tuning_status": "TUNED",
         "inner_splits": 3,
         "inner_log_loss": float(scores[best_idx]),
+        "inner_convergence_warnings": int(warning_totals[best_idx]),
         "inner_scores": {p["config_id"]: float(s) for p, s in zip(PARAMETER_GRID, scores)},
     }
 
