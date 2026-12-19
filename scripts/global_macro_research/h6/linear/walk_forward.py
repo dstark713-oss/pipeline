@@ -24,10 +24,30 @@ def run_linear_walk_forward(
     feature_audit: list[dict] = []
 
     for ticker in TARGET_IDS:
-        ticker_panel = panel.loc[panel.instrument_id.eq(ticker)].sort_values("decision_date").copy()
         candidate_features = registry.loc[
             registry.instrument_id.eq(ticker), "feature_name"
         ].astype(str).tolist()
+        interaction_sources = [
+            name[len("l2_interaction_"):]
+            for name in candidate_features if name.startswith("l2_interaction_")
+        ]
+        component_columns = [
+            column
+            for source_id in interaction_sources
+            for column in (
+                f"__l2_interaction_{source_id}_own_abs",
+                f"__l2_interaction_{source_id}_external",
+            )
+        ]
+        required_columns = [
+            "instrument_id", "decision_date", "source_close_date",
+            *candidate_features, *component_columns,
+            *[f"future_return_h{h}" for h in HORIZONS],
+            *[f"target_end_close_date_h{h}" for h in HORIZONS],
+        ]
+        ticker_panel = panel.loc[
+            panel.instrument_id.eq(ticker), required_columns
+        ].sort_values("decision_date").copy()
         for horizon in HORIZONS:
             target_col = f"future_return_h{horizon}"
             end_col = f"target_end_close_date_h{horizon}"
