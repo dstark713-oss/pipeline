@@ -1,8 +1,10 @@
 # Stage 3 / C4.4 — OOS evaluation implementation
 
-**Status:** IMPLEMENTED / COMMITTED; focused user-run tests pending  
+**Status:** IMPLEMENTED / COMMITTED; user-run OOS execution completed and report reviewed  
 **Date:** 2026-12-17  
 **Frozen protocol:** [stage3_c4_4_frozen_oos_protocol.md](../designs/stage3_c4_4_frozen_oos_protocol.md)
+
+> **Execution update — 2026-12-19:** The user has completed the C4.4 OOS run and committed [the generated OOS report](stage3_c4_4_oos_report.md). The report records 577,690 forecast rows, 444 monthly folds, Data Gate PASS, 4,440/4,440 instrument-fold tasks, and 40,960 randomized Sobol paths/origin. The assistant reviewed the report but did not reproduce the run or run tests locally. No C4.4 rerun is authorized by default. Formal protocol outcomes and the separate five-model architectural disposition are recorded in [CURRENT_STATE](../../../llm_memory/research_agent/CURRENT_STATE.md).
 
 ## 1. Implementation scope
 
