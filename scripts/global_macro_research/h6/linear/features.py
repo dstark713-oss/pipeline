@@ -270,11 +270,33 @@ def precompute_features(
 
 def _registry_entry(target_id: str, name: str) -> dict:
     layer = "L2" if name.startswith("l2_") else "L1"
-    source_path = (
+    design_register_path = (
         "docs/research/global_macro_trading/designs/h6_phase2_linear_protocol.md"
         if layer == "L2"
         else "docs/research/global_macro_trading/designs/h6_eda_only_feature_pool_layer1.md"
     )
+    if name.startswith(("own_return_lag_", "own_cum_return_", "own_abs_return_lag_", "own_squared_return_lag_")):
+        eda_heading = "Serial dependence"
+    elif name.startswith(("own_std_", "own_mean_abs_", "own_mean_squared_")):
+        eda_heading = "Temporal stability"
+    elif name.startswith("own_weekend_return") or name.endswith("_weekend_return"):
+        eda_heading = "Universe"
+    elif name.startswith("ext_"):
+        eda_heading = "Cross-asset dependence; Lead/lag scan"
+    elif name in {"l2_own_skew_252", "l2_own_excess_kurtosis_252", "l2_downside_upside_ratio_63", "l2_mean_abs_to_rms_63"}:
+        eda_heading = "Distribution / tails"
+    elif name.startswith(("l2_lower_tail_frequency_", "l2_upper_tail_frequency_")):
+        eda_heading = "Distribution / tails"
+    elif name.startswith("l2_interaction_"):
+        eda_heading = "Volatility-state contrasts; Cross-asset dependence"
+    else:
+        eda_heading = "Descriptive implications for model design"
+    basis_type = (
+        "DIRECT_EDA_OBSERVATION_WITH_DETERMINISTIC_TRANSFORMATION"
+        if name.startswith(("ext_", "own_weekend_return"))
+        else "DETERMINISTIC_TRANSFORMATION_OF_EDA_OBSERVATION"
+    )
+    window_or_lag = name.rsplit("_", 1)[-1] if name.rsplit("_", 1)[-1].isdigit() else "special_interval"
     source_id = None
     if name.startswith("ext_") and name.endswith("_weekend_return"):
         source_id = name[len("ext_"):-len("_weekend_return")]
@@ -333,9 +355,15 @@ def _registry_entry(target_id: str, name: str) -> dict:
         "source_instrument_id": source_id,
         "layer": layer,
         "formula": formula,
-        "eda_source_path": source_path,
+        "design_register_path": design_register_path,
+        "eda_source_path": "docs/research/global_macro_trading/reports/eda/eda_for_review.md",
+        "eda_heading": eda_heading,
+        "basis_type": basis_type,
+        "window_or_lag": window_or_lag,
         "pit_rule": "strictly prior to decision date; no forward-fill",
-        "continuity_rule": "rolling windows remain within one continuity segment; external windows require source and target continuity",
+        "availability_rule": "train-only feature coverage >= 80%; no imputation",
+        "continuity_rule": "rolling windows remain within one continuity segment; external windows require exact interval and source/target continuity",
+        "status": "ACCEPTED",
         "provenance": "EDA_ONLY_REGISTERED",
     }
 
