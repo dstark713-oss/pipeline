@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
 
-from .data import HORIZONS, SOURCE_MAP, TARGET_IDS, InstrumentSeries, future_label
+from .data import HORIZONS, SOURCE_MAP, TARGET_IDS, InstrumentSeries
 
 OWN_LAGS = (1, 2, 3, 5, 10, 20, 40, 60, 120, 240)
 SHORT_LAGS = (1, 2, 3, 5, 10, 20)
@@ -212,15 +212,23 @@ def precompute_features(
     interaction_source = MATCHING_SOURCE[target_id]
     aligned, _ = _exact_interval_alignment(target, series[interaction_source])
     interaction = np.full(n, np.nan, dtype=float)
-    for j in range(253, n):
-        prior = r[j - 252 : j]
-        if (
-            np.isfinite(r[j]) and np.isfinite(aligned[j])
-            and np.isfinite(prior).all()
-            and np.all(seg[j - 252 : j + 1] == seg[j])
-        ):
-            threshold = float(np.median(np.abs(prior)))
-            interaction[j] = aligned[j] * float(abs(r[j]) > threshold)
+    if n > 253:
+        prior_windows = sliding_window_view(r[1:-1], 252)
+        current = r[253:]
+        external = aligned[253:]
+        segment_windows = sliding_window_view(seg[1:], 253)
+        valid = (
+            np.isfinite(prior_windows).all(axis=1)
+            & np.isfinite(current)
+            & np.isfinite(external)
+            & np.all(segment_windows == segment_windows[:, :1], axis=1)
+        )
+        if valid.any():
+            thresholds = np.median(np.abs(prior_windows[valid]), axis=1)
+            positions = 253 + np.flatnonzero(valid)
+            interaction[positions] = external[valid] * (
+                np.abs(current[valid]) > thresholds
+            ).astype(float)
     features[f"l2_interaction_{interaction_source}"] = interaction
 
     return features
