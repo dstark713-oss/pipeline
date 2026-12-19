@@ -51,7 +51,7 @@ No statistical test, multiplicity adjustment, portfolio metric, PnL, or model-su
 
 ## 5. Random TOP-5 benchmark
 
-For every decision date and horizon, one seeded random sample of five tickers is selected from the universe whose complete four-coordinate feature vector is available at that decision date. Future-label availability is not used to select names. If a selected ticker has no realized H5/H20 label, it remains in the selected list and is counted as missing; realized mean/median are calculated only over observed selected outcomes. The selected tickers and both eligibility/realization counts are retained for auditability.
+For every decision date and horizon, one seeded random sample of five tickers is selected from the target universe with a usable close already observed by that decision date; this benchmark is independent of matching-feature availability. Future-label availability is not used to select names. If a selected ticker has no realized H5/H20 label, it remains in the selected list and is counted as missing; realized mean/median are calculated only over observed selected outcomes. The selected tickers and both eligibility/realization counts are retained for auditability.
 
 This is a single reproducible random draw per date/horizon, not a Monte Carlo distribution and not a formal test. It is a chance reference only.
 
