@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import time
 
 import numpy as np
 import pandas as pd
@@ -22,6 +23,27 @@ def run_linear_walk_forward(
     predictions: list[dict] = []
     folds: list[dict] = []
     feature_audit: list[dict] = []
+    started = time.perf_counter()
+    total_outer_folds = 0
+    for target_id in TARGET_IDS:
+        target_rows = panel.loc[panel.instrument_id.eq(target_id)]
+        for target_horizon in HORIZONS:
+            target_col = f"future_return_h{target_horizon}"
+            end_col = f"target_end_close_date_h{target_horizon}"
+            valid_mask = (
+                np.isfinite(target_rows[target_col].to_numpy(dtype=float))
+                & target_rows[end_col].notna().to_numpy()
+            )
+            eligible = target_rows.loc[valid_mask].drop_duplicates(
+                "source_close_date", keep="first"
+            )
+            total_outer_folds += int(eligible.decision_date.dt.to_period("M").nunique())
+    completed_outer_folds = 0
+    print(
+        f"[H6] Walk-forward started: {total_outer_folds} outer folds planned "
+        f"across {len(TARGET_IDS)} instruments x {len(HORIZONS)} horizons.",
+        flush=True,
+    )
 
     for ticker in TARGET_IDS:
         candidate_features = registry.loc[
@@ -68,7 +90,19 @@ def run_linear_walk_forward(
             )
             usable["fold_month"] = usable.decision_date.dt.to_period("M")
 
-            for month in sorted(usable.fold_month.unique()):
+            months = sorted(usable.fold_month.unique())
+            for month in months:
+                completed_outer_folds += 1
+                elapsed = time.perf_counter() - started
+                rate = elapsed / max(completed_outer_folds - 1, 1)
+                remaining = max(total_outer_folds - completed_outer_folds, 0) * rate
+                print(
+                    f"[H6] Outer fold {completed_outer_folds}/{total_outer_folds} "
+                    f"| {ticker} H{horizon} {month} "
+                    f"| elapsed {elapsed / 60:.1f}m "
+                    f"| rough ETA {remaining / 60:.1f}m",
+                    flush=True,
+                )
                 test = usable.loc[usable.fold_month.eq(month)].copy()
                 cutoff = test.decision_date.min()
                 train = usable.loc[
@@ -134,8 +168,16 @@ def run_linear_walk_forward(
                         })
                         continue
 
+                    def report_inner_progress(done: int, total: int, config_id: str) -> None:
+                        print(
+                            f"[H6]   {ticker} H{horizon} {month} {target_type}: "
+                            f"inner fits {done}/{total} (config {config_id})",
+                            flush=True,
+                        )
+
                     params, tuning = select_hyperparameters(
-                        train, candidate_features, horizon, target_type
+                        train, candidate_features, horizon, target_type,
+                        progress_callback=report_inner_progress,
                     )
                     try:
                         probs, convergence_count = fit_predict(
@@ -235,4 +277,11 @@ def run_linear_walk_forward(
         pred = pred.sort_values(
             ["instrument_id", "horizon", "target_type", "decision_date"]
         ).reset_index(drop=True)
+    elapsed = time.perf_counter() - started
+    print(
+        f"[H6] Walk-forward complete: {completed_outer_folds}/{total_outer_folds} "
+        f"outer folds in {elapsed / 60:.1f}m; "
+        f"{len(pred)} prediction rows.",
+        flush=True,
+    )
     return pred, fold_df, audit_df
