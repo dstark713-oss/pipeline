@@ -1,6 +1,6 @@
 # H6 Phase 2 — Elastic Net linear layer protocol
 
-**Status:** OWNER APPROVED / IMPLEMENTATION IN PROGRESS  
+**Status:** OWNER APPROVED / IMPLEMENTED / USER-RUN TESTS PENDING  
 **Scope:** Phase 2 only. Phase 1 remains closed. Phase 3 (tree, boosting and formal comparison) is not part of this implementation and cannot start until Phase 2 is closed.
 
 ## 1. Research question and unit
