@@ -94,7 +94,7 @@ def run_linear_walk_forward(
             for month in months:
                 completed_outer_folds += 1
                 elapsed = time.perf_counter() - started
-                rate = elapsed / max(completed_outer_folds - 1, 1)
+                rate = elapsed / max(completed_outer_folds, 1)
                 remaining = max(total_outer_folds - completed_outer_folds, 0) * rate
                 print(
                     f"[H6] Outer fold {completed_outer_folds}/{total_outer_folds} "
