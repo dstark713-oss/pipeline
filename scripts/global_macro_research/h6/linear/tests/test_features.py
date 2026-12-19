@@ -6,8 +6,8 @@ import numpy as np
 
 from scripts.global_macro_research.h6.linear.data import InstrumentSeries, calculate_returns
 from scripts.global_macro_research.h6.linear.features import (
-    _exact_interval_alignment, _future_labels_vectorized, _rolling, _sum,
-    _tail_flags, _weekend_return,
+    _exact_interval_alignment, _future_labels_vectorized, _registry_entry,
+    _rolling, _sum, _tail_flags, _weekend_return,
 )
 
 
@@ -105,6 +105,12 @@ class FeaturePrimitiveTests(unittest.TestCase):
         self.assertTrue(np.isnan(upper[252]))
         self.assertEqual(upper[253], 1.0)
         self.assertEqual(lower[253], 0.0)
+
+
+    def test_feature_registry_preserves_treasury_source_id_and_units(self):
+        entry = _registry_entry("SP500_INDEX", "ext_US10Y_cum_change_bps_5")
+        self.assertEqual(entry["source_instrument_id"], "US10Y")
+        self.assertIn("basis-point", entry["formula"])
 
     def test_weekend_return_is_separate_friday_to_sunday(self):
         series = self._series(
