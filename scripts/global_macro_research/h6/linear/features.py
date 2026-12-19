@@ -230,7 +230,7 @@ def _registry_entry(target_id: str, name: str) -> dict:
     if name.startswith("ext_"):
         source_id = name[len("ext_"):].split("_return_", 1)[0]
     elif name.startswith("l2_interaction_"):
-        source_id = name.rsplit("_", 1)[-1]
+        source_id = name[len("l2_interaction_"):]
     if name.startswith("own_return_lag_"):
         formula = "target log-return at lag k, using only closes before decision date"
     elif name.startswith("own_cum_return_"):
