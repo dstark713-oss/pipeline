@@ -2374,3 +2374,34 @@ Committed Qwen prompt:
 Both are design-only. No tests, test matrix, thresholds, or implementation are selected. The proposed ChatGPT architecture uses observable common state plus a low-dimensional latent state, instrument-local features, and partially pooled instrument-specific response coefficients. It reuses H3-A volatility expansion H5/H20 as the first target so H6 can be compared with an existing survivor. This is a proposal, not an approved design.
 
 Next step: receive Qwen's independent design and the user's proposal, compare assumptions and failure modes, then compile one final owner-review design. Only after that should the test matrix and test budget be chosen.
+
+
+### 2026-12-20 — H6 Phase 1 Matching baseline: first user-run report
+
+The user ran the Phase 1 baseline script locally and pasted its generated report. The assistant reviewed the report; it did not reproduce the run or inspect the local CSV/SQLite artifacts.
+
+**Observed run output**
+- Feature/label panel: 111,390 rows.
+- Matching walk-forward forecasts: 85,327 across 10 instruments × H5/H20.
+- Random TOP-5: 11,520 date/horizon draws.
+- Matching uses four fixed coordinates, k=50, train-only median/IQR scaling, monthly expanding folds and target-end purge, as specified in the Phase 1 protocol.
+
+**Descriptive metric envelope**
+- Direction accuracy ranges from 45.19% (ETH H20) to 60.39% (S&P 500 H20); the strongest values are concentrated in NASDAQ100 and S&P 500 H20 (60.27% and 60.39%).
+- Direction Brier ranges from 0.2408 (S&P 500 H20) to 0.2830 (ETH H20). A constant 0.5 probability has Brier 0.25, so the two US-index H20 rows are modestly better than that simple reference; many other rows are at or worse than it. This is not a comparison against a train-fold climatology.
+- Quintile accuracy ranges from 19.39% (ETH H20) to 31.06% (RGBI H5); quintile log loss ranges from 1.5819 to 2.0502. The uniform five-class log-loss reference is approximately 1.609, but train-fold quantile ties can make realized class frequencies non-uniform.
+- Return MAE/RMSE are scale-dependent and should not be ranked across instruments.
+
+**Interpretation**
+The Matching procedure produces potentially interesting instrument/horizon pockets, especially directional H20 results for NASDAQ100 and S&P 500, but the report alone does not establish incremental predictive value. There is no matched comparison against an unconditional/train-fold base-rate forecast, no inferential testing or multiple-testing correction, and no uncertainty estimate. No SURVIVED/KILLED verdict is assigned in Phase 1.
+
+The report lists 11,520 Random TOP-5 draws but does not summarize their realized mean/median outcomes. Therefore the required chance benchmark has executed, but its performance has not yet been interpreted from the pasted report. The local machine-readable outputs remain in `data/gm_dataset/h6_baselines/`; they are not copied into docs or committed.
+
+**Reporting correction**
+The generated report described Random TOP-5 eligibility as the “PIT feature-eligible universe”. This was inaccurate: implementation and protocol select from targets with a usable target close known by the decision date, independently of matching-feature and future-label availability. The report-generation string was corrected in the code; no experiment rerun is needed solely for this text correction.
+
+**Test status**
+The user's preceding local test run reported 8 PASS / 1 FAIL (9 total), caused by a test expecting the generic invalid-return status for a case that actually exercises a continuity-segment transition. Commit `e67a627` aligns that test with `CONTINUITY_BREAK` and adds a separate invalid-return test. The resulting 10-test suite has not yet been rerun by the user; Phase 1 is not marked fully closed until that result is confirmed.
+
+**Next gate**
+Review the corrected unit-test result and the local `random_top5_benchmark.csv` / `feature_availability.csv` outputs. Do not relax exact-interval matching, change feature eligibility, or begin Phase 2 before the Phase 1 gate is closed.
