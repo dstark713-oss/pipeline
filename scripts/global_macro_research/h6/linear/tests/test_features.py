@@ -6,7 +6,7 @@ import numpy as np
 
 from scripts.global_macro_research.h6.linear.data import InstrumentSeries, calculate_returns
 from scripts.global_macro_research.h6.linear.features import (
-    _exact_interval_alignment, _future_labels_vectorized, _registry_entry,
+    _exact_interval_alignment, _exact_weekend_alignment, _future_labels_vectorized, _registry_entry,
     _rolling, _sum, _tail_flags, _weekend_return, precompute_features,
 )
 
@@ -128,6 +128,15 @@ class FeaturePrimitiveTests(unittest.TestCase):
         window = returns[1:64]
         expected = np.mean(np.abs(window)) / np.sqrt(np.mean(window ** 2))
         self.assertAlmostEqual(features["l2_mean_abs_to_rms_63"][63], expected)
+
+
+    def test_cross_crypto_weekend_feature_requires_same_interval(self):
+        dates = ["2026-01-02", "2026-01-04", "2026-01-05"]
+        target = self._series(dates=dates, closes=[100., 102., 103.])
+        source = self._series(dates=dates, closes=[100., 110., 111.])
+        aligned = _exact_weekend_alignment(target, source)
+        self.assertAlmostEqual(aligned[1], np.log(1.1))
+        self.assertTrue(np.isnan(aligned[2]))
 
     def test_weekend_return_is_separate_friday_to_sunday(self):
         series = self._series(
