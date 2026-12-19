@@ -156,7 +156,9 @@ def build_report(
         f"- Feature audit rows: {len(feature_audit):,}.",
         f"- Retained feature audit rows: {int(feature_audit.retained.sum()) if not feature_audit.empty else 0:,}.",
         "```text",
-        feature_audit.groupby(["instrument_id", "retained"]).size().to_string()
+        feature_audit.groupby(["instrument_id", "retained"])["train_feature_coverage"].agg(
+            ["count", "mean", "min"]
+        ).to_string()
         if not feature_audit.empty else "No feature audit rows.",
         "```",
         "",
