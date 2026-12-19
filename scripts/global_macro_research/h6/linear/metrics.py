@@ -12,10 +12,15 @@ def _probability_metrics(y: np.ndarray, probabilities: np.ndarray) -> dict:
     y = np.asarray(y, dtype=int)
     chosen = p[np.arange(len(y)), y]
     one_hot = np.eye(p.shape[1], dtype=float)[y]
+    brier = (
+        np.mean((p[:, 1] - (y == 1)) ** 2)
+        if p.shape[1] == 2
+        else np.mean(np.sum((p - one_hot) ** 2, axis=1))
+    )
     return {
         "n": int(len(y)),
         "log_loss": float(-np.mean(np.log(chosen))),
-        "brier": float(np.mean(np.sum((p - one_hot) ** 2, axis=1))),
+        "brier": float(brier),
         "accuracy": float(np.mean(np.argmax(p, axis=1) == y)),
     }
 
