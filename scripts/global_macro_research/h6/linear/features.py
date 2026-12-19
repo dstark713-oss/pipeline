@@ -296,7 +296,11 @@ def _registry_entry(target_id: str, name: str) -> dict:
         if name.startswith(("ext_", "own_weekend_return"))
         else "DETERMINISTIC_TRANSFORMATION_OF_EDA_OBSERVATION"
     )
-    window_or_lag = name.rsplit("_", 1)[-1] if name.rsplit("_", 1)[-1].isdigit() else "special_interval"
+    if "_ratio_" in name:
+        window_or_lag = name.split("_ratio_", 1)[1]
+    else:
+        suffix = name.rsplit("_", 1)[-1]
+        window_or_lag = suffix if suffix.isdigit() else "special_interval"
     source_id = None
     if name.startswith("ext_") and name.endswith("_weekend_return"):
         source_id = name[len("ext_"):-len("_weekend_return")]
