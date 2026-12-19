@@ -569,7 +569,7 @@ The calling sequence for a future fold runner is:
 
 The process pool is hard-capped at five child processes. Each worker and the parent pooled-fit stage limit numerical-library inner threads to one; `threadpoolctl` is required and missing dependency blocks execution. The ten instrument tasks never create ten C4 modules: the assembler always returns the fixed ten-instrument registry under one `C4_MARGINAL_TAIL_RISK` contract. Missing instruments/models remain in the schema with explicit statuses. The Selector-facing field remains `NOT_PROMOTED` until a separate C4.4 OOS decision.
 
-Numerical guards require 100 complete QR training rows and 30 POT exceedances (plus 60 total POT training rows). They are estimator execution minima only, not independent-event thresholds or OOS inferential pass criteria. The user reported focused C4.3 tests PASS; this accepts the implementation stage, not forecast quality. C4.4 protocol is separately frozen and the runner is committed; OOS remains blocked until focused user-run tests and readiness PASS, followed by owner review.
+Numerical guards require 100 complete QR training rows and 30 POT exceedances (plus 60 total POT training rows). They are estimator execution minima only, not independent-event thresholds or OOS inferential pass criteria. The user reported focused C4.3 tests PASS; this accepts the implementation stage, not forecast quality. C4.4 protocol and runner are committed; the user subsequently completed the OOS run. See docs/research/global_macro_trading/reports/stage3_c4_4_oos_report.md and llm_memory/research_agent/CURRENT_STATE.md for the formal outcome and the separate five-model architectural disposition.
 
 Architecture: `docs/research/global_macro_trading/reports/stage3_c4_module_architecture.md`.
 Implementation note: `docs/research/global_macro_trading/reports/stage3_c4_qr_pot_implementation.md`.
@@ -601,15 +601,15 @@ Run deterministic readiness checks only (no SQLite load, no GARCH path simulatio
 
     python -m scripts.global_macro_research.stage3_c4_experiment
 
-The readiness command must report PASS before the full OOS command is considered. The explicit OOS command is:
+Historical pre-execution gate: readiness had to report PASS and the owner had to review the runner. The command used for the completed OOS run was:
 
     python -m scripts.global_macro_research.stage3_c4_experiment --execute-oos
 
-The full command uses 40,960 paths per origin for both GARCH families, 20 independent scrambled Sobol replicates, maximum five worker processes and one numerical-library thread per process. It may be computationally expensive. Do not execute it until the focused tests and readiness checks have passed and the owner has reviewed the runner.
+The completed user-run command used 40,960 paths per origin for both GARCH families, 20 independent scrambled Sobol replicates, maximum five worker processes and one numerical-library thread per process. Do not rerun this multi-hour workflow without explicit owner authorization.
 
 Local outputs are written under `data/gm_dataset/stage3_c4_4/`: OOS forecasts, all five model metrics, paired comparisons, VaR calibration, local verdicts, POT diagnostics, GARCH Monte Carlo diagnostics, fold metadata and one canonical module snapshot per decision date. Human-readable report: `docs/research/global_macro_trading/reports/stage3_c4_4_oos_report.md`.
 
-**Execution status at commit:** code and tests committed; assistant has not run local tests, readiness checks, SQLite processing, real fold fits, 500K-path simulation, OOS scoring or bootstrap. No OOS verdict and no Selector promotion.
+**Execution status at initial implementation commit:** code and tests were committed before the user-run OOS execution; the statement above is historical. **Current status (2026-12-19):** user-run OOS completed and report reviewed. The assistant did not reproduce the run or execute tests locally. No C4.4 rerun is authorized by default; no model is promoted to Selector.
 
 
 ### C4.4 Student-t inverse-CDF numerical implementation v3
