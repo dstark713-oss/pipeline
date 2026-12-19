@@ -3,9 +3,11 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+import pandas as pd
 
 from scripts.global_macro_research.h6.baselines import (
     InstrumentSeries,
+    build_random_top5_benchmark,
     _future_label,
     _interval_return_map,
     _past_window,
@@ -83,6 +85,31 @@ class BaselinePrimitiveTests(unittest.TestCase):
         cutoffs = np.asarray([1.0, 2.0, 3.0, 4.0])
         labels = _quintile_labels(np.asarray([0.0, 1.0, 1.5, 4.0, 5.0]), cutoffs)
         np.testing.assert_array_equal(labels, [0, 1, 1, 4, 4])
+
+    def test_random_top5_selection_does_not_depend_on_features_or_future_labels(self) -> None:
+        rows = []
+        for i in range(6):
+            rows.append({
+                "decision_date": "2026-01-10",
+                "instrument_id": f"TICKER_{i}",
+                "source_close_date": "2026-01-09",
+                "own_return_h5": np.nan,
+                "own_return_h20": np.nan,
+                "own_rv63": np.nan,
+                "external_exact_interval_return": np.nan,
+                "future_return_h5": float(i) if i < 4 else np.nan,
+                "future_return_h20": float(i) if i < 4 else np.nan,
+            })
+        panel = pd.DataFrame(rows)
+        first = build_random_top5_benchmark(panel, seed=29)
+        panel[["future_return_h5", "future_return_h20"]] = np.nan
+        second = build_random_top5_benchmark(panel, seed=29)
+        self.assertEqual(
+            first.loc[first.horizon.eq(5), "selected_tickers"].iloc[0],
+            second.loc[second.horizon.eq(5), "selected_tickers"].iloc[0],
+        )
+        self.assertEqual(int(second.loc[second.horizon.eq(5), "eligible_tickers_at_decision"].iloc[0]), 6)
+        self.assertEqual(int(second.loc[second.horizon.eq(5), "realized_n"].iloc[0]), 0)
 
 
 if __name__ == "__main__":
