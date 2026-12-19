@@ -219,6 +219,68 @@ def precompute_features(
     return features
 
 
+def _registry_entry(target_id: str, name: str) -> dict:
+    layer = "L2" if name.startswith("l2_") else "L1"
+    source_path = (
+        "docs/research/global_macro_trading/designs/h6_eda_only_feature_pool_layer2_chatgpt.md"
+        if layer == "L2"
+        else "docs/research/global_macro_trading/designs/h6_eda_only_feature_pool_layer1.md"
+    )
+    source_id = None
+    if name.startswith("ext_"):
+        source_id = name[len("ext_"):].split("_return_", 1)[0]
+    elif name.startswith("l2_interaction_"):
+        source_id = name.rsplit("_", 1)[-1]
+    if name.startswith("own_return_lag_"):
+        formula = "target log-return at lag k, using only closes before decision date"
+    elif name.startswith("own_cum_return_"):
+        formula = "sum of the last k target log-returns within one continuity segment"
+    elif name.startswith("own_abs_return_lag_"):
+        formula = "absolute target log-return at lag k"
+    elif name.startswith("own_squared_return_lag_"):
+        formula = "squared target log-return at lag k"
+    elif name.startswith("own_std_"):
+        formula = "sample standard deviation of trailing target log-returns"
+    elif name.startswith("own_mean_abs_"):
+        formula = "mean absolute value of trailing target log-returns"
+    elif name.startswith("own_mean_squared_"):
+        formula = "mean squared trailing target log-return"
+    elif name.startswith("own_std_ratio_"):
+        formula = "ratio of the named trailing sample standard deviations"
+    elif name == "own_weekend_return":
+        formula = "Friday-close to Sunday-close log-return, separate from daily returns"
+    elif name.startswith("ext_") and "_return_lag_" in name:
+        formula = "source return on the exact matched target interval at lag k"
+    elif name.startswith("ext_") and "_cum_return_" in name:
+        formula = "sum of source returns on exact matched target intervals over k target observations"
+    elif name == "l2_own_skew_252":
+        formula = "population third central moment / population standard deviation cubed over 252 own returns"
+    elif name == "l2_own_excess_kurtosis_252":
+        formula = "population fourth central moment / population variance squared minus 3 over 252 own returns"
+    elif name == "l2_downside_upside_ratio_63":
+        formula = "mean squared negative return / mean squared positive return over 63 own returns; missing if denominator is zero"
+    elif name.startswith("l2_lower_tail_frequency_63"):
+        formula = "share of last 63 returns below each return's own prior-252 q05 threshold"
+    elif name.startswith("l2_upper_tail_frequency_63"):
+        formula = "share of last 63 returns above each return's own prior-252 q95 threshold"
+    elif name.startswith("l2_interaction_"):
+        formula = "exact-interval external return multiplied by indicator that latest absolute own return exceeds prior-252 median absolute return"
+    else:
+        formula = "registered EDA-derived feature"
+    return {
+        "feature_id": f"{target_id}:{name}",
+        "instrument_id": target_id,
+        "feature_name": name,
+        "source_instrument_id": source_id,
+        "layer": layer,
+        "formula": formula,
+        "eda_source_path": source_path,
+        "pit_rule": "strictly prior to decision date; no forward-fill",
+        "continuity_rule": "rolling windows remain within one continuity segment; external windows require source and target continuity",
+        "provenance": "EDA_ONLY_REGISTERED",
+    }
+
+
 def build_feature_panel(
     series: dict[str, InstrumentSeries], decision_dates: np.ndarray
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -229,12 +291,7 @@ def build_feature_panel(
         target = series[target_id]
         feature_arrays = precompute_features(target_id, series)
         for name in sorted(feature_arrays):
-            registry.append({
-                "instrument_id": target_id,
-                "feature_name": name,
-                "layer": "L2" if name.startswith("l2_") else "L1",
-                "provenance": "EDA_ONLY_REGISTERED",
-            })
+            registry.append(_registry_entry(target_id, name))
         for decision in decision_dates:
             prior_idx = int(np.searchsorted(target.dates, decision, side="left") - 1)
             future_idx = int(np.searchsorted(target.dates, decision, side="left"))
