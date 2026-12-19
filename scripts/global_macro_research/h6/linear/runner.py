@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 from .data import (
@@ -20,15 +21,47 @@ def run_linear(
     output_dir: Path = DEFAULT_OUTPUT,
     report_path: Path = DEFAULT_REPORT,
 ) -> dict[str, Path]:
+    run_started = time.perf_counter()
+    stage_started = time.perf_counter()
+    print("[H6] Stage 1/5: loading source series from read-only SQLite...", flush=True)
     metadata, series = load_series(input_db)
     decision_dates = load_decision_dates(decision_panel_db, metadata)
-    panel, registry = build_feature_panel(series, decision_dates)
+    print(
+        f"[H6] Stage 1/5 complete in {time.perf_counter() - stage_started:.1f}s "
+        f"| {len(series)} series | {len(decision_dates)} decision dates.",
+        flush=True,
+    )
 
+    stage_started = time.perf_counter()
+    print("[H6] Stage 2/5: precomputing EDA feature panel...", flush=True)
+    panel, registry = build_feature_panel(series, decision_dates)
+    print(
+        f"[H6] Stage 2/5 complete in {time.perf_counter() - stage_started:.1f}s "
+        f"| {len(panel)} panel rows | {len(registry)} registered features.",
+        flush=True,
+    )
+
+    stage_started = time.perf_counter()
+    print("[H6] Stage 3/5: monthly walk-forward + Elastic Net tuning...", flush=True)
     predictions, folds, feature_audit = run_linear_walk_forward(panel, registry)
+    print(
+        f"[H6] Stage 3/5 complete in {time.perf_counter() - stage_started:.1f}s "
+        f"| {len(predictions)} prediction rows | {len(folds)} fold records.",
+        flush=True,
+    )
+
+    stage_started = time.perf_counter()
+    print("[H6] Stage 4/5: evaluating predictions and Matching comparison...", flush=True)
     metrics = evaluate_predictions(predictions)
     matching_path = output_dir.parent / "h6_baselines" / "matching_oos_predictions.csv"
     matching_comparison = compare_matching_direction(predictions, matching_path)
+    print(
+        f"[H6] Stage 4/5 complete in {time.perf_counter() - stage_started:.1f}s.",
+        flush=True,
+    )
 
+    stage_started = time.perf_counter()
+    print("[H6] Stage 5/5: writing CSV/JSON outputs and Markdown report...", flush=True)
     output_dir.mkdir(parents=True, exist_ok=True)
     paths = {
         "predictions": output_dir / "linear_oos_predictions.csv",
@@ -85,5 +118,10 @@ def run_linear(
     )
     build_report(
         report_path, run_metadata, metrics, matching_comparison, folds, feature_audit
+    )
+    print(
+        f"[H6] Stage 5/5 complete in {time.perf_counter() - stage_started:.1f}s. "
+        f"Total runtime { (time.perf_counter() - run_started) / 60:.1f}m.",
+        flush=True,
     )
     return paths
