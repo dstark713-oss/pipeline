@@ -445,13 +445,14 @@ def build_random_top5_benchmark(
 ) -> pd.DataFrame:
     """One reproducible random cross-sectional TOP-N draw per date/horizon.
 
-    Eligibility uses only the PIT feature vector, never future-label availability.
+    Eligibility uses only a target close available by the decision date, never features or future-label availability.
     Missing realized outcomes among selected names remain missing in the audit row.
     """
     rng = np.random.default_rng(seed)
     rows: list[dict] = []
-    feature_valid = np.isfinite(panel[list(FEATURE_COLUMNS)].to_numpy(dtype=float)).all(axis=1)
-    eligible_panel = panel.loc[feature_valid].copy()
+    # Random selection is independent of the matching feature set. Eligibility
+    # requires only a usable target close known at the decision date.
+    eligible_panel = panel.loc[panel["source_close_date"].notna()].copy()
     for horizon in HORIZONS:
         target_col = f"future_return_h{horizon}"
         for decision, group in eligible_panel.groupby("decision_date", sort=True):
