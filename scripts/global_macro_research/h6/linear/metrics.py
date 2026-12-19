@@ -137,10 +137,17 @@ def build_report(
         folds.groupby(["fold_status"], dropna=False).size().rename("folds").to_string()
         if not folds.empty else "No folds.",
         "",
+        "## Hyperparameter selection",
+        "",
+        folds.groupby(["target_type", "selected_config"], dropna=False).size().rename("folds").to_string()
+        if not folds.empty else "No fold selections.",
+        "",
         "## Feature coverage",
         "",
         f"- Feature audit rows: {len(feature_audit):,}.",
         f"- Retained feature audit rows: {int(feature_audit.retained.sum()) if not feature_audit.empty else 0:,}.",
+        feature_audit.groupby(["instrument_id", "retained"]).size().to_string()
+        if not feature_audit.empty else "No feature audit rows.",
         "",
         "## Interpretation boundary",
         "",
