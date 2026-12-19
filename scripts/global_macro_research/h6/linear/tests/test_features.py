@@ -7,7 +7,7 @@ import numpy as np
 from scripts.global_macro_research.h6.linear.data import InstrumentSeries, calculate_returns
 from scripts.global_macro_research.h6.linear.features import (
     _exact_interval_alignment, _future_labels_vectorized, _registry_entry,
-    _rolling, _sum, _tail_flags, _weekend_return,
+    _rolling, _sum, _tail_flags, _weekend_return, precompute_features,
 )
 
 
@@ -111,6 +111,23 @@ class FeaturePrimitiveTests(unittest.TestCase):
         entry = _registry_entry("SP500_INDEX", "ext_US10Y_cum_change_bps_5")
         self.assertEqual(entry["source_instrument_id"], "US10Y")
         self.assertIn("basis-point", entry["formula"])
+
+
+    def test_mean_absolute_to_rms_feature_matches_registered_formula(self):
+        dates = np.arange("2025-01-01", "2026-02-05", dtype="datetime64[D]")
+        n = len(dates)
+        returns = np.full(n, np.nan)
+        returns[1:] = np.where(np.arange(1, n) % 2, .01, -.02)
+        closes = np.exp(np.cumsum(np.nan_to_num(returns))) * 100.0
+        segments = np.zeros(n, dtype=int)
+        series = {
+            iid: InstrumentSeries(iid, dates, closes.copy(), segments.copy(), returns.copy())
+            for iid in ("CNYRUB_TOM", "BRENT_FUT_YAHOO", "RGBI")
+        }
+        features = precompute_features("CNYRUB_TOM", series)
+        window = returns[1:64]
+        expected = np.mean(np.abs(window)) / np.sqrt(np.mean(window ** 2))
+        self.assertAlmostEqual(features["l2_mean_abs_to_rms_63"][63], expected)
 
     def test_weekend_return_is_separate_friday_to_sunday(self):
         series = self._series(
