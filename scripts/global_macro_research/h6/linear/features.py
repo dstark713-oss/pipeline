@@ -152,6 +152,30 @@ def _weekend_return(series: InstrumentSeries) -> np.ndarray:
     return out
 
 
+def _exact_weekend_alignment(
+    target: InstrumentSeries, source: InstrumentSeries
+) -> np.ndarray:
+    """Align Friday-to-Sunday returns only on identical weekend intervals."""
+    source_weekend = _weekend_return(source)
+    source_lookup: dict[tuple[str, str], float] = {}
+    for j, day in enumerate(source.dates):
+        if not np.isfinite(source_weekend[j]):
+            continue
+        friday = str(pd.Timestamp(day) - pd.Timedelta(days=2))
+        source_lookup[(friday, str(day))] = float(source_weekend[j])
+
+    target_weekend = _weekend_return(target)
+    aligned = np.full(len(target.dates), np.nan, dtype=float)
+    for j, day in enumerate(target.dates):
+        if not np.isfinite(target_weekend[j]):
+            continue
+        friday = str(pd.Timestamp(day) - pd.Timedelta(days=2))
+        value = source_lookup.get((friday, str(day)))
+        if value is not None:
+            aligned[j] = value
+    return aligned
+
+
 def precompute_features(
     target_id: str, series: dict[str, InstrumentSeries]
 ) -> dict[str, np.ndarray]:
@@ -204,6 +228,10 @@ def precompute_features(
 
     if target_id in {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}:
         features["own_weekend_return"] = _weekend_return(target)
+        weekend_source = "ETHUSDT_SPOT" if target_id == "BTCUSDT_SPOT" else "BTCUSDT_SPOT"
+        features[f"ext_{weekend_source}_weekend_return"] = _exact_weekend_alignment(
+            target, series[weekend_source]
+        )
 
     for source_id in SOURCE_MAP[target_id]:
         aligned, aligned_segments = _exact_interval_alignment(target, series[source_id])
@@ -248,7 +276,9 @@ def _registry_entry(target_id: str, name: str) -> dict:
         else "docs/research/global_macro_trading/designs/h6_eda_only_feature_pool_layer1.md"
     )
     source_id = None
-    if name.startswith("ext_"):
+    if name.startswith("ext_") and name.endswith("_weekend_return"):
+        source_id = name[len("ext_"):-len("_weekend_return")]
+    elif name.startswith("ext_"):
         suffix = next(
             token for token in ("_cum_change_bps_", "_cum_return_", "_change_bps_", "_return_")
             if token in name
@@ -274,6 +304,8 @@ def _registry_entry(target_id: str, name: str) -> dict:
         formula = "ratio of the named trailing sample standard deviations"
     elif name == "own_weekend_return":
         formula = "Friday-close to Sunday-close log-return, separate from daily returns"
+    elif name.startswith("ext_") and name.endswith("_weekend_return"):
+        formula = "other crypto-asset Friday-to-Sunday log-return on the exact same weekend interval"
     elif name.startswith("ext_") and ("_return_lag_" in name or "_change_bps_lag_" in name):
         formula = "source log-return or basis-point yield change on the exact matched target interval at lag k"
     elif name.startswith("ext_") and ("_cum_return_" in name or "_cum_change_bps_" in name):
