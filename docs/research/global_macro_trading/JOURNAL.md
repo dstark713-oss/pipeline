@@ -2456,8 +2456,8 @@ The owner approved the complete Phase 2 design and authorized implementation dir
 - Exact interval matching for every cross-market source feature; no forward-fill or nearest-date substitution.
 - Fold-local feature availability: 80% per-feature coverage, then at least 80% complete-case row retention. No imputation and no iterative rescue by dropping further features.
 - Train-only median/IQR scaling with the registered fallback.
-- Five fixed Elastic Net configurations; three purged chronological inner validation splits; mean log loss for selection. If three valid splits cannot be formed, use the central anchor configuration.
-- Train-fold class-frequency climatology added as a diagnostic baseline.
+- Five fixed Elastic Net configurations; three purged chronological inner validation splits; mean log loss for selection with a one-standard-error preference for central anchor B. If three valid splits cannot be formed, use B.
+- Quintile cutoffs and train-fold class-frequency climatology are calculated from all eligible training labels before feature filtering; the model itself is fitted on complete-case rows.
 - Phase 1 Matching comparison is restricted to binary direction on exact shared ticker/horizon/date rows. Quintile comparison is not made because Phase 1 and Phase 2 estimate quintile cutoffs on different feature-eligible training samples.
 
 **Implementation modules**
@@ -2472,6 +2472,6 @@ The owner approved the complete Phase 2 design and authorized implementation dir
 
 Machine-readable outputs are configured under `data/gm_dataset/h6_linear/`; the local human-readable execution report is configured under `docs/research/global_macro_trading/reports/h6_phase2_linear_report.md`. Generated CSV/JSON outputs are not committed.
 
-The implementation uses NumPy precomputation before the fold/model loops and keeps feature engineering, availability, model fitting, walk-forward logic and evaluation in separate modules. Treasury marker changes are represented as basis-point changes rather than price log returns. Duplicate one-observation cumulative-return features are excluded where they exactly duplicate lag-1 features.
+The implementation uses NumPy precomputation and vectorized PIT panel/forward-label assembly before the fold/model loops; rolling tail thresholds are also vectorized. Feature engineering, availability, model fitting, walk-forward logic and evaluation remain in separate modules. Treasury marker changes are represented as basis-point changes rather than price log returns. Duplicate one-observation cumulative-return features are excluded where they exactly duplicate lag-1 features.
 
 **Evidence status:** implementation and synthetic test code are committed. The assistant did not run the test suite, local SQLite pipeline or OOS experiment. User-run tests and experiment remain pending. Phase 2 is not closed; Phase 3 remains locked until the outputs are reviewed.
