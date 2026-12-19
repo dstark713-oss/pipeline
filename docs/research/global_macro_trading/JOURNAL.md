@@ -2311,3 +2311,37 @@ The Qwen audit also identified repeated per-origin pandas/index work. Implemente
 - Added regression coverage for the pre-resolved-origin path and cached target lookup path.
 
 These are lookup/serialization changes only; no forecast values, target labels, model parameters, fold membership or statistical criteria are changed. Parent fit timing is now separately visible, so the proposed fit/worker pipelining and analytic Student-t gradient remain deferred until measured evidence justifies them.
+
+
+## 2026-12-19 — C4.4 OOS reviewed; five-model disposition and H6 handoff
+
+The user pushed the completed C4.4 OOS report. The assistant reviewed the committed report; it did not reproduce the run locally and did not execute repository tests.
+
+**Observed execution record in the report**
+- 577,690 forecast rows; 444 monthly expanding folds.
+- Data Gate PASS; 4,440/4,440 instrument-fold tasks completed.
+- 40,960 randomized Sobol paths per origin, 20 scrambled replicates × 2,048 paths.
+- Fixed families: 120 paired VaR comparisons and 60 challenger calibration checks.
+- The report also contains negative values in the `Precision fail` count. Treat this as a reporting/diagnostic defect; do not interpret those counts. No rerun is authorized merely to repair the diagnostic.
+
+**Formal protocol outcome**
+- Challenger verdict counts: 0 SURVIVED, 0 KILLED, 60 INSUFFICIENT.
+- The formal survival rule requires beating both EWMA-Gaussian and Gaussian GARCH with adequate support and inferential evidence. Some challenger-vs-EWMA rows pass the support gate, but comparisons against Gaussian GARCH frequently fail the coverage/support gate; therefore no challenger satisfies the complete two-baseline criterion.
+- Calibration Holm p-values do not establish systematic VaR underestimation. This is not proof of correct calibration. EWMA-Gaussian was not part of the 60 challenger calibration checks.
+- In model metrics, `Coverage` is forecast availability, not VaR coverage. Tail calibration is represented separately by breach rates and their intervals.
+
+**Owner-accepted architectural disposition (separate from machine verdicts)**
+- **EWMA-Gaussian — SURVIVED:** retain as the primary marginal VaR reference/candidate. Near-100% availability and competitive scores support its operational usefulness. Its own calibration was not formally tested in the registered calibration family; universal 5% calibration is unproven.
+- **POT-GPD — SURVIVED as specialist research candidate:** retain the EVT tail representation and finite ES output where valid. Do not claim it improves VaR over EWMA. The correct matched-origin comparisons show mostly negative POT relative improvement against EWMA; positive cells are not Holm-significant. It is not promoted to Selector.
+- **Gaussian GARCH(1,1) — KILLED:** the current pooled specification has material partial availability and no convincing incremental value for this task.
+- **Pooled Student-t GARCH(1,1) — KILLED:** partial availability and weak matched VaR performance do not justify retaining the current specification.
+- **Quantile Regression — KILLED as the current universal specification:** no consistent incremental value over EWMA across the universe; reasonable breach rates in some cells do not establish comparative superiority. This does not kill the model class.
+- No C4 model is promoted to Selector. This disposition is an architectural recommendation, not a replacement for the formal report.
+
+**Stage 3 handoff**
+- C4.4 is complete; no rerun or additional test campaign is authorized by default.
+- C5 remains deferred without a scientific KILLED verdict.
+- H6 is next for concept/design only: a common state representation across instruments while preserving instrument-specific conditional responses. No H6 design is frozen and no implementation is authorized.
+- C9 follows H6 and remains technically unfrozen.
+
+**Research Agent correction:** raw model-level Pinball means over each model's available forecasts are not a fair paired comparison when forecast coverage differs. Use matched-origin paired comparisons for incremental VaR claims. Earlier claims that POT was better than EWMA in a fixed count of cells based on unmatched means are withdrawn; the matched comparison is authoritative for that question.
