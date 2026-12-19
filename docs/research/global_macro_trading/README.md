@@ -2,18 +2,15 @@
 
 Это активная количественная исследовательская программа репозитория: построение Global Macro Tool для поиска и оценки возможностей на глобальных рынках и между классами активов.
 
-## Текущий статус — 2026-12-17
+## Текущий статус — 2026-12-19
 
-- **Stage 0 / data foundation:** закрыт.
-- **Stage 4 EDA:** закрыта.
-- **Stage 1:** закрыт по проверенным гипотезам. **SURVIVED (4):** H3-A Logistic Regression; H3-B EWMA(0.94); H1 pooled inter-class RS20/H20; H1 rates_fx RS20/H20. Остальные проверенные Stage 1 гипотезы — **KILLED**.
-- **Stage 2 / Batch 1:** обе ветви KILLED: P1.1 US rates → NASDAQ/S&P500/BTC; P1.2 cross-market volatility transmission.
-- **Stage 2 / Batch 2:** все три confirmatory H5 отношения KILLED: P2.1 → IMOEX; P2.1 → CNYRUB_TOM; P2.2 → IMOEX.
-- **Stage 2 / Batch 3:** все три P3 отношения KILLED: NASDAQ→S&P500; BTC→S&P500; ETH→BTC. Отчёт user-run и reviewed.
-- **Stage 2 / Batch 4 / P4:** **KILLED** по пользовательскому OOS запуску. H5 OOS N=2644; relative MSE reduction=-0.5851%; MDE 1% FAIL; paired block-bootstrap one-sided p=0.8435. H20 +0.6963% — secondary и не спасает H5. [P4 results](reports/stage2_batch4_p4_results.md).
-- **Stage 2 / Batch 5 / P5:** **CLOSED**. 1 SURVIVED (NASDAQ100/S&P500), 5 KILLED, 1 INSUFFICIENT. Diagnostic audit PASS; temporal stability weakens in later slices. The survivor is a historical dependence finding only, not a directional forecast or automatic Selector input. [P5 results](reports/stage2_p5_results.md), [diagnostics](reports/stage2_p5_diagnostics.md).
-- Selector и Sizing & Portfolio не реализуются на основании отдельных выживших гипотез без отдельного интеграционного этапа.
-- **Актуальная очередь Stage 3:** **C4 Marginal Tail Risk → H6 → C9**. C4 охватывает все 10 инструментов, H5/H20, conditional left VaR 5% (primary) и ES (secondary); own-asset history only. Модельные спецификации FROZEN / OWNER APPROVED: EWMA-Gaussian, Gaussian GARCH, pooled Student-t GARCH с общим nu>2, per-asset/horizon Quantile Regression с тремя фиксированными own-history features, per-asset/horizon POT-GPD с train-only threshold 90%. C4.0 Data Gate PASS; C4.1/C4.2/C4.3 implementation stages accepted after user-reported focused tests PASS. C4.4 OOS protocol frozen and owner-approved: 120 paired comparisons, 1% practical-effect threshold, 40-calendar-day paired moving-block bootstrap (9,999, seed 29), Holm FWER 5%, fixed 500,000 GARCH paths per origin (20 × 25,000), and explicit calibration/coverage/tail-support gates. C4.4 runner/scoring/bootstrap/calibration/support gates are committed. Next step is user-run focused tests and deterministic readiness PASS; no OOS run is yet authorized. C5 отложена без научного вердикта: joint-tail дизайн и вычисления не утверждены. [C4 design](designs/stage3_c4_marginal_tail_risk_design.md), [Stage 3 priority decision](reports/stage3_priority_decision_2026-12-15.md). H2 закрыта; C7 снята с активного приоритета без научного вердикта. Selector и Sizing входят в Stage 4 Tool assembly.
+- **Stage 0 / data foundation, Stage 4 EDA:** закрыты.
+- **Stage 1:** закрыт; четыре survivors: H3-A volatility-state classification, H3-B EWMA(0.94), H1 pooled inter-class RS20/H20, H1 rates_fx RS20/H20 (RGBI vs CNY/RUB).
+- **Stage 2:** Batches 1–4 KILLED; P5 закрыт с одним историческим survivor (NASDAQ100/S&P500 correlation persistence), пятью KILLED и одним INSUFFICIENT. P5 survivor не является alpha или автоматическим Selector input.
+- **C4.4:** OOS run завершён и reviewed. 577,690 forecast rows, 444 monthly folds, Data Gate PASS, 4,440/4,440 tasks, 40,960 Sobol paths/origin (20 × 2,048). Формальный протокол: 0 challenger SURVIVED, 0 KILLED, 60 INSUFFICIENT; детали и все пять модельных метрик — [C4.4 OOS report](reports/stage3_c4_4_oos_report.md).
+- **Независимое архитектурное решение по пяти моделям:** EWMA-Gaussian SURVIVED как основной VaR reference; POT-GPD SURVIVED только как специализированный исследовательский кандидат, без доказанной incremental VaR superiority над EWMA; Gaussian GARCH, Student-t GARCH и текущая QR-спецификация KILLED. Ни одна модель не продвинута в Selector. Подробное различие формального протокола и архитектурного решения — [Research Agent state](../../../llm_memory/research_agent/CURRENT_STATE.md).
+- **Следующий этап:** H6 concept/design proposal — единое пространство состояний для инструментов при сохранении инструмент-специфичных реакций. H6 не frozen и не authorized for implementation. C5 deferred without scientific verdict; C9 follows H6 and remains technically unfrozen.
+- Длинные/дорогие OOS-прогоны и повтор C4.4 не предлагаются без отдельного явного разрешения владельца.
 
 ## Каноническая навигация
 
