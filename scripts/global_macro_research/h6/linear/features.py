@@ -281,39 +281,92 @@ def _registry_entry(target_id: str, name: str) -> dict:
     }
 
 
+def _future_labels_vectorized(
+    series: InstrumentSeries, prior_indices: np.ndarray,
+    future_indices: np.ndarray, horizon: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Vectorized equivalent of the Phase 1 future-label convention."""
+    n_rows = len(prior_indices)
+    n_series = len(series.dates)
+    values = np.full(n_rows, np.nan, dtype=float)
+    end_dates = np.full(n_rows, np.datetime64("NaT"), dtype="datetime64[D]")
+    statuses = np.full(n_rows, "NO_FUTURE_HORIZON", dtype=object)
+    no_anchor = prior_indices < 0
+    statuses[no_anchor] = "NO_ANCHOR_CLOSE"
+
+    end_indices = future_indices + horizon - 1
+    in_bounds = (~no_anchor) & (future_indices < n_series) & (end_indices < n_series)
+    rows = np.flatnonzero(in_bounds)
+    if len(rows):
+        ends = end_indices[rows]
+        end_dates[rows] = series.dates[ends]
+        index_matrix = future_indices[rows, None] + np.arange(horizon)[None, :]
+        return_matrix = series.returns[index_matrix]
+        finite = np.isfinite(return_matrix).all(axis=1)
+        statuses[rows[~finite]] = "CONTINUITY_BREAK_OR_INVALID_RETURN"
+        finite_rows = rows[finite]
+        if len(finite_rows):
+            finite_ends = end_indices[finite_rows]
+            anchor_segments = series.segments[prior_indices[finite_rows]]
+            end_segments = series.segments[finite_ends]
+            continuous = anchor_segments == end_segments
+            valid_rows = finite_rows[continuous]
+            broken_rows = finite_rows[~continuous]
+            statuses[broken_rows] = "CONTINUITY_BREAK"
+            if len(valid_rows):
+                values[valid_rows] = np.sum(
+                    series.returns[
+                        future_indices[valid_rows, None] + np.arange(horizon)[None, :]
+                    ],
+                    axis=1,
+                )
+                statuses[valid_rows] = "OK"
+    return values, end_dates, statuses
+
+
 def build_feature_panel(
     series: dict[str, InstrumentSeries], decision_dates: np.ndarray
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Precompute each target's features once, then assemble the PIT decision panel."""
-    rows: list[dict] = []
+    """Precompute features once and assemble each ticker panel with vectorized indexing."""
+    frames: list[pd.DataFrame] = []
     registry: list[dict] = []
+    decision_dates = np.asarray(decision_dates, dtype="datetime64[D]")
+
     for target_id in TARGET_IDS:
         target = series[target_id]
         feature_arrays = precompute_features(target_id, series)
         for name in sorted(feature_arrays):
             registry.append(_registry_entry(target_id, name))
-        for decision in decision_dates:
-            prior_idx = int(np.searchsorted(target.dates, decision, side="left") - 1)
-            future_idx = int(np.searchsorted(target.dates, decision, side="left"))
-            row = {
-                "instrument_id": target_id,
-                "decision_date": pd.Timestamp(decision),
-                "source_close_date": (
-                    pd.Timestamp(target.dates[prior_idx]) if prior_idx >= 0 else pd.NaT
-                ),
-                "feature_status": "OK" if prior_idx >= 1 else "INSUFFICIENT_HISTORY",
-            }
-            for name, values in feature_arrays.items():
-                row[name] = float(values[prior_idx]) if prior_idx >= 0 else np.nan
-            for horizon in HORIZONS:
-                value, end_date, status = future_label(
-                    target, future_idx, prior_idx, horizon
-                ) if prior_idx >= 0 else (np.nan, pd.NaT, "NO_ANCHOR_CLOSE")
-                row[f"future_return_h{horizon}"] = value
-                row[f"target_end_close_date_h{horizon}"] = end_date
-                row[f"target_status_h{horizon}"] = status
-            rows.append(row)
-    panel = pd.DataFrame(rows)
+
+        prior_indices = np.searchsorted(target.dates, decision_dates, side="left") - 1
+        future_indices = np.searchsorted(target.dates, decision_dates, side="left")
+        safe_prior = np.maximum(prior_indices, 0)
+        data: dict[str, object] = {
+            "instrument_id": np.full(len(decision_dates), target_id, dtype=object),
+            "decision_date": decision_dates,
+            "source_close_date": np.where(
+                prior_indices >= 0, target.dates[safe_prior], np.datetime64("NaT")
+            ),
+            "feature_status": np.where(
+                prior_indices >= 1, "OK", "INSUFFICIENT_HISTORY"
+            ),
+        }
+        for name, values in feature_arrays.items():
+            feature_values = np.full(len(decision_dates), np.nan, dtype=float)
+            valid_anchor = prior_indices >= 0
+            feature_values[valid_anchor] = values[prior_indices[valid_anchor]]
+            data[name] = feature_values
+
+        for horizon in HORIZONS:
+            labels, end_dates, statuses = _future_labels_vectorized(
+                target, prior_indices, future_indices, horizon
+            )
+            data[f"future_return_h{horizon}"] = labels
+            data[f"target_end_close_date_h{horizon}"] = end_dates
+            data[f"target_status_h{horizon}"] = statuses
+        frames.append(pd.DataFrame(data))
+
+    panel = pd.concat(frames, ignore_index=True, sort=False)
     for col in ("decision_date", "source_close_date", "target_end_close_date_h5", "target_end_close_date_h20"):
         panel[col] = pd.to_datetime(panel[col])
     return panel, pd.DataFrame(registry)
