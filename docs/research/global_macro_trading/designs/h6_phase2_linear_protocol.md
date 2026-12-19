@@ -22,7 +22,7 @@ Only the approved EDA-derived L1/L2 registers are admissible. No Stage 5+, later
 All windows are counts of the instrument's own usable observations and never cross a continuity segment.
 
 - Return lags: 1, 2, 3, 5, 10, 20, 40, 60, 120, 240.
-- Cumulative returns over the same windows.
+- Cumulative returns over windows 2, 3, 5, 10, 20, 40, 60, 120 and 240. The one-observation cumulative return is omitted because it duplicates return lag 1 exactly.
 - Absolute-return lags: 1, 2, 3, 5, 10, 20.
 - Squared-return lags: 1, 2, 3, 5, 10, 20.
 - Rolling sample standard deviation, mean absolute return and mean squared return over 63, 126 and 252 observations.
@@ -31,7 +31,7 @@ All windows are counts of the instrument's own usable observations and never cro
 
 ### L1 cross-market features
 
-Use only the source allowlist recorded in `h6_eda_only_feature_pool_layer1.md`. For each approved target/source pair, construct source return lags and cumulative returns over 1, 2, 3, 5, 10 and 20 target intervals. A source return is usable only when its start and end close dates exactly equal the corresponding target interval. No forward-fill, nearest-date match, synthetic interval or calendar-date-only join. The source return must itself be valid inside one source continuity segment.
+Use only the source allowlist recorded in `h6_eda_only_feature_pool_layer1.md`. For each approved target/source pair, construct source return lags and cumulative returns over 1, 2, 3, 5, 10 and 20 target intervals; omit cumulative window 1 because it duplicates lag 1 exactly. A source return is usable only when its start and end close dates exactly equal the corresponding target interval. No forward-fill, nearest-date match, synthetic interval or calendar-date-only join. The source return must itself be valid inside one source continuity segment.
 
 ### L2 features
 
@@ -41,7 +41,7 @@ Use only the source allowlist recorded in `h6_eda_only_feature_pool_layer1.md`. 
 - Lower/upper tail frequency over 63 own returns. For each historical return r_j, its q05/q95 thresholds are calculated from the immediately preceding 252 own returns only; the 63-return frequency counts r_j below its own prior q05 or above its own prior q95. A historical observation without a complete prior 252-window is not eligible for the frequency.
 - One conditional interaction per target, using the fixed Phase 1 EDA-approved external source: exact-interval external return multiplied by I(|latest own return| exceeds the median absolute own return over the preceding 252 observations, excluding the latest return). Missing unless all components are available.
 
-No rolling Pearson/Spearman, full-sample thresholds, metadata-age features, or features from the rejected/unconfirmed EDA candidates.
+US5Y/US10Y marker changes are represented as basis-point changes, not log returns. No rolling Pearson/Spearman, full-sample thresholds, metadata-age features, or features from the rejected/unconfirmed EDA candidates.
 
 ## 3. Point-in-time construction and computational design
 
