@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import warnings
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -71,18 +72,15 @@ def _new_model(params: dict) -> LogisticRegression:
     )
 
 
-def fit_predict(
-    x_train: np.ndarray,
+def _fit_predict_scaled(
+    xtr: np.ndarray,
     y_train: np.ndarray,
-    x_test: np.ndarray,
+    xte: np.ndarray,
     params: dict,
     n_classes: int,
 ) -> tuple[np.ndarray, int]:
     if len(np.unique(y_train)) < 2:
         raise ValueError("TRAINING_HAS_FEWER_THAN_TWO_CLASSES")
-    scaler = fit_robust_scaler(x_train)
-    xtr = transform(x_train, scaler)
-    xte = transform(x_test, scaler)
     model = _new_model(params)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", ConvergenceWarning)
@@ -95,8 +93,26 @@ def fit_predict(
     for col, class_id in enumerate(model.classes_):
         aligned[:, int(class_id)] = raw[:, col]
     row_sum = aligned.sum(axis=1, keepdims=True)
-    aligned = np.divide(aligned, row_sum, out=np.full_like(aligned, 1.0 / n_classes), where=row_sum > 0)
+    aligned = np.divide(
+        aligned, row_sum,
+        out=np.full_like(aligned, 1.0 / n_classes),
+        where=row_sum > 0,
+    )
     return aligned, convergence_count
+
+
+def fit_predict(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    x_test: np.ndarray,
+    params: dict,
+    n_classes: int,
+) -> tuple[np.ndarray, int]:
+    scaler = fit_robust_scaler(x_train)
+    return _fit_predict_scaled(
+        transform(x_train, scaler), y_train, transform(x_test, scaler),
+        params, n_classes,
+    )
 
 
 def _inner_splits(train: pd.DataFrame, horizon: int) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -135,6 +151,7 @@ def select_hyperparameters(
     feature_columns: list[str],
     horizon: int,
     target_type: str,
+    progress_callback: Callable[[int, int, str], None] | None = None,
 ) -> tuple[dict, dict]:
     """Three purged chronological validation splits; no OOS rows are accessed."""
     splits = _inner_splits(train, horizon)
@@ -186,15 +203,24 @@ def select_hyperparameters(
         y_val_raw = inner_val[target_col].to_numpy(dtype=float)
         y_train, _ = make_labels(y_train_raw, target_type, inner_cutoffs)
         y_val, _ = make_labels(y_val_raw, target_type, inner_cutoffs)
+        raw_x_train = inner_train.loc[:, retained].to_numpy(dtype=float)
+        # Scaling is independent of Elastic Net hyperparameters. Fit it once per
+        # inner split, not once for each of the five configurations.
+        scaler = fit_robust_scaler(raw_x_train)
         prepared.append((
-            inner_train.loc[:, retained].to_numpy(dtype=float),
-            y_train, val_x, y_val, len(np.unique(y_train))
+            transform(raw_x_train, scaler),
+            y_train,
+            transform(val_x, scaler),
+            y_val,
+            len(np.unique(y_train)),
         ))
 
     n_classes = 2 if target_type == "binary" else 5
     scores = []
     split_losses_by_config = []
     warning_totals = []
+    total_fits = len(PARAMETER_GRID) * len(prepared)
+    completed_fits = 0
     for params in PARAMETER_GRID:
         losses = []
         warnings_total = 0
@@ -204,13 +230,18 @@ def select_hyperparameters(
                 valid = False
                 break
             try:
-                probs, warning_count = fit_predict(xtr, ytr, xval, params, n_classes)
+                probs, warning_count = _fit_predict_scaled(
+                    xtr, ytr, xval, params, n_classes
+                )
                 warnings_total += warning_count
             except (ValueError, FloatingPointError):
                 valid = False
                 break
             p = np.clip(probs[np.arange(len(yval)), yval], 1e-12, 1.0)
             losses.append(float(-np.mean(np.log(p))))
+            completed_fits += 1
+            if progress_callback is not None:
+                progress_callback(completed_fits, total_fits, params["config_id"])
         scores.append(float(np.mean(losses)) if valid and len(losses) == 3 else np.inf)
         split_losses_by_config.append(losses if valid and len(losses) == 3 else [])
         warning_totals.append(warnings_total)
