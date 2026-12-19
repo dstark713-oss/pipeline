@@ -374,10 +374,16 @@ def run_matching_walk_forward(
 
     result = pd.DataFrame(predictions)
     if result.empty:
-        raise RuntimeError(
-            "No matching OOS forecasts were produced. Check feature availability, "
-            "exact-interval coverage, and training history."
-        )
+        # Preserve diagnostics even when strict feature coverage or history leaves
+        # no inferentially usable OOS origins.
+        return pd.DataFrame(columns=[
+            "instrument_id", "horizon", "decision_date", "source_close_date",
+            "target_end_close_date", "actual_return", "actual_direction",
+            "actual_quintile", "predicted_median_return", "predicted_p_up",
+            "predicted_p_non_positive", "predicted_quintile", "neighbor_count",
+            "mean_neighbor_distance", "train_n", "train_max_target_end_date",
+            "fold_month", *[f"p_quintile_{q}" for q in range(5)],
+        ])
     for column in (
         "decision_date", "source_close_date", "target_end_close_date",
         "train_max_target_end_date",
@@ -392,6 +398,13 @@ def run_matching_walk_forward(
 
 def evaluate_matching(predictions: pd.DataFrame) -> pd.DataFrame:
     """Descriptive OOS metrics; no significance tests or model-survival claims."""
+    if predictions.empty:
+        return pd.DataFrame(columns=[
+            "instrument_id", "horizon", "n_oos", "median_return_mae",
+            "median_return_rmse", "direction_brier",
+            "direction_accuracy_at_0_5", "quintile_log_loss",
+            "quintile_accuracy", "mean_neighbor_distance", "mean_train_n",
+        ])
     rows: list[dict] = []
     for (ticker, horizon), group in predictions.groupby(
         ["instrument_id", "horizon"], sort=True
