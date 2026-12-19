@@ -41,7 +41,7 @@ Use only the source allowlist recorded in `h6_eda_only_feature_pool_layer1.md`. 
 - Downside/upside semivariance ratio over 63 own returns: mean(min(r,0)^2) / mean(max(r,0)^2). Missing if the upside denominator is zero or non-finite.
 - Mean-absolute-to-RMS ratio over the same 63 own returns: mean(|r|) / sqrt(mean(r^2)). Missing if RMS is zero or non-finite.
 - Lower/upper tail frequency over 63 own returns. For each historical return r_j, its q05/q95 thresholds are calculated from the immediately preceding 252 own returns only; the 63-return frequency counts r_j below its own prior q05 or above its own prior q95. A historical observation without a complete prior 252-window is not eligible for the frequency.
-- One conditional interaction per target, using the fixed Phase 1 EDA-approved external source: exact-interval external return multiplied by I(|latest own return| exceeds the median absolute own return over the preceding 252 observations, excluding the latest return). Missing unless all components are available.
+- One conditional interaction per target, using the fixed Phase 1 EDA-approved external source: exact-interval external return multiplied by I(|latest own return| exceeds the q75 threshold of absolute own returns estimated from the eligible training rows only). The threshold is refitted separately inside each inner split and each outer fold, then applied unchanged to that fold's training and validation/OOS rows. No validation/OOS observation enters its threshold. Missing unless all components are available.
 
 US5Y/US10Y marker changes are represented as basis-point changes, not log returns. No rolling Pearson/Spearman, full-sample thresholds, metadata-age features, or features from the rejected/unconfirmed EDA candidates.
 
