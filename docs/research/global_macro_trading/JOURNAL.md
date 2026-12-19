@@ -2388,7 +2388,7 @@ The user ran the Phase 1 baseline script locally and pasted its generated report
 
 **Descriptive metric envelope**
 - Direction accuracy ranges from 45.19% (ETH H20) to 60.39% (S&P 500 H20); the strongest values are concentrated in NASDAQ100 and S&P 500 H20 (60.27% and 60.39%).
-- Direction Brier ranges from 0.2408 (S&P 500 H20) to 0.2830 (ETH H20). A constant 0.5 probability has Brier 0.25, so the two US-index H20 rows are modestly better than that simple reference; many other rows are at or worse than it. This is not a comparison against a train-fold climatology.
+- Direction Brier ranges from 0.2408 (S&P 500 H20) to 0.2830 (ETH H20). A constant 0.5 probability has Brier 0.25. S&P 500 H20 (0.2408) and NASDAQ100 H20 (0.2447) are modestly better than that simple reference; S&P 500 H5 (0.2499) is only marginally below it, while many other rows are at or worse than 0.25. This is not a comparison against a train-fold climatology.
 - Quintile accuracy ranges from 19.39% (ETH H20) to 31.06% (RGBI H5); quintile log loss ranges from 1.5819 to 2.0502. The uniform five-class log-loss reference is approximately 1.609, but train-fold quantile ties can make realized class frequencies non-uniform.
 - Return MAE/RMSE are scale-dependent and should not be ranked across instruments.
 
