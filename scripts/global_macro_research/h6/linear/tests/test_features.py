@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from scripts.global_macro_research.h6.linear.data import InstrumentSeries
+from scripts.global_macro_research.h6.linear.data import InstrumentSeries, calculate_returns
 from scripts.global_macro_research.h6.linear.features import (
     _exact_interval_alignment, _rolling, _sum, _tail_flags, _weekend_return,
 )
@@ -19,6 +19,23 @@ class FeaturePrimitiveTests(unittest.TestCase):
             np.asarray(segments or [0]*n, dtype=int),
             np.asarray(returns or [np.nan] + [0.01]*(n-1), dtype=float),
         )
+
+
+    def test_treasury_yield_changes_are_converted_to_basis_points(self):
+        changes = calculate_returns(
+            "US10Y",
+            np.asarray([4.10, 4.11, 4.09]),
+            np.asarray([0, 0, 0]),
+        )
+        np.testing.assert_allclose(changes[1:], [1.0, -2.0])
+
+    def test_price_series_keep_log_return_convention(self):
+        changes = calculate_returns(
+            "SP500_INDEX",
+            np.asarray([100.0, 101.0]),
+            np.asarray([0, 0]),
+        )
+        self.assertAlmostEqual(changes[1], np.log(1.01))
 
     def test_rolling_sum_is_rowwise_and_segment_safe(self):
         values = np.asarray([np.nan, 1., 2., 3., 4.])
