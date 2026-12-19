@@ -7,6 +7,7 @@ import pandas as pd
 
 from .availability import select_fold_features
 from .data import HORIZONS, TARGET_IDS
+from .features import materialize_fold_interactions
 from .model import (
     climatology_probabilities,
     fit_predict,
@@ -57,7 +58,10 @@ def run_linear_walk_forward(
                     folds.append({**fold_base, "fold_status": "INSUFFICIENT_TRAIN_HISTORY"})
                     continue
 
-                availability = select_fold_features(train, candidate_features)
+                train_model, test_model, interaction_thresholds = materialize_fold_interactions(
+                    train, test, candidate_features
+                )
+                availability = select_fold_features(train_model, candidate_features)
                 for name, coverage in availability.feature_coverage.items():
                     feature_audit.append({
                         **fold_base, "feature_name": name,
@@ -72,14 +76,14 @@ def run_linear_walk_forward(
                     })
                     continue
 
-                train_complete = train.loc[availability.train_mask].copy()
+                train_complete = train_model.loc[availability.train_mask].copy()
                 retained = list(availability.retained_features)
                 x_train = train_complete.loc[:, retained].to_numpy(dtype=float)
                 y_return = train_complete[target_col].to_numpy(dtype=float)
                 y_return_all = train[target_col].to_numpy(dtype=float)
-                test_x_all = test.loc[:, retained].to_numpy(dtype=float)
+                test_x_all = test_model.loc[:, retained].to_numpy(dtype=float)
                 test_complete_mask = np.isfinite(test_x_all).all(axis=1)
-                test_complete = test.loc[test_complete_mask].copy()
+                test_complete = test_model.loc[test_complete_mask].copy()
                 x_test = test_x_all[test_complete_mask]
                 if test_complete.empty:
                     folds.append({
@@ -141,6 +145,7 @@ def run_linear_walk_forward(
                             "selected_config": params["config_id"],
                             "selected_C": float(params["C"]),
                             "selected_l1_ratio": float(params["l1_ratio"]),
+                            "interaction_thresholds": json.dumps(interaction_thresholds, sort_keys=True),
                             "inner_tuning_status": tuning["tuning_status"],
                             "inner_splits": int(tuning["inner_splits"]),
                             "inner_log_loss": float(tuning["inner_log_loss"]),
@@ -175,6 +180,7 @@ def run_linear_walk_forward(
                         "selected_config": params["config_id"],
                         "selected_C": params["C"],
                         "selected_l1_ratio": params["l1_ratio"],
+                        "interaction_thresholds": json.dumps(interaction_thresholds, sort_keys=True),
                         "tuning_status": tuning["tuning_status"],
                         "inner_log_loss": tuning["inner_log_loss"],
                         "inner_standard_error_best": tuning.get("inner_standard_error_best", np.nan),
