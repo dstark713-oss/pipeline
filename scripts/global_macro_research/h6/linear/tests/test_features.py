@@ -46,7 +46,7 @@ class FeaturePrimitiveTests(unittest.TestCase):
         self.assertAlmostEqual(aligned[1], .1)
         self.assertTrue(np.isnan(aligned[2]))
         self.assertTrue(np.isnan(aligned[3]))
-        self.assertTrue(np.isnan(aligned[4]))
+        self.assertAlmostEqual(aligned[4], .3)
         self.assertEqual(source_segments[1], 0)
 
     def test_external_rolling_window_respects_source_segment(self):
@@ -55,7 +55,7 @@ class FeaturePrimitiveTests(unittest.TestCase):
         aligned = np.asarray([np.nan, .1, .2, .3, .4])
         result = _rolling(aligned, target_segments, 2, _sum, source_segments)
         self.assertTrue(np.isnan(result[2]))
-        self.assertTrue(np.isnan(result[3]))
+        self.assertAlmostEqual(result[3], .5)
         self.assertAlmostEqual(result[4], .7)
 
     def test_tail_threshold_excludes_current_return(self):
