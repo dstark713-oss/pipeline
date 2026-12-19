@@ -2405,3 +2405,41 @@ The user's preceding local test run reported 8 PASS / 1 FAIL (9 total), caused b
 
 **Next gate**
 Review the corrected unit-test result and the local `random_top5_benchmark.csv` / `feature_availability.csv` outputs. Do not relax exact-interval matching, change feature eligibility, or begin Phase 2 before the Phase 1 gate is closed.
+
+### 2026-12-20 — H6 Phase 1 closed: Matching baseline and Random TOP-5 execution
+
+The user reran the local unit suite after commit `e67a627`: **10/10 tests PASS**. This confirms the corrected test expectations and the Phase 1 baseline primitive test gate. The production Matching implementation was not changed by that test correction. No repeat of the main OOS experiment was required or performed.
+
+**Execution record (user-reported)**
+- Feature/label panel: 111,390 rows.
+- Matching OOS forecasts: 85,327 across 10 instruments × H5/H20.
+- Random TOP-5: 11,520 date/horizon draws.
+- Matching protocol: four fixed coordinates, k=50, train-only median/IQR scaling, monthly expanding folds and target-end purge.
+- Machine-readable outputs remain local in `data/gm_dataset/h6_baselines/`; they are not copied into docs or committed.
+
+**Matching descriptive results by ticker**
+- S&P 500: direction accuracy 55.26% / 60.39% (H5/H20); Brier 0.24994 / 0.24081; quintile accuracy 26.15% / 25.06%.
+- NASDAQ 100: direction accuracy 54.75% / 60.27%; Brier 0.25099 / 0.24467; quintile accuracy 26.40% / 24.97%.
+- RGBI: direction accuracy 54.97% / 56.27%; Brier 0.25077 / 0.25018; quintile accuracy 31.06% / 28.71%.
+- IMOEX: direction accuracy 53.77% / 53.81%; Brier 0.25259 / 0.25927; quintile accuracy 27.41% / 26.95%.
+- CNY/RUB: direction accuracy 52.01% / 51.03%; Brier 0.25670 / 0.25981; quintile accuracy 26.26% / 26.91%.
+- Brent: direction accuracy 51.92% / 52.68%; Brier 0.25728 / 0.26600; quintile accuracy 24.50% / 23.55%.
+- BTC: direction accuracy 50.21% / 50.68%; Brier 0.25728 / 0.26794; quintile accuracy 24.30% / 21.47%.
+- ETH: direction accuracy 47.82% / 45.19%; Brier 0.26299 / 0.28300; quintile accuracy 19.53% / 19.39%.
+- Copper: direction accuracy 52.17% / 50.03%; Brier 0.25521 / 0.26231; quintile accuracy 20.63% / 19.47%.
+- Gold: direction accuracy 51.29% / 48.63%; Brier 0.25957 / 0.27238; quintile accuracy 21.72% / 20.50%.
+
+**Interpretation and limitations**
+- The most promising directional pockets are S&P 500 and NASDAQ 100 at H20. RGBI has the strongest quintile accuracy, particularly H5; IMOEX has moderate quintile results. CNY/RUB is secondary.
+- Brent, BTC, Copper and Gold do not show convincing standalone Matching performance; ETH is the clearest failure across both horizons.
+- These are descriptive comparisons, not statistical survival results. Brier=0.25 is only the constant-probability p=0.5 reference, not a train-fold climatology. Uniform five-class logloss ≈1.609 is also only a rough reference because empirical quantile ties can alter class frequencies. No uncertainty intervals, inference, multiplicity correction, or comparison against an unconditional/train-fold base-rate forecast was performed in Phase 1.
+- Random TOP-5 was executed, but the pasted report did not include its realized mean/median outcomes. Its local aggregate has not been inspected; therefore no performance claim about this benchmark is made. The output remains available locally for later review without rerunning the experiment.
+- No ticker/horizon is promoted to Selector by Phase 1. The results identify candidate information pockets for the linear layer to challenge, not approved trading signals.
+
+**Phase 1 disposition**
+- Implementation: COMPLETE.
+- User-run main experiment: COMPLETE.
+- Unit tests: PASS, 10/10.
+- Descriptive Matching review: COMPLETE.
+- Random TOP-5 realized-outcome interpretation: DEFERRED (aggregate absent from pasted report).
+- Phase 1 is closed for progression to Phase 2 design review. No Phase 2 code, feature calculation, or OOS execution is authorized until the owner approves the design and protocol.
