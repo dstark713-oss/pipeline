@@ -45,6 +45,28 @@ class InstrumentSeries:
     returns: np.ndarray
 
 
+def calculate_returns(
+    instrument_id: str, closes: np.ndarray, segments: np.ndarray
+) -> np.ndarray:
+    """Price log returns, except Treasury marker changes expressed in bps."""
+    values = np.asarray(closes, dtype=float)
+    segment_ids = np.asarray(segments, dtype=int)
+    returns = np.full(len(values), np.nan, dtype=float)
+    if len(values) <= 1:
+        return returns
+    same_segment = segment_ids[1:] == segment_ids[:-1]
+    if instrument_id in {"US5Y", "US10Y", "US13W"}:
+        # Yahoo Treasury yield closes are quoted in percentage points.
+        # A 0.01 percentage-point move equals one basis point.
+        idx = np.flatnonzero(same_segment) + 1
+        returns[idx] = np.diff(values)[same_segment] * 100.0
+    else:
+        valid = same_segment & (values[1:] > 0) & (values[:-1] > 0)
+        idx = np.flatnonzero(valid) + 1
+        returns[idx] = np.log(values[idx] / values[idx - 1])
+    return returns
+
+
 def load_series(path: Path = DEFAULT_DB) -> tuple[dict, dict[str, InstrumentSeries]]:
     """Read the fixed H6 universe from SQLite in read-only mode."""
     if not path.exists():
@@ -85,19 +107,7 @@ def load_series(path: Path = DEFAULT_DB) -> tuple[dict, dict[str, InstrumentSeri
         dates = np.asarray([r["observation_date"] for r in records], dtype="datetime64[D]")
         closes = np.asarray([r["close"] for r in records], dtype=float)
         segments = np.asarray([r["continuity_segment"] for r in records], dtype=int)
-        returns = np.full(len(records), np.nan, dtype=float)
-        if len(records) > 1:
-            same_segment = segments[1:] == segments[:-1]
-            idx = np.flatnonzero(same_segment) + 1
-            if iid in {"US5Y", "US10Y", "US13W"}:
-                # Yahoo Treasury yield closes are quoted in percentage points:
-                # a 0.01 percentage-point move equals one basis point.
-                returns[idx] = np.diff(closes)[same_segment] * 100.0
-            else:
-                positive = (closes[1:] > 0) & (closes[:-1] > 0)
-                valid = same_segment & positive
-                idx = np.flatnonzero(valid) + 1
-                returns[idx] = np.log(closes[idx] / closes[idx - 1])
+        returns = calculate_returns(iid, closes, segments)
         result[iid] = InstrumentSeries(iid, dates, closes, segments, returns)
     return metadata, result
 
