@@ -2479,3 +2479,33 @@ Machine-readable outputs are configured under `data/gm_dataset/h6_linear/`; the 
 The implementation uses NumPy precomputation and vectorized PIT panel/forward-label assembly before the fold/model loops; rolling tail thresholds and conditional-interaction components are precomputed, while the interaction q75 is fitted fold-locally. Feature engineering, availability, model fitting, walk-forward logic and evaluation remain in separate modules. Treasury marker changes are represented as basis-point changes rather than price log returns. Duplicate one-observation cumulative-return features are excluded where they exactly duplicate lag-1 features.
 
 **Evidence status:** implementation and synthetic test code are committed. The assistant did not run the test suite, local SQLite pipeline or OOS experiment. User-run tests and experiment remain pending. Phase 2 is not closed; Phase 3 remains locked until the outputs are reviewed.
+
+## 2026-12-21 — H6 Phase 2 закрыта: Linear KILLED
+
+**Решение владельца:** закрыть Phase 2 без переписывания локального отчёта, без дополнительных аудитов, тестовых прогонов и повторного OOS. Результат фиксируется по уже выполненному запуску пользователя (64,2 минуты).
+
+**Вердикт:** **KILLED — текущая универсальная Linear / Elastic Net спецификация не проходит дальше как кандидат H6.** Это решение относится к фактически выполненной реализации и её результатам; оно не доказывает бесполезность линейных моделей вообще и не является формальным статистическим доказательством отсутствия любого линейного сигнала.
+
+Основания из уже полученного отчёта:
+- Метрики представлены только для BTC, ETH и Gold: 12 из ожидаемых 40 комбинаций (10 инструментов × 2 горизонта × 2 типа таргета). Для остальных семи инструментов отчёт не объясняет отсутствие результатов.
+- Во всех 12 доступных комбинациях Linear уступает train-fold climatology по Log Loss и Brier. Отдельные улучшения accuracy по квинтилям этого не отменяют: accuracy не была критерием подбора и не измеряет качество вероятностей.
+- На общих бинарных сегментах сравнение с Matching неоднородно: есть отдельные небольшие преимущества Linear, но нет устойчивого превосходства. При этом Linear уступает climatology во всех шести общих сегментах.
+- В отчёте указаны 5 669 записей статусов: 986 OK, 4 396 COMPLETE_CASE_COVERAGE_BELOW_80_PERCENT, 280 INSUFFICIENT_TRAIN_HISTORY и 7 NO_COMPLETE_OOS_ROWS. Успешный внешний fold записывался для двух target types, поэтому 986 OK — это 493 внешних fold × 2 target types. На уровне внешних fold получается 5 176 задач: 493 успешных (9,5%), 4 396 отказов по complete-case coverage (84,9%), 280 по недостатку train history (5,4%) и 7 без OOS-строк (0,1%). Эти числа описывают уже существующий отчёт, новый расчётный прогон не выполнялся.
+
+**Matching:** не KILLED и не SURVIVED. Phase 1 остаётся закрытым описательным baseline и локальным кандидатом в отдельных карманах (S&P 500/NASDAQ100 H20 по направлению; RGBI/IMOEX по квинтилям). Статистического survival gate для Matching не было. Его нельзя считать доказанно устойчивым сигналом или универсальным победителем.
+
+**Ограничения и дефекты отчёта:** отчёт не дал владельцу цельной интерпретации результата. В частности, он не объяснил:
+- почему метрики доступны только для трёх из десяти инструментов;
+- как отказы и coverage распределены по каждому инструменту, горизонту и месячному fold;
+- какие признаки и группы признаков создавали complete-case missingness;
+- какова фактическая доля пригодных train/OOS строк в разрезе инструментов и fold;
+- что именно эксперимент установил, что не установил и какое решение следует принять.
+
+Дополнительно счётчик статусов смешивает единицы наблюдения: успешные fold учитываются дважды по target type, а неуспешные — один раз. Поэтому подпись «fold status» без пояснения вводит в заблуждение. Отчёт признаётся **непригодным как самостоятельный интерпретационный документ**. По решению владельца он остаётся без правок; этот журнал содержит недостающую итоговую интерпретацию.
+
+**Отклонение реализации от протокола:** утверждённый Phase 2 protocol задавал `max_iter=10000` и `tol=1e-4`, тогда как фактически закоммиченная реализация и метаданные запуска используют `max_iter=2500` и `tol=1e-3`. Это расхождение не исправляется задним числом и не запускается повторно. Поэтому KILLED относится к фактически выполненной конфигурации; точное исполнение зарегистрированных solver-параметров протокола не подтверждено.
+
+**Итог Phase 2:** дальнейшая разработка Linear в рамках этой H6-спецификации прекращается. Никаких изменений модели, признаков, порогов или отчётного пайплайна в рамках закрытия не вносилось. Новые аудиты, unit-тесты и OOS-запуски не выполнялись.
+
+**Следующий шаг:** отдельное согласование Phase 3 spec для компактного нелинейного challenger (shallow Decision Tree и ограниченный HistGradientBoosting). Кодирование не разрешено до согласования дизайна, фиксации протокола и отдельного подтверждения владельца.
+
