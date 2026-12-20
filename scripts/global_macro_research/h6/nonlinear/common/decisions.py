@@ -32,4 +32,10 @@ def evaluate_gates(metrics: pd.DataFrame, inference: pd.DataFrame, robustness: p
         summaries.append({"model":model,"local_passing_instrument_horizon_pairs":len(pairs),
                           "distinct_instruments":tickers,"passing_horizons":",".join(map(str,sorted(horizons))),
                           "random_top5_gate":random_gate,"family_verdict":"SURVIVED" if survived else "KILLED"})
-    return local_df,pd.DataFrame(summaries)
+    present={row["model"] for row in summaries}
+    for model in ("decision_tree","hist_gradient_boosting"):
+        if model not in present:
+            summaries.append({"model":model,"local_passing_instrument_horizon_pairs":0,
+                              "distinct_instruments":0,"passing_horizons":"",
+                              "random_top5_gate":False,"family_verdict":"KILLED"})
+    return local_df,pd.DataFrame(summaries).sort_values("model").reset_index(drop=True)
