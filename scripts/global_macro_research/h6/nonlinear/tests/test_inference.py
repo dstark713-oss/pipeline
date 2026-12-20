@@ -2,32 +2,53 @@ from __future__ import annotations
 
 import unittest
 import numpy as np
-
-from ..common.inference_core import hac_mean_test, apply_fixed_holm
 import pandas as pd
 
+from ..common.inference_core import hac_mean_test, apply_fixed_holm
+from ..common.feature_registry import build_registry
+from ..tree.model import fit_predict as fit_tree
+from ..boosting.model import fit_predict as fit_boosting
 
-class InferenceTests(unittest.TestCase):
-    def test_positive_effect_has_positive_mean(self):
+
+class NonlinearTests(unittest.TestCase):
+    def test_registry_has_twelve_features_per_target(self):
+        registry=build_registry()
+        counts=registry.groupby("instrument_id").size()
+        self.assertEqual(len(counts),10)
+        self.assertTrue((counts==12).all())
+
+    def test_hac_positive_effect(self):
         result=hac_mean_test(np.linspace(0.1,1.0,100),4)
         self.assertGreater(result["mean_effect"],0)
         self.assertEqual(result["status"],"OK")
 
-    def test_insufficient_support_returns_p_one(self):
+    def test_hac_insufficient_support_returns_p_one(self):
         result=hac_mean_test([0.1,0.2],4)
         self.assertEqual(result["p_value"],1.0)
         self.assertEqual(result["status"],"INSUFFICIENT_SUPPORT")
 
-    def test_holm_monotonic_in_sorted_order(self):
-        frame=pd.DataFrame({"p_value":[0.001,0.02,0.5]})
-        from ..common.inference_core import apply_fixed_holm
-        out=apply_fixed_holm.__globals__ if False else None
-        # The production helper applies the fixed 124 family; test the core
-        # adjustment through a minimal local reference implementation.
-        p=np.array([0.001,0.02,0.5]); order=np.argsort(p); adj=np.ones(3); run=0
-        for rank,idx in enumerate(order):
-            run=max(run,min(1,(3-rank)*p[idx])); adj[idx]=run
-        self.assertTrue(np.all(np.diff(adj[order])>=0))
+    def test_holm_keeps_fixed_family_and_monotonicity(self):
+        p=np.ones(124)
+        p[:3]=[0.001,0.02,0.5]
+        out=apply_fixed_holm(pd.DataFrame({"p_value":p}))
+        ordered=np.argsort(p)
+        self.assertTrue(np.all(np.diff(out.p_holm.to_numpy()[ordered])>=-1e-12))
+        self.assertEqual(len(out),124)
+        self.assertEqual(out.p_holm.iloc[0],0.124)
+
+    def test_tree_probability_alignment(self):
+        x=np.arange(240,dtype=float).reshape(120,2)
+        y=np.tile([0,1],60)
+        probs,_=fit_tree(x,y,x[:8],2)
+        self.assertEqual(probs.shape,(8,2))
+        np.testing.assert_allclose(probs.sum(axis=1),1.0)
+
+    def test_boosting_probability_alignment(self):
+        x=np.arange(240,dtype=float).reshape(120,2)
+        y=np.tile([0,1],60)
+        probs,_=fit_boosting(x,y,x[:8],2)
+        self.assertEqual(probs.shape,(8,2))
+        np.testing.assert_allclose(probs.sum(axis=1),1.0)
 
 
 if __name__=="__main__":
