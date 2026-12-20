@@ -2520,3 +2520,20 @@ The implementation uses NumPy precomputation and vectorized PIT panel/forward-la
 Реализованы фиксированные Decision Tree и HistGradientBoosting конфигурации, monthly expanding walk-forward, availability gates, train-fold climatology, paired Matching comparison, cross-sectional Random TOP-5 expected-return comparison, Newey-West/HAC inference, Holm family of 124 hypotheses, temporal robustness и post-2024 degradation gates. Машиночитаемые результаты направляются в `data/gm_dataset/h6_nonlinear/`, человеческий отчёт — в `docs/research/global_macro_trading/reports/h6_phase3_nonlinear_report.md`.
 
 **Инженерные ограничения:** NumPy/pandas precomputation reused; single-process deterministic execution; no grid search, no bootstrap, no multiprocessing. Никаких OOS-экспериментов или тестов в ходе этой реализации не запускалось. Реализация требует статической проверки и последующего локального запуска владельцем; её корректность и runtime пока не подтверждены.
+
+**Статус реализации на 2026-12-21:** базовый пакет Phase 3 закоммичен в `main`; выполнена статическая сверка состава модулей, импортов, путей результатов, фиксированного размера inference family и соответствия feature registry утверждённому EDA-пулу. Исправлен расчёт вклада периода в robustness gate: вклад взвешивается числом OOS-наблюдений, а не простым средним периодных улучшений.
+
+Локальные unit-тесты намеренно не запускались, как и SQLite/OOS pipeline. Это не заявление о PASS: до локального выполнения тестов и первого запуска runtime/результаты не подтверждены.
+
+Команда запуска после `git pull origin main`:
+```powershell
+python -m scripts.global_macro_research.h6.nonlinear.run_nonlinear
+```
+
+Основные артефакты:
+- protocol: `docs/research/global_macro_trading/designs/h6_phase3_nonlinear_protocol.md`
+- code: `scripts/global_macro_research/h6/nonlinear/`
+- machine outputs: `data/gm_dataset/h6_nonlinear/`
+- human report: `docs/research/global_macro_trading/reports/h6_phase3_nonlinear_report.md`
+
+**Важно:** это первая инженерная версия. Её runtime и фактическая корректность ещё не подтверждены локальным запуском; никакой результат Phase 3 не заявляется.
