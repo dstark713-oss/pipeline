@@ -2509,3 +2509,14 @@ The implementation uses NumPy precomputation and vectorized PIT panel/forward-la
 
 **Следующий шаг:** отдельное согласование Phase 3 spec для компактного нелинейного challenger (shallow Decision Tree и ограниченный HistGradientBoosting). Кодирование не разрешено до согласования дизайна, фиксации протокола и отдельного подтверждения владельца.
 
+
+
+## 2026-12-21 — H6 Phase 3 nonlinear implementation started
+
+Владелец утвердил архитектуру и протокол Phase 3 и разрешил Research Agent самостоятельно выполнить инженерную реализацию. Зафиксирован канонический протокол `designs/h6_phase3_nonlinear_protocol.md`.
+
+Создан отдельный пакет `scripts/global_macro_research/h6/nonlinear/` с подпакетами `common/`, `tree/`, `boosting/` и `tests/`. Реализация использует существующие NumPy precomputed H6 feature arrays и PIT panel/label construction из Phase 2, а не пересчитывает rolling features внутри внешних folds. Новый фиксированный registry содержит 12 признаков на инструмент: пять L1 own-series features, один EDA-allowlisted exact-interval external return, пять L2 distribution/tail features и одно q75-conditioned interaction на заранее разрешённой паре.
+
+Реализованы фиксированные Decision Tree и HistGradientBoosting конфигурации, monthly expanding walk-forward, availability gates, train-fold climatology, paired Matching comparison, cross-sectional Random TOP-5 expected-return comparison, Newey-West/HAC inference, Holm family of 124 hypotheses, temporal robustness и post-2024 degradation gates. Машиночитаемые результаты направляются в `data/gm_dataset/h6_nonlinear/`, человеческий отчёт — в `docs/research/global_macro_trading/reports/h6_phase3_nonlinear_report.md`.
+
+**Инженерные ограничения:** NumPy/pandas precomputation reused; single-process deterministic execution; no grid search, no bootstrap, no multiprocessing. Никаких OOS-экспериментов или тестов в ходе этой реализации не запускалось. Реализация требует статической проверки и последующего локального запуска владельцем; её корректность и runtime пока не подтверждены.
