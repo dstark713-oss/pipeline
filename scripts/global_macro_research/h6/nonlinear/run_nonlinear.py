@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from ...linear.data import DEFAULT_DB, DEFAULT_DECISION_DB
+from ..linear.data import DEFAULT_DB, DEFAULT_DECISION_DB
 from .common.runner import DEFAULT_OUTPUT_P3, DEFAULT_REPORT, run_nonlinear
 
 
