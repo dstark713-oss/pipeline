@@ -1,60 +1,89 @@
 from __future__ import annotations
 
+from pathlib import Path
 import numpy as np
 import pandas as pd
-from scipy.stats import t as student_t
 
-FAMILY_SIZE = 124
-ALPHA = 0.05
-
-
-def hac_mean_test(values, max_lag: int) -> dict:
-    x = np.asarray(values, dtype=float)
-    x = x[np.isfinite(x)]
-    n = len(x)
-    if n < max(30, max_lag + 5):
-        return {"n": n, "mean_effect": float(np.mean(x)) if n else np.nan,
-                "hac_se": np.nan, "t_stat": np.nan, "p_value": 1.0,
-                "status": "INSUFFICIENT_SUPPORT"}
-    mean = float(np.mean(x))
-    centered = x - mean
-    gamma0 = float(np.dot(centered, centered) / n)
-    long_run = gamma0
-    lag_limit = min(int(max_lag), n - 1)
-    for lag in range(1, lag_limit + 1):
-        gamma = float(np.dot(centered[lag:], centered[:-lag]) / n)
-        weight = 1.0 - lag / (lag_limit + 1.0)
-        long_run += 2.0 * weight * gamma
-    variance = max(long_run, 0.0) / n
-    se = float(np.sqrt(variance))
-    if not np.isfinite(se) or se <= 0:
-        p = 1.0 if mean <= 0 else 0.0
-        stat = np.inf if mean > 0 else 0.0
-    else:
-        stat = mean / se
-        p = float(student_t.sf(stat, df=n - 1))
-    return {"n": n, "mean_effect": mean, "hac_se": se,
-            "t_stat": float(stat), "p_value": p, "status": "OK"}
+from .inference_core import hac_mean_test, apply_fixed_holm
+from ...linear.data import TARGET_IDS, HORIZONS
 
 
-def holm_adjust(p_values: list[float]) -> list[float]:
-    p = np.asarray(p_values, dtype=float)
-    p = np.where(np.isfinite(p), np.clip(p, 0.0, 1.0), 1.0)
-    order = np.argsort(p)
-    adjusted = np.ones(len(p), dtype=float)
-    running = 0.0
-    m = len(p)
-    for rank, idx in enumerate(order):
-        value = min(1.0, (m - rank) * p[idx])
-        running = max(running, value)
-        adjusted[idx] = running
-    return adjusted.tolist()
+def build_inference(pred: pd.DataFrame, matching_path: Path):
+    rows=[]
+    models=("decision_tree","hist_gradient_boosting")
+    targets=("binary","quintile")
+    for model in models:
+        for ticker in TARGET_IDS:
+            for h in HORIZONS:
+                for target_type in targets:
+                    g=pred.loc[(pred.model==model)&(pred.instrument_id==ticker)&(pred.horizon==h)&(pred.target_type==target_type)]
+                    nclass=2 if target_type=="binary" else 5
+                    key=f"{model}|{ticker}|H{h}|{target_type}|climatology"
+                    if g.empty:
+                        test={"n":0,"mean_effect":np.nan,"hac_se":np.nan,"t_stat":np.nan,"p_value":1.0,"status":"UNAVAILABLE"}
+                    else:
+                        y=g.actual_class.to_numpy(int)
+                        pm=g[[f"p_model_{i}" for i in range(nclass)]].to_numpy(float)
+                        pc=g[[f"p_climatology_{i}" for i in range(nclass)]].to_numpy(float)
+                        lm=-np.log(np.clip(pm[np.arange(len(y)),y],1e-12,1))
+                        lc=-np.log(np.clip(pc[np.arange(len(y)),y],1e-12,1))
+                        test=hac_mean_test(lc-lm,h-1)
+                    rows.append({"hypothesis_id":key,"family":"model_vs_climatology","model":model,
+                                 "instrument_id":ticker,"horizon":h,"target_type":target_type,**test})
 
+    matching=pd.read_csv(matching_path,parse_dates=["decision_date"]) if matching_path.exists() else pd.DataFrame()
+    for model in models:
+        for ticker in TARGET_IDS:
+            for h in HORIZONS:
+                g=pred.loc[(pred.model==model)&(pred.instrument_id==ticker)&(pred.horizon==h)&(pred.target_type=="binary")]
+                if not g.empty and not matching.empty:
+                    m=matching.loc[(matching.instrument_id==ticker)&(matching.horizon==h),
+                                   ["instrument_id","horizon","decision_date","actual_direction","predicted_p_up"]]
+                    j=g.merge(m,on=["instrument_id","horizon","decision_date"],how="inner")
+                else:
+                    j=pd.DataFrame()
+                if len(j):
+                    y=j.actual_class.to_numpy(int)
+                    if not np.array_equal(y,j.actual_direction.to_numpy(int)):
+                        raise AssertionError("Matching labels differ on common dates")
+                    p=j.p_model_1.to_numpy(float); q=j.predicted_p_up.to_numpy(float)
+                    lm=-(y*np.log(np.clip(p,1e-12,1))+(1-y)*np.log(np.clip(1-p,1e-12,1)))
+                    lq=-(y*np.log(np.clip(q,1e-12,1))+(1-y)*np.log(np.clip(1-q,1e-12,1)))
+                    test=hac_mean_test(lq-lm,h-1)
+                else:
+                    test={"n":0,"mean_effect":np.nan,"hac_se":np.nan,"t_stat":np.nan,"p_value":1.0,"status":"UNAVAILABLE"}
+                rows.append({"hypothesis_id":f"{model}|{ticker}|H{h}|binary|matching",
+                             "family":"model_vs_matching","model":model,"instrument_id":ticker,
+                             "horizon":h,"target_type":"binary",**test})
 
-def apply_fixed_holm(rows: pd.DataFrame) -> pd.DataFrame:
-    result = rows.copy()
-    if len(result) != FAMILY_SIZE:
-        raise AssertionError(f"Expected fixed inference family of {FAMILY_SIZE}, got {len(result)}")
-    result["p_holm"] = holm_adjust(result.p_value.fillna(1.0).tolist())
-    result["significant_holm_05"] = result.p_holm.lt(ALPHA)
-    return result
+    for model in models:
+        for h in HORIZONS:
+            g=pred.loc[(pred.model==model)&(pred.horizon==h)&(pred.target_type=="quintile")]
+            wide=[]
+            for ticker in TARGET_IDS:
+                x=g.loc[g.instrument_id==ticker,["decision_date","actual_return"]+[f"p_model_{i}" for i in range(5)]].copy()
+                if x.empty:
+                    continue
+                x["score"]=sum(k*x[f"p_model_{k}"] for k in range(5))
+                x=x.rename(columns={"actual_return":f"ret_{ticker}","score":f"score_{ticker}"})
+                wide.append(x.set_index("decision_date"))
+            if len(wide)==len(TARGET_IDS):
+                joined=pd.concat(wide,axis=1,join="inner").dropna()
+                if len(joined):
+                    scores=joined[[f"score_{t}" for t in TARGET_IDS]].to_numpy(float)
+                    returns=joined[[f"ret_{t}" for t in TARGET_IDS]].to_numpy(float)
+                    top=np.argsort(scores,axis=1)[:,-5:]
+                    selected=np.take_along_axis(returns,top,axis=1).mean(axis=1)
+                    random_expectation=returns.mean(axis=1)
+                    test=hac_mean_test(selected-random_expectation,h-1)
+                else:
+                    test={"n":0,"mean_effect":np.nan,"hac_se":np.nan,"t_stat":np.nan,"p_value":1.0,"status":"UNAVAILABLE"}
+            else:
+                test={"n":0,"mean_effect":np.nan,"hac_se":np.nan,"t_stat":np.nan,"p_value":1.0,"status":"UNAVAILABLE"}
+            rows.append({"hypothesis_id":f"{model}|H{h}|random_top5","family":"model_vs_random_top5",
+                         "model":model,"instrument_id":"CROSS_SECTION","horizon":h,
+                         "target_type":"quintile",**test})
+    frame=pd.DataFrame(rows)
+    if len(frame)!=124:
+        raise AssertionError(f"Expected 124 hypotheses, got {len(frame)}")
+    return apply_fixed_holm(frame)
