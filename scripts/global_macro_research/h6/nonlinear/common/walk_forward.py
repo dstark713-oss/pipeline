@@ -37,11 +37,29 @@ def run_walk_forward(panel: pd.DataFrame):
 
     for ticker in TARGET_IDS:
         candidate = features_for_target(ticker)
-        required = ["instrument_id", "decision_date", "source_close_date", *candidate,
-                    *[f"__l2_interaction_{s}_own_abs" for s in [candidate[-1].replace("l2_interaction_", "")]],
-                    *[f"__l2_interaction_{s}_external" for s in [candidate[-1].replace("l2_interaction_", "")]],
-                    *[f"future_return_h{h}" for h in HORIZONS],
-                    *[f"target_end_close_date_h{h}" for h in HORIZONS]]
+        interaction_sources = [
+            name.removeprefix("l2_interaction_")
+            for name in candidate
+            if name.startswith("l2_interaction_")
+        ]
+        materialized_features = [
+            name for name in candidate
+            if not name.startswith("l2_interaction_")
+        ]
+        interaction_components = [
+            column
+            for source in interaction_sources
+            for column in (
+                f"__l2_interaction_{source}_own_abs",
+                f"__l2_interaction_{source}_external",
+            )
+        ]
+        required = [
+            "instrument_id", "decision_date", "source_close_date",
+            *materialized_features, *interaction_components,
+            *[f"future_return_h{h}" for h in HORIZONS],
+            *[f"target_end_close_date_h{h}" for h in HORIZONS],
+        ]
         ticker_panel = panel.loc[panel.instrument_id.eq(ticker), required].sort_values("decision_date")
         for horizon in HORIZONS:
             target_col, end_col = f"future_return_h{horizon}", f"target_end_close_date_h{horizon}"
