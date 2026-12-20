@@ -12,7 +12,7 @@ from .evaluation import evaluate_predictions, period_robustness, robustness_gate
 from .inference import build_inference
 from .decisions import evaluate_gates
 
-ROOT=Path(__file__).resolve().parents[6]
+ROOT=Path(__file__).resolve().parents[5]
 DEFAULT_OUTPUT_P3=ROOT/"data"/"gm_dataset"/"h6_nonlinear"
 DEFAULT_REPORT=ROOT/"docs"/"research"/"global_macro_trading"/"reports"/"h6_phase3_nonlinear_report.md"
 
