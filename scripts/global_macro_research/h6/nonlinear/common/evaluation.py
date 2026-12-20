@@ -56,8 +56,10 @@ def robustness_gates(periods: pd.DataFrame):
     keys=["model","instrument_id","horizon","target_type"]
     for key,g0 in periods.groupby(keys,sort=True):
         g=g0.loc[g0.n.ge(40)]
-        positive=g.loc[g.improvement.gt(0),"improvement"].sum()
-        share=float(g.loc[g.improvement.gt(0),"improvement"].max()/positive) if positive>0 else 1.0
+        positive_rows=g.loc[g.improvement.gt(0)].copy()
+        positive=float((positive_rows.improvement*positive_rows.n).sum())
+        largest=float((positive_rows.improvement*positive_rows.n).max()) if not positive_rows.empty else 0.0
+        share=largest/positive if positive>0 else 1.0
         post=g0.loc[g0.period.eq("2024_plus")]
         post_ok=not post.empty and int(post.iloc[0].n)>=60 and float(post.iloc[0].relative_degradation)<=0.05
         material_bad=int(g.relative_degradation.gt(0.05).sum())
