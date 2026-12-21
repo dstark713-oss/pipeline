@@ -94,16 +94,22 @@ class M1AAlignmentTests(unittest.TestCase):
 
 
 class M1BAlignmentTests(unittest.TestCase):
-    def test_m1b_centroids_are_compared_after_fold_scaling_is_undone(self):
-        scaler = _m1b_scaler()
+    def test_m1b_centroids_rebase_instrument_volatility_references(self):
+        previous_scaler = _m1b_scaler()
+        current_scaler = _m1b_scaler()
+        current_scaler.log_rv63_medians["IMOEX"] = 1.0
+
         centers = np.zeros((2, len(FEATURE_COLUMNS)))
         centers[0, 0] = -2.0
         centers[1, 0] = 2.0
         previous_model = SimpleNamespace(means_=centers)
-        current_model = SimpleNamespace(means_=centers[::-1].copy())
+        current_centers = centers[::-1].copy()
+        volatility_index = FEATURE_COLUMNS.index("IMOEX__volatility_level_63")
+        current_centers[:, volatility_index] = -1.0
+        current_model = SimpleNamespace(means_=current_centers)
         result = align_m1b_fold_centroids(
-            _fit(previous_model, 2), scaler,
-            _fit(current_model, 2), scaler,
+            _fit(previous_model, 2), previous_scaler,
+            _fit(current_model, 2), current_scaler,
         )
         np.testing.assert_array_equal(result.previous_to_current, np.array([1, 0]))
         np.testing.assert_allclose(result.matched_distances, 0.0, atol=1e-12)
