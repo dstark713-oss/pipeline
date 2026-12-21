@@ -53,10 +53,11 @@ def _write_frame(frame: pd.DataFrame, path: Path) -> Path:
 
 def _add_design_columns(frame: pd.DataFrame, k: int) -> pd.DataFrame:
     design = build_eda_design_matrix(frame, k)
-    out = frame.copy()
+    # Mutate the fold-local panel. Copying the full expanding train frame here
+    # doubled peak memory for no benefit; the caller owns this frame.
     for column in design.columns:
-        out[column] = design[column].to_numpy()
-    return out
+        frame[column] = design[column].to_numpy()
+    return frame
 
 
 def run_eda_states_walk_forward(
@@ -138,8 +139,11 @@ def run_eda_states_walk_forward(
         for k in STATE_COUNTS:
             # Keep expanding train data fold-local. Persist only compact fits/profiles;
             # never append the full train panel to a cross-fold list.
-            train_k = _add_design_columns(train_memberships.assign(k=k), k)
-            oos_k = _add_design_columns(oos_memberships.assign(k=k), k)
+            train_memberships["k"] = k
+            train_k = _add_design_columns(train_memberships, k)
+            oos_k = oos_memberships.copy()
+            oos_k["k"] = k
+            oos_k = _add_design_columns(oos_k, k)
             train_fits.update(build_eda_train_fits(train_k))
             train_profile_parts.append(build_eda_train_profiles(train_k))
             oos_parts.append(oos_k)
