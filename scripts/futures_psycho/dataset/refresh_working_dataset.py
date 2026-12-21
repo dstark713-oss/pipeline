@@ -36,7 +36,8 @@ def earliest_stored_date(path: Path) -> date | None:
     if not path.exists():
         return None
     uri = path.resolve().as_uri() + "?mode=ro"
-    with sqlite3.connect(uri, uri=True) as conn:
+    try:
+        with sqlite3.connect(uri, uri=True) as conn:
         row = conn.execute("""
             SELECT MIN(last_date)
             FROM (
@@ -45,7 +46,9 @@ def earliest_stored_date(path: Path) -> date | None:
                 WHERE timeframe='1d'
                 GROUP BY instrument_id
             )
-        """).fetchone()
+            """).fetchone()
+    except sqlite3.OperationalError:
+        return None
     return date.fromisoformat(row[0]) if row and row[0] else None
 
 
