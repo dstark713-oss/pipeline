@@ -2759,3 +2759,20 @@ Support aggregation: все source memberships остаются в дизайн�
 Архитектура сохраняет закрытый M0/M1 без изменения поведения, предусматривает извлечение общих fold/target/purge helpers только с regression/equivalence tests, фиксирует детерминированные conventions Q90/ACF/ECDF, полный support gate по всем десяти source instruments, 40 EDA hypotheses и prospective Holm family из 140 гипотез.
 
 **Статус:** архитектура предложена владельцу на согласование. Реализация, тесты, real-data fit, WF/OOS не разрешены. ML Selector не предполагается существующим компонентом; интеграция с ним отсутствует в текущем scope.
+
+
+## 2026-12-22 — H6 EDA-States implementation batch committed
+
+Владелец согласовал code architecture и отдельно подтвердил пакетный workflow: все модули реализуются одним проходом, после чего владелец запускает единый полный synthetic suite. Промежуточные остановки между модулями ради отдельных локальных тестовых циклов не используются.
+
+Добавлены:
+- `h6_common.py`: нейтральные monthly expanding folds, target construction, source anchors и purge/dedup helpers; M1-файлы не изменялись.
+- `eda_states_features.py`: PIT Q90(|r|) и mean ACF(|r|) descriptors.
+- `eda_states_membership.py`: fold-local train ECDF, composite score и fuzzy K2/K3 memberships.
+- `eda_states_design.py`: фиксированная additive design matrix на все десять source instruments.
+- `eda_states_profiles.py`: purged train profiles, soft-weight Kish ESS и target-cell stability gates.
+- `eda_states_inference.py`: 40 EDA joint HAC tests и guarded prospective 140-test registry; Holm заблокирован до доступности всех 140 тестов.
+- `eda_states_walk_forward.py` и `run_eda_states.py`: monthly WF orchestration, локальные artifacts и CLI.
+- Пять синтетических test modules и README с одной командой запуска.
+
+**Статус:** код и тесты закоммичены. Тесты не запускались в среде Research Agent; owner-run synthetic PASS ожидается. Реальный WF/OOS не запускался и не разрешён. HMM остаётся заблокированным. Готового ML Selector нет; интеграции с ним нет.
