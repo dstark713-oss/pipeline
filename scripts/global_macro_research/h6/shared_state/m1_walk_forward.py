@@ -145,6 +145,66 @@ def _target_return(
     return float(np.sum(changes)), str(series.dates[selected[-1]])
 
 
+def _source_anchor_timestamps(inputs, decision_dates: np.ndarray) -> dict[str, np.ndarray]:
+    """Identify the latest source close strictly before each 00:05 UTC decision."""
+    anchors: dict[str, np.ndarray] = {}
+    decision_ns = pd.DatetimeIndex(
+        pd.to_datetime(
+            [f"{str(value)[:10]}T00:05:00Z" for value in decision_dates],
+            utc=True,
+            errors="raise",
+        )
+    ).as_unit("ns").asi8
+    for instrument_id in TARGET_IDS:
+        source_times = pd.DatetimeIndex(
+            pd.to_datetime(
+                inputs.series[instrument_id].source_times,
+                utc=True,
+                errors="coerce",
+            )
+        ).as_unit("ns")
+        if source_times.isna().any() or not source_times.is_monotonic_increasing or source_times.has_duplicates:
+            raise ValueError(f"Invalid source timestamp sequence for {instrument_id}")
+        positions = np.searchsorted(source_times.asi8, decision_ns, side="left") - 1
+        values = np.full(len(decision_ns), None, dtype=object)
+        valid = positions >= 0
+        values[valid] = source_times[positions[valid]].astype(str)
+        anchors[instrument_id] = values
+    return anchors
+
+
+def select_profile_training_observations(
+    frame: pd.DataFrame,
+    instrument_id: str,
+    horizon: int,
+    first_oos_date: str,
+) -> pd.DataFrame:
+    """Apply target purge and per-instrument source-close deduplication."""
+    target_key = f"{instrument_id}__H{horizon}"
+    end_key = f"{target_key}__end_date"
+    anchor_key = f"{instrument_id}__source_anchor"
+    required = {"decision_date", target_key, end_key, anchor_key}
+    missing = required.difference(frame.columns)
+    if missing:
+        raise ValueError(f"Profile training frame is missing columns: {sorted(missing)}")
+    selected = frame.copy()
+    selected[target_key] = pd.to_numeric(selected[target_key], errors="coerce")
+    selected["decision_date"] = pd.to_datetime(selected["decision_date"], errors="raise")
+    selected[end_key] = pd.to_datetime(selected[end_key], errors="coerce")
+    cutoff = pd.Timestamp(first_oos_date)
+    selected = selected[
+        selected[target_key].notna()
+        & selected[end_key].notna()
+        & (selected[end_key] < cutoff)
+        & selected[anchor_key].notna()
+    ].copy()
+    # If multiple decision snapshots use the same source close, keep the latest
+    # snapshot for this instrument so one target anchor cannot inflate support.
+    selected = selected.sort_values("decision_date")
+    selected = selected.drop_duplicates(subset=[anchor_key], keep="last")
+    return selected.reset_index(drop=True)
+
+
 def _build_future_targets(inputs) -> pd.DataFrame:
     rows: list[dict] = []
     source_times: dict[str, np.ndarray] = {}
@@ -191,10 +251,12 @@ def run(
     future_targets = _build_future_targets(inputs)
     if not np.array_equal(dates, future_targets["decision_date"].astype(str).to_numpy()):
         raise RuntimeError("Future-target panel dates do not match model panel dates")
+    source_anchors = _source_anchor_timestamps(inputs, dates)
 
     previous: dict[tuple[str, int], dict] = {}
     canonical_maps: dict[tuple[str, int], np.ndarray] = {}
     posterior_rows: list[dict] = []
+    profile_train_rows: list[dict] = []
     support_rows: list[dict] = []
     fold_rows: list[dict] = []
     alignment_rows: list[dict] = []
@@ -257,6 +319,33 @@ def run(
 
             confidence = diagnostics.oos_confidence
             shift = diagnostics.distribution_shift
+            branch_train_dates = fold_train_dates[current["train_valid"]]
+            fold_train_target_rows = target_lookup.loc[branch_train_dates]
+            for train_index, train_date in enumerate(branch_train_dates):
+                train_target_record = fold_train_target_rows.iloc[train_index]
+                train_base = {
+                    "fold_id": fold.fold_id,
+                    "first_oos_date": fold.test_start,
+                    "decision_date": train_date,
+                    "branch": branch,
+                    "k": k,
+                }
+                for state_index in range(k):
+                    train_base[f"posterior_state_{state_index}"] = float(
+                        train_posterior[train_index, state_index]
+                    )
+                for instrument_id in TARGET_IDS:
+                    train_base[f"{instrument_id}__source_anchor"] = source_anchors[instrument_id][
+                        np.searchsorted(dates, train_date)
+                    ]
+                    for horizon in HORIZONS:
+                        target_key = f"{instrument_id}__H{horizon}"
+                        train_base[target_key] = train_target_record[target_key]
+                        train_base[f"{target_key}__end_date"] = train_target_record[
+                            f"{target_key}__end_date"
+                        ]
+                profile_train_rows.append(train_base)
+
             for row_index, decision_date in enumerate(branch_test_dates):
                 target_record = fold_target_rows.iloc[row_index]
                 base = {
@@ -317,6 +406,7 @@ def run(
     report_path.parent.mkdir(parents=True, exist_ok=True)
     posterior_path = output_dir / "m1_oos_posterior_and_targets.csv"
     support_path = output_dir / "m1_train_state_support.csv"
+    profile_train_path = output_dir / "m1_profile_train_posterior_and_targets.csv"
     fold_path = output_dir / "m1_fold_diagnostics.json"
     alignment_path = output_dir / "m1_state_alignment.json"
     metadata_path = output_dir / "m1_walk_forward_metadata.json"
@@ -324,6 +414,7 @@ def run(
     posterior_frame = pd.DataFrame(posterior_rows)
     posterior_frame.to_csv(posterior_path, index=False)
     pd.DataFrame(support_rows).to_csv(support_path, index=False)
+    pd.DataFrame(profile_train_rows).to_csv(profile_train_path, index=False)
     fold_path.write_text(json.dumps(fold_rows, indent=2, default=_jsonable), encoding="utf-8")
     alignment_path.write_text(json.dumps(alignment_rows, indent=2, default=_jsonable), encoding="utf-8")
 
@@ -349,8 +440,8 @@ def run(
         "inference_status": "NOT_IMPLEMENTED_IN_THIS_ENGINEERING_STAGE",
         "survival_verdict_status": "NOT_COMPUTED",
         "outputs": [
-            str(posterior_path), str(support_path), str(fold_path),
-            str(alignment_path), str(metadata_path),
+            str(posterior_path), str(support_path), str(profile_train_path),
+            str(fold_path), str(alignment_path), str(metadata_path),
         ],
     }
     metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
@@ -362,7 +453,7 @@ def run(
         f"- Decision dates: {len(dates):,}",
         f"- Monthly test folds: {len(folds):,}",
         "- This runner performs real-data monthly train/OOS PCA-GMM fits. It does not calculate confirmatory p-values, Holm-adjusted inference or survival verdicts.",
-        "- Period Kish ESS is not yet evaluated here; posterior and target artifacts are prepared for the separate profile/inference stage.",
+        "- Train posterior/target rows are saved separately for profile construction; target purge and source-close deduplication are applied by the profile builder, not by this WF artifact writer.",
         "",
         "## Fold diagnostics",
         "",
@@ -386,6 +477,7 @@ def run(
         "- Alignment diagnostics retain the full cost matrix and previous-to-current assignment for every adjacent fold.",
         "- Future target values are included only as outcome columns; they are never passed to scaler, PCA, GMM, state alignment or OOD calculations.",
         "- No M1-A versus M1-B alignment-cost comparison is made.",
+        "- The separate train artifact contains posterior weights and target values; profile construction must purge target end dates at the first OOS date and deduplicate by instrument source-close anchor.",
         "- No profile aggregation, period ESS gate, confirmatory inference, Holm correction or SURVIVED/KILLED verdict is performed in this stage.",
         "",
     ]
@@ -393,6 +485,7 @@ def run(
     return {
         "posterior_path": posterior_path,
         "support_path": support_path,
+        "profile_train_path": profile_train_path,
         "fold_path": fold_path,
         "alignment_path": alignment_path,
         "metadata_path": metadata_path,
