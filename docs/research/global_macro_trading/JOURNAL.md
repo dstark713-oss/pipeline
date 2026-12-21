@@ -2773,6 +2773,6 @@ Support aggregation: все source memberships остаются в дизайн�
 - `eda_states_profiles.py`: purged train profiles, soft-weight Kish ESS и target-cell stability gates.
 - `eda_states_inference.py`: 40 EDA joint HAC tests и guarded prospective 140-test registry; Holm заблокирован до доступности всех 140 тестов.
 - `eda_states_walk_forward.py` и `run_eda_states.py`: monthly WF orchestration, локальные artifacts и CLI.
-- Пять синтетических test modules и README с одной командой запуска.
+- Шесть синтетических test modules и README с одной командой запуска.
 
 **Статус:** код и тесты закоммичены. Тесты не запускались в среде Research Agent; owner-run synthetic PASS ожидается. Реальный WF/OOS не запускался и не разрешён. HMM остаётся заблокированным. Готового ML Selector нет; интеграции с ним нет.
