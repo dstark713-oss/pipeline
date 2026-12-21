@@ -41,7 +41,7 @@ class M1InferenceTests(unittest.TestCase):
 
     def test_holm_uses_complete_fixed_family_and_monotone_adjustment(self):
         p = np.ones(FAMILY_SIZE)
-        p[:3] = [0.001, 0.01, 0.04]
+        p[:3] = [0.00001, 0.01, 0.04]
         frame = pd.DataFrame({"p_value": p})
         adjusted = holm_adjust_fixed_family(frame)
         values = adjusted.loc[:2, "holm_adjusted_p"].to_numpy()
