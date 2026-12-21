@@ -33,13 +33,13 @@ class EDAStatesWalkForwardTests(unittest.TestCase):
                 source_anchors=anchors, output_dir=__import__("pathlib").Path(tmp) / "out",
                 report_path=__import__("pathlib").Path(tmp) / "report.md",
             )
+            reference_files = list((__import__("pathlib").Path(tmp) / "out" / "ecdf_references").glob("fold_*.npz"))
+            self.assertGreater(len(reference_files), 0)
         self.assertEqual(len(result["inference_frame"]), 40)
         self.assertEqual(len(result["oos_frame"]["decision_date"].unique()), len(dates) - 31)
         self.assertEqual(result["inference_frame"]["test_id"].nunique(), 40)
         self.assertGreater(result["train_fit_count"], 0)
         self.assertNotIn("train_frame", result)
-        reference_files = list((__import__("pathlib").Path(tmp) / "out" / "ecdf_references").glob("fold_*.npz"))
-        self.assertGreater(len(reference_files), 0)
 
 
 if __name__ == "__main__":
