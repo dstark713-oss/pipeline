@@ -9,6 +9,7 @@ from scripts.global_macro_research.h6.shared_state.m1_walk_forward import (
     _compose_state_mapping,
     _period_label,
     _target_return,
+    select_profile_training_observations,
 )
 
 
@@ -54,6 +55,37 @@ class M1WalkForwardTests(unittest.TestCase):
         value, end_date = _target_return(series, "2020-01-01", 2, source_times)
         self.assertTrue(np.isnan(value))
         self.assertIsNone(end_date)
+
+    def test_profile_training_purges_targets_not_finished_before_oos(self):
+        frame = __import__("pandas").DataFrame({
+            "decision_date": ["2019-12-01", "2019-12-02", "2019-12-03"],
+            "IMOEX__H5": [0.01, 0.02, 0.03],
+            "IMOEX__H5__end_date": ["2019-12-06", "2019-12-07", "2019-12-08"],
+            "IMOEX__source_anchor": ["a", "b", "c"],
+        })
+        selected = select_profile_training_observations(
+            frame, "IMOEX", 5, "2019-12-08"
+        )
+        self.assertEqual(selected["decision_date"].dt.strftime("%Y-%m-%d").tolist(), [
+            "2019-12-01", "2019-12-02"
+        ])
+
+    def test_profile_training_deduplicates_same_instrument_source_close(self):
+        import pandas as pd
+        frame = pd.DataFrame({
+            "decision_date": ["2019-12-01", "2019-12-02", "2019-12-03"],
+            "IMOEX__H5": [0.01, 0.02, 0.03],
+            "IMOEX__H5__end_date": ["2019-12-05", "2019-12-06", "2019-12-07"],
+            "IMOEX__source_anchor": ["same", "same", "new"],
+        })
+        selected = select_profile_training_observations(
+            frame, "IMOEX", 5, "2019-12-08"
+        )
+        self.assertEqual(len(selected), 2)
+        self.assertEqual(
+            selected["decision_date"].dt.strftime("%Y-%m-%d").tolist(),
+            ["2019-12-02", "2019-12-03"],
+        )
 
     def test_period_boundaries_are_fixed(self):
         self.assertEqual(_period_label("2019-12-31"), "pre_2020")
