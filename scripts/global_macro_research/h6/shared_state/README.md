@@ -152,3 +152,10 @@ Synthetic reader tests:
 ~~~powershell
 python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_period_availability_report -v
 ~~~
+
+
+## M1 period-support gate
+
+Owner decision (2026-12-21): a period-specific state/instrument/horizon profile is adequately supported only when its posterior-weighted Kish ESS is at least 60. Compute ESS separately for each state × instrument × horizon × period using the corresponding posterior weights. Exactly 60 passes. This is distinct from the train-state support gate and cannot be replaced by raw observation counts.
+
+The existing period stability rules remain unchanged: at least three supported periods, at least two periods confirming a same-direction effect, no single period contributing more than 60% of total positive contribution, and a separate 2024-onward degradation check.
