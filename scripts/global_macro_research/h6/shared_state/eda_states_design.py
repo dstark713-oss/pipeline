@@ -35,3 +35,24 @@ def build_eda_design_matrix(frame: pd.DataFrame, k: int) -> pd.DataFrame:
 
 def design_feature_names(k: int) -> list[str]:
     return [f"src__{column}" for column in membership_columns(k)]
+
+
+def build_incremental_hmm_design(frame: pd.DataFrame, k: int,
+                                 hmm_posterior: np.ndarray) -> pd.DataFrame:
+    """Compose the EDA baseline with K-1 HMM posterior coordinates for future HMM tests."""
+    baseline = build_eda_design_matrix(frame, k)
+    posterior = np.asarray(hmm_posterior, dtype=float)
+    if posterior.ndim != 2 or posterior.shape != (len(frame), k):
+        raise ValueError("HMM posterior must have shape (n_rows, K)")
+    valid = np.isfinite(posterior).all(axis=1)
+    if valid.any():
+        if (posterior[valid] < 0.0).any() or (posterior[valid] > 1.0).any():
+            raise ValueError("HMM posterior values must lie in [0, 1]")
+        if not np.allclose(posterior[valid].sum(axis=1), 1.0, atol=1e-8, rtol=0.0):
+            raise ValueError("HMM posterior rows must sum to one")
+    out = baseline.drop(columns=["design_available"]).copy()
+    for state in range(k - 1):
+        out[f"hmm__posterior_state_{state}"] = posterior[:, state]
+    out["design_available"] = baseline["design_available"].to_numpy() & valid
+    out.loc[~out["design_available"], out.columns.difference(["design_available"])] = np.nan
+    return out
