@@ -14,7 +14,7 @@ from .eda_states_design import build_eda_design_matrix, design_feature_names
 from .eda_states_features import build_eda_state_descriptors
 from .eda_states_inference import build_eda_confirmatory_tests
 from .eda_states_membership import fit_membership_transform, serialize_transform, transform_memberships
-from .eda_states_profiles import build_eda_stability, build_eda_train_profiles
+from .eda_states_profiles import build_eda_stability, build_eda_train_fits, build_eda_train_profiles
 from .h6_common import build_future_targets, monthly_expanding_folds, select_profile_training_observations, source_anchor_timestamps
 
 DEFAULT_OUTPUT = ROOT / "data" / "gm_dataset" / "h6_shared_state" / "eda_states"
@@ -107,7 +107,8 @@ def run_eda_states_walk_forward(
     if not folds:
         raise ValueError("At least two calendar months with prior training history are required")
 
-    train_parts, oos_parts, transform_metadata = [], [], []
+    oos_parts, train_profile_parts, transform_metadata = [], [], []
+    train_fits: dict[tuple, dict] = {}
     for fold in folds:
         train_raw = raw.iloc[fold.train_indices].reset_index(drop=True)
         oos_raw = raw.iloc[fold.test_indices].reset_index(drop=True)
@@ -135,11 +136,15 @@ def run_eda_states_walk_forward(
                 else "2024_onward" for value in dates
             ]
         for k in STATE_COUNTS:
-            train_k = train_memberships.copy()
-            oos_k = oos_memberships.copy()
-            train_k["k"], oos_k["k"] = k, k
-            train_parts.append(_add_design_columns(train_k, k))
-            oos_parts.append(_add_design_columns(oos_k, k))
+            # Keep expanding train data fold-local. Persist only compact fits/profiles;
+            # never append the full train panel to a cross-fold list.
+            train_k = _add_design_columns(train_memberships.assign(k=k), k)
+            oos_k = _add_design_columns(oos_memberships.assign(k=k), k)
+            train_fits.update(build_eda_train_fits(train_k))
+            train_profile_parts.append(build_eda_train_profiles(train_k))
+            oos_parts.append(oos_k)
+            del train_k, oos_k
+        del train_memberships, oos_memberships, train_raw, oos_raw, transform
         transform_metadata.append({
             "fold_id": fold.fold_id, "train_cutoff": fold.train_cutoff,
             "test_start": fold.test_start, "test_end": fold.test_end,
@@ -147,21 +152,22 @@ def run_eda_states_walk_forward(
             "transform": serialize_transform(transform),
         })
 
-    train_frame = pd.concat(train_parts, ignore_index=True)
     oos_frame = pd.concat(oos_parts, ignore_index=True)
-    baselines = _fold_baselines(train_frame)
+    train_profiles = pd.concat(train_profile_parts, ignore_index=True)
+    baselines = {
+        (fold_id, iid, horizon): fit["baseline"]
+        for (fold_id, _k, iid, horizon), fit in train_fits.items()
+        if np.isfinite(fit.get("baseline", np.nan))
+    }
     inference = build_eda_confirmatory_tests(oos_frame, baselines)
-    train_profiles = build_eda_train_profiles(train_frame)
-    source_support, stability = build_eda_stability(oos_frame, train_frame)
+    source_support, stability = build_eda_stability(oos_frame, train_fits)
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     raw_path = _write_frame(raw, output_dir / "raw_descriptors.parquet")
-    membership_artifact = pd.concat([
-        train_frame.assign(partition="train"),
-        oos_frame.assign(partition="oos"),
-    ], ignore_index=True)
-    membership_path = _write_frame(membership_artifact, output_dir / "fold_memberships.parquet")
+    membership_path = _write_frame(
+        oos_frame.assign(partition="oos"), output_dir / "fold_memberships.parquet"
+    )
     train_profile_path = _write_frame(train_profiles, output_dir / "fold_train_profiles.parquet")
     support_path = _write_frame(source_support, output_dir / "source_state_support.parquet")
     inference_path = _write_frame(inference, output_dir / "target_cell_inference.csv")
@@ -217,6 +223,6 @@ def run_eda_states_walk_forward(
         "train_profiles": train_profile_path, "source_support": support_path,
         "inference": inference_path, "stability": stability_path,
         "metadata": metadata_path, "report": report_path,
-        "oos_frame": oos_frame, "train_frame": train_frame,
+        "oos_frame": oos_frame, "train_fit_count": len(train_fits),
         "inference_frame": inference, "stability_frame": stability,
     }
