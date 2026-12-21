@@ -290,3 +290,13 @@ The module writes `m1_local_profile_stability_gates.csv` and `h6_shared_market_s
 - 2024-onward relative OOS MSE degradation of the posterior-weighted mixture of fold-specific purged train state means versus the unconditional train-fold-mean forecast, with a maximum relative increase of 5%.
 
 A missing/undefined 2024+ comparison fails that local gate; it is not silently treated as zero degradation. The MSE comparison is one branch/K/instrument/horizon forecast check, repeated across that configuration's state rows. The module reports local gates only: Holm significance and branch-level SURVIVED/KILLED verdicts remain separate. No real-data WF/OOS execution is implied by these engineering tests.
+
+### M1 local profile stability gate tests — owner-reported PASS (2026-12-21)
+
+The owner ran:
+
+~~~powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_stability -v
+~~~
+
+Result: **PASS**, reported by the owner on 2026-12-21. This confirms the synthetic tests for the registered period contribution formula, relative MSE degradation calculation, period ESS/direction gates, and concentration boundary behavior. It does not imply a real-data WF/OOS run or a statistical survival verdict.
