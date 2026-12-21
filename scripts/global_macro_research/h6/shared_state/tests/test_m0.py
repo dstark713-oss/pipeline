@@ -9,6 +9,7 @@ from scripts.global_macro_research.h6.shared_state.availability import assess_fr
 from scripts.global_macro_research.h6.shared_state.coordinates import (
     BLOCKS, _slope_coordinates, _window_change, fit_robust_scaler, transform_block_coordinates,
 )
+from scripts.global_macro_research.h6.shared_state.availability import availability_summary
 from scripts.global_macro_research.h6.shared_state.data import InstrumentSeries, PanelInputs
 
 
@@ -39,6 +40,29 @@ class FreshnessTests(unittest.TestCase):
     def test_crypto_missing_calendar_day_is_unverified(self):
         status, _ = assess_freshness("BTCUSDT_SPOT", "2026-01-05", "2026-01-02", {})
         self.assertEqual(status, "FRESHNESS_UNVERIFIED")
+
+
+class AvailabilitySummaryTests(unittest.TestCase):
+    def test_horizon_completeness_is_separate_from_all_window_completeness(self):
+        from scripts.global_macro_research.h6.shared_state.data import TARGET_IDS
+
+        row = {"decision_date": "2026-01-01"}
+        for iid in TARGET_IDS:
+            for window in (1, 5, 20, 60):
+                row[f"{iid}__h{window}"] = 0.1 if window == 5 else np.nan
+        for iid in ("DXY", "US10Y", "US5Y", "US13W"):
+            for window in (5, 20):
+                row[f"{iid}__h{window}"] = 0.1
+        row["US10Y_US5Y_SLOPE__level"] = 1.0
+        row["US10Y_US5Y_SLOPE__h5"] = 0.1
+        row["US10Y_US5Y_SLOPE__h20"] = 0.1
+
+        result = availability_summary(pd.DataFrame([row])).iloc[0]
+        self.assertTrue(result["complete_target_coordinates_h5"])
+        self.assertFalse(result["complete_target_coordinates_h20"])
+        self.assertTrue(result["complete_input_vector_h5"])
+        self.assertFalse(result["complete_input_vector_h20"])
+        self.assertFalse(result["complete_input_vector_all_windows"])
 
 
 class WindowTests(unittest.TestCase):
