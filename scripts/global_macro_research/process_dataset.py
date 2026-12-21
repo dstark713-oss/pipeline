@@ -299,8 +299,7 @@ def main():
         "This is a conservative first-pass processing output, not a calendar certification or a research result.",
         "",
     ])
-    report_path.write_text("
-".join(lines), encoding="utf-8")
+    report_path.write_text("\n".join(lines), encoding="utf-8")
     print("GLOBAL MACRO PROCESSING COMPLETE")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     print(f"Human report: {report_path}")
