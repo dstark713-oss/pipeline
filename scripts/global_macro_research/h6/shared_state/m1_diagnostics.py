@@ -95,6 +95,11 @@ def state_support_diagnostics(
             "unsupported_state": bool(
                 mass_share < mass_threshold or ess < ess_threshold
             ),
+            "state_status": (
+                "UNSUPPORTED_STATE"
+                if mass_share < mass_threshold or ess < ess_threshold
+                else "SUPPORTED"
+            ),
             "unsupported_reasons": ";".join(
                 reason for reason, failed in (
                     ("POSTERIOR_MASS_BELOW_5_PERCENT", mass_share < mass_threshold),
