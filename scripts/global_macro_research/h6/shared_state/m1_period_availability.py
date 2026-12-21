@@ -52,38 +52,57 @@ def future_target_window_available(
     horizon: int,
     source_time_ns: np.ndarray | None = None,
 ) -> tuple[bool, str | None]:
-    """Availability only: next H observed changes must be finite and segment-contiguous."""
+    """Availability only: the next H source observations after decision time must form one contiguous, finite target window."""
     if horizon not in HORIZONS:
         raise ValueError(f"Only registered target horizons are allowed: {HORIZONS}")
     decision = pd.Timestamp(f"{str(decision_date)[:10]}T00:05:00Z")
+
     if source_time_ns is not None:
         timestamps = np.asarray(source_time_ns, dtype=np.int64)
-        start = int(np.searchsorted(timestamps, decision.value, side="right"))
     elif hasattr(series, "source_times"):
-        source_times = pd.to_datetime(series.source_times, utc=True, errors="coerce")
+        source_times = pd.DatetimeIndex(
+            pd.to_datetime(series.source_times, utc=True, errors="coerce")
+        )
         if (
             source_times.isna().any()
             or not source_times.is_monotonic_increasing
             or source_times.has_duplicates
         ):
             raise ValueError("Source timestamps must be valid and strictly increasing")
-        start = int(np.searchsorted(source_times.asi8, decision.value, side="right"))
+        timestamps = source_times.asi8
     else:
         # Lightweight synthetic fixtures may provide dates only; production PanelInputs always have source_times.
-        start = int(np.searchsorted(series.dates, np.datetime64(str(decision_date)[:10], "D"), side="right"))
-    stop = start + horizon
-    if start <= 0 or stop > len(series.dates):
-        return False, None
+        date_values = np.asarray(series.dates, dtype="datetime64[ns]")
+        decision_day = np.datetime64(str(decision_date)[:10], "ns")
+        start = int(np.searchsorted(date_values, decision_day, side="right"))
+        stop = start + horizon
+        if start <= 0 or stop > len(date_values):
+            return False, None
+        selected_indices = np.arange(start, stop, dtype=int)
+        timestamps = None
 
-    changes = np.asarray(series.changes[start:stop], dtype=float)
-    segments = np.asarray(series.segments[start - 1:stop])
+    if timestamps is not None:
+        if timestamps.ndim != 1 or len(timestamps) != len(series.dates):
+            raise ValueError("Source timestamps must align one-to-one with series observations")
+        if np.any(np.diff(timestamps) <= 0):
+            raise ValueError("Source timestamps must be strictly increasing")
+        start = int(np.searchsorted(timestamps, decision.value, side="right"))
+        stop = start + horizon
+        if start <= 0 or stop > len(series.dates):
+            return False, None
+        selected_indices = np.arange(start, stop, dtype=int)
+
+    # Every selected return must exist, and selected rows plus the predecessor
+    # must stay in one continuity segment because each change is an adjacent-row return.
+    changes = np.asarray(series.changes, dtype=float)[selected_indices]
+    segments = np.asarray(series.segments)[selected_indices[0] - 1:selected_indices[-1] + 1]
     if len(changes) != horizon or len(segments) != horizon + 1:
         return False, None
     if not np.isfinite(changes).all():
         return False, None
     if not np.all(segments == segments[0]):
         return False, None
-    return True, str(series.dates[stop - 1])
+    return True, str(series.dates[selected_indices[-1]])
 
 
 def build_target_availability_panel(inputs: PanelInputs) -> pd.DataFrame:
