@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.global_macro_research.h6.shared_state.m1_diagnostics import (
+    diagnose_gmm_fold,
     distribution_shift_diagnostics,
     kish_effective_sample_size,
     posterior_confidence_diagnostics,
@@ -84,6 +85,28 @@ class PosteriorConfidenceTests(unittest.TestCase):
 
 
 class DistributionShiftTests(unittest.TestCase):
+    def test_fold_wrapper_combines_support_confidence_and_domain_diagnostics(self):
+        train_posterior = np.array([
+            [0.9, 0.1],
+            [0.8, 0.2],
+            [0.1, 0.9],
+        ])
+        oos_posterior = np.array([
+            [0.8, 0.2],
+            [0.4, 0.6],
+        ])
+        result = diagnose_gmm_fold(
+            train_posterior,
+            oos_posterior,
+            np.array([[0.0], [1.0], [2.0]]),
+            np.array([[0.5], [10.0]]),
+        )
+        self.assertEqual(len(result.train_state_support), 2)
+        self.assertEqual(result.oos_confidence.low_confidence_count, 0)
+        np.testing.assert_array_equal(
+            result.distribution_shift.oos_status, ["IN_DOMAIN", "OUT_OF_DOMAIN"]
+        )
+
     def test_ood_threshold_uses_train_loo_q95_and_rms_nearest_distance(self):
         train = np.array([[0.0], [1.0], [2.0], [3.0]])
         oos = np.array([[0.5], [10.0]])
