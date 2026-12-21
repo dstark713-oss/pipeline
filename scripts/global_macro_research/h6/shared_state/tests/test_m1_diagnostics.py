@@ -7,6 +7,7 @@ import pandas as pd
 
 from scripts.global_macro_research.h6.shared_state.m1_diagnostics import (
     distribution_shift_diagnostics,
+    kish_effective_sample_size,
     posterior_confidence_diagnostics,
     state_support_diagnostics,
 )
@@ -18,6 +19,14 @@ from scripts.global_macro_research.h6.shared_state.m1_period_availability import
 
 
 class StateSupportDiagnosticsTests(unittest.TestCase):
+    def test_kish_ess_is_scale_invariant_and_handles_zero_mass(self):
+        weights = np.array([0.9, 0.8, 0.1])
+        self.assertAlmostEqual(
+            kish_effective_sample_size(weights),
+            kish_effective_sample_size(weights * 10.0),
+        )
+        self.assertEqual(kish_effective_sample_size(np.zeros(3)), 0.0)
+
     def test_kish_ess_and_occupancy_are_computed_from_train_posterior(self):
         posterior = np.array([
             [0.9, 0.1],
