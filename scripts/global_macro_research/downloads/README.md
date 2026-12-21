@@ -104,7 +104,7 @@ For CNYRUB_TOM and IMOEX, volume and turnover are explicitly stored as SQL NULL.
 
 Yahoo is the configured source for new crypto observations. Incremental refreshes use timestamp-keyed UPSERTs and preserve existing SQL history; rows Yahoo does not return are not deleted.
 
-Run crypto replacement:
+Run a bounded crypto refresh (or a full historical backfill by widening the dates):
 
     python scripts/global_macro_research/downloads/run.py --source crypto
 
