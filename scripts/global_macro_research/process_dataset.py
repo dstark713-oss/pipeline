@@ -245,12 +245,15 @@ def process(raw_path: Path, output_path: Path, cutoff: date = CUTOFF) -> dict:
 def main():
     parser = argparse.ArgumentParser(description="Build the first conservative processed macro dataset.")
     parser.add_argument("--raw-db", default=str(RAW_DEFAULT))
-    parser.add_argument("--output-db", default=str(OUT_DEFAULT))\n    parser.add_argument("--cutoff", default=CUTOFF.isoformat(),\n                        help="Inclusive processing cutoff (YYYY-MM-DD); defaults to the frozen historical cutoff.")
+    parser.add_argument("--output-db", default=str(OUT_DEFAULT))
+    parser.add_argument("--cutoff", default=CUTOFF.isoformat(),
+                        help="Inclusive processing cutoff (YYYY-MM-DD); defaults to the frozen historical cutoff.")
     parser.add_argument("--report", default=str(
         ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "processed_dataset_report.md"
     ))
     args = parser.parse_args()
-    cutoff = date.fromisoformat(args.cutoff)\n    result = process(Path(args.raw_db), Path(args.output_db), cutoff)
+    cutoff = date.fromisoformat(args.cutoff)
+    result = process(Path(args.raw_db), Path(args.output_db), cutoff)
     report_path = Path(args.report)
     if not report_path.is_absolute():
         report_path = ROOT / report_path
@@ -296,7 +299,8 @@ def main():
         "This is a conservative first-pass processing output, not a calendar certification or a research result.",
         "",
     ])
-    report_path.write_text("\n".join(lines), encoding="utf-8")
+    report_path.write_text("
+".join(lines), encoding="utf-8")
     print("GLOBAL MACRO PROCESSING COMPLETE")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     print(f"Human report: {report_path}")
