@@ -98,6 +98,8 @@ class M1BAlignmentTests(unittest.TestCase):
         previous_scaler = _m1b_scaler()
         current_scaler = _m1b_scaler()
         current_scaler.log_rv63_medians["IMOEX"] = 1.0
+        current_scaler.log_rv63_medians["SP500_INDEX"] = 1.0
+        current_scaler.log_rv63_medians["NASDAQ100_INDEX"] = 3.0
 
         centers = np.zeros((2, len(FEATURE_COLUMNS)))
         centers[0, 0] = -2.0
@@ -106,6 +108,10 @@ class M1BAlignmentTests(unittest.TestCase):
         current_centers = centers[::-1].copy()
         volatility_index = FEATURE_COLUMNS.index("IMOEX__volatility_level_63")
         current_centers[:, volatility_index] = -1.0
+        pair_level = FEATURE_COLUMNS.index("US_EQUITIES__volatility_level_63")
+        pair_spread = FEATURE_COLUMNS.index("US_EQUITIES__volatility_level_63_divergence")
+        current_centers[:, pair_level] = -2.0
+        current_centers[:, pair_spread] = 2.0
         current_model = SimpleNamespace(means_=current_centers)
         result = align_m1b_fold_centroids(
             _fit(previous_model, 2), previous_scaler,
