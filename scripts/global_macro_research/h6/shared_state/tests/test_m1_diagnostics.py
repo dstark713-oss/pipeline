@@ -37,12 +37,9 @@ class StateSupportDiagnosticsTests(unittest.TestCase):
         self.assertFalse(bool(result.loc[0, "unsupported_state"]))
 
     def test_unsupported_is_or_of_mass_and_ess_gates(self):
-        posterior = np.array([
-            [0.99, 0.01],
-            [0.99, 0.01],
-            [0.99, 0.01],
-            [0.99, 0.01],
-            [0.99, 0.01],
+        posterior = np.vstack([
+            np.array([[0.10, 0.90]]),
+            np.tile(np.array([[0.999, 0.001]]), (99, 1)),
         ])
         result = state_support_diagnostics(posterior).set_index("state_id")
         self.assertFalse(bool(result.loc[0, "unsupported_state"]))
@@ -113,6 +110,11 @@ class PeriodAvailabilityTests(unittest.TestCase):
             )
             changes = np.array([np.nan, 0.1, 0.2, 0.3, 0.4])
             segments = np.array([1, 1, 1, 1, 1])
+            source_times = np.array([
+                "2020-01-01T00:00:00Z", "2020-01-02T00:00:00Z",
+                "2020-01-03T00:00:00Z", "2020-01-04T00:00:00Z",
+                "2020-01-05T00:00:00Z",
+            ])
 
         available, end_date = future_target_window_available(Series, "2020-01-01", 2)
         self.assertTrue(available)
