@@ -1,7 +1,7 @@
 # H6 M2 — Gaussian HMM design proposal
 
 **Date:** 2026-12-22  
-**Status:** PROPOSED — OWNER APPROVAL REQUIRED  
+**Status:** SUPERSEDED AS IMPLEMENTATION PLAN — SEE EDA-STATES-FIRST DESIGN  
 **Stage:** M2 design only. No M2 implementation, model fit, real-data walk-forward, or OOS evaluation is authorized until this proposal is approved.
 
 ## 1. Purpose and boundary
@@ -193,3 +193,23 @@ Please approve or amend these items before implementation:
 6. **Persistence diagnostics:** transition matrix and duration summaries are descriptive only; no extra survival gate.
 
 **No M2 code, real-data fit, OOS run or hypothesis evaluation is authorized until the owner approves the design and the covariance-floor/library detail is fixed.**
+
+
+## 12. Owner-approved architecture correction — 2026-12-22
+
+The owner approved a redesign of the M2 path before implementation. This original PCA-only M2 proposal is retained as historical design context and is **not** an executable implementation specification.
+
+The approved direction is now:
+
+1. Build **EDA-States** first: derive interpretable local condition labels for each of the eight H6 market blocks from the completed Stage 4 EDA evidence; specify, implement and synthetically validate the baseline before HMM.
+2. Then evaluate two Gaussian HMM representations under matched folds and registered criteria:
+   - HMM-A: M0-derived PCA representation.
+   - HMM-B: continuous EDA-derived descriptor representation underlying EDA-States.
+3. No standalone PCA significance or validation test family. PCA is assessed only as HMM-A's input representation.
+4. EDA-States is a genuine statistical baseline. Each HMM branch must demonstrate incremental statistical information conditional on the EDA-States baseline, not merely reproduce its conditional profiles.
+5. The prospective hypothesis budget and Holm family are specified in the EDA-States design proposal. The previous historical M1 family is not silently rewritten.
+6. No HMM implementation or real-data/OOS run is authorized until EDA-States is designed, implemented, synthetically tested and owner-reported PASS.
+
+The earlier five-seed proposal (29–33), covariance-floor proposal and remaining HMM implementation details are not owner-approved by this correction. They must be reconsidered in the redesigned HMM specification.
+
+The detailed current proposal is docs/research/global_macro_trading/designs/h6_eda_states_design_proposal.md. This addendum supersedes conflicting input-branch and sequencing statements above; other technical details remain historical candidates, not current authorization.
