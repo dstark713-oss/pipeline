@@ -255,3 +255,13 @@ H6 не импортирует выходы H1, H3, C4 или C9 как приз
 Расчёты segment-safe и point-in-time. Никакого forward-fill или импутации. Train references fit только на train части fold. Полная размерность M1-B — 22; неполный вектор не используется.
 
 Реализация M1 разрешена поэтапно; synthetic unit tests входят в разрешение. OOS и локальные тесты выполняет владелец.
+
+## 15. M1 support, confidence и period availability (2026-12-21)
+
+Владелец утвердил точные определения M1 diagnostics. Train support считается отдельно по состояниям через posterior mass share, hard occupancy и Kish ESS; UNSUPPORTED_STATE срабатывает при posterior mass share ниже 5% или Kish ESS ниже 60. OOS low-confidence определяется по максимальной posterior: порог 0.60 для K=2 и 0.50 для K=3.
+
+Distribution shift рассчитывается как nearest-train RMS coordinate distance в собственном пространстве каждой ветки. OOD reference — train-only leave-one-out nearest-neighbour q95; OOS observation помечается OUT_OF_DOMAIN, если превышает этот порог. M1-A и M1-B distance values напрямую не сравниваются.
+
+До выбора period-support minima проводится non-OOS availability audit по четырём утверждённым периодам. Он использует monthly expanding folds и train-only scaling, считает полные входы и continuity-safe availability будущих H5/H20 targets, но не вычисляет target returns, не обучает PCA/GMM и не оценивает OOS результаты. Численные минимумы будут зафиксированы после availability report и до просмотра OOS profile results.
+
+Технические определения и границы использования зафиксированы в h6_shared_market_state_spec.md, раздел 16.
