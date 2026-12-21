@@ -242,3 +242,16 @@ H6 не импортирует выходы H1, H3, C4 или C9 как приз
 Для M1-B feature pack разрабатывается отдельно по первичным материалам завершённого Stage 4 EDA. Запрещено переносить готовые признаки из предшествующих модельных этапов и post-EDA feature registries. Конкретный состав и формулы выносятся владельцу на согласование до кодирования.
 
 Обе ветки сохраняют одинаковые GMM параметры, outer folds, K=2/3 и горизонты H5/H20. Каждая ветка получает отдельный вердикт SURVIVED/KILLED по зарегистрированным критериям. Новые K и горизонты не добавляются. Полная техническая фиксация решения находится в h6_shared_market_state_spec.md, раздел 13.
+
+
+## 14. Утверждённый feature pack M1-B (2026-12-21)
+
+Владелец утвердил компактный набор из 22 признаков для M1-B. Четыре макро-маркера (DXY, US10Y, US5Y, US13W) исключены из модельного входа. Они остаются только описательным контекстом для интерпретации уже найденных состояний, без участия в кластеризации и без причинных утверждений.
+
+Состав M1-B: 8 блоков × (`risk_adjusted_drift_20`, `volatility_level_63`) = 16 признаков; signed divergence внутри US Equities и Crypto для drift и volatility = 4; `common_vol_expansion` и `system_downside_share` = 2.
+
+`risk_adjusted_drift_20` — сумма последних 20 segment-contiguous log returns / realized volatility за 63 наблюдения. Для парных блоков индивидуальные значения усредняются. `volatility_level_63` — log realized volatility за 63 наблюдения относительно train-only median; парные блоки усредняют индивидуально центрированные значения. Pair divergence — разность первого и второго участника. `common_vol_expansion` — медиана восьми block-level RV20/RV63 ratios. `system_downside_share` — медиана восьми downside squared-return shares за 63 наблюдения.
+
+Расчёты segment-safe и point-in-time. Никакого forward-fill или импутации. Train references fit только на train части fold. Полная размерность M1-B — 22; неполный вектор не используется.
+
+Реализация M1 разрешена поэтапно; synthetic unit tests входят в разрешение. OOS и локальные тесты выполняет владелец.
