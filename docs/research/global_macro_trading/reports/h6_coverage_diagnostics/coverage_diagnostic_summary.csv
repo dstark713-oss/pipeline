@@ -1,30 +1,62 @@
 metric,value,detail
 decision_dates_full_panel,13484,All canonical decision dates; not the coverage denominator.
-common_history_start,2018-01-08,"First date after every target has H60 history, every macro marker has H20 history, and paired slope has H20 history. PIT freshness is evaluated separately."
-post_common_history_dates,3251,Coverage denominator for the common-history diagnostic.
-history_ready__IMOEX__h60,1997-12-17,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__RGBI__h60,2003-04-04,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__CNYRUB_TOM__h60,2013-07-29,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__SP500_INDEX__h60,1990-03-28,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__NASDAQ100_INDEX__h60,1990-03-28,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__BTCUSDT_SPOT__h60,2014-11-16,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__ETHUSDT_SPOT__h60,2018-01-08,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__BRENT_FUT_YAHOO__h60,2007-10-23,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__GOLD_FUT_YAHOO__h60,2012-03-29,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__COPPER_FUT_YAHOO__h60,2002-11-26,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__DXY__h20,1990-01-29,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__US10Y__h20,1990-02-13,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__US5Y__h20,1990-02-13,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__US13W__h20,1990-02-13,First source date with required continuous lookback; before PIT freshness gating.
-history_ready__US10Y_US5Y_SLOPE__h20,1990-02-13,First source date with required continuous lookback; before PIT freshness gating.
-complete_target_vector_h1,2937,90.3414% of common-history dates.
-mean_available_blocks_h1,7.7189,Mean of eight blocks; paired block requires both members.
-complete_target_vector_h5,2809,86.4042% of common-history dates.
-mean_available_blocks_h5,7.6583,Mean of eight blocks; paired block requires both members.
-complete_target_vector_h20,2706,83.2359% of common-history dates.
-mean_available_blocks_h20,7.5927,Mean of eight blocks; paired block requires both members.
-complete_target_vector_h60,2538,78.0683% of common-history dates.
-mean_available_blocks_h60,7.4885,Mean of eight blocks; paired block requires both members.
-complete_input_vector_h5,2707,83.2667% of common-history dates; all ten targets at this horizon plus all macro coordinates.
-complete_input_vector_h20,2622,80.6521% of common-history dates; all ten targets at this horizon plus all macro coordinates.
-complete_model_input_all_windows,2471,76.0074% of common-history dates; all ten targets at H1/H5/H20/H60 plus all macro coordinates.
+latest_source_history_ready_date,2018-01-08,Latest source observation date required to establish H60/H20 history.
+common_history_start_pit_decision,2018-01-09,First canonical decision date strictly after latest source-history-ready date.
+post_common_history_dates,3250,PIT decision dates in the common-history denominator.
+history_ready__IMOEX__h60,1997-12-17,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__RGBI__h60,2003-04-04,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__CNYRUB_TOM__h60,2013-07-29,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__SP500_INDEX__h60,1990-03-28,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__NASDAQ100_INDEX__h60,1990-03-28,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__BTCUSDT_SPOT__h60,2014-11-16,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__ETHUSDT_SPOT__h60,2018-01-08,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__BRENT_FUT_YAHOO__h60,2007-10-23,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__GOLD_FUT_YAHOO__h60,2012-03-29,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__COPPER_FUT_YAHOO__h60,2002-11-26,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__DXY__h20,1990-01-29,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__US10Y__h20,1990-02-13,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__US5Y__h20,1990-02-13,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__US13W__h20,1990-02-13,First source observation date with required continuous lookback; not itself a PIT decision date.
+history_ready__US10Y_US5Y_SLOPE__h20,1990-02-13,First source observation date with required continuous lookback; not itself a PIT decision date.
+complete_target_vector_h1,2936,90.3385% of PIT common-history dates.
+mean_available_blocks_h1,7.7188,Mean of eight blocks; paired block requires both members.
+complete_target_vector_h5,2808,86.4000% of PIT common-history dates.
+mean_available_blocks_h5,7.6582,Mean of eight blocks; paired block requires both members.
+complete_target_vector_h20,2705,83.2308% of PIT common-history dates.
+mean_available_blocks_h20,7.5926,Mean of eight blocks; paired block requires both members.
+complete_target_vector_h60,2538,78.0923% of PIT common-history dates.
+mean_available_blocks_h60,7.4886,Mean of eight blocks; paired block requires both members.
+complete_raw_input_vector_h5,2706,83.2615%; all target coordinates at this horizon plus all macro coordinates.
+complete_raw_input_vector_h20,2621,80.6462%; all target coordinates at this horizon plus all macro coordinates.
+complete_raw_input_all_windows,2471,76.0308%; raw targets at H1/H5/H20/H60 plus all raw macro coordinates.
+complete_scaled_model_input_monthly_train_only,2452,"75.4462%; each month scaled only from rows strictly before that month. Diagnostic walk-forward, no model fit."
+dates_without_train_only_scaler,23,Initial month(s) with no prior rows for a train-only scaler.
+dates_with_invalid_scaler_coordinates,23,Dates whose preceding-month training sample yields at least one invalid/zero-IQR scaler coordinate.
+continuity_segment_boundaries__IMOEX,52,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__IMOEX,375,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__RGBI,89,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__RGBI,375,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__CNYRUB_TOM,0,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__CNYRUB_TOM,126,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__SP500_INDEX,0,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__SP500_INDEX,117,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__NASDAQ100_INDEX,0,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__NASDAQ100_INDEX,117,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__BTCUSDT_SPOT,0,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__BTCUSDT_SPOT,0,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__ETHUSDT_SPOT,0,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__ETHUSDT_SPOT,0,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__BRENT_FUT_YAHOO,93,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__BRENT_FUT_YAHOO,112,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__GOLD_FUT_YAHOO,6,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__GOLD_FUT_YAHOO,113,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__COPPER_FUT_YAHOO,283,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__COPPER_FUT_YAHOO,116,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__DXY,45,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__DXY,115,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__US10Y,31,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__US10Y,117,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__US5Y,31,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__US5Y,117,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
+continuity_segment_boundaries__US13W,32,Count of segment transitions in the full processed source series; inspect boundary CSV.
+unresolved_calendar_day_records__US13W,184,Non-weekend intervening calendar records behind FRESHNESS_UNVERIFIED anchors; inspect CSV.
