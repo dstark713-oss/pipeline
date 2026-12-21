@@ -140,16 +140,25 @@ def bootstrap_mean(x, block, reps, rng):
     if len(x) < max(10, 2 * block):
         return float(np.mean(x)) if len(x) else None, None, None, 1.0
     n = len(x)
-    starts = np.arange(n - block + 1)
     count = math.ceil(n / block)
-    sims = np.empty(reps)
+    starts = rng.integers(0, n - block + 1, size=(reps, count))
+    offsets = np.arange(block)
+    indices = (starts[:, :, None] + offsets).reshape(reps, -1)[:, :n]
+    sims = x[indices].mean(axis=1)
     centered = x - x.mean()
-    null = np.empty(reps)
-    for i in range(reps):
-        ix = np.concatenate([np.arange(s, s + block) for s in rng.choice(starts, count)])[:n]
-        sims[i] = x[ix].mean()
-        null[i] = centered[ix].mean()
+    null = centered[indices].mean(axis=1)
     return float(x.mean()), float(np.quantile(sims, .05)), float(np.quantile(sims, .95)), float((1 + (null >= x.mean()).sum()) / (reps + 1))
+
+
+def random_top_n_mean(values, top_n, draws, rng):
+    values = np.asarray(values, dtype=float)
+    n = len(values)
+    k = min(top_n, n)
+    if k == n:
+        return float(values.mean())
+    keys = rng.random((draws, n))
+    selected = np.argpartition(keys, kth=k - 1, axis=1)[:, :k]
+    return float(values[selected].mean(axis=1).mean())
 
 
 def metrics(r, periods_per_year):
@@ -177,7 +186,7 @@ def run(cfg):
     universe = json.loads(frozen_path.read_text(encoding="utf-8"))
     if not universe["eligible_tickers"]:
         raise RuntimeError("No eligible stock underlyings.")
-    frame = pd.read_parquet(ROOT / cfg["panel_path"])
+    frame = pd.read_parquet(ROOT / cfg["panel_path"], columns=["instrument_id", "observation_date", "close", "continuity_segment"])
     frame["observation_date"] = pd.to_datetime(frame["observation_date"], errors="coerce").dt.normalize()
     frame["close"] = pd.to_numeric(frame["close"], errors="coerce")
     frame["continuity_segment"] = pd.to_numeric(frame["continuity_segment"], errors="coerce")
@@ -221,13 +230,9 @@ def run(cfg):
                 "date": date,
                 "top_gross": float(np.expm1(selected[f"fwd_{h}"]).mean()),
                 "benchmark_gross": float(np.expm1(valid[f"fwd_{h}"]).mean()),
-                "random_top3_gross": float(np.mean([
-                    np.expm1(valid[f"fwd_{h}"].sample(
-                        n=min(top_n, len(valid)), replace=False,
-                        random_state=int(rng.integers(0, 2**31 - 1))
-                    )).mean()
-                    for _ in range(250)
-                ]))
+                "random_top3_gross": random_top_n_mean(
+                    np.expm1(valid[f"fwd_{h}"].to_numpy()), top_n, 250, rng
+                )
             })
         mean, lo, hi, p = bootstrap_mean(ic_rows, block, reps, rng)
         cached[h] = {"ic_mean": mean, "ic_ci90_low": lo, "ic_ci90_high": hi,
@@ -241,17 +246,26 @@ def run(cfg):
         if pf.empty:
             continue
         cost_pairs = [(0, 0)] + [(c, s) for c in cfg["costs"]["commission_bps_per_side"] for s in cfg["costs"]["slippage_bps_per_side"]]
+        top_gross = pf["top_gross"].to_numpy()
+        bench = pf["benchmark_gross"].to_numpy()
+        random_top3 = pf["random_top3_gross"].to_numpy()
+        gross_excess = top_gross - bench
+        gross_random_excess = top_gross - random_top3
+        ex_mean_gross, ex_lo_gross, ex_hi_gross, _ = bootstrap_mean(gross_excess, block, reps, rng)
+        rnd_mean_gross, rnd_lo_gross, rnd_hi_gross, _ = bootstrap_mean(gross_random_excess, block, reps, rng)
+        bm = metrics(bench, cfg["evaluation"]["annualization"] / h)
         for comm, slip in cost_pairs:
                 cost = 2 * (comm + slip) / 10000
-                top = pf["top_gross"].to_numpy() - cost
-                bench = pf["benchmark_gross"].to_numpy()
-                random_top3 = pf["random_top3_gross"].to_numpy()
-                excess = top - bench
-                random_excess = top - random_top3
-                random_excess_mean, random_excess_lo, random_excess_hi, _ = bootstrap_mean(random_excess, block, reps, rng)
-                ex_mean, ex_lo, ex_hi, _ = bootstrap_mean(excess, block, reps, rng)
+                top = top_gross - cost
+                excess = gross_excess - cost
+                random_excess = gross_random_excess - cost
+                ex_mean = None if ex_mean_gross is None else ex_mean_gross - cost
+                ex_lo = None if ex_lo_gross is None else ex_lo_gross - cost
+                ex_hi = None if ex_hi_gross is None else ex_hi_gross - cost
+                random_excess_mean = None if rnd_mean_gross is None else rnd_mean_gross - cost
+                random_excess_lo = None if rnd_lo_gross is None else rnd_lo_gross - cost
+                random_excess_hi = None if rnd_hi_gross is None else rnd_hi_gross - cost
                 tm = metrics(top, cfg["evaluation"]["annualization"] / h)
-                bm = metrics(bench, cfg["evaluation"]["annualization"] / h)
                 output_rows.append({
                     "horizon": h, "commission_bps_per_side": comm,
                     "scenario": "gross_reference" if comm == 0 and slip == 0 else "net_cost_stress",
