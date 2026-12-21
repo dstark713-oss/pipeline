@@ -80,12 +80,15 @@ M1 engineering modules currently available:
 
 - `m1_features.py`: PIT-safe construction and train-only scaling for the 22 M1-B features.
 - `m1_models.py`: calendar-month expanding fold indices, fold-local M0 scaling for M1-A, train-only PCA (90% variance target, maximum 8 components), M1-B fold preparation, and registered diagonal GMM fitting for K=2/K=3.
-- `tests/test_m1_features.py` and `tests/test_m1_models.py`: synthetic checks for feature construction, train-only transformations, fold chronology, PCA selection/fallback and GMM posterior behavior.
+- `m1_alignment.py`: fold-to-fold centroid mapping for M1-A and M1-B in the newer fold's train-scaled coordinate space; global minimum-cost one-to-one assignment; optional posterior agreement on explicitly identical ordered dates.
+- M1-A PCA centroids are inverted through retained PCA axes, reconstructed to raw M0 inputs using the previous fold scaler, then transformed with the newer fold scaler. M1-B centroids are unscaled, their instrument-level log-RV references are rebased, and the newer fold's feature scaler is applied.
+- The alignment distance is RMS coordinate distance (Euclidean distance divided by the square root of the coordinate dimension). Matching is performed separately within each registered branch and K; cross-branch costs are not comparable.
+- `tests/test_m1_features.py`, `tests/test_m1_models.py` and `tests/test_m1_alignment.py`: synthetic checks for feature construction, train-only transformations, fold chronology, PCA selection/fallback, GMM posterior behavior, centroid mapping and date-safe posterior agreement.
 
 Run both M1 synthetic suites:
 
 ```powershell
-python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_features scripts.global_macro_research.h6.shared_state.tests.test_m1_models -v
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_features scripts.global_macro_research.h6.shared_state.tests.test_m1_models scripts.global_macro_research.h6.shared_state.tests.test_m1_alignment -v
 ```
 
-This is still a set of reusable fold/model primitives, not the end-to-end M1 runner. State alignment, support/stability diagnostics, posterior artifact assembly, conditional profiles and the final OOS reporting pipeline are not implemented. No real-data folds or OOS model fits have been run by the Research Agent; local test execution remains with the owner.
+This is still a set of reusable fold/model primitives, not the end-to-end M1 runner. Centroid alignment primitives are now implemented but not yet connected to an end-to-end fold runner. Support/stability diagnostics, posterior artifact assembly, conditional profiles and the final OOS reporting pipeline are not implemented. No real-data folds or OOS model fits have been run by the Research Agent; local test execution remains with the owner.
