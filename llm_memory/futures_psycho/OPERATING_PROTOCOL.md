@@ -184,3 +184,48 @@ A quantitative signal can be reduced or rejected when the reasoning identifies a
 
 The final proposal must be reviewed by Portfolio Agent before it becomes a portfolio-level recommendation.
 
+## RS baseline specification — calibration update 2026-12-21
+
+### One combined cross-asset universe
+The first RS experiment ranks every eligible FORTS underlying in one combined cross-sectional universe. Asset class does not create separate ranking pools: single-stock futures, IMOEX, RGBI, CNY/RUB, oil, copper, gold, BTC and ETH compete directly for the same top-three slots, provided the actual FORTS contract and usable history are verified. This is deliberately not a stock-only selector and not an index-vs-index-only model.
+
+The single-stock universe is a separate data-engineering/research task: build a point-in-time list of actual listed FORTS single-stock futures, map each contract to its underlying ticker, verify usable history, expiry/roll mechanics and liquidity. Never infer futures availability from the fact that a stock exists in the dataset or index. Maintain a contract master with ticker, contract code, multiplier, expiry, trading dates, history coverage, liquidity fields and data-quality status.
+
+IMOEX and its constituent single stocks may coexist in the combined universe. This creates overlapping exposure and possible multiple selection of the same economic factor; do not silently remove this effect from the rank test. Measure it explicitly in the portfolio layer. A two-stage process (rank asset-class/index baskets first, then select stocks inside a winning basket) is a distinct future hypothesis, not part of this baseline.
+
+### Pure RS baseline / first hypothesis
+RS is relative strength only. It answers **which eligible instruments have performed relatively better**, not whether the market has an absolute positive expected return and not whether a LONG should be opened. Do not smuggle an absolute-momentum gate into RS. Absolute LONG eligibility is a separate subsequent research layer.
+
+Initial frozen candidate specification for design review:
+- Score: trailing 20-trading-session total return of the correctly mapped, roll-adjusted futures series, measured only with information available at the evening decision timestamp.
+- Cross-sectional rank: rank all eligible instruments together; select top 3.
+- Direction: LONG-only implementation. The pure RS baseline intentionally has no absolute trend/return filter; if all assets are falling, it still identifies the relative leaders. This is a research baseline, not a claim that those leaders have positive expected returns.
+- Holding horizons: evaluate 1, 2, 3, 4 and 5 trading sessions as one pre-registered family. Do not pick the best horizon after looking at results without accounting for the full family.
+- Portfolio baseline: top 3 receive equal ex-ante risk contributions using lagged realized volatility; report equal-notional top-three as a diagnostic only, not as a second model to cherry-pick. Contract-level sizing, margin and executable lot rounding must be reflected in the implementation layer.
+- Returns: use actual futures returns with correct expiry/roll treatment and realistic commissions, bid-ask, slippage and financing/margin assumptions where applicable. Spot proxy returns are not a substitute for futures PnL.
+
+### Two evaluation layers and gates
+**Layer A — statistical validity of the ranking hypothesis**
+- Primary statistic: cross-sectional Spearman Rank IC between the pre-decision RS rank and forward net-of-cost futures returns, computed per decision date and horizon.
+- Key economic confirmation: top-three portfolio excess return versus the equal-weight return of the full eligible universe, net of estimated implementation costs.
+- Diagnostics: top-three hit rate, rank spread, turnover, concentration, missingness and sensitivity to universe composition. Diagnostics do not replace the primary gate.
+- Use point-in-time walk-forward/OOS evaluation. For overlapping forward horizons, use inference that accounts for serial dependence/overlap (e.g. HAC with pre-specified lag or block bootstrap); select the method before viewing results.
+- Treat H=1..5 as a declared family and correct across horizons using Holm FWER at 5%. Any additional lookbacks, universes, ranking variants or filters must be registered as additional tests before execution. The 20-session lookback is the sole primary specification; variants are exploratory and cannot replace a failed primary result.
+
+**Layer B — portfolio usefulness**
+- Primary portfolio metrics: net Sharpe ratio and net Calmar ratio.
+- Supporting diagnostics: CAGR, maximum drawdown, realized volatility, turnover, worst rolling period, tail losses, exposure concentration and margin utilization.
+- Evaluate the top-three portfolio as a combined portfolio, not as three independent trades. Account for correlations, common factors and nested exposure (e.g. IMOEX plus its constituents, BTC plus ETH, oil plus oil-linked equities).
+- The portfolio gate must be assessed against an explicitly declared reference portfolio and realistic implementation assumptions. Do not claim a pass based on Sharpe/Calmar alone if sample size, tail risk, drawdown or margin feasibility is inadequate.
+- Do not invent universal numerical cutoffs now. Before the run, state the practical minimum effect and confidence requirements based on sample size, costs and the intended use; freeze them before results are seen.
+
+A result is usable only if the statistical layer and portfolio layer are both acceptable. A statistical ranking effect without portfolio value is not a trading system; a lucky portfolio backtest without stable ranking evidence is not a robust RS result.
+
+### Decision window
+The one-hour decision window starts when the owner sends **“Го”**. Do not assume a fixed clock time. The owner’s message starts the window; prepare the data and analysis for that decision and do not chase after the hour ends.
+
+### Separate future hypotheses
+- Absolute LONG filter: separate hypothesis/decision layer applied after relative ranking; it must not be retroactively included in the pure RS result.
+- Two-stage basket → stock selection: separate hypothesis, comparing asset-class/index strength (e.g. IMOEX versus RGBI and other eligible instruments) before selecting stocks within a winning equity basket.
+- Dual Momentum: separate later candidate combining relative ranking with an absolute-momentum condition.
+
