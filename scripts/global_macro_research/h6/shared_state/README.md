@@ -230,3 +230,37 @@ The profile stage writes:
 Weighted mean, median, q25 and q75 are descriptive profile statistics. Weighted quantiles use the inverse weighted empirical CDF. No iid standard errors are substituted for overlapping-horizon returns; uncertainty and confirmatory inference belong to the separate HAC joint-test layer.
 
 This stage does not compute HAC joint tests, Holm adjustment, direction-consistency gates, the 2024 degradation test, or family SURVIVED/KILLED verdicts. Machine-readable outputs remain local and are not committed.
+
+
+## M1 confirmatory inference and fixed Holm family
+
+The registered M1 inference layer is implemented in `m1_inference.py`. It reads the local WF OOS posterior/target artifact and the fold-specific train posterior/target artifact.
+
+Synthetic tests:
+
+~~~powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_inference -v
+~~~
+
+After the owner has run the real-data monthly expanding WF and profile aggregation locally, run the confirmatory test layer:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.m1_inference
+~~~
+
+Outputs:
+
+- `data/gm_dataset/h6_shared_state/m1_walk_forward/m1_confirmatory_140_tests.csv`
+- `docs/research/global_macro_trading/reports/h6_shared_market_state_m1_inference.md`
+
+The implementation:
+- fits a pooled OOS regression separately for every M1 branch × instrument × horizon × K cell;
+- uses the realized OOS cumulative target less the fold-specific unconditional train mean, with the same strict target-end purge and instrument-specific source-close deduplication used by profile construction;
+- includes an intercept and K-1 fold-aligned posterior coordinates (the Kth is redundant because probabilities sum to one);
+- applies a Bartlett-kernel Newey-West covariance with lag H-1 (4 for H5, 19 for H20);
+- preserves the canonical decision-grid index in HAC lag calculations, so unavailable target dates do not compress temporal gaps;
+- tests the joint null that all K-1 posterior coefficients are zero using a two-sided Wald chi-square test;
+- constructs the complete fixed 140-test family: 80 M1 tests, 40 unavailable M2 placeholders and 20 unavailable M3 placeholders;
+- assigns p=1 to unavailable tests and applies Holm step-down FWER 5% to all 140 hypotheses.
+
+A singular design/covariance, insufficient sample or unavailable train baseline is retained as an unavailable M1 test with p=1; it is not silently dropped from the family. The layer does not yet apply period-direction consistency, the 60% positive-contribution concentration gate, the 2024+ degradation gate, local profile gates or branch-level SURVIVED/KILLED verdicts. Do not interpret Holm rejection alone as a survived profile.
