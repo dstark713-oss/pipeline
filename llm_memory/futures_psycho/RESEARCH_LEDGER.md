@@ -111,3 +111,14 @@ Author toys с HMM regime discovery и price-interaction boosting явно по�
 - проверяет вклад стратегии в общий портфель.
 
 Поэтому текущая доказательная база полезна как prior для volatility/risk awareness, cross-asset context и формирования гипотез, но не как готовая торговая система. Первые торговые гипотезы должны возникнуть из reasoning, после чего мы отдельно проверим, какие из них можно подтвердить существующими данными и инструментами.
+
+## 7. Transfer boundary and initial Futures Psycho research sequence
+
+Existing RS evidence is a useful reason to test a relative-strength baseline first, not permission to assume it works on FORTS. The stock RS/Ridge results concern a point-in-time stock selector and longer-horizon spot process; global pooled RS20 passed H20 but not H5. Neither result proves absolute LONG direction or net-of-cost performance for 1–5-day futures.
+
+The first task is therefore a **transfer validation**, not a claim of a new edge: establish whether RS ranking survives a properly mapped eligible FORTS universe and the target decision horizon. The test must distinguish cross-sectional ranking quality from absolute return/direction and from executable strategy returns.
+
+The first candidate after that baseline is **Dual Momentum**: relative strength for selection plus an absolute-momentum gate for deciding whether a LONG is justified at all. It remains a proposed hypothesis until its complete specification and test family are agreed. If supported but risk characteristics are poor, investigate a separately registered risk overlay rather than silently tuning the original strategy.
+
+No FORTS test, futures signal or quantitative run is implied by this research sequence. All specifications, thresholds and practical gates must be fixed before running; all explored variants remain in the multiple-testing record.
+
