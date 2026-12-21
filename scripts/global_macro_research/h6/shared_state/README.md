@@ -39,3 +39,23 @@ A stale observation is admitted only if every intervening date is explicitly mar
 Train-only median/IQR scaling is exposed through fit_robust_scaler(train_frame); it must be fitted inside each outer fold. M0 itself performs no full-sample scaling.
 
 Brent, Gold and Copper retain the VENDOR_CONTINUOUS_ASSUMPTION limitation.
+
+## Coverage diagnostic
+
+Run after M0 (uses the same processed and canonical decision databases):
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.diagnose_coverage
+~~~
+
+Optional paths:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.diagnose_coverage --processed-db PATH --decision-db PATH --output-dir PATH
+~~~
+
+The diagnostic writes its report and CSV artifacts under:
+
+- docs/research/global_macro_trading/reports/h6_coverage_diagnostics/
+
+The common-history denominator starts only after all ten targets have continuous H60 history, all four macro markers have H20 history, and the paired US10Y-US5Y slope has H20 history. PIT freshness is then measured separately. The date-level CSV keeps overlapping causes explicit; do not sum cause counts as a sequential waterfall.
