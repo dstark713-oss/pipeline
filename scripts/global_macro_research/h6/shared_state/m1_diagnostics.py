@@ -23,6 +23,7 @@ class PosteriorConfidenceDiagnostics:
     low_confidence_share: float
     median_max_posterior: float
     q10_max_posterior: float
+    low_confidence_flags: np.ndarray
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,7 @@ class DistributionShiftDiagnostics:
     out_of_domain_count: int
     out_of_domain_share: float
     oos_nearest_train_distances: np.ndarray
+    oos_out_of_domain_flags: np.ndarray
 
 
 def _validate_posterior(posterior: np.ndarray, name: str) -> np.ndarray:
@@ -133,6 +135,7 @@ def posterior_confidence_diagnostics(
         low_confidence_share=float(low_count / len(confidence)),
         median_max_posterior=float(np.median(confidence)),
         q10_max_posterior=float(np.quantile(confidence, 0.10)),
+        low_confidence_flags=(confidence < selected_threshold),
     )
 
 
@@ -221,8 +224,9 @@ def distribution_shift_diagnostics(
     oos_distances = nearest_train_rms_distances(
         train, oos, chunk_size=chunk_size
     )
+    ood_flags = oos_distances > threshold
     if len(oos_distances):
-        out_count = int(np.sum(oos_distances > threshold))
+        out_count = int(np.sum(ood_flags))
         quantiles = np.quantile(oos_distances, [0.50, 0.75, 0.90, 0.95])
         maximum = float(np.max(oos_distances))
         median, q75, q90, q95 = (float(value) for value in quantiles)
@@ -246,4 +250,5 @@ def distribution_shift_diagnostics(
         out_of_domain_count=out_count,
         out_of_domain_share=out_share,
         oos_nearest_train_distances=oos_distances,
+        oos_out_of_domain_flags=ood_flags,
     )
