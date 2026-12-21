@@ -2750,3 +2750,12 @@ Support aggregation: все source memberships остаются в дизайн�
 **Граница разрешения:** согласован дизайн, но не реализация. Кодирование, synthetic tests, real-data fit, WF и OOS пока не разрешены. Следующий шаг — архитектура кода на отдельное согласование.
 
 **Уточнение Selector:** готовый ML Selector в H6 не существует и не предполагается. Это будущий downstream-потребитель результатов. Нельзя описывать LogReg/EWMA как уже интегрированный Selector; интерфейсы и фактический статус этих моделей проверяются отдельно до проектирования интеграции.
+
+
+## 2026-12-22 — H6 EDA-States code architecture submitted for approval
+
+Создан `designs/h6_eda_states_code_architecture.md`. Документ переводит согласованный дизайн в поэтапную архитектуру модулей: PIT descriptor builder, train-only membership transforms, additive design matrix, profiles/support, HAC inference, monthly WF runner и CLI.
+
+Архитектура сохраняет закрытый M0/M1 без изменения поведения, предусматривает извлечение общих fold/target/purge helpers только с regression/equivalence tests, фиксирует детерминированные conventions Q90/ACF/ECDF, полный support gate по всем десяти source instruments, 40 EDA hypotheses и prospective Holm family из 140 гипотез.
+
+**Статус:** архитектура предложена владельцу на согласование. Реализация, тесты, real-data fit, WF/OOS не разрешены. ML Selector не предполагается существующим компонентом; интеграция с ним отсутствует в текущем scope.
