@@ -159,3 +159,47 @@ python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_p
 Owner decision (2026-12-21): a period-specific state/instrument/horizon profile is adequately supported only when its posterior-weighted Kish ESS is at least 60. Compute ESS separately for each state × instrument × horizon × period using the corresponding posterior weights. Exactly 60 passes. This is distinct from the train-state support gate and cannot be replaced by raw observation counts.
 
 The existing period stability rules remain unchanged: at least three supported periods, at least two periods confirming a same-direction effect, no single period contributing more than 60% of total positive contribution, and a separate 2024-onward degradation check.
+
+
+## M1 monthly expanding walk-forward runner (engineering implementation)
+
+The first end-to-end fold runner is implemented in `m1_walk_forward.py`. It performs the fixed M1 model fits and writes fold-level artifacts; it is not the final statistical evaluation/reporting layer.
+
+Run synthetic tests first:
+
+~~~powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_walk_forward -v
+~~~
+
+After tests pass, the owner may run the real-data monthly expanding WF explicitly:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.m1_walk_forward
+~~~
+
+Optional paths:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.m1_walk_forward --processed-db PATH --decision-db PATH --output-dir PATH --report PATH
+~~~
+
+Outputs (machine-readable files remain local; commit only the Markdown report if requested):
+
+- `data/gm_dataset/h6_shared_state/m1_walk_forward/m1_oos_posterior_and_targets.csv`
+- `data/gm_dataset/h6_shared_state/m1_walk_forward/m1_train_state_support.csv`
+- `data/gm_dataset/h6_shared_state/m1_walk_forward/m1_fold_diagnostics.json`
+- `data/gm_dataset/h6_shared_state/m1_walk_forward/m1_state_alignment.json`
+- `data/gm_dataset/h6_shared_state/m1_walk_forward/m1_walk_forward_metadata.json`
+- `docs/research/global_macro_trading/reports/h6_shared_market_state_m1_walk_forward.md`
+
+The runner:
+- uses the same monthly expanding date folds for both branches and fits M1-A PCA-GMM and M1-B GMM independently for K2/K3;
+- skips only branch/folds without the minimum train history needed by the fixed PCA/GMM contracts;
+- fits all transformations, PCA, GMM and OOD reference distributions on each fold's train partition only;
+- computes OOS posterior only on branch-specific complete test rows;
+- aligns state identities across folds with the approved Hungarian centroid mapping and composes mappings to stable first-fitted-fold state IDs;
+- retains train-state support, OOS low-confidence and OOD diagnostics;
+- attaches H5/H20 future target outcomes only after model fitting, using source observations strictly after the 00:05 UTC decision timestamp and requiring finite, segment-contiguous changes;
+- does not use target outcomes in scaling, PCA, GMM, state alignment or OOD calculations.
+
+This stage does **not** aggregate conditional profiles, calculate period Kish ESS, execute the confirmatory 140-hypothesis family/Holm correction, or produce SURVIVED/KILLED verdicts. No real-data WF is run by the Research Agent; the owner runs it locally after reviewing and passing the synthetic tests.
