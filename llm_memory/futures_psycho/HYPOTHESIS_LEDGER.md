@@ -58,3 +58,25 @@
 - KILLED trading hypotheses: 0.
 - Quantitative runs performed by Futures Psycho: 0.
 - Новые количественные запуски требуют согласования владельца.
+
+## Calibration update — initial research queue (2026-12-21)
+
+The following sequence is recorded as proposed work, not as evidence of profitability and not as authorization to run tests.
+
+### Transfer baseline: existing RS
+- **Role:** baseline/transfer-validation task, not a new candidate trading hypothesis.
+- **Question:** does the existing relative-strength information retain useful ranking value when mapped to actually tradable FORTS futures and evaluated at the 1–5-day decision horizon?
+- **Prior limitation:** existing stock RS and global RS findings were produced on different universes and/or horizons. They do not establish absolute LONG alpha for short-horizon futures.
+- **Required controls:** eligible contract mapping, point-in-time universe, realistic roll/expiry treatment, costs and execution assumptions, matched simple baselines, walk-forward/OOS evaluation and explicit separation of relative ranking from absolute direction.
+- **Status:** PROPOSED transfer validation. No run authorized or performed.
+
+### Candidate hypothesis H-FP-001: Dual Momentum
+- **Role:** first candidate trading hypothesis after the RS baseline is specified.
+- **Mechanism:** combine relative momentum (which eligible instrument is stronger) with absolute momentum (whether its own trend/return state supports a LONG rather than merely being less weak than peers).
+- **Decision object:** select or abstain from LONG exposure in eligible FORTS contracts over a 1–5-day holding horizon.
+- **Status:** PROPOSED. The exact lookbacks, thresholds, target, decision timestamp, universe eligibility, baselines, costs, validation, primary metric, practical effect threshold and multiple-testing family remain to be designed and approved before any run.
+- **Important:** do not count parameter variants as independent hypotheses or conceal them. Register the full family before examining results.
+- **Conditional next step:** only if the agreed Dual Momentum specification is supported but exhibits unacceptable drawdown/tail risk, propose a separately registered risk-overlay family. No overlay is presumed effective.
+
+The active count must distinguish registered candidate hypotheses from baseline transfer tasks. Current quantitative runs remain 0. No quantitative run is authorized by this entry.
+
