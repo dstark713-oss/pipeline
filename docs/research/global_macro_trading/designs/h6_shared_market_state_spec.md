@@ -503,3 +503,19 @@ python -m scripts.global_macro_research.h6.shared_state.m1_period_availability
 ~~~
 
 Команда не обучает PCA/GMM, не строит OOS posterior и не вычисляет фактические будущие доходности. Машиночитаемые результаты остаются локальными и не коммитятся.
+
+
+## 17. Решение владельца от 2026-12-21: численный period-support gate для M1
+
+После non-OOS availability audit владелец утвердил единый численный минимум эффективной поддержки профиля внутри временного периода:
+
+- **Period-support проходит при Kish ESS ≥ 60.**
+- Kish ESS рассчитывается по posterior weights соответствующего состояния на наблюдениях данного периода:
+  `ESS_period = (sum(w_i) ** 2) / sum(w_i ** 2)`.
+- Порог применяется отдельно для каждой GMM-ветки, K, instrument, horizon, state и периода.
+- Ровно 60 проходит; значение ниже 60 означает недостаточную поддержку этого state/instrument/horizon profile в данном периоде.
+- Это period-level gate, отдельный от train-state gate (posterior mass share ≥ 5% и train Kish ESS ≥ 60). Сырой размер выборки и число потенциально доступных наблюдений не заменяют Kish ESS.
+- Существующие period-stability требования сохраняются: минимум три периода с достаточной поддержкой; минимум два периода подтверждают однонаправленную структуру эффекта; ни один период не даёт более 60% суммарного положительного вклада; 2024 onward оценивается отдельно на деградацию более 5% относительно unconditional reference по primary loss.
+- Availability audit не меняет ни primary estimand, ни фиксированную 140-hypothesis family, ни Holm FWER 5%, ни family-level SURVIVED/KILLED thresholds.
+
+Решение принято до любого M1 real-data/OOS model fit и до просмотра OOS profile results.
