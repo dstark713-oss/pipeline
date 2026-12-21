@@ -73,15 +73,15 @@ class M1AAlignmentTests(unittest.TestCase):
         scaler, n_coordinates = _m1a_scaler_and_columns()
         train = rng.normal(size=(80, n_coordinates))
         pca = PCA(n_components=8, svd_solver="full").fit(train)
-        centers = rng.normal(size=(2, 8))
+        centers = rng.normal(size=(2, 4))
         previous_model = SimpleNamespace(means_=centers)
         current_model = SimpleNamespace(means_=centers[::-1].copy())
         previous_pca = PCARepresentation(
             pca=pca,
-            n_components=8,
-            explained_variance_ratio=float(np.sum(pca.explained_variance_ratio_)),
-            train_scores=pca.transform(train),
-            test_scores=np.empty((0, 8)),
+            n_components=4,
+            explained_variance_ratio=float(np.sum(pca.explained_variance_ratio_[:4])),
+            train_scores=pca.transform(train)[:, :4],
+            test_scores=np.empty((0, 4)),
         )
         current_pca = previous_pca
         result = align_m1a_fold_centroids(
@@ -122,10 +122,13 @@ class PosteriorAgreementTests(unittest.TestCase):
         )
         previous = np.array([[0.9, 0.1], [0.2, 0.8]])
         current = previous[:, ::-1]
-        result = posterior_agreement(previous, current, alignment)
+        dates = np.array(["2024-01-01", "2024-01-02"])
+        result = posterior_agreement(previous, current, dates, dates.copy(), alignment)
         self.assertAlmostEqual(result.mean_absolute_probability_difference, 0.0)
         self.assertAlmostEqual(result.hard_state_agreement, 1.0)
         self.assertEqual(result.n_observations, 2)
+        with self.assertRaises(ValueError):
+            posterior_agreement(previous, current, dates, dates[::-1], alignment)
 
 
 if __name__ == "__main__":
