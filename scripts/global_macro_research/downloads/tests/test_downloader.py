@@ -129,8 +129,9 @@ class GlobalMacroDownloaderTests(unittest.TestCase):
                     "open": 100, "high": 110, "low": 90, "close": 105,
                     "volume": 1, "turnover": 100, "source_payload": "{\\"source\\":\\"legacy\\"}",
                 }
+                today = date.today().isoformat()
                 fresh = {
-                    "candle_time": "2026-12-21 00:00:00", "candle_end": None,
+                    "candle_time": today + " 00:00:00", "candle_end": None,
                     "open": 200, "high": 210, "low": 190, "close": 205,
                     "volume": 2, "turnover": None, "source_payload": "{\\"source\\":\\"yahoo\\"}",
                 }
@@ -145,7 +146,7 @@ class GlobalMacroDownloaderTests(unittest.TestCase):
                 self.assertEqual(len(rows), 2)
                 self.assertEqual(rows[0]["candle_time"], "2021-07-04 00:00:00")
                 self.assertIn("legacy", rows[0]["source_payload"])
-                self.assertEqual(rows[1]["candle_time"], "2026-12-21 00:00:00")
+                self.assertEqual(rows[1]["candle_time"], today + " 00:00:00")
                 self.assertIn("yahoo", rows[1]["source_payload"])
             finally:
                 conn.close()
