@@ -230,7 +230,7 @@ q05/q95, VaR, ES, прогноз волатильности и вероятно�
 2. **Degenerate state:** состояние с менее чем 5% train posterior mass или менее чем 60 effective train observations помечается unsupported и не может получить надёжный индивидуальный профиль.
 3. **Temporal alignment:** state identities между соседними outer folds сопоставляются по расстоянию train centroids в общем train-scaled coordinate space; сохраняются match cost и доля совпадения. Нельзя сопоставлять labels только по их integer ID.
 4. **Persistence:** для M2 отдельно показываются transition matrix и duration distribution; высокая persistence сама по себе не считается доказательством содержательности.
-5. **Distribution shift:** фиксируются train-to-OOS distance, out-of-domain share и доля наблюдений с низкой posterior confidence.
+5. **Distribution shift:** фиксируются train-to-OOS distance, out-of-domain share и доля наблюдений с низкой posterior confidence по точным определениям раздела 16.
 6. **Period stability:** периоды pre-2020, 2020–2021, 2022–2023, 2024 onward. Отчёт показывает occupancy, centroid/profile drift и поддержку. Нельзя требовать, чтобы каждый fold был идеальным; нельзя позволять одному короткому периоду определять весь результат.
 
 Предлагаемый критерий стабильности для локального профиля:
@@ -422,3 +422,84 @@ H6 не выпускает buy/sell, expected probability of positive return, vo
 - Этот alignment protocol является диагностикой воспроизводимости состояний; он не меняет primary estimand, local gates, Holm family или family-level SURVIVED/KILLED thresholds.
 
 Реализация primitives находится в `m1_alignment.py`; она не запускает real-data folds/OOS и пока не подключена к end-to-end runner.
+
+
+## 16. M1 support, confidence, domain diagnostics and period availability (2026-12-21)
+
+Владелец утвердил точные определения диагностик поддержки, confidence, distribution shift и non-OOS period availability.
+
+### 16.1. Train state support
+
+Для каждого GMM state отдельно и только на train posterior:
+
+- posterior_mass = sum_i(p_i,k);
+- posterior_mass_share = posterior_mass / N_train;
+- hard_occupancy_count — число train observations, для которых state является argmax(p_i);
+- hard_occupancy_share = hard_occupancy_count / N_train;
+- Kish effective sample size:
+
+\[
+ESS_k = \frac{(\sum_i p_{i,k})^2}{\sum_i p_{i,k}^2}
+\]
+
+State получает UNSUPPORTED_STATE, если posterior_mass_share < 0.05 **или** ESS_k < 60. Границы строгие: ровно 5% и ровно 60 проходят соответствующий порог. Никакая нормализация некорректного posterior не выполняется: каждая строка должна быть конечной, лежать в [0,1] и суммироваться в 1 с численной точностью 1e-8.
+
+Эти значения вычисляются отдельно для каждого fold, M1-ветки и K. OOS posterior не участвует в train support gate.
+
+### 16.2. OOS posterior confidence
+
+Confidence observation определяется как max_k(p_i,k). Observation считается low-confidence при строгом неравенстве max_k(p_i,k) < threshold.
+
+Фиксированные пороги:
+- K=2: 0.60;
+- K=3: 0.50.
+
+Отчёт сохраняет threshold, число и долю low-confidence OOS observations, median и q10 максимального posterior. Это отдельная OOS-диагностика, не замена train UNSUPPORTED_STATE и не самостоятельный критерий SURVIVED/KILLED.
+
+### 16.3. Train-to-OOS distance и out-of-domain
+
+Расстояние рассчитывается отдельно внутри каждой ветки и каждого fold в том пространстве, где соответствующая GMM получила вход:
+- M1-A: train-fitted retained PCA score space;
+- M1-B: train-scaled 22-feature space.
+
+Для каждого OOS observation берётся ближайшее train observation. Расстояние:
+
+\[
+d(x, Train) = \min_{z \in Train}\frac{\lVert x-z\rVert_2}{\sqrt{D}}
+\]
+
+где D — размерность соответствующего пространства. Между M1-A и M1-B absolute distance values не сравниваются.
+
+Train-only reference distribution строится leave-one-out: для каждого train observation находится ближайший **другой** train observation. OOD threshold равен 95-му перцентилю этого train-only LOO distance distribution. OOS observation получает OUT_OF_DOMAIN, если его nearest-train RMS distance строго выше этого порога.
+
+Сохраняются train LOO q95 threshold, число train/OOS observations, размерность, median/q75/q90/q95/maximum OOS distance, OOD count/share и индивидуальные OOS distances. OOD share и low-confidence share остаются отдельными диагностическими показателями. Не вводится произвольный OOD share cutoff и не добавляется автоматический KILLED gate; OOD status сам по себе не меняет posterior или модельный fit.
+
+### 16.4. Non-OOS period availability audit
+
+До фиксации численных period-support minima выполняется отдельный availability audit по периодам:
+- pre-2020;
+- 2020–2021;
+- 2022–2023;
+- 2024 onward.
+
+Для каждой monthly expanding fold входная пригодность оценивается с train-only scaler соответствующей ветки, без PCA/GMM fit:
+- M1-A: train должен содержать не менее 8 полных строк для зарегистрированного PCA; test observation должен иметь полный M0-derived vector после train-only scaling;
+- M1-B K=2: train должен содержать более 2 полных строк; test observation должен иметь полный 22-feature vector после train-only scaling;
+- M1-B K=3: train должен содержать более 3 полных строк; test observation должен иметь полный 22-feature vector после train-only scaling.
+
+Доступность target для каждого инструмента и H5/H20 определяется отдельно. Для decision timestamp 00:05 UTC берутся следующие H source observations со временем строго позже decision timestamp. Все H соответствующих изменений должны быть конечными и находиться внутри одного continuity segment. Проверка использует только boolean availability и target end date; фактические будущие return values не вычисляются и не анализируются.
+
+Audit сохраняет:
+1. число decision dates и долю пригодных model-input dates по периоду/ветке;
+2. число target-available dates по инструменту/горизонту;
+3. пересечение пригодных model-input dates и target-available dates по периоду/ветке/инструменту/горизонту.
+
+Полученные potential_profile_observations — верхняя граница до posterior weighting, state-specific ESS, profile uncertainty и локальных support gates. Это не фактический профильный support и не OOS результат. Численные minima по периодам фиксируются только после просмотра этого non-OOS availability report и до просмотра OOS profile results. Ранее утверждённые period stability rules не меняются.
+
+Реализация находится в m1_diagnostics.py, m1_period_availability.py и tests/test_m1_diagnostics.py. Availability audit запускается командой:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.m1_period_availability
+~~~
+
+Команда не обучает PCA/GMM, не строит OOS posterior и не вычисляет фактические будущие доходности. Машиночитаемые результаты остаются локальными и не коммитятся.
