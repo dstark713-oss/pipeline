@@ -585,3 +585,18 @@ Gate проходит, если относительное ухудшение н
 Все четыре условия — минимум три поддержанных периода, минимум два однонаправленных поддержанных периода, положительный вклад не сконцентрирован более чем на 60% в одном периоде и 2024+ relative MSE degradation ≤5% — должны пройти для local_stability_pass.
 
 Этот слой не заменяет Holm joint test и не присваивает branch-level SURVIVED/KILLED verdict. Он не меняет fixed 140-hypothesis family, primary estimand или family-level survival thresholds. Определения зафиксированы до real-data/OOS запуска.
+
+
+## 19. M1 final outcome and bounded implementation audit (2026-12-22)
+
+The owner-run real-data M1 reports record 13,484 decision dates, 443 monthly folds, 80/80 available M1 confirmatory tests and **zero Holm rejections** within the fixed 140-hypothesis family. Local profile stability passed for 70/200 state-profile cells (M1-A 26/100; M1-B 44/100). Period ESS support and OOD diagnostics are documented in the corresponding reports.
+
+Applying the already registered confirmation rule, which requires a Holm-significant joint posterior test in addition to local profile gates:
+- M1-A is **KILLED** for its registered PCA-GMM specification.
+- M1-B is **KILLED** for its registered compact-feature GMM specification.
+
+A bounded read-only implementation audit reviewed target timing and continuity handling, train/OOS separation, profile purging and source-anchor deduplication, posterior/target alignment, original decision-grid preservation for HAC, fixed-family Holm handling and M1-B OOD coordinate transformation. No concrete implementation defect capable of explaining the zero Holm rejections was identified. The M1-B median OOD share of 96.154% remains a material domain-shift diagnostic, but the reviewed implementation applies the same fold-fitted scaler to train and OOS inputs; no scaler mismatch was established.
+
+Audit limitation: the machine-readable OOS and confirmatory CSV artifacts were not present in the repository tree. The audit was static and did not independently recalculate the 80 p-values, rerun tests, or execute real-data WF/OOS. No new test PASS or numerical reproduction is claimed. Full audit and result summary: `reports/h6_shared_market_state_m1_final_audit.md`.
+
+M1 is closed. No M1 code change, feature substitution, threshold adjustment or rerun is authorized by the audit. M2 remains the next registered stage. Its separate design proposal is submitted for owner approval; no M2 implementation or real-data/OOS run is authorized yet.
