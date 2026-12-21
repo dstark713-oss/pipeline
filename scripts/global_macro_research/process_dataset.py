@@ -48,7 +48,7 @@ def classify(row, cutoff: date = CUTOFF) -> tuple[str, str, bool]:
     instrument = row["instrument_id"]
     day = parse_day(row["candle_time"])
 
-    if day > CUTOFF:
+    if day > cutoff:
         return "EXCLUDED", "AFTER_SAMPLE_CUTOFF", False
     if row["is_partial"]:
         return "EXCLUDED", "PARTIAL_BAR", True
