@@ -57,6 +57,17 @@ class EDAStatesMembershipTests(unittest.TestCase):
         self.assertEqual(len([c for c in design if c.startswith("src__")]), 20)
         self.assertFalse(any("hard_label" in c for c in design.columns))
 
+    def test_empty_train_reference_marks_membership_unavailable(self):
+        frame = raw_frame(5)
+        for iid in TARGET_IDS:
+            frame[f"{iid}__tail_scale_63"] = np.nan
+            frame[f"{iid}__abs_return_persistence_126"] = np.nan
+        transform = fit_membership_transform(frame)
+        result = transform_memberships(raw_frame(2), transform)
+        for iid in TARGET_IDS:
+            self.assertFalse(result[f"{iid}__membership_available"].any())
+            self.assertTrue(result[f"{iid}__K2__w_high"].isna().all())
+
 
 if __name__ == "__main__":
     unittest.main()
