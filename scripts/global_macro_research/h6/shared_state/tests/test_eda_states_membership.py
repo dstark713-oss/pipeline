@@ -68,6 +68,17 @@ class EDAStatesMembershipTests(unittest.TestCase):
             self.assertFalse(result[f"{iid}__membership_available"].any())
             self.assertTrue(result[f"{iid}__K2__w_high"].isna().all())
 
+    def test_missing_source_membership_preserves_row_and_column_positions(self):
+        frame = raw_frame(12)
+        transform = fit_membership_transform(frame)
+        transformed = transform_memberships(frame, transform)
+        transformed.loc[3, f"{TARGET_IDS[0]}__tail_scale_63"] = np.nan
+        transformed.loc[3, f"{TARGET_IDS[0]}__K2__w_high"] = np.nan
+        design = build_eda_design_matrix(transformed, 2)
+        self.assertEqual(len(design), len(frame))
+        self.assertFalse(bool(design.loc[3, "design_available"]))
+        self.assertEqual(list(design_feature_names(2)), [c for c in design if c.startswith("src__")])
+
 
 if __name__ == "__main__":
     unittest.main()
