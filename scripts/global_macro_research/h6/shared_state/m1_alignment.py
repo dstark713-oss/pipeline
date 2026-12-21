@@ -50,12 +50,12 @@ def _m1a_coordinate_columns() -> list[str]:
     columns.extend(f"z__{name}" for name in MACRO_FEATURES)
     for window in WINDOWS:
         for block in BLOCKS:
-            columns.append(f"block__{block}__h{window}")
             if len(BLOCKS[block]) == 2:
                 columns.extend([
                     f"pair__{block}__signed_spread__h{window}",
                     f"pair__{block}__absolute_spread__h{window}",
                 ])
+            columns.append(f"block__{block}__h{window}")
         columns.extend([
             f"cross_block_median__h{window}",
             f"cross_block_positive_share__h{window}",
