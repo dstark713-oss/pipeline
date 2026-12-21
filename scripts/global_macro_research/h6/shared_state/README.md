@@ -59,3 +59,21 @@ The diagnostic writes its report and CSV artifacts under:
 - docs/research/global_macro_trading/reports/h6_coverage_diagnostics/
 
 The common-history denominator starts on the first canonical PIT decision date strictly after the latest source-history-ready date (all ten targets H60, all four macro markers H20, and paired US10Y-US5Y slope H20). A decision on the source-ready date itself is excluded because its features may use only observations dated before that decision. The diagnostic reports raw completeness separately from monthly expanding train-only scaled completeness. For the latter, each month's robust scaler is fitted only on dates before that month; no model is fitted. Additional CSVs enumerate every continuity-segment transition and each unresolved non-weekend calendar date behind FRESHNESS_UNVERIFIED anchors. Crypto is excluded from calendar-gap attribution because its current freshness policy marks stale anchors unverified independently of the exchange calendar.
+
+
+## M1 implementation status
+
+M1-B feature construction is implemented in `m1_features.py`:
+
+- `build_m1b_raw_features(inputs)` creates point-in-time, segment-safe raw metrics from the canonical decision panel anchors.
+- `fit_m1b_scaler(train_frame)` estimates instrument-level log-RV reference medians and robust feature medians/IQRs from the supplied training rows only.
+- `transform_m1b_features(frame, scaler)` returns the fixed 22-column scaled vector plus `complete_model_input`.
+- DXY and Treasury markers are intentionally absent from the M1-B input.
+
+Synthetic tests:
+
+```powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_features -v
+```
+
+This is the first M1 engineering module only. GMM fitting, monthly expanding folds, state alignment, posterior output and conditional profiles are not implemented yet. Tests have not been run by the Research Agent; local execution remains with the owner.
