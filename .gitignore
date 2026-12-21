@@ -1,5 +1,8 @@
 # Local datasets and database files
-data/
+data/*
+!data/futures_psycho/
+data/futures_psycho/*
+!data/futures_psycho/rs20_experiment_config.json
 *.sqlite
 *.sqlite3
 *.db
