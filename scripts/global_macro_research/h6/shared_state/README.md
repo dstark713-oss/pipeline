@@ -326,6 +326,6 @@ The synthetic suite does not load the real databases or execute real-data WF/OOS
 python -m scripts.global_macro_research.h6.shared_state.run_eda_states
 ~~~
 
-Local machine artifacts are written under data/gm_dataset/h6_shared_state/eda_states/; they are not intended for Git. The Markdown report is written to docs/research/global_macro_trading/reports/h6_eda_states_report.md.
+Local machine artifacts are written under data/gm_dataset/h6_shared_state/eda_states/; they are not intended for Git. fold_memberships.parquet contains OOS memberships only (K2/K3 rows); train membership panels are not retained. Exact sorted ECDF references are stored as compressed per-fold NPZ files under ecdf_references/ and indexed from run_metadata.json. The Markdown report is written to docs/research/global_macro_trading/reports/h6_eda_states_report.md.
 
 **Current validation status:** implementation and synthetic tests are committed; the test suite has not been executed in the Research Agent environment. Owner-run synthetic PASS is pending. No real-data WF/OOS has been run or authorized.
