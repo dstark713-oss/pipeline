@@ -76,6 +76,7 @@ def _train_fit(train_group: pd.DataFrame, iid: str, horizon: int, k: int,
 
 
 def build_eda_train_profiles(train_frame: pd.DataFrame) -> pd.DataFrame:
+    """Persist purged unconditional and source-state weighted train profiles."""
     required = {"fold_id", "first_oos_date", "decision_date"}
     if not required.issubset(train_frame.columns):
         raise ValueError(f"Training frame missing columns: {sorted(required - set(train_frame.columns))}")
@@ -85,18 +86,33 @@ def build_eda_train_profiles(train_frame: pd.DataFrame) -> pd.DataFrame:
         for iid in TARGET_IDS:
             for horizon in HORIZONS:
                 fit = _train_fit(group, iid, horizon, int(k), first_oos)
-                rows.append({
+                selected = select_profile_training_observations(group, iid, horizon, first_oos)
+                target_key = f"{iid}__H{horizon}"
+                values = pd.to_numeric(selected[target_key], errors="coerce").to_numpy(dtype=float)
+                row = {
                     "fold_id": fold_id, "k": int(k), "instrument_id": iid,
                     "horizon": horizon, "first_oos_date": first_oos,
                     "unconditional_train_mean": fit["baseline"],
                     "profile_status": fit["status"],
                     "n_purged_train_observations": fit["n_observations"],
-                    "intercept_and_coefficients": (
+                    "intercept_and_additive_coefficients": (
                         fit["beta"].tolist() if fit["beta"] is not None else None
                     ),
-                })
+                }
+                categories = ("low", "high") if int(k) == 2 else ("low", "mid", "high")
+                for source_iid in TARGET_IDS:
+                    for category in categories:
+                        weight_key = f"{source_iid}__K{int(k)}__w_{category}"
+                        weights = pd.to_numeric(selected[weight_key], errors="coerce").to_numpy(dtype=float)
+                        valid = np.isfinite(values) & np.isfinite(weights) & (weights > 0.0)
+                        w, y = weights[valid], values[valid]
+                        profile_key = f"source_profile__{source_iid}__{category}"
+                        row[f"{profile_key}__weighted_mean"] = (
+                            float(np.dot(w, y) / w.sum()) if len(w) else np.nan
+                        )
+                        row[f"{profile_key}__kish_ess"] = kish_ess(w)
+                rows.append(row)
     return pd.DataFrame(rows)
-
 
 def build_eda_stability(oos_frame: pd.DataFrame, train_frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Evaluate every source-state ESS and target-cell stability gate."""
