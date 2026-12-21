@@ -130,6 +130,14 @@ The primary candidate uses trailing 20-session roll-adjusted futures total retur
 
 Two-stage selection (first rank baskets such as IMOEX versus RGBI, then choose top stocks within a winning basket) is a separate architecture and must not contaminate the unified top-three baseline. IMOEX and its constituent stocks may coexist in H-FP-001; their overlapping economic exposure must be measured rather than hidden.
 
+
+ 
+### Acceptance thresholds — frozen proposal for H-FP-001
+- **Layer A statistical pass:** mean out-of-sample Spearman Rank IC must be positive and pass the pre-registered Holm-adjusted one-sided test at family-wise alpha = 0.05 across H1–H5. The top-three portfolio's net excess return over the full-universe equal-weight reference must also be positive, with a one-sided 95% block-bootstrap lower confidence bound above zero. If either condition fails, H-FP-001 is not statistically supported for that horizon family.
+- **Layer B portfolio pass:** net Sharpe and net Calmar are both primary. The top-three portfolio must have positive net Sharpe and positive net Calmar, and its improvement over the full-universe equal-weight reference must be positive for both metrics, with one-sided 95% block-bootstrap lower confidence bounds above zero. If the point estimates improve but confidence bounds include zero, status is INSUFFICIENT, not SUPPORTED.
+- **Practicality vetoes:** even if the above gates pass, do not advance if net results depend on illiquid contracts, impossible lot rounding, unavailable margin, unstable contract rolls, one isolated asset/period, or unacceptable gap/tail loss. The strategy must be feasible using the actual contract master and portfolio risk budget.
+- No separate universal CAGR or MDD threshold is imposed at this stage; they are supporting diagnostics and risk veto inputs. Do not optimize the strategy to them after seeing results.
+
 The evaluation has two gates:
 - **Statistical:** primary cross-sectional Spearman Rank IC; key economic confirmation is top-three excess return over the equal-weight full universe, net of costs. Walk-forward/OOS inference must account for overlap and serial dependence. Correct the declared H1–H5 family with Holm FWER 5%.
 - **Portfolio:** net Sharpe and net Calmar are primary. CAGR, MDD, realized volatility, turnover, tail losses, concentration and margin utilization are supporting diagnostics. The top-three portfolio is evaluated jointly with equal ex-ante risk contributions from lagged volatility as the primary sizing convention; equal-notional is diagnostic only.
