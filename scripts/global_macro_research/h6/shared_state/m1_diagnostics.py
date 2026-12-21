@@ -76,15 +76,11 @@ def kish_effective_sample_size(weights: np.ndarray) -> float:
 
 def state_support_diagnostics(
     train_posterior: np.ndarray,
-    mass_threshold: float = DEFAULT_STATE_MASS_THRESHOLD,
-    ess_threshold: float = DEFAULT_STATE_ESS_THRESHOLD,
 ) -> pd.DataFrame:
     """Summarize train-only occupancy and Kish effective support by state."""
     posterior = _validate_posterior(train_posterior, "train_posterior")
-    if not 0.0 <= mass_threshold <= 1.0:
-        raise ValueError("mass_threshold must lie in [0, 1]")
-    if ess_threshold < 0.0:
-        raise ValueError("ess_threshold must be non-negative")
+    mass_threshold = DEFAULT_STATE_MASS_THRESHOLD
+    ess_threshold = DEFAULT_STATE_ESS_THRESHOLD
 
     n_observations, k = posterior.shape
     hard_labels = np.argmax(posterior, axis=1)
@@ -125,16 +121,11 @@ def state_support_diagnostics(
 
 def posterior_confidence_diagnostics(
     oos_posterior: np.ndarray,
-    threshold: float | None = None,
 ) -> PosteriorConfidenceDiagnostics:
     """Measure low-confidence OOS observations using max state posterior."""
     posterior = _validate_posterior(oos_posterior, "oos_posterior")
     k = int(posterior.shape[1])
-    selected_threshold = (
-        LOW_CONFIDENCE_THRESHOLDS[k] if threshold is None else float(threshold)
-    )
-    if not 0.0 <= selected_threshold <= 1.0:
-        raise ValueError("threshold must lie in [0, 1]")
+    selected_threshold = LOW_CONFIDENCE_THRESHOLDS[k]
 
     confidence = np.max(posterior, axis=1)
     low_count = int(np.sum(confidence < selected_threshold))
@@ -215,11 +206,17 @@ def train_leave_one_out_rms_distances(
     return nearest
 
 
+@dataclass(frozen=True)
+class GMMFoldDiagnostics:
+    train_state_support: pd.DataFrame
+    oos_confidence: PosteriorConfidenceDiagnostics | None
+    distribution_shift: DistributionShiftDiagnostics
+
+
 def distribution_shift_diagnostics(
     train_values: np.ndarray,
     oos_values: np.ndarray,
     *,
-    reference_quantile: float = OOD_REFERENCE_QUANTILE,
     chunk_size: int = 2048,
 ) -> DistributionShiftDiagnostics:
     """Compare OOS nearest-train distances with a train-only LOO q95 reference."""
@@ -227,11 +224,8 @@ def distribution_shift_diagnostics(
     oos = _validate_feature_matrix(oos_values, "oos_values", allow_empty=True)
     if train.shape[1] != oos.shape[1]:
         raise ValueError("Train and OOS matrices must have matching dimensions")
-    if not 0.0 < reference_quantile < 1.0:
-        raise ValueError("reference_quantile must lie strictly between zero and one")
-
     train_loo = train_leave_one_out_rms_distances(train, chunk_size=chunk_size)
-    threshold = float(np.quantile(train_loo, reference_quantile))
+    threshold = float(np.quantile(train_loo, OOD_REFERENCE_QUANTILE))
     oos_distances = nearest_train_rms_distances(
         train, oos, chunk_size=chunk_size
     )
@@ -251,7 +245,7 @@ def distribution_shift_diagnostics(
         n_train=int(len(train)),
         n_oos=int(len(oos)),
         coordinate_dimension=int(train.shape[1]),
-        reference_quantile=float(reference_quantile),
+        reference_quantile=float(OOD_REFERENCE_QUANTILE),
         train_loo_distance_threshold=threshold,
         oos_distance_median=median,
         oos_distance_q75=q75,
@@ -263,4 +257,32 @@ def distribution_shift_diagnostics(
         oos_nearest_train_distances=oos_distances,
         oos_out_of_domain_flags=ood_flags,
         oos_status=np.where(ood_flags, "OUT_OF_DOMAIN", "IN_DOMAIN"),
+    )
+
+
+
+def diagnose_gmm_fold(
+    train_posterior: np.ndarray,
+    oos_posterior: np.ndarray,
+    train_coordinates: np.ndarray,
+    oos_coordinates: np.ndarray,
+) -> GMMFoldDiagnostics:
+    """Compute the registered train support, OOS confidence and domain diagnostics."""
+    train_probabilities = _validate_posterior(train_posterior, "train_posterior")
+    oos_probabilities = np.asarray(oos_posterior, dtype=float)
+    if (
+        oos_probabilities.ndim != 2
+        or oos_probabilities.shape[1] != train_probabilities.shape[1]
+    ):
+        raise ValueError("Train and OOS posterior matrices must have matching K")
+    confidence = (
+        posterior_confidence_diagnostics(oos_probabilities)
+        if len(oos_probabilities) else None
+    )
+    return GMMFoldDiagnostics(
+        train_state_support=state_support_diagnostics(train_probabilities),
+        oos_confidence=confidence,
+        distribution_shift=distribution_shift_diagnostics(
+            train_coordinates, oos_coordinates
+        ),
     )
