@@ -557,3 +557,16 @@ Portfolio Agent must use `PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md` as a reusable sour
 Основание: аудит выявил фактическую ошибку в классификации NVTK и ошибку идентификации SIBN, а также важные направления дальнейшего анализа (контрфактическая оценка equity sleeve, de-anchoring current holdings, отдельная framework для futures). Однако ни один из этих пунктов пока не предоставляет достаточного количественного основания для изменения весов сегодня. Исправления и исследования не должны автоматически менять allocation.
 
 Открытые задачи сохраняются: (1) факторная модель NVTK как отдельного gas/LNG/export-energy фактора; (2) сравнение equity sleeve 8/10/12/15% по доходности, Reward и downside risk; (3) контрфактический тест текущих holdings против полного eligible universe; (4) отдельный derivatives risk framework до рассмотрения любых futures.
+
+
+## Owner-approved mandate clarification — derivatives interface (2026-12-21)
+
+**This is a responsibility-boundary clarification, not a Portfolio Agent version change or a change to its reasoning, research methodology, investment mandate, risk framework, or existing portfolio allocation.**
+
+Portfolio Agent retains unchanged responsibility for whole-portfolio management and all spot/cash-equity positions. A separate speculative entity may research and recommend trades **only in derivatives**. Its recommendations are proposals, never execution instructions or autonomous permissions.
+
+Every derivatives recommendation must be submitted to Portfolio Agent for portfolio-level review. Portfolio Agent alone decides whether it fits the whole portfolio and may APPROVE, MODIFY, REJECT, or DEFER it. Review must account for spot holdings, existing derivatives, gross and net exposures, factor/correlation overlap, effective leverage, margin, liquidity, gap/basis/roll risks, stress loss and the dynamic MDD framework.
+
+Portfolio Agent owns the final consolidated allocation across spot, derivatives and cash/reserve. The speculative entity cannot open positions, execute, increase its own risk limit, or reallocate capital on its own authority. A derivatives proposal without sufficient contract, direction, horizon, entry/exit, stop/invalidation, size/notional, effective leverage, margin and loss/stress details is incomplete and must not be approved.
+
+No derivatives exposure is currently implied or authorized by this clarification. The owner-approved allocation remains unchanged: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot equities/SBLB 0%, futures/derivatives 0%. This note does not create a derivatives allocation or alter the Portfolio Agent's version.
