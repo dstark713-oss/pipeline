@@ -1,0 +1,113 @@
+# Initial Research Ledger
+
+Дата компиляции: 2026-12-21. Этот документ переносит результаты из существующих исследований только с их исходными ограничениями. Никакой результат ниже сам по себе не является разрешением на фьючерсную сделку.
+
+## 1. Рыночная структура и EDA
+
+### Российские акции: PIT TOP50 EDA2
+**Статус:** descriptive only.
+
+- Исследование охватывает point-in-time TOP50 российских акций, а не весь рынок.
+- Распределения доходностей тяжёлохвостые.
+- Автокорреляция signed returns заметно слабее, чем persistence абсолютных доходностей и квадратов доходностей.
+- Волатильность кластеризуется; масштаб поперечного разброса меняется во времени.
+- Состав universe и концентрация оборота существенно меняются.
+
+**Применение:** повышенная волатильность и тяжёлые хвосты должны быть базовой частью риска. Нельзя выводить направленный LONG-сигнал из volatility clustering или корреляций. Не переносить величины статистик на фьючерсные контракты без отдельной проверки.
+
+Источник: docs/research/eda2/results/compilation/EDA2_RESULTS_COMPILATION.md.
+
+## 2. Российские акции: селекторы
+
+### RS 240/60 и Ridge Target B / H20
+**Статус:** историческое селекторное свидетельство в PIT TOP50, не готовая стратегия.
+
+RS 240/60 имеет положительное историческое преимущество над matched random TOP10, но преимущество ослабло в периоде 2020–2026 и не включает полные издержки и total return. Target B + Ridge H20 показал положительный OOS lift относительно RS в зафиксированной выборке. Прямой исторический портфельный тест показал значимую просадку и не моделировал все реальные execution/liquidation effects.
+
+**Граница:** эти инструменты формируют cross-sectional shortlist акций для более длинного spot-процесса. Они не предсказывают абсолютный рост и не являются подтверждёнными сигналами на фьючерсы 1–5 дней.
+
+Источники:
+- docs/research/models/results/rs_selector/RS_SELECTOR_FALSIFICATION_REPORT.md
+- docs/research/models/results/stock_picking/LEVEL1_STAGE5_INFERENCE_REVIEW.md
+- docs/tools/rs_ru_stocks/README.md
+
+## 3. Global Macro: поддержанные результаты
+
+### H1 pooled RS20
+**Статус:** прошёл frozen inference только на H20; H5 не прошёл.
+
+RS20 как относительный cross-sectional ranking между десятью рынками показал поддержку на H20 по Rank IC и двум Top5 spread metrics после Holm correction. H5 gate не пройден. Это forward-origin ranking test, не портфельный бэктест и не абсолютный directional forecast.
+
+**Граница:** H20 нельзя автоматически перенести на 1–5 дней; cross-market ranking не равен LONG-сигналу на конкретный FORTS-контракт.
+
+Источник: docs/research/global_macro_trading/reports/stage1_h1_pooled_rs_report.md.
+
+### H3-A volatility-state classification
+**Статус:** survivor в Research Agent checkpoint, но не directional alpha.
+
+Исследование относится к состоянию/классификации волатильности на горизонтах H5/H20. Оно может быть полезно для контекста риска и режима, но не сообщает, куда должен двигаться рынок.
+
+### H3-B EWMA volatility
+**Статус:** survivor/reference для оценки волатильности в исследовательском контуре.
+
+EWMA(0.94) — принятая простая reference-модель. Прямое сравнение EWMA и HAR на H5/H20 не показало статистически подтверждённого превосходства одного над другим после Holm correction. Это не направленный сигнал и не готовый futures sizing rule.
+
+Источники:
+- docs/research/global_macro_trading/reports/stage1_h3_a_logreg_report.md
+- docs/research/global_macro_trading/reports/stage1_h3_b_volatility_report.md
+- docs/research/global_macro_trading/reports/stage1_h3_b_ewma_har_comparison.md
+
+## 4. Global Macro: отрицательные и ограниченные результаты
+
+### H4 CNY/RUB trend
+**Статус:** не поддержан в тестированной спецификации.
+
+Momentum-20 и linear-regression slope-60 не показали подтверждённого улучшения прогноза над baseline на первичном H20 gate. Не реанимировать простым изменением окна или знака после просмотра результата.
+
+### CNY/RUB ARIMA
+**Статус:** не поддержана как текущая спецификация.
+
+ARIMA не показала подтверждённого превосходства над основными базовыми прогнозами после множественной коррекции. Не использовать как источник направленного сигнала.
+
+### Stage 2 межрыночные связи
+**Статус:** Batch 1–4 tested relationships KILLED; P5 имеет один узкий survivor.
+
+Единственный survivor P5 — persistence rolling correlation NASDAQ100–S&P500. Он показывает устойчивость самой зависимости, а не прогноз доходности, не причинность и не alpha. Остальные проверенные пары/отношения не прошли свои gates или имели недостаточную поддержку.
+
+**Поправка:** отрицательные результаты снижают prior для общих межрыночных историй. Не строить торговую идею на простом утверждении, что рост одного рынка обязательно передастся другому.
+
+Источники: docs/research/global_macro_trading/reports/stage2_batch1_scope.md, stage2_batch2_scope.md, stage2_batch3_results.md, stage2_batch4_p4_results.md, stage2_p5_results.md.
+
+### H6 per-instrument model attempts
+**Статус:** Matching — descriptive baseline; Elastic Net — KILLED; Decision Tree и HistGradientBoosting — KILLED.
+
+В тестированной спецификации нелинейные модели проиграли train-fold climatology по всем binary instrument/horizon combinations; положительные отдельные клетки не выдержали множественную коррекцию. Это аргумент против бессистемного усложнения модели, а не запрет на boosting при наличии новой обоснованной гипотезы.
+
+### H6 shared market state
+**Статус:** M0 observable baseline закрыт; M1 находится в исследовании/разработке; OOS-вердикта нет.
+
+M0 — описательная база координат состояния. Согласованы две конкурирующие GMM-ветки и их спецификация, но завершённый OOS результат M1 в текущем снимке отсутствует. Не считать согласованный дизайн доказательством существования полезных состояний.
+
+Источники: docs/research/global_macro_trading/README.md, JOURNAL.md, reports/h6_shared_market_state_report.md.
+
+### C4 marginal tail risk
+**Статус:** формальный challenger protocol: 0 SURVIVED / 0 KILLED / 60 INSUFFICIENT. Архитектурное решение оставило EWMA-Gaussian как reference/candidate; остальные текущие спецификации не допущены. Это не подтверждённый универсальный tail-risk forecast и не directional signal.
+
+### C5 и C9
+C5 joint-tail research отложен без научного вердикта. C9 factor/residual decomposition остаётся концептуальной идеей без согласованной технической спецификации и результатов.
+
+## 5. Toy-проекты
+
+Author toys с HMM regime discovery и price-interaction boosting явно помечены как NON-RESEARCH / NON-PRODUCTION. Их выводы не входят в доказательную базу, не являются подтверждёнными quant tools и не должны влиять на сайзинг или торговое решение.
+
+## 6. Применимость к Futures Psycho
+
+На дату создания этой памяти нет подтверждённого исследования, которое одновременно:
+- использует реальные FORTS-контракты и корректную контрактную историю;
+- тестирует LONG-only торговлю;
+- оценивает горизонт 1–5 дней;
+- учитывает экспирации, роллирование, базис, комиссии, спреды, проскальзывание, маржу и гэпы;
+- показывает устойчивый net-of-cost результат;
+- проверяет вклад стратегии в общий портфель.
+
+Поэтому текущая доказательная база полезна как prior для volatility/risk awareness, cross-asset context и формирования гипотез, но не как готовая торговая система. Первые торговые гипотезы должны возникнуть из reasoning, после чего мы отдельно проверим, какие из них можно подтвердить существующими данными и инструментами.
