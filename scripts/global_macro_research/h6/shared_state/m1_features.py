@@ -103,7 +103,7 @@ def _build_unscaled_m1b_features(
         raw_vol = frame[f"__log_rv63__{iid}"].to_numpy(dtype=float)
         centered_vol[iid] = (
             raw_vol - log_rv63_medians[iid]
-            if scaler.valid.get(iid, False) else np.full(len(frame), np.nan)
+            if log_rv63_valid.get(iid, False) else np.full(len(frame), np.nan)
         )
         expansion[iid] = frame[f"__rv_expansion__{iid}"].to_numpy(dtype=float)
         downside[iid] = frame[f"__downside_share__{iid}"].to_numpy(dtype=float)
