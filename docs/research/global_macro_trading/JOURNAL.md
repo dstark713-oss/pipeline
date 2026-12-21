@@ -2633,3 +2633,16 @@ python -m scripts.global_macro_research.h6.nonlinear.run_nonlinear
 - Rolling признаки segment-safe и PIT; train reference medians/scalers рассчитываются только внутри train portion fold; incomplete feature vectors исключаются без импутации.
 - Confirmatory family после dual-GMM расширения — 140 joint tests: M1-A 40 + M1-B 40 + M2 40 + M3 20; Holm FWER 5% по всей семье.
 - Разрешена реализация M1 и synthetic unit tests поэтапно. OOS и локальные тесты выполняет владелец. Machine outputs не коммитятся.
+
+
+## 2026-12-21 — M1 fold and GMM primitives implemented
+
+After owner-reported PASS for the M1-B feature-builder synthetic suite, the next engineering module was added:
+
+- `m1_models.py` creates calendar-month expanding folds using only dates strictly before each test month for training.
+- M1-A fold preparation applies the existing M0 median/IQR scaler fitted on that fold's train rows; the PCA fit is train-only, retains the minimum number of components reaching 90% explained variance, and uses 8 if the threshold is not reached.
+- M1-B fold preparation fits its feature reference medians and robust scaling only on the train partition.
+- Shared GMM primitive permits only K=2/K=3 and fixes diagonal covariance, reg_covar=1e-5, random_state=29, n_init=5. It returns posterior probabilities and rejects non-converged fits.
+- Synthetic tests cover fold chronology, PCA train-only behavior and 8-component fallback, fixed GMM parameters, posterior normalization, and rejection of unregistered K.
+
+No local tests, real-data fold fits or OOS runs were executed by the Research Agent. The owner runs the synthetic test suite locally. State alignment, support/stability diagnostics, posterior artifacts and conditional profiles remain unimplemented.
