@@ -127,3 +127,12 @@ Owner-approved simplification for the first RS experiment: use existing spot/und
 The Parquet builder is committed at `scripts/futures_psycho/dataset/01_build_spot_proxy_dataset.py`. It has not yet been run locally. The RS experiment script is deliberately deferred until the owner builds the Parquet, so its schema and actual available universe can be grounded in the produced dataset. The experiment must intersect stocks with verified FORTS underlyings; all stock SECIDs in the panel are not automatically eligible futures underlyings.
 
 Stricter slippage/cost assumptions are required. Exact numeric assumptions and the final inference implementation remain to be frozen before result inspection. No quantitative run has occurred; H-FP-001 remains PROPOSED and no signal is supported.
+
+
+## H-FP-001 implementation freeze — 2026-12-22
+
+The owner directed local-only execution. Experiment runner and config are committed. The stock universe is generated before the statistical run from the current MOEX ISS FORTS session securities table intersected with the observed MOEX stock panel; contract series collapse to one underlying ticker. Current listing is accepted without historical listing reconstruction, but the limitation remains explicit.
+
+The economic layer reports Sharpe, Calmar, CAGR, MDD and volatility for each scenario. Cost grid: commission 5/10/15/20 bps per side x slippage 5/10/15/20/25 bps per side, plus gross reference. Round-trip stressed cost spans 20-90 bps. A random TOP3 selection control is included alongside the equal-weight universe benchmark.
+
+Run sequence: --prepare-universe first, inspect and push the frozen JSON; then --run. No local or sandbox execution by the assistant. No results or PASS are claimed until owner-run outputs are returned and reviewed.
