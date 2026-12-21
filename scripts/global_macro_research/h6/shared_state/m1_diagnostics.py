@@ -60,6 +60,20 @@ def _validate_posterior(posterior: np.ndarray, name: str) -> np.ndarray:
     return values
 
 
+def kish_effective_sample_size(weights: np.ndarray) -> float:
+    """Kish ESS for any non-negative weighted sample; returns zero for empty mass."""
+    values = np.asarray(weights, dtype=float)
+    if values.ndim != 1:
+        raise ValueError("weights must be one-dimensional")
+    if not np.isfinite(values).all() or np.any(values < 0.0):
+        raise ValueError("weights must be finite and non-negative")
+    total = float(np.sum(values))
+    squared_total = float(np.dot(values, values))
+    if squared_total <= 0.0:
+        return 0.0
+    return float(total * total / squared_total)
+
+
 def state_support_diagnostics(
     train_posterior: np.ndarray,
     mass_threshold: float = DEFAULT_STATE_MASS_THRESHOLD,
@@ -78,11 +92,7 @@ def state_support_diagnostics(
     for state_index in range(k):
         weights = posterior[:, state_index]
         weight_sum = float(np.sum(weights))
-        squared_weight_sum = float(np.dot(weights, weights))
-        ess = (
-            float(weight_sum * weight_sum / squared_weight_sum)
-            if squared_weight_sum > 0.0 else 0.0
-        )
+        ess = kish_effective_sample_size(weights)
         hard_count = int(np.sum(hard_labels == state_index))
         mass_share = weight_sum / n_observations
         rows.append({
