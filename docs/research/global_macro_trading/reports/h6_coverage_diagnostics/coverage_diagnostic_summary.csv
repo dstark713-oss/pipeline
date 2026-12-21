@@ -1,0 +1,30 @@
+metric,value,detail
+decision_dates_full_panel,13484,All canonical decision dates; not the coverage denominator.
+common_history_start,2018-01-08,"First date after every target has H60 history, every macro marker has H20 history, and paired slope has H20 history. PIT freshness is evaluated separately."
+post_common_history_dates,3251,Coverage denominator for the common-history diagnostic.
+history_ready__IMOEX__h60,1997-12-17,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__RGBI__h60,2003-04-04,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__CNYRUB_TOM__h60,2013-07-29,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__SP500_INDEX__h60,1990-03-28,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__NASDAQ100_INDEX__h60,1990-03-28,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__BTCUSDT_SPOT__h60,2014-11-16,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__ETHUSDT_SPOT__h60,2018-01-08,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__BRENT_FUT_YAHOO__h60,2007-10-23,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__GOLD_FUT_YAHOO__h60,2012-03-29,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__COPPER_FUT_YAHOO__h60,2002-11-26,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__DXY__h20,1990-01-29,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__US10Y__h20,1990-02-13,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__US5Y__h20,1990-02-13,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__US13W__h20,1990-02-13,First source date with required continuous lookback; before PIT freshness gating.
+history_ready__US10Y_US5Y_SLOPE__h20,1990-02-13,First source date with required continuous lookback; before PIT freshness gating.
+complete_target_vector_h1,2937,90.3414% of common-history dates.
+mean_available_blocks_h1,7.7189,Mean of eight blocks; paired block requires both members.
+complete_target_vector_h5,2809,86.4042% of common-history dates.
+mean_available_blocks_h5,7.6583,Mean of eight blocks; paired block requires both members.
+complete_target_vector_h20,2706,83.2359% of common-history dates.
+mean_available_blocks_h20,7.5927,Mean of eight blocks; paired block requires both members.
+complete_target_vector_h60,2538,78.0683% of common-history dates.
+mean_available_blocks_h60,7.4885,Mean of eight blocks; paired block requires both members.
+complete_input_vector_h5,2707,83.2667% of common-history dates; all ten targets at this horizon plus all macro coordinates.
+complete_input_vector_h20,2622,80.6521% of common-history dates; all ten targets at this horizon plus all macro coordinates.
+complete_model_input_all_windows,2471,76.0074% of common-history dates; all ten targets at H1/H5/H20/H60 plus all macro coordinates.
