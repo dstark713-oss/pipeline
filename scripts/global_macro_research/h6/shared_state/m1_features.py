@@ -55,7 +55,7 @@ def _rolling_metrics(
     rv20_squared = float(np.dot(last20, last20))
     drift20 = float(np.sum(last20) / rv63)
     log_rv63 = float(np.log(rv63))
-    expansion = float(np.sqrt(rv20_squared / squared))
+    expansion = float(np.sqrt((rv20_squared / 20.0) / (squared / 63.0)))
     downside = float(np.dot(window[window < 0.0], window[window < 0.0]) / squared)
     return drift20, log_rv63, expansion, downside
 
