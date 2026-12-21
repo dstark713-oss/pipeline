@@ -139,42 +139,47 @@ class PeriodAvailabilityTests(unittest.TestCase):
     def test_future_target_availability_requires_h_contiguous_changes(self):
         class Series:
             dates = np.array(
-                ["2020-01-01", "2020-01-02", "2020-01-03", "2020-01-04", "2020-01-05"],
+                ["2020-01-01", "2020-01-02", "2020-01-03", "2020-01-04",
+                 "2020-01-05", "2020-01-06", "2020-01-07"],
                 dtype="datetime64[D]",
             )
-            changes = np.array([np.nan, 0.1, 0.2, 0.3, 0.4])
-            segments = np.array([1, 1, 1, 1, 1])
+            changes = np.array([np.nan, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
+            segments = np.array([1, 1, 1, 1, 1, 1, 1])
             source_times = np.array([
                 "2020-01-01T00:00:00Z", "2020-01-02T00:00:00Z",
                 "2020-01-03T00:00:00Z", "2020-01-04T00:00:00Z",
-                "2020-01-05T00:00:00Z",
+                "2020-01-05T00:00:00Z", "2020-01-06T00:00:00Z",
+                "2020-01-07T00:00:00Z",
             ])
 
-        available, end_date = future_target_window_available(Series, "2020-01-01", 2)
+        available, end_date = future_target_window_available(Series, "2020-01-01", 5)
         self.assertTrue(available)
-        self.assertEqual(end_date, "2020-01-03")
+        self.assertEqual(end_date, "2020-01-06")
 
-        Series.segments = np.array([1, 1, 2, 2, 2])
-        available, end_date = future_target_window_available(Series, "2020-01-01", 2)
+        Series.segments = np.array([1, 1, 1, 2, 2, 2, 2])
+        available, end_date = future_target_window_available(Series, "2020-01-01", 5)
         self.assertFalse(available)
         self.assertIsNone(end_date)
 
     def test_source_observation_after_decision_time_on_same_date_is_future_data(self):
         class Series:
             dates = np.array(
-                ["2019-12-31", "2020-01-01", "2020-01-02", "2020-01-03"],
+                ["2019-12-31", "2020-01-01", "2020-01-02",
+                 "2020-01-03", "2020-01-04", "2020-01-05", "2020-01-06"],
                 dtype="datetime64[D]",
             )
-            changes = np.array([np.nan, 0.1, 0.2, 0.3])
-            segments = np.array([1, 1, 1, 1])
+            changes = np.array([np.nan, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
+            segments = np.array([1, 1, 1, 1, 1, 1, 1])
             source_times = np.array([
                 "2019-12-31T23:59:00Z", "2020-01-01T12:00:00Z",
                 "2020-01-02T12:00:00Z", "2020-01-03T12:00:00Z",
+                "2020-01-04T12:00:00Z", "2020-01-05T12:00:00Z",
+                "2020-01-06T12:00:00Z",
             ])
 
-        available, end_date = future_target_window_available(Series, "2020-01-01", 2)
+        available, end_date = future_target_window_available(Series, "2020-01-01", 5)
         self.assertTrue(available)
-        self.assertEqual(end_date, "2020-01-02")
+        self.assertEqual(end_date, "2020-01-05")
 
     def test_period_tables_intersect_model_and_target_availability(self):
         dates = np.array(["2019-12-31", "2020-01-01", "2024-01-01"], dtype="datetime64[D]")
