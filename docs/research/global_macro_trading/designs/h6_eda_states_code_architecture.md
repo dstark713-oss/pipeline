@@ -192,7 +192,7 @@ Each module is implemented and tested in a separate step. The owner runs tests l
 
 Owner approved the architecture on 2026-12-22 and explicitly selected a batch implementation workflow: implement all modules and synthetic tests in one coherent pass, then run the complete synthetic suite once. Do not pause between modules for individual owner-run test cycles.
 
-Implemented modules are listed in the repository README. Shared fold/target/purge helpers were added in `h6_common.py`; closed M1 modules were not modified. The complete synthetic suite is committed as five test modules. The owner runs that suite locally, reports PASS/FAIL, and the Research Agent fixes failures before any real-data execution.
+Implemented modules are listed in the repository README. Shared fold/target/purge helpers were added in `h6_common.py`; closed M1 modules were not modified. The complete synthetic suite is committed as six test modules. The owner runs that suite locally, reports PASS/FAIL, and the Research Agent fixes failures before any real-data execution.
 
 Real-data monthly WF/OOS remains a separate stage requiring explicit owner authorization after synthetic PASS. HMM architecture/design and implementation remain downstream and blocked until EDA-States implementation and synthetic validation are accepted.
 
