@@ -35,6 +35,21 @@ def kish_ess(weights: np.ndarray) -> float:
     return float(w.sum() ** 2 / np.dot(w, w))
 
 
+def aggregate_source_state_support(diagnostics: pd.DataFrame, *, expected_states: int) -> dict:
+    required = {"source_instrument_id", "source_state", "period", "period_support_pass"}
+    if not required.issubset(diagnostics.columns):
+        raise ValueError(f"Support diagnostics missing columns: {sorted(required - set(diagnostics.columns))}")
+    if diagnostics.duplicated(["source_instrument_id", "source_state", "period"]).any():
+        raise ValueError("Duplicate source-state-period support rows")
+    counts = diagnostics.groupby(["source_instrument_id", "source_state"])["period_support_pass"].sum()
+    supported = int((counts >= MIN_SUPPORTED_PERIODS).sum())
+    return {
+        "expected_states": int(expected_states),
+        "supported_states": supported,
+        "aggregate_support_pass": bool(supported == expected_states),
+    }
+
+
 def _train_fit(train_group: pd.DataFrame, iid: str, horizon: int, k: int,
                first_oos_date: str) -> dict:
     target_key = f"{iid}__H{horizon}"
@@ -137,13 +152,12 @@ def build_eda_stability(oos_frame: pd.DataFrame, train_frame: pd.DataFrame) -> t
                             diagnostics.append(record)
 
                 diag = pd.DataFrame(diagnostics)
-                state_period_support = (
-                    diag.groupby(["source_instrument_id", "source_state"])["period_support_pass"]
-                    .sum()
-                )
                 expected_states = len(TARGET_IDS) * len(categories)
-                supported_state_count = int((state_period_support >= MIN_SUPPORTED_PERIODS).sum())
-                aggregate_support = supported_state_count == expected_states
+                support_summary = aggregate_source_state_support(
+                    diag, expected_states=expected_states
+                )
+                supported_state_count = support_summary["supported_states"]
+                aggregate_support = support_summary["aggregate_support_pass"]
                 supported = diag[
                     diag.period_support_pass
                     & pd.to_numeric(diag["conditional_excess_mean"], errors="coerce").notna()
