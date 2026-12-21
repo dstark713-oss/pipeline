@@ -300,3 +300,32 @@ python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_s
 ~~~
 
 Result: **PASS**, reported by the owner on 2026-12-21. This confirms the synthetic tests for the registered period contribution formula, relative MSE degradation calculation, period ESS/direction gates, and concentration boundary behavior. It does not imply a real-data WF/OOS run or a statistical survival verdict.
+
+## EDA-States implementation
+
+The approved EDA-States implementation is in:
+
+- h6_common.py: neutral monthly folds, target construction and train-profile purge helpers. M1 modules are not modified.
+- eda_states_features.py: ten instrument-local PIT descriptors (tail_scale_63, abs_return_persistence_126).
+- eda_states_membership.py: fold-local train ECDF references and deterministic K2/K3 fuzzy memberships.
+- eda_states_design.py: fixed additive 10-coordinate K2 / 20-coordinate K3 source-membership matrix.
+- eda_states_profiles.py: purged train profiles, source-state soft-weight Kish ESS and target-cell stability gates.
+- eda_states_inference.py: 40 registered EDA joint HAC tests and guarded prospective 140-family registry.
+- eda_states_walk_forward.py: monthly expanding orchestration and local artifact/report writing.
+- run_eda_states.py: CLI entry point.
+
+Run the complete synthetic suite in one pass:
+
+~~~powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_eda_states_features scripts.global_macro_research.h6.shared_state.tests.test_eda_states_membership scripts.global_macro_research.h6.shared_state.tests.test_eda_states_inference scripts.global_macro_research.h6.shared_state.tests.test_eda_states_profiles scripts.global_macro_research.h6.shared_state.tests.test_eda_states_walk_forward -v
+~~~
+
+The synthetic suite does not load the real databases or execute real-data WF/OOS. The real-data command remains a separate stage and must not be run until synthetic validation is accepted and the owner separately authorizes it:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.run_eda_states
+~~~
+
+Local machine artifacts are written under data/gm_dataset/h6_shared_state/eda_states/; they are not intended for Git. The Markdown report is written to docs/research/global_macro_trading/reports/h6_eda_states_report.md.
+
+**Current validation status:** implementation and synthetic tests are committed; the test suite has not been executed in the Research Agent environment. Owner-run synthetic PASS is pending. No real-data WF/OOS has been run or authorized.
