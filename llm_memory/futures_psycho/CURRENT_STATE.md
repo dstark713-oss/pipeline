@@ -179,3 +179,40 @@ Post-review runner corrections committed:
 - Renamed bootstrap 5th/95th percentile fields as one-sided 95% lower/upper confidence limits; they are not a two-sided 95% interval.
 
 Corrected runner is committed, but no corrected quantitative run has been executed by the assistant. Await owner local rerun and pushed outputs. Until then, baseline interpretation remains provisional and H-FP-001 is not eligible for a trading signal.
+
+
+## H-FP-001 corrected owner-run rerun and final decision (2026-12-22)
+
+Corrected outputs were pushed by the owner and fetched from main:
+- Results: data/futures_psycho/rs20_spot_proxy_results.json (generated 2026-12-21 19:33:54 UTC).
+- Cost grid: data/futures_psycho/rs20_spot_proxy_cost_grid.csv.
+- Human report: docs/futures_psycho/RS20_SPOT_PROXY_REPORT.md.
+- Corrected runner SHA: 0e5e93714f234cebe51a69428f0ddbf49c349e32.
+- OOS begins 2018-01-17; frozen universe has 57 eligible stock underlyings.
+
+Corrected statistical results:
+| H | Rank IC | Holm p | Rank gate | Gross TOP3 excess vs EW | One-sided 95% lower bound | Economic gate |
+|---:|---:|---:|---|---:|---:|---|
+| H1 | 0.0062 | 0.1119 | FAIL | +0.0613% | -0.0058% | FAIL |
+| H2 | 0.0133 | 0.0420 | PASS | +0.1206% | -0.0200% | FAIL |
+| H3 | 0.0176 | 0.0375 | PASS | +0.1416% | -0.0842% | FAIL |
+| H4 | 0.0193 | 0.0375 | PASS | +0.2003% | -0.0666% | FAIL |
+| H5 | 0.0199 | 0.0375 | PASS | +0.1285% | -0.1924% | FAIL |
+
+H2-H5 retain a statistically significant but small positive cross-sectional ranking association after Holm correction. However, the TOP3-vs-EW economic confirmation fails at every horizon even before costs: every one-sided 95% bootstrap lower bound is below zero. This is the decisive gate failure; statistical ranking evidence alone does not authorize a LONG strategy.
+
+At the minimum stressed cost (commission 5 bp/side + slippage 5 bp/side = 20 bp round trip), TOP3 excess vs EW is negative for H1-H3 and H5, and effectively zero for H4 (+0.0003% per cohort); all lower confidence bounds remain negative. At higher costs, results deteriorate. The random TOP3 relative comparison is cost-invariant as expected because both TOP3 and random TOP3 incur the same assumed cost.
+
+Corrected portfolio metrics at gross reference (H1-H5 respectively):
+- Sharpe: 0.483, 0.539, 0.393, 0.445, 0.375.
+- Calmar: 0.235, 0.225, 0.137, 0.161, 0.150.
+- CAGR: 10.22%, 11.88%, 7.39%, 8.99%, 6.84%.
+- MDD: -43.49%, -52.70%, -53.95%, -55.66%, -45.71%.
+- Volatility: 28.50%, 28.08%, 27.95%, 27.85%, 27.18%.
+These are gross spot-proxy diagnostics, not futures performance. They are not a basis for selecting a horizon after seeing the results.
+
+Corrected cohort counts H1-H5: 2164, 1085, 722, 543, 435. Mean cohort spacing in panel sessions: 1.507, 3.006, 4.516, 6.006, 7.5. Annualization factors are based on observed mean spacing. Bootstrap fields are explicitly one-sided 95% limits.
+
+**Final owner/agent decision: NO TRADES.** H-FP-001 remains a completed baseline / rejected as a trading signal. Do not tune windows, costs, thresholds or portfolio construction to rescue this result. Do not substitute another hypothesis in the same session. Session closed for today. Any future hypothesis must be separately registered and independently specified; this RS20 result remains in the evidence ledger as a negative economic result with a limited statistical-ranking survivor.
+
+Important scope limitation: this is spot-proxy research, not a FORTS futures backtest, executable PnL or live signal. It omits futures basis, roll, margin, multipliers and actual execution; current listing membership was used without historical point-in-time reconstruction.
