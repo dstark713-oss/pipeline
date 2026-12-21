@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -10,7 +11,8 @@ from scripts.global_macro_research.h6.shared_state.coordinates import (
     BLOCKS, _slope_coordinates, _window_change, fit_robust_scaler, transform_block_coordinates,
 )
 from scripts.global_macro_research.h6.shared_state.availability import availability_summary
-from scripts.global_macro_research.h6.shared_state.data import InstrumentSeries, PanelInputs
+from scripts.global_macro_research.h6.shared_state.data import InstrumentSeries, PanelInputs, TARGET_IDS, MACRO_IDS
+from scripts.global_macro_research.h6.shared_state.diagnose_coverage import _common_history_start
 
 
 class FreshnessTests(unittest.TestCase):
@@ -179,6 +181,24 @@ class ScalingTests(unittest.TestCase):
         train["SP500_INDEX__h1"] = 1.0
         scaler = fit_robust_scaler(train)
         self.assertFalse(scaler.valid["SP500_INDEX__h1"])
+
+
+class CoverageDenominatorTests(unittest.TestCase):
+    def test_common_history_starts_on_decision_after_latest_ready_source_date(self):
+        dates = np.arange("2020-01-01", "2020-05-01", dtype="datetime64[D]")
+        series = {}
+        for iid in TARGET_IDS + MACRO_IDS:
+            n = len(dates)
+            changes = np.r_[np.nan, np.ones(n - 1, dtype=float)]
+            series[iid] = InstrumentSeries(
+                iid, dates, np.asarray([f"t{i}" for i in range(n)], dtype=object),
+                np.linspace(10.0, 20.0, n), np.zeros(n, dtype=int), changes,
+            )
+        inputs = SimpleNamespace(series=series, decision_dates=dates)
+        start, ready = _common_history_start(inputs)
+        latest_ready = max(value for value in ready.values() if value is not None)
+        self.assertGreater(start, latest_ready)
+        self.assertEqual(start, str(dates[61]))
 
 
 if __name__ == "__main__":
