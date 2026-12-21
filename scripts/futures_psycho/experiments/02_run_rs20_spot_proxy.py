@@ -22,14 +22,26 @@ def load_cfg():
 
 
 def iss_rows(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "FuturesPsychoResearch/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as response:
-        payload = json.loads(response.read().decode("utf-8"))
-    block = payload.get("securities", {})
-    cols, rows = block.get("columns", []), block.get("data", [])
-    if not cols or not rows:
+    all_rows = []
+    start = 0
+    while True:
+        page_url = url + ("&" if "?" in url else "?") + f"start={start}"
+        req = urllib.request.Request(page_url, headers={"User-Agent": "FuturesPsychoResearch/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        block = payload.get("securities", {})
+        cols, rows = block.get("columns", []), block.get("data", [])
+        if not cols:
+            raise RuntimeError("MOEX ISS response has no securities columns.")
+        if not rows:
+            break
+        all_rows.extend(dict(zip(cols, row)) for row in rows)
+        start += len(rows)
+        if len(rows) < 100:
+            break
+    if not all_rows:
         raise RuntimeError("MOEX ISS returned no FORTS securities.")
-    return [dict(zip(cols, row)) for row in rows]
+    return all_rows
 
 
 def prepare_universe(cfg):
@@ -190,7 +202,12 @@ def run(cfg):
             pf_rows.append({
                 "date": date,
                 "top_gross": float(np.expm1(selected[f"fwd_{h}"].mean())),
-                "benchmark_gross": float(np.expm1(valid[f"fwd_{h}"].mean()))
+                "benchmark_gross": float(np.expm1(valid[f"fwd_{h}"].mean())),
+                "random_top3_gross": float(np.mean([
+                    np.expm1(valid[f"fwd_{h}"].sample(n=min(top_n, len(valid)), replace=False,
+                                                       random_state=int(rng.integers(0, 2**31 - 1))).mean())
+                    for _ in range(250)
+                ]))
             })
         mean, lo, hi, p = bootstrap_mean(ic_rows, block, reps, rng)
         cached[h] = {"ic_mean": mean, "ic_ci90_low": lo, "ic_ci90_high": hi,
@@ -208,7 +225,10 @@ def run(cfg):
                 cost = 2 * (comm + slip) / 10000
                 top = pf["top_gross"].to_numpy() - cost
                 bench = pf["benchmark_gross"].to_numpy()
+                random_top3 = pf["random_top3_gross"].to_numpy()
                 excess = top - bench
+                random_excess = top - random_top3
+                random_excess_mean, random_excess_lo, random_excess_hi, _ = bootstrap_mean(random_excess, block, reps, rng)
                 ex_mean, ex_lo, ex_hi, _ = bootstrap_mean(excess, block, reps, rng)
                 tm = metrics(top, cfg["evaluation"]["annualization"] / h)
                 bm = metrics(bench, cfg["evaluation"]["annualization"] / h)
@@ -220,6 +240,10 @@ def run(cfg):
                     "rank_ic_p_holm": p_adj,
                     "rank_ic_pass": bool(item["ic_mean"] is not None and item["ic_mean"] > 0 and p_adj < cfg["evaluation"]["alpha"]),
                     "excess_mean": ex_mean, "excess_ci95_low": ex_lo, "excess_ci95_high": ex_hi,
+                    "excess_pass": bool(ex_lo is not None and ex_lo > 0),
+                    "random_top3_excess_mean": random_excess_mean,
+                    "random_top3_excess_ci95_low": random_excess_lo,
+                    "random_top3_excess_ci95_high": random_excess_hi,
                     "top3_sharpe": tm["sharpe"], "top3_calmar": tm["calmar"],
                     "top3_cagr": tm["cagr"], "top3_mdd": tm["mdd"], "top3_volatility": tm["volatility"],
                     "benchmark_sharpe": bm["sharpe"], "benchmark_calmar": bm["calmar"],
