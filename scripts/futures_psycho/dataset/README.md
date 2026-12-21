@@ -28,7 +28,7 @@ git pull origin main
 python scripts/futures_psycho/dataset/refresh_working_dataset.py
 ```
 
-The refresh re-downloads a rolling 7-calendar-day overlap for all Global Macro instruments into `data/gm_dataset/global_macro.sqlite` using timestamp-keyed UPSERTs. It does not delete older SQL history. Yahoo daily requests use an exclusive `end` of tomorrow, which makes current-range yfinance requests bypass its completed-range cache; Yahoo may still omit a not-yet-published daily bar. MOEX ISS `candles` with `interval=24` are used for IMOEX, RGBI and CNYRUB_TOM. Today's rows are retained in raw SQL and marked partial by the downloader.
+The refresh starts 7 calendar days before the oldest instrument's latest stored candle date (or from 1990-01-01 if the raw database is empty), then re-downloads all Global Macro instruments through today into `data/gm_dataset/global_macro.sqlite` using timestamp-keyed UPSERTs. This catches up gaps left by the historical cutoff and rechecks a recent overlap. It does not delete older SQL history. Yahoo daily requests use an exclusive `end` of tomorrow, which makes current-range yfinance requests bypass its completed-range cache; Yahoo may still omit a not-yet-published daily bar. MOEX ISS `candles` with `interval=24` are used for IMOEX, RGBI and CNYRUB_TOM. Today's rows are retained in raw SQL and marked partial by the downloader.
 
 The working processor writes a separate `global_macro_working_processed.sqlite`, and the builder writes `spot_proxy_panel_working.parquet` plus matching metadata. Partial rows remain available in raw SQL but are excluded from processed return features until complete. The existing `spot_proxy_panel.parquet` and `spot_proxy_panel_metadata.json` are not touched by this command.
 
