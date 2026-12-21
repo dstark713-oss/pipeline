@@ -2646,3 +2646,15 @@ After owner-reported PASS for the M1-B feature-builder synthetic suite, the next
 - Synthetic tests cover fold chronology, PCA train-only behavior and 8-component fallback, fixed GMM parameters, posterior normalization, and rejection of unregistered K.
 
 No local tests, real-data fold fits or OOS runs were executed by the Research Agent. The owner runs the synthetic test suite locally. State alignment, support/stability diagnostics, posterior artifacts and conditional profiles remain unimplemented.
+
+
+## 2026-12-21 — H6 M1 support, confidence, domain diagnostics and period availability approved
+
+Владелец утвердил все определения диагностического слоя M1:
+
+- Train support: posterior mass share = сумма posterior weights состояния / число train observations; hard occupancy count/share; Kish ESS = (sum weights)^2 / sum squared weights. UNSUPPORTED_STATE, если posterior mass share <5% ИЛИ Kish ESS <60. Проверка только на train posterior.
+- OOS low-confidence: max posterior ниже 0.60 для K=2 и ниже 0.50 для K=3. Это диагностический показатель, отдельный от train support.
+- Train-to-OOS distance: nearest-train Euclidean distance / sqrt(D) в собственном координатном пространстве каждой ветки. OOD reference — train-only leave-one-out nearest-neighbour q95; строгое превышение помечается OUT_OF_DOMAIN. Отдельный OOD share cutoff и автоматический KILLED gate не вводятся.
+- Period availability: до фиксации period minima выполняется non-OOS audit по pre-2020, 2020–2021, 2022–2023 и 2024 onward. Проверяются fold-local train-scaled model inputs и continuity-safe availability будущих H5/H20 target windows по source timestamps после decision time 00:05 UTC. Используются только availability booleans/end dates, не realized returns; PCA/GMM и OOS evaluation не запускаются.
+
+Реализованы m1_diagnostics.py, m1_period_availability.py и synthetic tests test_m1_diagnostics.py. Код и тесты закоммичены в main. Локальные тесты и non-OOS audit выполняет владелец; PASS не заявляется до его результата. Машиночитаемые audit outputs не коммитятся.
