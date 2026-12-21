@@ -88,7 +88,7 @@ M1 engineering modules currently available:
 Run the M1 synthetic suites:
 
 ```powershell
-python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_features scripts.global_macro_research.h6.shared_state.tests.test_m1_models scripts.global_macro_research.h6.shared_state.tests.test_m1_alignment -v
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_features scripts.global_macro_research.h6.shared_state.tests.test_m1_models scripts.global_macro_research.h6.shared_state.tests.test_m1_alignment scripts.global_macro_research.h6.shared_state.tests.test_m1_diagnostics -v
 ```
 
 **Owner-reported local validation (2026-12-21): PASS** for the combined `test_m1_features`, `test_m1_models` and `test_m1_alignment` synthetic unittest suites after the paired-volatility centroid inversion fix. This records the owner's local test result; no CI or real-data/OOS run is implied.
