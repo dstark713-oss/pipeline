@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 import sqlite3
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,7 +43,7 @@ def is_ohlc_valid(row) -> bool:
     return h >= max(o, c, l) and l <= min(o, c, h)
 
 
-def classify(row) -> tuple[str, str, bool]:
+def classify(row, cutoff: date = CUTOFF) -> tuple[str, str, bool]:
     """Return status, reason code, and whether a bad row breaks return continuity."""
     instrument = row["instrument_id"]
     day = parse_day(row["candle_time"])
@@ -97,7 +97,7 @@ def source_fingerprint(conn) -> str:
     return hashlib.sha256(json.dumps([tuple(r) for r in rows], sort_keys=True).encode()).hexdigest()
 
 
-def process(raw_path: Path, output_path: Path) -> dict:
+def process(raw_path: Path, output_path: Path, cutoff: date = CUTOFF) -> dict:
     if raw_path.resolve() == output_path.resolve():
         raise ValueError("Processed output must not overwrite the raw SQLite database.")
     raw = connect_readonly(raw_path)
@@ -111,7 +111,7 @@ def process(raw_path: Path, output_path: Path) -> dict:
             SELECT * FROM candles
             WHERE timeframe='1d' AND candle_time < ?
             ORDER BY instrument_id, candle_time
-        """, ((CUTOFF.replace(day=CUTOFF.day + 1)).isoformat(),)).fetchall()
+        """, ((cutoff + timedelta(days=1)).isoformat(),)).fetchall()
         raw_count = len(rows)
     finally:
         raw.close()
@@ -161,7 +161,7 @@ def process(raw_path: Path, output_path: Path) -> dict:
     for row in rows:
         instrument = row["instrument_id"]
         day = parse_day(row["candle_time"])
-        status, reason, break_chain = classify(row)
+        status, reason, break_chain = classify(row, cutoff)
         counts.setdefault(instrument, {})
         counts[instrument][status] = counts[instrument].get(status, 0) + 1
 
@@ -215,7 +215,7 @@ def process(raw_path: Path, output_path: Path) -> dict:
         "source_database": str(raw_path),
         "source_payload_policy": "Only SHA-256 fingerprints are copied; raw payloads remain in the read-only source database.",
         "source_inventory_fingerprint": fingerprint,
-        "sample_upper_bound_inclusive": CUTOFF.isoformat(),
+        "sample_upper_bound_inclusive": cutoff.isoformat(),
         "raw_rows_read": str(raw_count),
         "rules": (
             "No forward-fill or synthetic observations. Raw SQLite is read-only. "
@@ -245,12 +245,12 @@ def process(raw_path: Path, output_path: Path) -> dict:
 def main():
     parser = argparse.ArgumentParser(description="Build the first conservative processed macro dataset.")
     parser.add_argument("--raw-db", default=str(RAW_DEFAULT))
-    parser.add_argument("--output-db", default=str(OUT_DEFAULT))
+    parser.add_argument("--output-db", default=str(OUT_DEFAULT))\n    parser.add_argument("--cutoff", default=CUTOFF.isoformat(),\n                        help="Inclusive processing cutoff (YYYY-MM-DD); defaults to the frozen historical cutoff.")
     parser.add_argument("--report", default=str(
         ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "processed_dataset_report.md"
     ))
     args = parser.parse_args()
-    result = process(Path(args.raw_db), Path(args.output_db))
+    cutoff = date.fromisoformat(args.cutoff)\n    result = process(Path(args.raw_db), Path(args.output_db), cutoff)
     report_path = Path(args.report)
     if not report_path.is_absolute():
         report_path = ROOT / report_path
@@ -263,7 +263,7 @@ def main():
         f"- Processing version: {PROCESSING_VERSION}",
         f"- Raw rows read: {result['raw_rows_read']:,}",
         f"- Processed SQLite: {result['output']}",
-        f"- Sample upper bound: {CUTOFF.isoformat()} inclusive",
+        f"- Sample upper bound: {cutoff.isoformat()} inclusive",
         f"- Source inventory fingerprint: {result['source_inventory_fingerprint']}",
         "",
         "## Row disposition",
