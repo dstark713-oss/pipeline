@@ -41,6 +41,24 @@ class EDAStatesInferenceTests(unittest.TestCase):
         result = newey_west_joint_test(y, x, np.asarray([0, 1, 3, 4, 7, 8]), lag=2)
         self.assertIn(result["status"], {"TESTED", "SINGULAR_HAC_COVARIANCE", "RANK_DEFICIENT_DESIGN"})
 
+    def test_h20_uses_lag_19(self):
+        rng = np.random.default_rng(19)
+        x = rng.normal(size=(240, 20))
+        y = x @ rng.normal(size=20) + rng.normal(size=240)
+        result = newey_west_joint_test(y, x, np.arange(240), lag=19)
+        self.assertEqual(result["hac_lag"], 19)
+
+    def test_complete_prospective_family_can_be_holm_adjusted(self):
+        eda = build_eda_hypothesis_grid()
+        eda["status"] = "TESTED"
+        eda["p_value"] = np.linspace(.001, .9, 40)
+        family = build_prospective_family(eda)
+        family["status"] = "TESTED"
+        family["p_value"] = pd.to_numeric(family["p_value"], errors="coerce").fillna(.99)
+        adjusted = holm_adjust_complete_prospective_family(family)
+        self.assertEqual(len(adjusted), 140)
+        self.assertTrue((adjusted["holm_adjusted_p"] >= adjusted["p_value"]).all())
+
 
 if __name__ == "__main__":
     unittest.main()
