@@ -2689,3 +2689,23 @@ python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_s
 ```
 
 Зафиксирован owner-reported PASS синтетического тестового набора. Это подтверждает проверку инженерных формул local stability gates, но не означает запуск real-data WF/OOS, получение фактических профилей или присвоение SURVIVED/KILLED.
+
+
+## 2026-12-22 — H6 M1 closed; bounded audit found no confirmed implementation defect
+
+Owner-run real-data M1 reports were reviewed:
+- 13,484 decision dates and 443 monthly expanding folds.
+- Fixed confirmatory family: 140 hypotheses; 80 M1 tests available; 0/80 Holm rejections.
+- M1-A: 0/40 Holm rejections; M1-B: 0/40 Holm rejections.
+- Local stability: 70/200 state-profile cells passed (M1-A 26/100; M1-B 44/100).
+- Median OOD share: M1-A 3.571%; M1-B 96.154%; median low-confidence share 0% for both.
+
+Applying the registered rule that requires Holm significance in addition to local profile gates, both M1-A and M1-B are KILLED for their registered specifications.
+
+A bounded read-only code audit reviewed future-target timing/continuity, train-only fitting and OOS transforms, profile target purging and source-anchor deduplication, posterior/target alignment, original decision-grid preservation for HAC, fixed 140-hypothesis family construction and M1-B OOD coordinate handling. No reproducible implementation defect explaining zero Holm rejections was identified. The M1-B OOD share remains a substantial distribution-shift diagnostic, not proof of a code defect or a standalone KILLED gate.
+
+Audit limitation: machine-readable OOS/confirmatory CSV artifacts were not present in the repository tree, so this was not an independent numerical reproduction of all p-values or fold-level OOD distances. No tests or real-data runs were executed by the reviewer; no new PASS is claimed. No code change or rerun is justified. M1 is closed.
+
+Artifacts:
+- `reports/h6_shared_market_state_m1_final_audit.md` — result, audit scope and limitations.
+- `designs/h6_shared_market_state_m2_design_proposal.md` — Gaussian HMM proposal submitted for owner approval; implementation and real-data/OOS run remain unauthorized pending approval.
