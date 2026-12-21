@@ -84,6 +84,7 @@ class DistributionShiftTests(unittest.TestCase):
         np.testing.assert_allclose(result.oos_nearest_train_distances, [0.5, 7.0])
         self.assertEqual(result.out_of_domain_count, 1)
         np.testing.assert_array_equal(result.oos_out_of_domain_flags, [False, True])
+        np.testing.assert_array_equal(result.oos_status, ["IN_DOMAIN", "OUT_OF_DOMAIN"])
         self.assertEqual(result.out_of_domain_share, 0.5)
         self.assertEqual(result.coordinate_dimension, 1)
 
@@ -126,6 +127,23 @@ class PeriodAvailabilityTests(unittest.TestCase):
         available, end_date = future_target_window_available(Series, "2020-01-01", 2)
         self.assertFalse(available)
         self.assertIsNone(end_date)
+
+    def test_source_observation_after_decision_time_on_same_date_is_future_data(self):
+        class Series:
+            dates = np.array(
+                ["2019-12-31", "2020-01-01", "2020-01-02", "2020-01-03"],
+                dtype="datetime64[D]",
+            )
+            changes = np.array([np.nan, 0.1, 0.2, 0.3])
+            segments = np.array([1, 1, 1, 1])
+            source_times = np.array([
+                "2019-12-31T23:59:00Z", "2020-01-01T12:00:00Z",
+                "2020-01-02T12:00:00Z", "2020-01-03T12:00:00Z",
+            ])
+
+        available, end_date = future_target_window_available(Series, "2020-01-01", 2)
+        self.assertTrue(available)
+        self.assertEqual(end_date, "2020-01-02")
 
     def test_period_tables_intersect_model_and_target_availability(self):
         dates = np.array(["2019-12-31", "2020-01-01", "2024-01-01"], dtype="datetime64[D]")
