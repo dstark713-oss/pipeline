@@ -34,7 +34,7 @@ class M1StabilityTests(unittest.TestCase):
         self.assertTrue(result["direction_consistency_pass"])
         self.assertAlmostEqual(
             result["max_positive_contribution_share"],
-            (90.0 * 0.01) / (60.0 * 0.01 + 70.0 * 0.02 + 90.0 * 0.01),
+            (70.0 * 0.02) / (60.0 * 0.01 + 70.0 * 0.02 + 90.0 * 0.01),
         )
         self.assertTrue(result["positive_contribution_concentration_pass"])
 
