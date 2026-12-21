@@ -63,6 +63,7 @@ class PosteriorConfidenceTests(unittest.TestCase):
         ]))
         self.assertEqual(k2.threshold, 0.60)
         self.assertEqual(k2.low_confidence_count, 1)
+        np.testing.assert_array_equal(k2.low_confidence_flags, [False, True, False])
         self.assertAlmostEqual(k2.low_confidence_share, 1 / 3)
 
         k3 = posterior_confidence_diagnostics(np.array([
@@ -82,6 +83,7 @@ class DistributionShiftTests(unittest.TestCase):
         self.assertAlmostEqual(result.train_loo_distance_threshold, 1.0)
         np.testing.assert_allclose(result.oos_nearest_train_distances, [0.5, 7.0])
         self.assertEqual(result.out_of_domain_count, 1)
+        np.testing.assert_array_equal(result.oos_out_of_domain_flags, [False, True])
         self.assertEqual(result.out_of_domain_share, 0.5)
         self.assertEqual(result.coordinate_dimension, 1)
 
