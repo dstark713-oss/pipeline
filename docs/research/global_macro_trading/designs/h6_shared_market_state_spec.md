@@ -410,7 +410,7 @@ H6 не выпускает buy/sell, expected probability of positive return, vo
 
 **M1-B:**
 1. Центроид переводится из fold-scaled 22-feature space в unscaled feature space предыдущего fold.
-2. Для volatility-level координат восстанавливаются индивидуальные centered log-RV значения участников блока; разности old/new train-only instrument log-RV medians переносят их в reference frame более позднего fold. Для парных блоков среднее и signed divergence используются совместно для восстановления двух участников.
+2. Для volatility-level координат восстанавливаются индивидуальные centered log-RV значения участников блока; разности old/new train-only instrument log-RV medians переносят их в reference frame более позднего fold. Для парных блоков, если `m` — среднее двух centered log-RV значений, а `d = first - second` — signed divergence, восстановление выполняется как `first = m + d / 2`, `second = m - d / 2`. Это преобразование должно быть тождественным при переносе между одинаковыми reference frames.
 3. К полученному 22-feature вектору применяется feature scaling более позднего fold.
 
 **Matching и diagnostics:**
