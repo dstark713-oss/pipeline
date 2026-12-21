@@ -87,6 +87,7 @@ def build_eda_hypothesis_grid() -> pd.DataFrame:
 
 def build_eda_confirmatory_tests(oos_frame: pd.DataFrame,
                                  train_baselines: dict[tuple, float]) -> pd.DataFrame:
+    """Build the fixed 40 OOS joint tests with canonical-grid HAC positions."""
     required = {"fold_id", "decision_date", "decision_index", "k"}
     if not required.issubset(oos_frame.columns):
         raise ValueError(f"OOS frame missing columns: {sorted(required - set(oos_frame.columns))}")
@@ -96,49 +97,34 @@ def build_eda_confirmatory_tests(oos_frame: pd.DataFrame,
             target_key = f"{iid}__H{horizon}"
             for k in STATE_COUNTS:
                 features = design_feature_names(k)
-                cell_rows = []
+                parts_y, parts_x, parts_positions = [], [], []
                 for fold_id, group in oos_frame.groupby("fold_id", sort=True):
                     baseline = train_baselines.get((fold_id, iid, horizon), np.nan)
                     if not np.isfinite(baseline) or target_key not in group:
                         continue
                     selected = group.copy()
                     selected[target_key] = pd.to_numeric(selected[target_key], errors="coerce")
-                    selected = selected[selected[target_key].notna()].copy()
-                    selected = selected.dropna(subset=features)
+                    selected = selected[selected[target_key].notna()].dropna(subset=features)
                     if selected.empty:
                         continue
-                    y = selected[target_key].to_numpy(dtype=float) - float(baseline)
-                    x = selected[features].to_numpy(dtype=float)
-                    test = newey_west_joint_test(
-                        y, x, selected["decision_index"].to_numpy(dtype=int),
-                        lag=horizon - 1,
+                    parts_y.append(selected[target_key].to_numpy(dtype=float) - float(baseline))
+                    parts_x.append(selected[features].to_numpy(dtype=float))
+                    parts_positions.append(selected["decision_index"].to_numpy(dtype=int))
+                if parts_y:
+                    y = np.concatenate(parts_y)
+                    x = np.concatenate(parts_x, axis=0)
+                    positions = np.concatenate(parts_positions)
+                    order = np.argsort(positions, kind="mergesort")
+                    if len(np.unique(positions)) != len(positions):
+                        raise ValueError("OOS canonical decision positions are duplicated within a hypothesis")
+                    result = newey_west_joint_test(
+                        y[order], x[order], positions[order], lag=horizon - 1
                     )
-                    cell_rows.append((test, len(selected)))
-                # Pool fold OOS rows, but never let HAC bridge between fold boundaries.
-                # Fold boundaries are represented by gaps in the global decision_index.
-                if cell_rows:
-                    combined = oos_frame[oos_frame["fold_id"].isin(
-                        oos_frame["fold_id"].unique())].copy()
-                    parts_y, parts_x, parts_pos = [], [], []
-                    for fold_id, group in oos_frame.groupby("fold_id", sort=True):
-                        baseline = train_baselines.get((fold_id, iid, horizon), np.nan)
-                        if not np.isfinite(baseline) or target_key not in group:
-                            continue
-                        selected = group.copy()
-                        selected[target_key] = pd.to_numeric(selected[target_key], errors="coerce")
-                        selected = selected[selected[target_key].notna()].dropna(subset=features)
-                        if len(selected):
-                            parts_y.append(selected[target_key].to_numpy(dtype=float) - baseline)
-                            parts_x.append(selected[features].to_numpy(dtype=float))
-                            parts_pos.append(selected["decision_index"].to_numpy(dtype=int))
-                    if parts_y:
-                        y, x, positions = map(np.concatenate, (parts_y, parts_x, parts_pos))
-                        order = np.argsort(positions, kind="mergesort")
-                        result = newey_west_joint_test(y[order], x[order], positions[order], lag=horizon - 1)
-                    else:
-                        result = {"status": "NO_OOS_OBSERVATIONS", "p_value": 1.0, "n_observations": 0}
                 else:
-                    result = {"status": "NO_OOS_OBSERVATIONS", "p_value": 1.0, "n_observations": 0}
+                    result = {
+                        "status": "NO_OOS_OBSERVATIONS", "p_value": 1.0,
+                        "n_observations": 0, "hac_lag": horizon - 1,
+                    }
                 rows.append({
                     "test_id": f"EDA|{iid}|H{horizon}|K{k}", "model": "EDA-States",
                     "instrument_id": iid, "horizon": horizon, "k": k,
@@ -148,7 +134,6 @@ def build_eda_confirmatory_tests(oos_frame: pd.DataFrame,
     if len(frame) != EDA_HYPOTHESIS_COUNT or frame.test_id.duplicated().any():
         raise RuntimeError("EDA inference must emit exactly 40 unique tests")
     return frame
-
 
 def build_prospective_family(eda_tests: pd.DataFrame) -> pd.DataFrame:
     """Assemble the registered 140 IDs; unavailable downstream tests remain explicit."""
