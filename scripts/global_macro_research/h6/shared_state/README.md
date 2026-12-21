@@ -94,3 +94,33 @@ python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_f
 **Owner-reported local validation (2026-12-21): PASS** for the combined `test_m1_features`, `test_m1_models` and `test_m1_alignment` synthetic unittest suites after the paired-volatility centroid inversion fix. This records the owner's local test result; no CI or real-data/OOS run is implied.
 
 This is still a set of reusable fold/model primitives, not the end-to-end M1 runner. Centroid alignment primitives are now implemented but not yet connected to an end-to-end fold runner. Support/stability diagnostics, posterior artifact assembly, conditional profiles and the final OOS reporting pipeline are not implemented. No real-data folds or OOS model fits have been run by the Research Agent; local test execution remains with the owner.
+
+
+## M1 support, confidence and domain diagnostics
+
+Implemented in m1_diagnostics.py:
+
+- state_support_diagnostics(train_posterior) reports posterior mass/share, hard occupancy/share, Kish ESS and UNSUPPORTED_STATE per train state. The gate is posterior mass share below 5% OR Kish ESS below 60.
+- posterior_confidence_diagnostics(oos_posterior) reports low-confidence share using max posterior thresholds K2=0.60 and K3=0.50.
+- distribution_shift_diagnostics(train_values, oos_values) reports nearest-train RMS distances and out-of-domain share. Its threshold is the train-only 95th percentile of leave-one-out nearest-neighbour distances. Use the same branch/fold coordinate space; M1-A and M1-B distance values are not comparable.
+- OOD and low-confidence shares are diagnostics, not standalone family survival gates.
+
+## Non-OOS period availability audit
+
+Run after M0 inputs are available:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.m1_period_availability
+~~~
+
+The audit applies train-only scaling inside monthly expanding folds and reports model-input eligibility plus potential profile observations for pre-2020, 2020–2021, 2022–2023 and 2024 onward. Future target availability checks only source timestamps after the 00:05 UTC decision time, finite H5/H20 changes and continuity-segment integrity. It does not calculate realized future returns, fit PCA/GMM, or produce OOS results.
+
+Local outputs are written under data/gm_dataset/h6_shared_state/m1_period_availability/; the human report is written to docs/research/global_macro_trading/reports/h6_shared_market_state_m1_availability.md. These machine outputs are not committed.
+
+Synthetic tests:
+
+~~~powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_diagnostics -v
+~~~
+
+The M1 implementation remains a collection of reusable primitives plus the non-OOS availability audit, not an end-to-end fold runner. Posterior artifact assembly, conditional profiles, confirmatory inference and final OOS reporting remain unimplemented. No local tests or real-data audit have been run by the Research Agent.
