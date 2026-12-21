@@ -308,7 +308,7 @@ The approved EDA-States implementation is in:
 - h6_common.py: neutral monthly folds, target construction and train-profile purge helpers. M1 modules are not modified.
 - eda_states_features.py: ten instrument-local PIT descriptors (tail_scale_63, abs_return_persistence_126).
 - eda_states_membership.py: fold-local train ECDF references and deterministic K2/K3 fuzzy memberships.
-- eda_states_design.py: fixed additive 10-coordinate K2 / 20-coordinate K3 source-membership matrix.
+- eda_states_design.py: fixed additive 10-coordinate K2 / 20-coordinate K3 source-membership matrix, plus the EDA-baseline + K−1 HMM posterior design contract (no HMM fitting).
 - eda_states_profiles.py: purged train profiles, source-state soft-weight Kish ESS and target-cell stability gates.
 - eda_states_inference.py: 40 registered EDA joint HAC tests and guarded prospective 140-family registry.
 - eda_states_walk_forward.py: monthly expanding orchestration and local artifact/report writing.
