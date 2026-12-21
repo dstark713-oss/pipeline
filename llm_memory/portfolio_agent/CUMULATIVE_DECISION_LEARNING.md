@@ -527,3 +527,14 @@ Owner-reported exact daily Rewards: 14.12 -0.78 pp; 15.12 -0.03 pp; 16.12 -0.36 
 Причина HOLD: найденные ошибки и пробелы требуют исправления исследовательской логики, но пока не дают количественно обоснованного основания менять портфель. NVTK нужно оценивать как отдельный gas/LNG/export-energy фактор; размер equity sleeve сравнить на вариантах 8/10/12/15%; проверить de-anchoring текущих позиций; разработать отдельную систему derivative signals и risk controls до рассмотрения фьючерсов. Ни одна из этих задач не является автоматическим разрешением на увеличение риска или замену бумаг.
 
 Это owner-confirmed фактическое состояние, не proposal и не pending execution.
+
+
+## Governance learning — derivatives as proposals under unified Portfolio PM control (2026-12-21)
+
+The owner-approved architecture separates **signal generation** from **capital allocation** without splitting ownership of portfolio risk.
+
+A dedicated speculative entity is restricted to derivatives research and recommendations. Its short-horizon mandate and performance evaluation are separate from the Portfolio Agent's spot-investment mandate. However, the derivative recommendation is not self-authorizing: Portfolio Agent must evaluate it against the current spot book and the entire portfolio, then make the sole approval/sizing decision and produce the consolidated spot + derivatives + cash allocation.
+
+Key learning: operational separation of agents must not become economic separation of risk. Derivatives remain exposures of the same capital pool and must be included in gross/net exposure, factor concentration, leverage, margin/liquidation, liquidity, gap, basis, roll and stress analysis. A standalone speculative P&L cannot override whole-portfolio constraints or justify autonomous risk expansion.
+
+This clarification does not change the Portfolio Agent's version, reasoning, investment methodology, benchmark mandate, dynamic MDD framework or current holdings. It creates no current derivatives position and grants no execution authority to the speculative entity. Incomplete derivative trade proposals are not approvable.
