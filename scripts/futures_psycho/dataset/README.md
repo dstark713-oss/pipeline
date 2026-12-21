@@ -19,7 +19,22 @@ python scripts/futures_psycho/dataset/01_build_spot_proxy_dataset.py `
   --metadata data/futures_psycho/spot_proxy_panel_metadata.json
 ```
 
-## Daily working refresh (separate from research)\n\nRun from the repository root:\n\n```powershell\ngit pull origin main\npython scripts/futures_psycho/dataset/refresh_working_dataset.py\n```\n\nThe refresh re-downloads a rolling 7-calendar-day overlap for all Global Macro instruments into `data/gm_dataset/global_macro.sqlite` using timestamp-keyed UPSERTs. It does not delete older SQL history. Yahoo daily requests use an exclusive `end` of tomorrow, which makes current-range yfinance requests bypass its completed-range cache; Yahoo may still omit a not-yet-published daily bar. MOEX ISS `candles` with `interval=24` are used for IMOEX, RGBI and CNYRUB_TOM. Today's rows are retained in raw SQL and marked partial by the downloader.\n\nThe working processor writes a separate `global_macro_working_processed.sqlite`, and the builder writes `spot_proxy_panel_working.parquet` plus matching metadata. Partial rows remain available in raw SQL but are excluded from processed return features until complete. The existing `spot_proxy_panel.parquet` and `spot_proxy_panel_metadata.json` are not touched by this command.\n\nUse `--lookback-days 7` to set the overlap explicitly.\n\n## Inputs and outputs
+## Daily working refresh (separate from research)
+
+Run from the repository root:
+
+```powershell
+git pull origin main
+python scripts/futures_psycho/dataset/refresh_working_dataset.py
+```
+
+The refresh re-downloads a rolling 7-calendar-day overlap for all Global Macro instruments into `data/gm_dataset/global_macro.sqlite` using timestamp-keyed UPSERTs. It does not delete older SQL history. Yahoo daily requests use an exclusive `end` of tomorrow, which makes current-range yfinance requests bypass its completed-range cache; Yahoo may still omit a not-yet-published daily bar. MOEX ISS `candles` with `interval=24` are used for IMOEX, RGBI and CNYRUB_TOM. Today's rows are retained in raw SQL and marked partial by the downloader.
+
+The working processor writes a separate `global_macro_working_processed.sqlite`, and the builder writes `spot_proxy_panel_working.parquet` plus matching metadata. Partial rows remain available in raw SQL but are excluded from processed return features until complete. The existing `spot_proxy_panel.parquet` and `spot_proxy_panel_metadata.json` are not touched by this command.
+
+Use `--lookback-days 7` to set the overlap explicitly.
+
+## Inputs and outputs
 
 The builder opens the existing adjusted MOEX stock database and processed Global Macro database in read-only mode. It creates no SQL database and does not modify either input.
 
