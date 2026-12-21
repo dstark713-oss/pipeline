@@ -2658,3 +2658,24 @@ No local tests, real-data fold fits or OOS runs were executed by the Research Ag
 - Period availability: до фиксации period minima выполняется non-OOS audit по pre-2020, 2020–2021, 2022–2023 и 2024 onward. Проверяются fold-local train-scaled model inputs и continuity-safe availability будущих H5/H20 target windows по source timestamps после decision time 00:05 UTC. Используются только availability booleans/end dates, не realized returns; PCA/GMM и OOS evaluation не запускаются.
 
 Реализованы m1_diagnostics.py, m1_period_availability.py и synthetic tests test_m1_diagnostics.py. Код и тесты закоммичены в main. Локальные тесты и non-OOS audit выполняет владелец; PASS не заявляется до его результата. Машиночитаемые audit outputs не коммитятся.
+
+## 2026-12-21 — H6 M1 local profile stability gates finalized
+
+Владелец утвердил математическую операционализацию двух оставшихся local stability критериев:
+- Положительный вклад периода: (C_t = ESS_t \cdot \max(\Delta_t, 0)); максимальная доля одного периода не выше 60%.
+- 2024 onward degradation: относительное ухудшение OOS MSE state-profile forecast относительно unconditional train-fold baseline; порог 5% трактуется как относительное ухудшение MSE.
+
+Зафиксированы дополнительные вычислительные детали:
+- Period excess — posterior-weighted OOS mean realized target минус соответствующий fold-specific purged unconditional train mean.
+- Direction gate: минимум два поддержанных периода (ESS ≥ 60) с одинаковым ненулевым знаком; нулевой эффект не считается подтверждением направления.
+- 2024+ state-profile forecast — posterior-weighted mixture fold-specific purged train state means. State forecast и unconditional baseline оцениваются на одинаковом наборе OOS observations.
+- Missing/undefined 2024+ MSE comparison fails the local degradation gate; it is not treated as zero.
+- Local gates применяются на уровне branch × K × instrument × horizon × state. 2024+ MSE является общим posterior-mixture check для branch/K/instrument/horizon и повторяется в строках состояний.
+- Local stability module не присваивает branch-level SURVIVED/KILLED и не заменяет Holm joint tests.
+
+Реализация:
+- `m1_stability.py` — period support, direction, positive-contribution concentration и 2024+ relative MSE gates.
+- `tests/test_m1_stability.py` — синтетические проверки формул и границ.
+- Spec section 18 и shared-state README обновлены.
+
+Инженерные тесты на этом шаге ещё не запускались Research Agent; требуется локальный запуск владельцем. Реальные M1 monthly WF/OOS и фактические профили не запускались.
