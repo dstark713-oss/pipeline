@@ -85,3 +85,22 @@
 - Ни одна идея не прошла полный reasoning + current-price + contract + portfolio gate.
 - Решение сессии: **без новой фьючерсной позиции и без плеча**. Это abstention из-за смешанного режима и отсутствия проверенной цены/контрактной информации, а не утверждение, что рынок обязательно снизится.
 - Портфельная совместимость и точный сайзинг отложены до актуального snapshot и проверки контрактных параметров.
+
+## Calibration correction — second attempt standard (2026-12-21)
+
+The section "Первая автономная сессия" above is retained as a historical draft record, but is **not** a completed trading recommendation or a validated session. It did not establish quantitative triggers, did not verify current contract/price data, did not obtain a fresh portfolio snapshot and did not execute a quantitative test. Its abstention must not be interpreted as a fully validated market call.
+
+The next working session must follow the calibrated protocol:
+- Review previous decisions and cumulative learning first; ask the owner only for unavailable realized trade outcomes/position changes.
+- Refresh the Portfolio Agent snapshot and state its timestamp. The 2026-12-16 weights are historical only.
+- Separate news background, qualitative 1–5-day regime and actual quantitative evidence.
+- Use only the directional labels негатив / умеренный негатив / умеренный позитив / позитив, or explicitly state no directional regime / insufficient data.
+- No watchlist. Each discussed instrument receives a clear regime assessment and decision.
+- Every actionable LONG requires a quantitatively grounded entry trigger testable in the single evening Moscow-time window, plus an invalidation/cancellation condition where possible. No generic breakout/touch/close-above trigger and no invented threshold.
+- If the trigger is not met before the window closes, no trade; no chasing or continuous monitoring.
+- Research starts with RS transfer validation as baseline, then proposed Dual Momentum candidate H-FP-001. No script or quantitative run until the owner approves its complete design.
+- Size dynamically from current whole-portfolio exposure, liquidity/margin, contract risk, gap risk and shared factors. No fixed capital sleeve and no fabricated sizing.
+- Portfolio Agent reviews any resulting position recommendation.
+
+Current hypothesis status: RS transfer validation PROPOSED; H-FP-001 Dual Momentum PROPOSED; quantitative runs 0; no trading hypothesis SUPPORTED. The initial research queue is not an approval to execute.
+
