@@ -10,12 +10,12 @@ import numpy as np
 import pandas as pd
 
 from .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
-from .eda_states_design import build_eda_design_matrix, design_feature_names
+from .eda_states_design import build_eda_design_matrix
 from .eda_states_features import build_eda_state_descriptors
 from .eda_states_inference import build_eda_confirmatory_tests
-from .eda_states_membership import fit_membership_transform, serialize_transform, transform_memberships
+from .eda_states_membership import fit_membership_transform, transform_memberships
 from .eda_states_profiles import build_eda_stability, build_eda_train_fits, build_eda_train_profiles
-from .h6_common import build_future_targets, monthly_expanding_folds, select_profile_training_observations, source_anchor_timestamps
+from .h6_common import build_future_targets, monthly_expanding_folds, source_anchor_timestamps
 
 DEFAULT_OUTPUT = ROOT / "data" / "gm_dataset" / "h6_shared_state" / "eda_states"
 DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "h6_eda_states_report.md"
@@ -107,12 +107,27 @@ def run_eda_states_walk_forward(
     if not folds:
         raise ValueError("At least two calendar months with prior training history are required")
 
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    reference_dir = output_dir / "ecdf_references"
+    reference_dir.mkdir(parents=True, exist_ok=True)
+
     oos_parts, train_profile_parts, transform_metadata = [], [], []
     train_fits: dict[tuple, dict] = {}
     for fold in folds:
         train_raw = raw.iloc[fold.train_indices].reset_index(drop=True)
         oos_raw = raw.iloc[fold.test_indices].reset_index(drop=True)
         transform = fit_membership_transform(train_raw)
+        sample_counts = transform.sample_counts
+        reference_path = reference_dir / f"fold_{fold.fold_id}.npz"
+        np.savez_compressed(
+            reference_path,
+            **{
+                f"{iid}__{name}": values
+                for iid, refs in transform.references.items()
+                for name, values in refs.items()
+            },
+        )
         train_memberships = transform_memberships(train_raw, transform)
         oos_memberships = transform_memberships(oos_raw, transform)
         train_dates = train_memberships["decision_date"].astype(str)
@@ -148,8 +163,8 @@ def run_eda_states_walk_forward(
         transform_metadata.append({
             "fold_id": fold.fold_id, "train_cutoff": fold.train_cutoff,
             "test_start": fold.test_start, "test_end": fold.test_end,
-            "sample_counts": transform.sample_counts,
-            "transform": serialize_transform(transform),
+            "sample_counts": sample_counts,
+            "ecdf_reference_file": str(reference_path.relative_to(output_dir)),
         })
 
     oos_frame = pd.concat(oos_parts, ignore_index=True)
@@ -162,8 +177,6 @@ def run_eda_states_walk_forward(
     inference = build_eda_confirmatory_tests(oos_frame, baselines)
     source_support, stability = build_eda_stability(oos_frame, train_fits)
 
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
     raw_path = _write_frame(raw, output_dir / "raw_descriptors.parquet")
     membership_path = _write_frame(
         oos_frame.assign(partition="oos"), output_dir / "fold_memberships.parquet"
