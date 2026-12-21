@@ -67,17 +67,30 @@ def availability_summary(raw_panel: pd.DataFrame) -> pd.DataFrame:
         item["available_macro_coordinates"] = sum(
             bool(np.isfinite(row.get(name, np.nan))) for name in macro_columns
         )
-        target_columns = [
-            f"{iid}__h{window}" for iid in TARGET_IDS for window in (1, 5, 20, 60)
-        ]
-        item["complete_target_coordinates"] = all(
-            np.isfinite(row.get(name, np.nan)) for name in target_columns
+        for iid in TARGET_IDS:
+            for window in (1, 5, 20, 60):
+                item[f"available__{iid}__h{window}"] = bool(
+                    np.isfinite(row.get(f"{iid}__h{window}", np.nan))
+                )
+        for window in (5, 20):
+            item[f"complete_target_coordinates_h{window}"] = all(
+                np.isfinite(row.get(f"{iid}__h{window}", np.nan)) for iid in TARGET_IDS
+            )
+        item["complete_target_coordinates_all_windows"] = all(
+            np.isfinite(row.get(f"{iid}__h{window}", np.nan))
+            for iid in TARGET_IDS for window in (1, 5, 20, 60)
         )
         item["complete_macro_coordinates"] = all(
             np.isfinite(row.get(name, np.nan)) for name in macro_columns
         )
-        item["complete_input_vector_raw"] = (
-            item["complete_target_coordinates"] and item["complete_macro_coordinates"]
+        for window in (5, 20):
+            item[f"complete_input_vector_h{window}"] = (
+                item[f"complete_target_coordinates_h{window}"]
+                and item["complete_macro_coordinates"]
+            )
+        item["complete_input_vector_all_windows"] = (
+            item["complete_target_coordinates_all_windows"]
+            and item["complete_macro_coordinates"]
         )
         rows.append(item)
     return pd.DataFrame(rows)
