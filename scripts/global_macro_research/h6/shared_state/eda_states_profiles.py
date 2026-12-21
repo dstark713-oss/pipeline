@@ -75,6 +75,22 @@ def _train_fit(train_group: pd.DataFrame, iid: str, horizon: int, k: int,
             "n_observations": int(len(y))}
 
 
+def build_eda_train_fits(train_frame: pd.DataFrame) -> dict[tuple, dict]:
+    """Fit compact fold-local train models; callers should discard the input panel."""
+    required = {"fold_id", "first_oos_date", "k"}
+    if not required.issubset(train_frame.columns):
+        raise ValueError(f"Training frame missing columns: {sorted(required - set(train_frame.columns))}")
+    fits = {}
+    for (fold_id, k), group in train_frame.groupby(["fold_id", "k"], sort=True):
+        first_oos = str(group["first_oos_date"].iloc[0])
+        for iid in TARGET_IDS:
+            for horizon in HORIZONS:
+                fits[(fold_id, int(k), iid, horizon)] = _train_fit(
+                    group, iid, horizon, int(k), first_oos
+                )
+    return fits
+
+
 def build_eda_train_profiles(train_frame: pd.DataFrame) -> pd.DataFrame:
     """Persist purged unconditional and source-state weighted train profiles."""
     required = {"fold_id", "first_oos_date", "decision_date"}
@@ -114,20 +130,11 @@ def build_eda_train_profiles(train_frame: pd.DataFrame) -> pd.DataFrame:
                 rows.append(row)
     return pd.DataFrame(rows)
 
-def build_eda_stability(oos_frame: pd.DataFrame, train_frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def build_eda_stability(oos_frame: pd.DataFrame, train_fits: dict[tuple, dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Evaluate every source-state ESS and target-cell stability gate."""
     required = {"fold_id", "decision_date", "period", "k"}
     if not required.issubset(oos_frame.columns):
         raise ValueError(f"OOS frame missing columns: {sorted(required - set(oos_frame.columns))}")
-    train_fits = {}
-    for (fold_id, k), group in train_frame.groupby(["fold_id", "k"], sort=True):
-        first_oos = str(group["first_oos_date"].iloc[0])
-        for iid in TARGET_IDS:
-            for horizon in HORIZONS:
-                train_fits[(fold_id, int(k), iid, horizon)] = _train_fit(
-                    group, iid, horizon, int(k), first_oos
-                )
-
     source_rows, cell_rows = [], []
     for k in (2, 3):
         k_frame = oos_frame[oos_frame["k"] == k].copy()
