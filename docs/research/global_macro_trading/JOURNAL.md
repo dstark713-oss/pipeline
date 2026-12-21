@@ -2776,3 +2776,19 @@ Support aggregation: все source memberships остаются в дизайн�
 - Шесть синтетических test modules и README с одной командой запуска.
 
 **Статус:** код и тесты закоммичены. Тесты не запускались в среде Research Agent; owner-run synthetic PASS ожидается. Реальный WF/OOS не запускался и не разрешён. HMM остаётся заблокированным. Готового ML Selector нет; интеграции с ним нет.
+
+
+## 2026-12-22 — EDA-States expanding-fold memory fix
+
+Owner reported a MemoryError during the full WF run at `train_memberships.copy()`. Root cause was architectural: the runner retained every expanding training panel for every monthly fold and both K values, creating quadratic-in-fold-history memory growth. A full train panel was also copied again while adding design columns.
+
+Correction committed:
+- train panels are now processed fold-locally and never appended to cross-fold lists;
+- the fold-local train panel is mutated when adding K-specific design coordinates instead of copied in full;
+- target columns are attached by canonical positional indices rather than merging the full target panel into an already-wide membership panel;
+- only compact fold/K/instrument/horizon fit outputs (baseline and coefficient vector) and train profile summaries survive;
+- OOS rows are retained once per fold/K and remain the only membership panel written to the main membership artifact;
+- exact sorted train ECDF references are compressed to one NPZ file per fold and referenced from compact run metadata, instead of embedding all reference arrays in a growing JSON object;
+- synthetic WF test now asserts the compact return contract and presence of ECDF reference artifacts.
+
+The fix changes storage/orchestration only; descriptor definitions, ECDF formulas, memberships, targets, folds, HAC tests and support/stability thresholds are unchanged. Static review only: the Research Agent did not execute Python tests. Owner must rerun the full synthetic suite before another real-data WF attempt.
