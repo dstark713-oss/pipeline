@@ -98,10 +98,31 @@ def _slope_coordinates(
     )
     if not len(common_dates):
         return np.nan, np.nan, np.nan, "NO_COMMON_SLOPE_HISTORY"
-    expected_date = str(common_dates[-1])
-    if str(ten.dates[ten_idx]) != expected_date or str(five.dates[five_idx]) != expected_date:
-        return np.nan, np.nan, np.nan, "NON_SYNCHRONOUS_MACRO_MARKERS"
 
+    # Use the latest paired observation no later than either PIT anchor.
+    # The full source arrays may extend beyond this decision date.
+    ten_anchor_date = ten.dates[ten_idx]
+    five_anchor_date = five.dates[five_idx]
+    pit_cutoff = min(ten_anchor_date, five_anchor_date)
+    eligible = common_dates <= pit_cutoff
+    if not eligible.any():
+        return np.nan, np.nan, np.nan, "NO_COMMON_PIT_SLOPE_HISTORY"
+    end = int(np.flatnonzero(eligible)[-1])
+    common_date = str(common_dates[end])
+    ten_freshness, _ = assess_freshness(
+        "US10Y", decision_date, common_date, inputs.calendar_states
+    )
+    five_freshness, _ = assess_freshness(
+        "US5Y", decision_date, common_date, inputs.calendar_states
+    )
+    if ten_freshness not in {"FRESH", "CALENDAR_CLOSED"} or five_freshness not in {
+        "FRESH", "CALENDAR_CLOSED"
+    }:
+        return np.nan, np.nan, np.nan, "SLOPE_PIT_FRESHNESS_UNVERIFIED"
+
+    ten_positions = ten_positions[: end + 1]
+    five_positions = five_positions[: end + 1]
+    common_dates = common_dates[: end + 1]
     slope = (ten.closes[ten_positions] - five.closes[five_positions]) * 10.0
     ten_seg = ten.segments[ten_positions]
     five_seg = five.segments[five_positions]
