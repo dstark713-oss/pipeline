@@ -104,3 +104,15 @@ The next working session must follow the calibrated protocol:
 
 Current hypothesis status: RS transfer validation PROPOSED; H-FP-001 Dual Momentum PROPOSED; quantitative runs 0; no trading hypothesis SUPPORTED. The initial research queue is not an approval to execute.
 
+## Owner clarification — RS baseline definition (2026-12-21)
+
+The first Futures Psycho hypothesis is now defined as a unified cross-asset RS ranking: all eligible FORTS underlying tickers compete in one pool and the top three are selected, regardless of asset class. This includes the confirmed asset groups named by the owner (oil, copper, gold, crypto, IMOEX, CNY/RUB and RGBI) plus individual stock futures once their actual contract availability and data coverage are verified.
+
+RS is relative strength only. It does not include an absolute LONG gate. The top-three ranking can therefore select relative leaders even if the whole universe is falling. An absolute LONG eligibility layer is a separate later hypothesis. A two-stage architecture (asset basket/index ranking followed by stock selection) is also separate and is not the first baseline.
+
+Primary candidate specification: trailing 20-session roll-adjusted futures total return; top 3; holding horizons H1–H5 registered as one family. Statistical layer: Spearman Rank IC primary, top-three net excess return versus equal-weight full universe as key economic confirmation, Holm FWER 5% across H1–H5, walk-forward/OOS with overlap-aware inference. Portfolio layer: net Sharpe and net Calmar primary; CAGR, MDD, volatility and implementation/risk diagnostics supporting. Primary top-three portfolio weights: equal ex-ante risk contribution using lagged volatility; equal-notional is diagnostic only.
+
+Owner's trading decision window begins when the owner sends "Го" and lasts one hour; no fixed clock time is assumed.
+
+Portfolio snapshot dated 2026-12-16 is explicitly confirmed by the owner as still current on 2026-12-21, with no changes: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92%. No newer portfolio changes were reported. This confirmation does not establish that margin/liquidity data are available.
+
