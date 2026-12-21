@@ -21,9 +21,8 @@ The exchange's public statement of 71 Russian single-stock futures is a count of
 Commission and slippage are separate per-side stress assumptions:
 - Commission: 5, 10, 15, 20 bps per side.
 - Slippage: 5, 10, 15, 20, 25 bps per side.
-- Full 4 x 5 grid.
-- Round-trip cost = 2 x (commission + slippage), from 20 to 90 bps.
-- Gross/no-cost reference is not included in the cost grid; the report evaluates the full stressed net surface.
+- Full 4 x 5 grid, plus a zero-cost gross reference row for each horizon.
+- Round-trip cost = 2 x (commission + slippage), from 20 to 90 bps in the stressed net surface.
 
 These are robustness assumptions, not observed broker fees or fills.
 
