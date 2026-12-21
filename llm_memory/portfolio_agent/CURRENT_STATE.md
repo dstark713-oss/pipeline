@@ -1,3 +1,110 @@
+
+## Latest full PM cycle — signal date 2026-12-21 / decision 2026-12-22
+
+**Decision timestamp:** 2026-12-22 00:39 (+05). **Market/data signal date:** 2026-12-21. This section is the active PM state and supersedes the older 2026-12-17 verbal market/ticker assessment below. It does not alter Portfolio Agent version or governance.
+
+### 1. Input, provenance and cutoff
+
+- Owner-reported 2026-12-21 daily returns, same reported interval: portfolio -0.05%; SBMM +0.04%; SBMX -1.86%.
+- RS/Ridge Quant Tool: signal/data date 2026-12-21; generated 2026-12-21 18:48:51.661443 UTC; overall/RS/Ridge HEALTHY; PIT TOP50 50/50 valid adjusted-close; 49 complete model candidates.
+- Ridge: `ridge-b-h20-65c5dea17ca0`; 150,905 training rows; train period 2005-12-21 to 2026-11-30; last matured label 2026-12-20; alpha 1000; 10 features.
+- Historical OOS monitor HEALTHY/COMPLETE, 2,434 paired dates; latest historical OOS bar 2026-11-11 (40 calendar days old). This is historical selector evidence, not fresh absolute-return validation. `final_lockbox` was previously inspected and is not an untouched independent confirmation.
+- Futures Psycho corrected H-FP-001 results generated 2026-12-21 19:33:54 UTC; frozen 57-stock-underlying universe generated 19:14:58 UTC, current MOEX ISS FORTS listing intersected with observed stock panel. The underlying result is spot-proxy research, not FORTS futures PnL.
+- Owner-confirmed portfolio snapshot in Futures Psycho state: unchanged from 2026-12-16 as of 2026-12-21: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; no new futures. This is the current working state unless the owner reports a later change.
+- Separate working Global Macro refresh script is committed, but its state record says the end-to-end refresh and full unit suite have not been run against the owner's local databases. Generated working SQL/Parquet/metadata outputs are not present in the repository. Do not mark that pipeline runtime-verified. This does not invalidate the fresh RS/Ridge signal snapshot dated 21.12, but limits claims about the separate working Global Macro panel.
+
+### 2. Daily reflection and Reward
+
+- Mandate hurdle = max(SBMM, SBMX) = +0.04%.
+- Exact daily Reward = -0.05% - 0.04% = **-0.09 percentage points**.
+- Portfolio relative to SBMX = **+1.81 pp**.
+- Fixed 50/50 attribution mix = (-1.86% + 0.04%) / 2 = -0.91%; portfolio relative to mix = **+0.86 pp**.
+- Interpretation: strong downside protection versus the equity benchmark, but missed the stricter mandate hurdle because SBMM was positive. This is a one-day result, not selection attribution. No sleeve attribution without actual holdings/returns/transactions/flows/costs.
+- Owner-reported exact Reward observations: 14.12 -0.78 pp; 15.12 -0.03 pp; 16.12 -0.36 pp; 17.12 -0.07 pp; 21.12 -0.09 pp. These are five observations, not a continuous complete series. Do not sum daily gaps or label the sum cumulative return; cumulative return requires matched compounded total-return series.
+
+### 3. Market context — post-CBR decision
+
+- On 2026-12-18 the CBR kept the key rate at 14%, but the information content was materially hawkish: current price pressure strengthened; seasonally adjusted price growth in Oct-Nov averaged 9.2% annualized versus 8.0% in Q3; core inflation measure 8.8% versus 6.3%; annual inflation was estimated at 7.8% as of 14 December; underlying inflation assessed at 5-7%. The CBR stated that pro-inflationary risks increased and dominate medium-term risks and that it will assess the need for a rate increase at upcoming meetings. A February cut is not the base case.
+- Market repricing continued on 21.12: the MOEX index moved below 2,150 intraday, with contemporaneous reporting around -1.3% at 11:40 Moscow time. On 18.12 the RGBI fell 0.67% to 108.40. The bond and equity reaction is consistent with higher-for-longer / renewed-hike risk, not merely an unchanged-rate outcome.
+- Brent remained elevated around $90 on 18.12 amid supply/geopolitical premium. This supports energy cash flows in the short run but is event-sensitive and does not neutralize domestic discount-rate, tax, sanctions, capex and export risks.
+- **Russia/local market:** current state **негативное**; short horizon **негативное**; long horizon **умеренно негативное → нейтральное** only after sustained disinflation and a credible return to easing.
+- **Global market:** current state **нейтральное**; short horizon **нейтральное → умеренно негативное** under high global yields and geopolitical/energy risk; long horizon **нейтральное**. Global regime evidence is less decisive than the local CBR shock.
+
+### 4. Quant input audit — complete current union
+
+Current RS 240/60 and Ridge B/H20 outputs are both HEALTHY. The current union is 13 names; it is not the previous 15-name union. RS ranks and Ridge ranks are relative ordering evidence, not absolute-return forecasts, probabilities or weights.
+
+| Ticker | RS rank | Ridge rank | Current state | Short horizon | Long horizon |
+|---|---:|---:|---|---|---|
+| SIBN | 1 | 4 | нейтральное | умеренно позитивное | нейтральное |
+| TATN | 2 | 1 | умеренно позитивное | умеренно позитивное | нейтральное → умеренно позитивное |
+| LKOH | 3 | 2 | нейтральное | умеренно позитивное | нейтральное |
+| CNRU | 4 | 6 | нейтральное | умеренно негативное | нейтральное |
+| FLOT | 5 | 8 | умеренно позитивное | умеренно позитивное | нейтральное → умеренно позитивное |
+| POSI | 6 | — | нейтральное | умеренно негативное | умеренно позитивное |
+| DOMRF | 7 | — | умеренно негативное | негативное | нейтральное |
+| HEAD | 8 | — | нейтральное | умеренно негативное | нейтральное |
+| ROSN | 9 | 3 | нейтральное | умеренно позитивное | нейтральное |
+| SBER | 10 | 10 | умеренно позитивное | нейтральное → умеренно негативное | умеренно позитивное |
+| NVTK | — | 5 | нейтральное | нейтральное → умеренно позитивное | умеренно позитивное |
+| GAZP | — | 7 | нейтральное | умеренно негативное | нейтральное |
+| MOEX | — | 9 | нейтральное | умеренно негативное | нейтральное |
+
+Existing YDEX holding is outside the current RS/Ridge TOP10 union. This blocks a new ADD under the quant-only gate but does not force an automatic exit. Its separate PM state remains: current moderately positive; short horizon moderately negative under higher-for-longer rates and infrastructure/capex uncertainty; long horizon moderately positive conditional on execution and normalized infrastructure risk.
+
+### 5. Research evidence and nonlinear compilation
+
+- H6 shared-market-state M1 reports: 80/80 available joint tests; 0/80 Holm rejections across the fixed family of 140. Local profile stability gates passed 70/200 cells, but these are diagnostics, not confirmatory inference or a branch survival verdict. M2/M3 are not implemented in this M1 stage. Do not treat this as a validated market-state alpha signal or use it to authorize allocation.
+- H-FP-001 corrected Futures Psycho result: Rank IC is positive and Holm-significant for H2-H5, but TOP3 excess over equal-weight universe has a negative one-sided 95% bootstrap lower bound at every horizon even at zero costs. At 20 bp round trip, excess is negative for H1-H3/H5 and effectively flat for H4; higher costs worsen results. Decision: **NO TRADES**. This is spot-proxy research, not a FORTS futures backtest or live signal. No derivative recommendation is available for Portfolio PM approval.
+- **SBER:** HOLD. 9M26 IFRS net profit +17%, ROE 24%; capital adequacy H20.0 fell to 13.7% after dividend payout. Strong profitability, but higher-for-longer rates, credit-cycle and capital constraints argue against ADD without valuation proof.
+- **TATN:** HOLD. RS #2/Ridge #1; 9M26 RAS revenue +28%, net profit nearly 2.9x, but RAS is not a full IFRS valuation case. Oil supports near-term cash generation; tax/fiscal, oil-price and local-regime risks remain. Existing 2.5% is not increased.
+- **YDEX:** HOLD, no ADD. It left the current quant union. 9M26 revenue +16%, adjusted EBITDA +30%, adjusted net profit +46%, but Q3 growth slowed and the company withdrew its FY26 revenue/EBITDA guidance after data-centre attacks. High-rate/capex/infrastructure uncertainty and missing fresh valuation prevent adding; absence from the selector does not force sale.
+- **SIBN:** watch/no ADD. RS #1/Ridge #4; Gazprom Neft 9M26 EBITDA +60%, but net debt rose to RUB 1.283tn (+36.8% y/y). Oil-factor overlap with TATN is a portfolio risk hypothesis to test, not a sector-label certainty. No valuation proof or diversification evidence justifies a new position.
+- **LKOH:** no ADD. RS #3/Ridge #2, strong relative signal; current public RAS result is not a substitute for consolidated valuation. Sanctions, foreign-asset, fiscal and oil-factor risks remain; valuation evidence is insufficient.
+- **ROSN:** no ADD. RS #9/Ridge #3; 9M26 EBITDA +38%, net profit +70.8%, adjusted FCF +24%, but capex +14% and net debt/EBITDA 1.5x. Strong operating evidence does not remove oil-factor concentration, sanctions and capex risk.
+- **FLOT:** watch/no ADD. RS #5/Ridge #8; 9M26 revenue +67%, EBITDA +114%, adjusted profit RUB 30.8bn, net debt/EBITDA 0.7x. Stronger business evidence, but tanker rates, sanctions, fleet/insurance and geopolitical route risks are material; no current valuation or executable diversification analysis.
+- **CNRU / DOMRF:** no ADD. Both remain rate-sensitive housing/credit exposures; CBR repricing is a near-term headwind even where company-level earnings growth is positive.
+- **POSI / HEAD:** no ADD. POSI's 9M26 revenue +48% and shipments +54% are encouraging, but the company still reported an IFRS loss and needs Q4 conversion/plan execution; high rates weigh on growth valuations. HEAD remains exposed to cooling hiring demand.
+- **NVTK:** no ADD. Keep its factor classification as gas/LNG/export-energy, not oil producer. Ridge #5 is relative eligibility only; sanctions, LNG infrastructure, shipping and export constraints remain unresolved.
+- **GAZP:** no ADD. Ridge #7; 9M26 EBITDA +34% but net profit roughly flat/down 1%, with net debt/EBITDA around 1.76x. Export, capex, debt and policy risks persist.
+- **MOEX:** no ADD. Ridge #9; market activity/turnover weakness and lower equity-market participation weigh on transaction-sensitive revenues; rate income is a counterfactor, not a complete thesis.
+- No new valuation multiples/intrinsic-value ranges were available for the full 13-name union. Quant eligibility plus operating growth is not enough for BUY/ADD. No candidate passed the complete marginal-return, valuation and portfolio-risk compilation.
+
+### 6. Risk budget
+
+- Dynamic modeled-MDD target moved from the prior -18% working point to **-16.5%** as a PM judgment: local regime has become more adverse after the CBR's explicit hike option and the continued equity/bond repricing, but this is not an absolute-collapse regime. This is a risk-budget objective, not measured MDD, a guaranteed loss cap or a mechanically optimized value.
+- Empirical portfolio MDD remains unverified without a complete NAV/flows/fees ledger. No certified current covariance/stress matrix is available; scenario risk therefore remains qualified, not fully quantified.
+- Current equity sleeve is 8% NAV. A total wipeout of this sleeve is a simple approximately -8% NAV tail bound before gaps, liquidity and residual effects; it is not comparable to the -16.5% modeled-MDD objective and must not be used to calculate “risk budget utilization.”
+- Current futures/derivatives exposure remains 0%; no approved futures recommendation exists. SBMM reserve is not risk-free, but no evidence justifies reallocating it into equities today.
+
+### 7. Allocation decision — HOLD
+
+No BUY / ADD / REDUCE / SELL. No derivatives approval. Maintain the owner-confirmed allocation:
+
+| Instrument | Weight |
+|---|---:|
+| SBER | 3.5% |
+| TATN | 2.5% |
+| YDEX | 2.0% |
+| SBMM | 92.0% |
+| Other spot equities / SBLB | 0.0% |
+| Futures / derivatives | 0.0% |
+| **Total** | **100.0%** |
+
+Reason: the hawkish CBR repricing strengthens the case for preserving risk capacity; the 8% equity sleeve already provides limited participation, and no new candidate has cleared the full valuation/factor/risk test. The changed quant union updates the eligible universe but does not compel turnover. YDEX's exit from the selector blocks ADD, not automatic liquidation. Futures Psycho has no supported strategy or trade proposal.
+
+### 8. Self-audit
+
+- Full current quant union reviewed: 13/13.
+- Existing holdings reviewed, including YDEX outside the current union.
+- Exact owner-reported Reward and fixed 50/50 mix-relative arithmetic checked.
+- CBR event incorporated; local market/bond reaction incorporated.
+- H6 M1 and Futures Psycho results interpreted within their documented boundaries.
+- No Research Agent or Quant Tool code/design changed.
+- No unsupported valuation, covariance, empirical MDD, futures margin or execution data invented.
+- Allocation weights sum to 100%; no trades authorized.
+
+
 # Owner-approved working state — 2026-12-16 (authoritative)
 
 Владелец подтвердил: allocation первого полного PM-цикла принята, все доли исполнены в портфеле. Это теперь действующее owner-accepted рабочее состояние, а не proposal.
