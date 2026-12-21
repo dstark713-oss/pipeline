@@ -519,3 +519,69 @@ python -m scripts.global_macro_research.h6.shared_state.m1_period_availability
 - Availability audit не меняет ни primary estimand, ни фиксированную 140-hypothesis family, ни Holm FWER 5%, ни family-level SURVIVED/KILLED thresholds.
 
 Решение принято до любого M1 real-data/OOS model fit и до просмотра OOS profile results.
+
+## 18. Решение владельца от 2026-12-21: операционализация M1 local profile stability gates
+
+Владелец утвердил следующие точные определения до real-data/OOS запуска.
+
+### 18.1. Period excess и направление эффекта
+
+Для каждого OOS observation используется соответствующий fold-specific unconditional train-fold baseline, построенный на purged и source-anchor-deduplicated train targets. Для состояния (s), инструмента, горизонта и периода (t):
+
+\[
+\Delta_{s,t} =
+\frac{\sum_{i \in t} p_{i,s}(y_i - \mu_{train,fold(i)})}
+{\sum_{i \in t} p_{i,s}}
+\]
+
+где (p_{i,s}) — OOS posterior weight, (y_i) — реализованный OOS cumulative target, а (mu_{train,fold(i)}) — unconditional mean соответствующего train fold. В расчёт входят только observations с доступным realized target и валидным posterior.
+
+Period ESS рассчитывается по тем же OOS posterior weights. Period поддержан при Kish ESS ≥ 60. Не менее трёх из четырёх зарегистрированных периодов должны пройти этот support gate.
+
+Направление определяется знаком (Delta_{s,t}). Нулевой эффект не считается подтверждением направления. Не менее двух поддержанных периодов должны иметь одинаковый ненулевой знак; одинаковым может быть как положительное, так и отрицательное направление.
+
+### 18.2. Концентрация положительного вклада
+
+Для каждого периода:
+
+\[
+C_{s,t} = ESS_{s,t} \cdot \max(\Delta_{s,t}, 0)
+\]
+
+Максимальная доля одного периода:
+
+\[
+Share_{s,max} =
+\frac{\max_t C_{s,t}}{\sum_t C_{s,t}}
+\]
+
+Gate проходит при (Share_{s,max} \le 0.60). Если суммарный положительный вклад равен нулю, концентрация считается нулевой и этот gate проходит; направление эффекта всё равно проверяется отдельным критерием.
+
+### 18.3. Деградация 2024 onward по относительному OOS MSE
+
+Для каждого OOS observation периода 2024 onward state-profile forecast строится как posterior-weighted mixture fold-specific purged train state means:
+
+\[
+\hat y^{state}_i = \sum_{s=1}^{K} p_{i,s}\,\hat\mu_{s,train,fold(i)}
+\]
+
+Unconditional baseline forecast равен (hat y^{base}_i = \mu_{train,fold(i)}). Сравнение проводится на одном и том же наборе OOS observations с доступным target и валидными всеми K posterior/state-profile inputs:
+
+\[
+MSE_{state} = mean((y_i-\hat y^{state}_i)^2), \quad
+MSE_{base} = mean((y_i-\hat y^{base}_i)^2)
+\]
+
+\[
+Degradation_{2024+} = \frac{MSE_{state}}{MSE_{base}} - 1
+\]
+
+Gate проходит, если относительное ухудшение не превышает 5%: (Degradation_{2024+} \le 0.05). Улучшение относительно baseline (отрицательная величина) проходит. Если observations отсутствуют, прогноз state profile неполон или baseline MSE не положителен/не определён, gate считается не пройденным (результат unavailable не подменяется нулём).
+
+### 18.4. Область применения и итог
+
+Локальные gates рассчитываются отдельно для каждой ветки M1-A/M1-B, K, instrument, horizon и state. Значение 2024+ MSE относится к соответствующей branch/K/instrument/horizon posterior-mixture forecast и повторяется в строках состояний этой конфигурации; это один общий degradation check, а не K независимых прогнозов.
+
+Все четыре условия — минимум три поддержанных периода, минимум два однонаправленных поддержанных периода, положительный вклад не сконцентрирован более чем на 60% в одном периоде и 2024+ relative MSE degradation ≤5% — должны пройти для local_stability_pass.
+
+Этот слой не заменяет Holm joint test и не присваивает branch-level SURVIVED/KILLED verdict. Он не меняет fixed 140-hypothesis family, primary estimand или family-level survival thresholds. Определения зафиксированы до real-data/OOS запуска.
