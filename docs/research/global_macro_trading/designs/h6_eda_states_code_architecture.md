@@ -150,8 +150,8 @@ Proposed local output root:
 
 Machine artifacts (not committed):
 - `raw_descriptors.parquet` or CSV if project dependencies do not support Parquet;
-- `fold_memberships.parquet`;
-- `oos_profiles.parquet`;
+- `fold_memberships.parquet` with an explicit train/OOS partition column;
+- `fold_train_profiles.parquet` containing fold-specific purged regression profiles;
 - `source_state_support.parquet`;
 - `target_cell_inference.csv`;
 - `target_cell_stability.csv`;
