@@ -93,6 +93,8 @@ python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_f
 
 **Owner-reported local validation (2026-12-21): PASS** for the combined `test_m1_features`, `test_m1_models` and `test_m1_alignment` synthetic unittest suites after the paired-volatility centroid inversion fix. This records the owner's local test result; no CI or real-data/OOS run is implied.
 
+**Owner-reported local validation (2026-12-21): PASS** for the full combined `test_m1_features`, `test_m1_models`, `test_m1_alignment` and `test_m1_diagnostics` synthetic unittest suites. The two timestamp-window regression tests also passed after normalizing Pandas source timestamps to nanoseconds before comparing with the UTC decision timestamp. This records the owner's local test result; no CI or real-data/OOS run is implied.
+
 This is still a set of reusable fold/model primitives, not the end-to-end M1 runner. Centroid alignment primitives are now implemented but not yet connected to an end-to-end fold runner. Support/confidence/domain diagnostic primitives and the non-OOS period availability audit are implemented; posterior artifact assembly, conditional profiles, confirmatory inference and final OOS reporting remain unimplemented. No real-data folds or OOS model fits have been run by the Research Agent; local test execution remains with the owner.
 
 
