@@ -38,7 +38,7 @@ def earliest_stored_date(path: Path) -> date | None:
     uri = path.resolve().as_uri() + "?mode=ro"
     try:
         with sqlite3.connect(uri, uri=True) as conn:
-        row = conn.execute("""
+            row = conn.execute("""
             SELECT MIN(last_date)
             FROM (
                 SELECT instrument_id, MAX(substr(candle_time, 1, 10)) AS last_date
