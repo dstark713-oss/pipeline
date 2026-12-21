@@ -387,7 +387,7 @@ H6 не выпускает buy/sell, expected probability of positive return, vo
    - `risk_adjusted_drift_20`: сумма последних 20 segment-contiguous log returns / realized volatility за 63 наблюдения (`sqrt(sum(r^2))`). Для парных блоков индивидуальные значения участников усредняются.
    - `volatility_level_63`: log realized volatility за 63 наблюдения относительно train-only median. Для парных блоков усредняются индивидуально центрированные значения участников.
 2. **4 pair-divergence:** signed difference участников US Equities и Crypto отдельно для drift и volatility.
-3. **2 systemic:** `common_vol_expansion` — медиана восьми block-level RV20/RV63 ratios; `system_downside_share` — медиана восьми долей downside squared returns в total squared returns за 63 наблюдения.
+3. **2 systemic:** `common_vol_expansion` — медиана восьми block-level annualization-free volatility ratios `sqrt((sum(r²_20)/20) / (sum(r²_63)/63))`, где значение около 1 соответствует стабильной волатильности, выше 1 — краткосрочному расширению; `system_downside_share` — медиана восьми долей downside squared returns в total squared returns за 63 наблюдения.
 
 Все rolling calculations используют только доступные до decision timestamp наблюдения и не пересекают continuity segments. Недостаточная история, разрыв сегмента или неполные данные дают недоступный признак, а не импутацию. Train reference medians/scalers оцениваются только на train portion соответствующего outer fold. M1-B использует complete 22-feature vector; неполные строки исключаются.
 
