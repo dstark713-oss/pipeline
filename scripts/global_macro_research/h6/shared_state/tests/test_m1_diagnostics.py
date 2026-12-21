@@ -33,9 +33,7 @@ class StateSupportDiagnosticsTests(unittest.TestCase):
             [0.8, 0.2],
             [0.1, 0.9],
         ])
-        result = state_support_diagnostics(
-            posterior, mass_threshold=0.05, ess_threshold=1.0
-        ).set_index("state_id")
+        result = state_support_diagnostics(posterior).set_index("state_id")
 
         weights = posterior[:, 0]
         expected_ess = weights.sum() ** 2 / np.square(weights).sum()
@@ -43,7 +41,8 @@ class StateSupportDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result.loc[0, "hard_occupancy_count"], 2)
         self.assertAlmostEqual(result.loc[0, "hard_occupancy_share"], 2 / 3)
         self.assertAlmostEqual(result.loc[0, "kish_ess"], expected_ess)
-        self.assertFalse(bool(result.loc[0, "unsupported_state"]))
+        self.assertTrue(bool(result.loc[0, "unsupported_state"]))
+        self.assertEqual(result.loc[0, "state_status"], "UNSUPPORTED_STATE")
 
     def test_unsupported_is_or_of_mass_and_ess_gates(self):
         posterior = np.vstack([
