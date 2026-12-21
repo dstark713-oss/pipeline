@@ -209,8 +209,6 @@ def run(
         fitted = _fit_fold_models(fold, m1a_raw, m1b_raw)
         fold_test_dates = dates[fold.test_indices]
         fold_train_dates = dates[fold.train_indices]
-        fold_target_rows = target_lookup.loc[fold_test_dates]
-
         for key, current in fitted.items():
             branch, k = key
             if key not in canonical_maps:
@@ -242,6 +240,8 @@ def run(
                     "coordinate_dimension": alignment.coordinate_dimension,
                 })
 
+            branch_test_dates = fold_test_dates[current["test_valid"]]
+            fold_target_rows = target_lookup.loc[branch_test_dates]
             canonical_to_current = canonical_maps[key]
             train_posterior = current["fit"].train_posterior[:, canonical_to_current]
             oos_posterior = current["fit"].test_posterior[:, canonical_to_current]
@@ -262,7 +262,7 @@ def run(
 
             confidence = diagnostics.oos_confidence
             shift = diagnostics.distribution_shift
-            for row_index, decision_date in enumerate(fold_test_dates):
+            for row_index, decision_date in enumerate(branch_test_dates):
                 target_record = fold_target_rows.iloc[row_index]
                 base = {
                     "fold_id": fold.fold_id,
