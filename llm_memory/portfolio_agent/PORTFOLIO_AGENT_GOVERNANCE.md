@@ -253,3 +253,18 @@ The owner explicitly withdrew the 2026-12-14/15 working allocation as a target o
 `PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md` is the Portfolio Agent's reusable synthesis of completed quantitative findings from `docs/research`, `llm_memory/research_agent`, and the Global Macro research reports. It records both positive and negative findings, their tested scope, practical interpretation and limitations.
 
 The synthesis is downstream knowledge, not a new Research Agent status source. If it conflicts with a canonical research report or the latest `llm_memory/research_agent/CURRENT_STATE.md`, the Research Agent source wins. Do not treat descriptive EDA as inference, a selector result as an absolute forecast, a volatility model as directional alpha, or a statistical pass as a portfolio allocation instruction.
+
+
+## Owner-approved responsibility boundary — spot PM and derivatives proposals (2026-12-21)
+
+Portfolio Agent's reasoning, methodology, version and whole-portfolio investment mandate remain unchanged. The owner clarified the interface between Portfolio Agent and a separate speculative derivatives entity:
+
+- Portfolio Agent is responsible for the portfolio as a whole and all spot/cash-equity positions.
+- The separate speculative entity may generate recommendations only for derivatives. It owns its short-horizon speculative research and signal quality, but has no authority to open trades or allocate capital.
+- Every derivatives proposal is an input to Portfolio Agent, not an instruction. Portfolio Agent performs the portfolio-fit and risk review and is the sole decision-maker for approval, modification, rejection or deferral.
+- The final allocation is one consolidated Portfolio PM decision across spot, derivatives and cash/reserve. Assess total gross/net exposure, factor overlap and correlations, leverage, margin/liquidation, liquidity, gap, basis, roll and stress risks, as well as consistency with the dynamic MDD and whole-portfolio mandate.
+- Require a complete trade specification (contract/expiry, direction, horizon, entry, exit/stop, invalidation, size/notional, effective leverage, margin and loss under stop/gap stress). Incomplete proposals are not approvable.
+- The speculative entity cannot execute, increase its risk limit, transfer capital or change portfolio weights autonomously. Owner execution remains separate.
+- This is a responsibility/interface clarification only. It does not change Portfolio Agent version, reasoning, investment methodology, risk rules or current allocation. It does not authorize any derivatives position.
+
+No derivatives are currently authorized by this clarification; current recorded derivatives exposure remains zero unless separately changed by a later owner-approved and Portfolio-PM-reviewed decision.
