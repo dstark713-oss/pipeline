@@ -76,4 +76,16 @@ Synthetic tests:
 python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_features -v
 ```
 
-This is the first M1 engineering module only. GMM fitting, monthly expanding folds, state alignment, posterior output and conditional profiles are not implemented yet. Tests have not been run by the Research Agent; local execution remains with the owner.
+M1 engineering modules currently available:
+
+- `m1_features.py`: PIT-safe construction and train-only scaling for the 22 M1-B features.
+- `m1_models.py`: calendar-month expanding fold indices, fold-local M0 scaling for M1-A, train-only PCA (90% variance target, maximum 8 components), M1-B fold preparation, and registered diagonal GMM fitting for K=2/K=3.
+- `tests/test_m1_features.py` and `tests/test_m1_models.py`: synthetic checks for feature construction, train-only transformations, fold chronology, PCA selection/fallback and GMM posterior behavior.
+
+Run both M1 synthetic suites:
+
+```powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_features scripts.global_macro_research.h6.shared_state.tests.test_m1_models -v
+```
+
+This is still a set of reusable fold/model primitives, not the end-to-end M1 runner. State alignment, support/stability diagnostics, posterior artifact assembly, conditional profiles and the final OOS reporting pipeline are not implemented. No real-data folds or OOS model fits have been run by the Research Agent; local test execution remains with the owner.
