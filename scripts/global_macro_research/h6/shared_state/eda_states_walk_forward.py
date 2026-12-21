@@ -1,0 +1,195 @@
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
+from .eda_states_design import build_eda_design_matrix, design_feature_names
+from .eda_states_features import build_eda_state_descriptors
+from .eda_states_inference import build_eda_confirmatory_tests
+from .eda_states_membership import fit_membership_transform, serialize_transform, transform_memberships
+from .eda_states_profiles import build_eda_stability, build_eda_train_profiles
+from .h6_common import build_future_targets, monthly_expanding_folds, select_profile_training_observations, source_anchor_timestamps
+
+DEFAULT_OUTPUT = ROOT / "data" / "gm_dataset" / "h6_shared_state" / "eda_states"
+DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "h6_eda_states_report.md"
+HORIZONS = (5, 20)
+STATE_COUNTS = (2, 3)
+
+
+def _write_frame(frame: pd.DataFrame, path: Path) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.suffix == ".parquet":
+        try:
+            frame.to_parquet(path, index=False)
+            return path
+        except (ImportError, ValueError):
+            path = path.with_suffix(".csv")
+    frame.to_csv(path, index=False)
+    return path
+
+
+def _add_design_columns(frame: pd.DataFrame, k: int) -> pd.DataFrame:
+    design = build_eda_design_matrix(frame, k)
+    out = frame.copy()
+    for column in design.columns:
+        out[column] = design[column].to_numpy()
+    return out
+
+
+def _fold_baselines(train_frame: pd.DataFrame) -> dict[tuple, float]:
+    result = {}
+    for (fold_id, k), group in train_frame.groupby(["fold_id", "k"], sort=True):
+        first_oos = str(group["first_oos_date"].iloc[0])
+        for iid in TARGET_IDS:
+            for horizon in HORIZONS:
+                selected = select_profile_training_observations(group, iid, horizon, first_oos)
+                key = f"{iid}__H{horizon}"
+                values = pd.to_numeric(selected[key], errors="coerce").to_numpy(dtype=float)
+                values = values[np.isfinite(values)]
+                if len(values):
+                    result[(fold_id, iid, horizon)] = float(np.mean(values))
+    return result
+
+
+def run_eda_states_walk_forward(
+    inputs=None,
+    *,
+    raw_descriptors: pd.DataFrame | None = None,
+    targets: pd.DataFrame | None = None,
+    source_anchors: dict[str, np.ndarray] | None = None,
+    output_dir: Path = DEFAULT_OUTPUT,
+    report_path: Path = DEFAULT_REPORT,
+) -> dict:
+    """Run the registered EDA-States WF. This function is not called by tests implicitly."""
+    if raw_descriptors is None:
+        if inputs is None:
+            inputs = load_inputs(DEFAULT_DB, DEFAULT_DECISION_DB)
+        raw_descriptors = build_eda_state_descriptors(inputs)
+    if targets is None or source_anchors is None:
+        if inputs is None:
+            raise ValueError("Provide inputs or both targets and source_anchors")
+        if targets is None:
+            targets = build_future_targets(inputs)
+        if source_anchors is None:
+            source_anchors = source_anchor_timestamps(inputs, inputs.decision_dates)
+
+    raw = raw_descriptors.copy().reset_index(drop=True)
+    target_frame = targets.copy()
+    if raw["decision_date"].astype(str).tolist() != target_frame["decision_date"].astype(str).tolist():
+        raise ValueError("Descriptor and target panels must share the exact canonical decision grid")
+    if raw["decision_date"].duplicated().any():
+        raise ValueError("Canonical decision grid contains duplicate dates")
+    date_to_index = {date: i for i, date in enumerate(raw["decision_date"].astype(str))}
+    folds = monthly_expanding_folds(raw["decision_date"].astype(str))
+    if not folds:
+        raise ValueError("At least two calendar months with prior training history are required")
+
+    train_parts, oos_parts, transform_metadata = [], [], []
+    for fold in folds:
+        train_raw = raw.iloc[fold.train_indices].reset_index(drop=True)
+        oos_raw = raw.iloc[fold.test_indices].reset_index(drop=True)
+        transform = fit_membership_transform(train_raw)
+        train_memberships = transform_memberships(train_raw, transform)
+        oos_memberships = transform_memberships(oos_raw, transform)
+        train_dates = train_memberships["decision_date"].astype(str)
+        oos_dates = oos_memberships["decision_date"].astype(str)
+        train_memberships = train_memberships.merge(target_frame, on="decision_date", how="left", validate="one_to_one")
+        oos_memberships = oos_memberships.merge(target_frame, on="decision_date", how="left", validate="one_to_one")
+        for iid in TARGET_IDS:
+            anchor_values = np.asarray(source_anchors[iid], dtype=object)
+            if len(anchor_values) != len(raw):
+                raise ValueError(f"Source anchor grid length mismatch for {iid}")
+            train_memberships[f"{iid}__source_anchor"] = anchor_values[fold.train_indices]
+            oos_memberships[f"{iid}__source_anchor"] = anchor_values[fold.test_indices]
+        for part, dates in ((train_memberships, train_dates), (oos_memberships, oos_dates)):
+            part["fold_id"] = fold.fold_id
+            part["first_oos_date"] = fold.test_start
+            part["decision_index"] = [date_to_index[value] for value in dates]
+            part["period"] = [
+                "pre_2020" if pd.Timestamp(value) < pd.Timestamp("2020-01-01")
+                else "2020_2021" if pd.Timestamp(value) < pd.Timestamp("2022-01-01")
+                else "2022_2023" if pd.Timestamp(value) < pd.Timestamp("2024-01-01")
+                else "2024_onward" for value in dates
+            ]
+        for k in STATE_COUNTS:
+            train_k = train_memberships.copy()
+            oos_k = oos_memberships.copy()
+            train_k["k"], oos_k["k"] = k, k
+            train_parts.append(_add_design_columns(train_k, k))
+            oos_parts.append(_add_design_columns(oos_k, k))
+        transform_metadata.append({
+            "fold_id": fold.fold_id, "train_cutoff": fold.train_cutoff,
+            "test_start": fold.test_start, "test_end": fold.test_end,
+            "sample_counts": transform.sample_counts,
+            "transform": serialize_transform(transform),
+        })
+
+    train_frame = pd.concat(train_parts, ignore_index=True)
+    oos_frame = pd.concat(oos_parts, ignore_index=True)
+    baselines = _fold_baselines(train_frame)
+    inference = build_eda_confirmatory_tests(oos_frame, baselines)
+    train_profiles = build_eda_train_profiles(train_frame)
+    source_support, stability = build_eda_stability(oos_frame, train_frame)
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    raw_path = _write_frame(raw, output_dir / "raw_descriptors.parquet")
+    membership_path = _write_frame(oos_frame, output_dir / "fold_memberships.parquet")
+    train_profile_path = _write_frame(train_profiles, output_dir / "oos_profiles.parquet")
+    support_path = _write_frame(source_support, output_dir / "source_state_support.parquet")
+    inference_path = _write_frame(inference, output_dir / "target_cell_inference.csv")
+    stability_path = _write_frame(stability, output_dir / "target_cell_stability.csv")
+    metadata = {
+        "schema_version": "eda_states_run_v1",
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "decision_rows": int(len(raw)), "fold_count": int(len(folds)),
+        "folds": transform_metadata,
+        "registered_eda_hypotheses": 40,
+        "real_data_execution": bool(inputs is not None),
+        "status": "RAW_P_VALUES_ONLY_PROSPECTIVE_FAMILY_INCOMPLETE",
+    }
+    metadata_path = output_dir / "run_metadata.json"
+    metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True), encoding="utf-8")
+
+    report = [
+        "# H6 EDA-States — walk-forward report", "",
+        f"- Canonical decision rows: {len(raw)}",
+        f"- Monthly expanding folds: {len(folds)}",
+        f"- EDA hypotheses emitted: {len(inference)} / 40",
+        f"- Joint tests with status TESTED: {int((inference.status == 'TESTED').sum())}",
+        f"- Source-state support rows: {len(source_support)}",
+        f"- Target-cell stability rows: {len(stability)}",
+        "- The prospective 140-test Holm family is not complete; no Holm verdict is reported.",
+        "- Memberships are deterministic fuzzy weights from train-only ECDF ranks, not posterior probabilities.",
+        "- H5/H20 outcomes are future targets and are not used in descriptor or membership construction.",
+        "- This report describes conditional association only, not causality or a trading signal.",
+        "",
+        "| K | Target cells | Statistical tests | Stability passes |",
+        "|---:|---:|---:|---:|",
+    ]
+    for k in STATE_COUNTS:
+        tests_k = inference[inference.k == k]
+        stable_k = stability[stability.k == k]
+        report.append(
+            f"| {k} | {len(tests_k)} | {int((tests_k.status == 'TESTED').sum())} | "
+            f"{int(stable_k.target_cell_stability_pass.sum()) if len(stable_k) else 0} |"
+        )
+    report += ["", "## Artifacts", ""]
+    for path in (raw_path, membership_path, train_profile_path, support_path, inference_path, stability_path, metadata_path):
+        report.append(f"- {path.name}")
+    report_path = Path(report_path)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text("\n".join(report) + "\n", encoding="utf-8")
+    return {
+        "raw_descriptors": raw_path, "fold_memberships": membership_path,
+        "train_profiles": train_profile_path, "source_support": support_path,
+        "inference": inference_path, "stability": stability_path,
+        "metadata": metadata_path, "report": report_path,
+        "oos_frame": oos_frame, "train_frame": train_frame,
+        "inference_frame": inference, "stability_frame": stability,
+    }
