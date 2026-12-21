@@ -2679,3 +2679,13 @@ No local tests, real-data fold fits or OOS runs were executed by the Research Ag
 - Spec section 18 и shared-state README обновлены.
 
 Инженерные тесты на этом шаге ещё не запускались Research Agent; требуется локальный запуск владельцем. Реальные M1 monthly WF/OOS и фактические профили не запускались.
+
+## 2026-12-21 — M1 local stability synthetic tests PASS
+
+Владелец сообщил PASS для:
+
+```powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_stability -v
+```
+
+Зафиксирован owner-reported PASS синтетического тестового набора. Это подтверждает проверку инженерных формул local stability gates, но не означает запуск real-data WF/OOS, получение фактических профилей или присвоение SURVIVED/KILLED.
