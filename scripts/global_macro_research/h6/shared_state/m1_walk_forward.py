@@ -351,6 +351,7 @@ def run(
                 base = {
                     "fold_id": fold.fold_id,
                     "decision_date": decision_date,
+                    "decision_index": int(np.searchsorted(dates, decision_date)),
                     "branch": branch,
                     "k": k,
                     "n_train_complete": current["fit"].n_train,
