@@ -169,11 +169,7 @@ def build_oos_period_profiles(oos_frame: pd.DataFrame) -> pd.DataFrame:
     if not required.issubset(oos_frame.columns):
         raise ValueError(f"OOS artifact missing columns: {sorted(required - set(oos_frame.columns))}")
     rows: list[dict] = []
-    for (branch, k, instrument_id, horizon), group in (
-        oos_frame.groupby(
-            ["branch", "k"], sort=True
-        )
-    ):
+    for (branch, k), group in oos_frame.groupby(["branch", "k"], sort=True):
         k = int(k)
         posterior_columns = _posterior_columns(group, k)
         for instrument_id in TARGET_IDS:
