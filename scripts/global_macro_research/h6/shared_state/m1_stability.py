@@ -155,7 +155,8 @@ def build_local_profile_stability(
                     squared_state_errors: list[float] = []
                     squared_baseline_errors: list[float] = []
 
-                    for row in cell.itertuples(index=False):
+                    degradation_rows = cell[cell["period"] == "2024_onward"]
+                    for row in degradation_rows.itertuples(index=False):
                         item = row._asdict()
                         key = (item["fold_id"], branch, k, instrument_id, horizon)
                         profile = train_profiles.get(key)
@@ -201,13 +202,14 @@ def build_local_profile_stability(
                             )
                             period_rows.append({
                                 "period": period,
+                                "state_id": state,
                                 "kish_ess": ess,
                                 "conditional_excess_mean": delta,
                             })
 
                     period_frame = pd.DataFrame(period_rows)
                     for state in range(k):
-                        state_periods = period_frame.iloc[state * len(PERIOD_ORDER):(state + 1) * len(PERIOD_ORDER)].copy()
+                        state_periods = period_frame[period_frame["state_id"] == state].drop(columns=["state_id"]).copy()
                         stability = summarize_period_stability(state_periods)
                         state_mse = (
                             float(np.mean(squared_state_errors))
