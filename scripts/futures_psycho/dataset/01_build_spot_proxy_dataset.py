@@ -181,6 +181,22 @@ def load_stock_proxy(path: Path) -> pd.DataFrame:
     chosen = rows.drop_duplicates(["secid", "tradedate"], keep="first").copy()
     chosen = chosen.sort_values(["secid", "tradedate"], kind="mergesort")
 
+    # Activity is additive across approved boards, while OHLC is not.
+    # This mirrors the existing TOP50 panel builder's board aggregation.
+    activity = (
+        rows.groupby(["secid", "tradedate"], as_index=False)
+        .agg(
+            volume=("adjusted_volume", "sum"),
+            turnover=("value", "sum"),
+        )
+    )
+    chosen = chosen.merge(
+        activity,
+        on=["secid", "tradedate"],
+        how="left",
+        validate="one_to_one",
+    )
+
     calendar_positions = {date: i for i, date in enumerate(calendar)}
     records = []
     for ticker, group in chosen.groupby("secid", sort=True):
@@ -212,8 +228,8 @@ def load_stock_proxy(path: Path) -> pd.DataFrame:
                 "source": "moex_daily_adjusted.sqlite:adjusted_daily_bars",
                 "source_symbol": ticker,
                 "close": close,
-                "volume": float(row.adjusted_volume) if pd.notna(row.adjusted_volume) else np.nan,
-                "turnover": float(row.value) if pd.notna(row.value) else np.nan,
+                "volume": float(row.volume) if pd.notna(row.volume) else np.nan,
+                "turnover": float(row.turnover) if pd.notna(row.turnover) else np.nan,
                 "log_return_1": log_return,
                 "simple_return_1": float(np.expm1(log_return)) if np.isfinite(log_return) else np.nan,
                 "return_interval_days": interval_days,
