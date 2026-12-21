@@ -219,6 +219,14 @@ Initial frozen candidate specification for design review:
 - The portfolio gate must be assessed against an explicitly declared reference portfolio and realistic implementation assumptions. Do not claim a pass based on Sharpe/Calmar alone if sample size, tail risk, drawdown or margin feasibility is inadequate.
 - Do not invent universal numerical cutoffs now. Before the run, state the practical minimum effect and confidence requirements based on sample size, costs and the intended use; freeze them before results are seen.
 
+
+ 
+### Acceptance thresholds — frozen proposal for H-FP-001
+- **Layer A statistical pass:** mean out-of-sample Spearman Rank IC must be positive and pass the pre-registered Holm-adjusted one-sided test at family-wise alpha = 0.05 across H1–H5. The top-three portfolio's net excess return over the full-universe equal-weight reference must also be positive, with a one-sided 95% block-bootstrap lower confidence bound above zero. If either condition fails, H-FP-001 is not statistically supported for that horizon family.
+- **Layer B portfolio pass:** net Sharpe and net Calmar are both primary. The top-three portfolio must have positive net Sharpe and positive net Calmar, and its improvement over the full-universe equal-weight reference must be positive for both metrics, with one-sided 95% block-bootstrap lower confidence bounds above zero. If the point estimates improve but confidence bounds include zero, status is INSUFFICIENT, not SUPPORTED.
+- **Practicality vetoes:** even if the above gates pass, do not advance if net results depend on illiquid contracts, impossible lot rounding, unavailable margin, unstable contract rolls, one isolated asset/period, or unacceptable gap/tail loss. The strategy must be feasible using the actual contract master and portfolio risk budget.
+- No separate universal CAGR or MDD threshold is imposed at this stage; they are supporting diagnostics and risk veto inputs. Do not optimize the strategy to them after seeing results.
+
 A result is usable only if the statistical layer and portfolio layer are both acceptable. A statistical ranking effect without portfolio value is not a trading system; a lucky portfolio backtest without stable ranking evidence is not a robust RS result.
 
 ### Decision window
