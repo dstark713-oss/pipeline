@@ -57,8 +57,12 @@ def future_target_window_available(
     decision = pd.Timestamp(f"{str(decision_date)[:10]}T00:05:00Z")
     if hasattr(series, "source_times"):
         source_times = pd.to_datetime(series.source_times, utc=True, errors="coerce")
-        if source_times.isna().any() or not source_times.is_monotonic_increasing:
-            raise ValueError("Source timestamps must be valid and strictly ordered")
+        if (
+            source_times.isna().any()
+            or not source_times.is_monotonic_increasing
+            or source_times.has_duplicates
+        ):
+            raise ValueError("Source timestamps must be valid and strictly increasing")
         start = int(np.searchsorted(source_times.asi8, decision.value, side="right"))
     else:
         # Lightweight synthetic fixtures may provide dates only; production PanelInputs always have source_times.
