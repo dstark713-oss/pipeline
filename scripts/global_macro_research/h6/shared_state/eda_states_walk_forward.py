@@ -59,21 +59,6 @@ def _add_design_columns(frame: pd.DataFrame, k: int) -> pd.DataFrame:
     return out
 
 
-def _fold_baselines(train_frame: pd.DataFrame) -> dict[tuple, float]:
-    result = {}
-    for (fold_id, k), group in train_frame.groupby(["fold_id", "k"], sort=True):
-        first_oos = str(group["first_oos_date"].iloc[0])
-        for iid in TARGET_IDS:
-            for horizon in HORIZONS:
-                selected = select_profile_training_observations(group, iid, horizon, first_oos)
-                key = f"{iid}__H{horizon}"
-                values = pd.to_numeric(selected[key], errors="coerce").to_numpy(dtype=float)
-                values = values[np.isfinite(values)]
-                if len(values):
-                    result[(fold_id, iid, horizon)] = float(np.mean(values))
-    return result
-
-
 def run_eda_states_walk_forward(
     inputs=None,
     *,
