@@ -118,7 +118,7 @@ class GlobalMacroDownloaderTests(unittest.TestCase):
             finally:
                 conn.close()
 
-    def test_crypto_download_removes_old_source_rows_before_replacing_history(self):
+    def test_crypto_refresh_preserves_history_and_upserts_only_returned_timestamps(self):
         with tempfile.TemporaryDirectory() as tmp:
             conn = connect_db(Path(tmp) / "test.sqlite")
             item = CRYPTO_INSTRUMENTS[0]
@@ -127,24 +127,26 @@ class GlobalMacroDownloaderTests(unittest.TestCase):
                 old = {
                     "candle_time": "2021-07-04 00:00:00", "candle_end": None,
                     "open": 100, "high": 110, "low": 90, "close": 105,
-                    "volume": 1, "turnover": 100, "source_payload": "{\"source\":\"bybit\"}",
+                    "volume": 1, "turnover": 100, "source_payload": "{\\"source\\":\\"legacy\\"}",
                 }
                 fresh = {
-                    "candle_time": "2014-09-17 00:00:00", "candle_end": None,
-                    "open": 10, "high": 11, "low": 9, "close": 10.5,
-                    "volume": 2, "turnover": None, "source_payload": "{\"source\":\"yahoo\"}",
+                    "candle_time": "2026-12-21 00:00:00", "candle_end": None,
+                    "open": 200, "high": 210, "low": 190, "close": 205,
+                    "volume": 2, "turnover": None, "source_payload": "{\\"source\\":\\"yahoo\\"}",
                 }
                 store_candles(conn, item, [old])
                 with patch("downloader.iter_yahoo_candles", return_value=iter([fresh])):
-                    result = download_one(conn, item, "2014-01-01", "2026-12-07", 0)
+                    result = download_one(conn, item, "2026-12-15", "2026-12-21", 0)
                 self.assertEqual(result["status"], "success")
                 rows = conn.execute(
-                    "SELECT candle_time, source_payload FROM candles WHERE instrument_id=?",
+                    "SELECT candle_time, source_payload FROM candles WHERE instrument_id=? ORDER BY candle_time",
                     (item.instrument_id,),
                 ).fetchall()
-                self.assertEqual(len(rows), 1)
-                self.assertEqual(rows[0]["candle_time"], "2014-09-17 00:00:00")
-                self.assertIn("yahoo", rows[0]["source_payload"])
+                self.assertEqual(len(rows), 2)
+                self.assertEqual(rows[0]["candle_time"], "2021-07-04 00:00:00")
+                self.assertIn("legacy", rows[0]["source_payload"])
+                self.assertEqual(rows[1]["candle_time"], "2026-12-21 00:00:00")
+                self.assertIn("yahoo", rows[1]["source_payload"])
             finally:
                 conn.close()
 
