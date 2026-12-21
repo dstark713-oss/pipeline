@@ -2709,3 +2709,23 @@ Audit limitation: machine-readable OOS/confirmatory CSV artifacts were not prese
 Artifacts:
 - `reports/h6_shared_market_state_m1_final_audit.md` — result, audit scope and limitations.
 - `designs/h6_shared_market_state_m2_design_proposal.md` — Gaussian HMM proposal submitted for owner approval; implementation and real-data/OOS run remain unauthorized pending approval.
+
+
+## 2026-12-22 — H6 EDA-States-first redesign approved; HMM preference bias disclosed
+
+The owner approved the research direction, not yet the detailed EDA-States implementation specification:
+
+- EDA-States must be designed, built and synthetically validated before HMM.
+- It is an interpretable Stage 4 EDA-derived baseline with local condition labels for the eight H6 market blocks.
+- After EDA-States passes its gates, evaluate two HMM input representations: HMM-A on M0-derived PCA coordinates and HMM-B on continuous EDA-derived descriptors.
+- No standalone PCA significance or validation tests. PCA is assessed only inside HMM-A.
+- Both HMM branches must demonstrate incremental statistical information conditional on EDA-States. No promotion for attractive state plots, persistence diagnostics or owner preference.
+- No HMM implementation or real-data/OOS run before EDA-States design approval, implementation, synthetic tests and owner-reported PASS.
+
+The EDA-States design proposal was added at docs/research/global_macro_trading/designs/h6_eda_states_design_proposal.md. The previous PCA-only M2 proposal was marked superseded as an implementation plan; it remains in the repository as historical context. The main H6 specification records the new sequencing and pending approval boundary.
+
+The owner candidly disclosed that they are personally trying to preserve HMM as a preferred model and explicitly invited the research process to resist that bias. This is a governance/confirmation-bias note only. It must not influence feature selection, inference, gates or the final verdict.
+
+Budget proposal: the historical M1 family remains immutable (80 M1 tests, zero Holm rejections). The redesigned prospective family is proposed at 140 hypotheses: EDA-States 40 + HMM-A 40 + HMM-B 40 + M3 20. No separate PCA tests. Overall program-wide FWER across the historical and prospective families remains an explicit multiplicity-policy question; do not claim a single 5% program-wide rate without an approved alpha-allocation rule.
+
+No EDA-States features or labels were calculated, no tests were run, and no HMM implementation or real-data/OOS execution was authorized.
