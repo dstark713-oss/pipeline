@@ -11,7 +11,7 @@ from .coordinates import (
     BLOCKS, MACRO_FEATURES, WINDOWS, _window_change_status,
     build_raw_coordinate_panel, fit_robust_scaler, transform_block_coordinates,
 )
-from .data import DEFAULT_DB, DEFAULT_DECISION_DB, MACRO_IDS, ROOT, TARGET_IDS, load_inputs
+from .data import CRYPTO_IDS, DEFAULT_DB, DEFAULT_DECISION_DB, MACRO_IDS, ROOT, TARGET_IDS, load_inputs
 
 DEFAULT_OUTPUT = (
     ROOT / "docs" / "research" / "global_macro_trading" / "reports"
@@ -138,7 +138,7 @@ def _unresolved_calendar_days(raw: pd.DataFrame, inputs) -> pd.DataFrame:
         for iid in TARGET_IDS + MACRO_IDS:
             source_value = item.get(f"{iid}__source_observation_date")
             freshness = item.get(f"{iid}__freshness")
-            if freshness != "FRESHNESS_UNVERIFIED" or not source_value:
+            if freshness != "FRESHNESS_UNVERIFIED" or not source_value or iid in CRYPTO_IDS:
                 continue
             source = date.fromisoformat(str(source_value)[:10])
             for offset in range(1, (decision - source).days):
