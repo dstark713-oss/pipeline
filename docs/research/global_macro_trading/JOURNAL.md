@@ -2622,3 +2622,14 @@ python -m scripts.global_macro_research.h6.nonlinear.run_nonlinear
 Обе ветки используют одинаковые GMM-параметры, monthly expanding walk-forward, K=2/K=3 и горизонты H5/H20. Четыре ячейки K × horizon сохраняются для каждой ветки; новые K и горизонты не вводятся. Каждая ветка получает отдельный SURVIVED/KILLED вердикт. Confirmatory family пересчитана с 100 до 140 гипотез: M1-A 40, M1-B 40, M2 40, M3 20; Holm FWER 5% применяется ко всей family. Family-level survival gate применяется отдельно к каждой GMM-ветке.
 
 **Статус:** архитектура M1 согласована; feature pack M1-B ожидает отдельного согласования. Кодирование M1-B до утверждения feature pack запрещено. Остальная ранее согласованная архитектура H6 не меняется.
+
+
+## 2026-12-21 — H6 M1-B feature pack утверждён; реализация разрешена
+
+Владелец утвердил 22 признака M1-B и разрешил поэтапную инженерную реализацию.
+
+- Вход M1-B: 8 блоков × (`risk_adjusted_drift_20`, `volatility_level_63`) = 16; 4 signed pair-divergence признака для US Equities и Crypto; 2 systemic признака (`common_vol_expansion`, `system_downside_share`).
+- DXY, US10Y, US5Y и US13W исключены из признаков M1-B. Они остаются только отдельным описательным контекстом для интерпретации уже найденных состояний, без влияния на fit, clustering, K selection, alignment или inference.
+- Rolling признаки segment-safe и PIT; train reference medians/scalers рассчитываются только внутри train portion fold; incomplete feature vectors исключаются без импутации.
+- Confirmatory family после dual-GMM расширения — 140 joint tests: M1-A 40 + M1-B 40 + M2 40 + M3 20; Holm FWER 5% по всей семье.
+- Разрешена реализация M1 и synthetic unit tests поэтапно. OOS и локальные тесты выполняет владелец. Machine outputs не коммитятся.
