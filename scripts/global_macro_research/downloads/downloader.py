@@ -115,7 +115,7 @@ ALL_INSTRUMENTS = MOEX_INSTRUMENTS + CRYPTO_INSTRUMENTS + YAHOO_INSTRUMENTS
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Download initial daily OHLC candles into the isolated global macro SQLite dataset."
+        description="Download or refresh daily OHLC candles in the isolated global macro SQLite dataset."
     )
     parser.add_argument("--from-date", default=DEFAULT_FROM,
                         help="Inclusive first date (YYYY-MM-DD).")
@@ -309,7 +309,7 @@ def iter_yahoo_candles(item: Instrument, start_date: str, end_date: str,
     except ImportError as exc:
         raise RuntimeError("Missing dependency 'yfinance'. Install it with: pip install yfinance") from exc
 
-    # yfinance end is exclusive. Request one day beyond the inclusive end date.
+    # yfinance end is exclusive. Request one day beyond the inclusive end date.\n    # With end=tomorrow, yfinance sends a direct uncached chart request: its\n    # history implementation only uses cache_get when end+30m is already past.\n    # Yahoo may still omit an unfinished daily bar; never synthesize one.
     exclusive_end = (date.fromisoformat(end_date)).toordinal()
     end_exclusive = date.fromordinal(exclusive_end + 1).isoformat()
     frame = yf.Ticker(item.symbol).history(
@@ -405,19 +405,9 @@ def download_one(conn: sqlite3.Connection, item: Instrument,
             iterator = iter_yahoo_candles(item, start_date, end_date, delay)
         else:
             raise ValueError(f"Unsupported source: {item.source}")
-        if item.instrument_id in {"BTCUSDT_SPOT", "ETHUSDT_SPOT"}:
-            # Fetch the complete Yahoo response before touching the existing
-            # Bybit history. Then replace the instrument's daily history as a
-            # whole, avoiding stale Bybit-only timestamps or mixed sources.
-            candles = list(iterator)
-            if not candles:
-                raise RuntimeError(f"Yahoo returned no crypto history for {item.symbol}")
-            conn.execute(
-                "DELETE FROM candles WHERE instrument_id=? AND timeframe='1d'",
-                (item.instrument_id,),
-            )
-            conn.commit()
-            iterator = candles
+        # All sources, including BTC/ETH, use timestamp-keyed UPSERTs.
+        # Refreshes must never delete historical rows; legacy Bybit-only dates
+        # remain untouched unless Yahoo supplies the same timestamp.
         received, inserted, first, last = store_candles(conn, item, iterator)
         status, error = ("success", None) if received else ("empty", "No candles returned")
     except Exception as exc:
