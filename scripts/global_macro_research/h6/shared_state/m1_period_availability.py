@@ -276,7 +276,7 @@ def run(
         "This is a non-OOS availability audit. It does not choose period support minima, evaluate state quality, inspect realized future returns, fit PCA/GMM, or create a survival verdict. Period minima must be selected from these availability counts before OOS profile results are reviewed.",
         "",
     ]
-    report_path.write_text("\\n".join(lines), encoding="utf-8")
+    report_path.write_text("\n".join(lines), encoding="utf-8")
     return {
         "model_availability_path": model_path,
         "profile_availability_path": profile_path,
