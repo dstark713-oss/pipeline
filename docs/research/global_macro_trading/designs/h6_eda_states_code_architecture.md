@@ -1,7 +1,7 @@
 # H6 EDA-States — code architecture proposal
 
 **Date:** 2026-12-22  
-**Status:** PROPOSED — OWNER APPROVAL REQUIRED  
+**Status:** IMPLEMENTATION COMMITTED — OWNER SYNTHETIC VALIDATION PENDING  
 **Design authority:** `designs/h6_eda_states_design_proposal.md`, Section 12 and owner-approval record in Section 13.  
 **Scope:** engineering architecture only. This document does not authorize implementation, test execution, real-data fitting, walk-forward or OOS runs.
 
@@ -188,27 +188,16 @@ Tests are split by module and use small deterministic fixtures; no real market d
 
 Each module is implemented and tested in a separate step. The owner runs tests locally and reports PASS/FAIL. Do not start the next module until the previous module's synthetic suite is owner-reported PASS. No CI, local execution or test PASS is claimed by this architecture document.
 
-## 11. Implementation sequence
+## 11. Implementation and validation sequence
 
-1. **Compatibility seam:** inspect/extract only the generic expanding-fold, target-construction and purge helpers if required. Add equivalence tests; do not change M1 outputs or behavior.
-2. **Raw descriptors:** implement `eda_states_features.py` and its synthetic tests.
-3. **Membership transforms:** implement `eda_states_membership.py` and tests.
-4. **Design matrix:** implement `eda_states_design.py` and tests.
-5. **Profiles/support:** implement `eda_states_profiles.py` and tests.
-6. **Inference:** implement `eda_states_inference.py` and tests.
-7. **Walk-forward runner/report:** implement orchestration and integration tests.
-8. Owner runs the complete EDA-States synthetic suite and reports PASS.
-9. Only after a separate explicit owner authorization may real-data WF/OOS be run.
-10. HMM architecture/design and implementation remain downstream and blocked until EDA-States implementation and synthetic validation are accepted.
+Owner approved the architecture on 2026-12-22 and explicitly selected a batch implementation workflow: implement all modules and synthetic tests in one coherent pass, then run the complete synthetic suite once. Do not pause between modules for individual owner-run test cycles.
 
-## 12. Approval requested
+Implemented modules are listed in the repository README. Shared fold/target/purge helpers were added in `h6_common.py`; closed M1 modules were not modified. The complete synthetic suite is committed as five test modules. The owner runs that suite locally, reports PASS/FAIL, and the Research Agent fixes failures before any real-data execution.
 
-Approve or correct:
-1. Module boundaries and proposed public interfaces.
-2. Shared-helper extraction strategy and prohibition on changing closed M1 behavior.
-3. Exact deterministic implementation conventions for Q90, ACF and ECDF.
-4. Complete-input support aggregation rule.
-5. OOS HAC/inference and 140-family multiplicity handling.
-6. Artifact schema/output boundaries and staged implementation sequence.
+Real-data monthly WF/OOS remains a separate stage requiring explicit owner authorization after synthetic PASS. HMM architecture/design and implementation remain downstream and blocked until EDA-States implementation and synthetic validation are accepted.
 
-**Current status:** architecture proposal only. No code has been written, no tests run, and no real-data/OOS work is authorized.
+## 12. Owner approval and implementation record
+
+Owner approved the architecture and batch implementation workflow on 2026-12-22. The implementation and synthetic tests are committed. This approval does not constitute a synthetic PASS or authorize real-data WF/OOS.
+
+**Current status:** code committed; owner-run synthetic validation pending; real-data/OOS execution not run and not authorized.
