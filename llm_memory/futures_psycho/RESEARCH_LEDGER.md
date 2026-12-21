@@ -122,3 +122,19 @@ The first candidate after that baseline is **Dual Momentum**: relative strength 
 
 No FORTS test, futures signal or quantitative run is implied by this research sequence. All specifications, thresholds and practical gates must be fixed before running; all explored variants remain in the multiple-testing record.
 
+## 8. First Futures Psycho hypothesis: unified cross-asset RS
+
+The owner selected a deliberately simple first design: rank every eligible FORTS underlying ticker in one combined universe and select the top three, regardless of whether an instrument is a single stock, index, bond index, FX, commodity or crypto. The single-stock contract list must be built and verified; inclusion in a stock dataset does not establish that a corresponding FORTS future exists or has usable history.
+
+The primary candidate uses trailing 20-session roll-adjusted futures total return as the relative-strength score. It evaluates holding horizons H1–H5 as a pre-registered family. RS does not include an absolute LONG filter. It may rank the least-bad assets during a broad selloff; whether those relative leaders should actually be held LONG is a separate subsequent hypothesis.
+
+Two-stage selection (first rank baskets such as IMOEX versus RGBI, then choose top stocks within a winning basket) is a separate architecture and must not contaminate the unified top-three baseline. IMOEX and its constituent stocks may coexist in H-FP-001; their overlapping economic exposure must be measured rather than hidden.
+
+The evaluation has two gates:
+- **Statistical:** primary cross-sectional Spearman Rank IC; key economic confirmation is top-three excess return over the equal-weight full universe, net of costs. Walk-forward/OOS inference must account for overlap and serial dependence. Correct the declared H1–H5 family with Holm FWER 5%.
+- **Portfolio:** net Sharpe and net Calmar are primary. CAGR, MDD, realized volatility, turnover, tail losses, concentration and margin utilization are supporting diagnostics. The top-three portfolio is evaluated jointly with equal ex-ante risk contributions from lagged volatility as the primary sizing convention; equal-notional is diagnostic only.
+
+The portfolio reference includes full-universe equal weight and random-top-three null. These are comparison references, not alternative fitted models. No universal numeric performance cutoff is asserted yet: practical minimum effects and confidence requirements must be frozen before result inspection, using sample size and realistic costs. Both statistical and portfolio gates must be acceptable for the result to be considered useful.
+
+This is a proposed design, not an empirical finding. No RS/FORTS test has been run and no quantitative threshold has been calibrated. The previously documented RS stock/global results remain priors only, not proof of H-FP-001.
+
