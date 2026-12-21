@@ -158,8 +158,10 @@ def _m1b_centroids_in_current_space(
         divergence_name = f"{pair}__volatility_level_63_divergence"
         divergence_idx = feature_index[divergence_name]
         first, second = members
-        old_first = (unscaled[:, level_idx] + unscaled[:, divergence_idx]) / 2.0
-        old_second = (unscaled[:, level_idx] - unscaled[:, divergence_idx]) / 2.0
+        # level is the pair mean and divergence is first - second:
+        # first = mean + divergence / 2; second = mean - divergence / 2.
+        old_first = unscaled[:, level_idx] + unscaled[:, divergence_idx] / 2.0
+        old_second = unscaled[:, level_idx] - unscaled[:, divergence_idx] / 2.0
         for iid in members:
             if not np.isfinite(previous_scaler.log_rv63_medians[iid]) or not np.isfinite(
                 current_scaler.log_rv63_medians[iid]
