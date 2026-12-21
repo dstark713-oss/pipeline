@@ -309,7 +309,10 @@ def iter_yahoo_candles(item: Instrument, start_date: str, end_date: str,
     except ImportError as exc:
         raise RuntimeError("Missing dependency 'yfinance'. Install it with: pip install yfinance") from exc
 
-    # yfinance end is exclusive. Request one day beyond the inclusive end date.\n    # With end=tomorrow, yfinance sends a direct uncached chart request: its\n    # history implementation only uses cache_get when end+30m is already past.\n    # Yahoo may still omit an unfinished daily bar; never synthesize one.
+    # yfinance end is exclusive. Request one day beyond the inclusive end date.
+    # With end=tomorrow, yfinance sends a direct uncached chart request: its
+    # history implementation only uses cache_get when end+30m is already past.
+    # Yahoo may still omit an unfinished daily bar; never synthesize one.
     exclusive_end = (date.fromisoformat(end_date)).toordinal()
     end_exclusive = date.fromordinal(exclusive_end + 1).isoformat()
     frame = yf.Ticker(item.symbol).history(
@@ -479,7 +482,8 @@ def write_coverage_report(conn: sqlite3.Connection, path: Path) -> None:
         ],
     }
     report_path = path.parent / "coverage_report.json"
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "
+", encoding="utf-8")
 
 
 def main() -> int:
@@ -507,7 +511,8 @@ def main() -> int:
     finally:
         conn.close()
 
-    print("\nDOWNLOAD SUMMARY")
+    print("
+DOWNLOAD SUMMARY")
     print("-" * 72)
     for row in results:
         print(f"{row['instrument_id']:16} {row['status']:8} "
