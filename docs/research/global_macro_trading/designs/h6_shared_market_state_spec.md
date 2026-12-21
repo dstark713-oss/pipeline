@@ -1,7 +1,7 @@
 # H6 — Shared Market State: техническая и исследовательская спецификация
 
 **Дата:** 2026-12-21  
-**Статус:** СПЕЦИФИКАЦИЯ H6 СОГЛАСОВАНА / M0 ЗАКРЫТ / M1 ЗАКРЫТ (M1-A KILLED, M1-B KILLED) / EDA-STATES DESIGN PROPOSAL НА СОГЛАСОВАНИИ / M2 REDESIGN BLOCKED  
+**Статус:** СПЕЦИФИКАЦИЯ H6 СОГЛАСОВАНА / M0 ЗАКРЫТ / M1 ЗАКРЫТ (M1-A KILLED, M1-B KILLED) / EDA-STATES DESIGN APPROVED / IMPLEMENTATION ARCHITECTURE PENDING / HMM BLOCKED  
 **Основание:** согласованный план в `h6_shared_market_state_design_chatgpt.md`  
 **Область:** общие состояния рынка и индивидуальные условные профили реакции десяти инструментов.
 
@@ -619,3 +619,24 @@ The detailed EDA-States design proposal is in designs/h6_eda_states_design_propo
 The completed historical M1 family remains unchanged: 80 M1 hypotheses were evaluated with zero Holm rejections, and both M1 branches remain KILLED. The proposed prospective family contains 140 hypotheses: EDA-States 40, HMM-A 40, HMM-B 40 and M3 20. This is a new prospective family, not a retroactive rewrite of the historical 140-family report. No program-wide FWER claim across historical and prospective families is made without a separate alpha-allocation decision.
 
 Owner governance note: the owner explicitly disclosed a personal preference for preserving HMM and asked that the research process guard against favoritism. This is recorded as a potential confirmation-bias risk, not as evidence for HMM, a reason to relax any gate, or an instruction to promote it. The model must earn survival under the same pre-registered statistical and stability criteria as every other branch.
+
+
+## 2026-12-22 — EDA-States design approved by owner
+
+The owner approved the concrete EDA-States design in `designs/h6_eda_states_design_proposal.md`, Section 12.
+
+Frozen design:
+- Ten instrument-local memberships grouped into the eight reporting blocks; paired instruments remain separate.
+- Exactly two descriptors per instrument: Q90 of absolute returns over 63 eligible contiguous observations and mean ACF of absolute returns over lags 1–5 using 126 eligible contiguous observations.
+- Descriptor definitions/windows are fixed; no horizon/window sweep or feature substitution.
+- Train-only ECDF transforms and fixed equal-weight composite score.
+- K2 low/high pressure and K3 low/intermediate/high pressure only.
+- Soft memberships are primary; hard argmax labels are display-only.
+- EDA-States baseline uses all ten source-instrument membership vectors in an additive design and has exactly 40 joint hypotheses.
+- HMM-B uses the same 20 continuous EDA descriptors; both HMM branches must establish incremental information conditional on EDA-States.
+
+Support/stability aggregation is frozen as a complete-input gate: every source-instrument membership state included in a target × horizon × K design must meet ESS ≥60 in at least three of the four registered historical periods. If any required source-state support condition fails, the aggregate target-cell support gate fails; no source state is silently dropped. Remaining local stability criteria apply at target-cell level as specified in the approved proposal.
+
+**Authorization:** design approval only. No code, synthetic tests, real-data fit, WF or OOS execution is authorized yet. Next step is to submit the code architecture for owner approval. HMM remains blocked until EDA-States implementation, owner-run synthetic PASS, and explicit subsequent authorization for real-data execution.
+
+**Selector status clarification:** no completed ML Selector is assumed or recorded in H6. Selector integration is a future downstream use case. Existing LogReg/EWMA model outputs are not treated as an already integrated Selector interface; their actual interfaces/status must be verified before any future integration design.
