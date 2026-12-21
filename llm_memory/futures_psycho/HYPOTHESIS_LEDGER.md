@@ -136,3 +136,12 @@ The owner directed local-only execution. Experiment runner and config are commit
 The economic layer reports Sharpe, Calmar, CAGR, MDD and volatility for each scenario. Cost grid: commission 5/10/15/20 bps per side x slippage 5/10/15/20/25 bps per side, plus gross reference. Round-trip stressed cost spans 20-90 bps. A random TOP3 selection control is included alongside the equal-weight universe benchmark.
 
 Run sequence: --prepare-universe first, inspect and push the frozen JSON; then --run. No local or sandbox execution by the assistant. No results or PASS are claimed until owner-run outputs are returned and reviewed.
+
+
+## H-FP-001 owner-run baseline review (2026-12-22)
+
+- **Baseline output reviewed:** H2-H5 Rank IC positive and Holm-adjusted significant; gross TOP3-vs-equal-weight economic lower bound positive only for H1/H2; at 20 bps round-trip, TOP3-vs-equal-weight excess is negative for H1/H2 and only marginally positive for H3/H4 with confidence bounds below zero; H5 is negative. No horizon meets the economic gate under costs.
+- **Decision:** retain as baseline; do not admit RS20 into a trading signal. This is spot-proxy evidence only.
+- **Review defects:** random TOP3 relative excess had common costs incorrectly subtracted; portfolio metrics used row-stride sampling that did not guarantee non-overlapping forward windows across missing/heterogeneous instrument calendars; 5th/95th bootstrap quantiles were labelled as 95% CI despite representing a central 90% interval / one-sided 95% bounds.
+- **Corrections committed:** equal cost treatment for TOP3 and random TOP3; greedy cross-sectional forward-window purging and spacing-based annualization; explicit one-sided 95% bootstrap field names.
+- **Status:** OWNER_RUN / REVIEWED provisionally for the original baseline; corrected rerun pending. Not SUPPORTED for trading.
