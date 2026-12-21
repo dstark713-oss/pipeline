@@ -203,3 +203,30 @@ The runner:
 - does not use target outcomes in scaling, PCA, GMM, state alignment or OOD calculations.
 
 This stage does **not** aggregate conditional profiles, calculate period Kish ESS, execute the confirmatory 140-hypothesis family/Holm correction, or produce SURVIVED/KILLED verdicts. No real-data WF is run by the Research Agent; the owner runs it locally after reviewing and passing the synthetic tests.
+
+
+## M1 profile artifacts and target purge
+
+The WF runner now also writes `m1_profile_train_posterior_and_targets.csv`. For every fold/branch/K it contains train posterior weights, future target values/end dates, and instrument-specific source-close anchors. This is separate from the OOS posterior artifact.
+
+Run the profile aggregation synthetic tests:
+
+~~~powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_profiles scripts.global_macro_research.h6.shared_state.tests.test_m1_walk_forward -v
+~~~
+
+After the real-data WF artifacts have been generated locally, build profile artifacts:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.m1_profiles
+~~~
+
+The profile stage writes:
+
+- `m1_purged_train_profiles.csv`: fold-specific historical profiles. For each instrument/horizon it keeps only targets whose end date is strictly before the first OOS decision date, deduplicates repeated source-close anchors for that instrument by retaining the latest decision snapshot, and applies posterior weights rather than hard state labels.
+- `m1_train_profile_period_descriptives.csv`: descriptive train-profile breakdown by registered period. These rows do not determine the approved period ESS gate.
+- `m1_oos_period_profile_support.csv`: realized OOS conditional outcome summaries and period ESS. Period ESS is computed only from OOS posterior weights on OOS decision dates with an available realized target in that period; Kish ESS >= 60 passes.
+
+Weighted mean, median, q25 and q75 are descriptive profile statistics. Weighted quantiles use the inverse weighted empirical CDF. No iid standard errors are substituted for overlapping-horizon returns; uncertainty and confirmatory inference belong to the separate HAC joint-test layer.
+
+This stage does not compute HAC joint tests, Holm adjustment, direction-consistency gates, the 2024 degradation test, or family SURVIVED/KILLED verdicts. Machine-readable outputs remain local and are not committed.
