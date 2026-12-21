@@ -103,6 +103,7 @@ Implemented in m1_diagnostics.py:
 - state_support_diagnostics(train_posterior) reports posterior mass/share, hard occupancy/share, Kish ESS and UNSUPPORTED_STATE per train state. The gate is posterior mass share below 5% OR Kish ESS below 60.
 - posterior_confidence_diagnostics(oos_posterior) reports low-confidence share using max posterior thresholds K2=0.60 and K3=0.50.
 - distribution_shift_diagnostics(train_values, oos_values) reports nearest-train RMS distances and out-of-domain share. Its threshold is the train-only 95th percentile of leave-one-out nearest-neighbour distances. Use the same branch/fold coordinate space; M1-A and M1-B distance values are not comparable.
+- diagnose_gmm_fold(...) bundles train support, OOS confidence and distribution-shift diagnostics for one branch/fold; row-level LOW_CONFIDENCE and OUT_OF_DOMAIN flags are retained.
 - OOD and low-confidence shares are diagnostics, not standalone family survival gates.
 
 ## Non-OOS period availability audit
