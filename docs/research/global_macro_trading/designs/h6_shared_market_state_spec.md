@@ -637,6 +637,6 @@ Frozen design:
 
 Support/stability aggregation is frozen as a complete-input gate: every source-instrument membership state included in a target × horizon × K design must meet ESS ≥60 in at least three of the four registered historical periods. If any required source-state support condition fails, the aggregate target-cell support gate fails; no source state is silently dropped. Remaining local stability criteria apply at target-cell level as specified in the approved proposal.
 
-**Authorization:** design approval only. No code, synthetic tests, real-data fit, WF or OOS execution is authorized yet. Next step is to submit the code architecture for owner approval. HMM remains blocked until EDA-States implementation, owner-run synthetic PASS, and explicit subsequent authorization for real-data execution.
+**Authorization/status update (2026-12-22):** EDA-States design and code architecture are owner-approved. All implementation modules and synthetic tests have been committed in one batch. Owner-run synthetic PASS is pending. No real-data fit, WF or OOS execution has been run or authorized. HMM remains blocked until EDA-States synthetic PASS and explicit subsequent authorization for real-data execution.
 
 **Selector status clarification:** no completed ML Selector is assumed or recorded in H6. Selector integration is a future downstream use case. Existing LogReg/EWMA model outputs are not treated as an already integrated Selector interface; their actual interfaces/status must be verified before any future integration design.
