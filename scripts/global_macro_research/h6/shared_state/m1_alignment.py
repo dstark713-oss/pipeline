@@ -219,6 +219,16 @@ def _minimum_cost_alignment(
     )
 
 
+def _inverse_pca_centroids(fit: GMMFit, representation: PCARepresentation) -> np.ndarray:
+    """Invert only retained PCA axes; omitted axes contribute their fitted mean."""
+    means = np.asarray(fit.model.means_, dtype=float)
+    if means.ndim != 2 or means.shape[1] != representation.n_components:
+        raise ValueError("GMM means do not match the retained PCA component count")
+    full_scores = np.zeros((means.shape[0], representation.pca.components_.shape[0]))
+    full_scores[:, :representation.n_components] = means
+    return representation.pca.inverse_transform(full_scores)
+
+
 def align_m1a_fold_centroids(
     previous_fit: GMMFit,
     previous_pca: PCARepresentation,
@@ -230,8 +240,8 @@ def align_m1a_fold_centroids(
     """Compare adjacent M1-A GMM centroids in the newer fold's scaled M0 space."""
     if previous_fit.k != current_fit.k or previous_fit.k not in (2, 3):
         raise ValueError("Adjacent M1-A fits must use the same registered K")
-    previous_m0 = previous_pca.pca.inverse_transform(previous_fit.model.means_)
-    current_m0 = current_pca.pca.inverse_transform(current_fit.model.means_)
+    previous_m0 = _inverse_pca_centroids(previous_fit, previous_pca)
+    current_m0 = _inverse_pca_centroids(current_fit, current_pca)
     previous_common = _m1a_centroids_in_current_space(
         previous_m0, previous_scaler, current_scaler
     )
@@ -262,11 +272,19 @@ def align_m1b_fold_centroids(
 def posterior_agreement(
     previous_posterior: np.ndarray,
     current_posterior: np.ndarray,
+    previous_dates: np.ndarray,
+    current_dates: np.ndarray,
     alignment: StateAlignment,
 ) -> PosteriorAgreement:
-    """Compare posteriors on the same dates after applying previous-to-current mapping."""
+    """Compare posteriors on explicitly identical dates after state-column matching."""
     previous = np.asarray(previous_posterior, dtype=float)
     current = np.asarray(current_posterior, dtype=float)
+    old_dates = np.asarray(previous_dates).astype(str)
+    new_dates = np.asarray(current_dates).astype(str)
+    if old_dates.ndim != 1 or new_dates.ndim != 1 or not np.array_equal(old_dates, new_dates):
+        raise ValueError("Posterior agreement requires the same ordered decision dates")
+    if len(old_dates) != len(previous):
+        raise ValueError("Posterior date count does not match posterior rows")
     if previous.ndim != 2 or current.ndim != 2 or previous.shape != current.shape:
         raise ValueError("Posterior matrices must have matching two-dimensional shapes")
     if previous.shape[1] != len(alignment.previous_to_current):
