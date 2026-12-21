@@ -142,3 +142,16 @@ Important limitations:
 - Stricter slippage/cost assumptions are required; exact numerical assumptions must be frozen before viewing RS results.
 
 Next sequence: owner pulls main and builds the Parquet locally; after the actual Parquet is produced, implement/finalize the RS hypothesis script against its real schema and eligible universe. No RS quantitative run has occurred. No signal is supported. If RS fails or is insufficient, close the session rather than inventing a replacement.
+
+
+## Dataset refresh implementation — 2026-12-21
+
+- A separate working refresh entrypoint now exists: `scripts/futures_psycho/dataset/refresh_working_dataset.py`.
+- It refreshes all registered Global Macro instruments in `data/gm_dataset/global_macro.sqlite`; the Russian-equity SQL database is read-only and is not refreshed.
+- Raw SQL updates are timestamp-keyed UPSERTs. No historical rows are deleted. The refresh starts seven calendar days before the oldest instrument's latest stored candle date; if any registered instrument has no candle history, it starts from 1990-01-01 to backfill the full universe.
+- Yahoo daily requests use an exclusive end date of tomorrow. In current-range yfinance requests this bypasses the completed-range cache and asks Yahoo for the current daily bar; Yahoo may still not publish an unfinished bar. Current-date rows are marked partial in raw SQL.
+- IMOEX, RGBI and CNYRUB_TOM use MOEX ISS daily candles (`interval=24`). Existing MOEX routes are retained for the other registered MOEX series.
+- The working processor writes `global_macro_working_processed.sqlite`; the working builder writes `spot_proxy_panel_working.parquet` and its own metadata.
+- The existing research outputs `spot_proxy_panel.parquet` and `spot_proxy_panel_metadata.json` are not written by the working refresh. Partial bars remain in raw SQL but are excluded from processed return features until complete.
+- Launch: `python scripts/futures_psycho/dataset/refresh_working_dataset.py`.
+- A regression test was added for non-destructive incremental crypto refresh. The full unit suite and end-to-end refresh have not yet been executed against the owner's local databases. No RS hypothesis was run.
