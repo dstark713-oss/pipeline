@@ -127,3 +127,28 @@ python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_d
 ~~~
 
 The M1 implementation remains a collection of reusable primitives plus the non-OOS availability audit, not an end-to-end fold runner. Posterior artifact assembly, conditional profiles, confirmatory inference and final OOS reporting remain unimplemented. No local tests or real-data audit have been run by the Research Agent.
+
+
+## Detailed non-OOS period availability review
+
+After running `m1_period_availability.py`, read the generated profile-count CSV locally and create a compact Markdown review:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.m1_period_availability_report
+~~~
+
+Optional paths:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.m1_period_availability_report --input PATH --report PATH
+~~~
+
+The reader validates the full 4-period × 3-branch × 10-instrument × 2-horizon grid, duplicate keys, count bounds and supplied shares. It reports period/branch distributions, instrument × horizon bottlenecks, H20-vs-H5 coverage attrition and M1-A-vs-M1-B availability differences. It does not choose support minima or infer model quality. The report is written to:
+
+`docs/research/global_macro_trading/reports/h6_shared_market_state_m1_period_availability_review.md`
+
+Synthetic reader tests:
+
+~~~powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_period_availability_report -v
+~~~
