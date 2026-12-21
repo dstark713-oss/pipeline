@@ -219,27 +219,6 @@ def _minimum_cost_alignment(
     )
 
 
-def align_m1a_states(
-    previous_fit: GMMFit,
-    previous_pca: PCARepresentation,
-    previous_scaler: Any,
-    current_scaler: Any,
-) -> StateAlignment:
-    """Align M1-A states after mapping PCA centroids into the newer M0 space."""
-    if previous_fit.k not in (2, 3):
-        raise ValueError("Only registered M1-A K values can be aligned")
-    previous_m0 = previous_pca.pca.inverse_transform(previous_fit.model.means_)
-    previous_common = _m1a_centroids_in_current_space(
-        previous_m0, previous_scaler, current_scaler
-    )
-    current_common = _m1a_centroids_in_current_space(
-        previous_m0, previous_scaler, current_scaler
-    )
-    # The current fold's GMM centroids are supplied in its own PCA space by caller below.
-    del current_common
-    raise NotImplementedError("Use align_m1a_fold_centroids with both fold representations")
-
-
 def align_m1a_fold_centroids(
     previous_fit: GMMFit,
     previous_pca: PCARepresentation,
