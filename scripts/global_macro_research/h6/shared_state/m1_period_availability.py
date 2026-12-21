@@ -50,12 +50,16 @@ def future_target_window_available(
     series,
     decision_date: str,
     horizon: int,
+    source_time_ns: np.ndarray | None = None,
 ) -> tuple[bool, str | None]:
     """Availability only: next H observed changes must be finite and segment-contiguous."""
     if horizon not in HORIZONS:
         raise ValueError(f"Only registered target horizons are allowed: {HORIZONS}")
     decision = pd.Timestamp(f"{str(decision_date)[:10]}T00:05:00Z")
-    if hasattr(series, "source_times"):
+    if source_time_ns is not None:
+        timestamps = np.asarray(source_time_ns, dtype=np.int64)
+        start = int(np.searchsorted(timestamps, decision.value, side="right"))
+    elif hasattr(series, "source_times"):
         source_times = pd.to_datetime(series.source_times, utc=True, errors="coerce")
         if (
             source_times.isna().any()
@@ -84,6 +88,18 @@ def future_target_window_available(
 
 def build_target_availability_panel(inputs: PanelInputs) -> pd.DataFrame:
     """Build boolean future-label availability; realized target values are never read."""
+    source_time_ns: dict[str, np.ndarray] = {}
+    for instrument_id in TARGET_IDS:
+        series = inputs.series[instrument_id]
+        source_times = pd.to_datetime(series.source_times, utc=True, errors="coerce")
+        if (
+            source_times.isna().any()
+            or not source_times.is_monotonic_increasing
+            or source_times.has_duplicates
+        ):
+            raise ValueError(f"Invalid source timestamp sequence for {instrument_id}")
+        source_time_ns[instrument_id] = source_times.asi8
+
     rows: list[dict] = []
     for raw_date in inputs.decision_dates:
         decision_date = str(raw_date)
@@ -92,7 +108,7 @@ def build_target_availability_panel(inputs: PanelInputs) -> pd.DataFrame:
             series = inputs.series[instrument_id]
             for horizon in HORIZONS:
                 available, end_date = future_target_window_available(
-                    series, decision_date, horizon
+                    series, decision_date, horizon, source_time_ns[instrument_id]
                 )
                 key = f"{instrument_id}__H{horizon}"
                 row[key] = bool(available)
