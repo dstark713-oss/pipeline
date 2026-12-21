@@ -120,3 +120,25 @@ Portfolio snapshot dated 2026-12-16 is explicitly confirmed by the owner as stil
 
 MOEX's current public page reports 71 futures on Russian issuers' shares. The authoritative machine-readable source for the live contract list is MOEX ISS `/iss/engines/futures/markets/forts/securities`; the legacy FORTS_LIST.TXT feed was discontinued. The 71 headline count is not yet our eligible universe. Next task is to cross-match actual ISS single-stock futures against the user's Russian-stock datasets, then verify futures-history coverage, liquidity and contract/roll metadata. Foreign-stock perpetual contracts are excluded unless the relevant underlying data are present and explicitly included.
 
+
+
+## Owner decision — spot proxy instead of paid MOEX Algo history (2026-12-21)
+
+The owner declined the paid MOEX Algo subscription and approved a spot/underlying-proxy research path for the first RS experiment. This is a deliberate speed-versus-fidelity trade-off, not a claim that spot returns equal futures PnL.
+
+Committed builder:
+- `scripts/futures_psycho/dataset/01_build_spot_proxy_dataset.py`
+- Documentation: `scripts/futures_psycho/dataset/README.md`
+- Output: `data/futures_psycho/spot_proxy_panel.parquet`
+- Metadata sidecar: `data/futures_psycho/spot_proxy_panel_metadata.json`
+
+Builder reads existing `data/processed/moex_daily_adjusted.sqlite` and `data/gm_dataset/global_macro_processed.sqlite` in read-only mode. It creates no SQL database, performs no separate data-audit phase, and does not refresh source data. It applies the established stock-panel board/suspension/exclusion rules and Global Macro processed observation/continuity rules. It includes all observed adjusted MOEX SECIDs plus the ten tradable Global Macro series; context-only and volume-only series are excluded. It performs no forward-fill or price synthesis.
+
+Important limitations:
+- Brent, Gold and Copper inputs are vendor continuous-futures proxies, not verified spot series.
+- MOEX adjusted stock prices do not reinvest cash dividends.
+- The output is not futures history, not roll-adjusted futures PnL and not executable strategy performance.
+- The full stock panel is not itself a verified FORTS single-stock contract universe. The RS experiment must intersect stock tickers with a verified FORTS underlying list before inference.
+- Stricter slippage/cost assumptions are required; exact numerical assumptions must be frozen before viewing RS results.
+
+Next sequence: owner pulls main and builds the Parquet locally; after the actual Parquet is produced, implement/finalize the RS hypothesis script against its real schema and eligible universe. No RS quantitative run has occurred. No signal is supported. If RS fails or is insufficient, close the session rather than inventing a replacement.
