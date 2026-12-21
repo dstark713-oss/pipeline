@@ -7,22 +7,22 @@
 
 ## 1. Period × branch summary
 
-| Period | Branch | Eligible model dates | Median profile candidates | Min | Max | Zero cells | Cells below 60 |
-|---|---|---:|---:|---:|---:|---:|---:|
-| pre_2020 | M1-A | 494 | 494 | 473 | 494 | 0 | 0 |
-| pre_2020 | M1-B-K2 | 484 | 484 | 463 | 484 | 0 | 0 |
-| pre_2020 | M1-B-K3 | 484 | 484 | 463 | 484 | 0 | 0 |
-| 2020_2021 | M1-A | 641 | 641 | 641 | 641 | 0 | 0 |
-| 2020_2021 | M1-B-K2 | 680 | 680 | 680 | 680 | 0 | 0 |
-| 2020_2021 | M1-B-K3 | 680 | 680 | 680 | 680 | 0 | 0 |
-| 2022_2023 | M1-A | 635 | 635 | 635 | 635 | 0 | 0 |
-| 2022_2023 | M1-B-K2 | 663 | 663 | 663 | 663 | 0 | 0 |
-| 2022_2023 | M1-B-K3 | 663 | 663 | 663 | 663 | 0 | 0 |
-| 2024_onward | M1-A | 682 | 682 | 658 | 682 | 0 | 0 |
-| 2024_onward | M1-B-K2 | 679 | 679 | 655 | 679 | 0 | 0 |
-| 2024_onward | M1-B-K3 | 679 | 679 | 655 | 679 | 0 | 0 |
+| Period | Branch | Decision dates | Eligible model dates | Eligible share | Median profile candidates | Min | Max | Zero cells | Cells below 60 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| pre_2020 | M1-A | 10,956 | 494 | 4.5% | 494 | 473 | 494 | 0 | 0 |
+| pre_2020 | M1-B-K2 | 10,956 | 484 | 4.4% | 484 | 463 | 484 | 0 | 0 |
+| pre_2020 | M1-B-K3 | 10,956 | 484 | 4.4% | 484 | 463 | 484 | 0 | 0 |
+| 2020_2021 | M1-A | 731 | 641 | 87.7% | 641 | 641 | 641 | 0 | 0 |
+| 2020_2021 | M1-B-K2 | 731 | 680 | 93.0% | 680 | 680 | 680 | 0 | 0 |
+| 2020_2021 | M1-B-K3 | 731 | 680 | 93.0% | 680 | 680 | 680 | 0 | 0 |
+| 2022_2023 | M1-A | 730 | 635 | 87.0% | 635 | 635 | 635 | 0 | 0 |
+| 2022_2023 | M1-B-K2 | 730 | 663 | 90.8% | 663 | 663 | 663 | 0 | 0 |
+| 2022_2023 | M1-B-K3 | 730 | 663 | 90.8% | 663 | 663 | 663 | 0 | 0 |
+| 2024_onward | M1-A | 1,067 | 682 | 63.9% | 682 | 658 | 682 | 0 | 0 |
+| 2024_onward | M1-B-K2 | 1,067 | 679 | 63.6% | 679 | 655 | 679 | 0 | 0 |
+| 2024_onward | M1-B-K3 | 1,067 | 679 | 63.6% | 679 | 655 | 679 | 0 | 0 |
 
-Interpretation: the 60-observation column is a descriptive reference against the already-approved state-level ESS threshold, not a proposed period minimum. Raw candidate counts are not state-specific ESS.
+Interpretation: eligible share is eligible model-input dates divided by all decision dates in that period. The 60-observation column is a descriptive reference against the already-approved state-level ESS threshold, not a proposed period minimum. Raw candidate counts are not state-specific ESS.
 
 ## 2. Instrument × horizon bottlenecks
 
