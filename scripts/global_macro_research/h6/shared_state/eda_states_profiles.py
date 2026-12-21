@@ -144,16 +144,27 @@ def build_eda_stability(oos_frame: pd.DataFrame, train_frame: pd.DataFrame) -> t
                 expected_states = len(TARGET_IDS) * len(categories)
                 supported_state_count = int((state_period_support >= MIN_SUPPORTED_PERIODS).sum())
                 aggregate_support = supported_state_count == expected_states
-                supported = diag[diag.period_support_pass]
-                effects = pd.to_numeric(supported["conditional_excess_mean"], errors="coerce").dropna()
-                positive, negative = int((effects > 0).sum()), int((effects < 0).sum())
+                supported = diag[
+                    diag.period_support_pass
+                    & pd.to_numeric(diag["conditional_excess_mean"], errors="coerce").notna()
+                ]
+                period_effects = supported.groupby("period")["conditional_excess_mean"].mean()
+                positive = int((period_effects > 0).sum())
+                negative = int((period_effects < 0).sum())
                 direction_count = max(positive, negative)
-                contributions = (
-                    pd.to_numeric(diag["kish_ess"], errors="coerce").fillna(0.0)
-                    * pd.to_numeric(diag["conditional_excess_mean"], errors="coerce").fillna(0.0).clip(lower=0.0)
+                period_contributions = (
+                    supported.assign(
+                        positive_contribution=(
+                            pd.to_numeric(supported["kish_ess"], errors="coerce").fillna(0.0)
+                            * pd.to_numeric(supported["conditional_excess_mean"], errors="coerce").clip(lower=0.0)
+                        )
+                    ).groupby("period")["positive_contribution"].sum()
                 )
-                total_positive = float(contributions.sum())
-                max_share = float(contributions.max() / total_positive) if total_positive > 0 else 0.0
+                total_positive = float(period_contributions.sum())
+                max_share = (
+                    float(period_contributions.max() / total_positive)
+                    if total_positive > 0 else 0.0
+                )
 
                 squared_model, squared_baseline = [], []
                 names = design_feature_names(k)
