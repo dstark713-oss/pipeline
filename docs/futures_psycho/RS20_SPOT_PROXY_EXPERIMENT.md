@@ -51,3 +51,8 @@ Outputs:
 6. Liquidity, margin feasibility and actual contract execution are not certified.
 
 A positive result supports only the ranking effect on the available proxy panel. It cannot authorize a futures position.
+
+
+## Statistical controls
+
+In addition to the equal-weight full-universe benchmark, each decision date receives a random TOP3 control estimated from 250 random selections without replacement. This is a diagnostic control, not a separately optimized strategy. The random-control excess is reported with the same block-bootstrap interval as the full-universe excess.
