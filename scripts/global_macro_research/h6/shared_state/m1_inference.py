@@ -193,7 +193,7 @@ def build_m1_confirmatory_tests(
             model_rows = oos_frame[
                 (oos_frame["branch"] == branch) & (oos_frame["k"] == k)
             ].copy()
-            if len(model_rows):
+            if len(model_rows) and "decision_index" not in model_rows:
                 all_dates = np.sort(model_rows["decision_date"].astype(str).unique())
                 date_positions = {date: index for index, date in enumerate(all_dates)}
             else:
@@ -216,9 +216,10 @@ def build_m1_confirmatory_tests(
                             & selected_rows[end_key].notna()
                         ].copy()
                     selected_rows = selected_rows.sort_values("decision_date")
-                    selected_rows = selected_rows.drop_duplicates(
-                        subset=["decision_date"], keep="first"
-                    )
+                    if selected_rows["decision_date"].duplicated().any():
+                        raise ValueError(
+                            f"Duplicate OOS decision dates for {test_key}; refusing to inflate HAC sample"
+                        )
 
                     outcomes: list[float] = []
                     posterior_rows: list[list[float]] = []
@@ -237,7 +238,11 @@ def build_m1_confirmatory_tests(
                         posterior_rows.append([
                             float(row_data[column]) for column in posterior_columns
                         ])
-                        positions.append(date_positions[str(row_data["decision_date"])])
+                        positions.append(
+                            int(row_data["decision_index"])
+                            if "decision_index" in row_data
+                            else date_positions[str(row_data["decision_date"])]
+                        )
 
                     if missing_baseline and not outcomes:
                         result = {
