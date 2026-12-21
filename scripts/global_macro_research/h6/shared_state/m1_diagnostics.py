@@ -42,6 +42,7 @@ class DistributionShiftDiagnostics:
     out_of_domain_share: float
     oos_nearest_train_distances: np.ndarray
     oos_out_of_domain_flags: np.ndarray
+    oos_status: np.ndarray
 
 
 def _validate_posterior(posterior: np.ndarray, name: str) -> np.ndarray:
@@ -251,4 +252,5 @@ def distribution_shift_diagnostics(
         out_of_domain_share=out_share,
         oos_nearest_train_distances=oos_distances,
         oos_out_of_domain_flags=ood_flags,
+        oos_status=np.where(ood_flags, "OUT_OF_DOMAIN", "IN_DOMAIN"),
     )
