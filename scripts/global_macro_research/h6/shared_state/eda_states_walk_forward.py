@@ -157,8 +157,12 @@ def run_eda_states_walk_forward(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     raw_path = _write_frame(raw, output_dir / "raw_descriptors.parquet")
-    membership_path = _write_frame(oos_frame, output_dir / "fold_memberships.parquet")
-    train_profile_path = _write_frame(train_profiles, output_dir / "oos_profiles.parquet")
+    membership_artifact = pd.concat([
+        train_frame.assign(partition="train"),
+        oos_frame.assign(partition="oos"),
+    ], ignore_index=True)
+    membership_path = _write_frame(membership_artifact, output_dir / "fold_memberships.parquet")
+    train_profile_path = _write_frame(train_profiles, output_dir / "fold_train_profiles.parquet")
     support_path = _write_frame(source_support, output_dir / "source_state_support.parquet")
     inference_path = _write_frame(inference, output_dir / "target_cell_inference.csv")
     stability_path = _write_frame(stability, output_dir / "target_cell_stability.csv")
