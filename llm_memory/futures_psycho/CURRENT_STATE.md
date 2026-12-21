@@ -155,3 +155,14 @@ Next sequence: owner pulls main and builds the Parquet locally; after the actual
 - The existing research outputs `spot_proxy_panel.parquet` and `spot_proxy_panel_metadata.json` are not written by the working refresh. Partial bars remain in raw SQL but are excluded from processed return features until complete.
 - Launch: `python scripts/futures_psycho/dataset/refresh_working_dataset.py`.
 - A regression test was added for non-destructive incremental crypto refresh. The full unit suite and end-to-end refresh have not yet been executed against the owner's local databases. No RS hypothesis was run.
+
+
+## Owner instruction — local RS20 test workflow (2026-12-22)
+
+- Do not execute research scripts in the assistant sandbox. All experiment code is committed to the repository; the owner pulls, runs locally and pushes machine-readable results.
+- Human-readable experiment reports belong under docs/futures_psycho/; machine-readable configs, frozen universes and outputs belong under data/futures_psycho/.
+- H-FP-001 economic output must include Sharpe, Calmar, CAGR, MDD and realized volatility for every cost scenario.
+- Cost robustness is a full grid: commission 5/10/15/20 bps per side and slippage 5/10/15/20/25 bps per side, plus a zero-cost gross reference. Round trip = 2 x (commission + slippage), stressed range 20-90 bps.
+- Before any statistical run, freeze the current MOEX ISS FORTS stock-underlying list intersected with observed stock tickers in the local Parquet. Collapse multiple contract series to one underlying ticker. Owner explicitly allows current listing membership without historical point-in-time reconstruction.
+- Runner: scripts/futures_psycho/experiments/02_run_rs20_spot_proxy.py. First --prepare-universe, inspect/push data/futures_psycho/rs20_stock_universe_frozen.json, then --run.
+- No experiment has been run by the assistant. The result remains spot-proxy research, not futures PnL or a live signal.
