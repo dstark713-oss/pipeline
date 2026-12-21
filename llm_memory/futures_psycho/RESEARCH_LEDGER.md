@@ -138,3 +138,19 @@ The portfolio reference includes full-universe equal weight and random-top-three
 
 This is a proposed design, not an empirical finding. No RS/FORTS test has been run and no quantitative threshold has been calibrated. The previously documented RS stock/global results remain priors only, not proof of H-FP-001.
 
+## 9. Official FORTS universe source and single-stock inventory task
+
+MOEX's current public page states that 71 futures on Russian issuers' shares are traded; the list is maintained as the product line changes. The canonical machine-readable source is the MOEX ISS futures directory at `/iss/engines/futures/markets/forts/securities`. MOEX announced that the legacy `FORTS_LIST.TXT` publication was discontinued in favor of ISS. The single-stock inventory must therefore be reconstructed from current ISS contract records and intersected with the user's available Russian-stock datasets.
+
+Inventory rules:
+1. Pull all current FORTS futures contracts from ISS, not options and not unrelated markets.
+2. Identify single-stock underlyings by the underlying asset fields and contract descriptions.
+3. Map contract codes to underlying dataset tickers, including legacy/current code aliases where justified.
+4. Verify that each underlying is present in the user's data and that the futures price history itself is available or can be reconstructed without inventing prices.
+5. Track quarterly deliverable futures and perpetual futures as distinct contract structures; include only those with reliable return history and realistic execution/roll treatment.
+6. Keep foreign-stock perpetual futures out of the first stock universe unless their underlying data are actually available and approved for inclusion. The December 2026 MOEX perpetual guide lists many such instruments, but a contract listing alone does not establish dataset coverage.
+7. Save a dated contract master with contract code, underlying ticker, asset class, contract type, expiry/roll convention, multiplier, first/last observation, liquidity and data-quality status.
+
+The count of 71 is a public exchange page's current headline count, not the final eligible research universe. The actual eligible count must be established by the dated ISS-to-dataset intersection.
+Sources: MOEX single-stock futures page (https://www.moex.com/ru/derivatives/equity/stocks/); MOEX ISS contract directory documentation (https://docshub.moex.com/docs/protocols/ISS/futures/iss_engines_futures_markets_forts_securities); MOEX notice on discontinuing FORTS_LIST.TXT (https://www.moex.com/n94032).
+
