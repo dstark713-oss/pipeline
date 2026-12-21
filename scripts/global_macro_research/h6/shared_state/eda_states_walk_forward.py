@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,6 +21,22 @@ DEFAULT_OUTPUT = ROOT / "data" / "gm_dataset" / "h6_shared_state" / "eda_states"
 DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "h6_eda_states_report.md"
 HORIZONS = (5, 20)
 STATE_COUNTS = (2, 3)
+
+
+def _frame_fingerprint(frame: pd.DataFrame) -> str:
+    payload = pd.util.hash_pandas_object(frame, index=True).to_numpy().tobytes()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _git_commit() -> str | None:
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT,
+            check=True, capture_output=True, text=True,
+        )
+        return result.stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def _write_frame(frame: pd.DataFrame, path: Path) -> Path:
@@ -147,6 +165,11 @@ def run_eda_states_walk_forward(
     metadata = {
         "schema_version": "eda_states_run_v1",
         "created_utc": datetime.now(timezone.utc).isoformat(),
+        "code_commit": _git_commit(),
+        "input_fingerprints": {
+            "raw_descriptors_sha256": _frame_fingerprint(raw),
+            "targets_sha256": _frame_fingerprint(target_frame),
+        },
         "decision_rows": int(len(raw)), "fold_count": int(len(folds)),
         "folds": transform_metadata,
         "registered_eda_hypotheses": 40,
