@@ -9,7 +9,7 @@ from scripts.global_macro_research.h6.shared_state.eda_states_membership import 
     fit_membership_transform, transform_memberships,
 )
 from scripts.global_macro_research.h6.shared_state.eda_states_design import (
-    build_eda_design_matrix, design_feature_names,
+    build_eda_design_matrix, design_feature_names, build_incremental_hmm_design,
 )
 
 
@@ -78,6 +78,15 @@ class EDAStatesMembershipTests(unittest.TestCase):
         self.assertEqual(len(design), len(frame))
         self.assertFalse(bool(design.loc[3, "design_available"]))
         self.assertEqual(list(design_feature_names(2)), [c for c in design if c.startswith("src__")])
+
+    def test_future_hmm_design_contains_eda_baseline_and_k_minus_one_posterior_terms(self):
+        frame = raw_frame(8)
+        transformed = transform_memberships(frame, fit_membership_transform(frame))
+        posterior = np.tile(np.asarray([[.2, .3, .5]]), (len(frame), 1))
+        design = build_incremental_hmm_design(transformed, 3, posterior)
+        self.assertEqual(len([c for c in design if c.startswith("src__")]), 20)
+        self.assertEqual(len([c for c in design if c.startswith("hmm__posterior_state_")]), 2)
+        self.assertTrue(design["design_available"].all())
 
 
 if __name__ == "__main__":
