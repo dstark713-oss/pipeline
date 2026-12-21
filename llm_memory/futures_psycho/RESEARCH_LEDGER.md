@@ -162,3 +162,16 @@ Inventory rules:
 The count of 71 is a public exchange page's current headline count, not the final eligible research universe. The actual eligible count must be established by the dated ISS-to-dataset intersection.
 Sources: MOEX single-stock futures page (https://www.moex.com/ru/derivatives/equity/stocks/); MOEX ISS contract directory documentation (https://docshub.moex.com/docs/protocols/ISS/futures/iss_engines_futures_markets_forts_securities); MOEX notice on discontinuing FORTS_LIST.TXT (https://www.moex.com/n94032).
 
+
+
+## 10. Owner-approved data simplification — spot-proxy RS research (2026-12-21)
+
+The owner declined the paid MOEX Algo subscription required for direct futures history and approved using existing spot/underlying data for the first RS experiment. This is a deliberate proxy assumption to accelerate research, not a methodological equivalence claim.
+
+The new builder reads the existing adjusted MOEX SQLite and Global Macro processed SQLite read-only and writes a long-form Parquet panel. It reuses existing stock-panel board selection/aggregation, excluded ticker and suspension rules, and the Global Macro processed observation statuses/continuity segments. It does not create SQL, does not run a separate audit phase, and does not fill or synthesize missing prices.
+
+The proxy panel contains all observed adjusted MOEX stock securities and the ten tradable Global Macro series. Context markers and volume-only proxies are excluded. Brent/Gold/Copper remain vendor continuous-futures proxies rather than verified spot prices; adjusted MOEX stock prices do not reinvest cash dividends. The stock universe still requires intersection with verified actual FORTS underlying availability before RS inference.
+
+The first implementation is `scripts/futures_psycho/dataset/01_build_spot_proxy_dataset.py`; local output is `data/futures_psycho/spot_proxy_panel.parquet`. It has been committed but not executed against the owner's local data. No quantitative result or signal exists.
+
+The RS test must use stricter slippage/cost assumptions than a low-friction spot study. Exact numerical costs are to be proposed and frozen before inspecting RS results. Report proxy gross/net outcomes and sensitivity, and never describe them as actual futures PnL or a verified futures signal.
