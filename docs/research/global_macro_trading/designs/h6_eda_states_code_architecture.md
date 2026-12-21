@@ -150,12 +150,13 @@ Proposed local output root:
 
 Machine artifacts (not committed):
 - `raw_descriptors.parquet` or CSV if project dependencies do not support Parquet;
-- `fold_memberships.parquet` with an explicit train/OOS partition column;
+- `fold_memberships.parquet` containing OOS memberships only (both K2/K3); train memberships are consumed fold-locally and discarded;
 - `fold_train_profiles.parquet` containing fold-specific purged regression profiles;
 - `source_state_support.parquet`;
 - `target_cell_inference.csv`;
 - `target_cell_stability.csv`;
-- `run_metadata.json` with code commit, input fingerprints, fold boundaries, descriptor/membership schema versions and configuration.
+- `run_metadata.json` with code commit, input fingerprints, fold boundaries, descriptor/membership schema versions and configuration;
+- `ecdf_references/fold_YYYY-MM.npz` with exact sorted train-only ECDF references, written and released one fold at a time.
 
 Human report:
 `docs/research/global_macro_trading/reports/h6_eda_states_report.md`.
@@ -186,13 +187,13 @@ Tests are split by module and use small deterministic fixtures; no real market d
 18. Prospective family builder requires exactly 140 registered hypotheses before final Holm adjustment.
 19. HMM incremental design includes the EDA baseline terms before HMM posterior coordinates.
 
-Each module is implemented and tested in a separate step. The owner runs tests locally and reports PASS/FAIL. Do not start the next module until the previous module's synthetic suite is owner-reported PASS. No CI, local execution or test PASS is claimed by this architecture document.
+Modules and tests are implemented as one coherent batch. The owner runs the complete synthetic suite once and reports PASS/FAIL. No CI, local execution or test PASS is claimed by this architecture document.
 
 ## 11. Implementation and validation sequence
 
 Owner approved the architecture on 2026-12-22 and explicitly selected a batch implementation workflow: implement all modules and synthetic tests in one coherent pass, then run the complete synthetic suite once. Do not pause between modules for individual owner-run test cycles.
 
-Implemented modules are listed in the repository README. Shared fold/target/purge helpers were added in `h6_common.py`; closed M1 modules were not modified. The complete synthetic suite is committed as six test modules. The owner runs that suite locally, reports PASS/FAIL, and the Research Agent fixes failures before any real-data execution.
+Implemented modules are listed in the repository README. Shared fold/target/purge helpers were added in `h6_common.py`; closed M1 modules were not modified. The complete synthetic suite is committed as six test modules. The runner streams expanding folds: it does not retain train panels across folds, keeps only compact train fits/profiles, and stores OOS rows once per K. Exact ECDF references are compressed to per-fold NPZ artifacts. The owner runs that suite locally, reports PASS/FAIL, and the Research Agent fixes failures before any real-data execution.
 
 Real-data monthly WF/OOS remains a separate stage requiring explicit owner authorization after synthetic PASS. HMM architecture/design and implementation remain downstream and blocked until EDA-States implementation and synthetic validation are accepted.
 
