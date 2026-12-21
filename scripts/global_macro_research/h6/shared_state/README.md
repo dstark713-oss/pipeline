@@ -264,3 +264,29 @@ The implementation:
 - assigns p=1 to unavailable tests and applies Holm step-down FWER 5% to all 140 hypotheses.
 
 A singular design/covariance, insufficient sample or unavailable train baseline is retained as an unavailable M1 test with p=1; it is not silently dropped from the family. The layer does not yet apply period-direction consistency, the 60% positive-contribution concentration gate, the 2024+ degradation gate, local profile gates or branch-level SURVIVED/KILLED verdicts. Do not interpret Holm rejection alone as a survived profile.
+
+
+## M1 local profile stability gates
+
+The registered local period-stability criteria are implemented in `m1_stability.py`. The module consumes the real-data WF OOS posterior/target artifact and the purged train posterior/target artifact; it does not run the WF itself.
+
+Synthetic tests:
+
+~~~powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_stability -v
+~~~
+
+After the owner has run the real-data WF, profile aggregation and confirmatory inference, run:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.m1_stability
+~~~
+
+The module writes `m1_local_profile_stability_gates.csv` and `h6_shared_market_state_m1_stability.md`. It applies:
+- period conditional excess as the OOS posterior-weighted mean of realized target minus the corresponding fold-specific purged unconditional train mean;
+- period support at Kish ESS >= 60, with at least three supported periods;
+- same-direction confirmation in at least two supported periods, with zero effects not counted;
+- positive contribution as ESS_period × max(conditional excess, 0), with maximum period share <= 60%;
+- 2024-onward relative OOS MSE degradation of the posterior-weighted mixture of fold-specific purged train state means versus the unconditional train-fold-mean forecast, with a maximum relative increase of 5%.
+
+A missing/undefined 2024+ comparison fails that local gate; it is not silently treated as zero degradation. The MSE comparison is one branch/K/instrument/horizon forecast check, repeated across that configuration's state rows. The module reports local gates only: Holm significance and branch-level SURVIVED/KILLED verdicts remain separate. No real-data WF/OOS execution is implied by these engineering tests.
