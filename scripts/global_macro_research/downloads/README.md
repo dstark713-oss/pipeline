@@ -102,7 +102,7 @@ For CNYRUB_TOM and IMOEX, volume and turnover are explicitly stored as SQL NULL.
 - Bitcoin: BTC-USD, stored under SQL ID BTCUSDT_SPOT.
 - Ether: ETH-USD, stored under SQL ID ETHUSDT_SPOT.
 
-Yahoo is the sole source for these historical crypto series. The crypto run fully replaces legacy Bybit rows only after the Yahoo response has been fetched.
+Yahoo is the configured source for new crypto observations. Incremental refreshes use timestamp-keyed UPSERTs and preserve existing SQL history; rows Yahoo does not return are not deleted.
 
 Run crypto replacement:
 
@@ -116,7 +116,7 @@ Run crypto replacement:
 
 Commodity futures are retained as vendor series; no local quarterly-contract roll adjustment is performed. Yield index symbols are retained in the form returned by Yahoo; ^TNX, ^FVX and ^IRX are conventionally quoted as yield multiplied by ten. Treat them as yield levels, not ordinary asset prices; use absolute changes in percentage points or basis points rather than percentage returns.
 
-## SQL schema
+## Incremental refresh\n\nThe downloader accepts bounded date windows and UPSERTs by `(instrument_id, timeframe, candle_time)`. A rolling overlap can be refreshed without deleting older observations. For Yahoo, the downloader requests through tomorrow because `end` is exclusive; yfinance routes an end timestamp still in the future through a direct request rather than the completed-range cache. This asks Yahoo for the current daily bar but does not guarantee that Yahoo has published it yet. Current-date rows are marked `is_partial=1` in raw SQL. For MOEX, ISS daily `candles` are used for CNYRUB_TOM, IMOEX and RGBI; the current date is likewise marked partial.\n\nDo not treat partial rows as completed daily closes. The historical processor excludes them from usable observations and breaks continuity as configured. The Futures Psycho working refresh builds into separate `global_macro_working_processed.sqlite` and `spot_proxy_panel_working.parquet` outputs; it does not overwrite the frozen historical processed database or research Parquet.\n\n## SQL schema
 
 - instruments: source and instrument metadata.
 - candles: normalized daily OHLCV, source payload, fetch timestamp. Unique key: instrument + timeframe + candle timestamp.
