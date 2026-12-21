@@ -209,3 +209,173 @@ No implementation, test run, real-data fit or OOS evaluation is authorized until
 7. Confirm that HMM implementation remains blocked until EDA-States is implemented, synthetically tested and owner-reported PASS.
 
 **Status:** proposal only. No features have been calculated, no labels generated, no tests run and no HMM code written as part of this proposal.
+
+
+## 12. Concrete EDA-States specification — proposed replacement for open design placeholders
+
+This section makes the proposal operational. It supersedes the open-ended descriptor shortlist and the eight-block label construction in Sections 4–6. It is still a design proposal requiring owner approval; it does not authorize implementation.
+
+### 12.1 State unit: ten instrument-local states, grouped into eight reporting blocks
+
+Use **ten instrument-local state memberships**, one for each H6 target instrument. The eight market blocks remain the reporting taxonomy:
+
+- US Equities: S&P 500 and Nasdaq 100, with two distinct local state memberships.
+- IMOEX: one local state membership.
+- Crypto: BTC and ETH, with two distinct local state memberships.
+- CNY/RUB: one local state membership.
+- RGBI: one local state membership.
+- Brent: one local state membership.
+- Gold: one local state membership.
+- Copper: one local state membership.
+
+Do not average S&P 500 with Nasdaq 100 or BTC with ETH before state construction. Separate memberships preserve internal divergence and allow one member's condition to explain another member's conditional outcome. No Cartesian joint-state ID is created.
+
+### 12.2 Frozen descriptor dictionary: two descriptors per instrument
+
+The same two descriptors are calculated independently for each of the ten instruments. This is intentional: it avoids instrument-specific feature shopping while allowing the train-only rank transforms to accommodate different scales and histories.
+
+**Descriptor A — tail scale**
+`tail_scale_63 = Q_{0.90}(|r|)` over the 63 most recent eligible, contiguous return observations strictly available before the decision timestamp.
+
+Interpretation: scale of a typical large absolute move, less dominated by a single maximum than sample variance. Stage 4 found heavy tails across the asset universe; excess kurtosis was particularly large for RGBI, CNY/RUB, IMOEX, Brent, BTC, ETH, Gold and Copper. The descriptor is unsigned by design.
+
+**Descriptor B — absolute-return persistence**
+`abs_return_persistence_126 = mean(ACF_1(|r|), ..., ACF_5(|r|))` calculated over the 126 most recent eligible, contiguous returns strictly available before the decision timestamp.
+
+Interpretation: whether large/small absolute moves tend to cluster rather than arrive independently. Stage 4 directly documented strong absolute- and squared-return dependence, including high short-lag absolute-return ACF for IMOEX, RGBI, CNY/RUB, S&P 500 and Nasdaq 100. This descriptor extends the same fixed diagnostic to all ten H6 assets; weak or unstable values remain data, not a reason to hand-select a replacement feature.
+
+Both descriptors are computed on the original instrument return series, not block averages. No signed momentum, future return, target statistic, macro marker, volume proxy or M1-B feature is used.
+
+### 12.3 Per-instrument descriptor registry
+
+| H6 instrument | Descriptor 1 | Descriptor 2 | Stage 4 rationale |
+|---|---|---|---|
+| IMOEX | `tail_scale_63` | `abs_return_persistence_126` | Large temporal volatility change (first/second-half SD ratio 2.00), strong absolute-return dependence and heavy tails. |
+| RGBI | Same | Same | Strong absolute-return dependence; extreme negative skew and excess kurtosis, making tail-scale characterization essential. |
+| CNY/RUB TOM | Same | Same | Strong absolute-return dependence; positive skew and heavy tails, so absolute tail scale avoids assuming downside-only risk. |
+| S&P 500 | Same | Same | Strong absolute/squared-return dependence; EDA also found a large high-|A| versus low-|A| change in its relationship with Nasdaq 100 and VIX. VIX remains excluded from H6 state inputs. |
+| Nasdaq 100 | Same | Same | Strong absolute-return dependence and pronounced conditional dependence contrast with S&P 500; retain its state separately from S&P 500. |
+| BTC | Same | Same | Heavy tails, material temporal volatility variation and a large conditional dependence contrast with ETH; retain a separate BTC state. |
+| ETH | Same | Same | Heavy tails, larger first/second-half volatility shift than BTC in the EDA summary, and pronounced conditional dependence contrast with BTC. |
+| Brent | Same | Same | Heavy tails and time-varying volatility; preserve VENDOR_CONTINUOUS_ASSUMPTION. |
+| Gold | Same | Same | Heavy-tailed return distribution and time-varying volatility; DXY/US-rate relations remain descriptive context only. |
+| Copper | Same | Same | Heavy tails and conditional cross-asset dependence variation; preserve VENDOR_CONTINUOUS_ASSUMPTION. |
+
+The rationale column explains why the common descriptors are relevant; it does not create per-instrument feature variants or different windows. No descriptor is dropped or replaced because its observed OOS performance is weak.
+
+### 12.4 Point-in-time and missing-data contract
+
+For every decision timestamp and instrument:
+
+- Use the latest 63/126 return observations whose source intervals end strictly before the decision timestamp.
+- Every observation in a rolling window must belong to the same approved continuity segment; no bridging across gaps.
+- `tail_scale_63` requires all 63 eligible returns.
+- `abs_return_persistence_126` requires all 126 eligible returns and at least 100 valid lag pairs for every lag 1–5; otherwise the descriptor is unavailable.
+- Do not forward-fill, impute, winsorize or replace a missing descriptor with zero.
+- If either descriptor is unavailable, that instrument's state membership is unavailable for that date. Other instruments' memberships remain available.
+- Preserve the original canonical decision grid and missing positions for later HAC inference.
+- The current decision-panel timestamp and source-anchor rules remain authoritative.
+
+### 12.5 Train-only normalization and composite condition score
+
+Within each monthly expanding fold, fit an empirical CDF separately for each descriptor and instrument using training observations only. Transform each descriptor to its train-referenced percentile:
+
+- `u_tail`: train ECDF percentile of `tail_scale_63`;
+- `u_persistence`: train ECDF percentile of `abs_return_persistence_126`.
+
+Define one fixed, equal-weight condition score:
+
+`risk_condition_score = 0.5 * u_tail + 0.5 * u_persistence`.
+
+Equal weights are chosen ex ante to avoid tuning. This score represents a joint condition of large-move scale and volatility clustering; it is not a forecast and not a causal risk measure. OOS values use the frozen train ECDFs. Values beyond the training range saturate at the empirical CDF boundary; retain separate descriptor-range diagnostics.
+
+### 12.6 State count and soft membership
+
+Run exactly two fixed state-count configurations for every instrument:
+
+- **K=2:** lower-pressure / higher-pressure.
+- **K=3:** low-pressure / intermediate / high-pressure.
+
+No instrument-specific K selection. No additional state counts.
+
+Use **soft membership weights as the primary representation**, not hard-coded binary labels. These are deterministic fuzzy memberships derived from the train-only empirical percentile of `risk_condition_score`; they are not Bayesian posterior probabilities and do not imply a latent probabilistic model.
+
+Let `u` be the train-ECDF percentile of the composite score, clipped to [0,1] only at the empirical support boundaries.
+
+For K=2:
+- `w_low = 1-u`
+- `w_high = u`
+
+For K=3:
+- `w_low = max(1-2u, 0)`
+- `w_mid = 1 - abs(2u-1)`
+- `w_high = max(2u-1, 0)`
+
+Weights are non-negative and sum to one. They change continuously with the score; there is no optimized threshold or arbitrary confidence cutoff. A hard label may be emitted as `argmax(w)` for plots and readable reports only. Hard labels do not enter the primary regression or create a separate test family.
+
+This design gives an interpretable 0–1 degree of membership while avoiding a claim that the score is a calibrated probability of a true state.
+
+### 12.7 Baseline statistical model and exact 40-test accounting
+
+For each target instrument (10), horizon (H5/H20) and fixed K (2/3), estimate one OOS conditional model using all ten source-instrument membership vectors.
+
+- K=2 contributes one membership coordinate per source instrument: 10 state coordinates.
+- K=3 contributes two non-reference membership coordinates per source instrument: 20 state coordinates.
+- Include an intercept and the fold-specific unconditional training reference, consistent with the existing H6 target/purge contract.
+- No cross-instrument interactions, pairwise products, feature selection or extra controls.
+- Preserve the canonical decision-grid positions even when any target or source membership is unavailable.
+
+The confirmatory null for each target × horizon × K cell is that all 10 (K=2) or 20 (K=3) source-state membership coefficients are jointly zero. Use the existing Newey-West/Bartlett HAC convention with lag H−1 (4 for H5, 19 for H20).
+
+This yields exactly 10 instruments × 2 horizons × 2 K values = **40 EDA-States hypotheses**. The hypothesis is a joint test of the ten-instrument condition configuration; it is not ten separate tests per source instrument.
+
+### 12.8 Support and stability for fuzzy memberships
+
+For each source instrument, K state and OOS period, compute Kish ESS from the OOS membership weights on dates with the relevant realized target available:
+
+`ESS_k = (sum(w_k))^2 / sum(w_k^2)`.
+
+ESS ≥60 passes; exact 60 passes. Do not substitute raw observation count for ESS.
+
+For target profiles, use the same OOS date mask for the EDA-States model and unconditional reference. Preserve the existing requirements for period coverage, direction consistency, positive-contribution concentration and 2024+ relative MSE degradation. Their implementation must report source-instrument/state-level diagnostics and an explicit aggregate target-cell gate; no state can be silently dropped because it is inconvenient.
+
+The existing six-of-twenty branch survival threshold, three-instrument minimum and both-horizons requirement remain proposed for EDA-States. The exact aggregation of the ten source-state diagnostics into a target-cell local pass must be frozen before implementation and is an owner-approval item.
+
+### 12.9 HMM-B handoff
+
+HMM-B receives the same 20 continuous EDA descriptors (`tail_scale_63` and `abs_return_persistence_126` for each of ten instruments), with train-only scaling. It does not receive EDA-States membership weights as input; those are reserved for the baseline and for the incremental HMM inference control.
+
+HMM-A retains the existing M0-derived PCA representation. Both HMM branches use the same folds, K=2/K=3, H5/H20 and filtered OOS posterior rule.
+
+For each HMM hypothesis, the confirmatory test adds K−1 HMM posterior coordinates to the frozen EDA-States baseline regression and jointly tests the added HMM coefficients. This tests incremental information beyond the EDA baseline.
+
+### 12.10 Required synthetic tests before any real-data run
+
+At minimum:
+1. Exact trailing-window boundaries and strict source-anchor-before-decision behavior.
+2. No rolling calculation bridges continuity segments or missing observations.
+3. q90 and ACF descriptors match hand-calculated fixtures.
+4. ACF lag-pair minimum support is enforced.
+5. Train ECDF and composite-score parameters never use OOS rows.
+6. OOS values outside train support are handled deterministically and range diagnostics are retained.
+7. K=2 and K=3 fuzzy memberships are bounded, sum to one and are monotone in the risk score.
+8. Hard display labels equal membership argmax but are excluded from primary inference inputs.
+9. Missing one instrument does not shift other instrument columns or compress the canonical grid.
+10. Kish ESS is computed from soft OOS weights; exact ESS=60 passes.
+11. Target-end purge and source-anchor deduplication remain intact.
+12. HAC tests retain original decision-grid gaps and use fixed H−1 lags.
+13. Exactly 40 EDA-States hypotheses are emitted; no descriptor/threshold variants are generated.
+14. HMM incremental design matrix includes baseline membership terms and only then the HMM posterior coordinates.
+
+### 12.11 Owner approval still required
+
+The owner must explicitly approve:
+1. Ten instrument-local states grouped into eight reporting blocks, rather than eight aggregated block labels.
+2. The fixed two-descriptor dictionary and exact windows (q90 |r| over 63; mean ACF(|r|) lags 1–5 over 126).
+3. Equal-weight train-percentile composite condition score.
+4. K=2/K=3 fuzzy membership formulas as the primary representation; hard labels are report-only.
+5. The 40-test joint baseline specification and ten-instrument additive condition vector.
+6. The fuzzy-membership Kish ESS and target-cell stability aggregation rule.
+7. HMM-B's use of the same 20 continuous descriptors and the incremental HMM test.
+
+No feature values have been calculated and no labels, tests, model fits or OOS results have been generated by this proposal.
