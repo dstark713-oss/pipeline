@@ -38,8 +38,11 @@ class MonthlyFoldTests(unittest.TestCase):
 class PCARepresentationTests(unittest.TestCase):
     def test_pca_uses_train_only_and_caps_at_eight_components(self):
         rng = np.random.default_rng(29)
-        train = rng.normal(size=(120, 71))
-        test = rng.normal(size=(20, 71))
+        latent = rng.normal(size=(120, 4))
+        loadings = rng.normal(size=(4, 71))
+        train = latent @ loadings + rng.normal(scale=0.01, size=(120, 71))
+        test_latent = rng.normal(size=(20, 4))
+        test = test_latent @ loadings + rng.normal(scale=0.01, size=(20, 71))
         result = fit_m1a_pca(train, test)
         self.assertLessEqual(result.n_components, MAX_PCA_COMPONENTS)
         self.assertGreaterEqual(result.n_components, 1)
@@ -54,6 +57,15 @@ class PCARepresentationTests(unittest.TestCase):
         second = fit_m1a_pca(train, altered_test)
         np.testing.assert_allclose(result.pca.components_, second.pca.components_)
         np.testing.assert_allclose(result.train_scores, second.train_scores)
+
+
+    def test_pca_falls_back_to_eight_when_ninety_percent_is_not_reached(self):
+        rng = np.random.default_rng(13)
+        train = rng.normal(size=(120, 71))
+        test = rng.normal(size=(10, 71))
+        result = fit_m1a_pca(train, test)
+        self.assertEqual(result.n_components, 8)
+        self.assertLess(result.explained_variance_ratio, PCA_VARIANCE_TARGET)
 
     def test_pca_fails_instead_of_silently_using_fewer_than_eight_components(self):
         with self.assertRaises(ValueError):
