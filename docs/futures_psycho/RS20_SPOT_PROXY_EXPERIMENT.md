@@ -56,3 +56,15 @@ A positive result supports only the ranking effect on the available proxy panel.
 ## Statistical controls
 
 In addition to the equal-weight full-universe benchmark, each decision date receives a random TOP3 control estimated from 250 random selections without replacement. This is a diagnostic control, not a separately optimized strategy. The random-control excess is reported with the same block-bootstrap interval as the full-universe excess.
+
+
+## Methodology corrections after baseline review
+
+The first owner-run output was reviewed and retained as the original baseline snapshot. The runner was then corrected without changing the RS20 score, TOP3 selection, horizons, universe or cost grid:
+
+- Random TOP3 is charged the same assumed round-trip cost as the selected TOP3 portfolio. Therefore TOP3-minus-random-TOP3 excess is cost-invariant; the common cost is no longer incorrectly subtracted from this relative comparison.
+- Portfolio observations are now greedily purged at the cross-sectional portfolio level. After a cohort is selected, the next entry date must be on or after the latest forward endpoint among all eligible instruments in that cohort. This prevents overlapping forward windows even when instruments have missing observations and different own-row calendars.
+- Annualization for portfolio metrics uses the observed mean spacing, in panel sessions, between selected cohort start dates rather than assuming exactly H sessions between every selected row.
+- Bootstrap quantiles at 5% and 95% are labelled as one-sided 95% lower/upper confidence limits. They are not described as a two-sided 95% confidence interval; together they form a central 90% interval.
+
+The corrected runner has not been executed by the assistant. The owner must rerun locally and push fresh JSON/CSV/Markdown outputs before any corrected performance interpretation. The previously reviewed output remains the uncorrected baseline and must not be overwritten in interpretation as if it were produced by the corrected method.
