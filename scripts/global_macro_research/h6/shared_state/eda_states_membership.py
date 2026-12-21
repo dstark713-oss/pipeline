@@ -20,8 +20,6 @@ class MembershipTransform:
 def _ecdf_reference(values: np.ndarray, label: str) -> np.ndarray:
     x = np.asarray(values, dtype=float)
     x = x[np.isfinite(x)]
-    if not len(x):
-        raise ValueError(f"No finite training observations for {label}")
     return np.sort(x, kind="mergesort")
 
 
@@ -33,12 +31,11 @@ def _rank(sorted_reference: np.ndarray, values: np.ndarray):
     above = np.zeros(len(x), dtype=bool)
     ref = np.asarray(sorted_reference, dtype=float)
     if not len(ref):
-        raise ValueError("ECDF reference cannot be empty")
+        return result, below, above
     result[valid] = np.searchsorted(ref, x[valid], side="right") / len(ref)
     below[valid] = x[valid] < ref[0]
     above[valid] = x[valid] > ref[-1]
     return result, below, above
-
 
 def fit_membership_transform(train_raw: pd.DataFrame) -> MembershipTransform:
     references: dict[str, dict[str, np.ndarray]] = {}
