@@ -237,3 +237,30 @@ The one-hour decision window starts when the owner sends **“Го”**. Do not 
 - Two-stage basket → stock selection: separate hypothesis, comparing asset-class/index strength (e.g. IMOEX versus RGBI and other eligible instruments) before selecting stocks within a winning equity basket.
 - Dual Momentum: separate later candidate combining relative ranking with an absolute-momentum condition.
 
+
+
+## Owner decision — spot-proxy research workflow (2026-12-21; overrides futures-history requirement for initial RS research)
+
+MOEX futures history requires a paid MOEX Algo subscription. The owner declined that subscription and explicitly approved using existing spot/underlying datasets as a research proxy so the first experiment can proceed without waiting for a dedicated futures-history pipeline.
+
+- Initial RS transfer test uses the existing adjusted MOEX stock spot-price history plus the ten tradable Global Macro underlying series already processed in the repository.
+- This is an explicit simplification. It does **not** create actual futures returns, contract PnL, roll-adjusted futures total returns, basis behavior, margin returns or executable futures performance.
+- The result must always be labelled **spot-proxy research**, never a futures backtest or verified futures signal.
+- Existing commodity series BRENT_FUT_YAHOO, GOLD_FUT_YAHOO and COPPER_FUT_YAHOO are vendor continuous-futures proxies, not verified spot prices. Preserve that distinction in metadata and reports.
+- MOEX adjusted stock prices do not reinvest cash dividends. Keep this limitation visible.
+- No new SQL database. Existing SQLite inputs are opened read-only; the new research dataset is Parquet.
+- No separate broad data-audit phase. The builder may enforce schema, duplicate-key, positive-price, continuity and source-construction invariants needed to build a valid panel, but must not launch a standalone audit workflow.
+- Reuse the stock-panel construction conventions: TQBR/EQBR only; TQBR price priority with EQBR fallback; additive board activity; existing excluded tickers and suspension interval; no forward-fill; no synthetic prices.
+- Reuse Global Macro processed-data conventions: approved processed observations only, USABLE rows, existing continuity segments, weekend/working-Saturday and source masking policy. Exclude context-only and volume-only proxy series.
+- RS remains a single combined cross-asset top-three ranking, 20-observation lookback, H1–H5 holding horizons, without an absolute LONG gate. For the proxy test, lookback/holding units are source observations/sessions and must be explicitly described; they are not certified common FORTS sessions.
+- Apply stricter-than-usual transaction-cost assumptions, especially slippage. Numerical cost assumptions must be proposed and frozen before viewing RS results; do not invent or tune them after seeing results. Report gross and net results and cost sensitivity.
+- The proxy test is a research gate only. It cannot by itself authorize a live futures position. Any later signal must state the proxy-to-futures transfer limitation and still pass portfolio review.
+
+Implementation sequence:
+1. Build `data/futures_psycho/spot_proxy_panel.parquet` from existing local databases.
+2. Owner builds the Parquet locally and returns any execution errors/metadata.
+3. Only then finalize and commit the RS experiment script against the actual built panel and eligible underlying universe.
+4. Owner runs the agreed RS experiment; review results and decide whether the RS signal is retained.
+5. If RS is rejected or insufficient, close the session without adding a substitute signal. If accepted, implement the separate signal layer and then conduct the Portfolio Agent review.
+
+The first dataset builder is committed. No RS experiment has been run; no signal is supported.
