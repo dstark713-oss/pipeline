@@ -203,8 +203,8 @@ def run(cfg):
         pf = item["portfolio"].iloc[::h].copy()
         if pf.empty:
             continue
-        for comm in cfg["costs"]["commission_bps_per_side"]:
-            for slip in cfg["costs"]["slippage_bps_per_side"]:
+        cost_pairs = [(0, 0)] + [(c, s) for c in cfg["costs"]["commission_bps_per_side"] for s in cfg["costs"]["slippage_bps_per_side"]]
+        for comm, slip in cost_pairs:
                 cost = 2 * (comm + slip) / 10000
                 top = pf["top_gross"].to_numpy() - cost
                 bench = pf["benchmark_gross"].to_numpy()
@@ -214,6 +214,7 @@ def run(cfg):
                 bm = metrics(bench, cfg["evaluation"]["annualization"] / h)
                 output_rows.append({
                     "horizon": h, "commission_bps_per_side": comm,
+                    "scenario": "gross_reference" if comm == 0 and slip == 0 else "net_cost_stress",
                     "slippage_bps_per_side": slip, "round_trip_cost_bps": 2 * (comm + slip),
                     "rank_ic_mean": item["ic_mean"], "rank_ic_p_raw": item["p_raw"],
                     "rank_ic_p_holm": p_adj,
