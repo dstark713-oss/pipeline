@@ -48,6 +48,7 @@ class TestM1BFeatures(unittest.TestCase):
         metrics = _rolling_metrics(changes, segments, 80)
         self.assertTrue(np.isfinite(metrics).all())
         self.assertGreater(metrics[0], 0.0)
+        self.assertAlmostEqual(metrics[2], 1.0, places=12)
         self.assertAlmostEqual(metrics[3], 0.0)
 
         broken = segments.copy()
