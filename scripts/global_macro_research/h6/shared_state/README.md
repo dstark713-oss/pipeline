@@ -91,4 +91,6 @@ Run the M1 synthetic suites:
 python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_features scripts.global_macro_research.h6.shared_state.tests.test_m1_models scripts.global_macro_research.h6.shared_state.tests.test_m1_alignment -v
 ```
 
+**Owner-reported local validation (2026-12-21): PASS** for the combined `test_m1_features`, `test_m1_models` and `test_m1_alignment` synthetic unittest suites after the paired-volatility centroid inversion fix. This records the owner's local test result; no CI or real-data/OOS run is implied.
+
 This is still a set of reusable fold/model primitives, not the end-to-end M1 runner. Centroid alignment primitives are now implemented but not yet connected to an end-to-end fold runner. Support/stability diagnostics, posterior artifact assembly, conditional profiles and the final OOS reporting pipeline are not implemented. No real-data folds or OOS model fits have been run by the Research Agent; local test execution remains with the owner.
