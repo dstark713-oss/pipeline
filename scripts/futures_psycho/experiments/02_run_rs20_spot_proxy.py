@@ -277,12 +277,12 @@ def run(cfg):
         f"- Eligible stock underlyings: {result['eligible_stock_ticker_count']}",
         f"- Tickers: {', '.join(result['eligible_stock_tickers'])}", "",
         "> Spot-proxy research only. Not a futures backtest, executable PnL, or live signal.", "",
-        "| H | Comm/side bp | Slip/side bp | RT bp | Rank IC | Holm p | Excess | Excess 95% LB | Sharpe | Calmar | CAGR | MDD | Vol |",
-        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
+        "| H | Comm/side bp | Slip/side bp | RT bp | Rank IC | Holm p | Excess vs EW | EW 95% LB | Excess vs random TOP3 | Sharpe | Calmar | CAGR | MDD | Vol |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
     ]
     for r in output_rows:
         f = lambda x: "NA" if x is None else f"{x:.4f}"
-        lines.append(f"| {r['horizon']} | {r['commission_bps_per_side']} | {r['slippage_bps_per_side']} | {r['round_trip_cost_bps']} | {f(r['rank_ic_mean'])} | {f(r['rank_ic_p_holm'])} | {f(r['excess_mean'])} | {f(r['excess_ci95_low'])} | {f(r['top3_sharpe'])} | {f(r['top3_calmar'])} | {f(r['top3_cagr'])} | {f(r['top3_mdd'])} | {f(r['top3_volatility'])} |")
+        lines.append(f"| {r['horizon']} | {r['commission_bps_per_side']} | {r['slippage_bps_per_side']} | {r['round_trip_cost_bps']} | {f(r['rank_ic_mean'])} | {f(r['rank_ic_p_holm'])} | {f(r['excess_mean'])} | {f(r['excess_ci95_low'])} | {f(r['random_top3_excess_mean'])} | {f(r['top3_sharpe'])} | {f(r['top3_calmar'])} | {f(r['top3_cagr'])} | {f(r['top3_mdd'])} | {f(r['top3_volatility'])} |")
     lines += ["", "## Limitations", *[f"- {x}" for x in result["limitations"]], ""]
     report.write_text("\n".join(lines), encoding="utf-8")
     print("JSON:", out_json)
