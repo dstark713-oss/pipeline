@@ -62,7 +62,7 @@ def future_target_window_available(
     elif hasattr(series, "source_times"):
         source_times = pd.DatetimeIndex(
             pd.to_datetime(series.source_times, utc=True, errors="coerce")
-        )
+        ).as_unit("ns")
         if (
             source_times.isna().any()
             or not source_times.is_monotonic_increasing
@@ -110,7 +110,9 @@ def build_target_availability_panel(inputs: PanelInputs) -> pd.DataFrame:
     source_time_ns: dict[str, np.ndarray] = {}
     for instrument_id in TARGET_IDS:
         series = inputs.series[instrument_id]
-        source_times = pd.to_datetime(series.source_times, utc=True, errors="coerce")
+        source_times = pd.DatetimeIndex(
+            pd.to_datetime(series.source_times, utc=True, errors="coerce")
+        ).as_unit("ns")
         if (
             source_times.isna().any()
             or not source_times.is_monotonic_increasing
