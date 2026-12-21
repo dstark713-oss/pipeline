@@ -100,21 +100,30 @@ class SlopePitTests(unittest.TestCase):
         five_closes = np.asarray([38.0 + i * 0.05 for i in range(len(dates))])
         ten = InstrumentSeries("US10Y", dates, source_times, ten_closes, segments, np.r_[np.nan, np.diff(ten_closes) * 10])
         five = InstrumentSeries("US5Y", dates, source_times, five_closes, segments, np.r_[np.nan, np.diff(five_closes) * 10])
-        anchor = "2026-01-04"
+        anchor_index = 7
+        anchor = str(dates[anchor_index])
+        decision_date = "2026-01-09"
         feature_rows = {
-            ("2026-01-05", "US10Y"): {"source_observation_date": anchor, "feature_close": ten_closes[3]},
-            ("2026-01-05", "US5Y"): {"source_observation_date": anchor, "feature_close": five_closes[3]},
+            (decision_date, "US10Y"): {
+                "source_observation_date": anchor,
+                "feature_close": ten_closes[anchor_index],
+            },
+            (decision_date, "US5Y"): {
+                "source_observation_date": anchor,
+                "feature_close": five_closes[anchor_index],
+            },
         }
         inputs = PanelInputs(
             processed_metadata={}, decision_metadata={},
-            decision_dates=np.asarray(["2026-01-05"], dtype="datetime64[D]"),
+            decision_dates=np.asarray([decision_date], dtype="datetime64[D]"),
             series={"US10Y": ten, "US5Y": five}, feature_rows=feature_rows,
             calendar_states={},
         )
-        level, h5, h20, status = _slope_coordinates(inputs, "2026-01-05")
+        level, h5, h20, status = _slope_coordinates(inputs, decision_date)
         self.assertEqual(status, "OK")
-        self.assertAlmostEqual(level, (ten_closes[3] - five_closes[3]) * 10.0)
-        self.assertTrue(np.isnan(h5))
+        slopes = (ten_closes - five_closes) * 10.0
+        self.assertAlmostEqual(level, slopes[anchor_index])
+        self.assertAlmostEqual(h5, slopes[anchor_index] - slopes[anchor_index - 5])
         self.assertTrue(np.isnan(h20))
 
 
