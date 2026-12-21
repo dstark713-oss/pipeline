@@ -8,6 +8,7 @@ working snapshot excludes partial bars from return features.
 """
 
 import argparse
+import sqlite3
 import subprocess
 import sys
 from datetime import date, timedelta
@@ -31,6 +32,23 @@ def run(command: list[str]) -> None:
     subprocess.run(command, cwd=ROOT, check=True)
 
 
+def earliest_stored_date(path: Path) -> date | None:
+    if not path.exists():
+        return None
+    uri = path.resolve().as_uri() + "?mode=ro"
+    with sqlite3.connect(uri, uri=True) as conn:
+        row = conn.execute("""
+            SELECT MIN(last_date)
+            FROM (
+                SELECT instrument_id, MAX(substr(candle_time, 1, 10)) AS last_date
+                FROM candles
+                WHERE timeframe='1d'
+                GROUP BY instrument_id
+            )
+        """).fetchone()
+    return date.fromisoformat(row[0]) if row and row[0] else None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Refresh working Global Macro SQL and build an isolated working spot-proxy panel."
@@ -44,7 +62,12 @@ def main() -> int:
         parser.error("--lookback-days must be at least 1")
 
     today = date.today()
-    start = today - timedelta(days=args.lookback_days)
+    earliest = earliest_stored_date(RAW_DB)
+    # Catch up from the oldest instrument's latest stored date, not merely
+    # from today-lookback. This fills historical gaps before the first refresh.
+    start = (earliest - timedelta(days=args.lookback_days)) if earliest else date(1990, 1, 1)
+    print(f"Refreshing SQL from {start.isoformat()} through {today.isoformat()} "
+          f"(earliest stored instrument date: {earliest or 'no existing candles'}).")
 
     # Stage 1: update raw working SQL only. Timestamp-keyed UPSERT preserves all
     # older rows and refreshes the overlap window, including today's partial bar.
