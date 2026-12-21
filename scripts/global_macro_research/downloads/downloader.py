@@ -73,10 +73,11 @@ MOEX_INSTRUMENTS = (
     ),
 )
 
-# Yahoo Finance is the sole historical source for the crypto price series.
-# Keep the existing instrument IDs so the next run UPSERTS over the Bybit
-# candles already stored under those keys, replacing 2021+ and adding earlier
-# history without leaving a second, competing series in SQLite.
+# Yahoo is the configured source for crypto observations. Keep existing IDs so
+# returned Yahoo timestamps UPSERT over matching rows. Incremental refreshes do
+# not delete unmatched legacy rows; source migration requires an explicit full
+# historical backfill and review.
+
 CRYPTO_INSTRUMENTS = (
     Instrument("BTCUSDT_SPOT", "yahoo", "BTC-USD",
                "Bitcoin spot, USD-quoted Yahoo history",
