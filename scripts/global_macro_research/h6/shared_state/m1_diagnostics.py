@@ -275,6 +275,23 @@ def diagnose_gmm_fold(
         or oos_probabilities.shape[1] != train_probabilities.shape[1]
     ):
         raise ValueError("Train and OOS posterior matrices must have matching K")
+    if len(oos_probabilities) and (
+        not np.isfinite(oos_probabilities).all()
+        or np.any(oos_probabilities < 0.0)
+        or np.any(oos_probabilities > 1.0)
+        or not np.allclose(
+            oos_probabilities.sum(axis=1), 1.0, atol=POSTERIOR_SUM_ATOL, rtol=0.0
+        )
+    ):
+        raise ValueError("OOS posterior rows must be finite probabilities summing to one")
+    train_matrix = _validate_feature_matrix(train_coordinates, "train_coordinates")
+    oos_matrix = _validate_feature_matrix(
+        oos_coordinates, "oos_coordinates", allow_empty=True
+    )
+    if len(train_matrix) != len(train_probabilities):
+        raise ValueError("Train coordinate and posterior row counts must match")
+    if len(oos_matrix) != len(oos_probabilities):
+        raise ValueError("OOS coordinate and posterior row counts must match")
     confidence = (
         posterior_confidence_diagnostics(oos_probabilities)
         if len(oos_probabilities) else None
@@ -283,6 +300,6 @@ def diagnose_gmm_fold(
         train_state_support=state_support_diagnostics(train_probabilities),
         oos_confidence=confidence,
         distribution_shift=distribution_shift_diagnostics(
-            train_coordinates, oos_coordinates
+            train_matrix, oos_matrix
         ),
     )
