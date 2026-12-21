@@ -1,7 +1,7 @@
 # H6 — Shared Market State: техническая и исследовательская спецификация
 
 **Дата:** 2026-12-21  
-**Статус:** СПЕЦИФИКАЦИЯ СОГЛАСОВАНА / M0 ЗАКРЫТ / M1 FEATURE PACK СОГЛАСОВАН / M1 РЕАЛИЗАЦИЯ НАЧАТА  
+**Статус:** СПЕЦИФИКАЦИЯ СОГЛАСОВАНА / M0 ЗАКРЫТ / M1 FEATURE PACK СОГЛАСОВАН / M1 DIAGNOSTICS РЕАЛИЗОВАНЫ  
 **Основание:** согласованный план в `h6_shared_market_state_design_chatgpt.md`  
 **Область:** общие состояния рынка и индивидуальные условные профили реакции десяти инструментов.
 
@@ -270,7 +270,7 @@ q25/q50/q75 profile quality, occupancy, confidence, transition metrics и period
 
 Локальный профиль может быть признан статистически подтверждённым только если:
 - joint test положительно проходит Holm-adjusted p<0.05;
-- state/factor representation прошёл stability/domain/support gates;
+- state/factor representation прошёл заранее определённые stability/support gates; domain diagnostics сохраняются и интерпретируются по разделу 16, без дополнительного OOD share cutoff;
 - минимум два временных периода подтверждают однонаправленную структуру эффекта;
 - 2024+ не нарушает заранее утверждённый degradation ceiling;
 - результат не объясняется одной state с недостаточной поддержкой.
