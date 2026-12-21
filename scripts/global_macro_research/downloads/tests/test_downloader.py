@@ -137,7 +137,7 @@ class GlobalMacroDownloaderTests(unittest.TestCase):
                 }
                 store_candles(conn, item, [old])
                 with patch("downloader.iter_yahoo_candles", return_value=iter([fresh])):
-                    result = download_one(conn, item, "2026-12-15", "2026-12-21", 0)
+                    result = download_one(conn, item, (date.today() - timedelta(days=6)).isoformat(), today, 0)
                 self.assertEqual(result["status"], "success")
                 rows = conn.execute(
                     "SELECT candle_time, source_payload FROM candles WHERE instrument_id=? ORDER BY candle_time",
