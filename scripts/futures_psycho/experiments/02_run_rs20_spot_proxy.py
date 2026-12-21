@@ -24,11 +24,18 @@ def load_cfg():
 def iss_rows(url):
     all_rows = []
     start = 0
+    page_size = 1000
+    page = 0
     while True:
-        page_url = url + ("&" if "?" in url else "?") + f"start={start}"
+        separator = "&" if "?" in url else "?"
+        page_url = f"{url}{separator}limit={page_size}&start={start}"
         req = urllib.request.Request(page_url, headers={"User-Agent": "FuturesPsychoResearch/1.0"})
-        with urllib.request.urlopen(req, timeout=30) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+        print(f"MOEX ISS: requesting page {page + 1}, start={start}, limit={page_size} ...", flush=True)
+        try:
+            with urllib.request.urlopen(req, timeout=20) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except Exception as exc:
+            raise RuntimeError(f"MOEX ISS request failed at start={start}: {exc}") from exc
         block = payload.get("securities", {})
         cols, rows = block.get("columns", []), block.get("data", [])
         if not cols:
@@ -36,8 +43,10 @@ def iss_rows(url):
         if not rows:
             break
         all_rows.extend(dict(zip(cols, row)) for row in rows)
+        page += 1
+        print(f"MOEX ISS: received {len(rows)} rows; total={len(all_rows)}", flush=True)
         start += len(rows)
-        if len(rows) < 100:
+        if len(rows) < page_size:
             break
     if not all_rows:
         raise RuntimeError("MOEX ISS returned no FORTS securities.")
@@ -48,10 +57,12 @@ def prepare_universe(cfg):
     panel_path = ROOT / cfg["panel_path"]
     if not panel_path.exists():
         raise FileNotFoundError(panel_path)
-    panel = pd.read_parquet(panel_path)
+    print(f"Reading only required columns from {panel_path} ...", flush=True)
+    panel = pd.read_parquet(panel_path, columns=["instrument_id", "observation_date", "close"])
     prefix = cfg["universe"]["stock_prefix"]
-    stock = panel.loc[panel["instrument_id"].astype(str).str.startswith(prefix)]
+    stock = panel.loc[panel["instrument_id"].astype(str).str.startswith(prefix)].copy()
     panel_tickers = set(stock["instrument_id"].astype(str).str.removeprefix(prefix).str.upper())
+    print(f"Panel stock tickers found: {len(panel_tickers)}", flush=True)
     aliases = cfg["universe"]["ticker_aliases"]
     contracts = {}
     raw = iss_rows(cfg["universe"]["iss_endpoint"])
@@ -68,11 +79,15 @@ def prepare_universe(cfg):
             "shortname": row.get("SHORTNAME"),
             "secname": row.get("SECNAME")
         })
+    print(f"Matched {len(contracts)} unique stock underlyings; counting panel observations ...", flush=True)
     eligible, rejected = [], []
-    dates = pd.to_datetime(stock["observation_date"], errors="coerce")
-    stock = stock.assign(_date=dates)
-    for ticker, rows in sorted(contracts.items()):
-        g = stock.loc[stock["instrument_id"].eq(prefix + ticker)].dropna(subset=["_date", "close"])
+    stock["_date"] = pd.to_datetime(stock["observation_date"], errors="coerce")
+    stock_groups = {key: group for key, group in stock.groupby("instrument_id", sort=False)}
+    for index, (ticker, rows) in enumerate(sorted(contracts.items()), start=1):
+        g = stock_groups.get(prefix + ticker)
+        if g is None:
+            g = stock.iloc[0:0]
+        g = g.dropna(subset=["_date", "close"])
         n = int(g["close"].gt(0).sum())
         item = {"ticker": ticker, "instrument_id": prefix + ticker,
                 "forts_contracts": sorted({r["secid"] for r in rows}),
@@ -83,6 +98,8 @@ def prepare_universe(cfg):
             eligible.append(item)
         else:
             rejected.append({**item, "reason": "insufficient_panel_history"})
+        if index % 10 == 0 or index == len(contracts):
+            print(f"Panel coverage checked: {index}/{len(contracts)}", flush=True)
     result = {
         "experiment_id": cfg["experiment_id"],
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
