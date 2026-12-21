@@ -114,16 +114,16 @@ def fit_m1a_pca(
         raise ValueError("M1-A train/test matrices must be 2D with matching columns")
     if not np.isfinite(train).all() or not np.isfinite(test).all():
         raise ValueError("M1-A PCA input must be complete and finite")
-    max_components = min(MAX_PCA_COMPONENTS, train.shape[1], train.shape[0])
-    if max_components < 1:
-        raise ValueError("M1-A PCA requires at least one train row and one feature")
+    if train.shape[0] < MAX_PCA_COMPONENTS or train.shape[1] < MAX_PCA_COMPONENTS:
+        raise ValueError("M1-A PCA requires at least 8 train rows and 8 input coordinates")
+    max_components = MAX_PCA_COMPONENTS
 
     pca = PCA(n_components=max_components, svd_solver="full")
     train_all = pca.fit_transform(train)
     cumulative = np.cumsum(pca.explained_variance_ratio_)
     reached = np.flatnonzero(cumulative >= PCA_VARIANCE_TARGET)
     n_components = int(reached[0] + 1) if len(reached) else max_components
-    test_all = pca.transform(test)
+    test_all = pca.transform(test) if len(test) else np.empty((0, max_components))
     return PCARepresentation(
         pca=pca,
         n_components=n_components,
@@ -175,10 +175,10 @@ def fit_gmm(train_values: np.ndarray, test_values: np.ndarray, k: int) -> GMMFit
     if not model.converged_:
         raise RuntimeError(f"GMM K={k} did not converge")
     train_posterior = model.predict_proba(train)
-    test_posterior = model.predict_proba(test)
+    test_posterior = model.predict_proba(test) if len(test) else np.empty((0, k))
     if not np.isfinite(train_posterior).all() or not np.isfinite(test_posterior).all():
         raise RuntimeError("GMM produced non-finite posterior probabilities")
-    if not np.allclose(test_posterior.sum(axis=1), 1.0, atol=1e-8):
+    if len(test_posterior) and not np.allclose(test_posterior.sum(axis=1), 1.0, atol=1e-8):
         raise RuntimeError("GMM OOS posterior rows do not sum to one")
     return GMMFit(
         model=model,
