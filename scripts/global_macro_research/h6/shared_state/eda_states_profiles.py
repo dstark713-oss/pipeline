@@ -84,7 +84,7 @@ def build_eda_train_profiles(train_frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_eda_stability(oos_frame: pd.DataFrame, train_frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Evaluate all-source soft-weight support and target-cell stability gates."""
+    """Evaluate every source-state ESS and target-cell stability gate."""
     required = {"fold_id", "decision_date", "period", "k"}
     if not required.issubset(oos_frame.columns):
         raise ValueError(f"OOS frame missing columns: {sorted(required - set(oos_frame.columns))}")
@@ -98,104 +98,103 @@ def build_eda_stability(oos_frame: pd.DataFrame, train_frame: pd.DataFrame) -> t
                 )
 
     source_rows, cell_rows = [], []
-    for (k, target_iid, horizon), cell in oos_frame.groupby(
-        ["k", "target_instrument_id", "target_horizon"], sort=True
-    ):
-        target_key = f"{target_iid}__H{horizon}"
-        cell = cell[pd.to_numeric(cell[target_key], errors="coerce").notna()].copy()
-        diagnostics = []
-        for source_iid in TARGET_IDS:
-            categories = ("low", "high") if int(k) == 2 else ("low", "mid", "high")
-            for category in categories:
-                weight_key = f"{source_iid}__K{int(k)}__w_{category}"
-                for period in PERIOD_ORDER:
-                    subset = cell[cell["period"] == period]
-                    weights = pd.to_numeric(subset.get(weight_key), errors="coerce").to_numpy(dtype=float)
-                    values = pd.to_numeric(subset[target_key], errors="coerce").to_numpy(dtype=float)
-                    valid = np.isfinite(weights) & (weights > 0.0) & np.isfinite(values)
-                    weights, values = weights[valid], values[valid]
-                    ess = kish_ess(weights)
-                    excess_values = []
-                    for row in subset.loc[valid].itertuples(index=False):
-                        item = row._asdict()
-                        baseline = train_fits.get(
-                            (item["fold_id"], int(k), target_iid, int(horizon)), {}
-                        ).get("baseline", np.nan)
-                        if np.isfinite(baseline):
-                            excess_values.append(float(item[target_key]) - float(baseline))
-                    delta = (
-                        float(np.dot(weights[:len(excess_values)], np.asarray(excess_values)) / weights[:len(excess_values)].sum())
-                        if len(excess_values) and len(weights[:len(excess_values)]) else np.nan
-                    )
-                    passed = bool(ess >= ESS_MINIMUM)
-                    record = {
-                        "k": int(k), "target_instrument_id": target_iid,
-                        "target_horizon": int(horizon), "source_instrument_id": source_iid,
-                        "source_state": category, "period": period, "kish_ess": ess,
-                        "conditional_excess_mean": delta, "period_support_pass": passed,
-                    }
-                    source_rows.append(record)
-                    diagnostics.append(record)
+    for k in (2, 3):
+        k_frame = oos_frame[oos_frame["k"] == k].copy()
+        categories = ("low", "high") if k == 2 else ("low", "mid", "high")
+        for target_iid in TARGET_IDS:
+            for horizon in HORIZONS:
+                target_key = f"{target_iid}__H{horizon}"
+                cell = k_frame.copy()
+                if target_key not in cell:
+                    raise ValueError(f"OOS frame missing target {target_key}")
+                cell[target_key] = pd.to_numeric(cell[target_key], errors="coerce")
+                cell = cell[cell[target_key].notna()].copy()
+                diagnostics = []
+                for source_iid in TARGET_IDS:
+                    for category in categories:
+                        weight_key = f"{source_iid}__K{k}__w_{category}"
+                        for period in PERIOD_ORDER:
+                            subset = cell[cell["period"] == period].copy()
+                            weights = pd.to_numeric(subset[weight_key], errors="coerce").to_numpy(dtype=float)
+                            values = subset[target_key].to_numpy(dtype=float)
+                            baselines = np.asarray([
+                                train_fits.get((row.fold_id, k, target_iid, horizon), {}).get("baseline", np.nan)
+                                for row in subset.itertuples(index=False)
+                            ], dtype=float)
+                            valid = np.isfinite(weights) & (weights > 0.0) & np.isfinite(values) & np.isfinite(baselines)
+                            weights, values, baselines = weights[valid], values[valid], baselines[valid]
+                            ess = kish_ess(weights)
+                            excess = values - baselines
+                            delta = float(np.dot(weights, excess) / weights.sum()) if len(weights) else np.nan
+                            record = {
+                                "k": k, "target_instrument_id": target_iid,
+                                "target_horizon": horizon, "source_instrument_id": source_iid,
+                                "source_state": category, "period": period,
+                                "kish_ess": ess, "conditional_excess_mean": delta,
+                                "period_support_pass": bool(ess >= ESS_MINIMUM),
+                            }
+                            source_rows.append(record)
+                            diagnostics.append(record)
 
-        diag = pd.DataFrame(diagnostics)
-        supported = diag[diag.period_support_pass]
-        supported_period_count = int(
-            diag.groupby(["source_instrument_id", "source_state"])["period_support_pass"]
-            .sum().ge(MIN_SUPPORTED_PERIODS).sum()
-        )
-        expected_states = len(TARGET_IDS) * (2 if int(k) == 2 else 3)
-        aggregate_support = supported_period_count == expected_states
-        effects = pd.to_numeric(supported["conditional_excess_mean"], errors="coerce").dropna()
-        positive = int((effects > 0).sum())
-        negative = int((effects < 0).sum())
-        direction_count = max(positive, negative)
-        contributions = (
-            pd.to_numeric(diag["kish_ess"], errors="coerce").fillna(0.0)
-            * pd.to_numeric(diag["conditional_excess_mean"], errors="coerce").fillna(0.0).clip(lower=0.0)
-        )
-        total_positive = float(contributions.sum())
-        max_share = float(contributions.max() / total_positive) if total_positive > 0 else 0.0
+                diag = pd.DataFrame(diagnostics)
+                state_period_support = (
+                    diag.groupby(["source_instrument_id", "source_state"])["period_support_pass"]
+                    .sum()
+                )
+                expected_states = len(TARGET_IDS) * len(categories)
+                supported_state_count = int((state_period_support >= MIN_SUPPORTED_PERIODS).sum())
+                aggregate_support = supported_state_count == expected_states
+                supported = diag[diag.period_support_pass]
+                effects = pd.to_numeric(supported["conditional_excess_mean"], errors="coerce").dropna()
+                positive, negative = int((effects > 0).sum()), int((effects < 0).sum())
+                direction_count = max(positive, negative)
+                contributions = (
+                    pd.to_numeric(diag["kish_ess"], errors="coerce").fillna(0.0)
+                    * pd.to_numeric(diag["conditional_excess_mean"], errors="coerce").fillna(0.0).clip(lower=0.0)
+                )
+                total_positive = float(contributions.sum())
+                max_share = float(contributions.max() / total_positive) if total_positive > 0 else 0.0
 
-        squared_model, squared_baseline = [], []
-        for row in cell[cell["period"] == "2024_onward"].itertuples(index=False):
-            item = row._asdict()
-            fit = train_fits.get((item["fold_id"], int(k), target_iid, int(horizon)), {})
-            if fit.get("status") != "FITTED":
-                continue
-            names = design_feature_names(int(k))
-            x = np.asarray([item.get(name, np.nan) for name in names], dtype=float)
-            if not np.isfinite(x).all():
-                continue
-            prediction = float(np.dot(np.r_[1.0, x], np.asarray(fit["beta"], dtype=float)))
-            y = float(item[target_key])
-            squared_model.append((y - prediction) ** 2)
-            squared_baseline.append((y - float(fit["baseline"])) ** 2)
-        model_mse = float(np.mean(squared_model)) if squared_model else np.nan
-        baseline_mse = float(np.mean(squared_baseline)) if squared_baseline else np.nan
-        degradation = (
-            model_mse / baseline_mse - 1.0
-            if np.isfinite(model_mse) and np.isfinite(baseline_mse) and baseline_mse > 0
-            else np.nan
-        )
-        direction_pass = direction_count >= MIN_SAME_DIRECTION_PERIODS
-        concentration_pass = max_share <= MAX_POSITIVE_CONTRIBUTION_SHARE
-        degradation_pass = bool(
-            np.isfinite(degradation) and degradation <= MAX_2024_RELATIVE_MSE_DEGRADATION
-        )
-        cell_rows.append({
-            "k": int(k), "target_instrument_id": target_iid,
-            "target_horizon": int(horizon), "source_state_count": expected_states,
-            "source_states_supported_in_3_of_4_periods": supported_period_count,
-            "aggregate_support_pass": aggregate_support,
-            "positive_direction_periods": positive, "negative_direction_periods": negative,
-            "same_direction_count": direction_count, "direction_consistency_pass": direction_pass,
-            "max_positive_contribution_share": max_share,
-            "positive_contribution_concentration_pass": concentration_pass,
-            "2024_model_mse": model_mse, "2024_baseline_mse": baseline_mse,
-            "2024_relative_mse_degradation": degradation,
-            "2024_degradation_pass": degradation_pass,
-            "target_cell_stability_pass": bool(
-                aggregate_support and direction_pass and concentration_pass and degradation_pass
-            ),
-        })
+                squared_model, squared_baseline = [], []
+                names = design_feature_names(k)
+                for row in cell[cell["period"] == "2024_onward"].itertuples(index=False):
+                    item = row._asdict()
+                    fit = train_fits.get((item["fold_id"], k, target_iid, horizon), {})
+                    if fit.get("status") != "FITTED":
+                        continue
+                    x = np.asarray([item.get(name, np.nan) for name in names], dtype=float)
+                    if not np.isfinite(x).all():
+                        continue
+                    prediction = float(np.dot(np.r_[1.0, x], np.asarray(fit["beta"], dtype=float)))
+                    y = float(item[target_key])
+                    squared_model.append((y - prediction) ** 2)
+                    squared_baseline.append((y - float(fit["baseline"])) ** 2)
+                model_mse = float(np.mean(squared_model)) if squared_model else np.nan
+                baseline_mse = float(np.mean(squared_baseline)) if squared_baseline else np.nan
+                degradation = (
+                    model_mse / baseline_mse - 1.0
+                    if np.isfinite(model_mse) and np.isfinite(baseline_mse) and baseline_mse > 0
+                    else np.nan
+                )
+                direction_pass = direction_count >= MIN_SAME_DIRECTION_PERIODS
+                concentration_pass = max_share <= MAX_POSITIVE_CONTRIBUTION_SHARE
+                degradation_pass = bool(
+                    np.isfinite(degradation) and degradation <= MAX_2024_RELATIVE_MSE_DEGRADATION
+                )
+                cell_rows.append({
+                    "k": k, "target_instrument_id": target_iid,
+                    "target_horizon": horizon, "source_state_count": expected_states,
+                    "source_states_supported_in_3_of_4_periods": supported_state_count,
+                    "aggregate_support_pass": aggregate_support,
+                    "positive_direction_periods": positive, "negative_direction_periods": negative,
+                    "same_direction_count": direction_count, "direction_consistency_pass": direction_pass,
+                    "max_positive_contribution_share": max_share,
+                    "positive_contribution_concentration_pass": concentration_pass,
+                    "2024_model_mse": model_mse, "2024_baseline_mse": baseline_mse,
+                    "2024_relative_mse_degradation": degradation,
+                    "2024_degradation_pass": degradation_pass,
+                    "target_cell_stability_pass": bool(
+                        aggregate_support and direction_pass and concentration_pass and degradation_pass
+                    ),
+                })
     return pd.DataFrame(source_rows), pd.DataFrame(cell_rows)
