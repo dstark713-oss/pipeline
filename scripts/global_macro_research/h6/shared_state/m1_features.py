@@ -28,6 +28,8 @@ FEATURE_COLUMNS = tuple(
 @dataclass(frozen=True)
 class M1BScaler:
     log_rv63_medians: dict[str, float]
+    feature_medians: dict[str, float]
+    feature_iqrs: dict[str, float]
     valid: dict[str, bool]
 
 
@@ -86,20 +88,10 @@ def build_m1b_raw_features(inputs: PanelInputs) -> pd.DataFrame:
     return frame
 
 
-def fit_m1b_scaler(train_frame: pd.DataFrame) -> M1BScaler:
-    """Fit one log-RV reference median per instrument using train rows only."""
-    medians: dict[str, float] = {}
-    valid: dict[str, bool] = {}
-    for iid in TARGET_ORDER:
-        values = train_frame[f"__log_rv63__{iid}"].to_numpy(dtype=float)
-        values = values[np.isfinite(values)]
-        medians[iid] = float(np.median(values)) if len(values) else np.nan
-        valid[iid] = bool(len(values) and np.isfinite(medians[iid]))
-    return M1BScaler(medians, valid)
-
-
-def transform_m1b_features(frame: pd.DataFrame, scaler: M1BScaler) -> pd.DataFrame:
-    """Create the fixed 22-column M1-B vector using frozen train-only references."""
+def _build_unscaled_m1b_features(
+    frame: pd.DataFrame, log_rv63_medians: dict[str, float],
+    log_rv63_valid: dict[str, bool],
+) -> pd.DataFrame:
     out = pd.DataFrame(index=frame.index)
     centered_vol: dict[str, np.ndarray] = {}
     drift: dict[str, np.ndarray] = {}
@@ -110,7 +102,7 @@ def transform_m1b_features(frame: pd.DataFrame, scaler: M1BScaler) -> pd.DataFra
         drift[iid] = frame[f"__drift20__{iid}"].to_numpy(dtype=float)
         raw_vol = frame[f"__log_rv63__{iid}"].to_numpy(dtype=float)
         centered_vol[iid] = (
-            raw_vol - scaler.log_rv63_medians[iid]
+            raw_vol - log_rv63_medians[iid]
             if scaler.valid.get(iid, False) else np.full(len(frame), np.nan)
         )
         expansion[iid] = frame[f"__rv_expansion__{iid}"].to_numpy(dtype=float)
@@ -140,7 +132,50 @@ def transform_m1b_features(frame: pd.DataFrame, scaler: M1BScaler) -> pd.DataFra
     out["system_downside_share"] = np.median(
         np.column_stack([block_downside[b] for b in BLOCK_ORDER]), axis=1
     )
-    out = out.loc[:, FEATURE_COLUMNS]
-    values = out.to_numpy(dtype=float)
-    out["complete_model_input"] = np.isfinite(values).all(axis=1)
-    return out
+    return out.loc[:, FEATURE_COLUMNS]
+
+
+def fit_m1b_scaler(train_frame: pd.DataFrame) -> M1BScaler:
+    """Fit log-RV references and robust feature scaling on train rows only."""
+    log_medians: dict[str, float] = {}
+    log_valid: dict[str, bool] = {}
+    for iid in TARGET_ORDER:
+        values = train_frame[f"__log_rv63__{iid}"].to_numpy(dtype=float)
+        values = values[np.isfinite(values)]
+        log_medians[iid] = float(np.median(values)) if len(values) else np.nan
+        log_valid[iid] = bool(len(values) and np.isfinite(log_medians[iid]))
+
+    unscaled = _build_unscaled_m1b_features(train_frame, log_medians, log_valid)
+    feature_medians: dict[str, float] = {}
+    feature_iqrs: dict[str, float] = {}
+    feature_valid: dict[str, bool] = {}
+    for name in FEATURE_COLUMNS:
+        values = unscaled[name].to_numpy(dtype=float)
+        values = values[np.isfinite(values)]
+        if not len(values):
+            feature_medians[name], feature_iqrs[name], feature_valid[name] = np.nan, np.nan, False
+            continue
+        q25, median, q75 = np.quantile(values, [0.25, 0.50, 0.75])
+        iqr = float(q75 - q25)
+        feature_medians[name], feature_iqrs[name] = float(median), iqr
+        feature_valid[name] = bool(np.isfinite(iqr) and iqr > 0.0)
+    return M1BScaler(log_medians, feature_medians, feature_iqrs, feature_valid)
+
+
+def transform_m1b_features(frame: pd.DataFrame, scaler: M1BScaler) -> pd.DataFrame:
+    """Create the fixed 22-column M1-B vector using frozen train-only references."""
+    out = _build_unscaled_m1b_features(
+        frame, scaler.log_rv63_medians,
+        {iid: bool(np.isfinite(value)) for iid, value in scaler.log_rv63_medians.items()},
+    )
+    scaled = pd.DataFrame(index=frame.index)
+    for name in FEATURE_COLUMNS:
+        if scaler.valid.get(name, False):
+            scaled[name] = (
+                out[name].to_numpy(dtype=float) - scaler.feature_medians[name]
+            ) / scaler.feature_iqrs[name]
+        else:
+            scaled[name] = np.nan
+    values = scaled.to_numpy(dtype=float)
+    scaled["complete_model_input"] = np.isfinite(values).all(axis=1)
+    return scaled
