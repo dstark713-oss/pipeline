@@ -511,8 +511,7 @@ def main() -> int:
     finally:
         conn.close()
 
-    print("
-DOWNLOAD SUMMARY")
+    print("\nDOWNLOAD SUMMARY")
     print("-" * 72)
     for row in results:
         print(f"{row['instrument_id']:16} {row['status']:8} "
