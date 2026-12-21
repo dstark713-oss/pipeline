@@ -118,8 +118,19 @@ def run_eda_states_walk_forward(
         oos_memberships = transform_memberships(oos_raw, transform)
         train_dates = train_memberships["decision_date"].astype(str)
         oos_dates = oos_memberships["decision_date"].astype(str)
-        train_memberships = train_memberships.merge(target_frame, on="decision_date", how="left", validate="one_to_one")
-        oos_memberships = oos_memberships.merge(target_frame, on="decision_date", how="left", validate="one_to_one")
+        # Descriptor membership construction no longer needs the raw fold slices.
+        del train_raw, oos_raw
+        # The target panel shares the exact canonical grid. Attach columns by
+        # positional fold indices instead of a wide merge that duplicates the
+        # already-wide membership frame at peak memory.
+        train_targets = target_frame.iloc[fold.train_indices]
+        oos_targets = target_frame.iloc[fold.test_indices]
+        for column in target_frame.columns:
+            if column == "decision_date":
+                continue
+            train_memberships[column] = train_targets[column].to_numpy()
+            oos_memberships[column] = oos_targets[column].to_numpy()
+        del train_targets, oos_targets
         for iid in TARGET_IDS:
             anchor_values = np.asarray(source_anchors[iid], dtype=object)
             if len(anchor_values) != len(raw):
@@ -148,7 +159,7 @@ def run_eda_states_walk_forward(
             train_profile_parts.append(build_eda_train_profiles(train_k))
             oos_parts.append(oos_k)
             del train_k, oos_k
-        del train_memberships, oos_memberships, train_raw, oos_raw, transform
+        del train_memberships, oos_memberships, transform
         transform_metadata.append({
             "fold_id": fold.fold_id, "train_cutoff": fold.train_cutoff,
             "test_start": fold.test_start, "test_end": fold.test_end,
