@@ -1,7 +1,7 @@
 # H6 — Shared Market State: техническая и исследовательская спецификация
 
 **Дата:** 2026-12-21  
-**Статус:** СПЕЦИФИКАЦИЯ СОГЛАСОВАНА / M0 ЗАКРЫТ / M1 ЗАКРЫТ (M1-A KILLED, M1-B KILLED) / M2 DESIGN PROPOSAL НА СОГЛАСОВАНИИ  
+**Статус:** СПЕЦИФИКАЦИЯ H6 СОГЛАСОВАНА / M0 ЗАКРЫТ / M1 ЗАКРЫТ (M1-A KILLED, M1-B KILLED) / EDA-STATES DESIGN PROPOSAL НА СОГЛАСОВАНИИ / M2 REDESIGN BLOCKED  
 **Основание:** согласованный план в `h6_shared_market_state_design_chatgpt.md`  
 **Область:** общие состояния рынка и индивидуальные условные профили реакции десяти инструментов.
 
@@ -600,3 +600,22 @@ A bounded read-only implementation audit reviewed target timing and continuity h
 Audit limitation: the machine-readable OOS and confirmatory CSV artifacts were not present in the repository tree. The audit was static and did not independently recalculate the 80 p-values, rerun tests, or execute real-data WF/OOS. No new test PASS or numerical reproduction is claimed. Full audit and result summary: `reports/h6_shared_market_state_m1_final_audit.md`.
 
 M1 is closed. No M1 code change, feature substitution, threshold adjustment or rerun is authorized by the audit. M2 remains the next registered stage. Its separate design proposal is submitted for owner approval; no M2 implementation or real-data/OOS run is authorized yet.
+
+
+## 20. Owner decision — EDA-States first, then two HMM representations (2026-12-22)
+
+The owner approved the revised research direction before M2 implementation:
+
+- EDA-States is designed, built and synthetically validated first as an interpretable baseline derived only from the completed Stage 4 EDA evidence.
+- EDA-States creates local condition labels for the eight H6 market blocks. The baseline must preserve the paired-member divergence already required for US Equities and Crypto.
+- After EDA-States passes its design, implementation and synthetic-test gates, two HMM representations are evaluated: HMM-A on the M0-derived PCA space and HMM-B on the continuous EDA-derived descriptor space.
+- PCA is not tested as a standalone representation. No separate PCA significance, reconstruction or explained-variance hypothesis family is added.
+- Both HMM branches must demonstrate incremental statistical information conditional on the EDA-States baseline. HMM is not promoted merely because it produces persistent or visually interpretable states.
+- The previous PCA-only M2 proposal is superseded as an implementation plan and retained only as historical design context.
+- No HMM implementation or real-data/OOS run is authorized before EDA-States is approved, implemented, synthetically tested and owner-reported PASS.
+
+The detailed EDA-States design proposal is in designs/h6_eda_states_design_proposal.md. Its descriptor dictionary, label construction, hard-label support adaptation and prospective hypothesis accounting remain proposals requiring owner approval; this section records only the approved direction.
+
+The completed historical M1 family remains unchanged: 80 M1 hypotheses were evaluated with zero Holm rejections, and both M1 branches remain KILLED. The proposed prospective family contains 140 hypotheses: EDA-States 40, HMM-A 40, HMM-B 40 and M3 20. This is a new prospective family, not a retroactive rewrite of the historical 140-family report. No program-wide FWER claim across historical and prospective families is made without a separate alpha-allocation decision.
+
+Owner governance note: the owner explicitly disclosed a personal preference for preserving HMM and asked that the research process guard against favoritism. This is recorded as a potential confirmation-bias risk, not as evidence for HMM, a reason to relax any gate, or an instruction to promote it. The model must earn survival under the same pre-registered statistical and stability criteria as every other branch.
