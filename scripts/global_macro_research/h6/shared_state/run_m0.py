@@ -84,8 +84,8 @@ def run(
         "",
         "## Coordinate coverage by instrument",
         "",
-        "| Instrument | Fresh / calendar-closed | Freshness unverified | No prior observation | H5 available | H20 available |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Instrument | Fresh / closed | Unverified | No prior | H5 OK | H5 short history | H5 continuity gap | H5 other | H20 OK | H20 short history | H20 continuity gap | H20 other |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     from .data import TARGET_IDS, MACRO_IDS
     for iid in TARGET_IDS + MACRO_IDS:
@@ -93,11 +93,21 @@ def run(
         fresh_count = int(freshness.get("FRESH", 0) + freshness.get("CALENDAR_CLOSED", 0))
         unverified_count = int(freshness.get("FRESHNESS_UNVERIFIED", 0))
         no_prior_count = int(freshness.get("NO_PRIOR_USABLE_OBSERVATION", 0))
-        h5_count = int(raw[f"{iid}__h5"].notna().sum())
-        h20_count = int(raw[f"{iid}__h20"].notna().sum())
+        def status_count(window: int, status: str) -> int:
+            return int((raw[f"{iid}__h{window}__status"] == status).sum())
+
+        h5_ok = status_count(5, "OK")
+        h5_short = status_count(5, "INSUFFICIENT_HISTORY")
+        h5_gap = status_count(5, "CONTINUITY_BREAK")
+        h5_other = len(raw) - h5_ok - h5_short - h5_gap
+        h20_ok = status_count(20, "OK")
+        h20_short = status_count(20, "INSUFFICIENT_HISTORY")
+        h20_gap = status_count(20, "CONTINUITY_BREAK")
+        h20_other = len(raw) - h20_ok - h20_short - h20_gap
         report.append(
             f"| {iid} | {fresh_count:,} | {unverified_count:,} | "
-            f"{no_prior_count:,} | {h5_count:,} | {h20_count:,} |"
+            f"{no_prior_count:,} | {h5_ok:,} | {h5_short:,} | {h5_gap:,} | "
+            f"{h5_other:,} | {h20_ok:,} | {h20_short:,} | {h20_gap:,} | {h20_other:,} |"
         )
     report += [
         "",
