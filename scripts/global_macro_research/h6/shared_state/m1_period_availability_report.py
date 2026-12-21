@@ -128,8 +128,8 @@ def build_report(frame: pd.DataFrame, source_path: Path) -> str:
         "",
         "## 1. Period × branch summary",
         "",
-        "| Period | Branch | Eligible model dates | Median profile candidates | Min | Max | Zero cells | Cells below 60 |",
-        "|---|---|---:|---:|---:|---:|---:|---:|",
+        "| Period | Branch | Decision dates | Eligible model dates | Eligible share | Median profile candidates | Min | Max | Zero cells | Cells below 60 |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
 
     for period in PERIOD_ORDER:
@@ -137,15 +137,17 @@ def build_report(frame: pd.DataFrame, source_path: Path) -> str:
             subset = frame[(frame.period == period) & (frame.branch == branch)]
             counts = subset["potential_profile_observations"].to_numpy(dtype=float)
             eligible = int(subset["eligible_model_input_dates"].iloc[0])
+            decision_dates = int(subset["decision_dates"].iloc[0])
+            eligible_share = _pct(eligible, decision_dates)
             lines.append(
-                f"| {period} | {branch} | {eligible:,} | {_fmt(float(np.median(counts)))} | "
-                f"{int(np.min(counts)):,} | {int(np.max(counts)):,} | "
+                f"| {period} | {branch} | {decision_dates:,} | {eligible:,} | {eligible_share} | "
+                f"{_fmt(float(np.median(counts)))} | {int(np.min(counts)):,} | {int(np.max(counts)):,} | "
                 f"{int(np.sum(counts == 0))} | {int(np.sum(counts < 60))} |"
             )
 
     lines += [
         "",
-        "Interpretation: the 60-observation column is a descriptive reference against the already-approved state-level ESS threshold, not a proposed period minimum. Raw candidate counts are not state-specific ESS.",
+        "Interpretation: eligible share is eligible model-input dates divided by all decision dates in that period. The 60-observation column is a descriptive reference against the already-approved state-level ESS threshold, not a proposed period minimum. Raw candidate counts are not state-specific ESS.",
         "",
         "## 2. Instrument × horizon bottlenecks",
         "",
