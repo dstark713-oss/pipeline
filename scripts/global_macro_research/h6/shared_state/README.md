@@ -317,7 +317,7 @@ The approved EDA-States implementation is in:
 Run the complete synthetic suite in one pass:
 
 ~~~powershell
-python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_eda_states_features scripts.global_macro_research.h6.shared_state.tests.test_eda_states_membership scripts.global_macro_research.h6.shared_state.tests.test_eda_states_inference scripts.global_macro_research.h6.shared_state.tests.test_eda_states_profiles scripts.global_macro_research.h6.shared_state.tests.test_eda_states_walk_forward -v
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_eda_states_common scripts.global_macro_research.h6.shared_state.tests.test_eda_states_features scripts.global_macro_research.h6.shared_state.tests.test_eda_states_membership scripts.global_macro_research.h6.shared_state.tests.test_eda_states_inference scripts.global_macro_research.h6.shared_state.tests.test_eda_states_profiles scripts.global_macro_research.h6.shared_state.tests.test_eda_states_walk_forward -v
 ~~~
 
 The synthetic suite does not load the real databases or execute real-data WF/OOS. The real-data command remains a separate stage and must not be run until synthetic validation is accepted and the owner separately authorizes it:
