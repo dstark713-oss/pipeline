@@ -201,7 +201,7 @@ Initial frozen candidate specification for design review:
 - Cross-sectional rank: rank all eligible instruments together; select top 3.
 - Direction: LONG-only implementation. The pure RS baseline intentionally has no absolute trend/return filter; if all assets are falling, it still identifies the relative leaders. This is a research baseline, not a claim that those leaders have positive expected returns.
 - Holding horizons: evaluate 1, 2, 3, 4 and 5 trading sessions as one pre-registered family. Do not pick the best horizon after looking at results without accounting for the full family.
-- Portfolio baseline: top 3 receive equal ex-ante risk contributions using lagged realized volatility; report equal-notional top-three as a diagnostic only, not as a second model to cherry-pick. Contract-level sizing, margin and executable lot rounding must be reflected in the implementation layer.
+- Portfolio baseline: top 3 receive inverse-lagged-volatility weights, approximately equalizing standalone volatility contribution; this is not full correlation-aware risk parity; report equal-notional top-three as a diagnostic only, not as a second model to cherry-pick. Contract-level sizing, margin and executable lot rounding must be reflected in the implementation layer.
 - Returns: use actual futures returns with correct expiry/roll treatment and realistic commissions, bid-ask, slippage and financing/margin assumptions where applicable. Spot proxy returns are not a substitute for futures PnL.
 
 ### Two evaluation layers and gates
