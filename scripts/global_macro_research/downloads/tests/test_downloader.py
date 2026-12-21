@@ -102,7 +102,7 @@ class GlobalMacroDownloaderTests(unittest.TestCase):
                 old = {
                     "candle_time": stamp, "candle_end": None,
                     "open": 100, "high": 110, "low": 90, "close": 105,
-                    "volume": 1, "turnover": 100, "source_payload": "{\"source\":\"bybit\"}",
+                     "volume": 1, "turnover": 100, "source_payload": "legacy",
                 }
                 new = {**old, "open": 101, "close": 106,
                        "source_payload": "{\"source\":\"yahoo\"}"}
@@ -133,7 +133,7 @@ class GlobalMacroDownloaderTests(unittest.TestCase):
                 fresh = {
                     "candle_time": today + " 00:00:00", "candle_end": None,
                     "open": 200, "high": 210, "low": 190, "close": 205,
-                    "volume": 2, "turnover": None, "source_payload": "{\\"source\\":\\"yahoo\\"}",
+                     "volume": 2, "turnover": None, "source_payload": "yahoo",
                 }
                 store_candles(conn, item, [old])
                 with patch("downloader.iter_yahoo_candles", return_value=iter([fresh])):
