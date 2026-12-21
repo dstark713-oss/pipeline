@@ -7,9 +7,9 @@ import pandas as pd
 
 from scripts.global_macro_research.h6.shared_state.availability import assess_freshness
 from scripts.global_macro_research.h6.shared_state.coordinates import (
-    BLOCKS, _window_change, fit_robust_scaler, transform_block_coordinates,
+    BLOCKS, _slope_coordinates, _window_change, fit_robust_scaler, transform_block_coordinates,
 )
-from scripts.global_macro_research.h6.shared_state.data import InstrumentSeries
+from scripts.global_macro_research.h6.shared_state.data import InstrumentSeries, PanelInputs
 
 
 class FreshnessTests(unittest.TestCase):
@@ -65,6 +65,33 @@ class WindowTests(unittest.TestCase):
         series = self._series("US10Y", [40.0, 40.1, 40.3], [0, 0, 0],
                               [np.nan, 1.0, 2.0])
         self.assertAlmostEqual(_window_change(series, 2, 2), 3.0)
+
+
+class SlopePitTests(unittest.TestCase):
+    def test_slope_uses_latest_common_date_at_or_before_pit_anchor(self):
+        dates = np.arange("2026-01-01", "2026-01-11", dtype="datetime64[D]")
+        source_times = np.asarray([f"t{i}" for i in range(len(dates))], dtype=object)
+        segments = np.zeros(len(dates), dtype=int)
+        ten_closes = np.asarray([40.0 + i * 0.1 for i in range(len(dates))])
+        five_closes = np.asarray([38.0 + i * 0.05 for i in range(len(dates))])
+        ten = InstrumentSeries("US10Y", dates, source_times, ten_closes, segments, np.r_[np.nan, np.diff(ten_closes) * 10])
+        five = InstrumentSeries("US5Y", dates, source_times, five_closes, segments, np.r_[np.nan, np.diff(five_closes) * 10])
+        anchor = "2026-01-04"
+        feature_rows = {
+            ("2026-01-05", "US10Y"): {"source_observation_date": anchor, "feature_close": ten_closes[3]},
+            ("2026-01-05", "US5Y"): {"source_observation_date": anchor, "feature_close": five_closes[3]},
+        }
+        inputs = PanelInputs(
+            processed_metadata={}, decision_metadata={},
+            decision_dates=np.asarray(["2026-01-05"], dtype="datetime64[D]"),
+            series={"US10Y": ten, "US5Y": five}, feature_rows=feature_rows,
+            calendar_states={},
+        )
+        level, h5, h20, status = _slope_coordinates(inputs, "2026-01-05")
+        self.assertEqual(status, "OK")
+        self.assertAlmostEqual(level, (ten_closes[3] - five_closes[3]) * 10.0)
+        self.assertTrue(np.isnan(h5))
+        self.assertTrue(np.isnan(h20))
 
 
 class ScalingTests(unittest.TestCase):
