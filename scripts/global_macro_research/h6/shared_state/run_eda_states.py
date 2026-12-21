@@ -21,7 +21,7 @@ def main() -> None:
     result = run_eda_states_walk_forward(
         inputs, output_dir=args.output_dir, report_path=args.report
     )
-    print(f"Folds: {result['metadata']}")
+    print(f"Folds: {result['oos_frame']['fold_id'].nunique()}")
     print(f"EDA tests: {len(result['inference_frame'])}")
     print(f"Report: {result['report']}")
 
