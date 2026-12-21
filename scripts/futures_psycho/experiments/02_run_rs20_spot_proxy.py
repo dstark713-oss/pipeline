@@ -164,6 +164,7 @@ def run(cfg):
     frame["observation_date"] = pd.to_datetime(frame["observation_date"], errors="coerce").dt.normalize()
     frame["close"] = pd.to_numeric(frame["close"], errors="coerce")
     frame["continuity_segment"] = pd.to_numeric(frame["continuity_segment"], errors="coerce")
+    frame = frame.dropna(subset=["observation_date", "close", "continuity_segment"])
     allowed = {x["ticker"] for x in universe["eligible_tickers"]}
     is_stock = frame["instrument_id"].astype(str).str.startswith(cfg["universe"]["stock_prefix"])
     stock_ticker = frame["instrument_id"].astype(str).str.removeprefix(cfg["universe"]["stock_prefix"])
