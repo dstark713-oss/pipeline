@@ -479,12 +479,11 @@ def write_coverage_report(conn: sqlite3.Connection, path: Path) -> None:
             "CNYRUB_TOM and IMOEX have volume intentionally stored as NULL.",
             "CNYRUBF and IMOEXF are separate volume-proxy series; their prices are not spliced into spot/index series.",
             "BZ=F, GC=F and HG=F are Yahoo vendor futures series; quarterly-contract seams require a later audit.",
-            "Current-session refresh logic is intentionally not implemented in this initial historical loader.",
+            "Current-session refresh is orchestrated by scripts/futures_psycho/dataset/refresh_working_dataset.py; provider availability of an unfinished daily candle is not guaranteed.",
         ],
     }
     report_path = path.parent / "coverage_report.json"
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "
-", encoding="utf-8")
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def main() -> int:
