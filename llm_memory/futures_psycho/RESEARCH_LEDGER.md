@@ -175,3 +175,14 @@ The proxy panel contains all observed adjusted MOEX stock securities and the ten
 The first implementation is `scripts/futures_psycho/dataset/01_build_spot_proxy_dataset.py`; local output is `data/futures_psycho/spot_proxy_panel.parquet`. It has been committed but not executed against the owner's local data. No quantitative result or signal exists.
 
 The RS test must use stricter slippage/cost assumptions than a low-friction spot study. Exact numerical costs are to be proposed and frozen before inspecting RS results. Report proxy gross/net outcomes and sensitivity, and never describe them as actual futures PnL or a verified futures signal.
+
+
+## Futures Psycho H-FP-001 — corrected RS20 spot-proxy result (2026-12-22)
+
+**Finding:** limited cross-sectional ranking evidence, no economically supported strategy. The corrected owner-run OOS test covers 57 eligible stock underlyings from 2018-01-17. Rank IC is positive and Holm-significant for H2-H5 (0.0133, 0.0176, 0.0193, 0.0199; adjusted p 0.0420, 0.0375, 0.0375, 0.0375); H1 is not significant (0.0062; p 0.1119). But the TOP3 portfolio's excess over the equal-weight universe has a negative one-sided 95% block-bootstrap lower bound at every horizon even at zero costs. Therefore the economic gate fails for H1-H5. At 20 bp round trip the excess is negative for H1-H3 and H5, and essentially zero for H4; confidence bounds remain negative. Higher costs deteriorate the outcome.
+
+Gross spot-proxy portfolio diagnostics H1-H5: Sharpe 0.483/0.539/0.393/0.445/0.375; Calmar 0.235/0.225/0.137/0.161/0.150; CAGR 10.22%/11.88%/7.39%/8.99%/6.84%; MDD -43.49%/-52.70%/-53.95%/-55.66%/-45.71%; volatility 28.50%/28.08%/27.95%/27.85%/27.18%. Gross metrics are not evidence of net tradability and remain proxy-only.
+
+**Interpretation:** RS20 may contain a weak relative-ranking association at H2-H5, but this does not establish an economically useful LONG-only strategy. Ranking significance and economic/portfolio utility are separate gates; the latter fails. Final decision: **NO TRADES; baseline closed.** No post-hoc tuning or replacement hypothesis is authorized by this result.
+
+**Scope warning:** spot-proxy only, not a FORTS futures backtest, not executable PnL and not a live signal. Futures basis, rolls, margin, multipliers and real execution are absent. Current ISS listing snapshot was used without historical point-in-time membership reconstruction.
