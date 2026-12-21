@@ -394,3 +394,31 @@ H6 не выпускает buy/sell, expected probability of positive return, vo
 Макро-контекст может использоваться только в описательных отчётах после получения posterior/state labels. Он не участвует в подборе признаков, выборе K, fit GMM, state alignment, support gates или inference.
 
 **Разрешение владельца:** M1 implementation разрешена. Разрешение включает инженерный код и synthetic unit tests. Локальные тесты и OOS запуск выполняет владелец; machine outputs не коммитятся. Реализация выполняется поэтапно.
+
+
+## 15. M1 fold-to-fold state alignment protocol (2026-12-21)
+
+Владелец утвердил инженерную конкретизацию temporal alignment из раздела 7. Сопоставление выполняется отдельно для M1-A и M1-B, отдельно для K=2 и K=3, только между соседними monthly expanding folds.
+
+**Общее правило:** оба набора центроидов переводятся в координатное пространство более позднего fold, масштабированное параметрами train этого более позднего fold. Центроиды из PCA/scaled-пространств разных fold напрямую не сравниваются.
+
+**M1-A:**
+1. Центроид GMM в retained PCA space восстанавливается в M0 coordinate space через inverse PCA. Неиспользованные PCA-компоненты при обратном преобразовании равны нулю в PCA score space, то есть восстановление идёт в пределах retained PCA-проекции.
+2. Из восстановленного вектора берутся базовые train-scaled M0 входы (instrument × window и macro coordinates). Fold-derived block/pair/cross-block coordinates повторно не инвертируются: они заново вычисляются из базовых входов.
+3. Базовые входы переводятся обратно в исходные значения через median/IQR предыдущего fold.
+4. К обоим наборам центроидов применяется scaling и построение производных M0 координат по scaler более позднего fold.
+
+**M1-B:**
+1. Центроид переводится из fold-scaled 22-feature space в unscaled feature space предыдущего fold.
+2. Для volatility-level координат восстанавливаются индивидуальные centered log-RV значения участников блока; разности old/new train-only instrument log-RV medians переносят их в reference frame более позднего fold. Для парных блоков среднее и signed divergence используются совместно для восстановления двух участников.
+3. К полученному 22-feature вектору применяется feature scaling более позднего fold.
+
+**Matching и diagnostics:**
+- Строится полная матрица RMS coordinate distances: Euclidean distance / sqrt(number of coordinates).
+- Однозначное соответствие находится глобальной минимизацией суммарной стоимости (Hungarian assignment), а не жадным nearest-neighbour matching.
+- Сохраняются previous-to-current mapping, полная cost matrix, matched distances, total cost, mean/RMS cost и размерность пространства.
+- Posterior agreement рассчитывается только на одном и том же явно переданном упорядоченном наборе decision dates после перестановки колонок posterior по найденному mapping. Сохраняются mean absolute probability difference и hard-state agreement.
+- Cost values между M1-A и M1-B не сравниваются: различаются координатные пространства и их смысл.
+- Этот alignment protocol является диагностикой воспроизводимости состояний; он не меняет primary estimand, local gates, Holm family или family-level SURVIVED/KILLED thresholds.
+
+Реализация primitives находится в `m1_alignment.py`; она не запускает real-data folds/OOS и пока не подключена к end-to-end runner.
