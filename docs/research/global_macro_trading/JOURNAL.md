@@ -2729,3 +2729,24 @@ The owner candidly disclosed that they are personally trying to preserve HMM as 
 Budget proposal: the historical M1 family remains immutable (80 M1 tests, zero Holm rejections). The redesigned prospective family is proposed at 140 hypotheses: EDA-States 40 + HMM-A 40 + HMM-B 40 + M3 20. No separate PCA tests. Overall program-wide FWER across the historical and prospective families remains an explicit multiplicity-policy question; do not claim a single 5% program-wide rate without an approved alpha-allocation rule.
 
 No EDA-States features or labels were calculated, no tests were run, and no HMM implementation or real-data/OOS execution was authorized.
+
+
+## 2026-12-22 — H6 EDA-States design approved; implementation architecture next
+
+Владелец утвердил конкретный дизайн EDA-States (Section 12 в `designs/h6_eda_states_design_proposal.md`).
+
+Зафиксировано:
+- 10 локальных memberships по инструментам, сгруппированных в 8 reporting blocks; S&P 500/Nasdaq 100 и BTC/ETH не усредняются.
+- Ровно два признака на инструмент: Q90 абсолютной доходности на 63 наблюдениях и средняя ACF абсолютной доходности по лагам 1–5 на 126 наблюдениях.
+- Формулы и окна заморожены. Не перебирать горизонты/окна и не подменять признаки по результатам.
+- Train-only ECDF, фиксированный равновесный композит.
+- Только K2 (низкое/высокое давление) и K3 (низкое/промежуточное/высокое давление).
+- Soft memberships — основной формат; hard argmax labels — только визуализация/отчёт.
+- EDA-States baseline: аддитивный вектор memberships всех 10 инструментов, ровно 40 joint hypotheses.
+- HMM-B получает те же 20 непрерывных EDA-признаков; обе HMM-ветки обязаны доказывать incremental information сверх EDA-States.
+
+Support aggregation: все source memberships остаются в дизайне. Target-cell support gate проходит, только если каждое membership state каждого из 10 source instruments достигает ESS ≥60 минимум в трёх из четырёх зарегистрированных исторических периодов. Если хотя бы одно обязательное source-state условие не проходит, target-cell support gate не проходит; признаки и состояния не удаляются.
+
+**Граница разрешения:** согласован дизайн, но не реализация. Кодирование, synthetic tests, real-data fit, WF и OOS пока не разрешены. Следующий шаг — архитектура кода на отдельное согласование.
+
+**Уточнение Selector:** готовый ML Selector в H6 не существует и не предполагается. Это будущий downstream-потребитель результатов. Нельзя описывать LogReg/EWMA как уже интегрированный Selector; интерфейсы и фактический статус этих моделей проверяются отдельно до проектирования интеграции.
