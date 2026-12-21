@@ -105,7 +105,7 @@ Column order is fixed by the canonical ten-instrument order, then membership cat
 
 ## 7. Profiles, support and stability
 
-Train profiles must use the existing target-end purge and source-anchor deduplication contract. For each fold, target instrument and H5/H20, retain the unconditional train reference and membership-weighted state means needed for OOS profile evaluation.
+Train profiles use the existing target-end purge and source-anchor deduplication contract. For each fold, target instrument and H5/H20, retain the unconditional train reference and the membership-weighted state mean plus soft-weight Kish ESS for every source instrument/state. For the target-cell 2024+ relative-MSE gate, fit the registered additive OLS design (intercept plus all source-membership coordinates) on purged train observations and evaluate it OOS against the unconditional train-mean forecast. This keeps the forecast terms identical to the confirmatory baseline; it does not introduce a separate model-selection family.
 
 OOS support:
 - For every source instrument, membership state and OOS historical period, calculate Kish ESS from the soft OOS weights on dates where the relevant target is realized and valid.
