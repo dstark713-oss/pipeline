@@ -80,3 +80,33 @@ The following sequence is recorded as proposed work, not as evidence of profitab
 
 The active count must distinguish registered candidate hypotheses from baseline transfer tasks. Current quantitative runs remain 0. No quantitative run is authorized by this entry.
 
+## Revised initial queue — 2026-12-21
+
+### H-FP-001 — Pure cross-asset RS top-three (first hypothesis)
+- **Status:** PROPOSED; design candidate specified, no run authorized or performed.
+- **Universe:** one combined, point-in-time pool of all eligible FORTS underlyings with verified actual futures contracts and sufficient usable futures history. Asset classes compete directly; no separate stock/index/commodity/crypto ranking pools.
+- **Single-stock coverage:** build and maintain a verified FORTS single-stock contract master. Stock dataset membership alone is not sufficient evidence of a tradable futures contract.
+- **Score:** trailing 20-trading-session total return of a roll-adjusted futures series, known at the evening decision timestamp.
+- **Selection:** top 3 across the combined universe, LONG-only; no absolute-momentum or market-regime gate in the pure RS specification.
+- **Horizons:** H1–H5, pre-registered as one test family. Holm FWER 5% across the five horizons. The primary lookback is fixed at 20 sessions; other lookbacks/filters/universe variants are exploratory and must be registered.
+- **Layer A statistical gate:** primary Spearman Rank IC of cross-sectional RS rank versus forward net futures return; key economic confirmation is top-three excess return versus equal-weight full-universe return, net of costs. Walk-forward/OOS inference must account for overlapping horizons and serial dependence. Freeze the inference method and practical minimum effect before results.
+- **Layer B portfolio gate:** primary net Sharpe and net Calmar; supporting CAGR, MDD, volatility, turnover, tail loss, concentration and margin utilization. Top-three weights use equal ex-ante risk contributions from lagged volatility for the primary portfolio implementation; equal-notional top-three is diagnostic only. Account for correlated and nested exposures.
+- **Interpretation:** RS ranks relative winners only. It does not answer whether the absolute market return is positive or whether a LONG should be opened. Pure RS may rank the least-bad assets during a broad decline; this is intentional and must be visible in the results.
+- **Baseline comparison:** report full-universe equal-weight return and a random-top-three null/reference. These are comparison references, not competing fitted models.
+- **Decision:** require both statistical and portfolio layers to be acceptable. No post-hoc selection of the best horizon or variant.
+
+### H-FP-002 — Two-stage asset basket then stock selection
+- **Status:** FUTURE / PROPOSED separately; not part of H-FP-001.
+- First rank eligible asset-class/index instruments (e.g. IMOEX versus RGBI and other eligible macro instruments); only if the equity basket ranks sufficiently strongly, rank eligible single stocks and choose top names.
+- This is a separate architecture and test family, to be compared with the unified all-ticker H-FP-001 only after the pure RS baseline has been evaluated.
+
+### H-FP-003 — Absolute LONG eligibility layer
+- **Status:** FUTURE / NOT SPECIFIED.
+- A separate layer may decide whether relative leaders have sufficient absolute expected return/trend conditions to justify a LONG. It must not be mixed into or used to redefine the H-FP-001 RS score.
+
+### H-FP-004 — Dual Momentum
+- **Status:** FUTURE / PROPOSED.
+- Candidate combines relative momentum ranking with an absolute-momentum gate. It is not the first baseline and cannot be tested as a replacement for H-FP-001 before the RS specification is evaluated.
+
+Active queue counts: H-FP-001 proposed first hypothesis; H-FP-002/003/004 future proposals. Quantitative runs remain 0. No run is authorized by this ledger entry.
+
