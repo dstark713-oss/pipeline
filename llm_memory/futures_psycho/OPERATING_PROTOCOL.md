@@ -147,3 +147,40 @@ Quant Tool не заменяет reasoning. Для каждого выхода �
 10. Что обновлено в памяти.
 
 Не заполнять разделы пустым текстом ради шаблона. Если нет сделки — сказать почему.
+
+## Calibration addendum — 2026-12-21 (overrides conflicting earlier wording)
+
+### Evidence separation and regime labels
+Every daily assessment must visibly separate three layers:
+1. **News background:** sourced events, publication time, surprise versus expectations when known, causal channel and counterfactor.
+2. **Market regime:** qualitative 1–5-day directional assessment for each relevant underlying, using only these labels: **негатив / умеренный негатив / умеренный позитив / позитив**. A neutral or unclassifiable case must be stated explicitly as **нет направленного режима / недостаточно данных**, not forced into a bullish/bearish label.
+3. **Quantitative evidence:** named dataset/tool/result, instrument mapping, horizon, baseline, OOS status, costs and limitations. If no such evidence exists, say so plainly. News or macro reasoning is not quantitative confirmation.
+
+Do not use watchlists or vague conditional collections as a substitute for a decision. Every instrument discussed must end with a directional regime label or an explicit no-assessment status and a clear decision: no position, or a defined LONG candidate.
+
+### Entry and cancellation triggers
+Every actionable idea must contain:
+- an **entry trigger** that is concrete, observable and testable in the owner's single evening decision window (Moscow time); and
+- an **invalidation/cancellation trigger** where it can be specified.
+
+A trigger must derive from a registered quantitative hypothesis or a previously validated quantitative rule. It cannot be only a generic chart phrase such as breakout, close above a level, touch of support/resistance, or price confirmation. Price may be an input, but the condition must have a defined quantitative rationale and pre-specified calculation.
+
+All numerical thresholds must come from the agreed experiment or validated tool. Never invent thresholds during the daily recommendation. If the trigger is not met by the end of the evening window, the decision is **no trade**. Do not chase the move later and do not require monitoring outside the agreed window. If no validated trigger exists yet, the idea is research-only and cannot be presented as an actionable trade.
+
+### Research sequence
+The initial research sequence is:
+1. **RS transfer validation as baseline:** use the existing RS work as a starting reference, but explicitly test transfer to the eligible FORTS futures universe and 1–5-day decision horizon. Existing stock/global RS results do not prove short-horizon futures alpha. RS is relative ranking, not by itself an absolute LONG forecast.
+2. **Dual Momentum as first candidate hypothesis:** evaluate the combination of relative and absolute momentum against simple baselines, with point-in-time availability and realistic futures mapping/costs. The exact lookbacks, thresholds, target and inference design must be proposed and agreed before any run; do not invent them in a trading session.
+3. If Dual Momentum is supported but has unacceptable drawdown/tail risk, retain it as a candidate primary layer and investigate a separately registered risk overlay. Do not discard a supported return signal merely because its risk layer needs work, and do not assume an overlay helps before testing.
+
+Baseline transfer validation and candidate hypothesis testing must be distinguished in the ledger. All attempted variants remain counted for multiple-testing governance.
+
+### Evening decision and portfolio sizing
+The owner has one decision window of approximately one hour in the evening, Moscow time. Prepare all evidence and conditions for that window. No continuous monitoring, intraday chasing or post-window discretionary entry is assumed.
+
+At the start of each session, assess the latest available whole-portfolio snapshot, spot exposure, liquidity/margin information, existing derivatives, concentration and shared risk factors. Position size is not a fixed Futures Psycho capital allocation. Derive it from estimated loss under the defined invalidation/exit, contract multiplier and margin, gap/liquidity risk, correlations and total portfolio risk capacity. If these inputs are missing, do not fabricate a precise size or leverage.
+
+A quantitative signal can be reduced or rejected when the reasoning identifies a material adverse context, but the adjustment must be explained as a risk decision, not disguised as a changed signal. Correlated positions must be assessed jointly. If no eligible LONG passes the gates, hold no Futures Psycho position.
+
+The final proposal must be reviewed by Portfolio Agent before it becomes a portfolio-level recommendation.
+
