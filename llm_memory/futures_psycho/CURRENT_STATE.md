@@ -166,3 +166,16 @@ Next sequence: owner pulls main and builds the Parquet locally; after the actual
 - Before any statistical run, freeze the current MOEX ISS FORTS stock-underlying list intersected with observed stock tickers in the local Parquet. Collapse multiple contract series to one underlying ticker. Owner explicitly allows current listing membership without historical point-in-time reconstruction.
 - Runner: scripts/futures_psycho/experiments/02_run_rs20_spot_proxy.py. First --prepare-universe, inspect/push data/futures_psycho/rs20_stock_universe_frozen.json, then --run.
 - No experiment has been run by the assistant. The result remains spot-proxy research, not futures PnL or a live signal.
+
+
+## H-FP-001 baseline review and runner corrections (2026-12-22)
+
+Owner-run H-FP-001 results were fetched and reviewed. Initial interpretation: H2-H5 Rank IC passed Holm FWER 5%; economic TOP3-vs-equal-weight excess passed only at gross H1/H2, and all horizons lost the excess edge under the minimum 20 bps round-trip stress. No trading signal is approved. The initial result is retained as the original uncorrected baseline snapshot.
+
+Post-review runner corrections committed:
+- Random TOP3 receives the same cost as selected TOP3; TOP3-minus-random excess is invariant to common costs. Removed the erroneous cost subtraction from this relative comparison.
+- Replaced row-stride sampling with greedy cross-sectional forward-window purging: next cohort entry cannot occur before the latest forward endpoint of the preceding selected cohort.
+- Annualization uses observed mean spacing between selected cohort starts in panel sessions.
+- Renamed bootstrap 5th/95th percentile fields as one-sided 95% lower/upper confidence limits; they are not a two-sided 95% interval.
+
+Corrected runner is committed, but no corrected quantitative run has been executed by the assistant. Await owner local rerun and pushed outputs. Until then, baseline interpretation remains provisional and H-FP-001 is not eligible for a trading signal.
