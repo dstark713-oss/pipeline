@@ -116,3 +116,7 @@ Owner's trading decision window begins when the owner sends "Го" and lasts one
 
 Portfolio snapshot dated 2026-12-16 is explicitly confirmed by the owner as still current on 2026-12-21, with no changes: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92%. No newer portfolio changes were reported. This confirmation does not establish that margin/liquidity data are available.
 
+## Universe inventory source identified — 2026-12-21
+
+MOEX's current public page reports 71 futures on Russian issuers' shares. The authoritative machine-readable source for the live contract list is MOEX ISS `/iss/engines/futures/markets/forts/securities`; the legacy FORTS_LIST.TXT feed was discontinued. The 71 headline count is not yet our eligible universe. Next task is to cross-match actual ISS single-stock futures against the user's Russian-stock datasets, then verify futures-history coverage, liquidity and contract/roll metadata. Foreign-stock perpetual contracts are excluded unless the relevant underlying data are present and explicitly included.
+
