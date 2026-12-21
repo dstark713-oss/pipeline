@@ -219,11 +219,13 @@ def run(cfg):
             selected = valid.head(top_n)
             pf_rows.append({
                 "date": date,
-                "top_gross": float(np.expm1(selected[f"fwd_{h}"].mean())),
-                "benchmark_gross": float(np.expm1(valid[f"fwd_{h}"].mean())),
+                "top_gross": float(np.expm1(selected[f"fwd_{h}"]).mean()),
+                "benchmark_gross": float(np.expm1(valid[f"fwd_{h}"]).mean()),
                 "random_top3_gross": float(np.mean([
-                    np.expm1(valid[f"fwd_{h}"].sample(n=min(top_n, len(valid)), replace=False,
-                                                       random_state=int(rng.integers(0, 2**31 - 1))).mean())
+                    np.expm1(valid[f"fwd_{h}"].sample(
+                        n=min(top_n, len(valid)), replace=False,
+                        random_state=int(rng.integers(0, 2**31 - 1))
+                    )).mean()
                     for _ in range(250)
                 ]))
             })
