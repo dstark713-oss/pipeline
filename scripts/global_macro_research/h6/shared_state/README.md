@@ -85,7 +85,7 @@ M1 engineering modules currently available:
 - The alignment distance is RMS coordinate distance (Euclidean distance divided by the square root of the coordinate dimension). Matching is performed separately within each registered branch and K; cross-branch costs are not comparable.
 - `tests/test_m1_features.py`, `tests/test_m1_models.py` and `tests/test_m1_alignment.py`: synthetic checks for feature construction, train-only transformations, fold chronology, PCA selection/fallback, GMM posterior behavior, centroid mapping and date-safe posterior agreement.
 
-Run both M1 synthetic suites:
+Run the M1 synthetic suites:
 
 ```powershell
 python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m1_features scripts.global_macro_research.h6.shared_state.tests.test_m1_models scripts.global_macro_research.h6.shared_state.tests.test_m1_alignment -v
