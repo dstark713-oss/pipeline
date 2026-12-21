@@ -161,6 +161,18 @@ def random_top_n_mean(values, top_n, draws, rng):
     return float(values[selected].mean(axis=1).mean())
 
 
+def select_non_overlapping_cohorts(portfolio):
+    """Purge overlapping forward windows at the portfolio cross-section level."""
+    if portfolio.empty:
+        return portfolio.copy()
+    chosen, next_entry = [], None
+    for row in portfolio.sort_values("date").to_dict("records"):
+        if next_entry is None or row["date"] >= next_entry:
+            chosen.append(row)
+            next_entry = row["max_fwd_end_date"]
+    return pd.DataFrame(chosen)
+
+
 def metrics(r, periods_per_year):
     r = np.asarray(r, dtype=float)
     r = r[np.isfinite(r)]
@@ -203,7 +215,9 @@ def run(cfg):
         g.loc[g["continuity_segment"].ne(g["continuity_segment"].shift(lb)), "score"] = np.nan
         for h in cfg["signal"]["horizons"]:
             g[f"fwd_{h}"] = np.log(g["close"].shift(-h) / g["close"])
-            g.loc[g["continuity_segment"].ne(g["continuity_segment"].shift(-h)), f"fwd_{h}"] = np.nan
+            g[f"fwd_end_{h}"] = g["observation_date"].shift(-h)
+            continuity_ok = g["continuity_segment"].eq(g["continuity_segment"].shift(-h))
+            g.loc[~continuity_ok, [f"fwd_{h}", f"fwd_end_{h}"]] = np.nan
         pieces.append(g)
     frame = pd.concat(pieces, ignore_index=True)
     dates = np.array(sorted(frame["observation_date"].dropna().unique()))
@@ -228,6 +242,7 @@ def run(cfg):
             selected = valid.head(top_n)
             pf_rows.append({
                 "date": date,
+                "max_fwd_end_date": valid[f"fwd_end_{h}"].max(),
                 "top_gross": float(np.expm1(selected[f"fwd_{h}"]).mean()),
                 "benchmark_gross": float(np.expm1(valid[f"fwd_{h}"]).mean()),
                 "random_top3_gross": random_top_n_mean(
@@ -242,7 +257,7 @@ def run(cfg):
     output_rows = []
     for h, p_adj in zip(horizons, padj):
         item = cached[h]
-        pf = item["portfolio"].iloc[::h].copy()
+        pf = select_non_overlapping_cohorts(item["portfolio"])
         if pf.empty:
             continue
         cost_pairs = [(0, 0)] + [(c, s) for c in cfg["costs"]["commission_bps_per_side"] for s in cfg["costs"]["slippage_bps_per_side"]]
@@ -253,7 +268,12 @@ def run(cfg):
         gross_random_excess = top_gross - random_top3
         ex_mean_gross, ex_lo_gross, ex_hi_gross, _ = bootstrap_mean(gross_excess, block, reps, rng)
         rnd_mean_gross, rnd_lo_gross, rnd_hi_gross, _ = bootstrap_mean(gross_random_excess, block, reps, rng)
-        bm = metrics(bench, cfg["evaluation"]["annualization"] / h)
+        session_dates = sorted(frame["observation_date"].dropna().unique())
+        session_pos = {pd.Timestamp(d): i for i, d in enumerate(session_dates)}
+        selected_positions = [session_pos[pd.Timestamp(d)] for d in pf["date"] if pd.Timestamp(d) in session_pos]
+        mean_spacing = float(np.mean(np.diff(selected_positions))) if len(selected_positions) > 1 else float(h)
+        periods_per_year = cfg["evaluation"]["annualization"] / max(mean_spacing, 1.0)
+        bm = metrics(bench, periods_per_year)
         for comm, slip in cost_pairs:
                 cost = 2 * (comm + slip) / 10000
                 top = top_gross - cost
@@ -262,10 +282,12 @@ def run(cfg):
                 ex_mean = None if ex_mean_gross is None else ex_mean_gross - cost
                 ex_lo = None if ex_lo_gross is None else ex_lo_gross - cost
                 ex_hi = None if ex_hi_gross is None else ex_hi_gross - cost
-                random_excess_mean = None if rnd_mean_gross is None else rnd_mean_gross - cost
-                random_excess_lo = None if rnd_lo_gross is None else rnd_lo_gross - cost
-                random_excess_hi = None if rnd_hi_gross is None else rnd_hi_gross - cost
-                tm = metrics(top, cfg["evaluation"]["annualization"] / h)
+                # Both TOP3 and random TOP3 pay identical trading costs.
+                # Their relative excess is therefore invariant to the common cost.
+                random_excess_mean = rnd_mean_gross
+                random_excess_lo = rnd_lo_gross
+                random_excess_hi = rnd_hi_gross
+                tm = metrics(top, periods_per_year)
                 output_rows.append({
                     "horizon": h, "commission_bps_per_side": comm,
                     "scenario": "gross_reference" if comm == 0 and slip == 0 else "net_cost_stress",
@@ -273,11 +295,16 @@ def run(cfg):
                     "rank_ic_mean": item["ic_mean"], "rank_ic_p_raw": item["p_raw"],
                     "rank_ic_p_holm": p_adj,
                     "rank_ic_pass": bool(item["ic_mean"] is not None and item["ic_mean"] > 0 and p_adj < cfg["evaluation"]["alpha"]),
-                    "excess_mean": ex_mean, "excess_ci95_low": ex_lo, "excess_ci95_high": ex_hi,
+                    "excess_mean": ex_mean,
+                    "excess_lower_95_one_sided": ex_lo,
+                    "excess_upper_95_one_sided": ex_hi,
                     "excess_pass": bool(ex_lo is not None and ex_lo > 0),
                     "random_top3_excess_mean": random_excess_mean,
-                    "random_top3_excess_ci95_low": random_excess_lo,
-                    "random_top3_excess_ci95_high": random_excess_hi,
+                    "random_top3_excess_lower_95_one_sided": random_excess_lo,
+                    "random_top3_excess_upper_95_one_sided": random_excess_hi,
+                    "portfolio_cohort_count": len(pf),
+                    "mean_cohort_spacing_sessions": mean_spacing,
+                    "annualization_periods_per_year": periods_per_year,
                     "top3_sharpe": tm["sharpe"], "top3_calmar": tm["calmar"],
                     "top3_cagr": tm["cagr"], "top3_mdd": tm["mdd"], "top3_volatility": tm["volatility"],
                     "benchmark_sharpe": bm["sharpe"], "benchmark_calmar": bm["calmar"],
@@ -295,7 +322,7 @@ def run(cfg):
             "Spot proxy returns omit futures basis, roll, margin, multipliers and execution.",
             "Commission/slippage are deterministic stress assumptions, not measured fills.",
             "H is measured in each instrument's own observed rows, not certified common FORTS sessions.",
-            "Portfolio metrics use non-overlapping H-observation cohorts."
+            "Portfolio metrics use greedily purged cohorts: the next portfolio entry is no earlier than the latest forward endpoint in the prior cross-section; annualization uses observed mean spacing between selected cohort starts."
         ]
     }
     out_json, out_csv, report = (ROOT / cfg["outputs"][k] for k in ("json", "csv", "report"))
@@ -310,12 +337,12 @@ def run(cfg):
         f"- Eligible stock underlyings: {result['eligible_stock_ticker_count']}",
         f"- Tickers: {', '.join(result['eligible_stock_tickers'])}", "",
         "> Spot-proxy research only. Not a futures backtest, executable PnL, or live signal.", "",
-        "| H | Comm/side bp | Slip/side bp | RT bp | Rank IC | Holm p | Excess vs EW | EW 95% LB | Excess vs random TOP3 | Sharpe | Calmar | CAGR | MDD | Vol |",
+        "| H | Comm/side bp | Slip/side bp | RT bp | Rank IC | Holm p | Excess vs EW | EW one-sided 95% LB | Excess vs random TOP3 | Sharpe | Calmar | CAGR | MDD | Vol |",
         "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
     ]
     for r in output_rows:
         f = lambda x: "NA" if x is None else f"{x:.4f}"
-        lines.append(f"| {r['horizon']} | {r['commission_bps_per_side']} | {r['slippage_bps_per_side']} | {r['round_trip_cost_bps']} | {f(r['rank_ic_mean'])} | {f(r['rank_ic_p_holm'])} | {f(r['excess_mean'])} | {f(r['excess_ci95_low'])} | {f(r['random_top3_excess_mean'])} | {f(r['top3_sharpe'])} | {f(r['top3_calmar'])} | {f(r['top3_cagr'])} | {f(r['top3_mdd'])} | {f(r['top3_volatility'])} |")
+        lines.append(f"| {r['horizon']} | {r['commission_bps_per_side']} | {r['slippage_bps_per_side']} | {r['round_trip_cost_bps']} | {f(r['rank_ic_mean'])} | {f(r['rank_ic_p_holm'])} | {f(r['excess_mean'])} | {f(r['excess_lower_95_one_sided'])} | {f(r['random_top3_excess_mean'])} | {f(r['top3_sharpe'])} | {f(r['top3_calmar'])} | {f(r['top3_cagr'])} | {f(r['top3_mdd'])} | {f(r['top3_volatility'])} |")
     lines += ["", "## Limitations", *[f"- {x}" for x in result["limitations"]], ""]
     report.write_text("\n".join(lines), encoding="utf-8")
     print("JSON:", out_json)
