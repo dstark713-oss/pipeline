@@ -145,3 +145,14 @@ Run sequence: --prepare-universe first, inspect and push the frozen JSON; then -
 - **Review defects:** random TOP3 relative excess had common costs incorrectly subtracted; portfolio metrics used row-stride sampling that did not guarantee non-overlapping forward windows across missing/heterogeneous instrument calendars; 5th/95th bootstrap quantiles were labelled as 95% CI despite representing a central 90% interval / one-sided 95% bounds.
 - **Corrections committed:** equal cost treatment for TOP3 and random TOP3; greedy cross-sectional forward-window purging and spacing-based annualization; explicit one-sided 95% bootstrap field names.
 - **Status:** OWNER_RUN / REVIEWED provisionally for the original baseline; corrected rerun pending. Not SUPPORTED for trading.
+
+
+## H-FP-001 corrected owner-run result and decision (2026-12-22)
+
+- **Status:** COMPLETED BASELINE / NO TRADES. Not admitted to any signal.
+- **Data scope:** spot-proxy only; OOS from 2018-01-17; 57 frozen eligible stock underlyings.
+- **Statistical result:** Rank IC passed Holm FWER 5% for H2-H5 (IC 0.0133-0.0199; adjusted p 0.0420-0.0375). H1 failed (IC 0.0062; adjusted p 0.1119).
+- **Economic result:** TOP3 excess over full-universe EW had a negative one-sided 95% bootstrap lower bound at every horizon, including gross/no-cost reference. Therefore no horizon passes the economic confirmation gate. At 20 bp round-trip, H1-H3/H5 excess is negative and H4 is effectively flat; all lower bounds remain negative. Higher costs worsen results.
+- **Portfolio diagnostics:** gross Sharpe H1-H5 = 0.483/0.539/0.393/0.445/0.375; gross Calmar = 0.235/0.225/0.137/0.161/0.150; gross CAGR = 10.22%/11.88%/7.39%/8.99%/6.84%; gross MDD = -43.49%/-52.70%/-53.95%/-55.66%/-45.71%; gross volatility = 28.50%/28.08%/27.95%/27.85%/27.18%. These are spot-proxy diagnostics only.
+- **Methodology:** corrected runner uses cross-sectional greedy forward-window purging, spacing-based annualization, one-sided 95% bootstrap labels and equal cost treatment for TOP3/random TOP3. Corrected owner-run artifacts are in data/futures_psycho/rs20_spot_proxy_results.json, data/futures_psycho/rs20_spot_proxy_cost_grid.csv and docs/futures_psycho/RS20_SPOT_PROXY_REPORT.md.
+- **Decision:** NO TRADES. Do not optimize or rescue H-FP-001 post hoc. Do not replace it with another hypothesis during the same session. Any future idea is a separately registered hypothesis with a frozen specification. H-FP-001 is not a real futures backtest and cannot be described as futures PnL or a live signal.
