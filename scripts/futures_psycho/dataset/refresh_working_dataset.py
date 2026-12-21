@@ -38,18 +38,23 @@ def earliest_stored_date(path: Path) -> date | None:
     uri = path.resolve().as_uri() + "?mode=ro"
     try:
         with sqlite3.connect(uri, uri=True) as conn:
+            instrument_count = conn.execute(
+                "SELECT COUNT(*) FROM instruments"
+            ).fetchone()[0]
             row = conn.execute("""
-            SELECT MIN(last_date)
-            FROM (
-                SELECT instrument_id, MAX(substr(candle_time, 1, 10)) AS last_date
-                FROM candles
-                WHERE timeframe='1d'
-                GROUP BY instrument_id
-            )
+                SELECT COUNT(*), MIN(last_date)
+                FROM (
+                    SELECT instrument_id, MAX(substr(candle_time, 1, 10)) AS last_date
+                    FROM candles
+                    WHERE timeframe='1d'
+                    GROUP BY instrument_id
+                )
             """).fetchone()
     except sqlite3.OperationalError:
         return None
-    return date.fromisoformat(row[0]) if row and row[0] else None
+    if not row or row[0] < instrument_count:
+        return None
+    return date.fromisoformat(row[1]) if row[1] else None
 
 
 def main() -> int:
