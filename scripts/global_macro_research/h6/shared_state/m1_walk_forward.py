@@ -87,41 +87,36 @@ def _fit_fold_models(
     train_a, test_a, train_a_valid, test_a_valid, scaler_a = prepare_m1a_fold(
         m1a_raw.iloc[fold.train_indices], m1a_raw.iloc[fold.test_indices]
     )
-    if len(train_a) < 8:
-        raise RuntimeError(
-            f"{fold.fold_id}: M1-A has {len(train_a)} complete train rows; at least 8 required"
-        )
-    pca = fit_m1a_pca(train_a, test_a)
     train_b, test_b, train_b_valid, test_b_valid, scaler_b = prepare_m1b_fold(
         m1b_raw.iloc[fold.train_indices], m1b_raw.iloc[fold.test_indices]
     )
-    if len(train_b) <= 3:
-        raise RuntimeError(
-            f"{fold.fold_id}: M1-B has {len(train_b)} complete train rows; more than K=3 required"
-        )
 
     fitted: dict[tuple[str, int], dict] = {}
-    for k in STATE_COUNTS:
-        fit_a = fit_gmm(pca.train_scores, pca.test_scores, k)
-        fit_b = fit_gmm(train_b, test_b, k)
-        fitted[("M1-A", k)] = {
-            "fit": fit_a,
-            "train_coordinates": pca.train_scores,
-            "oos_coordinates": pca.test_scores,
-            "scaler": scaler_a,
-            "pca": pca,
-            "train_valid": train_a_valid,
-            "test_valid": test_a_valid,
-        }
-        fitted[("M1-B", k)] = {
-            "fit": fit_b,
-            "train_coordinates": train_b,
-            "oos_coordinates": test_b,
-            "scaler": scaler_b,
-            "pca": None,
-            "train_valid": train_b_valid,
-            "test_valid": test_b_valid,
-        }
+    pca = fit_m1a_pca(train_a, test_a) if len(train_a) >= 8 else None
+    if pca is not None:
+        for k in STATE_COUNTS:
+            fit_a = fit_gmm(pca.train_scores, pca.test_scores, k)
+            fitted[("M1-A", k)] = {
+                "fit": fit_a,
+                "train_coordinates": pca.train_scores,
+                "oos_coordinates": pca.test_scores,
+                "scaler": scaler_a,
+                "pca": pca,
+                "train_valid": train_a_valid,
+                "test_valid": test_a_valid,
+            }
+    if len(train_b) > 3:
+        for k in STATE_COUNTS:
+            fit_b = fit_gmm(train_b, test_b, k)
+            fitted[("M1-B", k)] = {
+                "fit": fit_b,
+                "train_coordinates": train_b,
+                "oos_coordinates": test_b,
+                "scaler": scaler_b,
+                "pca": None,
+                "train_valid": train_b_valid,
+                "test_valid": test_b_valid,
+            }
     return fitted
 
 
