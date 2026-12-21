@@ -11,7 +11,6 @@ from .coordinates import (
     BLOCKS,
     MACRO_FEATURES,
     WINDOWS,
-    fit_robust_scaler,
     transform_block_coordinates,
 )
 from .data import TARGET_IDS
@@ -107,6 +106,8 @@ def _m1a_centroids_in_current_space(
     current_columns = [
         name for name in transformed.columns if name != "complete_model_input"
     ]
+    if current_columns != coordinate_columns:
+        raise RuntimeError("M1-A coordinate ordering changed; alignment contract is invalid")
     values = transformed[current_columns].to_numpy(dtype=float)
     if values.shape[1] != len(coordinate_columns) or not np.isfinite(values).all():
         raise ValueError("M1-A centroids cannot be represented in the current fold coordinate space")
@@ -285,6 +286,8 @@ def posterior_agreement(
         raise ValueError("Posterior agreement requires the same ordered decision dates")
     if len(old_dates) != len(previous):
         raise ValueError("Posterior date count does not match posterior rows")
+    if len(old_dates) == 0:
+        raise ValueError("Posterior agreement requires at least one common decision date")
     if previous.ndim != 2 or current.ndim != 2 or previous.shape != current.shape:
         raise ValueError("Posterior matrices must have matching two-dimensional shapes")
     if previous.shape[1] != len(alignment.previous_to_current):
