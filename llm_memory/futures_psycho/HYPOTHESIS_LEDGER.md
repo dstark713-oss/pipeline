@@ -118,3 +118,12 @@ The active count must distinguish registered candidate hypotheses from baseline 
 
 Active queue counts: H-FP-001 proposed first hypothesis; H-FP-002/003/004 future proposals. Quantitative runs remain 0. No run is authorized by this ledger entry.
 
+
+
+## Data implementation update — 2026-12-21
+
+Owner-approved simplification for the first RS experiment: use existing spot/underlying proxy series instead of paid MOEX Algo futures history. The primary ranking concept remains unified cross-asset RS20 TOP3 with H1–H5 holding horizons and no absolute LONG filter. The implementation target is now a spot-proxy transfer test, not a futures-return test.
+
+The Parquet builder is committed at `scripts/futures_psycho/dataset/01_build_spot_proxy_dataset.py`. It has not yet been run locally. The RS experiment script is deliberately deferred until the owner builds the Parquet, so its schema and actual available universe can be grounded in the produced dataset. The experiment must intersect stocks with verified FORTS underlyings; all stock SECIDs in the panel are not automatically eligible futures underlyings.
+
+Stricter slippage/cost assumptions are required. Exact numeric assumptions and the final inference implementation remain to be frozen before result inspection. No quantitative run has occurred; H-FP-001 remains PROPOSED and no signal is supported.
