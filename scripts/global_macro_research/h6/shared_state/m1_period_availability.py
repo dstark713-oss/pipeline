@@ -54,8 +54,15 @@ def future_target_window_available(
     """Availability only: next H observed changes must be finite and segment-contiguous."""
     if horizon not in HORIZONS:
         raise ValueError(f"Only registered target horizons are allowed: {HORIZONS}")
-    decision = np.datetime64(str(decision_date)[:10], "D")
-    start = int(np.searchsorted(series.dates, decision, side="right"))
+    decision = pd.Timestamp(f"{str(decision_date)[:10]}T00:05:00Z")
+    if hasattr(series, "source_times"):
+        source_times = pd.to_datetime(series.source_times, utc=True, errors="coerce")
+        if source_times.isna().any() or not source_times.is_monotonic_increasing:
+            raise ValueError("Source timestamps must be valid and strictly ordered")
+        start = int(np.searchsorted(source_times.asi8, decision.value, side="right"))
+    else:
+        # Lightweight synthetic fixtures may provide dates only; production PanelInputs always have source_times.
+        start = int(np.searchsorted(series.dates, np.datetime64(str(decision_date)[:10], "D"), side="right"))
     stop = start + horizon
     if start <= 0 or stop > len(series.dates):
         return False, None
@@ -215,7 +222,7 @@ def run(
         "branches": list(BRANCHES),
         "horizons": list(HORIZONS),
         "target_availability_rule": (
-            "For each decision date, the next H observed changes must be finite and remain "
+            "For each decision date, the next H source observations strictly after the 00:05 UTC decision timestamp must have finite changes and remain "
             "inside one continuity segment. Only availability booleans and target end dates "
             "are used; realized future return values are not calculated or inspected."
         ),
