@@ -42,7 +42,9 @@ def run(
         "decision_timestamp_rule": inputs.decision_metadata.get("decision_timestamp_rule"),
         "decision_dates": int(len(raw)),
         "raw_coordinate_columns": int(len(raw.columns) - 1),
-        "complete_raw_input_dates": int(availability["complete_input_vector_raw"].sum()),
+        "complete_raw_input_dates_h5": int(availability["complete_input_vector_h5"].sum()),
+        "complete_raw_input_dates_h20": int(availability["complete_input_vector_h20"].sum()),
+        "complete_raw_input_dates_all_windows": int(availability["complete_input_vector_all_windows"].sum()),
         "vendor_continuous_assumption": [
             "BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "COPPER_FUT_YAHOO"
         ],
@@ -66,7 +68,9 @@ def run(
         f"- Generated UTC: {metadata['generated_at_utc']}",
         f"- Decision dates: {len(raw):,}",
         f"- Raw coordinate columns: {metadata['raw_coordinate_columns']:,}",
-        f"- Dates with complete raw input vector: {metadata['complete_raw_input_dates']:,}",
+        f"- Complete raw input dates H5: {metadata['complete_raw_input_dates_h5']:,}",
+        f"- Complete raw input dates H20: {metadata['complete_raw_input_dates_h20']:,}",
+        f"- Complete raw input dates across all target windows (strict diagnostic): {metadata['complete_raw_input_dates_all_windows']:,}",
         f"- Processed version: {metadata['processing_version']}",
         f"- Decision rule: {metadata['decision_timestamp_rule']}",
         "",
@@ -78,11 +82,34 @@ def run(
         report.append(f"- H{window}: mean {availability[column].mean():.3f} of 8 blocks available.")
     report += [
         "",
+        "## Coordinate coverage by instrument",
+        "",
+        "| Instrument | Fresh / calendar-closed | Freshness unverified | No prior observation | H5 available | H20 available |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    from .data import TARGET_IDS, MACRO_IDS
+    for iid in TARGET_IDS + MACRO_IDS:
+        freshness = raw[f"{iid}__freshness"].value_counts(dropna=False)
+        fresh_count = int(freshness.get("FRESH", 0) + freshness.get("CALENDAR_CLOSED", 0))
+        unverified_count = int(freshness.get("FRESHNESS_UNVERIFIED", 0))
+        no_prior_count = int(freshness.get("NO_PRIOR_USABLE_OBSERVATION", 0))
+        h5_count = int(raw[f"{iid}__h5"].notna().sum())
+        h20_count = int(raw[f"{iid}__h20"].notna().sum())
+        report.append(
+            f"| {iid} | {fresh_count:,} | {unverified_count:,} | "
+            f"{no_prior_count:,} | {h5_count:,} | {h20_count:,} |"
+        )
+    report += [
+        "",
+        "Coverage counts are raw non-missing coordinates; they do not imply model eligibility.",
+        "",
         "## Freshness and provenance",
         "",
         "Freshness uses only the canonical decision-panel calendar. A stale input is admitted "
         "only when every intervening date is explicitly marked CLOSED_WEEKEND. Unknown weekday "
-        "closures and missing calendar evidence are FRESHNESS_UNVERIFIED and are not imputed.",
+        "closures and missing calendar evidence are FRESHNESS_UNVERIFIED and are not imputed. "
+        "The H5/H20 complete-vector counts require all ten target coordinates at that horizon "
+        "plus all macro context coordinates; the all-window count is a deliberately strict diagnostic.",
         "",
         "Brent, Gold and Copper retain VENDOR_CONTINUOUS_ASSUMPTION. Their values are not "
         "interpreted as verified same-contract futures returns.",
