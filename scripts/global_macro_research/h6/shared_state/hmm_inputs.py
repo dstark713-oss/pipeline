@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+from sklearn.decomposition import PCA
+
+from .coordinates import build_raw_coordinate_panel, fit_robust_scaler, transform_block_coordinates
+from .data import TARGET_IDS
+from .eda_states_features import build_eda_state_descriptors
+
+HMM_B_COLUMNS = tuple(
+    f"{iid}__{name}" for iid in TARGET_IDS
+    for name in ("tail_scale_63", "abs_return_persistence_126")
+)
+
+
+@dataclass
+class FoldTransform:
+    branch: str
+    columns: list[str]
+    medians: np.ndarray
+    scales: np.ndarray
+    pca: PCA | None
+    output_columns: list[str]
+
+
+def _fit_robust_matrix(frame: pd.DataFrame, columns: list[str]):
+    x = frame[columns].to_numpy(dtype=float)
+    medians = np.nanmedian(x, axis=0)
+    q25 = np.nanquantile(x, 0.25, axis=0)
+    q75 = np.nanquantile(x, 0.75, axis=0)
+    scales = q75 - q25
+    valid = np.isfinite(medians) & np.isfinite(scales) & (scales > 0)
+    if not valid.all():
+        raise ValueError(f"Invalid train-only robust scale coordinates: {np.flatnonzero(~valid).tolist()}")
+    return medians, scales
+
+
+def fit_hmm_a(train_raw: pd.DataFrame):
+    """Reuse the M0 coordinate builder/scaler, then fit train-only PCA."""
+    scaler = fit_robust_scaler(train_raw)
+    scaled = transform_block_coordinates(train_raw, scaler)
+    columns = [c for c in scaled.columns if c.startswith(("block__", "pair__", "cross_block_", "z__"))]
+    x = scaled[columns].to_numpy(dtype=float)
+    valid = np.isfinite(x).all(axis=1)
+    if valid.sum() < 10:
+        raise ValueError("Insufficient complete M0 coordinate rows for HMM-A")
+    pca = PCA(n_components=min(8, x.shape[1]), svd_solver="full")
+    pca.fit(x[valid])
+    cumulative = np.cumsum(pca.explained_variance_ratio_)
+    n_components = min(int(np.searchsorted(cumulative, 0.90) + 1), 8)
+    pca = PCA(n_components=n_components, svd_solver="full")
+    pca.fit(x[valid])
+    transform = FoldTransform("HMM-A", columns, np.array([]), np.array([]), pca,
+                              [f"PC{i+1}" for i in range(n_components)])
+    return transform, transform_hmm_a(scaled, transform)
+
+
+def transform_hmm_a(scaled_frame: pd.DataFrame, transform: FoldTransform):
+    x = scaled_frame[transform.columns].to_numpy(dtype=float)
+    out = np.full((len(x), len(transform.output_columns)), np.nan)
+    valid = np.isfinite(x).all(axis=1)
+    if valid.any():
+        out[valid] = transform.pca.transform(x[valid])
+    return out
+
+
+def fit_hmm_b(train_raw: pd.DataFrame):
+    x = train_raw[list(HMM_B_COLUMNS)].to_numpy(dtype=float)
+    valid = np.isfinite(x).all(axis=1)
+    if valid.sum() < 10:
+        raise ValueError("Insufficient complete descriptor rows for HMM-B")
+    medians, scales = _fit_robust_matrix(train_raw.loc[valid], list(HMM_B_COLUMNS))
+    transform = FoldTransform("HMM-B", list(HMM_B_COLUMNS), medians, scales, None,
+                              list(HMM_B_COLUMNS))
+    return transform, transform_hmm_b(train_raw, transform)
+
+
+def transform_hmm_b(frame: pd.DataFrame, transform: FoldTransform):
+    x = frame[transform.columns].to_numpy(dtype=float)
+    valid = np.isfinite(x).all(axis=1)
+    out = np.full_like(x, np.nan, dtype=float)
+    out[valid] = (x[valid] - transform.medians) / transform.scales
+    return out
+
+
+def build_branch_inputs(inputs, raw_coordinate_panel=None, raw_descriptors=None):
+    if raw_coordinate_panel is None:
+        raw_coordinate_panel = build_raw_coordinate_panel(inputs)
+    if raw_descriptors is None:
+        raw_descriptors = build_eda_state_descriptors(inputs)
+    return raw_coordinate_panel, raw_descriptors
