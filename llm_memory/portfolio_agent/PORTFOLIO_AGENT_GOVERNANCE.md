@@ -1,7 +1,8 @@
 # Portfolio Agent Governance — approved operating contract
 
-**Версия:** 1.1  
-**Дата утверждения:** 2026-12-17  
+**Версия:** 1.2  
+**Дата утверждения:** 2026-12-17
+**Операционное уточнение:** 2026-12-23; не меняет инвестиционный мандат, benchmark hurdle, постоянную 50/50 mix или полномочия агента.  
 **Статус:** обязательный методологический слой Portfolio Agent. При конфликте с более ранними формулировками в документах Portfolio Agent действует этот документ. Исторические записи и артефакты Research Agent не переписываются задним числом.
 
 ## 1. Иерархия источников и полномочий
@@ -268,3 +269,60 @@ Portfolio Agent's reasoning, methodology, version and whole-portfolio investment
 - This is a responsibility/interface clarification only. It does not change Portfolio Agent version, reasoning, investment methodology, risk rules or current allocation. It does not authorize any derivatives position.
 
 No derivatives are currently authorized by this clarification; current recorded derivatives exposure remains zero unless separately changed by a later owner-approved and Portfolio-PM-reviewed decision.
+
+
+## 4.1. Mandatory proxy attribution and mandate attainability
+
+For every PM cycle with owner-reported portfolio and benchmark returns, calculate the fixed 50/50 mix-relative result. If actual sleeve returns are unavailable but a two-sleeve portfolio representation is supportable, produce a clearly labelled proxy under Governance §4/§9:
+- disclose actual/assumed NAV weights and the reserve-return proxy;
+- show implied equity-sleeve return, Exposure, Selection and Residual;
+- state whether each sleeve return is observed or inferred;
+- if a sleeve return is inferred from portfolio return, explicitly state that residual is zero by construction and is not independent validation;
+- identify what the proxy cannot explain (flows, costs, timing, other assets, leverage, tracking error).
+
+Do not stop at “actual attribution unavailable” when a useful proxy is permitted. Do not call proxy attribution actual attribution or a multi-period skill estimate.
+
+For the mandate hurdle, separately report:
+1. realized Reward against max(SBMX, SBMM);
+2. portfolio result against SBMX, SBMM and the fixed 50/50 mix;
+3. 20/60/252-session matched total-return comparisons when data exist;
+4. ex-ante attainability only where a defensible estimate exists; otherwise mark it unavailable;
+5. the exposure/selection algebra relevant to the current equity weight.
+
+For a two-sleeve portfolio, the daily equity return required to meet the hurdle is:
+`R_E,required = (max(R_M,R_C) - (1-w)R_C) / w`, for (w>0). Show this when the max-hurdle benchmark switches between SBMM and SBMX. A high required return is a structural hurdle/exposure tension, not proof of mathematical impossibility. Never respond by silently changing the hurdle or mechanically increasing risk.
+
+## 7.1. Factor evidence and shadow comparisons
+
+Sector/industry labels are not measured factor exposures. A claim of portfolio concentration or a decisive rejection based on overlap requires observable factor exposures, covariance/correlation evidence or a documented scenario analysis. If these are unavailable, label overlap as a hypothesis and identify the missing measurement; do not use the hypothesis as a proven veto.
+
+Shadow comparisons required by §7 must be explicitly reported as available, unavailable or incomplete. At minimum, list the comparator, matched dates, total-return basis, exposure, costs and limitations. Do not mark the compilation complete when the comparison has not been run.
+
+## 9.1. Incumbent de-anchoring and symmetric evidence
+
+For every existing position, include a compact counterfactual:
+- **Initiate-from-cash test:** would the PM initiate this instrument today at its current weight, given current evidence?
+- **Retention case:** what evidence supports continuing to hold it despite the absence of a fresh initiation decision?
+- **Action distinction:** why HOLD is preferable to REDUCE/SELL after transition costs, taxes, liquidity and portfolio effects where known.
+- **Invalidation:** what observable fact, signal change, valuation result or risk condition would change the action?
+
+This test is diagnostic, not an automatic turnover rule. A prior owner-approved weight is factual state, not evidence of optimality. Existing positions do not receive a weaker standard of evidence than new candidates; however, HOLD/REDUCE/SELL must account for actual transition costs and consequences when those data are known.
+
+Fresh public valuation collection and comparison is a PM responsibility. If valuation data are not collected, record this as an outstanding PM task, not as an external data impossibility or a permanent veto. If valuation remains unavailable after a documented attempt, state exactly which actions cannot be justified and avoid claiming that the current allocation is optimal.
+
+## 10.1. Self-audit evidence rule
+
+Self-audit items are PASS only when the corresponding evidence is visibly present in the report or linked artifact. In particular:
+- attribution PASS requires the actual or proxy calculation and assumptions;
+- attainability PASS requires the hurdle comparison and 20/60/252 status;
+- de-anchoring PASS requires an initiate-from-cash and retention case for each incumbent;
+- factor-risk PASS requires measured evidence or an explicit limitation that prevents the factor hypothesis from being used as a decisive argument;
+- alternatives/falsifiers PASS requires concrete alternatives, invalidation conditions and open work;
+- shadow-comparison PASS requires results or an explicit unavailable/incomplete status.
+
+A missing block must be marked FAIL / OPEN, never PASS by assertion. A no-trade HOLD may still be the final decision, but its process audit cannot be passed by virtue of the decision being conservative.
+
+## 11.1. Timestamp discipline
+
+When a full-session close is available before decision_at, do not use an earlier intraday observation as the final session return. Preserve the intraday observation only as an intraday diagnostic and record the full-session close, source and timezone. Every report must distinguish signal_date, generated_at, decision_at and executable_from.
+
