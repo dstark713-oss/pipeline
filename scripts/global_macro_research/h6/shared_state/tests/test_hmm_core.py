@@ -8,7 +8,9 @@ import pandas as pd
 from scripts.global_macro_research.h6.shared_state.hmm_sequences import contiguous_runs, sequence_lengths, filter_with_gaps
 from scripts.global_macro_research.h6.shared_state.hmm_model import fit_diagonal_hmm, HMM_SEEDS
 from scripts.global_macro_research.h6.shared_state.hmm_alignment import align_centroids
-from scripts.global_macro_research.h6.shared_state.hmm_inputs import _fit_robust_matrix, fit_hmm_b, transform_hmm_b, HMM_B_COLUMNS
+from scripts.global_macro_research.h6.shared_state.hmm_inputs import _fit_robust_matrix, fit_hmm_a, transform_hmm_a_raw, fit_hmm_b, transform_hmm_b, HMM_B_COLUMNS
+from scripts.global_macro_research.h6.shared_state.coordinates import MACRO_FEATURES, WINDOWS
+from scripts.global_macro_research.h6.shared_state.data import TARGET_IDS
 
 
 class _ToyFilter:
@@ -67,6 +69,20 @@ class HMMCoreTests(unittest.TestCase):
         self.assertTrue(np.array_equal(med,med2))
         self.assertTrue(np.array_equal(scale,scale2))
 
+
+
+    def test_hmm_a_pca_is_train_only_and_oos_uses_frozen_transform(self):
+        rng=np.random.default_rng(99)
+        columns=[f"{iid}__h{window}" for iid in TARGET_IDS for window in WINDOWS]+list(MACRO_FEATURES)
+        train=pd.DataFrame(rng.normal(size=(180,len(columns))),columns=columns)
+        transform,train_x=fit_hmm_a(train)
+        altered=train.iloc[:5].copy()
+        altered.iloc[0,:]=1e7
+        oos_x=transform_hmm_a_raw(altered,transform)
+        self.assertEqual(train_x.shape[1],transform.pca.n_components_)
+        self.assertTrue(np.isfinite(oos_x).all())
+        transform2,_=fit_hmm_a(train.copy())
+        self.assertTrue(np.allclose(transform.pca.components_,transform2.pca.components_))
 
     def test_hmm_b_train_transform_is_frozen_for_extreme_oos_values(self):
         rng=np.random.default_rng(7)
