@@ -751,3 +751,16 @@ M3 support threshold gate: before real-data walk-forward, run `diagnose_m3_suppo
 
 
 M3 factor-stability threshold gate: the same pre-OOS diagnostic also fits only the fold-local PCA transforms (no target quantile models and no OOS inference) and reports adjacent-fold minimum principal cosine after Procrustes alignment. The owner must review this distribution and freeze a minimum acceptable adjacent-fold principal cosine in [0, 1] before M3 OOS results are opened. The threshold is an explicit run argument, included in the checkpoint manifest and local stability gate. It is not tuned against OOS outcomes.
+
+
+### M3 owner decision — fixed PCA dimension and pre-OOS gates (2026-12-23)
+
+The owner approved the following pre-OOS resolution after reviewing `h6_m3_preflight_report.md`:
+
+- M3 uses exactly eight PCA components in every valid outer fold. This replaces only M3's prior minimum-components-for-90%-variance selection rule. HMM-A retains its original 90%-variance/max-eight rule and is not changed.
+- A fold with fewer than eight complete train-only M0 rows is marked `INVALID_TRANSFORM`; its canonical OOS dates remain in the output with unavailable factor/profile values. No padding or reduced-dimensional substitute is allowed.
+- Minimum purged training support is fixed at 400 observations in at least three of the four registered historical periods.
+- Minimum adjacent-fold PCA subspace principal cosine is fixed at 0.5. The gate is diagnostic/stability-only: failure does not suppress the 20 raw M3 hypothesis tests, but it prevents the affected profiles from passing the local stability gate. No threshold relaxation is allowed after OOS.
+- The eight-component setting and both thresholds are included in the checkpoint manifest and run metadata. Any earlier partial M3 output/checkpoint set must not be mixed with this configuration; use a fresh output directory.
+
+The fixed-eight transform must be rerun through the non-OOS preflight before M3 execution. Confirm that the 400-observation support requirement remains feasible and report the new adjacent-fold cosine distribution. Only then run the 443-fold M3 walk-forward with the frozen settings. The final prospective family remains 140 raw p-values: EDA 40 + HMM-A 40 + HMM-B 40 + M3 20.
