@@ -445,7 +445,7 @@ def run_m3_walk_forward(
         raise ValueError("M3 period-support minimum must be a positive integer")
     if minimum_factor_subspace_cosine is None:
         raise ValueError(
-            "M3 factor-stability minimum is not frozen. Review factor_alignment.csv "
+            "M3 factor-stability minimum is not frozen. Review h6_m3_preflight_report.md "
             "from diagnose_m3_support and pass an owner-approved value in [0, 1]."
         )
     if not 0.0 <= float(minimum_factor_subspace_cosine) <= 1.0:
