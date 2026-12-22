@@ -22,10 +22,15 @@ class HMMInferenceTests(unittest.TestCase):
                 frame[f"src__{iid}__K{k}__w_{state}"]=rng.uniform(0.05,0.95,n)
             for h in (5,20):
                 frame[f"{iid}__H{h}"]=rng.normal(size=n)
-        posterior=rng.uniform(0.1,0.9,n)
-        frame["hmm__posterior_state_0"]=posterior
-        if k==3:
-            frame["hmm__posterior_state_1"]=(1-posterior)*0.55
+        if k==2:
+            frame["hmm__posterior_state_0"]=rng.uniform(0.1,0.9,n)
+        else:
+            # Draw valid three-state posterior vectors. The two retained
+            # coordinates must vary independently; a deterministic affine
+            # relation would make the HMM-only Wald design rank deficient.
+            posterior=rng.dirichlet(np.ones(3),size=n)
+            frame["hmm__posterior_state_0"]=posterior[:,0]
+            frame["hmm__posterior_state_1"]=posterior[:,1]
             # The omitted third state is implicit; inference uses only K-1 coordinates.
         return frame
 
