@@ -58,7 +58,7 @@ def _add_design_columns(frame: pd.DataFrame, k: int) -> pd.DataFrame:
     # already-wide membership panel (which can itself be fragmented).
     design.index = frame.index
     metadata = pd.DataFrame({"k": np.full(len(frame), k, dtype=np.int8)}, index=frame.index)
-    return pd.concat([frame, metadata, design], axis=1, copy=False)
+    return pd.concat([frame, metadata, design], axis=1)
 
 
 class _Progress:
@@ -195,16 +195,24 @@ def run_eda_states_walk_forward(
                 "period": periods,
             })
 
+        # Raw descriptor panels already carry source-anchor columns. Replace
+        # those with the canonical anchor arrays supplied to this runner rather
+        # than concatenating a second column with the same label.
+        anchor_columns = [f"{iid}__source_anchor" for iid in TARGET_IDS]
+        train_memberships = train_memberships.drop(columns=anchor_columns, errors="ignore")
+        oos_memberships = oos_memberships.drop(columns=anchor_columns, errors="ignore")
         train_memberships = pd.concat(
             [train_memberships, pd.DataFrame(train_extra, index=train_memberships.index),
              _fold_metadata(train_dates)],
-            axis=1, copy=False,
+            axis=1,
         )
         oos_memberships = pd.concat(
             [oos_memberships, pd.DataFrame(oos_extra, index=oos_memberships.index),
              _fold_metadata(oos_dates)],
-            axis=1, copy=False,
+            axis=1,
         )
+        if not train_memberships.columns.is_unique or not oos_memberships.columns.is_unique:
+            raise RuntimeError("Fold panel contains duplicate column labels after assembly")
         for k in STATE_COUNTS:
             # Keep expanding train data fold-local. Persist only compact fits/profiles;
             # never append the full train panel to a cross-fold list.
