@@ -313,6 +313,7 @@ The approved EDA-States implementation is in:
 - eda_states_inference.py: 40 registered EDA joint HAC tests and guarded prospective 140-family registry.
 - eda_states_walk_forward.py: monthly expanding orchestration and local artifact/report writing.
 - run_eda_states.py: CLI entry point.
+- eda_states_report.py: standalone reader that rebuilds the complete Markdown report from machine-readable artifacts.
 
 Run the complete synthetic suite in one pass:
 
@@ -327,6 +328,18 @@ python -m scripts.global_macro_research.h6.shared_state.run_eda_states
 ~~~
 
 Local machine artifacts are written under data/gm_dataset/h6_shared_state/eda_states/; they are not intended for Git. fold_memberships.parquet contains OOS memberships only (K2/K3 rows); train membership panels are not retained. Exact sorted ECDF references are stored as compressed per-fold NPZ files under ecdf_references/ and indexed from run_metadata.json. The Markdown report is written to docs/research/global_macro_trading/reports/h6_eda_states_report.md.
+
+The report is generated from the machine-readable run artifacts by `eda_states_report.py` at the end of every WF run. It includes all 40 raw HAC test results (status, OOS N, lag, Wald statistic, degrees of freedom, raw p-value and coefficient vector), all 40 target-cell gate rows, per-K gate totals, and source-state support failures. It explicitly distinguishes test execution from significance and stability. To rebuild the report without rerunning the WF:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.eda_states_report
+~~~
+
+Optional artifact and report paths:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.eda_states_report --input-dir PATH --output PATH
+~~~
 
 **Current validation status:** implementation and synthetic tests are committed; the test suite has not been executed in the Research Agent environment. Owner-run synthetic PASS is pending. No real-data WF/OOS has been run or authorized.
 
