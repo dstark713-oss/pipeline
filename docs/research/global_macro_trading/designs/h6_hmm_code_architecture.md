@@ -146,7 +146,7 @@ The HMM target/profile calculations must use the existing H6 target purge, sourc
 ## 9. Support, stability and invalid-fold handling
 
 Reuse the already registered H6 support/stability definitions without relaxing thresholds or inventing HMM-specific exemptions:
-- train-state support diagnostics based on posterior mass and Kish ESS;
+- train-state support diagnostics: each filtered train-state posterior must have mass ≥5% and Kish ESS ≥60; failures are reported without deleting states or refitting a reduced K;
 - OOS source-state/target support based on filtered posterior weights and realized-target availability;
 - the existing four historical periods and ESS ≥60 rule;
 - direction consistency, positive-contribution concentration ≤0.60 and 2024+ relative MSE degradation ≤5%, with the approved undefined-value behavior;
