@@ -2948,3 +2948,22 @@ Results by branch/configuration:
 The 80 HMM tests remain part of the pre-registered prospective 140-hypothesis family. Their raw p-values must be retained for the final Holm(140), alongside the 40 raw EDA-States p-values and 20 M3 p-values. The final family-level correction remains blocked until M3 is complete. No Holm(140) rejection or branch-level statistical survival claim is made at this stage.
 
 **Phase status:** HMM-A/HMM-B real-data execution and report review are complete; both branches are closed as KILLED. The next registered research stage is M3 (20 hypotheses). After M3, run the single prospective Holm(140) using all 140 raw p-values and apply the pre-registered branch-level decision rules. Do not rerun or tune the killed EDA/HMM branches in response to these outcomes.
+
+
+## 25. M3 Continuous Factor State implementation committed (2026-12-23)
+
+Owner approved implementation of the registered M3 stage. The implementation is committed in `scripts/global_macro_research/h6/shared_state/`:
+
+- `m3_quantile.py`: L2-regularized quantile regression with fixed alpha=1.0, using the explicit objective sum(pinball loss) + alpha/2 * squared L2 norm of factor coefficients. Intercept is unpenalized.
+- `m3_walk_forward.py`: reuses the approved M0 coordinate builder and HMM-A train-only PCA selection procedure; standardizes selected continuous factor scores using train-only means/standard deviations; applies target-end purge and per-instrument source-close deduplication; fits q25/q50/q75 for each of ten instruments and H5/H20; persists OOS quantile profiles and coordinate-wise train-range OOD diagnostics.
+- `m3_inference.py`: emits exactly 20 joint OOS factor-score tests against the fold-specific unconditional training mean, with Newey-West/Bartlett HAC lag H-1 (4/19).
+- `run_m3.py`: command-line entry point.
+- Tests: `test_m3_quantile.py` and `test_m3_inference.py`.
+
+The inference family remains exactly 20. Quantile profile diagnostics do not add confirmatory hypotheses. Raw M3 p-values remain unadjusted for the single prospective Holm(140) family; EDA/HMM branches must not be rerun or retuned.
+
+A guard refuses confirmatory pooling if fold-local PCA selects different factor dimensions across folds. It will not pad, truncate or silently pool incompatible factor coordinates. Such a result requires an owner-reviewed pre-OOS design resolution.
+
+M3 has mandatory atomic monthly-fold checkpoint/resume. The manifest binds the checkpoint set to exact inputs, fold boundaries, model configuration, dependency versions and production-source fingerprint. Manifest mismatch, corrupt checkpoints and non-contiguous history hard-fail. Checkpoints are local, not committed.
+
+**Validation state:** code and synthetic tests are committed; the implementation author has not executed the tests. No synthetic PASS is claimed. Real-data M3 WF remains blocked until owner-run synthetic validation is reviewed and the owner explicitly authorizes execution.
