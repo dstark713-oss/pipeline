@@ -222,7 +222,7 @@ def build_eda_states_report(input_dir: Path = DEFAULT_INPUT) -> str:
         "- run_metadata.json",
         "- fold_memberships.parquet and fold_train_profiles.parquet",
     ]
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 
 def main() -> None:
