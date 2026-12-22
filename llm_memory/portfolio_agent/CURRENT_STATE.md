@@ -677,3 +677,26 @@ Every derivatives recommendation must be submitted to Portfolio Agent for portfo
 Portfolio Agent owns the final consolidated allocation across spot, derivatives and cash/reserve. The speculative entity cannot open positions, execute, increase its own risk limit, or reallocate capital on its own authority. A derivatives proposal without sufficient contract, direction, horizon, entry/exit, stop/invalidation, size/notional, effective leverage, margin and loss/stress details is incomplete and must not be approved.
 
 No derivatives exposure is currently implied or authorized by this clarification. The owner-approved allocation remains unchanged: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot equities/SBLB 0%, futures/derivatives 0%. This note does not create a derivatives allocation or alter the Portfolio Agent's version.
+
+
+## Owner-reported performance addendum — 2026-12-22
+
+Owner supplied the previously missing matched daily returns for 22.12:
+- Portfolio: +0.14%.
+- SBMM: +0.03%.
+- SBMX: +1.74%.
+- Daily mandate hurdle = max(SBMM, SBMX) = +1.74%.
+- Daily Reward = +0.14% - 1.74% = **-1.60 percentage points**.
+- Portfolio relative to SBMM: **+0.11 pp**; relative to SBMX: **-1.60 pp**.
+- Fixed 50/50 daily attribution mix = (+0.03% + 1.74%) / 2 = **+0.885%**; portfolio relative to this mix: **-0.745 pp**.
+
+The 21.12 and 22.12 observations are consecutive and owner-reported on the same stated basis. Compounding those two daily returns (rather than summing daily Reward gaps) gives:
+- Portfolio: **+0.089930%**.
+- SBMM: **+0.070012%**.
+- SBMX: **-0.152364%**.
+- Two-day cumulative mandate hurdle = max(compounded SBMM, compounded SBMX) = **+0.070012%**.
+- Two-day cumulative Reward = **+0.019918 pp**.
+
+Interpretation: 22.12 was a strong equity-benchmark rebound day. The portfolio captured only a small positive return and materially lagged SBMX, while still slightly outperforming SBMM. Across the two consecutive days, compounding leaves the portfolio marginally ahead of the mandate hurdle because SBMM is the stronger cumulative benchmark over that pair. This is not a full-period cumulative result and does not replace a complete matched total-return/NAV series. No sleeve attribution is possible without holdings-level returns, flows and costs.
+
+The performance addendum does not change the 22.12 allocation decision: **HOLD**, SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot 0%, derivatives 0%. One day of equity rebound does not reverse the negative local regime, stale absolute OOS evidence, energy-factor concentration or missing marginal valuation/risk case.
