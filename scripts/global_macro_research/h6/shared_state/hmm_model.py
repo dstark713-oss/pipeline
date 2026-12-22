@@ -33,8 +33,9 @@ class DiagonalGaussianHMM:
             + (diff * diff / self.covars_[None, :, :]).sum(axis=2)
         )
 
-    def filter_one(self, observation, previous):
-        log_prior = np.log(np.maximum(np.asarray(previous) @ self.transmat_, 1e-300))
+    def filter_one(self, observation, previous, *, transition=True):
+        prior = np.asarray(previous) @ self.transmat_ if transition else np.asarray(previous)
+        log_prior = np.log(np.maximum(prior, 1e-300))
         log_post = log_prior + self._log_emission(np.asarray(observation, dtype=float)[None, :])[0]
         log_post -= logsumexp(log_post)
         return np.exp(log_post)
@@ -46,7 +47,7 @@ class DiagonalGaussianHMM:
         for length in lengths:
             prior = self.startprob_.copy()
             for i in range(offset, offset + int(length)):
-                result[i] = self.filter_one(x[i], prior)
+                result[i] = self.filter_one(x[i], prior, transition=(i > offset))
                 prior = result[i]
             offset += int(length)
         if offset != len(x):
