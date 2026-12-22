@@ -363,7 +363,7 @@ Each completed monthly fold is atomically checkpointed. Resume is automatic. The
 Synthetic validation:
 
 ~~~powershell
-python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m3_quantile scripts.global_macro_research.h6.shared_state.tests.test_m3_inference -v
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m3_quantile scripts.global_macro_research.h6.shared_state.tests.test_m3_inference scripts.global_macro_research.h6.shared_state.tests.test_m3_checkpoint -v
 ~~~
 
 Run M3 only after the owner has reviewed the synthetic suite and explicitly authorized real-data execution:
