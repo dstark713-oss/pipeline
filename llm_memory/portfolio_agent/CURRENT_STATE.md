@@ -1,3 +1,122 @@
+# ACTIVE PM DECISION — signal date 2026-12-22 / decision date 2026-12-23
+
+**Status:** HOLD. No allocation change. This is the latest PM decision supported by the latest committed Quant snapshot (22.12) and owner-reported portfolio performance through 22.12. No 23.12 owner performance observation or 23.12 Quant signal is present in the reviewed repository; do not label this a 23.12 market-close run.
+
+## Decision and working allocation
+
+| Instrument | Weight | Action |
+|---|---:|---|
+| SBER | 3.5% | HOLD; re-run incumbent initiation/retention test |
+| TATN | 2.5% | HOLD; no ADD |
+| YDEX | 2.0% | HOLD pending explicit retention/REDUCE case; no ADD |
+| SBMM | 92.0% | HOLD |
+| Other spot / SBLB | 0.0% | No position |
+| Futures / derivatives | 0.0% | No exposure, no approval |
+| **Total** | **100.0%** | |
+
+No BUY / ADD / REDUCE / SELL is authorized. The prior 16.12 owner-confirmed allocation remains factual portfolio state, not an optimality anchor. This HOLD is a no-trade decision under incomplete valuation and portfolio-risk evidence; it is not a claim that every incumbent has passed a fresh initiation test or that current weights are optimal.
+
+## Latest Quant snapshot: signal/data date 2026-12-22
+
+Source: `docs/tools/rs_ru_stocks/latest.md`; generated 2026-12-22 17:48:54.662670 UTC. Overall, RS and Ridge HEALTHY; PIT TOP50 50/50 valid adjusted-close; 49 complete model candidates. Ridge version `ridge-b-h20-7c376013acc2`; 150,954 training rows; last matured label 2026-12-21.
+
+| Ticker | RS rank | Ridge rank |
+|---|---:|---:|
+| SIBN | 1 | 6 |
+| TATN | 2 | 1 |
+| LKOH | 3 | 2 |
+| CNRU | 4 | 7 |
+| FLOT | 5 | — |
+| DOMRF | 6 | 10 |
+| POSI | 7 | — |
+| HYDR | 8 | — |
+| SBER | 9 | 3 |
+| ROSN | 10 | 4 |
+| NVTK | — | 5 |
+| GAZP | — | 8 |
+| MOEX | — | 9 |
+
+Current union: 13 names above. YDEX remains outside the current union. **This 22.12 snapshot supersedes the 21.12 ranks used in the external Qwen audit.** In particular, SBER is RS #9 / Ridge #3, not #10/#10. The audit's proposed SBER reduction on the basis of #10/#10 is therefore stale and rejected as stated.
+
+Historical OOS monitor is HEALTHY/COMPLETE, 2,434 paired dates, but latest OOS bar remains 2026-11-11 (41 calendar days old). Ridge absolute lift is negative over 63 and 126 observations and positive over 252; relative Ridge-minus-RS lift is positive across all three windows. Do not describe the monitor as fresh absolute-return validation.
+
+## Latest owner-reported performance
+
+| Date | Portfolio | SBMM | SBMX | Mandate Reward | Mix-relative |
+|---|---:|---:|---:|---:|---:|
+| 21.12 | -0.05% | +0.04% | -1.86% | -0.09 pp | +0.860 pp |
+| 22.12 | +0.14% | +0.03% | +1.74% | -1.60 pp | -0.745 pp |
+
+21–22.12 compounded returns: portfolio +0.089930%; SBMM +0.070012%; SBMX -0.152364%; cumulative two-day Reward +0.019918 pp. This is only a two-session matched observation, not a full-period performance conclusion. Owner-reported return for 18.12 is still missing; do not interpolate or invent it.
+
+## Proxy attribution required by Governance §4
+
+Assumptions: constant equity NAV weight (w=8\%) on both dates; reserve sleeve is proxied by SBMM; no other sleeve, leverage or external-flow effect. Equity-sleeve return is inferred from portfolio return, not observed independently.
+
+| Metric | 21.12 | 22.12 |
+|---|---:|---:|
+| Implied equity-sleeve return | -1.085% | +1.405% |
+| Exposure contribution | +0.798 pp | -0.718 pp |
+| Selection contribution | +0.062 pp | -0.027 pp |
+| Residual | 0.000 pp* | 0.000 pp* |
+| Exposure share of mix-relative result | 92.8% | 96.4% |
+| Selection share of mix-relative result | 7.2% | 3.6% |
+
+\*Residual is zero by construction because equity return is solved from portfolio return under the SBMM reserve proxy. It is not independent validation. The 92.8%/96.4% figures refer to the **mix-relative result**, not to mandate Reward or a multi-period skill estimate. This proxy shows that the observed two-day benchmark-relative movement was dominated by the 8%/92% exposure split; it does not establish selection skill.
+
+## Mandate attainability diagnostic
+
+For a two-sleeve portfolio with equity weight (w), cash proxy return (R_C), equity return (R_E), and hurdle (H=\max(R_M,R_C)):
+
+`Reward = (1-w)(R_C-R_M)+w(R_E-R_M)`.
+
+At (w=8\%):
+- On 21.12, hurdle was SBMM +0.04%; implied equity return needed for non-negative Reward was +0.04%. Actual implied equity proxy was -1.085%.
+- On 22.12, hurdle was SBMX +1.74%; implied equity return needed for non-negative Reward was **+21.405%**. If the equity sleeve merely matched SBMX (+1.74%), daily Reward would still be approximately **-1.573 pp**.
+
+This is a structural hurdle/exposure tension, not mathematical impossibility: sufficiently strong equity-sleeve outperformance can still clear the hurdle. With only 8% equity, however, an up-day hurdle dominated by SBMX requires exceptionally large sleeve alpha. The owner must explicitly decide whether to accept this up-day lag as the cost of defensive exposure, change exposure, or separately revisit the mandate. PM must not silently change the hurdle or increase risk merely to chase it.
+
+## Macro / market context
+
+The 18.12 CBR decision kept the key rate at 14%, but the official statement described elevated underlying inflation (5–7% annualised), stronger recent price pressure and increased pro-inflationary risks; the Bank explicitly retained the possibility of a rate increase if disinflation does not resume. Local regime remains **негативное**; short horizon **негативное**; long horizon **умеренно негативное → нейтральное** conditional on sustained disinflation.
+
+MOEX data for 22.12 show a modest rebound after the sharp 21.12 fall; the rebound does not itself establish a regime reversal. Global 22.12 evidence is mixed: US equities declined while European equities rose; Brent was elevated amid geopolitical supply concerns. Global regime is therefore **умеренно негативное**, short horizon **умеренно негативное**, long horizon **нейтральное** pending clearer evidence. Do not use the unsupported 22.12 upgrade to neutral from the previous report.
+
+## Qwen external audit — disposition
+
+**Accepted as process corrections:**
+1. Mandatory proxy attribution when actual sleeve data are absent but a clearly labelled proxy is permissible.
+2. Mandatory mandate-attainability analysis at 20/60/252 sessions and a daily algebraic diagnostic when relevant.
+3. Mandatory de-anchoring/“would initiate today from cash?” review for every incumbent, alongside an explicit retention rationale.
+4. Valuation collection is a PM responsibility. Missing valuation cannot become a permanent veto caused by PM non-performance; where unavailable, record attempts and the decision limitation.
+5. Sector labels are not evidence of measured concentration. Factor overlap must be tested; absent covariance/factor data, describe it as a hypothesis, not a rejection reason.
+6. Self-audit PASS requires visible report sections for alternatives, counterfactuals, invalidation/falsifiers and open tasks.
+7. Correct stale intraday market references with the full-session close when that close was available at decision time; preserve observation and decision timestamps.
+
+**Rejected / not adopted:**
+1. Qwen's SBER #10/#10 rationale is stale relative to the 22.12 Quant snapshot (#9/#3); its proposed SBER reduction is not supported by that premise.
+2. The proposed LKOH 1.5% initiation is internally inconsistent: Qwen itself notes missing valuation, then overrides that missing evidence with a discretionary “evidence-limited” size. No fresh comparable valuation or portfolio factor test is supplied.
+3. YDEX reduction to 0.5% is not adopted as a precise weight: absence from the selector and negative short-horizon assessment justify no ADD and mandatory retention review, but do not determine 0.5% as an optimal residual weight. No explicit valuation, tax, transition-cost or full exit/retention comparison supports that exact size.
+4. The claim that the mandate is impossible at 8% equity is too strong. It is structurally difficult on strong SBMX days, not impossible under sufficiently large selection outperformance.
+5. The proposed 7% equity allocation is not adopted. A lower aggregate equity weight does not by itself prove a better portfolio, and the proposed rotation lacks a consistent valuation and measured factor-risk basis.
+
+## Portfolio decision rationale and limits
+
+- No new name clears a complete current valuation + marginal-return + whole-portfolio risk review. This remains a real PM work gap, not an external impossibility and not a permanent excuse.
+- SBER is not at the bottom of both current selectors; the prior rationale was stale. Reassess its 3.5% holding under the common incumbent test.
+- YDEX is outside the current union and has adverse short-horizon execution/guidance evidence; it is not eligible for ADD. Its existing 2% must be explicitly tested for retention versus REDUCE, rather than automatically protected.
+- TATN has strong current dual-rank evidence but still needs valuation and marginal portfolio contribution before ADD.
+- LKOH is the strongest unheld dual-rank candidate (RS #3 / Ridge #2), but rank alone and an unverified “net cash” narrative do not justify opening 1.5%.
+- SIBN, TATN, LKOH and ROSN must not be grouped into a measured “energy concentration” without actual factor/covariance evidence. Factor overlap remains a hypothesis to test, not a sector-label veto.
+- **Risk hierarchy binding status:** Empirical risk is unavailable without complete NAV/flows/fees; Scenario risk is not certified without current covariance/stress inputs; Tail bound says total loss of the 8% equity sleeve is approximately -8% NAV before gaps/liquidity. None of these currently provides a certified binding MDD constraint. The -16.5% modeled-MDD working point remains a qualitative PM budget, not the quantified cause of HOLD.
+- Futures Psycho H-FP-004 remains KILLED / NO_SIGNAL; no derivatives exposure or approval.
+
+**Self-audit status:** previous 22.12 report was incomplete and must not be marked PASS. This addendum closes the proxy-attribution, attainability, current-quant freshness, global-regime evidence, factor-label and risk-binding-status corrections. Full 20/60/252 matched shadow comparisons, public valuation matrix, incumbent counterfactuals and NVTK factor work remain open; they are not claimed complete.
+
+
+
+---
+
 
 ## Latest full PM cycle — signal date 2026-12-21 / decision 2026-12-22
 
@@ -699,4 +818,4 @@ The 21.12 and 22.12 observations are consecutive and owner-reported on the same 
 
 Interpretation: 22.12 was a strong equity-benchmark rebound day. The portfolio captured only a small positive return and materially lagged SBMX, while still slightly outperforming SBMM. Across the two consecutive days, compounding leaves the portfolio marginally ahead of the mandate hurdle because SBMM is the stronger cumulative benchmark over that pair. This is not a full-period cumulative result and does not replace a complete matched total-return/NAV series. No sleeve attribution is possible without holdings-level returns, flows and costs.
 
-The performance addendum does not change the 22.12 allocation decision: **HOLD**, SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot 0%, derivatives 0%. One day of equity rebound does not reverse the negative local regime, stale absolute OOS evidence, energy-factor concentration or missing marginal valuation/risk case.
+The performance addendum does not change the prior 22.12 decision. Its rationale is superseded by the active PM review below: the latest Quant snapshot is 22.12; energy-factor overlap is a hypothesis, not measured concentration; and incumbent retention, proxy attribution and mandate attainability require explicit treatment.
