@@ -377,7 +377,7 @@ def _build_report(metadata, inference, stability, fit_frame):
         f"- Decision rows: {metadata.get('decision_rows')}",
         f"- Monthly expanding folds: {metadata.get('fold_count')}",
         f"- PCA components: fixed at {metadata.get('pca_components_fixed')} for every valid M3 fold",
-f"- Observed valid-fold component range: {metadata.get('component_count_range')}",
+        f"- Observed valid-fold component range: {metadata.get('component_count_range')}",
         f"- Minimum adjacent-fold mean loading cosine: {metadata.get('minimum_factor_alignment_mean_cosine')}",
         f"- Observed minimum adjacent-fold principal cosine: {metadata.get('observed_minimum_factor_subspace_cosine')}",
         f"- L2 ridge quantile alpha: {RIDGE_ALPHA}",
