@@ -714,3 +714,12 @@ Default runtime output: `data/gm_dataset/h6_shared_state/hmm/`.
 Default generated report: `docs/research/global_macro_trading/reports/h6_hmm_report.md`.
 
 **Current gate:** implementation and synthetic tests are committed; owner-run synthetic validation is pending. No real-data HMM fit, monthly WF or OOS execution has been performed or authorized. The prospective 140-test Holm family remains incomplete and must use raw EDA p-values plus HMM-A 40, HMM-B 40 and M3 20.
+
+
+## 23. Mandatory HMM fold checkpoint/resume
+
+All H6 HMM monthly expanding walk-forward executions MUST checkpoint each completed outer fold atomically and resume from the first missing fold after interruption. Re-running already completed folds solely because a later fold, aggregation or report stage failed is prohibited.
+
+The checkpoint set is bound to exact input fingerprints, ordered fold boundaries, frozen HMM configuration, library versions and code revision. Any mismatch or corrupt checkpoint is a hard stop; artifacts from different runs must never be mixed. Each fold checkpoint preserves OOS panels, fit/transform/alignment diagnostics, fold-local target-model records and prior model/transform state needed for the next fold's state alignment. Final inference and reports are rebuilt from restored plus newly completed fold outputs.
+
+Checkpoints are local runtime artifacts and are not committed. A changed input, code revision, dependency version or model configuration requires a fresh output directory. This is an execution-durability requirement only; it does not change any scientific or statistical specification.
