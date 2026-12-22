@@ -1,7 +1,7 @@
 # H6 — Shared Market State: техническая и исследовательская спецификация
 
 **Дата:** 2026-12-21  
-**Статус:** M0 ЗАКРЫТ / M1 ЗАКРЫТ (M1-A KILLED, M1-B KILLED) / EDA-STATES ЗАКРЫТ (K2 И K3 НЕ ПРОШЛИ BRANCH SURVIVAL GATE; 4 ЛОКАЛЬНЫХ HOLM SURVIVORS) / HMM IMPLEMENTATION COMMITTED / SYNTHETIC VALIDATION PENDING / REAL-DATA WF BLOCKED  
+**Статус:** M0 ЗАКРЫТ / M1 ЗАКРЫТ (M1-A KILLED, M1-B KILLED) / EDA-STATES ЗАКРЫТ (K2 И K3 НЕ ПРОШЛИ BRANCH SURVIVAL GATE; 4 ЛОКАЛЬНЫХ HOLM SURVIVORS) / HMM IMPLEMENTATION COMMITTED / M3 IMPLEMENTATION COMMITTED / SYNTHETIC VALIDATION PENDING / REAL-DATA M3 WF BLOCKED  
 **Основание:** согласованный план в `h6_shared_market_state_design_chatgpt.md`  
 **Область:** общие состояния рынка и индивидуальные условные профили реакции десяти инструментов.
 
@@ -723,3 +723,22 @@ All H6 HMM monthly expanding walk-forward executions MUST checkpoint each comple
 The checkpoint set is bound to exact input fingerprints, ordered fold boundaries, frozen HMM configuration, library versions and production-source fingerprint. Any mismatch or corrupt checkpoint is a hard stop; artifacts from different runs must never be mixed. Each fold checkpoint preserves OOS panels, fit/transform/alignment diagnostics, fold-local target-model records and prior model/transform state needed for the next fold's state alignment. Final inference and reports are rebuilt from restored plus newly completed fold outputs.
 
 Checkpoints are local runtime artifacts and are not committed. A changed input, production-source fingerprint, dependency version or model configuration requires a fresh output directory. This is an execution-durability requirement only; it does not change any scientific or statistical specification.
+
+
+## 17. M3 implementation status (2026-12-23)
+
+The registered M3 implementation is committed under `scripts/global_macro_research/h6/shared_state/`:
+
+- `m3_quantile.py`: deterministic L2-regularized linear quantile regression. The objective is sum of pinball loss plus alpha/2 times the squared L2 norm of factor coefficients; the intercept is unpenalized. Fixed alpha=1.0.
+- `m3_walk_forward.py`: train-only M0/PCA transforms, train-only factor standardization, target-end purge and source-close deduplication, q25/q50/q75 fits, OOS domain diagnostics, 20-hypothesis inference, stability diagnostics, report generation and mandatory monthly fold checkpoint/resume.
+- `m3_inference.py`: fixed 20-test continuous-factor joint HAC inference.
+- `run_m3.py`: command-line runner.
+- Synthetic tests: `test_m3_quantile.py` and `test_m3_inference.py`.
+
+M3 factor scores are standardized with training-only means and standard deviations after the fold-local PCA transform. OOS scores use those frozen parameters. The q25/q50/q75 fits use the same fold-local factor coordinates and fixed L2 alpha. OOD is diagnosed against the coordinate-wise training min/max; the diagnostic is not used as an unregistered family-level cutoff.
+
+A dimensionality guard refuses pooled confirmatory inference if the train-only PCA rule selects different factor counts across outer folds. The implementation does not pad, truncate or silently align incompatible factor spaces. If this guard triggers on the canonical data, the owner must review a pre-OOS resolution before any confirmatory results are emitted.
+
+Each completed M3 monthly fold is atomically checkpointed. The manifest binds checkpoints to source/input fingerprints, fold boundaries, model settings and dependency versions. Resume is automatic; mismatch, corruption or non-contiguous history is a hard error. Checkpoints remain local and are not committed.
+
+**Validation gate:** implementation and synthetic test code are committed, but the synthetic suite has not been executed by the implementation author. No PASS is claimed. Real-data M3 execution remains blocked until the owner runs the synthetic tests, reviews their results and explicitly authorizes the real-data walk-forward. The final Holm(140) remains blocked pending all 20 raw M3 p-values.
