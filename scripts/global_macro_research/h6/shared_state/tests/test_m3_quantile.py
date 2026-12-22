@@ -24,7 +24,7 @@ class M3QuantileTests(unittest.TestCase):
         x = np.linspace(-2.0, 2.0, 300).reshape(-1, 1)
         y = 4.0 + 3.0 * x[:, 0]
         weak = fit_ridge_quantile(x, y, quantile=0.50, alpha=0.01)
-        strong = fit_ridge_quantile(x, y, quantile=0.50, alpha=10.0)
+        strong = fit_ridge_quantile(x, y, quantile=0.50, alpha=1000.0)
         self.assertTrue(weak.converged)
         self.assertTrue(strong.converged)
         self.assertAlmostEqual(weak.intercept, 4.0, delta=0.05)
