@@ -2914,3 +2914,18 @@ A final static pass tightened several implementation details before owner valida
 - Runtime metadata records fold boundaries, library versions, input fingerprints and the complete frozen model settings.
 
 These are implementation corrections only; the registered hypothesis grid, target definitions, HAC lags, support/stability thresholds and execution gates are unchanged. No synthetic tests or real-data WF were run by the Research Agent.
+
+
+## 23. Mandatory HMM fold checkpoint/resume rule (2026-12-22)
+
+After the completed 443-fold HMM run reached report generation and failed on an artifact serialization defect, the owner required checkpoint/resume at the monthly-fold level as a mandatory execution rule.
+
+Implemented in `hmm_walk_forward.py`:
+- One atomic checkpoint is written after each fully completed monthly fold.
+- Each checkpoint preserves that fold's OOS panels, fit diagnostics, transform metadata, alignment records, compact train target-model records and the previous model/transform state needed for the next fold.
+- Resume restores completed folds in order and starts computation at the first missing fold.
+- A manifest binds checkpoints to input fingerprints, fold boundaries, model configuration, library versions and code revision. Incompatibility is a hard error; runs are never silently mixed.
+- Checkpoint writes use a temporary file, flush/fsync and atomic replacement.
+- Checkpoints remain local under the HMM output directory and are not committed.
+
+A synthetic checkpoint round-trip and fold-identity rejection test was added. This is an execution-durability rule only and does not change the frozen HMM model, OOS or inference protocol. Owner-run synthetic validation remains required; no PASS is claimed by the implementation author.
