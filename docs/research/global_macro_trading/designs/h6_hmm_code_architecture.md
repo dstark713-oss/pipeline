@@ -1,7 +1,7 @@
 # H6 HMM — code architecture proposal
 
 **Date:** 2026-12-22  
-**Status:** PROPOSED — OWNER APPROVAL REQUIRED  
+**Status:** OWNER-APPROVED ARCHITECTURE — IMPLEMENTATION COMMITTED / SYNTHETIC VALIDATION PENDING  
 **Stage:** HMM-A/HMM-B architecture only. No implementation, synthetic execution, real-data fit, WF or OOS run is authorized.
 
 ## 1. Purpose and research boundary
@@ -76,21 +76,21 @@ The sequence builder must be a pure, independently testable component shared by 
 
 ## 5. Gaussian HMM model layer
 
-Proposed common model:
+Implemented common model:
 - Gaussian emissions with diagonal covariance;
 - K ∈ {2, 3};
 - fold-local train-only estimation of emission parameters, initial-state distribution and transition matrix;
 - finite-parameter and probability-simplex validation;
 - converged train fit selected only by train log-likelihood.
 
-The previous M2 draft's exact five seeds (29–33), iteration/tolerance values and covariance floor were not approved and are not inherited. Before implementation, the owner must freeze:
-1. number of deterministic initializations;
-2. deterministic seed derivation;
-3. maximum iterations and convergence tolerance;
-4. diagonal covariance regularization/floor and the selected library's exact semantics;
-5. behavior when all initializations fail to converge.
+**Owner-frozen model configuration:**
+1. Exactly five deterministic starts with seeds `29, 30, 31, 32, 33`.
+2. Each start uses train-only KMeans initialization (`n_init=1`, Lloyd algorithm, seed equal to the registered start seed).
+3. Maximum EM iterations: `200`; relative convergence tolerance: `1e-4`.
+4. Diagonal covariance floor: `1e-6` in the fold-transformed input coordinate system.
+5. All starts are attempted. Only converged, finite fits are eligible; select the eligible fit with the highest final training log-likelihood. If all five fail, mark that fold/K invalid and emit no posterior. No silent retries or expanded settings.
 
-Recommendation: use a small fixed multi-start count as an optimizer robustness measure, with all candidates fit on training data and the highest valid train log-likelihood selected. The count is not a scientific hyperparameter and must never be selected using OOS fit, profile quality or downstream p-values. If all starts fail, mark that fold/K invalid; do not silently retry with expanded settings.
+These are optimizer/reproducibility settings, not scientific hyperparameters. No OOS likelihood, profile quality, stability or p-value may select an initialization.
 
 No BIC/AIC, OOS likelihood, visual state quality or stability statistic may choose K or an initialization.
 
@@ -156,7 +156,7 @@ A fold/K with no valid converged fit is explicitly marked invalid. Do not interp
 
 ## 10. Module architecture
 
-Proposed modules under scripts/global_macro_research/h6/shared_state/:
+Implemented modules under `scripts/global_macro_research/h6/shared_state/`:
 
 | Module | Responsibility |
 |---|---|
@@ -218,19 +218,17 @@ Before any real-data run, the owner-run synthetic suite must cover at least:
 
 No test PASS is claimed until the owner runs the suite and reports it.
 
-## 13. Approval and execution gates
+## 13. Owner approval, implementation and execution gates
 
-This document requests approval of the module boundaries, branch separation, sequence/filtering contract, incremental EDA-conditioned inference, artifact/report contract and synthetic test scope.
+The owner approved this architecture and explicitly retained the five seeds `29–33`. The model configuration above is frozen for this implementation.
 
-Before implementation, owner approval is required for:
-- this architecture;
-- the exact HMM model configuration (initialization count/seed derivation, convergence settings and covariance regularization);
-- any shared-helper changes to closed code.
+Implementation is committed under `scripts/global_macro_research/h6/shared_state/`:
+- `hmm_inputs.py`, `hmm_sequences.py`, `hmm_model.py`, `hmm_alignment.py`;
+- `hmm_profiles.py`, `hmm_inference.py`, `hmm_walk_forward.py`, `hmm_report.py`, `run_hmm.py`;
+- synthetic tests in `scripts/global_macro_research/h6/shared_state/tests/test_hmm_*.py`.
 
-After architecture and model configuration approval:
-1. implement both branches and the complete synthetic suite in one coherent batch;
-2. owner runs the full synthetic suite and reports PASS/FAIL;
-3. fix synthetic failures;
-4. only after synthetic PASS, request separate explicit authorization for the real-data monthly WF/OOS run.
+Runtime artifacts default to `data/gm_dataset/h6_shared_state/hmm/`; the generated human-readable report defaults to `docs/research/global_macro_trading/reports/h6_hmm_report.md`.
 
-**No HMM implementation, synthetic execution or real-data/OOS run is authorized by this proposal.**
+**Current gate:** implementation and synthetic test code are committed. The owner must run the full synthetic suite and report PASS/FAIL. Any failures are fixed before the next gate. The real-data monthly WF/OOS run remains separately blocked and requires a distinct explicit owner authorization after synthetic PASS.
+
+No real-data fit, monthly WF or OOS execution has been performed by the Research Agent.
