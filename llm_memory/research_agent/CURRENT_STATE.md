@@ -25,7 +25,7 @@ The Research Agent is an independent research architect for the Global Macro inv
 
 **Current active stage: C9 — Factor / Residual Decomposition, owner-approved concept and technical decisions; full specification + architecture under owner review.**
 
-H6 Shared Market State is closed. The next direction in the approved Stage 3 priority roadmap is C9. C9 concept and four-stream architecture were approved by the owner on 2026-12-23. The detailed technical specification is drafted in [C9 Factor / Residual Decomposition](../../docs/research/global_macro_trading/designs/c9_factor_residual_decomposition_spec.md) and remains DRAFT_FOR_OWNER_REVIEW. No C9 implementation, model search, OOS run or Selector integration is authorized until the complete specification is approved.
+H6 Shared Market State is closed. The next direction in the approved Stage 3 priority roadmap is C9. C9 concept and four-stream architecture were approved by the owner on 2026-12-23. The detailed technical specification is in [C9 Factor / Residual Decomposition](../../docs/research/global_macro_trading/designs/c9_factor_residual_decomposition_spec.md), with the companion [C9 architecture](../../docs/research/global_macro_trading/designs/c9_architecture.md); both remain DRAFT_FOR_OWNER_REVIEW. No C9 implementation, model search, OOS run or Selector integration is authorized until the complete specification is approved.
 
 The immediate task is owner review and closure of the C9 technical specification. The approved sequence is: construct the new factor/residual objects on the existing PIT panel; run targeted EDA on those derived objects; then freeze labels/features and execute the confirmatory test. Do not restart the Global Macro data foundation or repeat general EDA.
 
