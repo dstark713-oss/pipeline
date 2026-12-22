@@ -2929,3 +2929,22 @@ Implemented in `hmm_walk_forward.py`:
 - Checkpoints remain local under the HMM output directory and are not committed.
 
 A synthetic checkpoint round-trip and fold-identity rejection test was added. This is an execution-durability rule only and does not change the frozen HMM model, OOS or inference protocol. Owner-run synthetic validation remains required; no PASS is claimed by the implementation author.
+
+
+## 24. HMM-A/HMM-B real-data outcome and phase closure (2026-12-22)
+
+Owner reviewed the completed HMM report from the 443-fold run: 13,484 canonical decision rows, 80/80 registered HMM joint tests completed, and 80 target-cell stability evaluations.
+
+Results by branch/configuration:
+- HMM-A K2: 5/20 target cells pass all local stability gates.
+- HMM-A K3: 1/20 pass.
+- HMM-B K2: 7/20 pass.
+- HMM-B K3: 1/20 pass.
+- No target cell simultaneously passes all stability gates and has raw joint-test p < 0.05. The strongest raw p-values occur in cells that fail stability, notably Brent K3 in HMM-A due to 2024+ relative MSE degradation.
+- The run records 412 converged fits out of 1,772 fold/K fit records, with 1,360 invalid fits and 1,418 train-state support-failure diagnostics. These are retained as material model-fit limitations; no states are deleted and no K is refitted.
+
+**Owner verdict:** HMM-A and HMM-B are **KILLED** for their registered specifications. Neither branch demonstrates a target cell combining nominal statistical evidence and the full local stability gate. The verdict is specific to the frozen HMM-A/HMM-B specifications and does not establish that every possible HMM architecture is useless.
+
+The 80 HMM tests remain part of the pre-registered prospective 140-hypothesis family. Their raw p-values must be retained for the final Holm(140), alongside the 40 raw EDA-States p-values and 20 M3 p-values. The final family-level correction remains blocked until M3 is complete. No Holm(140) rejection or branch-level statistical survival claim is made at this stage.
+
+**Phase status:** HMM-A/HMM-B real-data execution and report review are complete; both branches are closed as KILLED. The next registered research stage is M3 (20 hypotheses). After M3, run the single prospective Holm(140) using all 140 raw p-values and apply the pre-registered branch-level decision rules. Do not rerun or tune the killed EDA/HMM branches in response to these outcomes.
