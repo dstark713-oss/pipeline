@@ -41,7 +41,7 @@ def filter_with_gaps(model, observations: np.ndarray, positions: np.ndarray,
             previous = prior.copy()
             resets[i] = True
             reasons[i] = "INITIAL" if i == 0 and initial_posterior is None else "GAP_RESET"
-        out[i] = model.filter_one(row, previous)
+        out[i] = model.filter_one(row, previous, transition=adjacent)
         previous = out[i]
         prev_pos = int(p[i])
     return out, resets, reasons, previous, prev_pos
