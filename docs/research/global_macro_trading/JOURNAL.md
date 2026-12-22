@@ -2833,3 +2833,47 @@ Correction committed:
 - remove deprecated `copy=False` arguments from the runner's horizontal `pd.concat` calls for pandas 3/4 compatibility.
 
 The canonical source-anchor values, purge/deduplication contract, fold alignment and statistical definitions are unchanged. The Research Agent has not run the suite; owner must rerun the synthetic tests. Real-data WF remains blocked until the synthetic suite passes.
+
+
+## 2026-12-22 — H6 EDA-States real-data result, intermediate Holm and phase closure
+
+Owner-run reports were pushed and reviewed:
+- Full report: reports/h6_eda_states_report.md.
+- Survivor-only intermediate Holm report: reports/h6_eda_states_survivors_holm.md.
+- Run provenance: 13,484 canonical decision rows, 443 monthly expanding folds, 40/40 EDA joint tests, 4,000 source-state-period diagnostics and 40 target-cell stability rows.
+
+Eight of forty target cells passed all four local stability gates: K2 6/20 and K3 2/20. Intermediate Holm step-down was correctly computed across all 40 EDA hypotheses at FWER 5%, while displaying only the eight stability survivors.
+
+Four stability survivors also passed Holm(40):
+- Nasdaq 100 H20 K2 (adjusted p 6.608675807e-06);
+- Nasdaq 100 H5 K3 (adjusted p 8.278706266e-06);
+- Gold H20 K2 (adjusted p 8.698516964e-05);
+- S&P 500 H20 K2 (adjusted p 0.002119998955).
+
+Four other stability survivors did not pass Holm(40): Brent H5 K2, Gold H5 K3, Gold H5 K2 and Copper H5 K2. All eight remain recorded as local candidates with distinct evidence statuses; Holm failures do not erase their stability observations.
+
+Applying the registered branch-level rule separately to each K configuration (at least six of twenty target instrument × horizon pairs, at least three target instruments, and both horizons, with full statistical + stability pass):
+- K2 has 3/20 complete passes, all H20; fails the six-pair and both-horizons requirements.
+- K3 has 1/20 complete pass, only Nasdaq 100 H5; fails all three branch-level requirements.
+
+**Verdict:** neither K2 nor K3 reaches SURVIVED. Both are **KILLED as branch-level EDA-States baseline configurations**. This does not erase the four local Holm-supported cells or the four additional stability-only candidates. No claim of causality, trading utility or incremental value over existing volatility/VaR outputs is made.
+
+The intermediate Holm(40) report is not the final prospective Holm(140). The final family must use the 40 original EDA raw p-values plus HMM-A 40, HMM-B 40 and M3 20; do not use already Holm-adjusted EDA p-values as inputs to the 140-family correction.
+
+The frozen EDA-States K2/K3 membership designs remain mandatory conditional controls for matched HMM incremental tests, even though neither EDA branch survived. HMM must demonstrate information beyond the matching EDA membership baseline; no source membership coordinates are removed based on these results.
+
+**Phase status:** EDA-States design, implementation, owner-run synthetic validation, real-data WF, automated report and intermediate Holm report are complete. EDA-States is closed with K2/K3 branch-level KILLED verdicts. HMM moves to a separate code-architecture approval; implementation and real-data/OOS remain unauthorized.
+
+Artifacts:
+- reports/h6_eda_states_report.md
+- reports/h6_eda_states_survivors_holm.md
+- designs/h6_eda_states_design_proposal.md
+- designs/h6_eda_states_code_architecture.md
+
+## 2026-12-22 — H6 HMM code architecture submitted for owner approval
+
+A new architecture proposal is submitted at designs/h6_hmm_code_architecture.md. It specifies two matched Gaussian-HMM input branches (M0-derived PCA and the twenty continuous EDA descriptors), canonical sequence boundaries, filtered-only OOS probabilities, within-branch state alignment, and incremental inference conditional on the frozen K-matched EDA-States baseline.
+
+The proposal defines the module boundaries, fold-local memory strategy, synthetic test contract and exact 80 HMM hypothesis accounting. It deliberately does not inherit the superseded five-seed/covariance-floor proposal as an approved configuration. Initialization count, deterministic seed policy, convergence settings and covariance regularization remain explicit design decisions to freeze before implementation.
+
+**Status:** architecture proposed; owner approval pending. No HMM code, synthetic run, real-data fit, WF or OOS execution is authorized by this submission.
