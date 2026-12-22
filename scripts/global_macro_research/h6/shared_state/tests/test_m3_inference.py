@@ -7,7 +7,10 @@ import pandas as pd
 
 from scripts.global_macro_research.h6.shared_state.data import TARGET_IDS
 from scripts.global_macro_research.h6.shared_state.m3_inference import build_m3_confirmatory_tests
-from scripts.global_macro_research.h6.shared_state.m3_walk_forward import (\n    _align_factor_basis,\n    _predict_profiles,\n)
+from scripts.global_macro_research.h6.shared_state.m3_walk_forward import (
+    _align_factor_basis,
+    _predict_profiles,
+)
 
 
 class M3InferenceTests(unittest.TestCase):
