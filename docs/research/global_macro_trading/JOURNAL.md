@@ -2821,3 +2821,15 @@ Correction committed:
 - period labels retain the same four historical buckets and date boundaries; canonical positional alignment is unchanged.
 
 No global warning suppression was added. This addresses the reported insertion site and the adjacent repeated-insertion path. Tests were not run by the Research Agent; owner-run synthetic suite remains the validation gate before another real-data WF run.
+
+
+## 2026-12-22 — EDA-States duplicate source-anchor and pandas 4 warning fix
+
+Owner-run synthetic suite exposed a duplicate-column failure in profile training: the raw descriptor panel already carried each instrument's `__source_anchor` column, while the fold runner appended the separately supplied canonical source-anchor arrays under the same names. Selecting an anchor column therefore returned a DataFrame rather than a Series and caused an alignment error in the purge mask.
+
+Correction committed:
+- remove the inherited source-anchor columns from train/OOS membership panels before adding the canonical arrays supplied to the runner;
+- add an explicit unique-column invariant immediately after fold-panel assembly;
+- remove deprecated `copy=False` arguments from the runner's horizontal `pd.concat` calls for pandas 3/4 compatibility.
+
+The canonical source-anchor values, purge/deduplication contract, fold alignment and statistical definitions are unchanged. The Research Agent has not run the suite; owner must rerun the synthetic tests. Real-data WF remains blocked until the synthetic suite passes.
