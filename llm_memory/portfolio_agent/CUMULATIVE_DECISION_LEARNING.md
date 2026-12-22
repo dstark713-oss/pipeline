@@ -1,6 +1,6 @@
 
 
-## Independent audit and PM calibration — 2026-12-23 (based on signal 22.12)
+## Independent audit and PM calibration — decision date 2026-12-22 (signal 22.12; finalized 2026-12-23 00:05 +05)
 
 ### Confirmed process failures
 The external Qwen audit correctly identified omissions in the 22.12 PM report: it failed to show the proxy attribution already permitted by Governance §4/§9; omitted the mandate-attainability block required by §4; omitted visible incumbent de-anchoring and retention rationales; failed to show 20/60/252 shadow/benchmark comparisons; treated a sector-level factor-overlap hypothesis as if measured; and marked self-audit PASS despite missing alternatives/counterfactuals/falsifiers. It also used a stale intraday MOEX observation where the full-session close was available. These are PM execution failures, not missing governance permissions.
@@ -30,7 +30,7 @@ Qwen's SBER #10/#10 critique used the 21.12 Quant snapshot. The latest committed
 - Do not describe the 8% equity mandate hurdle as mathematically impossible. It is difficult on SBMX-led up-days, not impossible.
 
 ### Current decision
-HOLD, unchanged weights: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, derivatives 0%. This is a no-trade decision pending completion of valuation, incumbent and shadow-comparison work; it is not a certification that the incumbent weights are optimal. The latest available Quant signal is 22.12; no 23.12 performance or Quant snapshot is present in the reviewed repository.
+HOLD, unchanged weights: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, derivatives 0%. This is a no-trade decision pending completion of valuation, incumbent and shadow-comparison work; it is not a certification that the incumbent weights are optimal. The decision date is 22.12 and the latest available Quant signal is 22.12; the decision was finalized at approximately 00:05 (+05) on 23.12, without using any 23.12 performance or Quant data.
 
 ### Open work (not completed)
 1. 20/60/252 session matched total-return comparison: actual portfolio, SBMX, SBMM, fixed 50/50 mix, mechanical RS TOP10, mechanical Ridge TOP10 and a passive equity/cash comparator at matched exposure and costs.
