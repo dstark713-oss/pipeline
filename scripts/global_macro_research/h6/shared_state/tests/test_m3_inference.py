@@ -87,6 +87,7 @@ class M3InferenceTests(unittest.TestCase):
         selected = result[(result.instrument_id == TARGET_IDS[0]) & (result.horizon == 5)]
         self.assertEqual(selected.status.tolist(), ["OK", "OUT_OF_DOMAIN"])
         self.assertTrue(np.isfinite(selected.q50).all())
+        self.assertTrue(selected.actual.isna().all())
         self.assertEqual(selected.out_of_domain.tolist(), [False, True])
 
 
