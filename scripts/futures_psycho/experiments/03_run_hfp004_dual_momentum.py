@@ -476,7 +476,7 @@ def run(cfg: dict) -> dict:
             for comparison in (
                 "dual_minus_pure_rs", "dual_minus_equal_weight", "dual_minus_cash"
             ):
-                economic_keys.append(f"H{horizon}:{comparison}")
+                economic_keys.append(f"{horizon}:{comparison}")
                 economic_p_values.append(None)
             continue
 
@@ -510,7 +510,7 @@ def run(cfg: dict) -> dict:
                 rng
             )
             local_stats[name] = stat
-            economic_keys.append(f"H{horizon}:{name}")
+            economic_keys.append(f"{horizon}:{name}")
             economic_p_values.append(stat["p_one_sided"])
 
         for cost_bps in cfg["costs"]["round_trip_bps"]:
