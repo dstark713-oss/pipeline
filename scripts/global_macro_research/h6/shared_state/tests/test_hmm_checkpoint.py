@@ -9,6 +9,7 @@ import pandas as pd
 from scripts.global_macro_research.h6.shared_state.hmm_walk_forward import (
     _atomic_pickle_dump,
     _load_fold_checkpoint,
+    _validate_checkpoint_prefix,
 )
 
 
@@ -34,6 +35,20 @@ class HMMCheckpointTests(unittest.TestCase):
             self.assertEqual(restored["fit_rows"][0]["status"], "FITTED")
             self.assertIn(("HMM-A", 2), restored["previous_models"])
             self.assertFalse(path.with_suffix(".pkl.tmp").exists())
+
+    def test_checkpoint_prefix_rejects_a_gap_before_later_fold(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "fold_0002.pkl").write_bytes(b"placeholder")
+            with self.assertRaisesRegex(ValueError, "Non-contiguous"):
+                _validate_checkpoint_prefix(root, 3)
+
+    def test_checkpoint_prefix_accepts_contiguous_completed_prefix(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "fold_0001.pkl").write_bytes(b"placeholder")
+            (root / "fold_0002.pkl").write_bytes(b"placeholder")
+            _validate_checkpoint_prefix(root, 3)
 
     def test_checkpoint_rejects_wrong_fold_identity(self):
         with tempfile.TemporaryDirectory() as temp:
