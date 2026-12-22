@@ -270,7 +270,10 @@ def _predict_profiles(oos_frame, fits, factor_names):
     return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
 
 
-def _build_stability(profiles, fit_frame, minimum_period_support_observations):
+def _build_stability(
+    profiles, fit_frame, minimum_period_support_observations,
+    minimum_factor_subspace_cosine,
+):
     rows = []
     for iid in TARGET_IDS:
         for horizon in HORIZONS:
@@ -315,6 +318,14 @@ def _build_stability(profiles, fit_frame, minimum_period_support_observations):
             )
             support_gate_pass = bool(supported_periods >= 3)
             support_two_periods_pass = bool(supported_periods >= 2)
+            minimum_observed_factor_cosine = (
+                float(fit_frame.factor_subspace_minimum_principal_cosine.min())
+                if len(fit_frame) else np.nan
+            )
+            factor_stability_pass = bool(
+                np.isfinite(minimum_observed_factor_cosine)
+                and minimum_observed_factor_cosine >= minimum_factor_subspace_cosine
+            )
             coverage = float(len(valid) / len(part)) if len(part) else 0.0
             ood_share = float(part.out_of_domain.fillna(True).mean()) if len(part) else 1.0
             coverage_pass = bool(len(valid) > 0 and coverage > 0.0)
@@ -325,6 +336,9 @@ def _build_stability(profiles, fit_frame, minimum_period_support_observations):
                 "supported_training_periods": int(supported_periods),
                 "support_two_periods_pass": support_two_periods_pass,
                 "support_gate_pass": support_gate_pass,
+                "minimum_factor_subspace_cosine": minimum_observed_factor_cosine,
+                "minimum_factor_subspace_cosine_required": float(minimum_factor_subspace_cosine),
+                "factor_stability_pass": factor_stability_pass,
                 "positive_direction_periods": positive,
                 "negative_direction_periods": negative,
                 "direction_consistency_pass": direction_pass,
@@ -337,8 +351,8 @@ def _build_stability(profiles, fit_frame, minimum_period_support_observations):
                 "oos_out_of_domain_share": ood_share,
                 "coverage_pass": coverage_pass,
                 "profile_stability_pass": bool(
-                    support_gate_pass and direction_pass and concentration_pass
-                    and degradation_pass and coverage_pass
+                    support_gate_pass and factor_stability_pass and direction_pass
+                    and concentration_pass and degradation_pass and coverage_pass
                 ),
             })
     return pd.DataFrame(rows)
@@ -361,6 +375,7 @@ def _build_report(metadata, inference, stability, fit_frame):
         f"- Minimum adjacent-fold principal cosine: {metadata.get('minimum_factor_subspace_cosine')}",
         f"- L2 ridge quantile alpha: {RIDGE_ALPHA}",
         f"- Minimum complete training observations per period: {metadata.get('minimum_period_support_observations')}",
+        f"- Minimum approved adjacent-fold factor subspace cosine: {metadata.get('minimum_factor_subspace_cosine')}",
         f"- Quantiles: {', '.join(str(q) for q in QUANTILES)}",
         f"- Confirmatory hypotheses: {len(inference)}/20",
         f"- Fit records: {len(fit_frame)}; fitted: {int(fit_frame.status.eq('FITTED').sum())}",
@@ -412,6 +427,7 @@ def run_m3_walk_forward(
     report_path: Path = DEFAULT_REPORT,
     progress: bool = True,
     minimum_period_support_observations: int | None = None,
+    minimum_factor_subspace_cosine: float | None = None,
 ):
     if minimum_period_support_observations is None:
         raise ValueError(
@@ -422,7 +438,15 @@ def run_m3_walk_forward(
         )
     if int(minimum_period_support_observations) < 1:
         raise ValueError("M3 period-support minimum must be a positive integer")
+    if minimum_factor_subspace_cosine is None:
+        raise ValueError(
+            "M3 factor-stability minimum is not frozen. Review factor_alignment.csv "
+            "from diagnose_m3_support and pass an owner-approved value in [0, 1]."
+        )
+    if not 0.0 <= float(minimum_factor_subspace_cosine) <= 1.0:
+        raise ValueError("M3 minimum factor subspace cosine must be in [0, 1]")
     minimum_period_support_observations = int(minimum_period_support_observations)
+    minimum_factor_subspace_cosine = float(minimum_factor_subspace_cosine)
     started = time.monotonic()
     output_dir, report_path = Path(output_dir), Path(report_path)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -453,6 +477,7 @@ def run_m3_walk_forward(
             "alpha": RIDGE_ALPHA, "quantiles": list(QUANTILES),
             "horizons": list(HORIZONS),
             "minimum_period_support_observations": minimum_period_support_observations,
+            "minimum_factor_subspace_cosine": minimum_factor_subspace_cosine,
         },
         "libraries": {"python": sys.version.split()[0], "numpy": np.__version__,
                       "pandas": pd.__version__, "scipy": scipy.__version__,
@@ -581,7 +606,10 @@ def run_m3_walk_forward(
         baselines[(str(row["fold_id"]), row["instrument_id"], int(row["horizon"]))] = row["baseline_mean"]
     component_counts = fit_frame.groupby("fold_id").component_count.first()
     inference = build_m3_confirmatory_tests(oos, baselines)
-    stability = _build_stability(profiles, fit_frame, minimum_period_support_observations)
+    stability = _build_stability(
+        profiles, fit_frame, minimum_period_support_observations,
+        minimum_factor_subspace_cosine,
+    )
     paths = {
         "oos": _write_frame(oos, output_dir / "oos_factor_scores.parquet"),
         "profiles": _write_frame(profiles, output_dir / "oos_quantile_profiles.parquet"),
@@ -601,6 +629,7 @@ def run_m3_walk_forward(
         "minimum_factor_subspace_cosine": float(fit_frame.groupby("fold_id").factor_subspace_minimum_principal_cosine.first().min()) if len(fit_frame) else None,
         "alpha": RIDGE_ALPHA,
         "minimum_period_support_observations": minimum_period_support_observations,
+        "minimum_factor_subspace_cosine": minimum_factor_subspace_cosine,
         "quantiles": list(QUANTILES),
         "input_fingerprints": manifest["input_fingerprints"],
         "processed_metadata": inputs.processed_metadata,
