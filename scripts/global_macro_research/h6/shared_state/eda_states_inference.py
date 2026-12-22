@@ -43,14 +43,21 @@ def newey_west_joint_test(outcome: np.ndarray, design: np.ndarray,
     beta = xtx_inv @ (x.T @ y)
     scores = x * (y - x @ beta)[:, None]
     meat = scores.T @ scores
-    lookup = {int(position): i for i, position in enumerate(positions)}
+    # Preserve canonical-grid gaps while avoiding Python dictionary/list work
+    # over every OOS row for every HAC lag and hypothesis.
     for distance in range(1, lag + 1):
-        left = [i for i, position in enumerate(positions)
-                if int(position) + distance in lookup]
-        if not left:
+        right_index = np.searchsorted(positions, positions + distance)
+        valid_pairs = right_index < len(positions)
+        if not valid_pairs.any():
             continue
-        right = [lookup[int(positions[i]) + distance] for i in left]
-        cross = scores[left].T @ scores[right]
+        left_index = np.flatnonzero(valid_pairs)
+        right_index = right_index[valid_pairs]
+        exact = positions[right_index] == positions[left_index] + distance
+        if not exact.any():
+            continue
+        left_index = left_index[exact]
+        right_index = right_index[exact]
+        cross = scores[left_index].T @ scores[right_index]
         meat += (1.0 - distance / (lag + 1.0)) * (cross + cross.T)
     covariance = xtx_inv @ meat @ xtx_inv
     tested_beta, tested_cov = beta[1:], covariance[1:, 1:]
