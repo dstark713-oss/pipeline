@@ -348,3 +348,34 @@ python -m scripts.global_macro_research.h6.shared_state.eda_states_report --inpu
 The runner now emits a terminal progress bar from 0% to 100%, including PIT descriptor construction, monthly folds, HAC inference, stability evaluation and artifact writing. Design columns are assembled in one block concatenation rather than repeated DataFrame inserts. Train source-profile weighted means and Kish ESS are computed as vectorized matrix operations; stability checks use NumPy arrays and fold-block predictions. HAC lag pairing uses vectorized canonical-position lookup and still preserves missing-date gaps.
 
 Only the known DataFrame fragmentation source was removed. Warnings are not globally suppressed: unexpected numerical, data, or dependency warnings must remain visible. No methodological definitions or statistical gates were changed.
+
+
+## M3 — Continuous Factor State
+
+M3 uses the registered M0 coordinate vector and the same fold-local PCA selection rule as HMM-A. The selected continuous factor scores are standardized using training rows only. For each of ten target instruments and H5/H20, three L2-ridge quantile surfaces are fitted at q25/q50/q75 with fixed alpha=1.0. The intercept is not penalized. No alpha search is performed.
+
+The M3 primary inference is separate from the quantile-profile fit: exactly 20 OOS joint HAC tests assess whether continuous factor-score coefficients explain mean cumulative log returns relative to the fold-specific unconditional training mean. HAC lag is H-1 (4 for H5, 19 for H20). q25/q50/q75 profile quality and domain diagnostics do not create extra hypotheses.
+
+Profile training applies the existing strict target-end purge and per-instrument source-close deduplication. Train factor scaling, PCA and quantile surfaces are fold-local. OOS points outside the coordinate-wise training range are retained with `OUT_OF_DOMAIN` status and a domain-distance diagnostic, not presented as in-domain profiles.
+
+Each completed monthly fold is atomically checkpointed. Resume is automatic. The checkpoint manifest binds the run to input fingerprints, fold boundaries, model settings, library versions and production-source fingerprint. A manifest mismatch, corrupt checkpoint or non-contiguous history is a hard error. Use a new output directory after any input, dependency or production-code change.
+
+Synthetic validation:
+
+~~~powershell
+python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m3_quantile scripts.global_macro_research.h6.shared_state.tests.test_m3_inference -v
+~~~
+
+Run M3 only after the owner has reviewed the synthetic suite and explicitly authorized real-data execution:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.run_m3
+~~~
+
+Optional paths:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.run_m3 --processed-db PATH --decision-db PATH --output-dir PATH --report PATH
+~~~
+
+Machine outputs remain local under `data/gm_dataset/h6_shared_state/m3/`; the report is written to `docs/research/global_macro_trading/reports/h6_m3_report.md`. The 20 raw M3 p-values remain unadjusted until the single registered Holm(140) step with raw EDA-States 40, HMM-A 40 and HMM-B 40 p-values.
