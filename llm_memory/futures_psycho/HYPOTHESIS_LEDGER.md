@@ -194,3 +194,31 @@ No results, survival status or current trade signal are claimed until the owner 
 - If fewer than three pass, each available passer receives one-third portfolio weight; the unused weight remains cash. If none pass, cash.
 - Exit at the close after the selected H1 or H5 observation horizon. No discretionary extension or unregistered stop.
 - A proxy candidate is not an executable FORTS order. Actual contract quote, spread, liquidity and margin remain unverified.
+
+
+## H-FP-004 owner-run result and final decision — 2026-12-22
+
+- **Status:** KILLED at both registered horizons; NO SIGNAL / NO TRADES. Owner ran the frozen TEST + SIGNAL script locally and pushed the outputs. The current proxy signal is `NO_SIGNAL_HYPOTHESIS_NOT_SURVIVED`; no candidates are emitted. Narrative does not override this result.
+- **Run:** generated 2026-12-22 18:32:08 UTC; OOS starts 2018-01-17; 67 spot-proxy instruments (57 frozen stock underlyings + 10 macro proxy series); panel range 1990-01-02 through 2026-12-22. This is not a FORTS futures backtest.
+- **H1:** Rank IC -0.00971; one-sided 95% lower bound -0.01900; upper bound -0.00016; Holm p=1.000. Net Dual Momentum mean -0.000157 per cohort; Sharpe -0.092; Calmar -0.085. The positive excess mean versus pure RS is negligible (+0.0000115) and its lower bound is negative (-0.0000281). KILLED.
+- **H5:** Rank IC -0.00551; one-sided 95% lower bound -0.01932; upper bound +0.00800; Holm p=1.000. Net Dual Momentum mean is positive (+0.002019), Sharpe 0.250 and Calmar 0.063, but all three paired economic gates fail: lower bounds are negative and Holm-adjusted p-values are approximately 1.000. Excess versus pure RS is effectively zero (mean -0.00000548). KILLED, not a marginal survivor.
+- **Critical diagnostic:** the absolute-momentum gate barely constrained the portfolio: average positions were 2.98 of 3 and average invested fraction about 99.3% at both horizons. The proposed Dual Momentum therefore behaved almost exactly like pure RS. It did not demonstrate incremental value from the absolute filter.
+- **No post-hoc rescue:** do not change lookback, threshold, TOP-N, horizon, universe or cost assumptions to revive H-FP-004. Any genuinely different causal mechanism must be separately registered and approved.
+
+### Cumulative learning after H-FP-001 and H-FP-004
+
+1. H-FP-001 was a 57-stock spot-proxy RS20 baseline. Rank IC was positive and Holm-significant at H2-H5, but TOP3 economic excess versus equal-weight had a negative one-sided 95% lower bound at every horizon even before costs. It was not admitted to trading.
+2. H-FP-004 expanded the same spot-proxy panel to 67 instruments by adding ten macro proxies, but retained the 20-observation raw-return ranking, TOP3 LONG selection and short holding horizons. Both H1 and H5 were killed. These are related tests, not two independent replications across unrelated data-generating processes.
+3. The shared negative lesson is specifically about the tested family: short-horizon, long-only TOP3 selection from raw trailing 20-observation returns on spot/underlying proxies did not establish robust economic value. It is not proof that all momentum, trend, relative strength, or futures strategies fail.
+4. H-FP-001 showed that a ranking association can be statistically real without producing portfolio-level economic excess. H-FP-004 showed that adding a simple positive-return eligibility filter did not solve this; the filter passed almost the entire TOP3 portfolio and added effectively no value over pure RS.
+5. H-FP-004's pooled 67-instrument result cannot be cleanly attributed to stocks versus macro assets: universe composition, cross-asset trading calendars, proxy quality and unnormalized return scales differ. The result motivates a better-defined mechanism and data mapping, not a post-hoc stock-only rerun.
+6. Both experiments use spot/underlying proxies. They do not establish actual FORTS futures PnL, basis/roll behavior, contract-level costs, liquidity or margin effects. Proxy failure is evidence against the tested proxy specification, not a definitive verdict on every corresponding futures implementation.
+
+### Implications for the next hypothesis
+
+- Do not propose another cosmetic variant of raw 20-observation momentum, TOP3, or a simple absolute threshold. No window/threshold/horizon fishing to rescue either result.
+- Start from the first-pass narrative and cumulative learning, then identify a distinct causal channel with a specific 1–5-day transmission path, observable leading variable/catalyst, directional LONG asymmetry and measurable invalidation.
+- Prefer mechanisms that explain *why* a particular FORTS underlying should reprice over the next 1–5 days, rather than assuming recent price strength itself is the cause. Examples of mechanism classes to investigate (not approved hypotheses): rate repricing and duration sensitivity; physical supply/logistics shocks and commodity curve response; event-driven sector cash-flow repricing; cross-market transmission with a measurable lead-lag channel.
+- Separate heterogeneous asset classes unless a documented mechanism justifies pooling them. If a cross-asset ranking is proposed, specify comparable signal scaling, synchronized observation timing and contract/proxy mapping before testing.
+- Improve evidence fidelity where feasible: actual FORTS contract histories, rolls, quotes and realistic costs are preferable. If spot proxies are used, label the experiment as transfer research and never treat a surviving proxy result as an executable futures signal.
+- The next session must refresh the current narrative before proposing a hypothesis. The examples above are search directions, not a pre-approval or a watchlist. The owner must approve a complete frozen design before any script is written.
