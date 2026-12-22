@@ -555,3 +555,16 @@ Futures Psycho's corrected H-FP-001 result has limited statistically significant
 Data provenance correction: the RS/Ridge signal snapshot and H-FP-001 result are present in Git with 21 December data/generation timestamps. The separate working Global Macro refresh entrypoint is committed, but the state record says its end-to-end refresh and full test suite have not been run; generated working refresh artifacts are not in Git. Do not label that separate pipeline runtime-verified.
 
 **Decision:** HOLD. Keep SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot 0%, derivatives 0%. No BUY/ADD/REDUCE/SELL and no futures approval. The portfolio's defensive stance is retained because the local regime worsened and no candidate cleared the full investment/valuation/risk gate.
+
+## Cumulative learning — 2026-12-22 full PM cycle
+
+1. **Daily selector health is not evidence of fresh absolute alpha.** The 22.12 RS/Ridge report is HEALTHY and the historical OOS package COMPLETE, but the latest historical OOS bar is still 11.11 (41 days old). Trailing 63/126 Ridge lifts are negative in absolute terms, even though Ridge is less negative than RS; only the 252-date Ridge lift is positive. Preserve the tool's status while reducing confidence in a claim of recent absolute selector strength.
+2. **Cross-sectional rank movement is not a trade trigger.** SBER improved to Ridge #3 and TATN remains #2/#1; this permits consideration under the quant-only purchase gate but does not compel ADD. Valuation, factor exposure, regime and marginal portfolio utility remain mandatory.
+3. **Energy rank concentration is not diversification.** SIBN, TATN, LKOH and ROSN cluster around export oil/fiscal/sanctions risk. A Brent spike from geopolitical supply concerns may improve near-term price realization but is not a stable independent alpha source; EU maritime/port/insurance measures raise structural friction.
+4. **Selector exit is not automatic thesis failure.** YDEX left RS/Ridge TOP10 but retained strong 9M growth, net cash and a restored FY26 EBITDA outlook. Keep as a holding-control case; no ADD without signal, but no forced SELL without a thesis break.
+5. **Relative strength should be compiled with rate sensitivity.** CNRU/DOMRF are high-rate-sensitive; SBER may benefit from net interest income but rising provisioning and cost of risk are counterweights; POSI's growth duration is exposed to high rates.
+6. **Regime stability requires more than one quiet session.** A near-flat local index day after a sharp decline is not enough to relax dynamic MDD allowance. Retain -16.5% pending sustained evidence of disinflation/easing and broader market recovery.
+7. **Research failures constrain overlays.** Futures Psycho H-FP-001 remains NO TRADES; HMM-A/B failed their frozen shared-state criteria. Neither can be used to increase risk or authorize derivatives.
+8. **Process limitation:** daily Reward was not calculated because matched portfolio/SBMM/SBMX returns were unavailable. Do not infer it from index or holdings prices.
+
+**Disposition:** independently derived allocation remains SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; no other spot or derivatives. HOLD.
