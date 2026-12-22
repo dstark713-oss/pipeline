@@ -98,7 +98,7 @@ def build_m3_support_diagnostics(inputs):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Non-model, pre-OOS support diagnostic for the registered M3 profile periods."
+        description="Pre-OOS M3 period-support and train-only PCA factor-stability diagnostic."
     )
     parser.add_argument("--processed-db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--decision-db", type=Path, default=DEFAULT_DECISION_DB)
