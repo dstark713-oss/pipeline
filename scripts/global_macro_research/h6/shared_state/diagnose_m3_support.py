@@ -57,8 +57,23 @@ def _fit_status(train_raw, previous_components):
             "alignment": None,
         }
 
+    current_components = np.asarray(transform.pca.components_, dtype=float)
+    if previous_components is not None and previous_components.shape != current_components.shape:
+        # Keep the diagnostic running, but expose the discontinuity.
+        # The production M3 runner still hard-fails on this registered condition.
+        return {
+            "status": "FACTOR_DIMENSION_CHANGE",
+            "reason": (
+                f"previous={previous_components.shape[0]} components; "
+                f"current={current_components.shape[0]} components"
+            ),
+            "transform": transform,
+            "scores": train_scores,
+            "aligned_components": current_components.copy(),
+            "alignment": None,
+        }
     _, aligned_components, alignment = _align_factor_basis(
-        previous_components, transform.pca.components_
+        previous_components, current_components
     )
     return {
         "status": "FITTED",
@@ -85,7 +100,7 @@ def build_m3_support_diagnostics(inputs):
     for fold in folds:
         train_raw = raw.iloc[fold.train_indices].reset_index(drop=True)
         result = _fit_status(train_raw, previous_components)
-        if result["status"] == "FITTED":
+        if result["status"] in {"FITTED", "FACTOR_DIMENSION_CHANGE"}:
             previous_components = result["aligned_components"]
             complete = np.isfinite(result["scores"]).all(axis=1)
             successful_folds += 1
@@ -93,15 +108,19 @@ def build_m3_support_diagnostics(inputs):
             factor_rows.append({
                 "fold_id": fold.fold_id,
                 "first_oos_date": fold.test_start,
-                "status": "FITTED",
-                "reason": "",
+                "status": result["status"],
+                "reason": result["reason"],
                 "component_count": int(result["scores"].shape[1]),
                 "complete_train_factor_rows": int(complete.sum()),
                 "mean_loading_cosine": alignment.get("mean_loading_cosine"),
                 "minimum_principal_cosine": alignment.get("minimum_principal_cosine"),
                 "alignment_status": (
-                    "ALIGNED_TO_PREVIOUS_VALID_FOLD"
-                    if result["alignment"] is not None else "INITIAL_VALID_BASIS"
+                    "DIMENSION_CHANGE_NEW_BASIS"
+                    if result["status"] == "FACTOR_DIMENSION_CHANGE"
+                    else (
+                        "ALIGNED_TO_PREVIOUS_VALID_FOLD"
+                        if result["alignment"] is not None else "INITIAL_VALID_BASIS"
+                    )
                 ),
             })
         else:
@@ -205,6 +224,13 @@ def build_preflight_report(summary, factor_alignment, metadata):
     valid_adjacent = factor_alignment[
         factor_alignment.alignment_status == "ALIGNED_TO_PREVIOUS_VALID_FOLD"
     ]
+    dimension_changes = factor_alignment[
+        factor_alignment.status == "FACTOR_DIMENSION_CHANGE"
+    ]
+    dimension_change_detail = "; ".join(
+        f"{row.fold_id} ({row.reason})"
+        for row in dimension_changes.itertuples()
+    ) or "none"
     lines = [
         "# H6 M3 — pre-OOS support and factor-stability preflight",
         "",
@@ -231,6 +257,14 @@ def build_preflight_report(summary, factor_alignment, metadata):
     lines += [
         "",
         "## Adjacent valid-fold factor subspace continuity",
+        "",
+        f"- PCA factor-dimension changes: {len(dimension_changes)}",
+        f"- First dimension-change fold: {dimension_changes.iloc[0]['fold_id'] if len(dimension_changes) else 'none'}",
+        f"- Dimension-change detail: {dimension_change_detail}",
+        "",
+        "Each dimension change starts a new descriptive basis segment in this preflight only. "
+        "No cosine is reported across that boundary. The production M3 runner remains blocked by "
+        "the registered hard-fail rule until the owner resolves the dimension instability.",
         "",
         f"- Valid adjacent-fold comparisons: {len(valid_adjacent)}",
         f"- Minimum principal cosine: {_fmt(valid_adjacent.minimum_principal_cosine.min()) if len(valid_adjacent) else '—'}",
