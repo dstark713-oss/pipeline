@@ -26,7 +26,7 @@ def fit_ridge_quantile(
     *,
     quantile: float,
     alpha: float = 1.0,
-    rho: float = 1.0,
+    rho: float = 0.1,
     max_iter: int = 2000,
     absolute_tolerance: float = 1e-6,
     relative_tolerance: float = 1e-5,
