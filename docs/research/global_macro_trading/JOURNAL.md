@@ -3022,3 +3022,24 @@ Key diagnostics:
 The 20 original raw M3 p-values remain part of the prospective 140-hypothesis family. The final family correction must be calculated once using the original full-precision raw p-values: EDA 40 + HMM-A 40 + HMM-B 40 + M3 20. Rounded values copied from Markdown reports are not an acceptable substitute for the machine-readable raw inference artifacts. The owner/analyst must supply or retrieve the original `target_cell_inference.csv` files from the local EDA, HMM and M3 run directories; these runtime artifacts are intentionally not committed to Git. Do not feed intermediate Holm-adjusted EDA values into the final Holm(140).
 
 **Next registered action:** perform the exact Holm(140) calculation from all 140 raw p-values, verify family membership and test statuses, then record the final multiplicity result and close the H6 shared-market-state research cycle. No further model branch or tuning is implied by this handoff.
+
+
+
+## 2026-12-23 — Owner decision: no final Holm(140); retain four EDA local survivors
+
+The owner approved retaining the four EDA-States instrument × horizon × K configurations that passed both the registered local stability gates and the intermediate EDA-family Holm(40):
+
+- NASDAQ100_INDEX, H20, K2: raw p = 1.83574328e-07; Holm(40) adjusted p = 6.608675807e-06.
+- NASDAQ100_INDEX, H5, K3: raw p = 2.365344647e-07; Holm(40) adjusted p = 8.278706266e-06.
+- GOLD_FUT_YAHOO, H20, K2: raw p = 2.635914232e-06; Holm(40) adjusted p = 8.698516964e-05.
+- SP500_INDEX, H20, K2: raw p = 8.153842133e-05; Holm(40) adjusted p = 0.002119998955.
+
+These are retained as **LOCAL_SURVIVORS / research candidates only**. They do not change the branch-level verdicts: EDA K2 and K3 remain KILLED; HMM-A, HMM-B and M3 remain KILLED. The four local results are not Selector signals, causal claims or proof of trading utility.
+
+**Owner decision: do not run the final Holm(140).** This supersedes the earlier registered handoff that listed exact Holm(140) as the next H6 action.
+
+Reason for omission is methodological, not execution cost. All non-EDA branches are closed as KILLED and have no profiles that passed their mandatory local stability gates. A global multiplicity adjustment cannot reverse those branch verdicts, repair failed stability gates, or create a promotable profile in a closed branch. The only retained results are the four EDA cells already supported by the complete local gate and EDA-family Holm(40). A Holm(140) calculation could answer the additional question of whether those four remain significant under the wider prospective family, but that result would not alter the registered continuation/closure decisions for the dead branches or promote the EDA K2/K3 branches.
+
+This omission is **not** a Holm(140) PASS. Family-wide FWER 5% across all 140 prospective hypotheses is not evaluated and must not be claimed. The four retained cells keep only their existing local Holm(40) status. No p-values are re-labelled as globally adjusted.
+
+Next research direction follows the approved priority roadmap: C9 Factor / Residual Decomposition, beginning with a design review only. No implementation or model search is authorized until the C9 targets, factor construction, PIT alignment, labels, EDA, inference family and OOS gates are separately frozen.
