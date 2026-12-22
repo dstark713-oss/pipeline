@@ -2901,3 +2901,16 @@ Directory layout:
 - generated report: `docs/research/global_macro_trading/reports/h6_hmm_report.md`.
 
 **Validation gate:** implementation and test code are committed, but the Research Agent did not execute the synthetic suite. Owner-run synthetic PASS/FAIL is pending. No real-data HMM fit, WF or OOS execution has been performed or authorized. A separate explicit authorization is required after synthetic PASS. Final Holm(140) remains blocked pending all 140 raw p-values.
+
+
+### HMM implementation review follow-up
+
+A final static pass tightened several implementation details before owner validation:
+- HMM-A PCA now selects exactly the registered M0 complete coordinate vector: block/pair/cross-block coordinates plus the separate macro z-coordinates. It does not append raw per-instrument z-coordinates outside the M0 PCA input.
+- HMM-A prior centroids are reconstructed from block/pair coordinates into raw M0 features, then reprojected through the current fold's scaler/PCA before Hungarian matching.
+- The forward filter uses the fitted initial-state distribution directly for the first observation of each sequence; the transition matrix is applied only between adjacent eligible observations. Train/OOS boundary continuation and gap resets follow the same rule.
+- Removed arbitrary minimum-row thresholds that were not in the approved design. A fold/K is invalid when there are too few observations to initialize K states, the transform fails, or no registered start converges.
+- Transition sufficient statistics are accumulated from one forward-backward pass per EM iteration; converged starts are ranked using their final fitted training log-likelihood.
+- Runtime metadata records fold boundaries, library versions, input fingerprints and the complete frozen model settings.
+
+These are implementation corrections only; the registered hypothesis grid, target definitions, HAC lags, support/stability thresholds and execution gates are unchanged. No synthetic tests or real-data WF were run by the Research Agent.
