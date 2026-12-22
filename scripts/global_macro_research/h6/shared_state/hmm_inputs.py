@@ -67,7 +67,7 @@ def transform_hmm_a(scaled_frame: pd.DataFrame, transform: FoldTransform):
     return out
 
 
-def fit_hmm_b(train_raw: pd.DataFrame):
+def transform_hmm_a_raw(raw_frame: pd.DataFrame, transform: FoldTransform):\n    scaled = transform_block_coordinates(raw_frame, transform.m0_scaler)\n    return transform_hmm_a(scaled, transform)\n\n\ndef fit_hmm_b(train_raw: pd.DataFrame):
     x = train_raw[list(HMM_B_COLUMNS)].to_numpy(dtype=float)
     valid = np.isfinite(x).all(axis=1)
     if valid.sum() < 10:
