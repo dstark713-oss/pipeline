@@ -153,28 +153,58 @@ def run_eda_states_walk_forward(
         # already-wide membership frame at peak memory.
         train_targets = target_frame.iloc[fold.train_indices]
         oos_targets = target_frame.iloc[fold.test_indices]
-        for column in target_frame.columns:
-            if column == "decision_date":
-                continue
-            train_memberships[column] = train_targets[column].to_numpy()
-            oos_memberships[column] = oos_targets[column].to_numpy()
+        # Attach targets, source anchors, and fold metadata as consolidated
+        # column blocks. Repeated frame[column] assignments fragment these
+        # already-wide membership panels and slow every downstream operation.
+        target_columns = [
+            column for column in target_frame.columns if column != "decision_date"
+        ]
+        train_extra = {
+            column: train_targets[column].to_numpy() for column in target_columns
+        }
+        oos_extra = {
+            column: oos_targets[column].to_numpy() for column in target_columns
+        }
         del train_targets, oos_targets
         for iid in TARGET_IDS:
             anchor_values = np.asarray(source_anchors[iid], dtype=object)
             if len(anchor_values) != len(raw):
                 raise ValueError(f"Source anchor grid length mismatch for {iid}")
-            train_memberships[f"{iid}__source_anchor"] = anchor_values[fold.train_indices]
-            oos_memberships[f"{iid}__source_anchor"] = anchor_values[fold.test_indices]
-        for part, dates in ((train_memberships, train_dates), (oos_memberships, oos_dates)):
-            part["fold_id"] = fold.fold_id
-            part["first_oos_date"] = fold.test_start
-            part["decision_index"] = [date_to_index[value] for value in dates]
-            part["period"] = [
-                "pre_2020" if pd.Timestamp(value) < pd.Timestamp("2020-01-01")
-                else "2020_2021" if pd.Timestamp(value) < pd.Timestamp("2022-01-01")
-                else "2022_2023" if pd.Timestamp(value) < pd.Timestamp("2024-01-01")
-                else "2024_onward" for value in dates
-            ]
+            train_extra[f"{iid}__source_anchor"] = anchor_values[fold.train_indices]
+            oos_extra[f"{iid}__source_anchor"] = anchor_values[fold.test_indices]
+
+        def _fold_metadata(dates: pd.Series) -> pd.DataFrame:
+            date_values = dates.astype(str).to_numpy()
+            timestamps = pd.to_datetime(date_values)
+            periods = np.select(
+                [
+                    timestamps < pd.Timestamp("2020-01-01"),
+                    timestamps < pd.Timestamp("2022-01-01"),
+                    timestamps < pd.Timestamp("2024-01-01"),
+                ],
+                ["pre_2020", "2020_2021", "2022_2023"],
+                default="2024_onward",
+            )
+            return pd.DataFrame({
+                "fold_id": np.full(len(date_values), fold.fold_id),
+                "first_oos_date": np.full(len(date_values), fold.test_start),
+                "decision_index": np.fromiter(
+                    (date_to_index[value] for value in date_values),
+                    dtype=np.int64, count=len(date_values),
+                ),
+                "period": periods,
+            })
+
+        train_memberships = pd.concat(
+            [train_memberships, pd.DataFrame(train_extra, index=train_memberships.index),
+             _fold_metadata(train_dates)],
+            axis=1, copy=False,
+        )
+        oos_memberships = pd.concat(
+            [oos_memberships, pd.DataFrame(oos_extra, index=oos_memberships.index),
+             _fold_metadata(oos_dates)],
+            axis=1, copy=False,
+        )
         for k in STATE_COUNTS:
             # Keep expanding train data fold-local. Persist only compact fits/profiles;
             # never append the full train panel to a cross-fold list.
