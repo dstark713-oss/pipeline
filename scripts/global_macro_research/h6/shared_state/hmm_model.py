@@ -116,8 +116,8 @@ def fit_diagonal_hmm(observations: np.ndarray, lengths: list[int], k: int):
     lengths = [int(v) for v in lengths if int(v) > 0]
     if x.ndim != 2 or not np.isfinite(x).all() or sum(lengths) != len(x):
         raise ValueError("HMM training data/sequence lengths are invalid")
-    if k not in (2, 3) or len(x) <= k * x.shape[1]:
-        raise ValueError("Insufficient observations for registered HMM fit")
+    if k not in (2, 3) or len(x) < k:
+        raise ValueError("Insufficient observations to initialize the registered HMM states")
     candidates = []
     for seed in HMM_SEEDS:
         try:
