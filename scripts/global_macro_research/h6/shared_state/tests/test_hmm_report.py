@@ -3,16 +3,28 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import pandas as pd
 
 from scripts.global_macro_research.h6.shared_state.data import TARGET_IDS
-from scripts.global_macro_research.h6.shared_state.hmm_report import build_hmm_report
+from scripts.global_macro_research.h6.shared_state.hmm_report import _read, build_hmm_report
 from scripts.global_macro_research.h6.shared_state.hmm_walk_forward import _write_frame
 
 
 class HMMReportTests(unittest.TestCase):
+    def test_read_recovers_legacy_parquet_bytes_with_csv_suffix(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "target_cell_inference.csv").write_bytes(b"PAR1legacy-parquet-payload")
+            expected = pd.DataFrame({"value": [1]})
+            with patch("scripts.global_macro_research.h6.shared_state.hmm_report.pd.read_parquet",
+                       return_value=expected) as read_parquet:
+                actual = _read(root, "target_cell_inference")
+            read_parquet.assert_called_once_with(root / "target_cell_inference.csv")
+            pd.testing.assert_frame_equal(actual, expected)
+
     def test_write_frame_respects_csv_suffix(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
