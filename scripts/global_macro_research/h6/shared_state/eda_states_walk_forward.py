@@ -17,6 +17,7 @@ from .eda_states_inference import build_eda_confirmatory_tests
 from .eda_states_membership import fit_membership_transform, transform_memberships
 from .eda_states_profiles import build_eda_stability, build_eda_train_fits, build_eda_train_profiles
 from .h6_common import build_future_targets, monthly_expanding_folds, source_anchor_timestamps
+from .eda_states_report import build_eda_states_report
 
 DEFAULT_OUTPUT = ROOT / "data" / "gm_dataset" / "h6_shared_state" / "eda_states"
 DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "h6_eda_states_report.md"
@@ -270,35 +271,9 @@ def run_eda_states_walk_forward(
     metadata_path = output_dir / "run_metadata.json"
     metadata_path.write_text(json.dumps(metadata, indent=2, sort_keys=True), encoding="utf-8")
 
-    report = [
-        "# H6 EDA-States — walk-forward report", "",
-        f"- Canonical decision rows: {len(raw)}",
-        f"- Monthly expanding folds: {len(folds)}",
-        f"- EDA hypotheses emitted: {len(inference)} / 40",
-        f"- Joint tests with status TESTED: {int((inference.status == 'TESTED').sum())}",
-        f"- Source-state support rows: {len(source_support)}",
-        f"- Target-cell stability rows: {len(stability)}",
-        "- The prospective 140-test Holm family is not complete; no Holm verdict is reported.",
-        "- Memberships are deterministic fuzzy weights from train-only ECDF ranks, not posterior probabilities.",
-        "- H5/H20 outcomes are future targets and are not used in descriptor or membership construction.",
-        "- This report describes conditional association only, not causality or a trading signal.",
-        "",
-        "| K | Target cells | Statistical tests | Stability passes |",
-        "|---:|---:|---:|---:|",
-    ]
-    for k in STATE_COUNTS:
-        tests_k = inference[inference.k == k]
-        stable_k = stability[stability.k == k]
-        report.append(
-            f"| {k} | {len(tests_k)} | {int((tests_k.status == 'TESTED').sum())} | "
-            f"{int(stable_k.target_cell_stability_pass.sum()) if len(stable_k) else 0} |"
-        )
-    report += ["", "## Artifacts", ""]
-    for path in (raw_path, membership_path, train_profile_path, support_path, inference_path, stability_path, metadata_path):
-        report.append(f"- {path.name}")
     report_path = Path(report_path)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text("\n".join(report) + "\n", encoding="utf-8")
+    report_path.write_text(build_eda_states_report(output_dir), encoding="utf-8")
     bar.update(100, "complete")
     return {
         "raw_descriptors": raw_path, "fold_memberships": membership_path,
