@@ -106,5 +106,34 @@ class M3PreflightTests(unittest.TestCase):
         self.assertEqual(scores.shape, (n_rows, 8))
 
 
+    def test_fixed_eight_pca_rejects_insufficient_effective_rank(self):
+        n_rows = 24
+        shared = np.linspace(-1.0, 1.0, n_rows)
+        scaled = pd.DataFrame({
+            "complete_model_input": np.ones(n_rows, dtype=bool),
+            **{
+                f"block__{index}": shared * (index + 1)
+                for index in range(6)
+            },
+            **{
+                f"z__{name}": shared * (index + 7)
+                for index, name in enumerate(MACRO_FEATURES)
+            },
+        })
+        train_raw = pd.DataFrame(index=range(n_rows))
+        with (
+            patch(
+                "scripts.global_macro_research.h6.shared_state.hmm_inputs.fit_robust_scaler",
+                return_value=object(),
+            ),
+            patch(
+                "scripts.global_macro_research.h6.shared_state.hmm_inputs.transform_block_coordinates",
+                return_value=scaled,
+            ),
+        ):
+            with self.assertRaisesRegex(ValueError, "effective train coordinate rank"):
+                fit_hmm_a(train_raw, fixed_components=8)
+
+
 if __name__ == "__main__":
     unittest.main()
