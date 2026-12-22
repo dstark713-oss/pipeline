@@ -329,3 +329,9 @@ python -m scripts.global_macro_research.h6.shared_state.run_eda_states
 Local machine artifacts are written under data/gm_dataset/h6_shared_state/eda_states/; they are not intended for Git. fold_memberships.parquet contains OOS memberships only (K2/K3 rows); train membership panels are not retained. Exact sorted ECDF references are stored as compressed per-fold NPZ files under ecdf_references/ and indexed from run_metadata.json. The Markdown report is written to docs/research/global_macro_trading/reports/h6_eda_states_report.md.
 
 **Current validation status:** implementation and synthetic tests are committed; the test suite has not been executed in the Research Agent environment. Owner-run synthetic PASS is pending. No real-data WF/OOS has been run or authorized.
+
+### EDA-States runtime optimization and progress
+
+The runner now emits a terminal progress bar from 0% to 100%, including PIT descriptor construction, monthly folds, HAC inference, stability evaluation and artifact writing. Design columns are assembled in one block concatenation rather than repeated DataFrame inserts. Train source-profile weighted means and Kish ESS are computed as vectorized matrix operations; stability checks use NumPy arrays and fold-block predictions. HAC lag pairing uses vectorized canonical-position lookup and still preserves missing-date gaps.
+
+Only the known DataFrame fragmentation source was removed. Warnings are not globally suppressed: unexpected numerical, data, or dependency warnings must remain visible. No methodological definitions or statistical gates were changed.
