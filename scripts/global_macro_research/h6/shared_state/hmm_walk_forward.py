@@ -191,6 +191,18 @@ def _load_fold_checkpoint(path, expected_fold_id):
     }
     if not required.issubset(payload):
         raise ValueError(f"Incomplete HMM fold checkpoint: {path}")
+    expected_counts = {
+        "oos_parts": len(BRANCHES) * len(STATE_COUNTS),
+        "fit_rows": len(BRANCHES) * len(STATE_COUNTS),
+        "transform_rows": len(BRANCHES) * len(STATE_COUNTS),
+        "alignment_rows": len(BRANCHES) * len(STATE_COUNTS),
+    }
+    for key, expected in expected_counts.items():
+        if len(payload[key]) != expected:
+            raise ValueError(
+                f"Invalid HMM checkpoint {path}: {key} has {len(payload[key])} rows, "
+                f"expected {expected}"
+            )
     return payload
 
 
