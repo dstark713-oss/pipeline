@@ -3,10 +3,10 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
-from .coordinates import build_raw_coordinate_panel, fit_robust_scaler, transform_block_coordinates\nfrom .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
+from .coordinates import build_raw_coordinate_panel, fit_robust_scaler, transform_block_coordinates
+from .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
 from .h6_common import build_future_targets, monthly_expanding_folds, select_profile_training_observations, source_anchor_timestamps
 
 HORIZONS = (5, 20)
