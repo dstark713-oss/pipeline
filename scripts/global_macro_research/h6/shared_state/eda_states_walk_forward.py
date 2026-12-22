@@ -54,9 +54,11 @@ def _write_frame(frame: pd.DataFrame, path: Path) -> Path:
 
 def _add_design_columns(frame: pd.DataFrame, k: int) -> pd.DataFrame:
     design = build_eda_design_matrix(frame, k)
-    # One block concat avoids repeated DataFrame.insert and fragmentation.
+    # Add k and the complete design as one block. Do not insert k into the
+    # already-wide membership panel (which can itself be fragmented).
     design.index = frame.index
-    return pd.concat([frame, design], axis=1, copy=False)
+    metadata = pd.DataFrame({"k": np.full(len(frame), k, dtype=np.int8)}, index=frame.index)
+    return pd.concat([frame, metadata, design], axis=1, copy=False)
 
 
 class _Progress:
@@ -176,11 +178,8 @@ def run_eda_states_walk_forward(
         for k in STATE_COUNTS:
             # Keep expanding train data fold-local. Persist only compact fits/profiles;
             # never append the full train panel to a cross-fold list.
-            train_memberships["k"] = k
             train_k = _add_design_columns(train_memberships, k)
-            oos_k = oos_memberships.copy()
-            oos_k["k"] = k
-            oos_k = _add_design_columns(oos_k, k)
+            oos_k = _add_design_columns(oos_memberships, k)
             train_fits.update(build_eda_train_fits(train_k))
             train_profile_parts.append(build_eda_train_profiles(train_k, train_fits))
             oos_parts.append(oos_k)
