@@ -1,7 +1,7 @@
 # H6 — Shared Market State: техническая и исследовательская спецификация
 
 **Дата:** 2026-12-21  
-**Статус:** M0 ЗАКРЫТ / M1 ЗАКРЫТ (M1-A KILLED, M1-B KILLED) / EDA-STATES ЗАКРЫТ (K2 И K3 НЕ ПРОШЛИ BRANCH SURVIVAL GATE; 4 ЛОКАЛЬНЫХ HOLM SURVIVORS) / HMM CODE ARCHITECTURE PROPOSED / IMPLEMENTATION PENDING  
+**Статус:** M0 ЗАКРЫТ / M1 ЗАКРЫТ (M1-A KILLED, M1-B KILLED) / EDA-STATES ЗАКРЫТ (K2 И K3 НЕ ПРОШЛИ BRANCH SURVIVAL GATE; 4 ЛОКАЛЬНЫХ HOLM SURVIVORS) / HMM IMPLEMENTATION COMMITTED / SYNTHETIC VALIDATION PENDING / REAL-DATA WF BLOCKED  
 **Основание:** согласованный план в `h6_shared_market_state_design_chatgpt.md`  
 **Область:** общие состояния рынка и индивидуальные условные профили реакции десяти инструментов.
 
@@ -682,3 +682,35 @@ Holm(40) является промежуточной EDA-only оценкой и 
 Несмотря на отсутствие branch-level EDA-States survivor, утверждённый EDA-States design остаётся обязательным **frozen conditional baseline** для incremental HMM tests. Для HMM K2 используется соответствующий EDA K2 membership baseline; для HMM K3 — EDA K3 baseline. Ни одна source membership координата не удаляется из baseline из-за локального или branch-level результата. HMM должен доказать дополнительную информацию сверх этого baseline, а не просто повторить его.
 
 **Статус фазы:** EDA-States design, implementation, synthetic validation (owner-run), real-data WF, automated gate report и intermediate Holm report завершены; исследовательская фаза закрыта с branch-level KILLED verdict для K2/K3. Machine-readable run artifacts остаются локальными и не коммитятся. HMM переходит к отдельному code-architecture approval; HMM implementation и real-data/OOS run пока не разрешены.
+
+
+## 22. HMM-A/HMM-B implementation batch (2026-12-22)
+
+Owner approved the HMM architecture and explicitly retained the five initialization seeds 29–33. The implementation and synthetic test suite are committed under `scripts/global_macro_research/h6/shared_state/`.
+
+Frozen implementation settings:
+- Gaussian HMM with diagonal emissions; K2 and K3 only.
+- Exactly five starts: seeds 29, 30, 31, 32, 33.
+- Train-only KMeans initialization, one KMeans start per registered seed.
+- Maximum 200 EM iterations; convergence tolerance 1e-4.
+- Diagonal covariance floor 1e-6 in transformed coordinates.
+- Only converged finite fits are eligible; highest training log-likelihood wins. If all five starts fail, fold/K is explicitly invalid.
+- Train-state diagnostics: posterior mass at least 5% and Kish ESS at least 60 per state.
+- OOS probabilities are filtered only; sequence gaps reset the filter. No smoothing or gap bridging.
+- State identity is aligned month-to-month within branch/K using Hungarian assignment in reconstructed common coordinates.
+- Incremental HAC restriction tests only K−1 HMM posterior coordinates, conditional on all matching EDA-States membership controls.
+
+Code modules:
+- `hmm_inputs.py`, `hmm_sequences.py`, `hmm_model.py`, `hmm_alignment.py`;
+- `hmm_profiles.py`, `hmm_inference.py`, `hmm_walk_forward.py`, `hmm_report.py`, `run_hmm.py`.
+
+Synthetic tests:
+- `tests/test_hmm_core.py`
+- `tests/test_hmm_profiles.py`
+- `tests/test_hmm_inference.py`
+- `tests/test_hmm_report.py`
+
+Default runtime output: `data/gm_dataset/h6_shared_state/hmm/`.
+Default generated report: `docs/research/global_macro_trading/reports/h6_hmm_report.md`.
+
+**Current gate:** implementation and synthetic tests are committed; owner-run synthetic validation is pending. No real-data HMM fit, monthly WF or OOS execution has been performed or authorized. The prospective 140-test Holm family remains incomplete and must use raw EDA p-values plus HMM-A 40, HMM-B 40 and M3 20.
