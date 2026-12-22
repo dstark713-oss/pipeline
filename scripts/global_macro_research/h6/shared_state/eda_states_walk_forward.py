@@ -74,9 +74,9 @@ class _Progress:
         width = 32
         filled = int(width * value / 100)
         bar = "#" * filled + "-" * (width - filled)
-        sys.stderr.write(f"\\r[{bar}] {value:3d}%  {label[:48]:48s}")
+        sys.stderr.write(f"\r[{bar}] {value:3d}%  {label[:48]:48s}")
         if value >= 100:
-            sys.stderr.write("\\n")
+            sys.stderr.write("\n")
         sys.stderr.flush()
 
 
