@@ -44,7 +44,7 @@ class HMMReportTests(unittest.TestCase):
             pd.DataFrame(support).to_csv(root/"source_state_support.csv",index=False)
             pd.DataFrame([{"converged":True}]).to_csv(root/"fold_hmm_fits.csv",index=False)
             pd.DataFrame().to_csv(root/"fold_transforms.csv",index=False)
-            pd.DataFrame().to_csv(root/"state_alignment.csv",index=False)
+            pd.DataFrame([{"fold_id":"2020-01","branch":"HMM-A","k":2,"alignment_status":"INITIAL_CANONICAL_FIT"}]).to_csv(root/"state_alignment.csv",index=False)
             (root/"run_metadata.json").write_text(json.dumps({"created_utc":"test","code_commit":"abc",
                 "decision_rows":1000,"fold_count":12,"seeds":[29,30,31,32,33],
                 "max_iter":200,"tolerance":1e-4,"covariance_floor":1e-6}),encoding="utf-8")
