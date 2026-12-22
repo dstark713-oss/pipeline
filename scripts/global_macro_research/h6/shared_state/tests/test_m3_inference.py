@@ -7,10 +7,24 @@ import pandas as pd
 
 from scripts.global_macro_research.h6.shared_state.data import TARGET_IDS
 from scripts.global_macro_research.h6.shared_state.m3_inference import build_m3_confirmatory_tests
-from scripts.global_macro_research.h6.shared_state.m3_walk_forward import _predict_profiles
+from scripts.global_macro_research.h6.shared_state.m3_walk_forward import (\n    _align_factor_basis,\n    _predict_profiles,\n)
 
 
 class M3InferenceTests(unittest.TestCase):
+    def test_adjacent_factor_basis_rotation_is_aligned(self):
+        rng = np.random.default_rng(20261223)
+        previous, _ = np.linalg.qr(rng.normal(size=(8, 8)))
+        current_rotation, _ = np.linalg.qr(rng.normal(size=(8, 8)))
+        current = current_rotation @ previous
+        rotation, aligned, diagnostics = _align_factor_basis(previous, current)
+        self.assertTrue(np.allclose(aligned, previous, atol=1e-10))
+        self.assertTrue(np.allclose(rotation @ current, previous, atol=1e-10))
+        self.assertAlmostEqual(diagnostics["minimum_principal_cosine"], 1.0, places=10)
+
+    def test_factor_basis_dimension_change_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "incompatible PCA factor dimensions"):
+            _align_factor_basis(np.eye(3), np.eye(2))
+
     def test_exact_20_joint_factor_hypotheses_and_hac_lags(self):
         rng = np.random.default_rng(20261223)
         n = 520
