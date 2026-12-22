@@ -56,8 +56,11 @@ class EDAStatesSurvivorHolmTests(unittest.TestCase):
             report = build_survivor_holm_report(root)
             self.assertIn("all 40 registered EDA-States joint hypotheses", report)
             self.assertIn("only the eight stability survivors are displayed", report)
-            table_rows = [line for line in report.splitlines() if line.startswith("| ")]
-            self.assertEqual(len(table_rows), 10)  # header + separator + exactly eight survivor rows.
+            table_lines = [line for line in report.splitlines() if line.startswith("|")]
+            self.assertEqual(len(table_lines), 10)  # header + separator + exactly eight survivor rows.
+            self.assertTrue(table_lines[0].startswith("| Instrument |"))
+            self.assertTrue(table_lines[1].startswith("|---"))
+            self.assertEqual(len(table_lines[2:]), 8)
             self.assertIn("COPPER_FUT_YAHOO", report)
             self.assertIn("NASDAQ100_INDEX", report)
             self.assertIn("H20", report)
