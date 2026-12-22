@@ -34,7 +34,7 @@ DEFAULT_OUTPUT = ROOT / "data" / "gm_dataset" / "h6_shared_state" / "m3"
 DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "h6_m3_report.md"
 PERIODS = ("pre_2020", "2020_2021", "2022_2023", "2024_onward")
 MAX_POSITIVE_CONTRIBUTION_SHARE = 0.60
-MAX_2024_RELATIVE_MSE_DEGRADATION = 0.05\nMIN_M3_PERIOD_SUPPORT_OBSERVATIONS = None
+MAX_2024_RELATIVE_MSE_DEGRADATION = 0.05
 
 
 def _fingerprint(frame):
@@ -159,6 +159,10 @@ def _fit_quantile_profiles(train_frame, factor_names, first_oos_date):
             valid = np.isfinite(y) & np.isfinite(x).all(axis=1)
             y, x = y[valid], x[valid]
             baseline = float(np.mean(y)) if len(y) else np.nan
+            period_labels = selected["decision_date"].map(_period_label) if len(selected) else pd.Series(dtype=object)
+            period_support = {
+                period: int((period_labels == period).sum()) for period in PERIODS
+            }
             fit = {
                 "status": "INSUFFICIENT_PURGED_TARGETS",
                 "baseline": baseline,
@@ -172,6 +176,7 @@ def _fit_quantile_profiles(train_frame, factor_names, first_oos_date):
                 "feature_names": factor_names,
                 "train_min": None,
                 "train_max": None,
+                "train_period_support": period_support,
             }
             if len(y) > len(factor_names) + 1 and np.linalg.matrix_rank(
                 np.column_stack([np.ones(len(x)), x])
@@ -207,6 +212,7 @@ def _fit_quantile_profiles(train_frame, factor_names, first_oos_date):
                 "train_target_max_end": fit["train_target_max_end"],
                 "alpha": RIDGE_ALPHA,
                 "quantiles": list(QUANTILES),
+                "train_period_support": period_support,
             }
             for quantile, model in fit["models"].items():
                 label = f"q{int(quantile * 100)}"
@@ -231,6 +237,8 @@ def _predict_profiles(oos_frame, fits, factor_names):
         part["actual"] = actual
         part["baseline_mean"] = fit["baseline"]
         part["n_train"] = fit["n_train"]
+        for period in PERIODS:
+            part[f"train_support_{period}"] = int(fit["train_period_support"].get(period, 0))
         q_predictions = {
             q: np.full(len(oos_frame), np.nan, dtype=float) for q in QUANTILES
         }
@@ -261,7 +269,7 @@ def _predict_profiles(oos_frame, fits, factor_names):
     return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
 
 
-def _build_stability(profiles):
+def _build_stability(profiles, fit_frame, minimum_period_support_observations):
     rows = []
     for iid in TARGET_IDS:
         for horizon in HORIZONS:
@@ -293,12 +301,29 @@ def _build_stability(profiles):
                 and recent_base_mse > 0 else np.nan
             )
             degradation_pass = bool(np.isfinite(degradation) and degradation <= MAX_2024_RELATIVE_MSE_DEGRADATION)
+            fit_part = fit_frame[
+                (fit_frame.instrument_id == iid) & (fit_frame.horizon == horizon)
+            ].sort_values("fold_id")
+            latest_support = (
+                fit_part.iloc[-1]["train_period_support"]
+                if len(fit_part) else {}
+            )
+            supported_periods = sum(
+                int(latest_support.get(period, 0)) >= minimum_period_support_observations
+                for period in PERIODS
+            )
+            support_gate_pass = bool(supported_periods >= 3)
+            support_two_periods_pass = bool(supported_periods >= 2)
             coverage = float(len(valid) / len(part)) if len(part) else 0.0
             ood_share = float(part.out_of_domain.fillna(True).mean()) if len(part) else 1.0
             coverage_pass = bool(len(valid) > 0 and coverage > 0.0)
             rows.append({
                 "model": "M3", "instrument_id": iid, "horizon": horizon,
                 "oos_observations": int(len(valid)),
+                "minimum_period_support_observations": int(minimum_period_support_observations),
+                "supported_training_periods": int(supported_periods),
+                "support_two_periods_pass": support_two_periods_pass,
+                "support_gate_pass": support_gate_pass,
                 "positive_direction_periods": positive,
                 "negative_direction_periods": negative,
                 "direction_consistency_pass": direction_pass,
@@ -311,7 +336,8 @@ def _build_stability(profiles):
                 "oos_out_of_domain_share": ood_share,
                 "coverage_pass": coverage_pass,
                 "profile_stability_pass": bool(
-                    direction_pass and concentration_pass and degradation_pass and coverage_pass
+                    support_gate_pass and direction_pass and concentration_pass
+                    and degradation_pass and coverage_pass
                 ),
             })
     return pd.DataFrame(rows)
@@ -354,15 +380,16 @@ def _build_report(metadata, inference, stability, fit_frame):
             f"{row.get('n_observations', 0)} | {row.get('hac_lag', row['horizon']-1)} | {p_text} |"
         )
     lines += ["", "## Stability detail", "",
-        "| Instrument | Horizon | Stable | OOS N | 2024 degradation | OOD share |",
-        "|---|---:|---:|---:|---:|---:|"]
+        "| Instrument | Horizon | Stable | Support periods | OOS N | 2024 degradation | OOD share |",
+        "|---|---:|---:|---:|---:|---:|---:|"]
     for row in stability.sort_values(["instrument_id", "horizon"]).to_dict("records"):
         def fmt(value):
             return "—" if value is None or pd.isna(value) else f"{float(value):.4f}"
         lines.append(
             f"| {row['instrument_id']} | H{row['horizon']} | "
             f"{'PASS' if row['profile_stability_pass'] else 'FAIL'} | "
-            f"{row['oos_observations']} | {fmt(row['2024_relative_mse_degradation'])} | "
+            f"{row['supported_training_periods']}/4 | {row['oos_observations']} | "
+            f"{fmt(row['2024_relative_mse_degradation'])} | "
             f"{fmt(row['oos_out_of_domain_share'])} |"
         )
     lines += ["", "## Interpretation boundary", "",
@@ -382,16 +409,18 @@ def run_m3_walk_forward(
     output_dir: Path = DEFAULT_OUTPUT,
     report_path: Path = DEFAULT_REPORT,
     progress: bool = True,
+    minimum_period_support_observations: int | None = None,
 ):
-    if MIN_M3_PERIOD_SUPPORT_OBSERVATIONS is None:
-        raise RuntimeError(
+    if minimum_period_support_observations is None:
+        raise ValueError(
             "M3 period-support minimum is not frozen. First run "
             "python -m scripts.global_macro_research.h6.shared_state.diagnose_m3_support, "
-            "review the non-model period counts, then set the owner-approved threshold "
-            "before any real-data M3 walk-forward."
+            "review the non-model period counts, then pass the owner-approved positive "
+            "minimum with --minimum-period-support before any real-data M3 walk-forward."
         )
-    if int(MIN_M3_PERIOD_SUPPORT_OBSERVATIONS) < 1:
+    if int(minimum_period_support_observations) < 1:
         raise ValueError("M3 period-support minimum must be a positive integer")
+    minimum_period_support_observations = int(minimum_period_support_observations)
     started = time.monotonic()
     output_dir, report_path = Path(output_dir), Path(report_path)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -418,7 +447,11 @@ def run_m3_walk_forward(
              "test_start": f.test_start, "test_end": f.test_end}
             for f in folds
         ],
-        "model_config": {"alpha": RIDGE_ALPHA, "quantiles": list(QUANTILES), "horizons": list(HORIZONS)},
+        "model_config": {
+            "alpha": RIDGE_ALPHA, "quantiles": list(QUANTILES),
+            "horizons": list(HORIZONS),
+            "minimum_period_support_observations": minimum_period_support_observations,
+        },
         "libraries": {"python": sys.version.split()[0], "numpy": np.__version__,
                       "pandas": pd.__version__, "scipy": scipy.__version__,
                       "scikit_learn": sklearn.__version__},
@@ -546,7 +579,7 @@ def run_m3_walk_forward(
         baselines[(str(row["fold_id"]), row["instrument_id"], int(row["horizon"]))] = row["baseline_mean"]
     component_counts = fit_frame.groupby("fold_id").component_count.first()
     inference = build_m3_confirmatory_tests(oos, baselines)
-    stability = _build_stability(profiles)
+    stability = _build_stability(profiles, fit_frame, minimum_period_support_observations)
     paths = {
         "oos": _write_frame(oos, output_dir / "oos_factor_scores.parquet"),
         "profiles": _write_frame(profiles, output_dir / "oos_quantile_profiles.parquet"),
@@ -565,6 +598,7 @@ def run_m3_walk_forward(
         "minimum_factor_alignment_mean_cosine": float(fit_frame.groupby("fold_id").factor_alignment_mean_loading_cosine.first().min()) if len(fit_frame) else None,
         "minimum_factor_subspace_cosine": float(fit_frame.groupby("fold_id").factor_subspace_minimum_principal_cosine.first().min()) if len(fit_frame) else None,
         "alpha": RIDGE_ALPHA,
+        "minimum_period_support_observations": minimum_period_support_observations,
         "quantiles": list(QUANTILES),
         "input_fingerprints": manifest["input_fingerprints"],
         "processed_metadata": inputs.processed_metadata,
