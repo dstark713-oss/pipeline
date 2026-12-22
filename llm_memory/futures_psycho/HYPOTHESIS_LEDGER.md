@@ -156,3 +156,41 @@ Run sequence: --prepare-universe first, inspect and push the frozen JSON; then -
 - **Portfolio diagnostics:** gross Sharpe H1-H5 = 0.483/0.539/0.393/0.445/0.375; gross Calmar = 0.235/0.225/0.137/0.161/0.150; gross CAGR = 10.22%/11.88%/7.39%/8.99%/6.84%; gross MDD = -43.49%/-52.70%/-53.95%/-55.66%/-45.71%; gross volatility = 28.50%/28.08%/27.95%/27.85%/27.18%. These are spot-proxy diagnostics only.
 - **Methodology:** corrected runner uses cross-sectional greedy forward-window purging, spacing-based annualization, one-sided 95% bootstrap labels and equal cost treatment for TOP3/random TOP3. Corrected owner-run artifacts are in data/futures_psycho/rs20_spot_proxy_results.json, data/futures_psycho/rs20_spot_proxy_cost_grid.csv and docs/futures_psycho/RS20_SPOT_PROXY_REPORT.md.
 - **Decision:** NO TRADES. Do not optimize or rescue H-FP-001 post hoc. Do not replace it with another hypothesis during the same session. Any future idea is a separately registered hypothesis with a frozen specification. H-FP-001 is not a real futures backtest and cannot be described as futures PnL or a live signal.
+
+
+## H-FP-004 — owner approval and frozen implementation (2026-12-22)
+
+**Status:** OWNER_APPROVED / IMPLEMENTED on `main`. This dated entry supersedes the earlier FUTURE / PROPOSED status above. No owner-run test has occurred yet.
+
+### Frozen hypothesis
+Combining relative momentum ranking with an absolute momentum eligibility gate improves the net LONG-only result over pure RS TOP3, the equal-weight eligible universe and cash.
+
+### Frozen specification
+- **Universe:** the existing H-FP-001 spot-proxy panel, restricted to the frozen 57-stock FORTS-underlying intersection plus the ten registered macro proxy series. Current stock eligibility comes from the previously frozen MOEX ISS snapshot; historical point-in-time membership is not reconstructed.
+- **Relative momentum:** 20 observations, log return.
+- **Absolute momentum:** same 20-observation log return; eligible only when strictly greater than 0.
+- **Selection:** rank eligible instruments by relative momentum and hold up to TOP3 LONG.
+- **Partial selection:** if fewer than three pass, hold only the available passers; unused weight remains cash. If none pass, hold cash.
+- **Horizons:** H1 and H5 observations per instrument. Exactly two pre-registered horizons; no H2/H3/H4 grid and no horizon above five days.
+- **Costs:** 10/20/30/40/50 bps all-in round trip. No scenario above 50 bps. 10 bps is the confirmatory cost; 20–50 bps are robustness stresses.
+- **Comparators:** pure RS TOP3, equal-weight full eligible universe and cash/zero return.
+- **Inference:** primary cross-sectional Spearman Rank IC is calculated among absolute-momentum passers; its two-horizon family (H1/H5) uses Holm FWER 5%. Economic paired comparisons (Dual Momentum minus pure RS, equal-weight universe and cash) form a separate six-test family with Holm FWER 5%. Moving-block bootstrap uses 4,000 replications and block length 5; IC resampling preserves missing-date gaps. All portfolio strategies use identical greedily purged non-overlapping OOS cohorts.
+- **Survival gate per horizon:** at 10 bps, mean Rank IC among absolute-momentum passers must be positive, its one-sided 95% lower bound must be above zero and its Holm-adjusted p-value must be below 0.05; all three paired excess-return one-sided 95% lower bounds must be above zero and all three economic Holm-adjusted p-values must be below 0.05; Dual Momentum net mean return, Sharpe and Calmar must be positive. KILLED when a required paired mean or net mean is non-positive with sufficient sample; otherwise INSUFFICIENT. H1 and H5 are assessed separately, with the six-test family corrected jointly.
+- **Economic diagnostics:** net Sharpe, Calmar, CAGR, MDD, volatility, 5% VaR/CVaR, worst cohort return, average positions and estimated round-trip turnover. Turnover is a portfolio-level notional proxy (twice average invested fraction), not actual contract-level fills.
+- **Implementation:** one owner-run invocation performs historical TEST and current proxy SIGNAL under the same frozen rule and panel snapshot. Grouped shifts, wide matrices, NumPy ranking/portfolio construction and bootstrap resampling are vectorized. No per-instrument feature loop or per-date ranking loop.
+- **Execution boundary:** the data are spot/underlying proxies, not actual FORTS futures history. ISS contract identifiers are informational; live futures quotes, spreads, margin and executable prices are not verified. Macro proxy-to-FORTS contract mappings are not verified. A surviving proxy result is a reason for actual-futures validation, not an executable trade signal.
+
+### Implementation files
+- Config: data/futures_psycho/hfp004_dual_momentum_config.json
+- Runner: scripts/futures_psycho/experiments/03_run_hfp004_dual_momentum.py
+- Frozen spec: docs/futures_psycho/HFP004_DUAL_MOMENTUM_SPEC.md
+- Owner-run outputs: data/futures_psycho/hfp004_dual_momentum_results.json, data/futures_psycho/hfp004_dual_momentum_cost_grid.csv, docs/futures_psycho/HFP004_DUAL_MOMENTUM_REPORT.md
+
+No results, survival status or current trade signal are claimed until the owner runs the script locally and pushes the outputs.
+
+
+### Signal mechanics addendum — 2026-12-22
+- Entry trigger: at the latest completed panel observation, 20-observation log momentum is strictly positive and the instrument ranks within TOP3 among all eligible passers.
+- If fewer than three pass, each available passer receives one-third portfolio weight; the unused weight remains cash. If none pass, cash.
+- Exit at the close after the selected H1 or H5 observation horizon. No discretionary extension or unregistered stop.
+- A proxy candidate is not an executable FORTS order. Actual contract quote, spread, liquidity and margin remain unverified.

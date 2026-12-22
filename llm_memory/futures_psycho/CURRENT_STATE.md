@@ -218,3 +218,26 @@ Corrected cohort counts H1-H5: 2164, 1085, 722, 543, 435. Mean cohort spacing in
 **Final owner/agent decision: NO TRADES.** H-FP-001 remains a completed baseline / rejected as a trading signal. Do not tune windows, costs, thresholds or portfolio construction to rescue this result. Do not substitute another hypothesis in the same session. Session closed for today. Any future hypothesis must be separately registered and independently specified; this RS20 result remains in the evidence ledger as a negative economic result with a limited statistical-ranking survivor.
 
 Important scope limitation: this is spot-proxy research, not a FORTS futures backtest, executable PnL or live signal. It omits futures basis, roll, margin, multipliers and actual execution; current listing membership was used without historical point-in-time reconstruction.
+
+
+## H-FP-004 Dual Momentum — owner approval and implementation (2026-12-22)
+
+The owner approved implementation after two design changes:
+- Round-trip cost scenarios reduced to 10/20/30/40/50 bps; no cost test above 50 bps.
+- Holding horizons reduced to H1 and H5 only. No H2/H3/H4 grid and no >5-day horizon.
+
+Frozen rule: 20-observation relative momentum; absolute momentum uses the same 20-observation log return and must be strictly positive; rank eligible instruments and hold up to TOP3 LONG. If fewer than three pass, hold only those and leave unused weight in cash. Comparators are pure RS TOP3, equal-weight full universe and cash.
+
+Confirmatory cost is 10 bps round trip; 20–50 bps are pre-registered stress scenarios. The primary statistical gate is Spearman Rank IC among absolute-momentum passers, Holm-corrected across H1/H5. Economic paired comparisons versus pure RS, equal-weight universe and cash form a separate six-test family with Holm FWER 5%; moving-block bootstrap uses 4,000 reps and block length 5. A horizon survives only if Rank IC is positive with a positive one-sided 95% lower bound and adjusted p below 0.05; all three economic excess lower bounds are positive with adjusted p below 0.05; and net mean return, Sharpe and Calmar are positive. H1 and H5 are evaluated separately.
+
+Implementation committed on branch feature_psycho:
+- scripts/futures_psycho/experiments/03_run_hfp004_dual_momentum.py
+- data/futures_psycho/hfp004_dual_momentum_config.json
+- docs/futures_psycho/HFP004_DUAL_MOMENTUM_SPEC.md
+
+The runner performs TEST + current proxy SIGNAL in one local invocation and uses grouped shifts, NumPy matrix ranking, vectorized portfolio calculations and block bootstrap. Economic diagnostics include Sharpe, Calmar, CAGR, MDD, volatility, 5% VaR/CVaR, worst cohort loss, average positions and estimated round-trip turnover. The assistant has not executed the script. Owner-run outputs are not yet present.
+
+**Important boundary:** this experiment uses spot/underlying proxy data, not actual FORTS futures history. Current ISS stock contract IDs are context only; no live futures price, spread, margin or executable entry is verified, and macro proxy-to-FORTS mappings remain unverified. A surviving proxy result cannot directly authorize a futures trade; it would justify a separate actual-futures validation step.
+
+
+Signal mechanics are frozen: enter only when 20-observation log momentum is strictly positive and the instrument ranks within TOP3 among eligible passers at the latest completed panel observation. If fewer than three pass, each receives one-third weight and unused weight remains cash. Exit at the close after H1 or H5 observations; no discretionary extension or unregistered stop. Proxy candidates remain non-executable until actual FORTS quote, spread, liquidity and margin are verified.
