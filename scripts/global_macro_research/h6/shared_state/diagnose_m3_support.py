@@ -7,7 +7,9 @@ import pandas as pd
 
 from .coordinates import build_raw_coordinate_panel
 from .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
-from .h6_common import build_future_targets, monthly_expanding_folds, select_profile_training_observations, source_anchor_timestamps\nfrom .hmm_inputs import fit_hmm_a\nfrom .m3_walk_forward import _align_factor_basis
+from .h6_common import build_future_targets, monthly_expanding_folds, select_profile_training_observations, source_anchor_timestamps
+from .hmm_inputs import fit_hmm_a
+from .m3_walk_forward import _align_factor_basis
 
 HORIZONS = (5, 20)
 PERIODS = ("pre_2020", "2020_2021", "2022_2023", "2024_onward")
