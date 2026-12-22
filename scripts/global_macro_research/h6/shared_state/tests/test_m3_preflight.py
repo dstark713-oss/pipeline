@@ -1,0 +1,59 @@
+from __future__ import annotations
+
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+
+from scripts.global_macro_research.h6.shared_state.diagnose_m3_support import (
+    _fit_status,
+)
+
+
+class M3PreflightTests(unittest.TestCase):
+    def test_early_fold_without_complete_pca_rows_is_recorded_not_raised(self):
+        previous = np.eye(2)
+        train_raw = pd.DataFrame({"decision_date": ["2010-01-01"]})
+        with patch(
+            "scripts.global_macro_research.h6.shared_state.diagnose_m3_support.fit_hmm_a",
+            side_effect=ValueError("Insufficient complete M0 coordinate rows for PCA"),
+        ):
+            result = _fit_status(train_raw, previous)
+
+        self.assertEqual(result["status"], "PCA_UNAVAILABLE")
+        self.assertIn("Insufficient complete M0 coordinate rows", result["reason"])
+        self.assertEqual(result["scores"].shape, (1, 0))
+        self.assertIs(result["aligned_components"], previous)
+        self.assertIsNone(result["alignment"])
+
+    def test_first_valid_basis_is_not_treated_as_adjacent_fold_comparison(self):
+        class FakePCA:
+            components_ = np.eye(2)
+
+        class FakeTransform:
+            pca = FakePCA()
+
+        scores = np.asarray([[0.0, 0.0], [1.0, 1.0]])
+        with (
+            patch(
+                "scripts.global_macro_research.h6.shared_state.diagnose_m3_support.fit_hmm_a",
+                return_value=(FakeTransform(), scores),
+            ),
+            patch(
+                "scripts.global_macro_research.h6.shared_state.diagnose_m3_support._align_factor_basis",
+                return_value=(np.eye(2), np.eye(2), {
+                    "mean_loading_cosine": 1.0,
+                    "minimum_principal_cosine": 1.0,
+                }),
+            ),
+        ):
+            result = _fit_status(pd.DataFrame(index=range(2)), None)
+
+        self.assertEqual(result["status"], "FITTED")
+        self.assertIsNone(result["alignment"])
+        self.assertTrue(np.array_equal(result["aligned_components"], np.eye(2)))
+
+
+if __name__ == "__main__":
+    unittest.main()
