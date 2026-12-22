@@ -360,6 +360,7 @@ def _build_report(metadata, inference, stability, fit_frame):
         f"- Minimum adjacent-fold mean loading cosine: {metadata.get('minimum_factor_alignment_mean_cosine')}",
         f"- Minimum adjacent-fold principal cosine: {metadata.get('minimum_factor_subspace_cosine')}",
         f"- L2 ridge quantile alpha: {RIDGE_ALPHA}",
+        f"- Minimum complete training observations per period: {metadata.get('minimum_period_support_observations')}",
         f"- Quantiles: {', '.join(str(q) for q in QUANTILES)}",
         f"- Confirmatory hypotheses: {len(inference)}/20",
         f"- Fit records: {len(fit_frame)}; fitted: {int(fit_frame.status.eq('FITTED').sum())}",
