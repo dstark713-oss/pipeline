@@ -112,10 +112,22 @@ def _atomic_pickle_dump(value, path):
     os.replace(temporary, path)
 
 
+def _implementation_fingerprint():
+    """Hash production modules so dirty edits and code changes invalidate resume."""
+    module_dir = Path(__file__).resolve().parent
+    digest = hashlib.sha256()
+    for source_path in sorted(module_dir.glob("*.py")):
+        if source_path.parent.name == "tests":
+            continue
+        digest.update(source_path.name.encode("utf-8"))
+        digest.update(source_path.read_bytes())
+    return digest.hexdigest()
+
+
 def _checkpoint_manifest(raw_a, raw_b, targets, folds):
     return {
         "schema_version": "h6_hmm_fold_checkpoint_v1",
-        "code_commit": _git_commit(),
+        "implementation_fingerprint": _implementation_fingerprint(),
         "input_fingerprints": {
             "m0_coordinates": _fingerprint(raw_a),
             "eda_descriptors": _fingerprint(raw_b),
