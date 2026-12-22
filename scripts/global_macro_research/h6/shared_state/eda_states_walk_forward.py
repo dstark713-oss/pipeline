@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import hashlib
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -53,11 +54,30 @@ def _write_frame(frame: pd.DataFrame, path: Path) -> Path:
 
 def _add_design_columns(frame: pd.DataFrame, k: int) -> pd.DataFrame:
     design = build_eda_design_matrix(frame, k)
-    # Mutate the fold-local panel. Copying the full expanding train frame here
-    # doubled peak memory for no benefit; the caller owns this frame.
-    for column in design.columns:
-        frame[column] = design[column].to_numpy()
-    return frame
+    # One block concat avoids repeated DataFrame.insert and fragmentation.
+    design.index = frame.index
+    return pd.concat([frame, design], axis=1, copy=False)
+
+
+class _Progress:
+    def __init__(self, enabled: bool = True):
+        self.enabled = enabled
+        self.last = -1
+
+    def update(self, percent: float, label: str) -> None:
+        if not self.enabled:
+            return
+        value = max(0, min(100, int(percent)))
+        if value == self.last and value != 100:
+            return
+        self.last = value
+        width = 32
+        filled = int(width * value / 100)
+        bar = "#" * filled + "-" * (width - filled)
+        sys.stderr.write(f"\\r[{bar}] {value:3d}%  {label[:48]:48s}")
+        if value >= 100:
+            sys.stderr.write("\\n")
+        sys.stderr.flush()
 
 
 def run_eda_states_walk_forward(
@@ -68,12 +88,15 @@ def run_eda_states_walk_forward(
     source_anchors: dict[str, np.ndarray] | None = None,
     output_dir: Path = DEFAULT_OUTPUT,
     report_path: Path = DEFAULT_REPORT,
+    progress: bool = True,
 ) -> dict:
     """Run the registered EDA-States WF. This function is not called by tests implicitly."""
+    bar = _Progress(progress)
+    bar.update(0, "initializing")
     if raw_descriptors is None:
         if inputs is None:
             inputs = load_inputs(DEFAULT_DB, DEFAULT_DECISION_DB)
-        raw_descriptors = build_eda_state_descriptors(inputs)
+        raw_descriptors = build_eda_state_descriptors(inputs, progress_callback=lambda done, total: bar.update(2 + 13 * done / max(total, 1), f"building PIT descriptors {done}/{total}"))
     if targets is None or source_anchors is None:
         if inputs is None:
             raise ValueError("Provide inputs or both targets and source_anchors")
@@ -100,7 +123,10 @@ def run_eda_states_walk_forward(
 
     oos_parts, train_profile_parts, transform_metadata = [], [], []
     train_fits: dict[tuple, dict] = {}
-    for fold in folds:
+    bar.update(15, f"starting {len(folds)} expanding folds")
+    for fold_number, fold in enumerate(folds, start=1):
+        fold_start = 15 + 58 * (fold_number - 1) / len(folds)
+        bar.update(fold_start, f"fold {fold_number}/{len(folds)}: ECDF + memberships")
         train_raw = raw.iloc[fold.train_indices].reset_index(drop=True)
         oos_raw = raw.iloc[fold.test_indices].reset_index(drop=True)
         transform = fit_membership_transform(train_raw)
@@ -159,6 +185,7 @@ def run_eda_states_walk_forward(
             train_profile_parts.append(build_eda_train_profiles(train_k))
             oos_parts.append(oos_k)
             del train_k, oos_k
+        bar.update(15 + 58 * fold_number / len(folds), f"completed fold {fold_number}/{len(folds)}")
         del train_memberships, oos_memberships, transform
         transform_metadata.append({
             "fold_id": fold.fold_id, "train_cutoff": fold.train_cutoff,
@@ -167,6 +194,7 @@ def run_eda_states_walk_forward(
             "ecdf_reference_file": str(reference_path.relative_to(output_dir)),
         })
 
+    bar.update(74, "assembling OOS panels")
     oos_frame = pd.concat(oos_parts, ignore_index=True)
     train_profiles = pd.concat(train_profile_parts, ignore_index=True)
     baselines = {
@@ -174,8 +202,11 @@ def run_eda_states_walk_forward(
         for (fold_id, _k, iid, horizon), fit in train_fits.items()
         if np.isfinite(fit.get("baseline", np.nan))
     }
+    bar.update(77, "running 40 HAC inference cells")
     inference = build_eda_confirmatory_tests(oos_frame, baselines)
+    bar.update(84, "computing source ESS and stability gates")
     source_support, stability = build_eda_stability(oos_frame, train_fits)
+    bar.update(96, "writing artifacts and report")
 
     raw_path = _write_frame(raw, output_dir / "raw_descriptors.parquet")
     membership_path = _write_frame(
@@ -231,6 +262,7 @@ def run_eda_states_walk_forward(
     report_path = Path(report_path)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(report) + "\n", encoding="utf-8")
+    bar.update(100, "complete")
     return {
         "raw_descriptors": raw_path, "fold_memberships": membership_path,
         "train_profiles": train_profile_path, "source_support": support_path,
