@@ -348,6 +348,7 @@ def _build_stability(
                 "2024_baseline_mse": recent_base_mse,
                 "2024_relative_mse_degradation": degradation,
                 "2024_degradation_pass": degradation_pass,
+                "profile_coverage_share": coverage,
                 "oos_out_of_domain_share": ood_share,
                 "coverage_pass": coverage_pass,
                 "profile_stability_pass": bool(
@@ -397,8 +398,8 @@ def _build_report(metadata, inference, stability, fit_frame):
             f"{row.get('n_observations', 0)} | {row.get('hac_lag', row['horizon']-1)} | {p_text} |"
         )
     lines += ["", "## Stability detail", "",
-        "| Instrument | Horizon | Stable | Support periods | OOS N | 2024 degradation | OOD share |",
-        "|---|---:|---:|---:|---:|---:|---:|"]
+        "| Instrument | Horizon | Stable | Support periods | OOS N | Coverage | 2024 degradation | OOD share |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for row in stability.sort_values(["instrument_id", "horizon"]).to_dict("records"):
         def fmt(value):
             return "—" if value is None or pd.isna(value) else f"{float(value):.4f}"
@@ -406,7 +407,7 @@ def _build_report(metadata, inference, stability, fit_frame):
             f"| {row['instrument_id']} | H{row['horizon']} | "
             f"{'PASS' if row['profile_stability_pass'] else 'FAIL'} | "
             f"{row['supported_training_periods']}/4 | {row['oos_observations']} | "
-            f"{fmt(row['2024_relative_mse_degradation'])} | "
+            f"{fmt(row['profile_coverage_share'])} | {fmt(row['2024_relative_mse_degradation'])} | "
             f"{fmt(row['oos_out_of_domain_share'])} |"
         )
     lines += ["", "## Interpretation boundary", "",
