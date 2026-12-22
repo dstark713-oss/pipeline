@@ -56,10 +56,12 @@ def _trailing_returns(series, end_index: int, window: int) -> tuple[np.ndarray |
     return values, "OK"
 
 
-def build_eda_state_descriptors(inputs: PanelInputs) -> pd.DataFrame:
+def build_eda_state_descriptors(inputs: PanelInputs, progress_callback=None) -> pd.DataFrame:
     """Build the immutable canonical-grid raw descriptor panel with PIT provenance."""
     rows = []
-    for raw_day in inputs.decision_dates:
+    total = len(inputs.decision_dates)
+    report_every = max(1, total // 100)
+    for position, raw_day in enumerate(inputs.decision_dates, start=1):
         decision_date = str(raw_day)
         row = {"decision_date": decision_date}
         for iid in TARGET_IDS:
@@ -97,6 +99,8 @@ def build_eda_state_descriptors(inputs: PanelInputs) -> pd.DataFrame:
                 and np.isfinite(row[f"{iid}__abs_return_persistence_126"])
             )
         rows.append(row)
+        if progress_callback is not None and (position == 1 or position % report_every == 0 or position == total):
+            progress_callback(position, total)
     frame = pd.DataFrame(rows)
     if frame["decision_date"].duplicated().any() or not frame["decision_date"].is_monotonic_increasing:
         raise RuntimeError("Canonical decision grid must be unique and increasing")
