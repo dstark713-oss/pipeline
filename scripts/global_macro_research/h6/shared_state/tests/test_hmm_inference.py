@@ -30,19 +30,18 @@ class HMMInferenceTests(unittest.TestCase):
         return frame
 
     def test_exact_40_hypotheses_per_branch_and_hmm_only_restriction(self):
-        for k in (2,3):
-            frame=self._frame(k)
-            baselines={( "2020-01",k,iid,h):0.0 for iid in TARGET_IDS for h in (5,20)}
-            result=build_hmm_confirmatory_tests(frame,baselines,"HMM-A")
+        frame=pd.concat([self._frame(2),self._frame(3)],ignore_index=True,sort=False)
+        baselines={( "2020-01",k,iid,h):0.0 for k in (2,3) for iid in TARGET_IDS for h in (5,20)}
+        result=build_hmm_confirmatory_tests(frame,baselines,"HMM-A")
             self.assertEqual(len(result),40)
             self.assertEqual(result.test_id.nunique(),40)
-            self.assertTrue((result.degrees_of_freedom==k-1).all())
-            tested=result[result.status=="TESTED"]
-            self.assertEqual(len(tested),40)
-            for coordinates in tested.tested_coordinates:
-                self.assertEqual(len(coordinates),k-1)
-            for controls in tested.control_coordinates:
-                self.assertEqual(len(controls),len(TARGET_IDS)*(1 if k==2 else 2))
+        self.assertTrue((result[result.k==2].degrees_of_freedom==1).all())
+        self.assertTrue((result[result.k==3].degrees_of_freedom==2).all())
+        tested=result[result.status=="TESTED"]
+        self.assertEqual(len(tested),40)
+        for row in tested.to_dict("records"):
+            self.assertEqual(len(row["tested_coordinates"]),row["k"]-1)
+            self.assertEqual(len(row["control_coordinates"]),len(TARGET_IDS)*(1 if row["k"]==2 else 2))
 
     def test_rejects_unknown_branch(self):
         with self.assertRaises(ValueError):
