@@ -3,6 +3,8 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
+import pickle
 import subprocess
 import sys
 
@@ -96,6 +98,74 @@ def _write_frame(frame, path):
         parquet_path.unlink(missing_ok=True)
         frame.to_csv(csv_path, index=False)
         return csv_path
+
+
+def _atomic_pickle_dump(value, path):
+    """Persist one completed fold without exposing a partial checkpoint."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with temporary.open("wb") as handle:
+        pickle.dump(value, handle, protocol=pickle.HIGHEST_PROTOCOL)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
+
+
+def _checkpoint_manifest(raw_a, raw_b, targets, folds):
+    return {
+        "schema_version": "h6_hmm_fold_checkpoint_v1",
+        "code_commit": _git_commit(),
+        "input_fingerprints": {
+            "m0_coordinates": _fingerprint(raw_a),
+            "eda_descriptors": _fingerprint(raw_b),
+            "targets": _fingerprint(targets),
+        },
+        "folds": [
+            {
+                "fold_id": fold.fold_id,
+                "train_cutoff": fold.train_cutoff,
+                "test_start": fold.test_start,
+                "test_end": fold.test_end,
+                "train_rows": int(len(fold.train_indices)),
+                "oos_rows": int(len(fold.test_indices)),
+            }
+            for fold in folds
+        ],
+        "model_config": {
+            "branches": list(BRANCHES),
+            "state_counts": list(STATE_COUNTS),
+            "seeds": list(HMM_SEEDS),
+            "max_iter": HMM_MAX_ITER,
+            "tolerance": HMM_TOL,
+            "covariance_floor": HMM_COVARIANCE_FLOOR,
+            "minimum_train_state_mass": HMM_MIN_TRAIN_STATE_MASS,
+            "minimum_train_state_ess": HMM_MIN_TRAIN_STATE_ESS,
+        },
+        "library_versions": {
+            "python": sys.version.split()[0],
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
+            "scipy": scipy.__version__,
+            "scikit_learn": sklearn.__version__,
+        },
+    }
+
+
+def _load_fold_checkpoint(path, expected_fold_id):
+    with Path(path).open("rb") as handle:
+        payload = pickle.load(handle)
+    if payload.get("schema_version") != "h6_hmm_fold_checkpoint_v1":
+        raise ValueError(f"Unsupported HMM checkpoint schema: {path}")
+    if payload.get("fold_id") != expected_fold_id:
+        raise ValueError(f"HMM checkpoint fold mismatch: expected {expected_fold_id}")
+    required = {
+        "oos_parts", "fit_rows", "transform_rows", "alignment_rows",
+        "train_models", "previous_models",
+    }
+    if not required.issubset(payload):
+        raise ValueError(f"Incomplete HMM fold checkpoint: {path}")
+    return payload
 
 
 def _attach_fold_data(memberships, target_frame, anchors, fold, indices, dates, date_to_index):
@@ -228,8 +298,46 @@ def run_hmm_walk_forward(
     alignment_rows = []
     train_models = {}
     previous_models = {}
+    checkpoint_dir = output_dir / "checkpoints"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = checkpoint_dir / "manifest.json"
+    manifest = _checkpoint_manifest(raw_a, raw_b, targets, folds)
+    if manifest_path.exists():
+        existing_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if existing_manifest != manifest:
+            raise ValueError(
+                "HMM checkpoint manifest does not match current inputs, code, libraries or model config. "
+                "Use a new output directory for a fresh run; checkpoints were not overwritten."
+            )
+    else:
+        temporary_manifest = manifest_path.with_suffix(".json.tmp")
+        temporary_manifest.write_text(
+            json.dumps(manifest, indent=2, default=str), encoding="utf-8"
+        )
+        os.replace(temporary_manifest, manifest_path)
 
     for fold_number, fold in enumerate(folds, start=1):
+        checkpoint_path = checkpoint_dir / f"fold_{fold_number:04d}.pkl"
+        if checkpoint_path.exists():
+            payload = _load_fold_checkpoint(checkpoint_path, fold.fold_id)
+            oos_parts.extend(payload["oos_parts"])
+            fit_rows.extend(payload["fit_rows"])
+            transform_rows.extend(payload["transform_rows"])
+            alignment_rows.extend(payload["alignment_rows"])
+            train_models.update(payload["train_models"])
+            previous_models = payload["previous_models"]
+            if progress:
+                print(
+                    f"HMM fold {fold_number}/{len(folds)} ({fold.fold_id}) "
+                    f"restored from checkpoint"
+                )
+            continue
+
+        oos_start = len(oos_parts)
+        fit_start = len(fit_rows)
+        transform_start = len(transform_rows)
+        alignment_start = len(alignment_rows)
+        train_models_before = set(train_models)
         train_indices, oos_indices = fold.train_indices, fold.test_indices
         train_b = raw_b.iloc[train_indices].reset_index(drop=True)
         oos_b = raw_b.iloc[oos_indices].reset_index(drop=True)
@@ -441,8 +549,28 @@ def run_hmm_walk_forward(
                 del transform
             del train_x, oos_x
 
+        fold_train_models = {
+            key: value for key, value in train_models.items()
+            if key not in train_models_before
+        }
+        _atomic_pickle_dump(
+            {
+                "schema_version": "h6_hmm_fold_checkpoint_v1",
+                "fold_id": fold.fold_id,
+                "oos_parts": oos_parts[oos_start:],
+                "fit_rows": fit_rows[fit_start:],
+                "transform_rows": transform_rows[transform_start:],
+                "alignment_rows": alignment_rows[alignment_start:],
+                "train_models": fold_train_models,
+                "previous_models": previous_models,
+            },
+            checkpoint_path,
+        )
         if progress:
-            print(f"HMM fold {fold_number}/{len(folds)} ({fold.fold_id}) complete")
+            print(
+                f"HMM fold {fold_number}/{len(folds)} ({fold.fold_id}) complete "
+                f"and checkpointed"
+            )
         del train_b, oos_b, train_panel, oos_panel
         del train_memberships, oos_memberships, train_a_raw, oos_a_raw
 
