@@ -2809,3 +2809,15 @@ Committed optimizations:
 No global warning suppression was added. The known fragmentation source is removed; other warnings remain visible rather than being hidden. Statistical definitions, PIT rules, folds, targets, support thresholds and inference hypotheses are unchanged.
 
 **Validation:** changes are committed but not executed by the Research Agent. Runtime improvement and numerical equivalence still require owner-run synthetic tests and a measured real-data rerun. No claim is made that the 30-minute target has already been achieved.
+
+
+## 2026-12-22 — EDA-States fold-panel fragmentation follow-up
+
+Owner reported a remaining Pandas fragmentation warning at the per-row `period` metadata assignment in the expanding-fold runner. Inspection confirmed that the earlier optimization had removed repeated K-column insertion but still attached target columns, source anchors and fold metadata through repeated single-column assignments.
+
+Correction committed:
+- target columns and source-anchor arrays are now assembled in dictionaries and materialized as one DataFrame block per train/OOS panel;
+- fold metadata (`fold_id`, `first_oos_date`, `decision_index`, `period`) is built as a separate block and concatenated once;
+- period labels retain the same four historical buckets and date boundaries; canonical positional alignment is unchanged.
+
+No global warning suppression was added. This addresses the reported insertion site and the adjacent repeated-insertion path. Tests were not run by the Research Agent; owner-run synthetic suite remains the validation gate before another real-data WF run.
