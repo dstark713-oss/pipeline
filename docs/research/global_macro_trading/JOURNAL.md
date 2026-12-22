@@ -2792,3 +2792,20 @@ Correction committed:
 - synthetic WF test now asserts the compact return contract and presence of ECDF reference artifacts.
 
 The fix changes storage/orchestration only; descriptor definitions, ECDF formulas, memberships, targets, folds, HAC tests and support/stability thresholds are unchanged. Static review only: the Research Agent did not execute Python tests. Owner must rerun the full synthetic suite before another real-data WF attempt.
+
+
+## 2026-12-22 — EDA-States runtime optimization and progress instrumentation
+
+Owner reported that the first real-data EDA-States run exceeded one hour and produced no result; the terminal showed a Pandas fragmentation PerformanceWarning during design-column insertion. The 30-minute runtime budget is the operational target.
+
+Committed optimizations:
+- replaced repeated design-column insertion with a single block concatenation;
+- vectorized purged train source-profile weighted means and Kish ESS across all source-state weight columns;
+- reused already-computed compact train fits when generating train profile summaries, avoiding duplicate regression fits;
+- rewrote OOS source-state support and stability calculations around NumPy arrays and vectorized fold-block predictions instead of repeated nested DataFrame copies and row iteration;
+- vectorized Newey-West canonical-grid lag pairing with searchsorted, retaining exact date-gap semantics;
+- added a terminal 0–100% progress bar, covering descriptor construction, monthly folds, HAC inference, stability and artifact writing.
+
+No global warning suppression was added. The known fragmentation source is removed; other warnings remain visible rather than being hidden. Statistical definitions, PIT rules, folds, targets, support thresholds and inference hypotheses are unchanged.
+
+**Validation:** changes are committed but not executed by the Research Agent. Runtime improvement and numerical equivalence still require owner-run synthetic tests and a measured real-data rerun. No claim is made that the 30-minute target has already been achieved.
