@@ -366,7 +366,7 @@ Synthetic validation:
 python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m3_quantile scripts.global_macro_research.h6.shared_state.tests.test_m3_inference scripts.global_macro_research.h6.shared_state.tests.test_m3_checkpoint -v
 ~~~
 
-Before M3, the period-support minimum must be frozen from a non-model diagnostic. It counts only unique, target-purged observations with complete train-only M0 input availability:
+Before M3, both support and factor-stability minima must be frozen from a pre-OOS diagnostic. It fits only train-fold PCA transforms, counts unique target-end-purged observations with complete M0/PCA input availability, and reports adjacent-fold factor-subspace alignment. It does not fit target quantile models, inspect OOS performance or emit hypothesis tests:
 
 ~~~powershell
 python -m scripts.global_macro_research.h6.shared_state.diagnose_m3_support
@@ -385,7 +385,7 @@ Replace `N` with the owner-approved positive integer and `C` with the owner-appr
 Optional paths:
 
 ~~~powershell
-python -m scripts.global_macro_research.h6.shared_state.run_m3 --processed-db PATH --decision-db PATH --output-dir PATH --report PATH
+python -m scripts.global_macro_research.h6.shared_state.run_m3 --processed-db PATH --decision-db PATH --output-dir PATH --report PATH --minimum-period-support N --minimum-factor-subspace-cosine C
 ~~~
 
 Machine outputs remain local under `data/gm_dataset/h6_shared_state/m3/`; the report is written to `docs/research/global_macro_trading/reports/h6_m3_report.md`. The 20 raw M3 p-values remain unadjusted until the single registered Holm(140) step with raw EDA-States 40, HMM-A 40 and HMM-B 40 p-values.
