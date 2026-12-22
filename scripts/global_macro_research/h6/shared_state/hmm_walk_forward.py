@@ -19,7 +19,7 @@ from .h6_common import monthly_expanding_folds, build_future_targets, source_anc
 from .hmm_inputs import fit_hmm_a, fit_hmm_b, transform_hmm_a_raw, transform_hmm_b
 from .hmm_model import fit_diagonal_hmm
 from .hmm_sequences import contiguous_runs, filter_with_gaps
-from .hmm_inference import build_hmm_confirmatory_tests
+from .hmm_inference import build_hmm_confirmatory_tests\nfrom .hmm_profiles import build_hmm_stability
 from .hmm_report import build_hmm_report
 
 DEFAULT_OUTPUT = ROOT / "data" / "gm_dataset" / "h6_shared_state" / "hmm"
@@ -93,7 +93,7 @@ def _fit_target_models(train_panel, k, branch, posterior):
             matrix=np.column_stack([np.ones(len(y)),x]) if len(y) else np.empty((0,len(names)+1))
             status="FITTED" if len(y)>matrix.shape[1] and np.linalg.matrix_rank(matrix)==matrix.shape[1] else "RANK_OR_SAMPLE_FAILURE"
             beta=np.linalg.lstsq(matrix,y,rcond=None)[0] if status=="FITTED" else None
-            records[(str(enriched.fold_id.iloc[0]),k,iid,horizon)]={"baseline":baseline,"beta":beta,"status":status,"n":len(y)}
+            records[(branch,str(enriched.fold_id.iloc[0]),k,iid,horizon)]={"baseline":baseline,"beta":beta,"status":status,"n":len(y),"feature_names":names}
     return records
 
 
@@ -189,7 +189,7 @@ def run_hmm_walk_forward(inputs=None, *, output_dir=DEFAULT_OUTPUT, report_path=
                     train_post_full[np.flatnonzero(train_valid)]=train_post
                     for state in range(k):
                         train_enriched[f"hmm__posterior_state_{state}"]=train_post_full[:,state]
-                    train_models.update(_fit_target_models(train_enriched,k,branch,train_post_full))
+                    train_models.update(_fit_target_models(train_enriched,k,branch,train_post_full))\n                    for state in range(k):\n                        w=train_post[:,state] if len(train_post) else np.array([])\n                        fit_rows[-1].setdefault("train_state_mass",[]).append(float(np.mean(w)) if len(w) else np.nan)\n                        fit_rows[-1].setdefault("train_state_ess",[]).append(float(np.sum(w)**2/np.sum(w*w)) if len(w) and np.sum(w*w)>0 else 0.0)
                 transform_rows.append({"fold_id":fold.fold_id,"branch":branch,"k":k,
                                        "input_columns":columns,"transform_metadata":scaler_meta,
                                        "pca_explained_variance_ratio":explained,
@@ -214,7 +214,7 @@ def run_hmm_walk_forward(inputs=None, *, output_dir=DEFAULT_OUTPUT, report_path=
     paths["oos"]=_write_frame(oos,output_dir/"oos_filtered_posteriors.parquet")
     paths["fits"]=_write_frame(pd.DataFrame(fit_rows),output_dir/"fold_hmm_fits.parquet")
     paths["transforms"]=_write_frame(pd.DataFrame(transform_rows),output_dir/"fold_transforms.parquet")
-    paths["inference"]=_write_frame(inference,output_dir/"target_cell_inference.csv")
+    paths["inference"]=_write_frame(inference,output_dir/"target_cell_inference.csv")\n    paths["support"]=_write_frame(support_frame,output_dir/"source_state_support.csv")\n    paths["stability"]=_write_frame(stability_frame,output_dir/"target_cell_stability.csv")
     metadata={"schema_version":"h6_hmm_run_v1","created_utc":datetime.now(timezone.utc).isoformat(),
               "code_commit":_git_commit(),"decision_rows":len(raw_b),"fold_count":len(folds),
               "branches":list(BRANCHES),"hypotheses":len(inference),
@@ -226,7 +226,7 @@ def run_hmm_walk_forward(inputs=None, *, output_dir=DEFAULT_OUTPUT, report_path=
     report_path=Path(report_path); report_path.parent.mkdir(parents=True,exist_ok=True)
     report_path.write_text(build_hmm_report(output_dir),encoding="utf-8")
     return {"oos":paths["oos"],"fits":paths["fits"],"transforms":paths["transforms"],
-            "inference":paths["inference"],"report":report_path,"inference_frame":inference}
+            "inference":paths["inference"],"support":paths["support"],"stability":paths["stability"],"report":report_path,"inference_frame":inference,"stability_frame":stability_frame}
 
 
 def run_hmm_from_paths(processed_db=DEFAULT_DB,decision_db=DEFAULT_DECISION_DB,**kwargs):
