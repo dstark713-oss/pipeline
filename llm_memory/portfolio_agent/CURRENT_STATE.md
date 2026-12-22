@@ -1,6 +1,6 @@
-# ACTIVE PM DECISION — signal date 2026-12-22 / decision date 2026-12-23
+# ACTIVE PM DECISION — signal date 2026-12-22 / decision date 2026-12-22
 
-**Status:** HOLD. No allocation change. This is the latest PM decision supported by the latest committed Quant snapshot (22.12) and owner-reported portfolio performance through 22.12. No 23.12 owner performance observation or 23.12 Quant signal is present in the reviewed repository; do not label this a 23.12 market-close run.
+**Status:** HOLD. No allocation change. Decision date is **2026-12-22**, based on the Quant signal and owner-reported portfolio performance through **2026-12-22**. The decision was finalized at approximately **2026-12-23 00:05 (+05)**; this post-midnight wall-clock timestamp does not change the decision/session date. No 2026-12-23 market data, owner performance observation or Quant signal was used.
 
 ## Decision and working allocation
 
