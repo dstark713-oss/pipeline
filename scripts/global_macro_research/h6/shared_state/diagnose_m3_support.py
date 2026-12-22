@@ -168,10 +168,13 @@ def build_m3_support_diagnostics(inputs):
                     })
 
     detail = pd.DataFrame(rows)
-    valid_fold_ids = [row["fold_id"] for row in factor_rows if row["status"] == "FITTED"]
+    valid_fold_ids = [
+        row["fold_id"] for row in factor_rows
+        if row["status"] in {"FITTED", "FACTOR_DIMENSION_CHANGE"}
+    ]
     latest_valid_fold = valid_fold_ids[-1] if valid_fold_ids else None
     latest_date = next(
-        (row["first_oos_date"] for row in reversed(factor_rows) if row["status"] == "FITTED"),
+        (row["first_oos_date"] for row in reversed(factor_rows) if row["status"] in {"FITTED", "FACTOR_DIMENSION_CHANGE"}),
         None,
     )
 
