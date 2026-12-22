@@ -168,7 +168,7 @@ def build_eda_states_report(input_dir: Path = DEFAULT_INPUT) -> str:
         "", "## Statistical inference: all 40 registered EDA tests", "",
         "P-values are raw and unadjusted. Coefficients follow the fixed design-column order:",
         "- K2: high membership for each source instrument in TARGET_IDS order: " + ", ".join(f"{iid}:high" for iid in TARGET_IDS),
-        "- K3: mid then high membership for each source instrument in TARGET_IDS order: " + ", ".join(f"{iid}:mid,high" for iid in TARGET_IDS), ""
+        "- K3: mid then high membership for each source instrument in TARGET_IDS order: " + ", ".join(f"{iid}:mid,high" for iid in TARGET_IDS), "",
         "| Test | Status | N OOS | HAC lag | Wald chi-square | df | Raw p | Coefficients |",
         "|---|---|---:|---:|---:|---:|---:|---|",
     ]
