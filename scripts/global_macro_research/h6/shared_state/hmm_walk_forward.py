@@ -4,6 +4,10 @@ import copy
 import hashlib
 import json
 import subprocess
+import sys
+
+import scipy
+import sklearn
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -467,6 +471,16 @@ def run_hmm_walk_forward(
         "code_commit": _git_commit(),
         "decision_rows": int(len(raw_b)),
         "fold_count": int(len(folds)),
+        "folds": [
+            {"fold_id": fold.fold_id, "train_cutoff": fold.train_cutoff,
+             "test_start": fold.test_start, "test_end": fold.test_end}
+            for fold in folds
+        ],
+        "library_versions": {
+            "python": sys.version.split()[0], "numpy": np.__version__,
+            "pandas": pd.__version__, "scipy": scipy.__version__,
+            "scikit_learn": sklearn.__version__,
+        },
         "branches": list(BRANCHES),
         "hypotheses": int(len(inference)),
         "seeds": list(HMM_SEEDS),
