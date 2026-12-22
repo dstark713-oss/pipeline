@@ -7,7 +7,7 @@ import pandas as pd
 
 from scripts.global_macro_research.h6.shared_state.hmm_sequences import contiguous_runs, sequence_lengths, filter_with_gaps
 from scripts.global_macro_research.h6.shared_state.hmm_model import fit_diagonal_hmm, HMM_SEEDS, DiagonalGaussianHMM, _forward_backward
-from scripts.global_macro_research.h6.shared_state.hmm_alignment import align_centroids
+from scripts.global_macro_research.h6.shared_state.hmm_alignment import align_centroids, project_prior_hmm_a_centroids
 from scripts.global_macro_research.h6.shared_state.hmm_inputs import _fit_robust_matrix, fit_hmm_a, transform_hmm_a_raw, fit_hmm_b, transform_hmm_b, HMM_B_COLUMNS
 from scripts.global_macro_research.h6.shared_state.coordinates import MACRO_FEATURES, WINDOWS
 from scripts.global_macro_research.h6.shared_state.data import TARGET_IDS
@@ -83,6 +83,18 @@ class HMMCoreTests(unittest.TestCase):
         self.assertTrue(np.isfinite(oos_x).all())
         transform2,_=fit_hmm_a(train.copy())
         self.assertTrue(np.allclose(transform.pca.components_,transform2.pca.components_))
+
+
+    def test_hmm_a_centroids_reconstruct_into_common_m0_space(self):
+        rng=np.random.default_rng(101)
+        columns=[f"{iid}__h{window}" for iid in TARGET_IDS for window in WINDOWS]+list(MACRO_FEATURES)
+        train=pd.DataFrame(rng.normal(size=(180,len(columns))),columns=columns)
+        transform,train_x=fit_hmm_a(train)
+        class Model:
+            means_=train_x[:2].copy()
+        projected=project_prior_hmm_a_centroids(Model(),transform,transform)
+        self.assertEqual(projected.shape,(2,transform.pca.n_components_))
+        self.assertTrue(np.isfinite(projected).all())
 
     def test_hmm_b_train_transform_is_frozen_for_extreme_oos_values(self):
         rng=np.random.default_rng(7)
