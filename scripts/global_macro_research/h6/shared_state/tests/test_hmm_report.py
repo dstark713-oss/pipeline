@@ -9,9 +9,20 @@ import pandas as pd
 
 from scripts.global_macro_research.h6.shared_state.data import TARGET_IDS
 from scripts.global_macro_research.h6.shared_state.hmm_report import build_hmm_report
+from scripts.global_macro_research.h6.shared_state.hmm_walk_forward import _write_frame
 
 
 class HMMReportTests(unittest.TestCase):
+    def test_write_frame_respects_csv_suffix(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            frame = pd.DataFrame({"value": [1, 2], "label": ["alpha", "beta"]})
+            path = _write_frame(frame, root / "target_cell_inference.csv")
+
+            self.assertEqual(path.suffix, ".csv")
+            self.assertTrue(path.read_text(encoding="utf-8").startswith("value,label"))
+            pd.testing.assert_frame_equal(pd.read_csv(path), frame)
+
     def test_report_contains_all_80_tests_and_gate_cells(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
