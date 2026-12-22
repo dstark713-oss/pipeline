@@ -1,6 +1,6 @@
 # H6 M3 — pre-OOS support and factor-stability preflight
 
-- Generated UTC: 2026-12-22T20:11:59.813024+00:00
+- Generated UTC: 2026-12-22T20:34:12.476919+00:00
 - Canonical decision rows: 13484
 - Monthly expanding folds: 443
 - Folds with valid train-only PCA: 107
@@ -347,11 +347,11 @@
 | 2017-11 | 2017-11-01 | PCA_UNAVAILABLE | — | 0 | — | NOT_AVAILABLE |
 | 2017-12 | 2017-12-01 | PCA_UNAVAILABLE | — | 0 | — | NOT_AVAILABLE |
 | 2018-01 | 2018-01-01 | PCA_UNAVAILABLE | — | 0 | — | NOT_AVAILABLE |
-| 2018-02 | 2018-02-01 | FITTED | 7 | 19 | — | INITIAL_VALID_BASIS |
-| 2018-03 | 2018-03-01 | FITTED | 7 | 19 | 0.257 | ALIGNED_TO_PREVIOUS_VALID_FOLD |
-| 2018-04 | 2018-04-01 | FITTED | 7 | 19 | 0.985 | ALIGNED_TO_PREVIOUS_VALID_FOLD |
-| 2018-05 | 2018-05-01 | FITTED | 7 | 23 | 0.520 | ALIGNED_TO_PREVIOUS_VALID_FOLD |
-| 2018-06 | 2018-06-01 | FACTOR_DIMENSION_CHANGE | 8 | 51 | — | DIMENSION_CHANGE_NEW_BASIS |
+| 2018-02 | 2018-02-01 | FITTED | 8 | 19 | — | INITIAL_VALID_BASIS |
+| 2018-03 | 2018-03-01 | FITTED | 8 | 19 | 0.664 | ALIGNED_TO_PREVIOUS_VALID_FOLD |
+| 2018-04 | 2018-04-01 | FITTED | 8 | 19 | 0.985 | ALIGNED_TO_PREVIOUS_VALID_FOLD |
+| 2018-05 | 2018-05-01 | FITTED | 8 | 23 | 0.237 | ALIGNED_TO_PREVIOUS_VALID_FOLD |
+| 2018-06 | 2018-06-01 | FITTED | 8 | 51 | 0.064 | ALIGNED_TO_PREVIOUS_VALID_FOLD |
 | 2018-07 | 2018-07-01 | FITTED | 8 | 80 | 0.155 | ALIGNED_TO_PREVIOUS_VALID_FOLD |
 | 2018-08 | 2018-08-01 | FITTED | 8 | 110 | 0.194 | ALIGNED_TO_PREVIOUS_VALID_FOLD |
 | 2018-09 | 2018-09-01 | FITTED | 8 | 141 | 0.324 | ALIGNED_TO_PREVIOUS_VALID_FOLD |
@@ -457,15 +457,15 @@
 
 ## Adjacent valid-fold factor subspace continuity
 
-- PCA factor-dimension changes: 1
-- First dimension-change fold: 2018-06
-- Dimension-change detail: 2018-06 (previous=7 components; current=8 components)
+- PCA factor-dimension changes: 0
+- First dimension-change fold: none
+- Dimension-change detail: none
 
-Each dimension change starts a new descriptive basis segment in this preflight only. No cosine is reported across that boundary. The production M3 runner remains blocked by the registered hard-fail rule until the owner resolves the dimension instability.
+M3 now fixes PCA at eight components in every valid fold; folds with fewer than eight complete training rows are unavailable rather than fitted at a smaller dimension. HMM-A retains its original 90%-variance rule.
 
-- Valid adjacent-fold comparisons: 105
+- Valid adjacent-fold comparisons: 106
 - Minimum principal cosine: 0.036
-- 25th percentile: 0.887
+- 25th percentile: 0.873
 - Median: 0.991
 - 75th percentile: 0.998
 
@@ -562,9 +562,8 @@ Counts are unique target observations after target-end purging, source-anchor de
 
 This is a pre-OOS diagnostic only. It fits train-only M0/PCA transforms and counts purged training support; it does not fit quantile target models, inspect OOS prediction quality, calculate the 20 confirmatory tests, or choose thresholds automatically.
 
-The owner must freeze two values before the M3 real-data walk-forward:
+Owner-frozen M3 settings: eight PCA components, minimum period support 400, and minimum adjacent-fold principal cosine 0.5. The values are fixed before opening OOS results.
 
-1. minimum_period_support_observations: a positive integer assessed against the latest-fold counts and matured-fold distributions above. The registered support gate requires the minimum in at least three of four historical periods.
-2. minimum_factor_subspace_cosine: a value in [0, 1] assessed against adjacent valid-fold principal cosines above. The initial valid basis is excluded.
+The period support gate requires at least 400 complete purged training observations in at least three of four historical periods. The factor stability gate requires every valid adjacent-fold principal cosine to be at least 0.5; a failure is reported as instability and is not repaired by threshold relaxation.
 
 Early folds without enough complete M0 rows are expected to be unavailable for PCA. They are retained in the fold record rather than causing the preflight to abort. The M3 runner must likewise preserve their canonical OOS dates with unavailable factor/profile outputs.
