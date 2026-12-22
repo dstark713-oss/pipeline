@@ -131,39 +131,52 @@ def build_eda_train_profiles(train_frame: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 def build_eda_stability(oos_frame: pd.DataFrame, train_fits: dict[tuple, dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Evaluate every source-state ESS and target-cell stability gate."""
+    """Evaluate source-state ESS and target-cell gates using array operations."""
     required = {"fold_id", "decision_date", "period", "k"}
     if not required.issubset(oos_frame.columns):
         raise ValueError(f"OOS frame missing columns: {sorted(required - set(oos_frame.columns))}")
     source_rows, cell_rows = [], []
+    folds = oos_frame["fold_id"].to_numpy()
+    periods = oos_frame["period"].astype(str).to_numpy()
+
     for k in (2, 3):
-        k_frame = oos_frame[oos_frame["k"] == k].copy()
+        k_frame = oos_frame.loc[oos_frame["k"].to_numpy() == k]
+        if k_frame.empty:
+            continue
+        folds_k = k_frame["fold_id"].to_numpy()
+        periods_k = k_frame["period"].astype(str).to_numpy()
         categories = ("low", "high") if k == 2 else ("low", "mid", "high")
+        names = design_feature_names(k)
+        x_all = k_frame[names].to_numpy(dtype=float, copy=False)
+
         for target_iid in TARGET_IDS:
             for horizon in HORIZONS:
                 target_key = f"{target_iid}__H{horizon}"
-                cell = k_frame.copy()
-                if target_key not in cell:
-                    raise ValueError(f"OOS frame missing target {target_key}")
-                cell[target_key] = pd.to_numeric(cell[target_key], errors="coerce")
-                cell = cell[cell[target_key].notna()].copy()
+                y_all = pd.to_numeric(k_frame[target_key], errors="coerce").to_numpy(dtype=float)
+                baseline_by_fold = {
+                    fold_id: float(train_fits.get((fold_id, k, target_iid, horizon), {}).get("baseline", np.nan))
+                    for fold_id in pd.unique(folds_k)
+                }
+                baseline_all = np.fromiter(
+                    (baseline_by_fold.get(fold_id, np.nan) for fold_id in folds_k),
+                    dtype=float, count=len(folds_k)
+                )
+                target_valid = np.isfinite(y_all) & np.isfinite(baseline_all)
                 diagnostics = []
                 for source_iid in TARGET_IDS:
                     for category in categories:
                         weight_key = f"{source_iid}__K{k}__w_{category}"
+                        weights_all = pd.to_numeric(k_frame[weight_key], errors="coerce").to_numpy(dtype=float)
                         for period in PERIOD_ORDER:
-                            subset = cell[cell["period"] == period].copy()
-                            weights = pd.to_numeric(subset[weight_key], errors="coerce").to_numpy(dtype=float)
-                            values = subset[target_key].to_numpy(dtype=float)
-                            baselines = np.asarray([
-                                train_fits.get((row.fold_id, k, target_iid, horizon), {}).get("baseline", np.nan)
-                                for row in subset.itertuples(index=False)
-                            ], dtype=float)
-                            valid = np.isfinite(weights) & (weights > 0.0) & np.isfinite(values) & np.isfinite(baselines)
-                            weights, values, baselines = weights[valid], values[valid], baselines[valid]
+                            mask = target_valid & (periods_k == period) & np.isfinite(weights_all) & (weights_all > 0.0)
+                            weights = weights_all[mask]
+                            values = y_all[mask]
+                            baselines = baseline_all[mask]
                             ess = kish_ess(weights)
-                            excess = values - baselines
-                            delta = float(np.dot(weights, excess) / weights.sum()) if len(weights) else np.nan
+                            delta = (
+                                float(np.dot(weights, values - baselines) / weights.sum())
+                                if len(weights) else np.nan
+                            )
                             record = {
                                 "k": k, "target_instrument_id": target_iid,
                                 "target_horizon": horizon, "source_instrument_id": source_iid,
@@ -176,9 +189,7 @@ def build_eda_stability(oos_frame: pd.DataFrame, train_fits: dict[tuple, dict]) 
 
                 diag = pd.DataFrame(diagnostics)
                 expected_states = len(TARGET_IDS) * len(categories)
-                support_summary = aggregate_source_state_support(
-                    diag, expected_states=expected_states
-                )
+                support_summary = aggregate_source_state_support(diag, expected_states=expected_states)
                 supported_state_count = support_summary["supported_states"]
                 aggregate_support = support_summary["aggregate_support_pass"]
                 supported = diag[
@@ -203,22 +214,20 @@ def build_eda_stability(oos_frame: pd.DataFrame, train_fits: dict[tuple, dict]) 
                     if total_positive > 0 else 0.0
                 )
 
-                squared_model, squared_baseline = [], []
-                names = design_feature_names(k)
-                for row in cell[cell["period"] == "2024_onward"].itertuples(index=False):
-                    item = row._asdict()
-                    fit = train_fits.get((item["fold_id"], k, target_iid, horizon), {})
-                    if fit.get("status") != "FITTED":
+                # Evaluate the 2024+ forecast in vectorized fold blocks.
+                recent = (periods_k == "2024_onward") & target_valid & np.isfinite(x_all).all(axis=1)
+                model_errors, baseline_errors = [], []
+                for fold_id in pd.unique(folds_k[recent]):
+                    mask = recent & (folds_k == fold_id)
+                    fit = train_fits.get((fold_id, k, target_iid, horizon), {})
+                    if fit.get("status") != "FITTED" or not mask.any():
                         continue
-                    x = np.asarray([item.get(name, np.nan) for name in names], dtype=float)
-                    if not np.isfinite(x).all():
-                        continue
-                    prediction = float(np.dot(np.r_[1.0, x], np.asarray(fit["beta"], dtype=float)))
-                    y = float(item[target_key])
-                    squared_model.append((y - prediction) ** 2)
-                    squared_baseline.append((y - float(fit["baseline"])) ** 2)
-                model_mse = float(np.mean(squared_model)) if squared_model else np.nan
-                baseline_mse = float(np.mean(squared_baseline)) if squared_baseline else np.nan
+                    beta = np.asarray(fit["beta"], dtype=float)
+                    prediction = beta[0] + x_all[mask] @ beta[1:]
+                    model_errors.append((y_all[mask] - prediction) ** 2)
+                    baseline_errors.append((y_all[mask] - float(fit["baseline"])) ** 2)
+                model_mse = float(np.mean(np.concatenate(model_errors))) if model_errors else np.nan
+                baseline_mse = float(np.mean(np.concatenate(baseline_errors))) if baseline_errors else np.nan
                 degradation = (
                     model_mse / baseline_mse - 1.0
                     if np.isfinite(model_mse) and np.isfinite(baseline_mse) and baseline_mse > 0
@@ -226,9 +235,7 @@ def build_eda_stability(oos_frame: pd.DataFrame, train_fits: dict[tuple, dict]) 
                 )
                 direction_pass = direction_count >= MIN_SAME_DIRECTION_PERIODS
                 concentration_pass = max_share <= MAX_POSITIVE_CONTRIBUTION_SHARE
-                degradation_pass = bool(
-                    np.isfinite(degradation) and degradation <= MAX_2024_RELATIVE_MSE_DEGRADATION
-                )
+                degradation_pass = bool(np.isfinite(degradation) and degradation <= MAX_2024_RELATIVE_MSE_DEGRADATION)
                 cell_rows.append({
                     "k": k, "target_instrument_id": target_iid,
                     "target_horizon": horizon, "source_state_count": expected_states,
