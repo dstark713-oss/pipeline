@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from sklearn.decomposition import PCA
 
-from .coordinates import fit_robust_scaler, transform_block_coordinates
+from .coordinates import MACRO_FEATURES, fit_robust_scaler, transform_block_coordinates
 from .data import TARGET_IDS
 
 
@@ -47,12 +47,14 @@ def fit_hmm_a(train_raw: pd.DataFrame):
     """Reuse the approved M0 coordinate builder and fit PCA on train rows only."""
     scaler = fit_robust_scaler(train_raw)
     scaled = transform_block_coordinates(train_raw, scaler)
-    columns = [
+    block_and_pair_columns = [
         column for column in scaled.columns
-        if column.startswith(("block__", "pair__", "cross_block_", "z__"))
+        if column.startswith(("block__", "pair__", "cross_block_"))
     ]
+    macro_z_columns = [f"z__{name}" for name in MACRO_FEATURES]
+    columns = block_and_pair_columns + macro_z_columns
     x = scaled[columns].to_numpy(dtype=float)
-    valid = np.isfinite(x).all(axis=1)
+    valid = scaled["complete_model_input"].to_numpy(dtype=bool) & np.isfinite(x).all(axis=1)
     n_valid = int(valid.sum())
     if n_valid < 10:
         raise ValueError("Insufficient complete M0 coordinate rows for HMM-A")
