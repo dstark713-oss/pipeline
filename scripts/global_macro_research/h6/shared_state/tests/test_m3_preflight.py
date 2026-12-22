@@ -75,8 +75,7 @@ class M3PreflightTests(unittest.TestCase):
         self.assertIsNone(result["alignment"])
         self.assertEqual(result["aligned_components"].shape, (3, 3))
 
-
-    def test_m3_fixed_pca_dimension_is_eight_and_train_only(self):
+    def test_m3_fixed_pca_dimension_is_eight(self):
         rng = np.random.default_rng(29)
         n_rows = 24
         scaled = pd.DataFrame({
