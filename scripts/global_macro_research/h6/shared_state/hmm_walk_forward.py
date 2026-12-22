@@ -32,6 +32,8 @@ from .hmm_inputs import fit_hmm_a, fit_hmm_b, transform_hmm_a_raw, transform_hmm
 from .hmm_model import (
     HMM_COVARIANCE_FLOOR,
     HMM_MAX_ITER,
+    HMM_MIN_TRAIN_STATE_ESS,
+    HMM_MIN_TRAIN_STATE_MASS,
     HMM_SEEDS,
     HMM_TOL,
     fit_diagonal_hmm,
@@ -237,6 +239,8 @@ def run_hmm_walk_forward(
                     transform_metadata = {
                         "m0_medians": transform.m0_scaler.medians,
                         "m0_iqrs": transform.m0_scaler.iqrs,
+                        "m0_valid": transform.m0_scaler.valid,
+                        "pca_input_columns": transform.columns,
                         "pca_components": transform.pca.components_.tolist(),
                         "pca_mean": transform.pca.mean_.tolist(),
                         "pca_explained_variance_ratio": transform.pca.explained_variance_ratio_.tolist(),
@@ -312,6 +316,11 @@ def run_hmm_walk_forward(
                               / np.sum(train_posterior[:, state] ** 2))
                         for state in range(k)
                     ]
+                    train_state_support = [
+                        bool(train_mass[state] >= HMM_MIN_TRAIN_STATE_MASS
+                             and train_ess[state] >= HMM_MIN_TRAIN_STATE_ESS)
+                        for state in range(k)
+                    ]
                     fit_rows.append(
                         {
                             "fold_id": fold.fold_id,
@@ -325,6 +334,10 @@ def run_hmm_walk_forward(
                             "n_train_sequences": len(lengths),
                             "train_state_mass": train_mass,
                             "train_state_ess": train_ess,
+                            "train_state_support": train_state_support,
+                            "train_state_support_pass": bool(all(train_state_support)),
+                            "minimum_train_state_mass": float(min(train_mass)),
+                            "minimum_train_state_ess": float(min(train_ess)),
                             "startprob": model.startprob_.tolist(),
                             "transition_matrix": model.transmat_.tolist(),
                             "means": model.means_.tolist(),
@@ -460,6 +473,8 @@ def run_hmm_walk_forward(
         "max_iter": HMM_MAX_ITER,
         "tolerance": HMM_TOL,
         "covariance_floor": HMM_COVARIANCE_FLOOR,
+        "minimum_train_state_mass": HMM_MIN_TRAIN_STATE_MASS,
+        "minimum_train_state_ess": HMM_MIN_TRAIN_STATE_ESS,
         "input_fingerprints": {
             "m0_coordinates": _fingerprint(raw_a),
             "eda_descriptors": _fingerprint(raw_b),
