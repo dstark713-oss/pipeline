@@ -241,3 +241,30 @@ The runner performs TEST + current proxy SIGNAL in one local invocation and uses
 
 
 Signal mechanics are frozen: enter only when 20-observation log momentum is strictly positive and the instrument ranks within TOP3 among eligible passers at the latest completed panel observation. If fewer than three pass, each receives one-third weight and unused weight remains cash. Exit at the close after H1 or H5 observations; no discretionary extension or unregistered stop. Proxy candidates remain non-executable until actual FORTS quote, spread, liquidity and margin are verified.
+
+
+## H-FP-004 result review and session close — 2026-12-22
+
+Owner-run outputs were pushed and reviewed:
+- Human report: `docs/futures_psycho/HFP004_DUAL_MOMENTUM_REPORT.md`
+- Machine results: `data/futures_psycho/hfp004_dual_momentum_results.json`
+- Cost grid: `data/futures_psycho/hfp004_dual_momentum_cost_grid.csv`
+- Run timestamp: 2026-12-22 18:32:08 UTC; OOS from 2018-01-17; 67 spot-proxy instruments; panel through 2026-12-22.
+
+**Final decision: H-FP-004 KILLED at H1 and H5. NO SIGNAL / NO TRADES.** Current signal status is `NO_SIGNAL_HYPOTHESIS_NOT_SURVIVED`; candidate list is empty. No narrative-based entry is permitted.
+
+Key interpretation:
+- H1 Rank IC = -0.00971 (one-sided 95% upper bound -0.00016; Holm p=1.000); net mean = -0.000157, Sharpe = -0.092, Calmar = -0.085.
+- H5 Rank IC = -0.00551 (one-sided 95% lower bound -0.01932; upper +0.00800; Holm p=1.000). Net mean is +0.002019, Sharpe = 0.250 and Calmar = 0.063, but paired excess versus pure RS, equal-weight universe and cash does not pass: all lower bounds are below zero and adjusted p-values fail. A positive H5 average is not survival.
+- Average holdings = 2.98 of 3; invested fraction about 99.3%. The absolute filter barely filtered and Dual Momentum was economically indistinguishable from pure RS.
+
+Cumulative interpretation with H-FP-001:
+- H-FP-001: 57-stock spot-proxy RS20; H2-H5 Rank IC significant, but TOP3 excess over equal-weight failed economically even gross.
+- H-FP-004: 67-instrument spot-proxy pool (57 stocks + 10 macro proxies), same 20-observation raw momentum/TOP3 family; H1/H5 both killed.
+- These are related tests, not independent proof that every momentum family fails. The supported conclusion is narrower: this short-horizon raw-return TOP3 family on spot proxies has not demonstrated robust net economic value; a simple positive absolute-return gate did not add value.
+- H-FP-004's mixed universe introduces unresolved comparability issues (asset-class heterogeneity, calendars, proxy quality and unnormalized raw-return scales). Do not attribute the result to one component without a separately designed mechanism test.
+- Both tests are spot-proxy research, not actual FORTS futures PnL.
+
+**Next-session research direction:** return to narrative-led mechanism generation, not momentum parameter variants. Refresh the current narrative, map a specific causal channel to a 1–5-day LONG repricing mechanism, define an observable trigger and invalidation, and only then propose a new hypothesis for owner approval. Candidate mechanism classes to investigate include rate repricing/duration sensitivity, physical supply/logistics shocks and commodity curve response, event-driven sector cash-flow repricing, and measurable cross-market lead-lag transmission. These are research directions only, not approved hypotheses. Keep heterogeneous assets separate unless pooling is justified and normalized. Prefer actual FORTS contract data where feasible; proxy-only results remain transfer research.
+
+Session closed. No new hypothesis is approved or script authorized.
