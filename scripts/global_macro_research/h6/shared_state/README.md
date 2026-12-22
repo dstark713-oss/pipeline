@@ -356,7 +356,7 @@ M3 uses the registered M0 coordinate vector and the same fold-local PCA selectio
 
 The M3 primary inference is separate from the quantile-profile fit: exactly 20 OOS joint HAC tests assess whether continuous factor-score coefficients explain mean cumulative log returns relative to the fold-specific unconditional training mean. HAC lag is H-1 (4 for H5, 19 for H20). q25/q50/q75 profile quality and domain diagnostics do not create extra hypotheses.
 
-Profile training applies the existing strict target-end purge and per-instrument source-close deduplication. Train factor scaling, PCA and quantile surfaces are fold-local. OOS points outside the coordinate-wise training range are retained with `OUT_OF_DOMAIN` status and a domain-distance diagnostic, not presented as in-domain profiles.
+Profile training applies the existing strict target-end purge and per-instrument source-close deduplication. Train factor scaling, PCA and quantile surfaces are fold-local. PCA bases are orthogonally Procrustes-aligned across adjacent folds using train-fitted loadings only; the alignment basis is stored in fold checkpoints. Factor-dimension changes hard-fail, and alignment cosines are reported as descriptive diagnostics. OOS points outside the coordinate-wise training range are retained with `OUT_OF_DOMAIN` status and a domain-distance diagnostic, not presented as in-domain profiles.
 
 Each completed monthly fold is atomically checkpointed. Resume is automatic. The checkpoint manifest binds the run to input fingerprints, fold boundaries, model settings, library versions and production-source fingerprint. A manifest mismatch, corrupt checkpoint or non-contiguous history is a hard error. Use a new output directory after any input, dependency or production-code change.
 
