@@ -92,21 +92,43 @@ def build_eda_train_fits(train_frame: pd.DataFrame) -> dict[tuple, dict]:
 
 
 def build_eda_train_profiles(train_frame: pd.DataFrame, train_fits: dict[tuple, dict] | None = None) -> pd.DataFrame:
-    """Persist purged unconditional and source-state weighted train profiles."""
+    """Persist purged train profiles with vectorized source-state summaries."""
     required = {"fold_id", "first_oos_date", "decision_date"}
     if not required.issubset(train_frame.columns):
         raise ValueError(f"Training frame missing columns: {sorted(required - set(train_frame.columns))}")
     rows = []
+    fit_lookup = train_fits or {}
     for (fold_id, k), group in train_frame.groupby(["fold_id", "k"], sort=True):
         first_oos = str(group["first_oos_date"].iloc[0])
+        categories = ("low", "high") if int(k) == 2 else ("low", "mid", "high")
+        weight_keys = [
+            (source_iid, category, f"{source_iid}__K{int(k)}__w_{category}")
+            for source_iid in TARGET_IDS for category in categories
+        ]
         for iid in TARGET_IDS:
             for horizon in HORIZONS:
-                fit = (train_fits or {}).get((fold_id, int(k), iid, horizon))
+                fit = fit_lookup.get((fold_id, int(k), iid, horizon))
                 if fit is None:
                     fit = _train_fit(group, iid, horizon, int(k), first_oos)
                 selected = select_profile_training_observations(group, iid, horizon, first_oos)
                 target_key = f"{iid}__H{horizon}"
                 values = pd.to_numeric(selected[target_key], errors="coerce").to_numpy(dtype=float)
+                weight_matrix = selected[[item[2] for item in weight_keys]].apply(
+                    pd.to_numeric, errors="coerce"
+                ).to_numpy(dtype=float)
+                valid = np.isfinite(values)[:, None] & np.isfinite(weight_matrix) & (weight_matrix > 0.0)
+                weights = np.where(valid, weight_matrix, 0.0)
+                weight_sums = weights.sum(axis=0)
+                weighted_sums = (weights * np.where(np.isfinite(values), values, 0.0)[:, None]).sum(axis=0)
+                squared_sums = np.square(weights).sum(axis=0)
+                weighted_means = np.divide(
+                    weighted_sums, weight_sums,
+                    out=np.full(len(weight_keys), np.nan), where=weight_sums > 0.0
+                )
+                esses = np.divide(
+                    np.square(weight_sums), squared_sums,
+                    out=np.zeros(len(weight_keys)), where=squared_sums > 0.0
+                )
                 row = {
                     "fold_id": fold_id, "k": int(k), "instrument_id": iid,
                     "horizon": horizon, "first_oos_date": first_oos,
@@ -117,18 +139,12 @@ def build_eda_train_profiles(train_frame: pd.DataFrame, train_fits: dict[tuple, 
                         fit["beta"].tolist() if fit["beta"] is not None else None
                     ),
                 }
-                categories = ("low", "high") if int(k) == 2 else ("low", "mid", "high")
-                for source_iid in TARGET_IDS:
-                    for category in categories:
-                        weight_key = f"{source_iid}__K{int(k)}__w_{category}"
-                        weights = pd.to_numeric(selected[weight_key], errors="coerce").to_numpy(dtype=float)
-                        valid = np.isfinite(values) & np.isfinite(weights) & (weights > 0.0)
-                        w, y = weights[valid], values[valid]
-                        profile_key = f"source_profile__{source_iid}__{category}"
-                        row[f"{profile_key}__weighted_mean"] = (
-                            float(np.dot(w, y) / w.sum()) if len(w) else np.nan
-                        )
-                        row[f"{profile_key}__kish_ess"] = kish_ess(w)
+                for index, (source_iid, category, _) in enumerate(weight_keys):
+                    profile_key = f"source_profile__{source_iid}__{category}"
+                    row[f"{profile_key}__weighted_mean"] = (
+                        float(weighted_means[index]) if np.isfinite(weighted_means[index]) else np.nan
+                    )
+                    row[f"{profile_key}__kish_ess"] = float(esses[index])
                 rows.append(row)
     return pd.DataFrame(rows)
 
