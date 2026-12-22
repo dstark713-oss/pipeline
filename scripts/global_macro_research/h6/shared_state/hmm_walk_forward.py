@@ -228,26 +228,34 @@ def run_hmm_walk_forward(
         oos_a_raw = raw_a.iloc[oos_indices].reset_index(drop=True)
 
         for branch in BRANCHES:
-            if branch == "HMM-A":
-                transform, train_x = fit_hmm_a(train_a_raw)
-                oos_x = transform_hmm_a_raw(oos_a_raw, transform)
-                input_columns = transform.output_columns
-                transform_metadata = {
-                    "m0_medians": transform.m0_scaler.medians,
-                    "m0_iqrs": transform.m0_scaler.iqrs,
-                    "pca_components": transform.pca.components_.tolist(),
-                    "pca_mean": transform.pca.mean_.tolist(),
-                    "pca_explained_variance_ratio": transform.pca.explained_variance_ratio_.tolist(),
-                }
-            else:
-                transform, train_x = fit_hmm_b(train_b)
-                oos_x = transform_hmm_b(oos_b, transform)
-                input_columns = transform.output_columns
-                transform_metadata = {
-                    "medians": transform.medians.tolist(),
-                    "scales": transform.scales.tolist(),
-                }
-
+            transform_error = None
+            try:
+                if branch == "HMM-A":
+                    transform, train_x = fit_hmm_a(train_a_raw)
+                    oos_x = transform_hmm_a_raw(oos_a_raw, transform)
+                    input_columns = transform.output_columns
+                    transform_metadata = {
+                        "m0_medians": transform.m0_scaler.medians,
+                        "m0_iqrs": transform.m0_scaler.iqrs,
+                        "pca_components": transform.pca.components_.tolist(),
+                        "pca_mean": transform.pca.mean_.tolist(),
+                        "pca_explained_variance_ratio": transform.pca.explained_variance_ratio_.tolist(),
+                    }
+                else:
+                    transform, train_x = fit_hmm_b(train_b)
+                    oos_x = transform_hmm_b(oos_b, transform)
+                    input_columns = transform.output_columns
+                    transform_metadata = {
+                        "medians": transform.medians.tolist(),
+                        "scales": transform.scales.tolist(),
+                    }
+            except (ValueError, FloatingPointError, np.linalg.LinAlgError) as error:
+                transform = None
+                train_x = np.full((len(train_b), 1), np.nan)
+                oos_x = np.full((len(oos_b), 1), np.nan)
+                input_columns = []
+                transform_metadata = {"error": f"{type(error).__name__}: {error}"}
+                transform_error = str(error)
             for k in STATE_COUNTS:
                 train_valid = np.isfinite(train_x).all(axis=1)
                 oos_valid = np.isfinite(oos_x).all(axis=1)
@@ -256,11 +264,14 @@ def run_hmm_walk_forward(
                 train_observations = train_x[train_valid]
                 oos_observations = oos_x[oos_valid]
                 lengths = [len(run) for run in contiguous_runs(train_positions)]
-                model = (
-                    fit_diagonal_hmm(train_observations, lengths, k)
-                    if len(train_observations)
-                    else None
-                )
+                try:
+                    model = (
+                        fit_diagonal_hmm(train_observations, lengths, k)
+                        if len(train_observations) and transform_error is None
+                        else None
+                    )
+                except (ValueError, FloatingPointError, np.linalg.LinAlgError):
+                    model = None
 
                 mapping = list(range(k))
                 cost_matrix = None
@@ -330,7 +341,7 @@ def run_hmm_walk_forward(
                         _fit_target_models(train_enriched, k, branch, train_posterior_full)
                     )
                 else:
-                    fit_status = "INVALID_NO_CONVERGED_START"
+                    fit_status = "INVALID_TRANSFORM" if transform_error is not None else "INVALID_NO_CONVERGED_START"
                     oos_posterior = np.full((len(oos_observations), k), np.nan)
                     resets = np.ones(len(oos_observations), dtype=bool)
                     reset_reasons = np.full(len(oos_observations), "INVALID_FIT", dtype=object)
@@ -393,7 +404,9 @@ def run_hmm_walk_forward(
                     }
                 )
 
-            del transform, train_x, oos_x
+            if transform is not None:
+                del transform
+            del train_x, oos_x
 
         if progress:
             print(f"HMM fold {fold_number}/{len(folds)} ({fold.fold_id}) complete")
