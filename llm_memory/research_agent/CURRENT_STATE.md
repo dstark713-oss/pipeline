@@ -23,7 +23,7 @@ The Research Agent is an independent research architect for the Global Macro inv
 
 ## 2. Current stage and next action
 
-**Current active stage: C9 — Factor / Residual Decomposition, owner-approved concept; detailed specification under review.**
+**Current active stage: C9 — Factor / Residual Decomposition, owner-approved concept and technical decisions; full specification + architecture under owner review.**
 
 H6 Shared Market State is closed. The next direction in the approved Stage 3 priority roadmap is C9. C9 concept and four-stream architecture were approved by the owner on 2026-12-23. The detailed technical specification is drafted in [C9 Factor / Residual Decomposition](../../docs/research/global_macro_trading/designs/c9_factor_residual_decomposition_spec.md) and remains DRAFT_FOR_OWNER_REVIEW. No C9 implementation, model search, OOS run or Selector integration is authorized until the complete specification is approved.
 
@@ -153,3 +153,21 @@ Read in this order when resuming the program:
 - **Runtime-verified:** actual execution output was observed by the Research Agent.
 
 A commit is never proof that tests, local data experiments or CI passed.
+
+
+## 3B. C9 technical decisions and architecture update (2026-12-23)
+
+The owner accepted the technical explanations and decisions for:
+- expanding OLS with coefficients estimated strictly before each interval;
+- estimated intercept allocated to RESIDUAL;
+- minimum 504 complete common-interval OLS observations;
+- full-rank factor matrix and standardized-design condition number maximum 10,000;
+- fixed Logistic Regression: L2, C=1.0, lbfgs, max_iter=2000, tol=1e-6, no class weighting, train-only RobustScaler;
+- HAC/Newey–West with Bartlett kernel and lag H−1 (4/19);
+- binary C9 verdicts only: SURVIVED / KILLED. Technical insufficiency is KILLED with a technical reason code, never a third verdict and never described as statistical rejection.
+
+C9 uses the existing decision-panel `features` table. Price `feature_return` is a simple return and is transformed with log1p; `feature_yield_change_bps` is already in basis points. Exact start/end dates are used for common-interval matching. This preserves the accepted date-based daily-bar approximation while preventing mismatched stale intervals from being treated as synchronous. BTC weekend-only intervals are excluded from common-factor decomposition when the four market factors have no matching interval; the Buy & Hold BTC benchmark retains the full BTC series.
+
+Architecture companion: [c9_architecture.md](../../docs/research/global_macro_trading/designs/c9_architecture.md). It defines the proposed package tree, local artifact layout, one-time panel loading/alignment, incremental expanding-OLS sufficient statistics, reuse of feature arrays, monthly atomic checkpoint/resume, bounded parallelism and phase-level profiling.
+
+C9 remains DRAFT_FOR_OWNER_REVIEW. No code, component build, model run or OOS execution is authorized before full owner approval. Exact feature vectors remain deferred until C9 component EDA.

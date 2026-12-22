@@ -3064,3 +3064,23 @@ The owner rejected the earlier draft because it treated the project as if the da
 The detailed staged technical proposal is recorded in `designs/c9_factor_residual_decomposition_spec.md`. It is **DRAFT_FOR_OWNER_REVIEW**, not yet frozen. It separates specification closure, component construction, component EDA, label/support diagnostics, confirmatory model/inference, interpretation/closure and any later Selector-interface decision. Each executable substage has a code, owner-run, report and conclusion gate. No implementation or OOS execution is authorized until the owner approves the complete specification.
 
 Open technical decisions remain explicit in the draft: exact transformations/source fields, OLS intercept allocation, minimum regression support, feature vector, label timestamp mapping, fold schedule, regularization strength, baselines, primary metric, inference/multiplicity and stability thresholds. They must not be treated as approved merely because they appear in the draft.
+
+
+## 2026-12-23 — C9 technical decisions, architecture and performance design
+
+The owner accepted the explanations and technical recommendations for the C9 specification. The draft now records:
+- expanding OLS with strictly prior eligible observations; intercept estimated and allocated to RESIDUAL;
+- 504-observation minimum history; full rank; standardized design condition number <= 10,000; no estimator fallback;
+- Logistic Regression L2 C=1.0, lbfgs, max_iter=2000, tol=1e-6, class_weight=None and train-only RobustScaler;
+- HAC/Newey–West Bartlett inference with lag H−1 (4 for H5, 19 for H20);
+- binary research verdicts SURVIVED/KILLED only. Technical/support failure is KILLED with a reason code, not a third verdict or a statistical rejection.
+
+Input contract clarified against the existing code:
+- source IDs: NASDAQ100_INDEX, BTCUSDT_SPOT, SP500_INDEX, DXY, US10Y, US13W;
+- canonical decision-panel fields: feature_return (simple price return, transformed with log1p), feature_yield_change_bps (already bp), exact interval start/end dates, PIT/feature status and source-age metadata;
+- exact common interval matching is required for the five-series regression. This retains the accepted date-based daily-bar approximation but excludes BTC weekend-only intervals from decomposition when no matching factor interval exists. Buy & Hold BTC retains the full BTC history.
+- The old EDA helper's yield conversion is not authoritative; processed dataset conversion is percentage-point change × 100 to basis points and the decision panel carries the bp field.
+
+Architecture companion `designs/c9_architecture.md` added. It defines a bounded C9 package, local artifact/report layout, data flow, incremental sufficient-statistics expanding OLS, one-time panel alignment and feature construction, atomic monthly checkpoints/resume, bounded parallelism and phase-level profiling. Runtime budget will be measured on the owner's machine before a hard time limit is frozen; no arbitrary speed claim is made.
+
+The feature vector remains intentionally deferred until targeted C9 component EDA. No implementation or OOS run is authorized. Both the technical specification and architecture remain DRAFT_FOR_OWNER_REVIEW pending full owner approval.

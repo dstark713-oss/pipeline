@@ -2,22 +2,16 @@
 
 **Status:** DRAFT_FOR_OWNER_REVIEW  
 **Concept:** owner-approved 2026-12-23  
-**Implementation/OOS:** not authorized  
+**Technical decisions:** owner-approved in discussion 2026-12-23; recorded below  
+**Implementation/OOS:** not authorized until the complete document is approved  
 **Stage:** Global Macro C9
 
 ## 1. Research question and scope
 
-C9 tests whether target returns can be decomposed into a common-factor contribution and a residual contribution, and whether the two newly derived components contain distinct, stable information about their own future accumulated direction.
+C9 tests whether target returns can be decomposed into common-factor contribution and residual contribution, and whether those components contain distinct, stable information about their own future accumulated direction.
 
-Initial targets:
-- NASDAQ100
-- BTC
-
-Initial common-factor candidates:
-- S&P 500
-- DXY
-- US10Y
-- US13W
+Targets: `NASDAQ100_INDEX` and `BTCUSDT_SPOT`.  
+Candidate common factors: `SP500_INDEX`, `DXY`, `US10Y`, `US13W`.
 
 Four separate streams:
 1. NASDAQ100 FACTOR
@@ -25,225 +19,137 @@ Four separate streams:
 3. BTC FACTOR
 4. BTC RESIDUAL
 
-S&P 500 is a factor input, not a third target. Relative Strength is not the decomposition mechanism and must not be used to select between NASDAQ100 and BTC.
+S&P 500 is a factor input, not a third target. Relative Strength is not the decomposition method and is not used to select between targets. C9 is statistical attribution, not causal identification, a trading signal, Selector integration or portfolio sizing.
 
-The downstream motivation is to test whether common and asset-specific dynamics offer distinct information that could eventually alter the assessment of NASDAQ100 or BTC in a future Selector. C9 does not implement a Selector, establish causality, create a trading signal or authorize portfolio integration.
-
-## 2. Research foundation: what is explicitly not repeated
+## 2. Existing foundation reused
 
 The processed Global Macro database, canonical PIT decision panel, Stage 0 data foundation and Stage 4 descriptive EDA are complete and closed.
 
-C9 reuses those assets. It does **not** repeat:
-- ingestion or source downloading;
-- generic data cleaning or data-quality audit;
-- calendar reconstruction or decision-panel rebuilding;
-- broad EDA on the original instruments;
-- generic feature discovery over the original market universe.
+C9 does not repeat ingestion, generic cleaning/auditing, calendar reconstruction, decision-panel construction or broad EDA on original instruments. It reuses the accepted panel and Stage 4 feature families. The only new EDA is targeted characterization of the four newly derived components, after their construction and validation.
 
-The earlier draft was rejected because it put generic data processing and EDA back at the front of the project, as if the foundation did not exist. That sequence was wrong.
+Canonical panel contract:
+- Decision timestamp: 00:05 UTC on D.
+- Features use completed observations strictly before D.
+- Preserve source dates, ages, continuity segments, statuses and missingness.
+- No forward fill, zero substitution, imputation or gap bridging.
+- The accepted first-cycle date-based daily-bar approximation remains in force. It is not a claim that different exchanges close simultaneously.
 
-The only new transformation is the construction of the C9 factor/residual estimands from the existing PIT panel. The only new EDA is a targeted characterization of those derived components, and it happens **after** construction and validation. This EDA is necessary because the component series are new objects; the original Stage 4 atlas cannot describe properties introduced by the decomposition.
+## 3. Decomposition and estimation
 
-## 3. Decomposition concept
+For each target independently:
 
-For target (i), let (r_{i,t}) be its one-period return and (X_t) the aligned factor vector.
+\[
+r_t = \alpha_{t-1} + \sum_{j=1}^{4}\beta_{j,t-1}X_{j,t}+\epsilon_t
+\]
 
-[
-r_{i,t}=F_{i,t}+arepsilon_{i,t}
-]
-[
-F_{i,t}=widehat{eta}_{i,t-1}^{T}X_t,qquad
-arepsilon_{i,t}=r_{i,t}-F_{i,t}
-]
+\[
+FACTOR_t=\sum_{j=1}^{4}\beta_{j,t-1}X_{j,t}
+\]
 
-The exposure vector used for interval (t) is estimated only from eligible observations strictly before (t). The two targets are estimated independently. No pooled target regression is implied.
+\[
+RESIDUAL_t=\alpha_{t-1}+\epsilon_t=r_t-FACTOR_t
+\]
 
-This is a statistical attribution under a registered factor basis, not causal identification. RESIDUAL means “not explained by this factor specification”, not “pure alpha”.
+The intercept is estimated and allocated to RESIDUAL. RESIDUAL means unexplained by the registered factor basis, including intercept and regression error; it is not labelled pure alpha. Exact reconstruction must hold within numerical tolerance.
 
-The following details remain open for specification approval:
-- exact transformation and source field for each series;
-- whether an intercept is included and whether it belongs to FACTOR, RESIDUAL or a separately reported drift term;
-- minimum expanding estimation history;
-- rank/collinearity checks and behavior when a fit is unavailable.
+**Expanding OLS:** coefficients for interval t are estimated from all eligible complete observations strictly before t. The estimation history expands; it never rolls and never includes t or future observations.
 
-The identity (r=F+arepsilon) must hold exactly under the final intercept convention. No rolling-window fallback, shrinkage estimator, reduced factor set or silent model substitution is permitted unless separately approved.
+**Minimum history:** 504 complete common-interval observations before the interval being decomposed.
 
-## 4. Input transformations and PIT contract
+**Collinearity gate:** require full rank across all four factors. Calculate condition number on the standardized factor design matrix. Maximum allowed condition number: 10,000. Rank failure or condition number above 10,000 makes that interval unavailable. No Ridge, reduced factor set, rolling fallback or silent estimator substitution.
 
-Proposed natural transformations, pending owner approval:
-- NASDAQ100 and BTC: one-period log returns;
-- S&P 500 and DXY: one-period log returns;
-- US10Y and US13W: first differences in basis points, not log returns.
+**Efficient equivalent computation:** maintain expanding sufficient statistics for the four-factor design and update the small centered/scaled covariance system per new observation. Solve the resulting 4×4 system; derive the intercept from expanding means. This is algebraically OLS, not a different estimator. Verify the implementation against direct `numpy.linalg.lstsq` on deterministic synthetic fixtures and selected real-data checkpoints. Use float64 and test numerical reconstruction and near-collinearity boundaries.
 
-The final spec must map these to exact existing database fields and state units explicitly. Do not infer exact synchronization from equal calendar dates.
+## 4. Input transformations and interval alignment
 
-Reuse the canonical decision grid, source timestamps, ages, continuity segments and missingness. No forward-fill, zero-return substitution, imputation or gap bridging. A row is eligible only when the target and every registered factor have valid observations for the same defined interval under the existing PIT contract. Preserve unavailable rows and reasons.
+Read from the existing canonical decision-panel `features` table. Relevant columns:
+- `feature_return`: simple close-to-close return for price series; convert to log return with `log1p(feature_return)`.
+- `feature_yield_change_bps`: already expressed in basis points; use directly for US10Y and US13W.
+- `feature_change_start_date`, `feature_change_end_date`: exact interval endpoints.
+- `feature_status`, `pit_eligibility`, `source_observation_date`, `feature_age_days`: eligibility and provenance controls.
 
-The existing first-cycle date-based daily-bar compromise remains in force. It is not a claim that different market closes are perfectly synchronous. The coefficient vector for interval (t) must never use (t) or later observations.
+Never use the stale Stage 4 helper's yield conversion as the authoritative unit conversion. The processed database stores Treasury yield changes in basis points; the decision panel carries that field forward. Add a unit test that checks a known 0.01 percentage-point move equals 1 bp.
 
-## 5. Component builder architecture
+A decomposition row is eligible only when target and all four factors have valid values for the same exact start/end date interval, acceptable PIT status and intact continuity. The accepted date-based approximation remains; exact interval endpoints prevent mismatched stale intervals from being treated as synchronous.
 
-The builder is a transformation layer over the existing processed panel, not a new data pipeline.
+Consequence: BTC weekend-only intervals without matching factor intervals do not enter the common-factor decomposition. They are not fabricated, forward-filled or forced into a weekday regression. The ordinary BTC Buy & Hold benchmark still uses the full BTC price history. Report this coverage trade-off explicitly.
 
-For each target:
-1. Read target and four factor series with source metadata.
-2. Apply the approved transformations.
-3. Apply common-interval, PIT and continuity eligibility.
-4. Fit expanding factor exposures on eligible history ending strictly before each interval.
-5. Calculate FACTOR contribution under the frozen intercept convention.
-6. Calculate RESIDUAL as target return less FACTOR.
-7. Persist component values, coefficient paths, sample counts, fit status and row-level eligibility diagnostics.
-8. Verify exact reconstruction and prove that every coefficient fit excludes the current and future intervals.
+## 5. Component EDA and feature freeze
 
-A failed/rank-deficient fit remains unavailable and is reported. It must not be silently replaced by another estimator or a reduced factor set.
+After C9.1 construction and validation, run a targeted EDA only on the four new component series:
+- distributions, tails, skew and extremes;
+- mean, dispersion and volatility;
+- signed autocorrelation, persistence/reversal and absolute/squared-return dependence;
+- temporal stability and changing contribution shares;
+- factor/residual co-movement and periods of dominance;
+- availability loss from exact common-interval matching;
+- coefficient paths, condition numbers and construction artefacts.
 
-## 6. Targeted component EDA
+Use existing Stage 4 EDA families to guide candidate feature construction. Exact feature names and lags are deliberately deferred until this component EDA is reviewed. Freeze a small feature vector before confirmatory OOS. No OOS-driven feature selection.
 
-EDA begins only after C9.1 construction has passed. It is restricted to the four new derived series.
+## 6. Labels, model and baselines
 
-For each FACTOR and RESIDUAL series:
-- distribution, tails, skewness and extreme observations;
-- mean, dispersion and volatility across relevant horizons;
-- signed-return autocorrelation and directional persistence/reversal;
-- absolute/squared-return dependence and volatility persistence;
-- temporal stability and changing component behavior;
-- factor/residual co-movement and contribution shares;
-- periods when common or residual contribution dominates;
-- missingness/availability induced by common-interval eligibility;
-- coefficient instability and factor collinearity as construction diagnostics.
+For each of four streams and horizons H5/H20, the label is the sign of the sum of the next 5/20 eligible common component intervals. The first forecast interval is the first eligible common interval whose end date is on/after decision date D; every interval must be strictly post-decision under the canonical panel contract. H counts usable common intervals, not calendar days. Synthetic boundary tests must prove no off-by-one or future leakage.
 
-This pass detects mechanical artefacts, characterizes the estimands and supports a small, economically defensible candidate feature representation. It is not mass significance testing, predictive feature selection on OOS, or a second general EDA.
+**Walk-forward:** chronological expanding folds, monthly OOS blocks, initial training support 756 completed labelled observations. Purge training observations whose label endpoint reaches or crosses the OOS fold start. No random split, no rolling window and no hyperparameter search.
 
-The report must distinguish mathematical properties imposed by construction, observed empirical properties and predictive mechanisms that remain hypotheses. Candidate features are frozen after this report and before confirmatory OOS.
+**Challenger:** Logistic Regression with L2, `C=1.0`, `solver="lbfgs"`, `max_iter=2000`, `tol=1e-6`, `class_weight=None`. RobustScaler (median/IQR) is fit on training data only. Record convergence warnings; a non-converged fit is not silently accepted.
 
-## 7. Predictive estimand and model concept
+**Matched model baseline:** Logistic Regression with exactly the same fixed parameters, same feature count, same dates, labels, folds and train-only preprocessing. Its feature pool is derived from the already completed Stage 4 EDA, not from C9 component outcomes. Freeze the feature-selection procedure before OOS.
 
-For each component (c), target (i), and horizon (Hin{5,20}), the proposed label is the sign of future accumulated component contribution:
+**Economic baseline:** ordinary Buy & Hold for NASDAQ100 and BTC over the same OOS date range, using the full underlying price series. Report cumulative return, CAGR and maximum drawdown. It is an economic reference, not a classifier and not a direct Log Loss comparator.
 
-[
-C_{i,c,t,H}=sum_{j=1}^{H}c_{i,t+j}
-]
-[
-Y_{i,c,t,H}=mathbb{1}(C_{i,c,t,H}>0)
-]
+## 7. Scoring, inference and binary verdict
 
-This creates eight cells: 2 targets × 2 components × 2 horizons. The exact mapping from decision timestamp to the first forecasted interval must be frozen to prevent off-by-one leakage. H5/H20 are intended as usable observations on the canonical decision grid; final wording must confirm this explicitly.
+Primary metric: OOS Log Loss. Secondary metrics: Brier Score and ROC-AUC.
 
-Proposed model: Logistic Regression with fixed L2 regularization and train-only feature standardization. No hyperparameter search. The exact feature vector is deliberately not fixed before component EDA: it must be derived from the component EDA, economically justified, small, based only on past component observations, and frozen before OOS.
+Primary comparison: paired OOS Log Loss difference, C9 component model versus matched Logistic Regression baseline. HAC/Newey–West with Bartlett kernel; lag H−1 (H5=4, H20=19) to account for serial dependence and overlapping labels. Confirmatory family: eight cells (four streams × two horizons). Apply Holm FWER 5% across all eight tests.
 
-Baselines must be explicit and scored on matched OOS dates. At minimum, consider train-fold class-frequency/climatology. The final spec must decide whether to include a component-history baseline and a target-return-only baseline to test incremental information attributable to the decomposition.
+Proposed survival gates, frozen before OOS:
+- at least 500 OOS predictions per cell;
+- four chronological blocks, at least 100 predictions in each;
+- at least 25 observations of each class in every block;
+- at least 2% relative Log Loss improvement over the matched model;
+- Holm-adjusted p < 0.05;
+- improvement in at least 3 of 4 chronological blocks;
+- no block Log Loss deterioration greater than 10%, including the latest block.
 
-## 8. Validation, inference and decision gates
+**Only two research verdicts exist: SURVIVED or KILLED.** There is no third `INSUFFICIENT` verdict in C9. If data support, class support, numerical validity or technical execution is inadequate, the result is `KILLED` with an explicit technical reason, not a statistical rejection. Examples: `KILLED — TECHNICAL_FAILURE — INSUFFICIENT_OOS_SUPPORT`; `KILLED — STATISTICAL_FAILURE — NO_BASELINE_IMPROVEMENT`. Never describe a technical failure as evidence that the economic effect is absent.
 
-Proposed validation: chronological expanding walk-forward on the existing canonical grid.
+A SURVIVED cell remains a research candidate only. It is not a causal result, trade, Selector input or portfolio allocation.
 
-Mandatory controls:
-- train-only feature standardization and model fitting;
-- target-end purge for overlapping H5/H20 labels;
-- matched OOS dates for challenger and baselines;
-- no random split;
-- no OOS feature/model selection;
-- preserve missing dates and report effective sample sizes;
-- record failed fits rather than silently substituting models;
-- inference robust to serial dependence and overlapping labels;
-- predeclared multiplicity correction.
+## 8. Repository architecture and performance
 
-The natural confirmatory family is eight tests (four streams × two horizons). The exact null, test statistic, serial-dependence treatment, family correction and FWER level remain to be frozen. The four streams share factor inputs and are not assumed independent.
+The proposed directory map, module responsibilities, data boundaries, caching, profiling and checkpoint/resume contract are defined in [C9 Architecture](c9_architecture.md). It is part of this specification, not an optional implementation note.
 
-Metrics must assess both discrimination and probability quality, not accuracy alone. The primary metric, calibration metric, inference comparison and practical-effect margin must be selected before OOS.
+Performance is a design constraint:
+- load the canonical panel once per run and convert it once to contiguous NumPy arrays;
+- align by exact interval keys once; do not repeatedly merge DataFrames inside folds;
+- compute component features once and reuse across H5/H20 and matched comparisons;
+- expanding OLS uses incremental sufficient statistics and small matrix solves, not a full-history regression refit on every row;
+- no inner hyperparameter search;
+- monthly folds checkpoint atomically, with manifest-bound resume;
+- use bounded parallelism only if a measured benchmark beats sequential execution; cap BLAS threads to avoid oversubscription;
+- profile loading, transforms, OLS, feature generation, fitting, inference, report writing and checkpoint I/O separately. Record wall time, peak memory, rows/fits per second and resume overhead.
 
-Each cell can SURVIVE only if it passes all registered support, statistical, stability, baseline-relative and practical-effect gates. A cell is KILLED when evidence is adequate and the registered mechanism fails; INSUFFICIENT when support or inferential power is inadequate. Numerical support, stability and practical-effect thresholds are open owner decisions and must be fixed before OOS, never after results.
+The first representative run establishes hardware-specific runtime baselines and an explicit time budget. No arbitrary runtime target is invented before measurement. Once set, any later optimization must preserve predictions and inference within registered numerical tolerances.
 
-Even a survivor remains a research candidate, not a causal finding, trade, Selector input or portfolio allocation.
+## 9. Major execution blocks
 
-## 9. Staged implementation and run architecture
+Each executable block follows: implementation → deterministic synthetic tests → owner pull/review → fixes → owner run → pushed artifacts → interpretation → binary conclusion. No next block starts before the current report and conclusion are reviewed.
 
-Each substage follows the mandatory loop:
+**C9.0 — Specification closure.** Freeze this document and architecture. No code or data run.
 
-**code → synthetic tests → owner pull → fixes/debugging → owner run → pushed artifacts → review → interpretation → conclusion → next substage.**
+**C9.1 — Component construction.** Reuse the processed database and PIT panel; build two target decompositions and diagnostics. Validate OLS equivalence, PIT exclusion, exact interval matching, reconstruction, missingness and collinearity behavior. Output component series, coefficient paths and a concise construction report.
 
-Do not start the next substage before the current report and conclusion are reviewed. Reports are Markdown-first. Raw/processed databases, checkpoints and bulky runtime outputs remain local and out of Git.
+**C9.2 — Component EDA and feature freeze.** Characterize the four derived series, explain construction effects, select and freeze the small component feature vector and matched baseline feature procedure. No confirmatory OOS.
 
-### C9.0 — Specification closure
-**Code:** none. **Run:** none.  
-Freeze transformations/source fields, intercept convention, estimation support/failure policy, component EDA, candidate features, label timing, model, baselines, scoring, inference, multiplicity, folds, purge, stability/support thresholds, outputs and provenance.  
-**Output:** owner-approved frozen specification.  
-**Gate:** no implementation before full approval.
+**C9.3 — Labels and support.** Build H5/H20 labels, verify timestamp boundaries and purge, report class balance, OOS support and expected fold coverage. If a registered support gate cannot be met, final cell disposition is KILLED with a technical reason; do not relabel it as a third verdict.
 
-### C9.1 — Factor/residual component builder
-**Code tasks:** implement transformations over the existing panel; common-interval eligibility; expanding train-only OLS; component calculation; coefficient/fit/availability diagnostics; synthetic tests for PIT exclusion, expanding boundaries, gaps, missingness, intercept handling and exact identity.  
-**Run:** owner runs synthetic suite; after PASS, runs component builder once on the existing processed database. No labels or predictive model in this substage.  
-**Report:** component coverage, coefficients, fit statuses, identity error, missingness and limitations.  
-**Conclusion:** construction PASS / FAIL / INSUFFICIENT. Failure blocks EDA and modeling.
+**C9.4 — Confirmatory walk-forward and inference.** Fit the fixed models, matched baselines, calculate metrics, HAC/Bartlett inference, Holm correction and stability gates. OOS run requires synthetic PASS and explicit owner authorization. Mandatory monthly checkpoint/resume.
 
-### C9.2 — Targeted component EDA
-**Code tasks:** descriptive diagnostics for four derived series, tested metric calculations, Markdown report generator.  
-**Run:** owner runs EDA against validated C9.1 outputs.  
-**Report:** distributions, tails, temporal dependence, volatility, stability, factor/residual relationships, construction artefacts and candidate feature rationale.  
-**Conclusion:** decide whether components are interpretable and freeze a small feature set. No OOS result shopping.
+**C9.5 — Interpretation and closure.** Produce the final Markdown report, review all four streams/eight cells and record SURVIVED/KILLED with statistical or technical reason. Any future Selector interface is a separate design decision, not an automatic next step.
 
-### C9.3 — Label and support diagnostics
-**Code tasks:** H5/H20 future component labels with explicit timestamp mapping; target-end purge; class-balance, overlap and period-support diagnostics; synthetic boundary/leakage tests.  
-**Run:** owner runs diagnostics only, no confirmatory model.  
-**Report:** prevalence, eligible sample sizes, purge impact, support and power limitations.  
-**Conclusion:** freeze or mark each cell eligible/INSUFFICIENT under pre-registered rules.
+## 10. Current disposition
 
-### C9.4 — Confirmatory model and inference
-**Code tasks:** fixed-L2 Logistic Regression; train-only standardization; expanding walk-forward; matched baselines; OOS predictions; metrics/calibration; dependence-aware inference and multiplicity; tests for fold isolation, leakage, purge, metrics and family membership. Add atomic fold checkpoint/resume if the final run is materially expensive, bound to inputs, code, configuration and dependencies.  
-**Run:** owner runs synthetic suite; after PASS and explicit OOS authorization, runs the confirmatory walk-forward once.  
-**Report:** matched predictions, baselines, metrics, calibration, fold diagnostics, support/stability and all raw/adjusted p-values with family membership.  
-**Conclusion:** each of eight cells receives SURVIVED / KILLED / INSUFFICIENT. No post-result tuning.
-
-### C9.5 — Interpretation and closure
-**Code:** report-only aggregation and artifact completeness checks.  
-**Run:** generate final report from completed artifacts.  
-**Review:** assess each stream, cross-stream dependence, effect consistency, failure modes and economic meaning.  
-**Output:** final C9 report and journal disposition.  
-**Conclusion:** retain only cells passing every gate; preserve all negative/insufficient results.
-
-### C9.6 — Separate integration decision
-Only if one or more cells survive: a separate design review of standardized outputs and possible future Selector interface. Test incremental usefulness conditional on existing modules, conflicts and abstention. This is not automatic Selector implementation or portfolio integration.
-
-## 10. Proposed repository layout
-
-Provisional only, subject to reuse inspection during C9.0:
-- `scripts/global_macro_research/c9/inputs.py`
-- `transforms.py`
-- `decomposition.py`
-- `component_eda.py`
-- `labels.py`
-- `features.py`
-- `model.py`
-- `walk_forward.py`
-- `inference.py`
-- `report.py`
-- runners for components, EDA, labels and OOS;
-- deterministic tests grouped by substage.
-
-Proposed local outputs: `data/gm_dataset/c9/`.  
-Proposed reports: `docs/research/global_macro_trading/reports/c9/`.
-
-No module path is implementation authorization. Reuse existing utilities rather than duplicating the data stack.
-
-## 11. Owner decisions required before specification freeze
-
-1. Exact source fields and transformations for target/factors.
-2. OLS intercept allocation and treatment of drift.
-3. Minimum expanding OLS history, rank/collinearity gate and failed-fit policy.
-4. Final component EDA inventory.
-5. Candidate feature vector and lag construction.
-6. Exact H5/H20 timestamp mapping and usable-observation semantics.
-7. Minimum support and class-balance criteria.
-8. Initial train length and fold schedule.
-9. Logistic solver and fixed L2 strength.
-10. Primary metric, baselines and practical-effect margins.
-11. Inference null/statistic, serial-dependence method and multiplicity correction.
-12. Period stability and latest-period degradation gates.
-13. Cross-stream dependence sensitivity.
-14. Artifact schemas, checkpoint/resume and report acceptance criteria.
-
-These are deliberately not silently frozen by this draft. Owner approval of the complete technical specification is required before C9.1.
-
-## 12. Current disposition
-
-The C9 concept and four-stream architecture are owner-approved. This document is the detailed technical proposal for review, not a frozen execution protocol. No code, data run, model search, OOS test or Selector integration is authorized yet.
+The C9 concept and technical decisions listed above have been accepted in discussion. This document and its architecture companion are now the complete proposal for owner review. **No implementation, component run, confirmatory model or OOS execution is authorized until the owner gives full approval of both documents.**
