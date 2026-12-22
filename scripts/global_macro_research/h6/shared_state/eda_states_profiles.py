@@ -91,7 +91,7 @@ def build_eda_train_fits(train_frame: pd.DataFrame) -> dict[tuple, dict]:
     return fits
 
 
-def build_eda_train_profiles(train_frame: pd.DataFrame) -> pd.DataFrame:
+def build_eda_train_profiles(train_frame: pd.DataFrame, train_fits: dict[tuple, dict] | None = None) -> pd.DataFrame:
     """Persist purged unconditional and source-state weighted train profiles."""
     required = {"fold_id", "first_oos_date", "decision_date"}
     if not required.issubset(train_frame.columns):
@@ -101,7 +101,9 @@ def build_eda_train_profiles(train_frame: pd.DataFrame) -> pd.DataFrame:
         first_oos = str(group["first_oos_date"].iloc[0])
         for iid in TARGET_IDS:
             for horizon in HORIZONS:
-                fit = _train_fit(group, iid, horizon, int(k), first_oos)
+                fit = (train_fits or {}).get((fold_id, int(k), iid, horizon))
+                if fit is None:
+                    fit = _train_fit(group, iid, horizon, int(k), first_oos)
                 selected = select_profile_training_observations(group, iid, horizon, first_oos)
                 target_key = f"{iid}__H{horizon}"
                 values = pd.to_numeric(selected[target_key], errors="coerce").to_numpy(dtype=float)
