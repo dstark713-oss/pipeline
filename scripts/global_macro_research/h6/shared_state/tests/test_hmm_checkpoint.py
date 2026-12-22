@@ -20,10 +20,10 @@ class HMMCheckpointTests(unittest.TestCase):
             payload = {
                 "schema_version": "h6_hmm_fold_checkpoint_v1",
                 "fold_id": "2020-01",
-                "oos_parts": [pd.DataFrame({"decision_index": [1, 2]})],
-                "fit_rows": [{"fold_id": "2020-01", "status": "FITTED"}],
-                "transform_rows": [{"fold_id": "2020-01"}],
-                "alignment_rows": [{"fold_id": "2020-01"}],
+                "oos_parts": [pd.DataFrame({"decision_index": [1, 2]}) for _ in range(4)],
+                "fit_rows": [{"fold_id": "2020-01", "status": "FITTED"} for _ in range(4)],
+                "transform_rows": [{"fold_id": "2020-01"} for _ in range(4)],
+                "alignment_rows": [{"fold_id": "2020-01"} for _ in range(4)],
                 "train_models": {("HMM-A", "2020-01", 2, "X", 5): {"baseline": 0.1}},
                 "previous_models": {("HMM-A", 2): "opaque-state"},
             }
@@ -31,7 +31,7 @@ class HMMCheckpointTests(unittest.TestCase):
             restored = _load_fold_checkpoint(path, "2020-01")
 
             self.assertEqual(restored["fold_id"], "2020-01")
-            self.assertEqual(len(restored["oos_parts"]), 1)
+            self.assertEqual(len(restored["oos_parts"]), 4)
             self.assertEqual(restored["fit_rows"][0]["status"], "FITTED")
             self.assertIn(("HMM-A", 2), restored["previous_models"])
             self.assertFalse(path.with_suffix(".pkl.tmp").exists())
