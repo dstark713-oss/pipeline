@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from .eda_states_profiles import ESS_MINIMUM, MIN_SUPPORTED_PERIODS
+from .data import TARGET_IDS
 
 DEFAULT_INPUT = Path("data/gm_dataset/h6_shared_state/eda_states")
 DEFAULT_REPORT = Path("docs/research/global_macro_trading/reports/h6_eda_states_report.md")
@@ -157,7 +158,9 @@ def build_eda_states_report(input_dir: Path = DEFAULT_INPUT) -> str:
 
     lines += [
         "", "## Statistical inference: all 40 registered EDA tests", "",
-        "P-values are raw and unadjusted. Coefficients are listed in registered design-column order (10 coordinates for K2, 20 for K3).", "",
+        "P-values are raw and unadjusted. Coefficients follow the fixed design-column order:",
+        "- K2: high membership for each source instrument in TARGET_IDS order: " + ", ".join(f"{iid}:high" for iid in TARGET_IDS),
+        "- K3: mid then high membership for each source instrument in TARGET_IDS order: " + ", ".join(f"{iid}:mid,high" for iid in TARGET_IDS), ""
         "| Test | Status | N OOS | HAC lag | Wald chi-square | df | Raw p | Coefficients |",
         "|---|---|---:|---:|---:|---:|---:|---|",
     ]
