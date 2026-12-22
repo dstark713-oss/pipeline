@@ -773,3 +773,27 @@ The owner-reviewed M3 run completed 443 monthly folds and emitted 20/20 confirma
 **Verdict: M3 KILLED for the registered specification.** No individual instrument/horizon profile is a stability survivor. Raw nominal p-values do not override the local stability gate. No post-outcome tuning or threshold relaxation is permitted.
 
 The 20 original raw M3 p-values remain in the prospective 140-hypothesis family. Final Holm(140) must use full-precision raw p-values for EDA 40 + HMM-A 40 + HMM-B 40 + M3 20. Rounded Markdown p-values and intermediate Holm-adjusted EDA values are not valid substitutes. The machine-readable inference artifacts remain local and must be retrieved from the corresponding run directories. The next and final registered H6 action is exact Holm(140), verification of all 140 family members/statuses, and a consolidated H6 closure record.
+
+
+
+### Owner decision — final Holm(140) omitted; four EDA local survivors retained (2026-12-23)
+
+The owner elected not to execute the final prospective Holm(140). This supersedes the earlier next-action statement in the M3 closure section.
+
+The decision is based on the status and decision relevance of the registered branches, not runtime cost:
+- EDA K2 and K3 are both KILLED at branch level.
+- HMM-A, HMM-B and M3 are KILLED; none has any instrument × horizon profile passing its mandatory local stability gate.
+- Therefore, the final global adjustment cannot change the closure of those branches, repair failed stability or create a valid profile for promotion.
+- Four individual EDA cells already passed both their local stability gates and the intermediate Holm(40). They are retained as LOCAL_SURVIVORS for further research.
+
+Retained cells and exact EDA-family adjusted p-values:
+1. NASDAQ100_INDEX, H20, K2: raw p 1.83574328e-07; Holm(40) p 6.608675807e-06.
+2. NASDAQ100_INDEX, H5, K3: raw p 2.365344647e-07; Holm(40) p 8.278706266e-06.
+3. GOLD_FUT_YAHOO, H20, K2: raw p 2.635914232e-06; Holm(40) p 8.698516964e-05.
+4. SP500_INDEX, H20, K2: raw p 8.153842133e-05; Holm(40) p 0.002119998955.
+
+The four cells are research candidates only. They are not causal findings, validated trading signals, Selector inputs or evidence that either EDA branch survived.
+
+The omitted Holm(140) would test the additional claim of family-wide FWER 5% across the full prospective family. That claim is not evaluated and must not be made. The omission does not invalidate the already completed EDA Holm(40), but neither does Holm(40) establish global significance across all 140 hypotheses.
+
+Next direction: C9 Factor / Residual Decomposition, starting with design review. No C9 implementation, model search or OOS execution is authorized by this status note.
