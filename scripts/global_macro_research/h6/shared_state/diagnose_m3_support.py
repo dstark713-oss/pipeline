@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from .coordinates import build_raw_coordinate_panel, fit_robust_scaler, transform_block_coordinates
+from .coordinates import build_raw_coordinate_panel
 from .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
-from .h6_common import build_future_targets, monthly_expanding_folds, select_profile_training_observations, source_anchor_timestamps
+from .h6_common import build_future_targets, monthly_expanding_folds, select_profile_training_observations, source_anchor_timestamps\nfrom .hmm_inputs import fit_hmm_a\nfrom .m3_walk_forward import _align_factor_basis
 
 HORIZONS = (5, 20)
 PERIODS = ("pre_2020", "2020_2021", "2022_2023", "2024_onward")
@@ -32,11 +32,23 @@ def build_m3_support_diagnostics(inputs):
     anchors = source_anchor_timestamps(inputs, dates)
     folds = monthly_expanding_folds(dates)
     fold_complete_inputs = {}
+    factor_rows = []
+    previous_components = None
     for fold in folds:
-        train_raw = raw.iloc[fold.train_indices]
-        scaler = fit_robust_scaler(train_raw)
-        transformed = transform_block_coordinates(train_raw, scaler)
-        fold_complete_inputs[fold.fold_id] = transformed["complete_model_input"].to_numpy(dtype=bool)
+        train_raw = raw.iloc[fold.train_indices].reset_index(drop=True)
+        transform, train_scores = fit_hmm_a(train_raw)
+        _, aligned_components, alignment = _align_factor_basis(
+            previous_components, transform.pca.components_
+        )
+        previous_components = aligned_components.copy()
+        fold_complete_inputs[fold.fold_id] = np.isfinite(train_scores).all(axis=1)
+        factor_rows.append({
+            "fold_id": fold.fold_id,
+            "component_count": int(train_scores.shape[1]),
+            "mean_loading_cosine": alignment["mean_loading_cosine"],
+            "minimum_principal_cosine": alignment["minimum_principal_cosine"],
+            "complete_train_factor_rows": int(fold_complete_inputs[fold.fold_id].sum()),
+        })
     rows = []
     for iid in TARGET_IDS:
         for horizon in HORIZONS:
@@ -79,7 +91,7 @@ def build_m3_support_diagnostics(inputs):
         )
         .reset_index()
     )
-    return detail, summary
+    return detail, summary, pd.DataFrame(factor_rows)
 
 
 def main():
@@ -91,13 +103,15 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     inputs = load_inputs(args.processed_db, args.decision_db)
-    detail, summary = build_m3_support_diagnostics(inputs)
+    detail, summary, factor_alignment = build_m3_support_diagnostics(inputs)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     detail.to_csv(args.output_dir / "fold_period_support.csv", index=False)
     summary.to_csv(args.output_dir / "period_support_summary.csv", index=False)
+    factor_alignment.to_csv(args.output_dir / "factor_alignment.csv", index=False)
     print(f"M3 support diagnostic rows: {len(detail)}")
     print(f"Summary: {args.output_dir / 'period_support_summary.csv'}")
-    print("This diagnostic does not fit models, inspect OOS performance, or emit hypothesis tests.")
+    print(f"Factor diagnostics: {args.output_dir / 'factor_alignment.csv'}")
+    print("This preflight fits only train-fold PCA transforms; it does not fit target quantile models, inspect OOS performance, or emit hypothesis tests.")
 
 
 if __name__ == "__main__":
