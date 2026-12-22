@@ -56,8 +56,10 @@ class EDAStatesSurvivorHolmTests(unittest.TestCase):
             report = build_survivor_holm_report(root)
             self.assertIn("all 40 registered EDA-States joint hypotheses", report)
             self.assertIn("only the eight stability survivors are displayed", report)
-            self.assertEqual(report.count("| PASS | PASS |"), 0)  # p-value outcome is fixture-dependent.
-            self.assertIn("Copper", report)  # instrument IDs remain explicit in the report.
+            table_rows = [line for line in report.splitlines() if line.startswith("| ")]
+            self.assertEqual(len(table_rows), 10)  # header + separator + exactly eight survivor rows.
+            self.assertIn("COPPER_FUT_YAHOO", report)
+            self.assertIn("NASDAQ100_INDEX", report)
             self.assertIn("H20", report)
 
     def test_rejects_incomplete_family(self):
