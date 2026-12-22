@@ -159,7 +159,8 @@ def _fit_quantile_profiles(train_frame, factor_names, first_oos_date):
             valid = np.isfinite(y) & np.isfinite(x).all(axis=1)
             y, x = y[valid], x[valid]
             baseline = float(np.mean(y)) if len(y) else np.nan
-            period_labels = selected["decision_date"].map(_period_label) if len(selected) else pd.Series(dtype=object)
+            selected_valid = selected.loc[valid].copy()
+            period_labels = selected_valid["decision_date"].map(_period_label) if len(selected_valid) else pd.Series(dtype=object)
             period_support = {
                 period: int((period_labels == period).sum()) for period in PERIODS
             }
@@ -169,8 +170,8 @@ def _fit_quantile_profiles(train_frame, factor_names, first_oos_date):
                 "n_train": int(len(y)),
                 "models": {},
                 "train_target_max_end": (
-                    str(pd.to_datetime(selected[f"{target}__end_date"]).max().date())
-                    if len(selected) and selected[f"{target}__end_date"].notna().any()
+                    str(pd.to_datetime(selected_valid[f"{target}__end_date"]).max().date())
+                    if len(selected_valid) and selected_valid[f"{target}__end_date"].notna().any()
                     else None
                 ),
                 "feature_names": factor_names,
