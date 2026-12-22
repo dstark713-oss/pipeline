@@ -72,15 +72,30 @@ def _fingerprint(frame):
 
 
 def _write_frame(frame, path):
+    """Write according to the requested artifact suffix.
+
+    CSV-named artifacts must contain CSV bytes. Parquet is attempted only for
+    .parquet paths; when no parquet engine is available, fall back to a
+    sibling .csv and remove stale counterpart files.
+    """
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    csv_path = path.with_suffix(".csv")
+    parquet_path = path.with_suffix(".parquet")
+
+    if path.suffix.lower() == ".csv":
+        parquet_path.unlink(missing_ok=True)
+        frame.to_csv(csv_path, index=False)
+        return csv_path
+
     try:
-        frame.to_parquet(path, index=False)
-        return path
-    except (ImportError, ValueError):
-        path.unlink(missing_ok=True)
-        path = path.with_suffix(".csv")
-        frame.to_csv(path, index=False)
-        return path
+        frame.to_parquet(parquet_path, index=False)
+        csv_path.unlink(missing_ok=True)
+        return parquet_path
+    except (ImportError, ValueError, OSError):
+        parquet_path.unlink(missing_ok=True)
+        frame.to_csv(csv_path, index=False)
+        return csv_path
 
 
 def _attach_fold_data(memberships, target_frame, anchors, fold, indices, dates, date_to_index):
