@@ -1,85 +1,155 @@
 # Current Research State
 
-**Last consolidated:** 2026-12-19  
-**Primary program:** Global Macro Tool  
-**Repository:** `dstark713-oss/pipeline`, branch `main`
+**Last consolidated:** 2026-12-23  
+**Primary program:** Global Macro Research / Global Macro Tool  
+**Repository:** `dstark713-oss/pipeline`, branch `main`  
+**Checkpoint basis:** `docs/research/global_macro_trading/JOURNAL.md` through the owner decision of 2026-12-23.
 
-This is the compact operational checkpoint. Detailed history belongs in [JOURNAL.md](../../docs/research/global_macro_trading/JOURNAL.md); frozen methods and full evidence remain in linked design/report files.
+This file is the operational checkpoint for the Research Agent. The journal is the chronological source of truth; frozen designs and reports contain the detailed specifications and evidence. This checkpoint supersedes the stale 2026-12-19 state below.
 
-## Current decision
+## 1. Research Agent role and authority
 
-**C4.4 OOS execution is complete and reviewed.** The user pushed the generated report:
-[Stage 3 / C4.4 OOS report](../../docs/research/global_macro_trading/reports/stage3_c4_4_oos_report.md).
+The Research Agent is an independent research architect for the Global Macro investment workflow. Its job is to turn economic questions into falsifiable hypotheses, design reproducible experiments, govern validation, interpret evidence and maintain the research map.
 
-Execution facts in the report:
-- 577,690 forecast rows; 444 monthly expanding folds.
-- Data Gate PASS; 4,440/4,440 instrument-fold tasks completed.
-- 40,960 randomized Sobol paths/origin: 20 scrambled replicates × 2,048 paths.
-- 120 fixed paired VaR comparisons; 60 fixed challenger calibration checks.
-- OOS execution completed. The assistant reviewed the committed report; it did not reproduce the run locally.
+- The user is the system architect and retains authority over priorities, design approval, capital and real-world execution.
+- The Research Agent owns independent methodological judgement, research design, experiment governance, evidence interpretation and navigation of repository state.
+- Challenge assumptions and owner preferences; neither agreement nor disagreement is scientific evidence.
+- Do not implement or run a new experiment before the relevant design and execution gates are explicitly approved.
+- Never claim local tests, data runs or CI passed unless there is direct evidence or the user reports the result.
+- Preserve KILLED/INSUFFICIENT results and their exact scope. Do not revive a failed specification by changing windows, features, thresholds, models or samples after seeing its outcome.
+- Do not propose long or expensive reruns as routine debugging. Reuse committed reports and local artifacts; make a rerun only with explicit owner authorization.
+- Every Test/WF should produce a complete Markdown report with gate metrics, conclusions and limitations. CSV/Parquet are audit artifacts, not the primary human interface.
+- Raw/processed databases, SQLite, caches, checkpoints and bulky runtime artifacts remain local and out of Git.
 
-### Formal protocol result
+## 2. Current stage and next action
 
-The report records **0 SURVIVED, 0 KILLED and 60 INSUFFICIENT challenger verdicts**. This is the formal outcome under the frozen rule requiring a challenger to beat both baselines with adequate paired support and inferential evidence. Some challenger-vs-EWMA rows pass support checks, but the paired comparisons against Gaussian GARCH frequently fail coverage/support; therefore the full two-baseline gate is not met.
+<badge>ACTIVE</badge> **C9 — Factor / Residual Decomposition: design review only.**
 
-No Holm-adjusted calibration p-value establishes systematic VaR underestimation. This is absence of confirmed underestimation, not proof of correct calibration. EWMA-Gaussian was not included in the 60 challenger calibration tests. In the report, model `Coverage` means forecast availability, not VaR coverage; breach rate is the separate tail-calibration diagnostic.
+H6 Shared Market State is closed. The next direction in the approved Stage 3 priority roadmap is C9. C9 is conceptually retained but has no frozen technical specification. No C9 implementation, model search, OOS run or Selector integration is authorized.
 
-The GARCH Monte Carlo diagnostics contain negative `Precision fail` counts. Those counts are a report/diagnostic defect and must not be interpreted. No rerun is authorized to repair them.
+The immediate task is to compile a precise C9 design from the existing repository evidence and architecture, not to restart the Global Macro data foundation or repeat the completed general EDA.
 
-### Independent model disposition accepted by owner
+### Why the previous C9 design draft was rejected
 
-These are architectural judgements for the next design stage, not replacements for the formal C4.4 protocol output and not Selector promotions:
+The rejected draft proposed generic data processing and EDA as if the program were starting from zero. That ignores completed work and violates the existing process contract:
 
-- **EWMA-Gaussian — SURVIVED:** retain as the primary marginal VaR reference/candidate. It has near-100% forecast availability and competitive pinball scores. Its own 5% calibration was not formally tested in the registered calibration family; do not claim universal calibration.
-- **POT-GPD — KILLED for C4 admission:** matched VaR comparisons do not establish incremental improvement over EWMA. The few positive cells have paired uncertainty intervals crossing zero and do not survive Holm correction. An ES output does not compensate for failure to establish incremental VaR value under the primary task. Do not retain POT as a C4/Selector candidate. This kills the tested POT-GPD specification for this admission decision, not EVT as a mathematical model class in every possible future task.
-- **Gaussian GARCH(1,1) — KILLED:** current pooled specification has material partial forecast availability and no convincing incremental value for this task.
-- **Pooled Student-t GARCH(1,1) — KILLED:** partial availability and weak matched VaR performance do not justify retaining this current specification.
-- **Quantile Regression — KILLED as the current universal specification:** it produces tail quantiles and often reasonable breach rates, but does not demonstrate consistent incremental value over EWMA across the universe; it has no ES output. This does not kill quantile regression as a model class.
+- the processed database and canonical decision panel already exist;
+- Stage 0 data foundation and Stage 4 descriptive EDA are closed;
+- `EDA_DESIGN.md` explicitly says not to repeat Stages 1–3 data audits or rebuild the accepted dataset without a concrete material defect;
+- the EDA atlas and analytical digest already characterize the original market series, distributions, temporal properties, dependence, cross-asset relationships, lead/lag and regimes.
 
-**C4 candidate status:** EWMA-Gaussian is the sole retained model for the C4 marginal VaR task. It is a reference/candidate, not a proven universally calibrated model and not an automatic trading or sizing signal. POT-GPD and the other three challengers are not admitted. Selector promotion remains a separate decision.
+The remaining legitimate EDA work in C9 is **targeted characterization of newly derived factor and residual components**, because those component series do not yet exist as approved C9 objects. It is not a second general EDA pass. Likewise, C9 may need a narrowly specified point-in-time transformation to construct those components, but it must reuse the existing source data, decision calendar, continuity masks and PIT contract. It must not re-open generic ingestion, panel construction, calendar auditing or data cleaning absent a concrete defect.
 
-## Stage 3 order and next action
+## 3. C9 concept already on record
 
-- **C4:** completed; current five-model disposition recorded above.
-- **C5:** deferred without a scientific KILLED verdict. No joint-tail experiment is approved.
-- **H6:** implementation is authorized in three owner-approved phases, directly on `main`; code lives in `scripts/global_macro_research/h6/`. Phase 1 (Matching + Random TOP-5) has been implemented and run locally by the user. Reported: 111,390 panel rows; 85,327 matching OOS forecasts; 11,520 random date/horizon draws across H5/H20. Metrics are descriptive only; no inferential or survival verdict. The pasted report omits random TOP-5 outcome summaries, so that benchmark has not yet been interpreted. A mismatch in one unit-test expectation was fixed in commit `e67a627`; the corrected 10-test suite has not yet been rerun/confirmed. Phase 1 is therefore empirically reviewed but not fully closed. Phase 2 is the linear layer; Phase 3 is nonlinear models plus formal comparison. Do not start Phase 2 until Phase 1 test status and available machine outputs are reviewed. The three original H6 designs remain separate; owner design precedes ChatGPT design, and Qwen is conditional on both being KILLED.
-- **C9:** follows H6; factor/residual decomposition for NASDAQ100 and BTC remains conceptually agreed but technically unfrozen.
+The existing Stage 3 priority decision and journal establish the following concept:
 
-The next deliverable is a compiled owner-reviewed H6 concept proposal that answers, before code:
-1. What concrete downstream decision should a shared state representation improve?
-2. What is the smallest defensible set of common state coordinates, using only information available at decision time?
-3. How will coordinates be made comparable across instruments without assuming identical distributions or reactions?
-4. What target and simple baseline can establish incremental value over existing own-history models?
-5. What is the smallest chronological validation design and compute budget that can falsify the idea without a long full-pipeline run?
+- Initial target objects: **NASDAQ100** and **BTC**.
+- Candidate common factors: **S&P 500, DXY, US10Y and US13W**.
+- S&P 500 is a context/factor series in this layer, not a tradable target.
+- Each target is decomposed into a **FACTOR** component and a **RESIDUAL** component.
+- This creates four separate research streams: NASDAQ100 factor, NASDAQ100 residual, BTC factor and BTC residual.
+- The intended downstream purpose is to test whether common and asset-specific dynamics provide distinct, useful information that could change the future assessment of NASDAQ100 or BTC in the Selector.
+- The conceptual output was expected to be binary, but the event/label definition is not approved.
+- Relative Strength is explicitly excluded as the mechanism for these components and as a way to choose between BTC and NASDAQ100.
+- The historical P5 NASDAQ100–S&P500 correlation-persistence survivor is context/evidence only. It is not automatically a C9 factor model, signal or Selector input.
 
-The H6 representation must not silently absorb C4, H3, H1 or C9 outputs. Their use as inputs/context requires explicit design approval. Avoid broad clustering/embedding searches without a decision target.
+Still unfrozen and requiring design decisions:
+1. Economic estimand and exact factor/residual construction for each target.
+2. Factor candidate transformations, sign/scale conventions, lagging and PIT synchronization.
+3. Whether the factor basis is fixed or time-varying, and how estimation uncertainty is carried into residuals.
+4. Binary target/label definition, horizon and decision use for each of the four component streams.
+5. The limited component-level EDA needed to understand the derived series and detect construction artefacts.
+6. Baselines, confirmatory hypothesis family, dependence-aware inference and multiplicity correction.
+7. Chronological OOS design, purge/embargo, support and stability gates, practical-effect criteria and kill conditions.
+8. Model families and a bounded search/compute budget, justified separately for each component.
+9. What evidence would be sufficient for a future Selector interface. No direct Selector promotion is implied.
 
-## Closed and preserved stages
+## 4. Completed research foundation
 
-- Stage 0 / data foundation and Stage 4 EDA: closed.
-- Stage 1: four survivors — H3-A volatility-state classification, H3-B EWMA(0.94) volatility estimation, H1 pooled inter-class RS20/H20, and H1 rates_fx RS20/H20 (RGBI vs CNY/RUB). Other tested specifications remain KILLED under their stated designs.
-- Stage 2 / Batches 1–4: tested relationships KILLED.
-- Stage 2 / Batch 5: one survivor (NASDAQ100/S&P500 rolling-correlation persistence), five KILLED, one INSUFFICIENT. The survivor is historical dependence, not alpha or automatic Selector admission.
-- H2 is closed; C7 is deprioritized, not scientifically KILLED.
+### Data foundation and Stage 4 EDA
 
-## Methodological invariants
+- Stage 0 data foundation and Stage 4 EDA are **closed**.
+- The canonical decision-panel contract uses an approximate decision timestamp of 00:05 UTC; features use observations strictly before the decision date. Preserve source timestamps, ages, continuity segments and missingness.
+- Existing market universe: 10 research instruments (IMOEX, RGBI, CNY/RUB, S&P 500, NASDAQ100, BTC, ETH, Brent, Gold, Copper), five context markers (VIX, DXY, US10Y, US5Y, US13W), and two volume-only proxies (CNYRUBF, IMOEXF).
+- CNYRUBF and IMOEXF are volume-only; they are not price features or targets.
+- Brent, Gold and Copper remain under `VENDOR_CONTINUOUS_ASSUMPTION`; do not describe them as verified same-contract returns or executable futures P&L.
+- Stage 4 produced the descriptive EDA atlas and digest over 15 price/marker series, including distribution/tail, temporal, dependence, cross-asset, lead/lag and regime diagnostics. These are exploratory findings, not validated predictive edges.
+- Do not repeat the generic data audit or EDA without a specific material defect.
 
-- Fixed tradable research universe: IMOEX, BTC, ETH, Nasdaq 100, S&P 500, Copper, Brent, Gold, RGBI and CNY/RUB.
-- Five context markers: VIX, DXY, US10Y, US5Y and US13W; not tradable assets by default.
-- CNYRUBF and IMOEXF are volume-only proxies.
-- Decision timestamp approximation: 00:05 UTC; features use only observations strictly before D.
-- Chronological walk-forward, target-end purge, matched OOS dates and dependence-aware inference where applicable.
-- Holm FWER for registered confirmatory families; BH FDR for exploratory families.
-- Selector evaluates conditional usefulness, redundancy, conflicts, reliability and abstention; it does not set final asset weights.
-- Sizing & Portfolio is separate. No broker API or automated real-account execution.
-- Raw/processed databases, SQLite and bulky machine outputs remain local and out of Git.
+### Stage 1 and Stage 2
 
-## Evidence provenance
+- Stage 1 is closed. Retained findings: H3-A volatility-state classification; H3-B EWMA(0.94) volatility estimator; H1 pooled inter-class RS20/H20; H1 rates_fx RS20/H20 (RGBI versus CNY/RUB). Other tested specifications remain KILLED under their registered designs.
+- Stage 2 Batches 1–4 are closed with tested relationships KILLED.
+- Stage 2 Batch 5 / P5: NASDAQ100–S&P500 rolling-correlation persistence SURVIVED its registered historical-dependence test; five pairs KILLED and one INSUFFICIENT. This is dependence structure, not alpha, directional return prediction or automatic Selector admission.
+- H2 RS forecasting is closed; Ridge and Logistic Regression on RS were KILLED. Do not revive with Boosting as a model substitution absent a genuinely new mechanism.
+- C7 is deprioritized, not scientifically KILLED.
+
+### Stage 3: C4, C5
+
+- C4 Marginal Tail Risk OOS is complete: 577,690 forecast rows, 444 monthly folds, Data Gate PASS and 4,440/4,440 instrument-fold tasks completed.
+- Formal C4.4 challenger protocol: 0 SURVIVED, 0 KILLED, 60 INSUFFICIENT under its frozen two-baseline gates. This is not a formal universal calibration result.
+- Separate owner-accepted architectural disposition: EWMA-Gaussian is the sole retained C4 marginal VaR reference/candidate; POT-GPD is KILLED for C4 admission; Gaussian GARCH, pooled Student-t GARCH and the current universal QR specification are KILLED. No C4 model is promoted to Selector.
+- C5 Joint Tail Risk is deferred without a scientific KILLED verdict. No C5 implementation or joint-tail experiment is authorized.
+
+## 5. H6 Shared Market State — closed
+
+H6 was designed to study a shared market-state representation and instrument-specific conditional response profiles. It was not a directional forecast, volatility/VaR predictor, PnL optimizer or direct Selector.
+
+- **M0:** engineering baseline closed; no statistical survival verdict.
+- **M1:** PCA+GMM variants M1-A and M1-B both KILLED for their registered specifications.
+- **EDA-States:** 40/40 joint tests and 443 monthly folds completed. K2 and K3 both KILLED at branch level because neither met the registered branch survival threshold.
+- **HMM-A / HMM-B:** 80/80 incremental tests emitted; both branches KILLED for their registered specifications. No target cell combined nominal statistical evidence with all local stability gates.
+- **M3 Continuous Factor State:** 20/20 tests emitted; 0/20 instrument-horizon profiles passed the full local stability gate. M3 KILLED for its registered specification. No individual instrument/horizon exception survived.
+- These are specification-level verdicts. Do not generalize them to every possible PCA, clustering, HMM or factor model.
+
+### Four retained EDA local survivors
+
+The owner explicitly retained four EDA cells as **LOCAL_SURVIVORS / research candidates only** because they passed both local stability gates and the intermediate EDA-family Holm(40):
+
+| Target | Horizon | K | Raw p | Holm(40) adjusted p |
+|---|---:|---:|---:|---:|
+| NASDAQ100_INDEX | H20 | K2 | 1.83574328e-07 | 6.608675807e-06 |
+| NASDAQ100_INDEX | H5 | K3 | 2.365344647e-07 | 8.278706266e-06 |
+| GOLD_FUT_YAHOO | H20 | K2 | 2.635914232e-06 | 8.698516964e-05 |
+| SP500_INDEX | H20 | K2 | 8.153842133e-05 | 0.002119998955 |
+
+These four cells do not make EDA K2/K3 branches survivors. They are not causal findings, validated trading signals, Selector inputs or proof of trading utility.
+
+### Final Holm(140) owner decision
+
+The owner chose not to run the prospective Holm(140). This is an explicit methodological/decision-relevance choice, not a completed PASS. The broader family-wide FWER 5% claim across 140 hypotheses was **not evaluated** and must not be claimed. The four retained cells keep only their existing EDA Holm(40) status.
+
+## 6. Research architecture and operating boundaries
+
+- Independent H-modules produce their own standardized outputs. Selector evaluates conditional usefulness, redundancy, conflicts, reliability and abstention. Sizing & Portfolio is a separate layer that produces a virtual portfolio; it does not control the user's real account.
+- There is no assumption that a completed ML Selector already exists. Verify actual implementation and interfaces before proposing integration.
+- A research survivor is not automatically a Selector input. A Selector admission requires a separate interface/utility decision and point-in-time OOS evidence.
+- No broker API, automated real-account execution or autonomous portfolio weighting.
+- Keep descriptive EDA, statistical association, OOS prediction, strategy backtest and live performance as distinct evidence levels.
+
+## 7. Canonical source documents
+
+Read in this order when resuming the program:
+
+1. [Core Research Agent context](CONTEXT.md) — role, authority and invariants.
+2. This file — current operational checkpoint.
+3. [Global Macro journal](../../docs/research/global_macro_trading/JOURNAL.md) — chronological decisions and corrections; never truncate.
+4. [Global Macro README](../../docs/research/global_macro_trading/README.md) — program navigation.
+5. [Process](../../docs/research/global_macro_trading/PROCESS.md), [Workflow](../../docs/research/global_macro_trading/WORKFLOW.md), [Architecture](../../docs/research/global_macro_trading/ARCHITECTURE.md).
+6. [Stage 4 EDA design](../../docs/research/global_macro_trading/EDA_DESIGN.md) and [EDA atlas](../../docs/research/global_macro_trading/reports/eda/eda_atlas.md), [EDA digest](../../docs/research/global_macro_trading/reports/eda/eda_for_review.md).
+7. [Stage 3 priority decision](../../docs/research/global_macro_trading/reports/stage3_priority_decision_2026-12-15.md).
+8. [H6 technical specification](../../docs/research/global_macro_trading/designs/h6_shared_market_state_spec.md) and the EDA-States, HMM and M3 reports.
+9. [User-authored Tool architecture](../../docs/research/global_macro_trading/reports/eda/user_authored_architecture.md).
+10. [Stage 5 research roadmap](../../docs/research/global_macro_trading/reports/eda/stage5_research_roadmap.md).
+
+## 8. Evidence provenance
 
 - **Proposed:** idea only.
-- **Approved:** design authorization granted.
+- **Approved:** owner authorized the design or decision.
 - **Committed:** code or documentation exists in Git.
 - **User-run:** user reports local execution or commits generated outputs.
-- **Reviewed:** assistant inspected artifacts, without reproducing execution.
-- **Runtime-verified:** actual execution output was observed by the assistant.
-- A commit is never proof that tests or local experiments passed.
+- **Reviewed:** the Research Agent inspected artifacts, without reproducing execution.
+- **Runtime-verified:** actual execution output was observed by the Research Agent.
+
+A commit is never proof that tests, local data experiments or CI passed.
