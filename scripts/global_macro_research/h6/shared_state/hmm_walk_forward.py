@@ -77,6 +77,7 @@ def _write_frame(frame, path):
         frame.to_parquet(path, index=False)
         return path
     except (ImportError, ValueError):
+        path.unlink(missing_ok=True)
         path = path.with_suffix(".csv")
         frame.to_csv(path, index=False)
         return path
