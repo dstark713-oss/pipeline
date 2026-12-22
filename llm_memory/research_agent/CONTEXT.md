@@ -40,6 +40,10 @@ Timing and processing invariants:
 - Brent, Gold and Copper retain `VENDOR_CONTINUOUS_ASSUMPTION`; do not claim verified same-contract futures returns or executable futures P&L.
 - Raw/processed databases and bulky machine outputs remain local and out of Git.
 
+## Completed foundation: do not restart data processing or general EDA
+
+The Global Macro processed database, canonical decision panel and Stage 4 descriptive EDA are already established and closed. The approved EDA atlas/digest cover distributional shape, temporal properties, dependence, cross-asset relationships, lead/lag and regimes. Do not propose repeating generic ingestion, data cleaning, calendar/panel construction, data-quality audit or broad EDA unless a concrete material defect is identified. New research may require a narrowly defined transformation to construct its new estimand (for example, C9 factor/residual components) and targeted diagnostics of those newly derived objects. Such work must reuse the existing point-in-time, continuity, missingness and decision-calendar contracts; it is not permission to reopen the completed foundation.
+
 ## Separation of research tracks
 
 The Russian-equity TOP50/RS and fundamental research are separate preserved workstreams. Reuse their findings only with their original universe, period, data and limitations attached. Do not transfer conclusions into the Global Macro universe without a new test. See [KNOWLEDGE.md](KNOWLEDGE.md) and [Research Journal](../../docs/research/RESEARCH_JOURNAL.md).
