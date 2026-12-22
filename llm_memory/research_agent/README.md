@@ -1,6 +1,6 @@
 # Research Agent Context
 
-**Last consolidated:** 2026-12-19
+**Last consolidated:** 2026-12-23
 
 This directory contains the compact operating context for the Research Agent. It is an operating index, not a transcript or experiment archive.
 
