@@ -515,7 +515,11 @@ def run_m3_walk_forward(
                 or "aligned_components" not in payload
             ):
                 raise ValueError(f"Incomplete M3 checkpoint {checkpoint}: oos_frame/aligned_components")
-            previous_components = np.asarray(payload["aligned_components"], dtype=float)
+            saved_components = payload["aligned_components"]
+            previous_components = (
+                None if saved_components is None
+                else np.asarray(saved_components, dtype=float)
+            )
             expected_profiles = 20 * len(payload["oos_frame"])
             for key, expected in (("profile_rows", expected_profiles), ("fit_rows", 20)):
                 if key not in payload or len(payload[key]) != expected:
@@ -529,51 +533,94 @@ def run_m3_walk_forward(
 
         train_raw = raw.iloc[fold.train_indices].reset_index(drop=True)
         test_raw = raw.iloc[fold.test_indices].reset_index(drop=True)
-        transform, train_scores = fit_hmm_a(train_raw)
-        test_scores = transform_hmm_a_raw(test_raw, transform)
-        rotation, aligned_components, factor_alignment = _align_factor_basis(
-            previous_components, transform.pca.components_
-        )
-        if previous_components is not None:
-            train_scores = train_scores @ rotation.T
-            test_scores = test_scores @ rotation.T
-        previous_components = aligned_components.copy()
-        factor_names = [f"{FACTOR_PREFIX}{i}" for i in range(train_scores.shape[1])]
-        train_factor_valid = np.isfinite(train_scores).all(axis=1)
-        if int(train_factor_valid.sum()) < len(factor_names) + 2:
-            raise RuntimeError(f"M3 fold {fold.fold_id} has insufficient complete train factor rows")
-        factor_mean = np.mean(train_scores[train_factor_valid], axis=0)
-        factor_scale = np.std(train_scores[train_factor_valid], axis=0, ddof=0)
-        if not np.isfinite(factor_scale).all() or np.any(factor_scale <= 0.0):
-            raise RuntimeError(f"M3 fold {fold.fold_id} has an invalid train-only factor scale")
-        train_scores = (train_scores - factor_mean) / factor_scale
-        test_factor_valid = np.isfinite(test_scores).all(axis=1)
-        test_scores[test_factor_valid] = (
-            test_scores[test_factor_valid] - factor_mean
-        ) / factor_scale
         train_frame = _attach_frame(
             raw, targets, anchors, fold.train_indices, fold, dates, date_to_index
         )
         oos_frame = _attach_frame(
             raw, targets, anchors, fold.test_indices, fold, dates, date_to_index
         )
-        for index, name in enumerate(factor_names):
-            train_frame[name] = train_scores[:, index]
-            oos_frame[name] = test_scores[:, index]
-        train_frame = train_frame[
-            (train_frame.decision_date < fold.test_start)
-        ].copy()
-        fits, fold_fit_rows = _fit_quantile_profiles(
-            train_frame, factor_names, fold.test_start
-        )
-        profile_frame = _predict_profiles(oos_frame, fits, factor_names)
-        component_count = int(train_scores.shape[1])
+        try:
+            transform, train_scores = fit_hmm_a(train_raw)
+            test_scores = transform_hmm_a_raw(test_raw, transform)
+        except (ValueError, FloatingPointError, np.linalg.LinAlgError) as error:
+            # Early expanding folds can legitimately lack two complete M0 rows.
+            # Preserve their canonical OOS dates and checkpoint an explicit
+            # unavailable profile rather than aborting the entire walk-forward.
+            factor_names = []
+            fits = {}
+            fold_fit_rows = []
+            for iid in TARGET_IDS:
+                for horizon in HORIZONS:
+                    support = {period: 0 for period in PERIODS}
+                    fits[(iid, horizon)] = {
+                        "status": "INVALID_TRANSFORM",
+                        "baseline": np.nan,
+                        "n_train": 0,
+                        "models": {},
+                        "train_period_support": support,
+                        "train_min": None,
+                        "train_max": None,
+                    }
+                    fold_fit_rows.append({
+                        "instrument_id": iid,
+                        "horizon": horizon,
+                        "status": "INVALID_TRANSFORM",
+                        "n_train": 0,
+                        "baseline_mean": np.nan,
+                        "train_target_max_end": None,
+                        "alpha": RIDGE_ALPHA,
+                        "quantiles": list(QUANTILES),
+                        "train_period_support": support,
+                        "transform_error": f"{type(error).__name__}: {error}",
+                    })
+            profile_frame = _predict_profiles(oos_frame, fits, factor_names)
+            component_count = np.nan
+            factor_mean = None
+            factor_scale = None
+            factor_alignment = {
+                "mean_loading_cosine": np.nan,
+                "minimum_principal_cosine": np.nan,
+            }
+        else:
+            rotation, aligned_components, factor_alignment = _align_factor_basis(
+                previous_components, transform.pca.components_
+            )
+            if previous_components is not None:
+                train_scores = train_scores @ rotation.T
+                test_scores = test_scores @ rotation.T
+            previous_components = aligned_components.copy()
+            factor_names = [f"{FACTOR_PREFIX}{i}" for i in range(train_scores.shape[1])]
+            train_factor_valid = np.isfinite(train_scores).all(axis=1)
+            if int(train_factor_valid.sum()) < 2:
+                raise RuntimeError(
+                    f"M3 fold {fold.fold_id} has fewer than two complete train factor rows"
+                )
+            factor_mean = np.mean(train_scores[train_factor_valid], axis=0)
+            factor_scale = np.std(train_scores[train_factor_valid], axis=0, ddof=0)
+            if not np.isfinite(factor_scale).all() or np.any(factor_scale <= 0.0):
+                raise RuntimeError(f"M3 fold {fold.fold_id} has an invalid train-only factor scale")
+            train_scores = (train_scores - factor_mean) / factor_scale
+            test_factor_valid = np.isfinite(test_scores).all(axis=1)
+            test_scores[test_factor_valid] = (
+                test_scores[test_factor_valid] - factor_mean
+            ) / factor_scale
+            for index, name in enumerate(factor_names):
+                train_frame[name] = train_scores[:, index]
+                oos_frame[name] = test_scores[:, index]
+            train_frame = train_frame[
+                (train_frame.decision_date < fold.test_start)
+            ].copy()
+            fits, fold_fit_rows = _fit_quantile_profiles(
+                train_frame, factor_names, fold.test_start
+            )
+            profile_frame = _predict_profiles(oos_frame, fits, factor_names)
+            component_count = int(train_scores.shape[1])
         fold_fit_rows = [
             {
                 "fold_id": fold.fold_id,
                 "component_count": component_count,
-                "factor_train_mean": factor_mean.tolist(),
-                "factor_train_scale": factor_scale.tolist(),
+                "factor_train_mean": factor_mean.tolist() if factor_mean is not None else None,
+                "factor_train_scale": factor_scale.tolist() if factor_scale is not None else None,
                 "factor_alignment_mean_loading_cosine": factor_alignment["mean_loading_cosine"],
                 "factor_subspace_minimum_principal_cosine": factor_alignment["minimum_principal_cosine"],
                 **row,
