@@ -3043,3 +3043,24 @@ Reason for omission is methodological, not execution cost. All non-EDA branches 
 This omission is **not** a Holm(140) PASS. Family-wide FWER 5% across all 140 prospective hypotheses is not evaluated and must not be claimed. The four retained cells keep only their existing local Holm(40) status. No p-values are re-labelled as globally adjusted.
 
 Next research direction follows the approved priority roadmap: C9 Factor / Residual Decomposition, beginning with a design review only. No implementation or model search is authorized until the C9 targets, factor construction, PIT alignment, labels, EDA, inference family and OOS gates are separately frozen.
+
+
+## 2026-12-23 — Owner approval of C9 concept and staged specification draft
+
+The owner approved the C9 Factor / Residual Decomposition concept and requested a committed technical specification with stage architecture and implementation sub-stages using explicit code → run → conclusion gates.
+
+Approved concept:
+- Initial targets: NASDAQ100 and BTC.
+- Candidate common factors: S&P 500, DXY, US10Y and US13W.
+- Four separate streams: NASDAQ100 FACTOR, NASDAQ100 RESIDUAL, BTC FACTOR and BTC RESIDUAL.
+- Point-in-time expanding factor exposures: for each return interval, use coefficients estimated only from eligible observations strictly preceding that interval.
+- FACTOR contribution plus RESIDUAL must reconstruct the target return exactly under a frozen intercept convention.
+- Binary H5/H20 labels represent the sign of the future accumulated contribution of the corresponding component.
+- Proposed confirmatory model family: fixed-L2 Logistic Regression with train-only feature standardization, explicit baselines and chronological walk-forward validation.
+- Targeted EDA is required for the newly derived factor/residual component series, but only after their construction and validation.
+
+The owner rejected the earlier draft because it treated the project as if the data foundation and general EDA had not already been completed. The accepted sequence reuses the existing processed database and canonical PIT decision panel. It does not repeat ingestion, generic data cleaning, calendar/panel construction, source data audit or Stage 4 EDA. C9-specific component EDA is justified because the derived factor and residual objects are new estimands whose empirical properties are not covered by the original source-series EDA.
+
+The detailed staged technical proposal is recorded in `designs/c9_factor_residual_decomposition_spec.md`. It is **DRAFT_FOR_OWNER_REVIEW**, not yet frozen. It separates specification closure, component construction, component EDA, label/support diagnostics, confirmatory model/inference, interpretation/closure and any later Selector-interface decision. Each executable substage has a code, owner-run, report and conclusion gate. No implementation or OOS execution is authorized until the owner approves the complete specification.
+
+Open technical decisions remain explicit in the draft: exact transformations/source fields, OLS intercept allocation, minimum regression support, feature vector, label timestamp mapping, fold schedule, regularization strength, baselines, primary metric, inference/multiplicity and stability thresholds. They must not be treated as approved merely because they appear in the draft.
