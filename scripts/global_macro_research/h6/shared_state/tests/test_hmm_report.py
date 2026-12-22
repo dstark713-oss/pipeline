@@ -42,12 +42,12 @@ class HMMReportTests(unittest.TestCase):
             pd.DataFrame(inference).to_csv(root/"target_cell_inference.csv",index=False)
             pd.DataFrame(stability).to_csv(root/"target_cell_stability.csv",index=False)
             pd.DataFrame(support).to_csv(root/"source_state_support.csv",index=False)
-            pd.DataFrame([{"converged":True}]).to_csv(root/"fold_hmm_fits.csv",index=False)
+            pd.DataFrame([{"converged":True,"status":"FITTED","train_state_support_pass":True}]).to_csv(root/"fold_hmm_fits.csv",index=False)
             pd.DataFrame().to_csv(root/"fold_transforms.csv",index=False)
             pd.DataFrame([{"fold_id":"2020-01","branch":"HMM-A","k":2,"alignment_status":"INITIAL_CANONICAL_FIT"}]).to_csv(root/"state_alignment.csv",index=False)
             (root/"run_metadata.json").write_text(json.dumps({"created_utc":"test","code_commit":"abc",
                 "decision_rows":1000,"fold_count":12,"seeds":[29,30,31,32,33],
-                "max_iter":200,"tolerance":1e-4,"covariance_floor":1e-6}),encoding="utf-8")
+                "max_iter":200,"tolerance":1e-4,"covariance_floor":1e-6,\n                "minimum_train_state_mass":0.05,"minimum_train_state_ess":60}),encoding="utf-8")
             report=build_hmm_report(root)
             self.assertIn("HMM hypotheses emitted: 80 / 80",report)
             self.assertIn("Stability gates: all 80 target cells",report)
