@@ -9,6 +9,8 @@ import pandas as pd
 from scripts.global_macro_research.h6.shared_state.diagnose_m3_support import (
     _fit_status,
 )
+from scripts.global_macro_research.h6.shared_state.coordinates import MACRO_FEATURES
+from scripts.global_macro_research.h6.shared_state.hmm_inputs import fit_hmm_a
 
 
 class M3PreflightTests(unittest.TestCase):
@@ -72,6 +74,37 @@ class M3PreflightTests(unittest.TestCase):
         self.assertEqual(result["reason"], "previous=2 components; current=3 components")
         self.assertIsNone(result["alignment"])
         self.assertEqual(result["aligned_components"].shape, (3, 3))
+
+
+    def test_m3_fixed_pca_dimension_is_eight_and_train_only(self):
+        rng = np.random.default_rng(29)
+        n_rows = 24
+        scaled = pd.DataFrame({
+            "complete_model_input": np.ones(n_rows, dtype=bool),
+            **{
+                f"block__{index}": rng.normal(size=n_rows)
+                for index in range(6)
+            },
+            **{
+                f"z__{name}": rng.normal(size=n_rows)
+                for name in MACRO_FEATURES
+            },
+        })
+        train_raw = pd.DataFrame(index=range(n_rows))
+        with (
+            patch(
+                "scripts.global_macro_research.h6.shared_state.hmm_inputs.fit_robust_scaler",
+                return_value=object(),
+            ),
+            patch(
+                "scripts.global_macro_research.h6.shared_state.hmm_inputs.transform_block_coordinates",
+                return_value=scaled,
+            ),
+        ):
+            transform, scores = fit_hmm_a(train_raw, fixed_components=8)
+
+        self.assertEqual(transform.pca.n_components_, 8)
+        self.assertEqual(scores.shape, (n_rows, 8))
 
 
 if __name__ == "__main__":
