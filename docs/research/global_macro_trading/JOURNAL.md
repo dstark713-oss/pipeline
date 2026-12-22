@@ -2984,3 +2984,23 @@ Added `diagnose_m3_support.py`, which reports per-fold/per-period counts of uniq
 ### M3 factor-stability threshold preflight
 
 The M3 local gate includes factor stability, but the spec had no numerical adjacent-fold PCA subspace threshold. The implementation now makes this a pre-OOS owner decision rather than inventing a cutoff. The support diagnostic fits only fold-local train PCA transforms, aligns adjacent bases, and writes `factor_alignment.csv` with minimum principal cosine and mean loading cosine. It does not fit target quantile surfaces or run OOS inference. The runner requires an explicit `--minimum-factor-subspace-cosine` in [0, 1], binds it into the manifest/metadata and applies it to the M3 local stability gate. Both this value and the period-support minimum must be frozen before M3 OOS execution.
+
+
+## 2026-12-23 — M3 fixed-eight PCA and owner-frozen thresholds
+
+After review of the pre-OOS support/factor diagnostic, the owner approved a fixed eight-component PCA representation for M3 only. This resolves the single observed 7-to-8 component discontinuity without altering HMM-A's separately registered 90%-variance PCA rule. M3 folds with fewer than eight complete train-only M0 rows are unavailable; canonical OOS dates remain preserved and no reduced-dimensional substitute, padding or truncation is permitted.
+
+The owner also froze:
+- minimum purged training support: 400 observations in at least three of four registered historical periods;
+- minimum adjacent-fold principal cosine: 0.5.
+
+A factor-stability failure does not prevent emission of the 20 raw M3 joint-test p-values, but it fails the local profile stability gate. No post-OOS threshold changes are allowed. The fixed dimension and thresholds are part of the checkpoint manifest. A fresh output directory is required; artifacts from any prior M3 configuration must not be mixed.
+
+Implementation changes committed:
+- `fit_hmm_a` now accepts an optional fixed component count while preserving its original default behavior for HMM-A.
+- M3 runner and non-OOS preflight explicitly request eight components.
+- M3 metadata and checkpoint manifest record the fixed dimension.
+- Synthetic coverage verifies the fixed-eight PCA transform.
+- The preflight must be rerun under the fixed-eight specification before OOS. If the support minimum remains feasible, proceed to the 443-fold M3 run with `--minimum-period-support 400 --minimum-factor-subspace-cosine 0.5`.
+
+The prospective confirmatory family remains EDA 40 + HMM-A 40 + HMM-B 40 + M3 20, with final Holm(140) on the original raw p-values only.
