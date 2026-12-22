@@ -366,11 +366,21 @@ Synthetic validation:
 python -m unittest scripts.global_macro_research.h6.shared_state.tests.test_m3_quantile scripts.global_macro_research.h6.shared_state.tests.test_m3_inference scripts.global_macro_research.h6.shared_state.tests.test_m3_checkpoint -v
 ~~~
 
-Run M3 only after the owner has reviewed the synthetic suite and explicitly authorized real-data execution:
+Before M3, the period-support minimum must be frozen from a non-model diagnostic. It counts only unique, target-purged observations with complete train-only M0 input availability:
 
 ~~~powershell
-python -m scripts.global_macro_research.h6.shared_state.run_m3
+python -m scripts.global_macro_research.h6.shared_state.diagnose_m3_support
 ~~~
+
+Review `data/gm_dataset/h6_shared_state/m3_support_diagnostics/period_support_summary.csv` and choose the minimum complete training observations required in a historical period before opening the M3 OOS results.
+
+Run M3 only after the owner has reviewed the synthetic suite, approved the support minimum and explicitly authorized real-data execution:
+
+~~~powershell
+python -m scripts.global_macro_research.h6.shared_state.run_m3 --minimum-period-support N
+~~~
+
+Replace `N` with the owner-approved positive integer. The threshold is recorded in the checkpoint manifest and run metadata; changing it requires a new output directory.
 
 Optional paths:
 
