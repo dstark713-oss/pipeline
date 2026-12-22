@@ -110,6 +110,14 @@ def build_eda_states_report(input_dir: Path = DEFAULT_INPUT) -> str:
         max_ess=("kish_ess", "max"),
     ).reset_index()
     state_periods["source_state_support_pass"] = state_periods["periods_pass"] >= MIN_SUPPORTED_PERIODS
+    period_ess = support.pivot_table(
+        index=CELL_KEYS + ["source_instrument_id", "source_state"],
+        columns="period", values="kish_ess", aggfunc="first"
+    ).reset_index()
+    state_periods = state_periods.merge(
+        period_ess, on=CELL_KEYS + ["source_instrument_id", "source_state"],
+        how="left", validate="one_to_one"
+    )
     support_summary = state_periods.groupby(CELL_KEYS).agg(
         source_states_total=("source_state", "size"),
         source_states_supported=("source_state_support_pass", "sum"),
@@ -198,17 +206,19 @@ def build_eda_states_report(input_dir: Path = DEFAULT_INPUT) -> str:
         "", "## Source-state support failures", "",
         f"- Failed source-state groups: {len(failed)}; each group is one source instrument/state within one target × horizon × K cell.",
         f"- A group fails when it reaches ESS >= {ESS_MINIMUM:g} in fewer than {MIN_SUPPORTED_PERIODS} of 4 periods.", "",
-        "| K | Target | H | Source instrument | State | Periods passed | Min ESS | Max ESS |",
-        "|---:|---|---:|---|---|---:|---:|---:|",
+        "| K | Target | H | Source instrument | State | Periods passed | Pre-2020 ESS | 2020–21 ESS | 2022–23 ESS | 2024+ ESS | Min ESS | Max ESS |",
+        "|---:|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in failed.to_dict("records"):
         lines.append(
             f"| {row['k']} | {row['target_instrument_id']} | {row['target_horizon']} | "
             f"{row['source_instrument_id']} | {row['source_state']} | {int(row['periods_pass'])} | "
+            f"{_fmt(row.get('pre_2020'))} | {_fmt(row.get('2020_2021'))} | "
+            f"{_fmt(row.get('2022_2023'))} | {_fmt(row.get('2024_onward'))} | "
             f"{_fmt(row['min_ess'])} | {_fmt(row['max_ess'])} |"
         )
     if failed.empty:
-        lines.append("| — | — | — | — | — | — | — | — |")
+        lines.append("| — | — | — | — | — | — | — | — | — | — | — | — |")
 
     lines += [
         "", "## Interpretation constraints", "",
