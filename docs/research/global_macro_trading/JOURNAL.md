@@ -2978,7 +2978,7 @@ Before owner-run validation, the implementation was tightened to address PCA sig
 
 The existing H6 spec requires period support minima to be fixed before OOS after a non-OOS availability check. No M3 continuous-profile support minimum had been approved. The implementation therefore does not invent a value or silently borrow the EDA soft-state ESS threshold.
 
-Added `diagnose_m3_support.py`, which reports per-fold/per-period counts of unique target-end-purged observations after train-only M0 complete-input eligibility. It does not fit PCA/quantile models, inspect OOS performance or emit hypothesis tests. The M3 runner now requires an explicit positive `--minimum-period-support` argument, records it in the checkpoint manifest/run metadata, and applies the support gate to the latest fully matured training profile. A minimum is required in at least three of the four registered periods. The owner must review the diagnostic and approve the value before M3 real-data execution.
+Added `diagnose_m3_support.py`, which reports per-fold/per-period counts of unique target-end-purged observations after train-only M0 complete-input eligibility. It fits only fold-local train PCA transforms; it does not fit target quantile models, inspect OOS performance or emit hypothesis tests. The M3 runner now requires an explicit positive `--minimum-period-support` argument, records it in the checkpoint manifest/run metadata, and applies the support gate to the latest fully matured training profile. A minimum is required in at least three of the four registered periods. The owner must review the diagnostic and approve the value before M3 real-data execution.
 
 
 ### M3 factor-stability threshold preflight
