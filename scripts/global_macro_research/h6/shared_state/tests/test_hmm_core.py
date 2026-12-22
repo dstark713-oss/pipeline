@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.global_macro_research.h6.shared_state.hmm_sequences import contiguous_runs, sequence_lengths, filter_with_gaps
-from scripts.global_macro_research.h6.shared_state.hmm_model import fit_diagonal_hmm, HMM_SEEDS
+from scripts.global_macro_research.h6.shared_state.hmm_model import fit_diagonal_hmm, HMM_SEEDS, DiagonalGaussianHMM, _forward_backward
 from scripts.global_macro_research.h6.shared_state.hmm_alignment import align_centroids
 from scripts.global_macro_research.h6.shared_state.hmm_inputs import _fit_robust_matrix, fit_hmm_a, transform_hmm_a_raw, fit_hmm_b, transform_hmm_b, HMM_B_COLUMNS
 from scripts.global_macro_research.h6.shared_state.coordinates import MACRO_FEATURES, WINDOWS
@@ -94,6 +94,30 @@ class HMMCoreTests(unittest.TestCase):
         self.assertTrue(np.isfinite(transformed).all())
         self.assertTrue(np.allclose(transform.medians,np.median(train.to_numpy(),axis=0)))
         self.assertTrue(np.allclose(transform.scales,np.quantile(train.to_numpy(),.75,axis=0)-np.quantile(train.to_numpy(),.25,axis=0)))
+
+
+    def test_one_row_sequence_contributes_no_transition_count(self):
+        model=DiagonalGaussianHMM(
+            startprob_=np.array([0.5,0.5]),
+            transmat_=np.array([[0.8,0.2],[0.2,0.8]]),
+            means_=np.array([[-1.0],[1.0]]),
+            covars_=np.array([[1.0],[1.0]]),
+            converged_=True,n_iter_=1,log_likelihood_=0.0,n_states=2)
+        x=np.array([[-1.0],[-0.8],[1.0]])
+        gamma,xi,ll=_forward_backward(model,x,[1,2])
+        self.assertEqual(gamma.shape,(3,2))
+        self.assertAlmostEqual(float(xi.sum()),1.0,places=8)
+        self.assertTrue(np.isfinite(ll))
+
+    def test_train_oos_boundary_continues_only_when_adjacent(self):
+        model=_ToyFilter()
+        previous=np.array([0.8,0.2])
+        x=np.array([[0.5]])
+        continued,resets,_,_,_=filter_with_gaps(
+            model,x,np.array([11]),initial_posterior=previous,previous_position=10)
+        self.assertFalse(bool(resets[0]))
+        expected=model.filter_one(x[0],previous)
+        self.assertTrue(np.allclose(continued[0],expected))
 
     def test_hmm_emits_valid_filtered_probabilities(self):
         rng=np.random.default_rng(42)
