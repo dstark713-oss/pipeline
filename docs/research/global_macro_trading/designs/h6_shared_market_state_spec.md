@@ -1,7 +1,7 @@
 # H6 — Shared Market State: техническая и исследовательская спецификация
 
 **Дата:** 2026-12-21  
-**Статус:** СПЕЦИФИКАЦИЯ H6 СОГЛАСОВАНА / M0 ЗАКРЫТ / M1 ЗАКРЫТ (M1-A KILLED, M1-B KILLED) / EDA-STATES DESIGN APPROVED / IMPLEMENTATION ARCHITECTURE PENDING / HMM BLOCKED  
+**Статус:** M0 ЗАКРЫТ / M1 ЗАКРЫТ (M1-A KILLED, M1-B KILLED) / EDA-STATES ЗАКРЫТ (K2 И K3 НЕ ПРОШЛИ BRANCH SURVIVAL GATE; 4 ЛОКАЛЬНЫХ HOLM SURVIVORS) / HMM CODE ARCHITECTURE PROPOSED / IMPLEMENTATION PENDING  
 **Основание:** согласованный план в `h6_shared_market_state_design_chatgpt.md`  
 **Область:** общие состояния рынка и индивидуальные условные профили реакции десяти инструментов.
 
@@ -640,3 +640,45 @@ Support/stability aggregation is frozen as a complete-input gate: every source-i
 **Authorization/status update (2026-12-22):** EDA-States design and code architecture are owner-approved. All implementation modules and synthetic tests have been committed in one batch. Owner-run synthetic PASS is pending. No real-data fit, WF or OOS execution has been run or authorized. HMM remains blocked until EDA-States synthetic PASS and explicit subsequent authorization for real-data execution.
 
 **Selector status clarification:** no completed ML Selector is assumed or recorded in H6. Selector integration is a future downstream use case. Existing LogReg/EWMA model outputs are not treated as an already integrated Selector interface; their actual interfaces/status must be verified before any future integration design.
+
+
+## 21. EDA-States — итог real-data WF, промежуточный Holm и закрытие фазы (2026-12-22)
+
+Owner-run EDA-States real-data walk-forward завершён: 13,484 canonical decision rows, 443 monthly expanding folds, 40/40 joint EDA hypotheses, 4,000 source-state-period diagnostics и 40 target-cell stability rows. Полный результат: reports/h6_eda_states_report.md.
+
+Из 40 target cells восемь прошли все четыре локальных stability gates:
+- K2: 6/20;
+- K3: 2/20.
+
+Отдельный survivor-only report применил Holm step-down с FWER 5% ко всей EDA family из 40 гипотез, а не только к предварительно выбранным восьми. Отчёт: reports/h6_eda_states_survivors_holm.md.
+
+Четыре из восьми stability survivors прошли промежуточный Holm(40):
+- Nasdaq 100, H20, K2: adjusted p = 6.608675807e-06;
+- Nasdaq 100, H5, K3: adjusted p = 8.278706266e-06;
+- Gold, H20, K2: adjusted p = 8.698516964e-05;
+- S&P 500, H20, K2: adjusted p = 0.002119998955.
+
+Оставшиеся stability survivors не прошли Holm(40):
+- Brent, H5, K2;
+- Gold, H5, K3;
+- Gold, H5, K2;
+- Copper, H5, K2.
+
+Stability и статистическая значимость остаются отдельными результатами. Все восемь stability survivors сохраняются в исследовательском реестре как потенциальные локальные кандидаты; только четыре одновременно проходят локальные stability gates и промежуточный Holm(40). Holm-отказ не удаляет наблюдение о локальной стабильности, но не позволяет считать соответствующую конфигурацию статистически подтверждённой.
+
+### Branch-level verdict
+
+Зарегистрированный branch-level survival threshold для каждой K-конфигурации требует не менее шести из двадцати уникальных target instrument × horizon pairs, spanning at least three instruments and both horizons, причём pair должен пройти полный statistical + stability gate.
+
+- K2: 3/20 target pairs проходят одновременно stability и Holm(40). Все три относятся к H20. Требование шести пар и обоих горизонтов не выполнено.
+- K3: 1/20 target pair проходит одновременно stability и Holm(40). Он относится только к Nasdaq 100 H5. Ни порог шести пар, ни минимум трёх инструментов, ни оба горизонта не выполнены.
+
+**Итог:** ни K2, ни K3 не достигают зарегистрированного branch-level SURVIVED threshold. Обе EDA-States K-конфигурации закрываются как **KILLED для заявленной branch-level baseline гипотезы**. Это не отменяет четыре локальных статистически поддержанных конфигурации и четыре дополнительных stability-only кандидата; они сохраняются с раздельными статусами и без объявления торговой полезности.
+
+### Multiplicity и downstream handoff
+
+Holm(40) является промежуточной EDA-only оценкой и не заменяет финальную prospective Holm family из 140 гипотез. Для финальной процедуры должны использоваться исходные raw p-values всех 40 EDA hypotheses вместе с 40 HMM-A, 40 HMM-B и 20 M3 hypotheses. Нельзя подставлять уже Holm-adjusted EDA p-values в общую family.
+
+Несмотря на отсутствие branch-level EDA-States survivor, утверждённый EDA-States design остаётся обязательным **frozen conditional baseline** для incremental HMM tests. Для HMM K2 используется соответствующий EDA K2 membership baseline; для HMM K3 — EDA K3 baseline. Ни одна source membership координата не удаляется из baseline из-за локального или branch-level результата. HMM должен доказать дополнительную информацию сверх этого baseline, а не просто повторить его.
+
+**Статус фазы:** EDA-States design, implementation, synthetic validation (owner-run), real-data WF, automated gate report и intermediate Holm report завершены; исследовательская фаза закрыта с branch-level KILLED verdict для K2/K3. Machine-readable run artifacts остаются локальными и не коммитятся. HMM переходит к отдельному code-architecture approval; HMM implementation и real-data/OOS run пока не разрешены.
