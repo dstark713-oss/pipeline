@@ -182,7 +182,7 @@ def run_eda_states_walk_forward(
             oos_k["k"] = k
             oos_k = _add_design_columns(oos_k, k)
             train_fits.update(build_eda_train_fits(train_k))
-            train_profile_parts.append(build_eda_train_profiles(train_k))
+            train_profile_parts.append(build_eda_train_profiles(train_k, train_fits))
             oos_parts.append(oos_k)
             del train_k, oos_k
         bar.update(15 + 58 * fold_number / len(folds), f"completed fold {fold_number}/{len(folds)}")
