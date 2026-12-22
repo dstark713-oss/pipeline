@@ -17,6 +17,13 @@ def _read(directory: Path, stem: str) -> pd.DataFrame:
             if not csv_path.exists():
                 raise
     if csv_path.exists():
+        # Older runs could contain Parquet bytes under a .csv suffix because
+        # the writer ignored the requested suffix. Detect the Parquet magic
+        # marker so report-only recovery can reuse completed multi-hour runs.
+        with csv_path.open("rb") as handle:
+            signature = handle.read(4)
+        if signature == b"PAR1":
+            return pd.read_parquet(csv_path)
         return pd.read_csv(csv_path)
     raise FileNotFoundError(f"Missing HMM artifact: {parquet_path} or {csv_path}")
 
