@@ -33,8 +33,8 @@ class HMMInferenceTests(unittest.TestCase):
         frame=pd.concat([self._frame(2),self._frame(3)],ignore_index=True,sort=False)
         baselines={( "2020-01",k,iid,h):0.0 for k in (2,3) for iid in TARGET_IDS for h in (5,20)}
         result=build_hmm_confirmatory_tests(frame,baselines,"HMM-A")
-            self.assertEqual(len(result),40)
-            self.assertEqual(result.test_id.nunique(),40)
+        self.assertEqual(len(result),40)
+        self.assertEqual(result.test_id.nunique(),40)
         self.assertTrue((result[result.k==2].degrees_of_freedom==1).all())
         self.assertTrue((result[result.k==3].degrees_of_freedom==2).all())
         tested=result[result.status=="TESTED"]
