@@ -147,6 +147,7 @@ def fit_diagonal_hmm(observations: np.ndarray, lengths: list[int], k: int):
                     break
                 previous_ll = ll
             if model.converged_ and np.isfinite(model.means_).all() and np.isfinite(model.covars_).all():
+                model.log_likelihood_ = _forward_backward(model, x, lengths)[2]
                 candidates.append(model)
         except (ValueError, FloatingPointError, np.linalg.LinAlgError):
             continue
