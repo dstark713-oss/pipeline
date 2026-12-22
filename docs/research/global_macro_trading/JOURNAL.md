@@ -2967,3 +2967,8 @@ A guard refuses confirmatory pooling if fold-local PCA selects different factor 
 M3 has mandatory atomic monthly-fold checkpoint/resume. The manifest binds the checkpoint set to exact inputs, fold boundaries, model configuration, dependency versions and production-source fingerprint. Manifest mismatch, corrupt checkpoints and non-contiguous history hard-fail. Checkpoints are local, not committed.
 
 **Validation state:** code and synthetic tests are committed; the implementation author has not executed the tests. No synthetic PASS is claimed. Real-data M3 WF remains blocked until owner-run synthetic validation is reviewed and the owner explicitly authorizes execution.
+
+
+### M3 factor-coordinate continuity correction
+
+Before owner-run validation, the implementation was tightened to address PCA sign/rotation drift across expanding folds. Each fold's train-fitted PCA basis is orthogonally Procrustes-aligned to the preceding fold's basis in the common M0 feature-coordinate space. The rotation is applied to both train and OOS factor scores before fold-local standardization. Alignment uses train-fitted loadings only, adds no model-selection axis or confirmatory hypothesis, and records mean loading cosine/minimum principal cosine as descriptive diagnostics. The aligned basis is included in each atomic checkpoint and restored during resume. A change in selected PCA factor dimension is a hard error; no padding/truncation or pooled inference over incompatible coordinates is permitted. Synthetic alignment tests were added. No tests have been executed by the implementation author.
