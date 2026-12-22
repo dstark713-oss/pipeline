@@ -2988,7 +2988,7 @@ The M3 local gate includes factor stability, but the spec had no numerical adjac
 
 ## 2026-12-23 — M3 fixed-eight PCA and owner-frozen thresholds
 
-After review of the pre-OOS support/factor diagnostic, the owner approved a fixed eight-component PCA representation for M3 only. This resolves the single observed 7-to-8 component discontinuity without altering HMM-A's separately registered 90%-variance PCA rule. M3 folds with fewer than eight complete train-only M0 rows are unavailable; canonical OOS dates remain preserved and no reduced-dimensional substitute, padding or truncation is permitted.
+After review of the pre-OOS support/factor diagnostic, the owner approved a fixed eight-component PCA representation for M3 only. This resolves the single observed 7-to-8 component discontinuity without altering HMM-A's separately registered 90%-variance PCA rule. M3 folds with fewer than eight complete train-only M0 rows or effective centered coordinate rank below eight are unavailable; canonical OOS dates remain preserved and no reduced-dimensional substitute, padding or truncation is permitted.
 
 The owner also froze:
 - minimum purged training support: 400 observations in at least three of four registered historical periods;
