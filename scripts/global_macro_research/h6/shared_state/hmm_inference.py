@@ -43,55 +43,5 @@ def build_hmm_confirmatory_tests(oos_frame: pd.DataFrame, train_baselines: dict,
                     order = np.argsort(positions, kind="mergesort")
                     if len(np.unique(positions)) != len(positions):
                         raise ValueError("Duplicate OOS canonical positions")
-                    result = newey_west_joint_test(y[order], x[order], positions[order], lag=horizon-1)
-                    if result.get("status") == "TESTED":
-                        result["tested_coordinates"] = hmm_features
-                        result["control_coordinates"] = features
-                        result["degrees_of_freedom"] = k-1
-                        # HAC routine tests every supplied column; recompute restriction on HMM terms only.
-                        result = _joint_hmm_only(y[order], x[order], positions[order], len(features), horizon-1,
-                                                 features, hmm_features)
-                else:
-                    result = {"status":"NO_OOS_OBSERVATIONS","p_value":1.0,"n_observations":0,
-                              "hac_lag":horizon-1,"degrees_of_freedom":k-1}
-                rows.append({"test_id":f"{branch}|{iid}|H{horizon}|K{k}","model":branch,
-                             "instrument_id":iid,"horizon":horizon,"k":k,
-                             "hypothesis_type":"INCREMENTAL_HMM_POSTERIOR",**result})
-    out=pd.DataFrame(rows)
-    if len(out)!=40 or out.test_id.duplicated().any():
-        raise RuntimeError("Each HMM branch must emit exactly 40 unique hypotheses")
-    return out
-
-
-def _joint_hmm_only(y, design, positions, control_count, lag, controls, tested):
-    from .eda_states_inference import newey_west_joint_test
-    # Fit full OLS, then calculate HAC covariance and Wald restriction for the final K-1 coefficients.
-    x = np.column_stack([np.ones(len(y)), design])
-    n,p=x.shape
-    if n<=p or np.linalg.matrix_rank(x)<p:
-        return {"status":"RANK_DEFICIENT_DESIGN","p_value":1.0,"n_observations":int(n),
-                "hac_lag":int(lag),"degrees_of_freedom":len(tested)}
-    inv=np.linalg.inv(x.T@x); beta=inv@(x.T@y)
-    scores=x*(y-x@beta)[:,None]; meat=scores.T@scores
-    for d in range(1,lag+1):
-        right=np.searchsorted(positions,positions+d)
-        valid=right<len(positions)
-        left=np.flatnonzero(valid); right=right[valid]
-        exact=positions[right]==positions[left]+d
-        left,right=left[exact],right[exact]
-        if len(left):
-            cross=scores[left].T@scores[right]
-            meat+=(1-d/(lag+1.0))*(cross+cross.T)
-    cov=inv@meat@inv
-    idx=np.arange(p-len(tested),p)
-    sub=cov[np.ix_(idx,idx)]
-    if not np.isfinite(sub).all() or np.linalg.matrix_rank(sub)<len(idx):
-        return {"status":"SINGULAR_HAC_COVARIANCE","p_value":1.0,"n_observations":int(n),
-                "hac_lag":int(lag),"degrees_of_freedom":len(idx)}
-    stat=max(float(beta[idx]@np.linalg.solve(sub,beta[idx])),0.0)
-    from scipy.stats import chi2
-    return {"status":"TESTED","test_statistic":stat,"degrees_of_freedom":len(idx),
-            "p_value":float(chi2.sf(stat,len(idx))),"n_observations":int(n),
-            "n_parameters":int(p),"hac_lag":int(lag),
-            "coefficients":beta[1:].tolist(),"tested_coefficients":beta[idx].tolist(),
-            "control_coordinates":controls,"tested_coordinates":tested}
+                    result = _joint_hmm_only(y[order], x[order], positions[order], len(features), horizon-1,
+                                             features, hmm_features)
