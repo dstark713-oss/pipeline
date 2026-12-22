@@ -748,3 +748,6 @@ M3 factor-coordinate continuity: each monthly fold's PCA basis is orthogonally P
 
 
 M3 support threshold gate: before real-data walk-forward, run `diagnose_m3_support.py`. This non-model diagnostic counts unique, target-end-purged training outcomes with complete train-only M0 input availability by instrument, horizon and historical period across expanding folds. The owner must review the period-count distribution and freeze one positive minimum number of complete observations per period before opening M3 OOS results. The chosen value is an explicit run argument and is bound into the checkpoint manifest. M3 local support passes only when the latest fully matured fold's train profile contains at least that minimum in at least three of the four registered historical periods. No threshold is guessed or selected from OOS performance.
+
+
+M3 factor-stability threshold gate: the same pre-OOS diagnostic also fits only the fold-local PCA transforms (no target quantile models and no OOS inference) and reports adjacent-fold minimum principal cosine after Procrustes alignment. The owner must review this distribution and freeze a minimum acceptable adjacent-fold principal cosine in [0, 1] before M3 OOS results are opened. The threshold is an explicit run argument, included in the checkpoint manifest and local stability gate. It is not tuned against OOS outcomes.
