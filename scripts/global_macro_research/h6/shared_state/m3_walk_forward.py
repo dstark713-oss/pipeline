@@ -35,6 +35,7 @@ DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports"
 PERIODS = ("pre_2020", "2020_2021", "2022_2023", "2024_onward")
 MAX_POSITIVE_CONTRIBUTION_SHARE = 0.60
 MAX_2024_RELATIVE_MSE_DEGRADATION = 0.05
+M3_PCA_COMPONENTS = 8
 
 
 def _fingerprint(frame):
@@ -375,7 +376,8 @@ def _build_report(metadata, inference, stability, fit_frame):
         f"- Code commit: {metadata.get('code_commit')}",
         f"- Decision rows: {metadata.get('decision_rows')}",
         f"- Monthly expanding folds: {metadata.get('fold_count')}",
-        f"- PCA components (fold-specific): {metadata.get('component_count_range')}",
+        f"- PCA components: fixed at {metadata.get('pca_components_fixed')} for every valid M3 fold",
+f"- Observed valid-fold component range: {metadata.get('component_count_range')}",
         f"- Minimum adjacent-fold mean loading cosine: {metadata.get('minimum_factor_alignment_mean_cosine')}",
         f"- Minimum adjacent-fold principal cosine: {metadata.get('minimum_factor_subspace_cosine')}",
         f"- L2 ridge quantile alpha: {RIDGE_ALPHA}",
@@ -483,6 +485,7 @@ def run_m3_walk_forward(
             "horizons": list(HORIZONS),
             "minimum_period_support_observations": minimum_period_support_observations,
             "minimum_factor_subspace_cosine": minimum_factor_subspace_cosine,
+            "pca_components_fixed": M3_PCA_COMPONENTS,
         },
         "libraries": {"python": sys.version.split()[0], "numpy": np.__version__,
                       "pandas": pd.__version__, "scipy": scipy.__version__,
@@ -540,7 +543,7 @@ def run_m3_walk_forward(
             raw, targets, anchors, fold.test_indices, fold, dates, date_to_index
         )
         try:
-            transform, train_scores = fit_hmm_a(train_raw)
+            transform, train_scores = fit_hmm_a(train_raw, fixed_components=M3_PCA_COMPONENTS)
             test_scores = transform_hmm_a_raw(test_raw, transform)
         except (ValueError, FloatingPointError, np.linalg.LinAlgError) as error:
             # Early expanding folds can legitimately lack two complete M0 rows.
@@ -682,6 +685,7 @@ def run_m3_walk_forward(
         "alpha": RIDGE_ALPHA,
         "minimum_period_support_observations": minimum_period_support_observations,
         "minimum_factor_subspace_cosine": minimum_factor_subspace_cosine,
+        "pca_components_fixed": M3_PCA_COMPONENTS,
         "quantiles": list(QUANTILES),
         "input_fingerprints": manifest["input_fingerprints"],
         "processed_metadata": inputs.processed_metadata,
