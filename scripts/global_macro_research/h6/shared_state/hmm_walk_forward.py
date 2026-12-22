@@ -152,6 +152,20 @@ def _checkpoint_manifest(raw_a, raw_b, targets, folds):
     }
 
 
+def _validate_checkpoint_prefix(checkpoint_dir, fold_count):
+    """Reject later-fold checkpoints when an earlier dependency is missing."""
+    missing_seen = False
+    for fold_number in range(1, int(fold_count) + 1):
+        exists = (Path(checkpoint_dir) / f"fold_{fold_number:04d}.pkl").exists()
+        if not exists:
+            missing_seen = True
+        elif missing_seen:
+            raise ValueError(
+                "Non-contiguous HMM checkpoint set: a later fold exists after a missing fold. "
+                "Refusing to resume because state alignment depends on the immediately prior fold."
+            )
+
+
 def _load_fold_checkpoint(path, expected_fold_id):
     with Path(path).open("rb") as handle:
         payload = pickle.load(handle)
@@ -315,6 +329,7 @@ def run_hmm_walk_forward(
             json.dumps(manifest, indent=2, default=str), encoding="utf-8"
         )
         os.replace(temporary_manifest, manifest_path)
+    _validate_checkpoint_prefix(checkpoint_dir, len(folds))
 
     for fold_number, fold in enumerate(folds, start=1):
         checkpoint_path = checkpoint_dir / f"fold_{fold_number:04d}.pkl"
