@@ -303,7 +303,7 @@ def _build_report(metadata, inference, stability, fit_frame):
         f"- Decision rows: {metadata.get('decision_rows')}",
         f"- Monthly expanding folds: {metadata.get('fold_count')}",
         f"- PCA components (fold-specific): {metadata.get('component_count_range')}",
-        f"- Ridge QuantileRegressor alpha: {RIDGE_ALPHA}",
+        f"- L2 ridge quantile alpha: {RIDGE_ALPHA}",
         f"- Quantiles: {', '.join(str(q) for q in QUANTILES)}",
         f"- Confirmatory hypotheses: {len(inference)}/20",
         f"- Fit records: {len(fit_frame)}; fitted: {int(fit_frame.status.eq('FITTED').sum())}",
@@ -518,6 +518,8 @@ def run_m3_walk_forward(
         "alpha": RIDGE_ALPHA,
         "quantiles": list(QUANTILES),
         "input_fingerprints": manifest["input_fingerprints"],
+        "processed_metadata": inputs.processed_metadata,
+        "decision_metadata": inputs.decision_metadata,
         "checkpoint_manifest_fingerprint": hashlib.sha256(
             json.dumps(manifest, sort_keys=True).encode("utf-8")
         ).hexdigest(),
