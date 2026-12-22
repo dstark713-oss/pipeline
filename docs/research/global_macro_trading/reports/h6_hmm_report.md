@@ -217,6 +217,14 @@
 - Train-state support is reported as a fold/K diagnostic; no state is deleted and no model is refit to a reduced K.
 - Full Hungarian cost matrices and current-to-canonical assignments are stored in state_alignment.
 
+## Owner-reviewed outcome and phase status
+
+**Verdict: HMM-A and HMM-B are KILLED** for the registered specifications. Across the 80 target cells, no cell simultaneously passes every local stability gate and has raw joint-test p < 0.05. Stability pass counts are HMM-A K2 5/20, HMM-A K3 1/20, HMM-B K2 7/20 and HMM-B K3 1/20. The strongest nominal p-values occur in cells that fail stability, including Brent K3 in HMM-A, where 2024+ relative MSE degradation fails the registered gate.
+
+Fit diagnostics are also material: 412 converged fits from 1,772 fold/K records; 1,360 invalid fits; 1,418 train-state support-failure diagnostics. These do not justify deleting states or changing K after seeing results.
+
+This is a specification-level KILLED verdict, not a universal claim about all HMMs. The 80 raw HMM p-values remain in the prospective 140-hypothesis family. Final Holm(140) is still blocked until the 20 M3 hypotheses are available; no family-level rejection claim is made here.
+
 ## Interpretation constraints
 
 - TESTED means the joint incremental HAC calculation completed; it does not mean the null was rejected.
