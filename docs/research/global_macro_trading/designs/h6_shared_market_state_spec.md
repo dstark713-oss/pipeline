@@ -764,3 +764,12 @@ The owner approved the following pre-OOS resolution after reviewing `h6_m3_prefl
 - The eight-component setting and both thresholds are included in the checkpoint manifest and run metadata. Any earlier partial M3 output/checkpoint set must not be mixed with this configuration; use a fresh output directory.
 
 The fixed-eight transform must be rerun through the non-OOS preflight before M3 execution. Confirm that the 400-observation support requirement remains feasible and report the new adjacent-fold cosine distribution. Only then run the 443-fold M3 walk-forward with the frozen settings. The final prospective family remains 140 raw p-values: EDA 40 + HMM-A 40 + HMM-B 40 + M3 20.
+
+
+## 24. M3 real-data outcome and closure (2026-12-23)
+
+The owner-reviewed M3 run completed 443 monthly folds and emitted 20/20 confirmatory tests. No instrument × horizon profile passed the complete registered local stability gate (0/20). The minimum adjacent-fold principal cosine was 0.03634 versus the frozen minimum 0.5. OOS out-of-domain shares were approximately 82.9%–83.7%. The run produced 8,860 fit records and 2,114 successful quantile fits; unavailable fixed-eight PCA transforms in early folds materially limit fit coverage.
+
+**Verdict: M3 KILLED for the registered specification.** No individual instrument/horizon profile is a stability survivor. Raw nominal p-values do not override the local stability gate. No post-outcome tuning or threshold relaxation is permitted.
+
+The 20 original raw M3 p-values remain in the prospective 140-hypothesis family. Final Holm(140) must use full-precision raw p-values for EDA 40 + HMM-A 40 + HMM-B 40 + M3 20. Rounded Markdown p-values and intermediate Holm-adjusted EDA values are not valid substitutes. The machine-readable inference artifacts remain local and must be retrieved from the corresponding run directories. The next and final registered H6 action is exact Holm(140), verification of all 140 family members/statuses, and a consolidated H6 closure record.
