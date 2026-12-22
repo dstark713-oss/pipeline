@@ -424,6 +424,18 @@ def run_m3_walk_forward(
         transform, train_scores = fit_hmm_a(train_raw)
         test_scores = transform_hmm_a_raw(test_raw, transform)
         factor_names = [f"{FACTOR_PREFIX}{i}" for i in range(train_scores.shape[1])]
+        train_factor_valid = np.isfinite(train_scores).all(axis=1)
+        if int(train_factor_valid.sum()) < len(factor_names) + 2:
+            raise RuntimeError(f"M3 fold {fold.fold_id} has insufficient complete train factor rows")
+        factor_mean = np.mean(train_scores[train_factor_valid], axis=0)
+        factor_scale = np.std(train_scores[train_factor_valid], axis=0, ddof=0)
+        if not np.isfinite(factor_scale).all() or np.any(factor_scale <= 0.0):
+            raise RuntimeError(f"M3 fold {fold.fold_id} has an invalid train-only factor scale")
+        train_scores = (train_scores - factor_mean) / factor_scale
+        test_factor_valid = np.isfinite(test_scores).all(axis=1)
+        test_scores[test_factor_valid] = (
+            test_scores[test_factor_valid] - factor_mean
+        ) / factor_scale
         train_frame = _attach_frame(
             raw, targets, anchors, fold.train_indices, fold, dates, date_to_index
         )
@@ -442,7 +454,13 @@ def run_m3_walk_forward(
         profile_frame = _predict_profiles(oos_frame, fits, factor_names)
         component_count = int(train_scores.shape[1])
         fold_fit_rows = [
-            {"fold_id": fold.fold_id, "component_count": component_count, **row}
+            {
+                "fold_id": fold.fold_id,
+                "component_count": component_count,
+                "factor_train_mean": factor_mean.tolist(),
+                "factor_train_scale": factor_scale.tolist(),
+                **row,
+            }
             for row in fold_fit_rows
         ]
         payload = {
