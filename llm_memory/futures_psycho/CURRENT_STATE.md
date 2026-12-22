@@ -1,3 +1,5 @@
+> **Operating correction — 2026-12-22:** The authoritative daily workflow is now `llm_memory/futures_psycho/OPERATING_PROTOCOL.md`, sections 0–10 at the top. Always follow its narrative-led hypothesis formation → owner approval → one local TEST+SIGNAL script → statistical AND economic review → second narrative pass for sizing. Do not start with a news verdict. Futures Psycho must actively seek LONG opportunities; it is not the conservative Portfolio Agent. A killed/insufficient hypothesis cannot signal. A surviving signal is not to be vetoed by generic qualitative caution; narrative scales sizing, while hard execution constraints and Portfolio Agent review remain binding. This note supersedes any conflicting older "Следующие действия" or historical daily-session sequence below.
+
 # Current State — 2026-12-21
 
 ## 1. Статус сущности
