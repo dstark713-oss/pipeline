@@ -34,7 +34,7 @@ DEFAULT_OUTPUT = ROOT / "data" / "gm_dataset" / "h6_shared_state" / "m3"
 DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "h6_m3_report.md"
 PERIODS = ("pre_2020", "2020_2021", "2022_2023", "2024_onward")
 MAX_POSITIVE_CONTRIBUTION_SHARE = 0.60
-MAX_2024_RELATIVE_MSE_DEGRADATION = 0.05
+MAX_2024_RELATIVE_MSE_DEGRADATION = 0.05\nMIN_M3_PERIOD_SUPPORT_OBSERVATIONS = None
 
 
 def _fingerprint(frame):
@@ -383,6 +383,15 @@ def run_m3_walk_forward(
     report_path: Path = DEFAULT_REPORT,
     progress: bool = True,
 ):
+    if MIN_M3_PERIOD_SUPPORT_OBSERVATIONS is None:
+        raise RuntimeError(
+            "M3 period-support minimum is not frozen. First run "
+            "python -m scripts.global_macro_research.h6.shared_state.diagnose_m3_support, "
+            "review the non-model period counts, then set the owner-approved threshold "
+            "before any real-data M3 walk-forward."
+        )
+    if int(MIN_M3_PERIOD_SUPPORT_OBSERVATIONS) < 1:
+        raise ValueError("M3 period-support minimum must be a positive integer")
     started = time.monotonic()
     output_dir, report_path = Path(output_dir), Path(report_path)
     output_dir.mkdir(parents=True, exist_ok=True)
