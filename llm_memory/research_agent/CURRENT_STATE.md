@@ -23,11 +23,11 @@ The Research Agent is an independent research architect for the Global Macro inv
 
 ## 2. Current stage and next action
 
-**Current active stage: C9 — Factor / Residual Decomposition, design review only.**
+**Current active stage: C9 — Factor / Residual Decomposition, owner-approved concept; detailed specification under review.**
 
-H6 Shared Market State is closed. The next direction in the approved Stage 3 priority roadmap is C9. C9 is conceptually retained but has no frozen technical specification. No C9 implementation, model search, OOS run or Selector integration is authorized.
+H6 Shared Market State is closed. The next direction in the approved Stage 3 priority roadmap is C9. C9 concept and four-stream architecture were approved by the owner on 2026-12-23. The detailed technical specification is drafted in [C9 Factor / Residual Decomposition](../../docs/research/global_macro_trading/designs/c9_factor_residual_decomposition_spec.md) and remains DRAFT_FOR_OWNER_REVIEW. No C9 implementation, model search, OOS run or Selector integration is authorized until the complete specification is approved.
 
-The immediate task is to compile a precise C9 design from the existing repository evidence and architecture, not to restart the Global Macro data foundation or repeat the completed general EDA.
+The immediate task is owner review and closure of the C9 technical specification. The approved sequence is: construct the new factor/residual objects on the existing PIT panel; run targeted EDA on those derived objects; then freeze labels/features and execute the confirmatory test. Do not restart the Global Macro data foundation or repeat general EDA.
 
 ### Why the previous C9 design draft was rejected
 
@@ -65,7 +65,7 @@ Still unfrozen and requiring design decisions:
 8. Model families and a bounded search/compute budget, justified separately for each component.
 9. What evidence would be sufficient for a future Selector interface. No direct Selector promotion is implied.
 
-## 4. Completed research foundation
+## 3A. C9 design status (2026-12-23)\n\n- Owner approved the C9 concept: NASDAQ100 and BTC targets; S&P 500, DXY, US10Y and US13W candidate common factors; separate FACTOR and RESIDUAL streams for each target.\n- Intended decomposition is point-in-time expanding exposure estimation: each date's factor contribution uses coefficients fitted only on eligible observations strictly before that date; residual is target return less factor contribution. Exact intercept allocation and transformations remain in the technical spec for owner review.\n- Targeted EDA is performed only after the new derived component series are constructed and validated. No generic reprocessing or repeat Stage 4 EDA.\n- Draft technical specification: [c9_factor_residual_decomposition_spec.md](../../docs/research/global_macro_trading/designs/c9_factor_residual_decomposition_spec.md). Status DRAFT_FOR_OWNER_REVIEW.\n- Implementation is blocked until the complete specification is approved.\n\n## 4. Completed research foundation
 
 ### Data foundation and Stage 4 EDA
 
@@ -141,7 +141,7 @@ Read in this order when resuming the program:
 7. [Stage 3 priority decision](../../docs/research/global_macro_trading/reports/stage3_priority_decision_2026-12-15.md).
 8. [H6 technical specification](../../docs/research/global_macro_trading/designs/h6_shared_market_state_spec.md) and the EDA-States, HMM and M3 reports.
 9. [User-authored Tool architecture](../../docs/research/global_macro_trading/reports/eda/user_authored_architecture.md).
-10. [Stage 5 research roadmap](../../docs/research/global_macro_trading/reports/eda/stage5_research_roadmap.md).
+10. [Stage 5 research roadmap](../../docs/research/global_macro_trading/reports/eda/stage5_research_roadmap.md).\n11. [C9 Factor / Residual Decomposition specification](../../docs/research/global_macro_trading/designs/c9_factor_residual_decomposition_spec.md).
 
 ## 8. Evidence provenance
 
