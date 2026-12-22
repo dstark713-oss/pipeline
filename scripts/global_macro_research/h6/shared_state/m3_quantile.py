@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.optimize import minimize
 
 
 @dataclass(frozen=True)
@@ -26,15 +27,14 @@ def fit_ridge_quantile(
     *,
     quantile: float,
     alpha: float = 1.0,
-    rho: float = 0.1,
     max_iter: int = 2000,
-    absolute_tolerance: float = 1e-6,
-    relative_tolerance: float = 1e-5,
+    tolerance: float = 1e-10,
 ) -> RidgeQuantileFit:
-    """L2-regularized linear quantile regression solved by deterministic ADMM.
+    """L2-regularized linear quantile regression.
 
-    Objective: mean(pinball_tau(y - X beta)) + alpha/2 * ||beta[1:]||_2^2.
-    The intercept is deliberately not penalized.
+    Minimize sum(pinball_tau(y - X beta)) + alpha/2 * ||beta[1:]||_2^2.
+    The intercept is not penalized. L-BFGS-B receives the exact piecewise
+    subgradient, with the midpoint subgradient used at zero residuals.
     """
     values = np.asarray(x, dtype=float)
     target = np.asarray(y, dtype=float)
@@ -42,61 +42,50 @@ def fit_ridge_quantile(
         raise ValueError("Ridge quantile inputs must be a 2D matrix and matching 1D target")
     if not len(target) or not np.isfinite(values).all() or not np.isfinite(target).all():
         raise ValueError("Ridge quantile inputs must be nonempty and finite")
-    if not 0.0 < quantile < 1.0 or alpha < 0.0 or rho <= 0.0:
-        raise ValueError("Invalid quantile, alpha, or ADMM rho")
+    if not 0.0 < quantile < 1.0 or alpha < 0.0:
+        raise ValueError("Invalid quantile or alpha")
     if max_iter < 1:
         raise ValueError("max_iter must be positive")
 
     design = np.column_stack([np.ones(len(values)), values])
-    n, p = design.shape
-    penalty = np.eye(p)
-    penalty[0, 0] = 0.0
-    lhs = design.T @ design + (alpha / rho) * penalty
-    beta = np.linalg.solve(lhs, design.T @ target)
-    residual = target - design @ beta
-    dual = np.zeros(n, dtype=float)
-    converged = False
-    objective = np.nan
+    penalty = np.ones(design.shape[1], dtype=float)
+    penalty[0] = 0.0
+    initial = np.linalg.lstsq(design, target, rcond=None)[0]
 
-    for iteration in range(1, max_iter + 1):
-        beta = np.linalg.solve(
-            lhs, design.T @ (target - residual - dual)
+    def objective_and_gradient(beta):
+        errors = target - design @ beta
+        loss = np.maximum(quantile * errors, (quantile - 1.0) * errors).sum()
+        objective = float(loss + 0.5 * alpha * np.dot(beta[1:], beta[1:]))
+        # d pinball_tau(y - Xb) / d(Xb): -tau above zero, 1-tau below.
+        slope = (
+            (1.0 - quantile)
+            - (errors > 0.0).astype(float)
+            - 0.5 * (errors == 0.0).astype(float)
         )
-        fitted = design @ beta
-        previous_residual = residual.copy()
-        value = target - fitted - dual
-        threshold_low = (1.0 - quantile) / (n * rho)
-        threshold_high = quantile / (n * rho)
-        residual = np.where(
-            value > threshold_high,
-            value - threshold_high,
-            np.where(value < -threshold_low, value + threshold_low, 0.0),
-        )
-        primal = fitted + residual - target
-        dual = dual + primal
-        primal_norm = float(np.linalg.norm(primal))
-        dual_norm = float(rho * np.linalg.norm(design.T @ (residual - previous_residual)))
-        eps_primal = np.sqrt(n) * absolute_tolerance + relative_tolerance * max(
-            float(np.linalg.norm(fitted)), float(np.linalg.norm(residual)),
-            float(np.linalg.norm(target)),
-        )
-        eps_dual = np.sqrt(p) * absolute_tolerance + relative_tolerance * float(
-            np.linalg.norm(rho * design.T @ dual)
-        )
-        if primal_norm <= eps_primal and dual_norm <= eps_dual:
-            converged = True
-            break
+        gradient = design.T @ slope + alpha * penalty * beta
+        return objective, gradient
 
-    prediction = design @ beta
-    errors = target - prediction
-    pinball = np.maximum(quantile * errors, (quantile - 1.0) * errors).mean()
-    objective = float(pinball + 0.5 * alpha * np.dot(beta[1:], beta[1:]))
+    result = minimize(
+        objective_and_gradient,
+        initial,
+        method="L-BFGS-B",
+        jac=True,
+        options={
+            "maxiter": int(max_iter),
+            "ftol": float(tolerance),
+            "gtol": 1e-7,
+            "maxls": 50,
+        },
+    )
+    beta = np.asarray(result.x, dtype=float)
+    objective, _ = objective_and_gradient(beta)
+    converged = bool(result.success and np.isfinite(beta).all() and np.isfinite(objective))
     return RidgeQuantileFit(
         intercept=float(beta[0]),
-        coef=np.asarray(beta[1:], dtype=float),
+        coef=beta[1:].copy(),
         quantile=float(quantile),
         alpha=float(alpha),
-        n_iter=int(iteration),
-        converged=bool(converged),
-        objective=objective,
+        n_iter=int(result.nit),
+        converged=converged,
+        objective=float(objective),
     )
