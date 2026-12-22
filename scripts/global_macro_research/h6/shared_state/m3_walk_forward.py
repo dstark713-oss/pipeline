@@ -192,56 +192,46 @@ def _fit_quantile_profiles(train_frame, factor_names, first_oos_date):
 def _predict_profiles(oos_frame, fits, factor_names):
     rows = []
     x_all = oos_frame[factor_names].to_numpy(dtype=float)
+    valid_x = np.isfinite(x_all).all(axis=1)
     for (iid, horizon), fit in fits.items():
         target = f"{iid}__H{horizon}"
         actual = pd.to_numeric(oos_frame[target], errors="coerce").to_numpy(dtype=float)
-        if fit["status"] != "FITTED":
-            status = "MODEL_FIT_FAILED"
-            q_predictions = {q: np.full(len(oos_frame), np.nan) for q in QUANTILES}
-            out_domain = np.ones(len(oos_frame), dtype=bool)
-        else:
-            valid_x = np.isfinite(x_all).all(axis=1)
-            q_predictions = {q: np.full(len(oos_frame), np.nan) for q in QUANTILES}
+        part = oos_frame[
+            ["fold_id", "decision_date", "decision_index", "period"]
+        ].copy()
+        part["instrument_id"] = iid
+        part["horizon"] = horizon
+        part["actual"] = actual
+        part["baseline_mean"] = fit["baseline"]
+        part["n_train"] = fit["n_train"]
+        q_predictions = {
+            q: np.full(len(oos_frame), np.nan, dtype=float) for q in QUANTILES
+        }
+        out_domain = np.ones(len(oos_frame), dtype=bool)
+        domain_distance = np.full(len(oos_frame), np.nan, dtype=float)
+        if fit["status"] == "FITTED":
             for q, model in fit["models"].items():
                 q_predictions[q][valid_x] = (
                     model["intercept"] + x_all[valid_x] @ model["coef"]
                 )
-            out_domain = valid_x & (
-                (x_all < np.asarray(fit["train_min"])).any(axis=1)
-                | (x_all > np.asarray(fit["train_max"])).any(axis=1)
-            )
-            status = "OK"
-        for index, (_, source) in enumerate(oos_frame.iterrows()):
-            row = {
-                "fold_id": source["fold_id"],
-                "decision_date": source["decision_date"],
-                "decision_index": int(source["decision_index"]),
-                "period": source["period"],
-                "instrument_id": iid,
-                "horizon": horizon,
-                "actual": actual[index],
-                "baseline_mean": fit["baseline"],
-                "status": (
-                    "INCOMPLETE_STATE_VECTOR" if not np.isfinite(x_all[index]).all()
-                    else "MODEL_FIT_FAILED" if fit["status"] != "FITTED"
-                    else "OUT_OF_DOMAIN" if out_domain[index]
-                    else "OK"
-                ),
-                "out_of_domain": bool(out_domain[index]),
-                "domain_distance": (
-                    float(np.max(np.maximum(
-                        np.asarray(fit["train_min"]) - x_all[index],
-                        x_all[index] - np.asarray(fit["train_max"]),
-                    ).clip(min=0.0)))
-                    if fit["status"] == "FITTED" and np.isfinite(x_all[index]).all()
-                    else np.nan
-                ),
-                "n_train": fit["n_train"],
-            }
-            for q in QUANTILES:
-                row[f"q{int(q * 100)}"] = q_predictions[q][index]
-            rows.append(row)
-    return pd.DataFrame(rows)
+            lower = np.asarray(fit["train_min"], dtype=float)
+            upper = np.asarray(fit["train_max"], dtype=float)
+            violations = np.maximum(np.maximum(lower - x_all, x_all - upper), 0.0)
+            domain_distance[valid_x] = np.max(violations[valid_x], axis=1)
+            out_domain[valid_x] = (violations[valid_x] > 0.0).any(axis=1)
+        statuses = np.full(len(oos_frame), "INCOMPLETE_STATE_VECTOR", dtype=object)
+        if fit["status"] != "FITTED":
+            statuses[valid_x] = "MODEL_FIT_FAILED"
+        else:
+            statuses[valid_x & ~out_domain] = "OK"
+            statuses[valid_x & out_domain] = "OUT_OF_DOMAIN"
+        part["status"] = statuses
+        part["out_of_domain"] = out_domain
+        part["domain_distance"] = domain_distance
+        for q in QUANTILES:
+            part[f"q{int(q * 100)}"] = q_predictions[q]
+        rows.append(part)
+    return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
 
 
 def _build_stability(profiles):
@@ -416,7 +406,10 @@ def run_m3_walk_forward(
                 payload = pickle.load(handle)
             if payload.get("schema_version") != "h6_m3_fold_checkpoint_v1" or payload.get("fold_id") != fold.fold_id:
                 raise ValueError(f"Invalid M3 checkpoint: {checkpoint}")
-            for key, expected in (("oos_frame", 1), ("profile_rows", 20), ("fit_rows", 20)):
+            if "oos_frame" not in payload or len(payload["oos_frame"]) == 0:
+                raise ValueError(f"Incomplete M3 checkpoint {checkpoint}: oos_frame")
+            expected_profiles = 20 * len(payload["oos_frame"])
+            for key, expected in (("profile_rows", expected_profiles), ("fit_rows", 20)):
                 if key not in payload or len(payload[key]) != expected:
                     raise ValueError(f"Incomplete M3 checkpoint {checkpoint}: {key}")
             oos_parts.append(payload["oos_frame"])
