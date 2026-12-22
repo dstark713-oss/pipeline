@@ -16,7 +16,7 @@ from .h6_common import (
     source_anchor_timestamps,
 )
 from .hmm_inputs import fit_hmm_a
-from .m3_walk_forward import _align_factor_basis
+from .m3_walk_forward import M3_PCA_COMPONENTS, _align_factor_basis
 
 HORIZONS = (5, 20)
 PERIODS = ("pre_2020", "2020_2021", "2022_2023", "2024_onward")
@@ -44,9 +44,9 @@ def _period_label(value):
 
 
 def _fit_status(train_raw, previous_components):
-    """Fit the same train-only M0/PCA transform as HMM/M3, without targets."""
+    """Fit the fixed-eight-component train-only M3 PCA transform, without targets."""
     try:
-        transform, train_scores = fit_hmm_a(train_raw)
+        transform, train_scores = fit_hmm_a(train_raw, fixed_components=M3_PCA_COMPONENTS)
     except (ValueError, FloatingPointError, np.linalg.LinAlgError) as error:
         return {
             "status": "PCA_UNAVAILABLE",
@@ -265,9 +265,9 @@ def build_preflight_report(summary, factor_alignment, metadata):
         f"- First dimension-change fold: {dimension_changes.iloc[0]['fold_id'] if len(dimension_changes) else 'none'}",
         f"- Dimension-change detail: {dimension_change_detail}",
         "",
-        "Each dimension change starts a new descriptive basis segment in this preflight only. "
-        "No cosine is reported across that boundary. The production M3 runner remains blocked by "
-        "the registered hard-fail rule until the owner resolves the dimension instability.",
+        "M3 now fixes PCA at eight components in every valid fold; folds with fewer than eight "
+        "complete training rows are unavailable rather than fitted at a smaller dimension. "
+        "HMM-A retains its original 90%-variance rule.",
         "",
         f"- Valid adjacent-fold comparisons: {len(valid_adjacent)}",
         f"- Minimum principal cosine: {_fmt(valid_adjacent.minimum_principal_cosine.min()) if len(valid_adjacent) else '—'}",
@@ -303,13 +303,13 @@ def build_preflight_report(summary, factor_alignment, metadata):
         "support; it does not fit quantile target models, inspect OOS prediction quality, calculate the 20 "
         "confirmatory tests, or choose thresholds automatically.",
         "",
-        "The owner must freeze two values before the M3 real-data walk-forward:",
+        "Owner-frozen M3 settings: eight PCA components, minimum period support 400, and "
+        "minimum adjacent-fold principal cosine 0.5. The values are fixed before opening OOS results.",
         "",
-        "1. minimum_period_support_observations: a positive integer assessed against the latest-fold counts "
-        "and matured-fold distributions above. The registered support gate requires the minimum in at least "
-        "three of four historical periods.",
-        "2. minimum_factor_subspace_cosine: a value in [0, 1] assessed against adjacent valid-fold principal "
-        "cosines above. The initial valid basis is excluded.",
+        "The period support gate requires at least 400 complete purged training observations in at least "
+        "three of four historical periods. The factor stability gate requires every valid adjacent-fold "
+        "principal cosine to be at least 0.5; a failure is reported as instability and is not repaired by "
+        "threshold relaxation.",
         "",
         "Early folds without enough complete M0 rows are expected to be unavailable for PCA. They are retained "
         "in the fold record rather than causing the preflight to abort. The M3 runner must likewise preserve "
