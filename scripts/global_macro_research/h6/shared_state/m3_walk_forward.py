@@ -191,7 +191,7 @@ def _fit_quantile_profiles(train_frame, factor_names, first_oos_date):
                         )
                         if not model.converged:
                             raise RuntimeError(
-                                f"ADMM did not converge for q={quantile} after {model.n_iter} iterations"
+                                f"L-BFGS did not converge for q={quantile} after {model.n_iter} iterations"
                             )
                         fit["models"][quantile] = {
                             "intercept": model.intercept,
