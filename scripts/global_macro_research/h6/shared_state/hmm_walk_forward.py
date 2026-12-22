@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import subprocess
@@ -9,18 +10,36 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
 from .coordinates import build_raw_coordinate_panel
+from .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
+from .eda_states_design import build_eda_design_matrix
 from .eda_states_features import build_eda_state_descriptors
 from .eda_states_membership import fit_membership_transform, transform_memberships
-from .eda_states_design import build_eda_design_matrix
-from .eda_states_profiles import period_label
-from .h6_common import monthly_expanding_folds, build_future_targets, source_anchor_timestamps, select_profile_training_observations
+from .h6_common import (
+    build_future_targets,
+    monthly_expanding_folds,
+    select_profile_training_observations,
+    source_anchor_timestamps,
+)
+from .hmm_alignment import (
+    align_centroids,
+    project_prior_hmm_a_centroids,
+    project_prior_hmm_b_centroids,
+    reorder_model_states,
+)
+from .hmm_inference import build_hmm_confirmatory_tests
 from .hmm_inputs import fit_hmm_a, fit_hmm_b, transform_hmm_a_raw, transform_hmm_b
-from .hmm_model import fit_diagonal_hmm\nfrom .hmm_alignment import align_centroids, project_prior_hmm_a_centroids, project_prior_hmm_b_centroids, reorder_model_states
-from .hmm_sequences import contiguous_runs, filter_with_gaps
-from .hmm_inference import build_hmm_confirmatory_tests\nfrom .hmm_profiles import build_hmm_stability
+from .hmm_model import (
+    HMM_COVARIANCE_FLOOR,
+    HMM_MAX_ITER,
+    HMM_SEEDS,
+    HMM_TOL,
+    fit_diagonal_hmm,
+)
+from .hmm_profiles import build_hmm_stability
 from .hmm_report import build_hmm_report
+from .hmm_sequences import contiguous_runs, filter_with_gaps
+
 
 DEFAULT_OUTPUT = ROOT / "data" / "gm_dataset" / "h6_shared_state" / "hmm"
 DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "h6_hmm_report.md"
@@ -30,204 +49,438 @@ STATE_COUNTS = (2, 3)
 
 def _git_commit():
     try:
-        return subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,check=True,
-                              capture_output=True,text=True).stdout.strip()
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None
 
 
 def _fingerprint(frame):
-    return hashlib.sha256(pd.util.hash_pandas_object(frame,index=True).to_numpy().tobytes()).hexdigest()
+    values = pd.util.hash_pandas_object(frame, index=True).to_numpy().tobytes()
+    return hashlib.sha256(values).hexdigest()
 
 
 def _write_frame(frame, path):
-    path.parent.mkdir(parents=True,exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        frame.to_parquet(path,index=False)
+        frame.to_parquet(path, index=False)
         return path
-    except (ImportError,ValueError):
-        path=path.with_suffix(".csv")
-        frame.to_csv(path,index=False)
+    except (ImportError, ValueError):
+        path = path.with_suffix(".csv")
+        frame.to_csv(path, index=False)
         return path
 
 
 def _attach_fold_data(memberships, target_frame, anchors, fold, indices, dates, date_to_index):
-    frame=memberships.drop(columns=[f"{iid}__source_anchor" for iid in TARGET_IDS],errors="ignore").copy()
-    extras={c:target_frame.iloc[fold.train_indices if len(frame)==len(fold.train_indices) else fold.test_indices][c].to_numpy()
-            for c in target_frame.columns if c!="decision_date"}
-    idx=fold.train_indices if len(frame)==len(fold.train_indices) else fold.test_indices
+    frame = memberships.drop(
+        columns=[f"{iid}__source_anchor" for iid in TARGET_IDS], errors="ignore"
+    ).copy()
+    extras = {
+        column: target_frame.iloc[indices][column].to_numpy()
+        for column in target_frame.columns
+        if column != "decision_date"
+    }
     for iid in TARGET_IDS:
-        extras[f"{iid}__source_anchor"]=np.asarray(anchors[iid],dtype=object)[idx]
-    date_values=dates.astype(str).to_numpy()
-    ts=pd.to_datetime(date_values)
-    periods=np.select([ts<pd.Timestamp("2020-01-01"),ts<pd.Timestamp("2022-01-01"),ts<pd.Timestamp("2024-01-01")],
-                      ["pre_2020","2020_2021","2022_2023"],default="2024_onward")
-    metadata=pd.DataFrame({"fold_id":np.full(len(frame),fold.fold_id),
-                           "first_oos_date":np.full(len(frame),fold.test_start),
-                           "decision_index":[date_to_index[v] for v in date_values],
-                           "period":periods})
-    return pd.concat([frame.reset_index(drop=True),pd.DataFrame(extras),metadata],axis=1)
+        values = np.asarray(anchors[iid], dtype=object)
+        if len(values) != len(target_frame):
+            raise ValueError(f"Source anchor grid length mismatch for {iid}")
+        extras[f"{iid}__source_anchor"] = values[indices]
+
+    date_values = dates.astype(str).to_numpy()
+    timestamps = pd.to_datetime(date_values)
+    periods = np.select(
+        [
+            timestamps < pd.Timestamp("2020-01-01"),
+            timestamps < pd.Timestamp("2022-01-01"),
+            timestamps < pd.Timestamp("2024-01-01"),
+        ],
+        ["pre_2020", "2020_2021", "2022_2023"],
+        default="2024_onward",
+    )
+    metadata = pd.DataFrame(
+        {
+            "fold_id": np.full(len(frame), fold.fold_id),
+            "first_oos_date": np.full(len(frame), fold.test_start),
+            "decision_index": np.fromiter(
+                (date_to_index[value] for value in date_values),
+                dtype=np.int64,
+                count=len(date_values),
+            ),
+            "period": periods,
+        }
+    )
+    result = pd.concat(
+        [frame.reset_index(drop=True), pd.DataFrame(extras), metadata], axis=1
+    )
+    if not result.columns.is_unique:
+        raise RuntimeError("HMM fold panel contains duplicate column labels")
+    return result
 
 
 def _fit_target_models(train_panel, k, branch, posterior):
-    from .eda_states_design import build_incremental_hmm_design
-    from .hmm_inference import build_hmm_confirmatory_tests
-    records={}
-    enriched=train_panel.copy()
-    for j in range(k-1):
-        enriched[f"hmm__posterior_state_{j}"]=posterior[:,j]
-    src=build_eda_design_matrix(enriched,k)
-    for col in src.columns:
-        if col!="design_available":
-            enriched[col]=src[col].to_numpy()
+    """Fit fold-local incremental OLS models; retain compact fits only."""
+    enriched = train_panel.copy()
+    for state in range(k - 1):
+        enriched[f"hmm__posterior_state_{state}"] = posterior[:, state]
+    source_design = build_eda_design_matrix(enriched, k)
+    for column in source_design.columns:
+        if column != "design_available":
+            enriched[column] = source_design[column].to_numpy()
+
+    records = {}
+    source_columns = [
+        column for column in enriched.columns if column.startswith("src__")
+    ]
+    feature_names = source_columns + [
+        f"hmm__posterior_state_{state}" for state in range(k - 1)
+    ]
+    fold_id = str(enriched["fold_id"].iloc[0])
+    first_oos_date = str(enriched["first_oos_date"].iloc[0])
+
     for iid in TARGET_IDS:
-        for horizon in (5,20):
-            selected=select_profile_training_observations(enriched,iid,horizon,str(enriched.first_oos_date.iloc[0]))
-            target_key=f"{iid}__H{horizon}"
-            names=[c for c in enriched.columns if c.startswith("src__")] + [f"hmm__posterior_state_{j}" for j in range(k-1)]
-            y=pd.to_numeric(selected[target_key],errors="coerce").to_numpy(dtype=float)
-            x=selected[names].to_numpy(dtype=float)
-            valid=np.isfinite(y)&np.isfinite(x).all(axis=1)
-            y,x=y[valid],x[valid]
-            baseline=float(np.mean(y)) if len(y) else np.nan
-            matrix=np.column_stack([np.ones(len(y)),x]) if len(y) else np.empty((0,len(names)+1))
-            status="FITTED" if len(y)>matrix.shape[1] and np.linalg.matrix_rank(matrix)==matrix.shape[1] else "RANK_OR_SAMPLE_FAILURE"
-            beta=np.linalg.lstsq(matrix,y,rcond=None)[0] if status=="FITTED" else None
-            records[(branch,str(enriched.fold_id.iloc[0]),k,iid,horizon)]={"baseline":baseline,"beta":beta,"status":status,"n":len(y),"feature_names":names}
+        for horizon in (5, 20):
+            selected = select_profile_training_observations(
+                enriched, iid, horizon, first_oos_date
+            )
+            target_key = f"{iid}__H{horizon}"
+            y_all = pd.to_numeric(selected[target_key], errors="coerce").to_numpy(dtype=float)
+            baseline = float(np.nanmean(y_all)) if np.isfinite(y_all).any() else np.nan
+            x_all = selected[feature_names].to_numpy(dtype=float)
+            valid = np.isfinite(y_all) & np.isfinite(x_all).all(axis=1)
+            y, x = y_all[valid], x_all[valid]
+            matrix = (
+                np.column_stack([np.ones(len(y)), x])
+                if len(y)
+                else np.empty((0, len(feature_names) + 1))
+            )
+            status = (
+                "FITTED"
+                if len(y) > matrix.shape[1]
+                and np.linalg.matrix_rank(matrix) == matrix.shape[1]
+                else "RANK_OR_SAMPLE_FAILURE"
+            )
+            beta = np.linalg.lstsq(matrix, y, rcond=None)[0] if status == "FITTED" else None
+            records[(branch, fold_id, k, iid, horizon)] = {
+                "baseline": baseline,
+                "beta": beta,
+                "status": status,
+                "n": int(len(y)),
+                "feature_names": feature_names,
+            }
     return records
 
 
-def run_hmm_walk_forward(inputs=None, *, output_dir=DEFAULT_OUTPUT, report_path=DEFAULT_REPORT, progress=True):
+def run_hmm_walk_forward(
+    inputs=None,
+    *,
+    output_dir=DEFAULT_OUTPUT,
+    report_path=DEFAULT_REPORT,
+    progress=True,
+):
+    """Run the registered matched HMM-A/HMM-B monthly expanding WF."""
     if inputs is None:
-        inputs=load_inputs(DEFAULT_DB,DEFAULT_DECISION_DB)
-    raw_a=build_raw_coordinate_panel(inputs)
-    raw_b=build_eda_state_descriptors(inputs)
-    targets=build_future_targets(inputs)
-    anchors=source_anchor_timestamps(inputs,inputs.decision_dates)
-    dates=raw_b.decision_date.astype(str)
-    if dates.tolist()!=targets.decision_date.astype(str).tolist():
-        raise ValueError("HMM inputs and targets must share exact canonical decision grid")
-    folds=monthly_expanding_folds(dates)
-    date_to_index={v:i for i,v in enumerate(dates)}
-    output_dir=Path(output_dir); output_dir.mkdir(parents=True,exist_ok=True)
-    oos_parts=[]; fit_rows=[]; transform_rows=[]; alignment_rows=[]; train_models={}\n    previous_models={}
-    total=len(folds)*len(BRANCHES)*len(STATE_COUNTS); done=0
-    for fold in folds:
-        train_idx,oos_idx=fold.train_indices,fold.test_indices
-        train_b=raw_b.iloc[train_idx].reset_index(drop=True)
-        oos_b=raw_b.iloc[oos_idx].reset_index(drop=True)
-        mem_transform=fit_membership_transform(train_b)
-        train_mem=transform_memberships(train_b,mem_transform)
-        oos_mem=transform_memberships(oos_b,mem_transform)
-        train_panel=_attach_fold_data(train_mem,targets,anchors,fold,train_idx,train_mem.decision_date,date_to_index)
-        oos_panel=_attach_fold_data(oos_mem,targets,anchors,fold,oos_idx,oos_mem.decision_date,date_to_index)
-        train_a_raw=raw_a.iloc[train_idx].reset_index(drop=True)
-        oos_a_raw=raw_a.iloc[oos_idx].reset_index(drop=True)
+        inputs = load_inputs(DEFAULT_DB, DEFAULT_DECISION_DB)
+
+    raw_a = build_raw_coordinate_panel(inputs)
+    raw_b = build_eda_state_descriptors(inputs)
+    targets = build_future_targets(inputs)
+    anchors = source_anchor_timestamps(inputs, inputs.decision_dates)
+    dates = raw_b["decision_date"].astype(str)
+    if dates.tolist() != targets["decision_date"].astype(str).tolist():
+        raise ValueError("HMM inputs and targets must share the exact canonical decision grid")
+    folds = monthly_expanding_folds(dates)
+    if not folds:
+        raise ValueError("At least two calendar months with prior training history are required")
+    date_to_index = {value: index for index, value in enumerate(dates)}
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    oos_parts = []
+    fit_rows = []
+    transform_rows = []
+    alignment_rows = []
+    train_models = {}
+    previous_models = {}
+
+    for fold_number, fold in enumerate(folds, start=1):
+        train_indices, oos_indices = fold.train_indices, fold.test_indices
+        train_b = raw_b.iloc[train_indices].reset_index(drop=True)
+        oos_b = raw_b.iloc[oos_indices].reset_index(drop=True)
+
+        membership_transform = fit_membership_transform(train_b)
+        train_memberships = transform_memberships(train_b, membership_transform)
+        oos_memberships = transform_memberships(oos_b, membership_transform)
+        train_panel = _attach_fold_data(
+            train_memberships, targets, anchors, fold, train_indices,
+            train_memberships["decision_date"], date_to_index,
+        )
+        oos_panel = _attach_fold_data(
+            oos_memberships, targets, anchors, fold, oos_indices,
+            oos_memberships["decision_date"], date_to_index,
+        )
+
+        train_a_raw = raw_a.iloc[train_indices].reset_index(drop=True)
+        oos_a_raw = raw_a.iloc[oos_indices].reset_index(drop=True)
+
         for branch in BRANCHES:
-            if branch=="HMM-A":
-                transform,train_x=fit_hmm_a(train_a_raw)
-                oos_x=transform_hmm_a_raw(oos_a_raw,transform)
-                columns=transform.output_columns
-                scaler_meta={"m0_medians":transform.m0_scaler.medians,"m0_iqrs":transform.m0_scaler.iqrs}
-                explained=transform.pca.explained_variance_ratio_.tolist()
+            if branch == "HMM-A":
+                transform, train_x = fit_hmm_a(train_a_raw)
+                oos_x = transform_hmm_a_raw(oos_a_raw, transform)
+                input_columns = transform.output_columns
+                transform_metadata = {
+                    "m0_medians": transform.m0_scaler.medians,
+                    "m0_iqrs": transform.m0_scaler.iqrs,
+                    "pca_components": transform.pca.components_.tolist(),
+                    "pca_mean": transform.pca.mean_.tolist(),
+                    "pca_explained_variance_ratio": transform.pca.explained_variance_ratio_.tolist(),
+                }
             else:
-                transform,train_x=fit_hmm_b(train_b)
-                oos_x=transform_hmm_b(oos_b,transform)
-                columns=transform.output_columns
-                scaler_meta={"medians":transform.medians.tolist(),"scales":transform.scales.tolist()}
-                explained=[]
+                transform, train_x = fit_hmm_b(train_b)
+                oos_x = transform_hmm_b(oos_b, transform)
+                input_columns = transform.output_columns
+                transform_metadata = {
+                    "medians": transform.medians.tolist(),
+                    "scales": transform.scales.tolist(),
+                }
+
             for k in STATE_COUNTS:
-                done+=1
-                train_valid=np.isfinite(train_x).all(axis=1)
-                oos_valid=np.isfinite(oos_x).all(axis=1)
-                train_positions=train_panel.decision_index.to_numpy(dtype=int)[train_valid]
-                oos_positions=oos_panel.decision_index.to_numpy(dtype=int)[oos_valid]
-                tx=train_x[train_valid]
-                ox=oos_x[oos_valid]
-                lengths=[len(run) for run in contiguous_runs(train_positions)]
-                model=fit_diagonal_hmm(tx,lengths,k) if len(tx) else None
-                if model is None:
-                    train_post=np.full((len(tx),k),np.nan)
-                    oos_post=np.full((len(ox),k),np.nan)
-                    resets=np.ones(len(ox),dtype=bool)
-                    reset_reasons=np.full(len(ox),"INVALID_FIT",dtype=object)
-                    fit_status="INVALID_NO_CONVERGED_START"
-                else:
-                    train_post=model.filter_sequences(tx,lengths)
-                    final_post=train_post[-1] if len(train_post) else None
-                    final_pos=int(train_positions[-1]) if len(train_positions) else None
-                    oos_post,resets,reset_reasons,_,_=filter_with_gaps(
-                        model,ox,oos_positions,initial_posterior=final_post,
-                        previous_position=final_pos,initial_distribution=model.startprob_)
-                    fit_status="FITTED"
-                    fit_rows.append({"fold_id":fold.fold_id,"branch":branch,"k":k,
-                                     "status":fit_status,"converged":model.converged_,
-                                     "iterations":model.n_iter_,"train_log_likelihood":model.log_likelihood_,
-                                     "n_train":len(tx),"n_train_sequences":len(lengths),
-                                     "startprob":model.startprob_.tolist(),
-                                     "transition_matrix":model.transmat_.tolist(),
-                                     "means":model.means_.tolist(),"covariances":model.covars_.tolist()})
-                # Keep the canonical OOS grid; unavailable input rows retain NaN posterior.
-                panel=oos_panel.copy()\n                eda_design=build_eda_design_matrix(panel,k)\n                for design_column in eda_design.columns:\n                    if design_column != "design_available":\n                        panel[design_column]=eda_design[design_column].to_numpy()
-                posterior_full=np.full((len(panel),k),np.nan)
-                reset_full=np.ones(len(panel),dtype=bool)
-                reason_full=np.full(len(panel),"INPUT_UNAVAILABLE",dtype=object)
-                posterior_full[np.flatnonzero(oos_valid)]=oos_post
-                reset_full[np.flatnonzero(oos_valid)]=resets
-                reason_full[np.flatnonzero(oos_valid)]=reset_reasons
-                for state in range(k):
-                    panel[f"hmm__posterior_state_{state}"]=posterior_full[:,state]
-                panel["hmm_fit_status"]=fit_status
-                panel["hmm_reset"]=reset_full
-                panel["hmm_reset_reason"]=reason_full
-                panel["hmm_branch"]=branch
-                panel["k"]=k
-                oos_parts.append(panel)
+                train_valid = np.isfinite(train_x).all(axis=1)
+                oos_valid = np.isfinite(oos_x).all(axis=1)
+                train_positions = train_panel["decision_index"].to_numpy(dtype=int)[train_valid]
+                oos_positions = oos_panel["decision_index"].to_numpy(dtype=int)[oos_valid]
+                train_observations = train_x[train_valid]
+                oos_observations = oos_x[oos_valid]
+                lengths = [len(run) for run in contiguous_runs(train_positions)]
+                model = (
+                    fit_diagonal_hmm(train_observations, lengths, k)
+                    if len(train_observations)
+                    else None
+                )
+
+                mapping = list(range(k))
+                cost_matrix = None
+                if model is not None and (branch, k) in previous_models:
+                    previous_model, previous_transform = previous_models[(branch, k)]
+                    projected_previous = (
+                        project_prior_hmm_a_centroids(
+                            previous_model, previous_transform, transform
+                        )
+                        if branch == "HMM-A"
+                        else project_prior_hmm_b_centroids(
+                            previous_model, previous_transform, transform
+                        )
+                    )
+                    mapping, cost_matrix = align_centroids(projected_previous, model.means_)
+                    model = reorder_model_states(model, mapping)
+
                 if model is not None:
-                    train_enriched=train_panel.copy()
-                    train_post_full=np.full((len(train_panel),k),np.nan)
-                    train_post_full[np.flatnonzero(train_valid)]=train_post
+                    previous_models[(branch, k)] = (
+                        copy.deepcopy(model),
+                        copy.deepcopy(transform),
+                    )
+                    fit_status = "FITTED"
+                    train_posterior = model.filter_sequences(train_observations, lengths)
+                    final_posterior = train_posterior[-1] if len(train_posterior) else None
+                    final_position = int(train_positions[-1]) if len(train_positions) else None
+                    oos_posterior, resets, reset_reasons, _, _ = filter_with_gaps(
+                        model,
+                        oos_observations,
+                        oos_positions,
+                        initial_posterior=final_posterior,
+                        previous_position=final_position,
+                        initial_distribution=model.startprob_,
+                    )
+                    train_mass = train_posterior.mean(axis=0).tolist()
+                    train_ess = [
+                        float(np.sum(train_posterior[:, state]) ** 2
+                              / np.sum(train_posterior[:, state] ** 2))
+                        for state in range(k)
+                    ]
+                    fit_rows.append(
+                        {
+                            "fold_id": fold.fold_id,
+                            "branch": branch,
+                            "k": k,
+                            "status": fit_status,
+                            "converged": model.converged_,
+                            "iterations": model.n_iter_,
+                            "train_log_likelihood": model.log_likelihood_,
+                            "n_train": len(train_observations),
+                            "n_train_sequences": len(lengths),
+                            "train_state_mass": train_mass,
+                            "train_state_ess": train_ess,
+                            "startprob": model.startprob_.tolist(),
+                            "transition_matrix": model.transmat_.tolist(),
+                            "means": model.means_.tolist(),
+                            "covariances": model.covars_.tolist(),
+                            "current_to_canonical": mapping,
+                        }
+                    )
+                    train_enriched = train_panel.copy()
+                    train_posterior_full = np.full((len(train_panel), k), np.nan)
+                    train_posterior_full[np.flatnonzero(train_valid)] = train_posterior
                     for state in range(k):
-                        train_enriched[f"hmm__posterior_state_{state}"]=train_post_full[:,state]
-                    train_models.update(_fit_target_models(train_enriched,k,branch,train_post_full))\n                    for state in range(k):\n                        w=train_post[:,state] if len(train_post) else np.array([])\n                        fit_rows[-1].setdefault("train_state_mass",[]).append(float(np.mean(w)) if len(w) else np.nan)\n                        fit_rows[-1].setdefault("train_state_ess",[]).append(float(np.sum(w)**2/np.sum(w*w)) if len(w) and np.sum(w*w)>0 else 0.0)
-                transform_rows.append({"fold_id":fold.fold_id,"branch":branch,"k":k,
-                                       "input_columns":columns,"transform_metadata":scaler_meta,
-                                       "pca_explained_variance_ratio":explained,
-                                       "fit_status":fit_status})
-            del transform,train_x,oos_x
+                        train_enriched[f"hmm__posterior_state_{state}"] = train_posterior_full[:, state]
+                    train_models.update(
+                        _fit_target_models(train_enriched, k, branch, train_posterior_full)
+                    )
+                else:
+                    fit_status = "INVALID_NO_CONVERGED_START"
+                    oos_posterior = np.full((len(oos_observations), k), np.nan)
+                    resets = np.ones(len(oos_observations), dtype=bool)
+                    reset_reasons = np.full(len(oos_observations), "INVALID_FIT", dtype=object)
+                    fit_rows.append(
+                        {
+                            "fold_id": fold.fold_id,
+                            "branch": branch,
+                            "k": k,
+                            "status": fit_status,
+                            "converged": False,
+                            "iterations": 0,
+                            "train_log_likelihood": np.nan,
+                            "n_train": len(train_observations),
+                            "n_train_sequences": len(lengths),
+                        }
+                    )
+
+                panel = oos_panel.copy()
+                source_design = build_eda_design_matrix(panel, k)
+                for column in source_design.columns:
+                    if column != "design_available":
+                        panel[column] = source_design[column].to_numpy()
+                posterior_full = np.full((len(panel), k), np.nan)
+                reset_full = np.ones(len(panel), dtype=bool)
+                reason_full = np.full(len(panel), "INPUT_UNAVAILABLE", dtype=object)
+                posterior_full[np.flatnonzero(oos_valid)] = oos_posterior
+                reset_full[np.flatnonzero(oos_valid)] = resets
+                reason_full[np.flatnonzero(oos_valid)] = reset_reasons
+                for state in range(k):
+                    panel[f"hmm__posterior_state_{state}"] = posterior_full[:, state]
+                panel["hmm_fit_status"] = fit_status
+                panel["hmm_reset"] = reset_full
+                panel["hmm_reset_reason"] = reason_full
+                panel["hmm_branch"] = branch
+                panel["k"] = k
+                oos_parts.append(panel)
+
+                alignment_rows.append(
+                    {
+                        "fold_id": fold.fold_id,
+                        "branch": branch,
+                        "k": k,
+                        "current_to_canonical": mapping,
+                        "cost_matrix": cost_matrix.tolist() if cost_matrix is not None else None,
+                        "alignment_status": (
+                            "ALIGNED" if cost_matrix is not None
+                            else "INITIAL_CANONICAL_FIT" if model is not None
+                            else "INVALID_FIT"
+                        ),
+                    }
+                )
+                transform_rows.append(
+                    {
+                        "fold_id": fold.fold_id,
+                        "branch": branch,
+                        "k": k,
+                        "input_columns": input_columns,
+                        "transform_metadata": transform_metadata,
+                        "fit_status": fit_status,
+                    }
+                )
+
+            del transform, train_x, oos_x
+
         if progress:
-            print(f"HMM folds {fold.fold_id}: completed")
-        del train_b,oos_b,train_panel,oos_panel,train_mem,oos_mem
-    oos=pd.concat(oos_parts,ignore_index=True)
-    inference_parts=[]
+            print(f"HMM fold {fold_number}/{len(folds)} ({fold.fold_id}) complete")
+        del train_b, oos_b, train_panel, oos_panel
+        del train_memberships, oos_memberships, train_a_raw, oos_a_raw
+
+    if not oos_parts:
+        raise RuntimeError("HMM walk-forward emitted no OOS panels")
+    oos = pd.concat(oos_parts, ignore_index=True)
+
+    inference_parts = []
     for branch in BRANCHES:
-        branch_frame=oos[oos.hmm_branch==branch]
-        for k in STATE_COUNTS:
-            frame=branch_frame[branch_frame.k==k].copy()
-            baselines={(fold_id,iid,h):v["baseline"] for (fold_id,kk,iid,h),v in train_models.items()
-                       if kk==k for fold_id in [fold_id]}
-            tests=build_hmm_confirmatory_tests(frame,baselines,branch)
-            inference_parts.append(tests)
-    inference=pd.concat(inference_parts,ignore_index=True)
-    output_dir.mkdir(parents=True,exist_ok=True)
-    paths={}
-    paths["oos"]=_write_frame(oos,output_dir/"oos_filtered_posteriors.parquet")
-    paths["fits"]=_write_frame(pd.DataFrame(fit_rows),output_dir/"fold_hmm_fits.parquet")
-    paths["transforms"]=_write_frame(pd.DataFrame(transform_rows),output_dir/"fold_transforms.parquet")\n    paths["alignment"]=_write_frame(pd.DataFrame(alignment_rows),output_dir/"state_alignment.parquet")
-    paths["inference"]=_write_frame(inference,output_dir/"target_cell_inference.csv")\n    paths["support"]=_write_frame(support_frame,output_dir/"source_state_support.csv")\n    paths["stability"]=_write_frame(stability_frame,output_dir/"target_cell_stability.csv")
-    metadata={"schema_version":"h6_hmm_run_v1","created_utc":datetime.now(timezone.utc).isoformat(),
-              "code_commit":_git_commit(),"decision_rows":len(raw_b),"fold_count":len(folds),
-              "branches":list(BRANCHES),"hypotheses":len(inference),
-              "seeds":[29,30,31,32,33],"max_iter":200,"tolerance":1e-4,
-              "covariance_floor":1e-6,"input_fingerprints":{"m0_coordinates":_fingerprint(raw_a),
-              "eda_descriptors":_fingerprint(raw_b),"targets":_fingerprint(targets)},
-              "status":"HMM_RAW_P_VALUES_ONLY_FINAL_140_FAMILY_INCOMPLETE"}
-    (output_dir/"run_metadata.json").write_text(json.dumps(metadata,indent=2,default=str),encoding="utf-8")
-    report_path=Path(report_path); report_path.parent.mkdir(parents=True,exist_ok=True)
-    report_path.write_text(build_hmm_report(output_dir),encoding="utf-8")
-    return {"oos":paths["oos"],"fits":paths["fits"],"transforms":paths["transforms"],
-            "inference":paths["inference"],"support":paths["support"],"stability":paths["stability"],"report":report_path,"inference_frame":inference,"stability_frame":stability_frame}
+        branch_frame = oos[oos["hmm_branch"] == branch]
+        baselines = {
+            (fold_id, k, iid, horizon): fit["baseline"]
+            for (model_name, fold_id, k, iid, horizon), fit in train_models.items()
+            if model_name == branch
+        }
+        inference_parts.append(build_hmm_confirmatory_tests(branch_frame, baselines, branch))
+    inference = pd.concat(inference_parts, ignore_index=True)
+    if len(inference) != 80 or inference["test_id"].duplicated().any():
+        raise RuntimeError("Matched HMM branches must emit exactly 80 unique hypotheses")
+
+    support_parts = []
+    stability_parts = []
+    for branch in BRANCHES:
+        support, stability = build_hmm_stability(oos, train_models, branch)
+        support_parts.append(support)
+        stability_parts.append(stability)
+    support_frame = pd.concat(support_parts, ignore_index=True)
+    stability_frame = pd.concat(stability_parts, ignore_index=True)
+
+    paths = {}
+    paths["oos"] = _write_frame(oos, output_dir / "oos_filtered_posteriors.parquet")
+    paths["fits"] = _write_frame(pd.DataFrame(fit_rows), output_dir / "fold_hmm_fits.parquet")
+    paths["transforms"] = _write_frame(pd.DataFrame(transform_rows), output_dir / "fold_transforms.parquet")
+    paths["alignment"] = _write_frame(pd.DataFrame(alignment_rows), output_dir / "state_alignment.parquet")
+    paths["inference"] = _write_frame(inference, output_dir / "target_cell_inference.csv")
+    paths["support"] = _write_frame(support_frame, output_dir / "source_state_support.csv")
+    paths["stability"] = _write_frame(stability_frame, output_dir / "target_cell_stability.csv")
+
+    metadata = {
+        "schema_version": "h6_hmm_run_v1",
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "code_commit": _git_commit(),
+        "decision_rows": int(len(raw_b)),
+        "fold_count": int(len(folds)),
+        "branches": list(BRANCHES),
+        "hypotheses": int(len(inference)),
+        "seeds": list(HMM_SEEDS),
+        "max_iter": HMM_MAX_ITER,
+        "tolerance": HMM_TOL,
+        "covariance_floor": HMM_COVARIANCE_FLOOR,
+        "input_fingerprints": {
+            "m0_coordinates": _fingerprint(raw_a),
+            "eda_descriptors": _fingerprint(raw_b),
+            "targets": _fingerprint(targets),
+        },
+        "status": "HMM_RAW_P_VALUES_ONLY_FINAL_140_FAMILY_INCOMPLETE",
+    }
+    (output_dir / "run_metadata.json").write_text(
+        json.dumps(metadata, indent=2, default=str), encoding="utf-8"
+    )
+    report_path = Path(report_path)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(build_hmm_report(output_dir), encoding="utf-8")
+
+    return {
+        "oos": paths["oos"],
+        "fits": paths["fits"],
+        "transforms": paths["transforms"],
+        "alignment": paths["alignment"],
+        "inference": paths["inference"],
+        "support": paths["support"],
+        "stability": paths["stability"],
+        "report": report_path,
+        "inference_frame": inference,
+        "stability_frame": stability_frame,
+    }
 
 
-def run_hmm_from_paths(processed_db=DEFAULT_DB,decision_db=DEFAULT_DECISION_DB,**kwargs):
-    return run_hmm_walk_forward(load_inputs(processed_db,decision_db),**kwargs)
+def run_hmm_from_paths(
+    processed_db=DEFAULT_DB,
+    decision_db=DEFAULT_DECISION_DB,
+    **kwargs,
+):
+    return run_hmm_walk_forward(
+        load_inputs(processed_db, decision_db),
+        **kwargs,
+    )
