@@ -3004,3 +3004,21 @@ Implementation changes committed:
 - The preflight must be rerun under the fixed-eight specification before OOS. If the support minimum remains feasible, proceed to the 443-fold M3 run with `--minimum-period-support 400 --minimum-factor-subspace-cosine 0.5`.
 
 The prospective confirmatory family remains EDA 40 + HMM-A 40 + HMM-B 40 + M3 20, with final Holm(140) on the original raw p-values only.
+
+
+## 26. M3 real-data outcome and phase closure (2026-12-23)
+
+Owner reviewed the completed M3 report at `reports/h6_m3_report.md`. The registered run completed 443 monthly folds over 13,484 canonical decision rows, emitted all 20/20 confirmatory tests, and used the owner-frozen eight-component PCA representation, 400-observation period-support minimum and 0.5 adjacent-fold principal-cosine threshold.
+
+Key diagnostics:
+- Zero of 20 instrument × horizon profiles passed the complete local stability gate. No individual instrument/horizon profile is retained as a stability survivor.
+- The observed minimum adjacent-fold principal cosine was 0.03634, below the frozen 0.5 threshold. The factor-stability gate therefore fails.
+- 8,860 fold/instrument/horizon fit records were emitted; 2,114 quantile fits were successful. The limited fit coverage is primarily associated with unavailable early-fold PCA transforms under the fixed-eight/effective-rank rule; it is not evidence that every quantile optimizer failed.
+- OOS out-of-domain share is approximately 82.9%–83.7% across target cells, leaving only about 16%–17% of observations inside the coordinate-wise training ranges. This is a material limitation on profile interpretation; no unregistered OOD cutoff is retroactively imposed.
+- Some raw joint-test p-values are below 0.05, but statistical association does not override the mandatory profile stability gate and does not create an instrument-level survivor.
+
+**Owner verdict: M3 is KILLED for its registered specification.** This is a branch-level and all-profile closure: 0/20 stability survivors, with no individual instrument/horizon exception. No post-outcome PCA, threshold, model or sample tuning is authorized.
+
+The 20 original raw M3 p-values remain part of the prospective 140-hypothesis family. The final family correction must be calculated once using the original full-precision raw p-values: EDA 40 + HMM-A 40 + HMM-B 40 + M3 20. Rounded values copied from Markdown reports are not an acceptable substitute for the machine-readable raw inference artifacts. The owner/analyst must supply or retrieve the original `target_cell_inference.csv` files from the local EDA, HMM and M3 run directories; these runtime artifacts are intentionally not committed to Git. Do not feed intermediate Holm-adjusted EDA values into the final Holm(140).
+
+**Next registered action:** perform the exact Holm(140) calculation from all 140 raw p-values, verify family membership and test statuses, then record the final multiplicity result and close the H6 shared-market-state research cycle. No further model branch or tuning is implied by this handoff.
