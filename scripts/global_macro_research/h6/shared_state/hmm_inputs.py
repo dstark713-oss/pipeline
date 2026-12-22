@@ -75,6 +75,13 @@ def fit_hmm_a(train_raw: pd.DataFrame, *, fixed_components: int | None = None):
                 f"Cannot fit fixed PCA dimension {n_components}; "
                 f"available train rank is at most {max_components}"
             )
+        centered = x[valid] - np.mean(x[valid], axis=0)
+        effective_rank = int(np.linalg.matrix_rank(centered))
+        if effective_rank < n_components:
+            raise ValueError(
+                f"Cannot fit fixed PCA dimension {n_components}; "
+                f"effective train coordinate rank is {effective_rank}"
+            )
     pca = PCA(n_components=n_components, svd_solver="full")
     pca.fit(x[valid])
     transform = FoldTransform(
