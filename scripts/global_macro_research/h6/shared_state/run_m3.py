@@ -21,6 +21,12 @@ def main():
         required=True,
         help="Owner-frozen minimum complete, purged training observations required in a historical period.",
     )
+    parser.add_argument(
+        "--minimum-factor-subspace-cosine",
+        type=float,
+        required=True,
+        help="Owner-frozen minimum adjacent-fold PCA subspace cosine in [0, 1].",
+    )
     args = parser.parse_args()
     result = run_m3_from_paths(
         args.processed_db,
@@ -28,6 +34,7 @@ def main():
         output_dir=args.output_dir,
         report_path=args.report,
         minimum_period_support_observations=args.minimum_period_support,
+        minimum_factor_subspace_cosine=args.minimum_factor_subspace_cosine,
     )
     print(f"M3 folds: {result['oos_frame'].fold_id.nunique()}")
     print(f"M3 confirmatory tests: {len(result['inference_frame'])}/20")
