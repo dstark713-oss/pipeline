@@ -8,7 +8,7 @@ import pandas as pd
 from scripts.global_macro_research.h6.shared_state.hmm_sequences import contiguous_runs, sequence_lengths, filter_with_gaps
 from scripts.global_macro_research.h6.shared_state.hmm_model import fit_diagonal_hmm, HMM_SEEDS
 from scripts.global_macro_research.h6.shared_state.hmm_alignment import align_centroids
-from scripts.global_macro_research.h6.shared_state.hmm_inputs import _fit_robust_matrix, FoldTransform, transform_hmm_b
+from scripts.global_macro_research.h6.shared_state.hmm_inputs import _fit_robust_matrix, fit_hmm_b, transform_hmm_b, HMM_B_COLUMNS
 
 
 class _ToyFilter:
@@ -66,6 +66,18 @@ class HMMCoreTests(unittest.TestCase):
         med2,scale2=_fit_robust_matrix(changed.iloc[:5],["a","b"])
         self.assertTrue(np.array_equal(med,med2))
         self.assertTrue(np.array_equal(scale,scale2))
+
+
+    def test_hmm_b_train_transform_is_frozen_for_extreme_oos_values(self):
+        rng=np.random.default_rng(7)
+        train=pd.DataFrame(rng.normal(size=(160,len(HMM_B_COLUMNS))),columns=HMM_B_COLUMNS)
+        transform,_=fit_hmm_b(train)
+        oos=train.iloc[:3].copy()
+        oos.iloc[0,:]=1e8
+        transformed=transform_hmm_b(oos,transform)
+        self.assertTrue(np.isfinite(transformed).all())
+        self.assertTrue(np.allclose(transform.medians,np.median(train.to_numpy(),axis=0)))
+        self.assertTrue(np.allclose(transform.scales,np.quantile(train.to_numpy(),.75,axis=0)-np.quantile(train.to_numpy(),.25,axis=0)))
 
     def test_hmm_emits_valid_filtered_probabilities(self):
         rng=np.random.default_rng(42)
