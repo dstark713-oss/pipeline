@@ -17,7 +17,7 @@ from .eda_states_design import build_eda_design_matrix
 from .eda_states_profiles import period_label
 from .h6_common import monthly_expanding_folds, build_future_targets, source_anchor_timestamps, select_profile_training_observations
 from .hmm_inputs import fit_hmm_a, fit_hmm_b, transform_hmm_a_raw, transform_hmm_b
-from .hmm_model import fit_diagonal_hmm
+from .hmm_model import fit_diagonal_hmm\nfrom .hmm_alignment import align_centroids, project_prior_hmm_a_centroids, project_prior_hmm_b_centroids, reorder_model_states
 from .hmm_sequences import contiguous_runs, filter_with_gaps
 from .hmm_inference import build_hmm_confirmatory_tests\nfrom .hmm_profiles import build_hmm_stability
 from .hmm_report import build_hmm_report
@@ -110,7 +110,7 @@ def run_hmm_walk_forward(inputs=None, *, output_dir=DEFAULT_OUTPUT, report_path=
     folds=monthly_expanding_folds(dates)
     date_to_index={v:i for i,v in enumerate(dates)}
     output_dir=Path(output_dir); output_dir.mkdir(parents=True,exist_ok=True)
-    oos_parts=[]; fit_rows=[]; transform_rows=[]; train_models={}
+    oos_parts=[]; fit_rows=[]; transform_rows=[]; alignment_rows=[]; train_models={}\n    previous_models={}
     total=len(folds)*len(BRANCHES)*len(STATE_COUNTS); done=0
     for fold in folds:
         train_idx,oos_idx=fold.train_indices,fold.test_indices
@@ -213,7 +213,7 @@ def run_hmm_walk_forward(inputs=None, *, output_dir=DEFAULT_OUTPUT, report_path=
     paths={}
     paths["oos"]=_write_frame(oos,output_dir/"oos_filtered_posteriors.parquet")
     paths["fits"]=_write_frame(pd.DataFrame(fit_rows),output_dir/"fold_hmm_fits.parquet")
-    paths["transforms"]=_write_frame(pd.DataFrame(transform_rows),output_dir/"fold_transforms.parquet")
+    paths["transforms"]=_write_frame(pd.DataFrame(transform_rows),output_dir/"fold_transforms.parquet")\n    paths["alignment"]=_write_frame(pd.DataFrame(alignment_rows),output_dir/"state_alignment.parquet")
     paths["inference"]=_write_frame(inference,output_dir/"target_cell_inference.csv")\n    paths["support"]=_write_frame(support_frame,output_dir/"source_state_support.csv")\n    paths["stability"]=_write_frame(stability_frame,output_dir/"target_cell_stability.csv")
     metadata={"schema_version":"h6_hmm_run_v1","created_utc":datetime.now(timezone.utc).isoformat(),
               "code_commit":_git_commit(),"decision_rows":len(raw_b),"fold_count":len(folds),
