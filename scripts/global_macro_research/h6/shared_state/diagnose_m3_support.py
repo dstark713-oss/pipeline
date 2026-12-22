@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
+from .coordinates import build_raw_coordinate_panel, fit_robust_scaler, transform_block_coordinates\nfrom .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
 from .h6_common import build_future_targets, monthly_expanding_folds, select_profile_training_observations, source_anchor_timestamps
 
 HORIZONS = (5, 20)
@@ -28,8 +28,15 @@ def _period_label(value):
 def build_m3_support_diagnostics(inputs):
     dates = inputs.decision_dates
     targets = build_future_targets(inputs)
+    raw = build_raw_coordinate_panel(inputs)
     anchors = source_anchor_timestamps(inputs, dates)
     folds = monthly_expanding_folds(dates)
+    fold_complete_inputs = {}
+    for fold in folds:
+        train_raw = raw.iloc[fold.train_indices]
+        scaler = fit_robust_scaler(train_raw)
+        transformed = transform_block_coordinates(train_raw, scaler)
+        fold_complete_inputs[fold.fold_id] = transformed["complete_model_input"].to_numpy(dtype=bool)
     rows = []
     for iid in TARGET_IDS:
         for horizon in HORIZONS:
@@ -42,9 +49,11 @@ def build_m3_support_diagnostics(inputs):
             })
             for fold in folds:
                 train = frame.iloc[fold.train_indices].copy()
+                train["complete_model_input"] = fold_complete_inputs[fold.fold_id]
                 selected = select_profile_training_observations(
                     train, iid, horizon, fold.test_start
                 )
+                selected = selected[selected["complete_model_input"]].copy()
                 labels = selected.decision_date.map(_period_label)
                 counts = labels.value_counts().to_dict()
                 for period in PERIODS:
