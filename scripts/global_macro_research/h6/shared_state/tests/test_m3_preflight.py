@@ -54,6 +54,25 @@ class M3PreflightTests(unittest.TestCase):
         self.assertIsNone(result["alignment"])
         self.assertTrue(np.array_equal(result["aligned_components"], np.eye(2)))
 
+    def test_pca_dimension_change_is_reported_without_alignment(self):
+        class FakePCA:
+            components_ = np.eye(3)
+
+        class FakeTransform:
+            pca = FakePCA()
+
+        scores = np.asarray([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]])
+        with patch(
+            "scripts.global_macro_research.h6.shared_state.diagnose_m3_support.fit_hmm_a",
+            return_value=(FakeTransform(), scores),
+        ):
+            result = _fit_status(pd.DataFrame(index=range(2)), np.eye(2))
+
+        self.assertEqual(result["status"], "FACTOR_DIMENSION_CHANGE")
+        self.assertEqual(result["reason"], "previous=2 components; current=3 components")
+        self.assertIsNone(result["alignment"])
+        self.assertEqual(result["aligned_components"].shape, (3, 3))
+
 
 if __name__ == "__main__":
     unittest.main()
