@@ -2924,7 +2924,7 @@ Implemented in `hmm_walk_forward.py`:
 - One atomic checkpoint is written after each fully completed monthly fold.
 - Each checkpoint preserves that fold's OOS panels, fit diagnostics, transform metadata, alignment records, compact train target-model records and the previous model/transform state needed for the next fold.
 - Resume restores completed folds in order and starts computation at the first missing fold.
-- A manifest binds checkpoints to input fingerprints, fold boundaries, model configuration, library versions and code revision. Incompatibility is a hard error; runs are never silently mixed.
+- A manifest binds checkpoints to input fingerprints, fold boundaries, model configuration, library versions and production-source fingerprint. Incompatibility is a hard error; runs are never silently mixed.
 - Checkpoint writes use a temporary file, flush/fsync and atomic replacement.
 - Checkpoints remain local under the HMM output directory and are not committed.
 
