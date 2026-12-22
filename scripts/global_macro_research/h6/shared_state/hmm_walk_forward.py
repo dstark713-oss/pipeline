@@ -51,7 +51,7 @@ def _write_frame(frame, path):
         return path
 
 
-def _attach_fold_data(memberships, raw, target_frame, anchors, fold, dates, date_to_index):
+def _attach_fold_data(memberships, target_frame, anchors, fold, indices, dates, date_to_index):
     frame=memberships.drop(columns=[f"{iid}__source_anchor" for iid in TARGET_IDS],errors="ignore").copy()
     extras={c:target_frame.iloc[fold.train_indices if len(frame)==len(fold.train_indices) else fold.test_indices][c].to_numpy()
             for c in target_frame.columns if c!="decision_date"}
@@ -119,8 +119,8 @@ def run_hmm_walk_forward(inputs=None, *, output_dir=DEFAULT_OUTPUT, report_path=
         mem_transform=fit_membership_transform(train_b)
         train_mem=transform_memberships(train_b,mem_transform)
         oos_mem=transform_memberships(oos_b,mem_transform)
-        train_panel=_attach_fold_data(train_mem,raw_b,targets,anchors,fold,train_mem.decision_date,date_to_index)
-        oos_panel=_attach_fold_data(oos_mem,raw_b,targets,anchors,fold,oos_mem.decision_date,date_to_index)
+        train_panel=_attach_fold_data(train_mem,targets,anchors,fold,train_idx,train_mem.decision_date,date_to_index)
+        oos_panel=_attach_fold_data(oos_mem,targets,anchors,fold,oos_idx,oos_mem.decision_date,date_to_index)
         train_a_raw=raw_a.iloc[train_idx].reset_index(drop=True)
         oos_a_raw=raw_a.iloc[oos_idx].reset_index(drop=True)
         for branch in BRANCHES:
@@ -168,7 +168,7 @@ def run_hmm_walk_forward(inputs=None, *, output_dir=DEFAULT_OUTPUT, report_path=
                                      "transition_matrix":model.transmat_.tolist(),
                                      "means":model.means_.tolist(),"covariances":model.covars_.tolist()})
                 # Keep the canonical OOS grid; unavailable input rows retain NaN posterior.
-                panel=oos_panel.copy()
+                panel=oos_panel.copy()\n                eda_design=build_eda_design_matrix(panel,k)\n                for design_column in eda_design.columns:\n                    if design_column != "design_available":\n                        panel[design_column]=eda_design[design_column].to_numpy()
                 posterior_full=np.full((len(panel),k),np.nan)
                 reset_full=np.ones(len(panel),dtype=bool)
                 reason_full=np.full(len(panel),"INPUT_UNAVAILABLE",dtype=object)
