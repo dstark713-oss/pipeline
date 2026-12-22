@@ -165,6 +165,8 @@ def build_hmm_report(input_dir) -> str:
         "- Each HMM state must reach Kish ESS>=60 in at least 3 of 4 registered periods for a target cell to pass support.",
         f"- Invalid fold/K fits: {len(invalid_fits)}.",
         "- Train-state posterior mass and Kish ESS are stored in fold_hmm_fits.",
+        f"- Train-state support failures (mass < {metadata.get('minimum_train_state_mass')} or ESS < {metadata.get('minimum_train_state_ess')}): {int((~fits.get('train_state_support_pass', pd.Series(dtype=bool)).map(_as_bool)).sum())}.",
+        "- Train-state support is reported as a fold/K diagnostic; no state is deleted and no model is refit to a reduced K.",
         "- Full Hungarian cost matrices and current-to-canonical assignments are stored in state_alignment.",
         "",
         "## Interpretation constraints",
