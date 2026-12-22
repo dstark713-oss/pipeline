@@ -14,7 +14,6 @@ import numpy as np
 import pandas as pd
 import scipy
 import sklearn
-from sklearn.linear_model import QuantileRegressor
 
 from .coordinates import build_raw_coordinate_panel
 from .data import DEFAULT_DB, DEFAULT_DECISION_DB, ROOT, TARGET_IDS, load_inputs
@@ -25,7 +24,8 @@ from .h6_common import (
     source_anchor_timestamps,
 )
 from .hmm_inputs import fit_hmm_a, transform_hmm_a_raw
-from .m3_inference import FACTOR_PREFIX, build_m3_confirmatory_tests, factor_columns
+from .m3_inference import FACTOR_PREFIX, build_m3_confirmatory_tests
+from .m3_quantile import fit_ridge_quantile
 
 HORIZONS = (5, 20)
 QUANTILES = (0.25, 0.50, 0.75)
@@ -153,13 +153,18 @@ def _fit_quantile_profiles(train_frame, factor_names, first_oos_date):
                 fit["train_max"] = np.max(x, axis=0)
                 try:
                     for quantile in QUANTILES:
-                        model = QuantileRegressor(
-                            quantile=quantile, alpha=RIDGE_ALPHA, solver="highs"
+                        model = fit_ridge_quantile(
+                            x, y, quantile=quantile, alpha=RIDGE_ALPHA
                         )
-                        model.fit(x, y)
+                        if not model.converged:
+                            raise RuntimeError(
+                                f"ADMM did not converge for q={quantile} after {model.n_iter} iterations"
+                            )
                         fit["models"][quantile] = {
-                            "intercept": float(model.intercept_),
-                            "coef": np.asarray(model.coef_, dtype=float),
+                            "intercept": model.intercept,
+                            "coef": np.asarray(model.coef, dtype=float),
+                            "iterations": model.n_iter,
+                            "objective": model.objective,
                         }
                     fit["status"] = "FITTED"
                 except (ValueError, FloatingPointError, RuntimeError) as error:
@@ -216,7 +221,12 @@ def _predict_profiles(oos_frame, fits, factor_names):
                 "horizon": horizon,
                 "actual": actual[index],
                 "baseline_mean": fit["baseline"],
-                "status": status if np.isfinite(x_all[index]).all() else "INCOMPLETE_STATE_VECTOR",
+                "status": (
+                    "INCOMPLETE_STATE_VECTOR" if not np.isfinite(x_all[index]).all()
+                    else "MODEL_FIT_FAILED" if fit["status"] != "FITTED"
+                    else "OUT_OF_DOMAIN" if out_domain[index]
+                    else "OK"
+                ),
                 "out_of_domain": bool(out_domain[index]),
                 "domain_distance": (
                     float(np.max(np.maximum(
@@ -266,7 +276,7 @@ def _build_stability(profiles):
                 and recent_base_mse > 0 else np.nan
             )
             degradation_pass = bool(np.isfinite(degradation) and degradation <= MAX_2024_RELATIVE_MSE_DEGRADATION)
-            coverage = float(valid.actual.notna().mean()) if len(part) else 0.0
+            coverage = float(len(valid) / len(part)) if len(part) else 0.0
             ood_share = float(part.out_of_domain.fillna(True).mean()) if len(part) else 1.0
             coverage_pass = bool(len(valid) > 0 and coverage > 0.0)
             rows.append({
@@ -470,6 +480,13 @@ def run_m3_walk_forward(
     baselines = {}
     for row in fit_rows:
         baselines[(str(row["fold_id"]), row["instrument_id"], int(row["horizon"]))] = row["baseline_mean"]
+    component_counts = fit_frame.groupby("fold_id").component_count.first()
+    if component_counts.nunique() != 1:
+        raise RuntimeError(
+            "M3 fold-specific PCA selected different factor dimensions. "
+            "Refusing to pad, truncate, or pool incomparable factor coordinates; "
+            "the registered inference design requires an owner-reviewed resolution."
+        )
     inference = build_m3_confirmatory_tests(oos, baselines)
     stability = _build_stability(profiles)
     paths = {
@@ -479,7 +496,6 @@ def run_m3_walk_forward(
         "inference": _write_frame(inference, output_dir / "target_cell_inference.csv"),
         "stability": _write_frame(stability, output_dir / "target_cell_stability.csv"),
     }
-    component_counts = fit_frame.groupby("fold_id").component_count.first()
     metadata = {
         "schema_version": "h6_m3_run_v1",
         "created_utc": datetime.now(timezone.utc).isoformat(),
