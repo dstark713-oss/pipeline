@@ -37,6 +37,8 @@ class HMMInferenceTests(unittest.TestCase):
         self.assertEqual(result.test_id.nunique(),40)
         self.assertTrue((result[result.k==2].degrees_of_freedom==1).all())
         self.assertTrue((result[result.k==3].degrees_of_freedom==2).all())
+        self.assertTrue((result[result.horizon==5].hac_lag==4).all())
+        self.assertTrue((result[result.horizon==20].hac_lag==19).all())
         tested=result[result.status=="TESTED"]
         self.assertEqual(len(tested),40)
         for row in tested.to_dict("records"):
