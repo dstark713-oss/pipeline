@@ -56,8 +56,8 @@ def fit_hmm_a(train_raw: pd.DataFrame):
     x = scaled[columns].to_numpy(dtype=float)
     valid = scaled["complete_model_input"].to_numpy(dtype=bool) & np.isfinite(x).all(axis=1)
     n_valid = int(valid.sum())
-    if n_valid < 10:
-        raise ValueError("Insufficient complete M0 coordinate rows for HMM-A")
+    if n_valid < 2:
+        raise ValueError("Insufficient complete M0 coordinate rows for PCA")
     max_components = min(8, x.shape[1], n_valid)
     probe = PCA(n_components=max_components, svd_solver="full")
     probe.fit(x[valid])
@@ -94,8 +94,8 @@ def transform_hmm_a_raw(raw_frame: pd.DataFrame, transform: FoldTransform):
 def fit_hmm_b(train_raw: pd.DataFrame):
     x = train_raw[list(HMM_B_COLUMNS)].to_numpy(dtype=float)
     valid = np.isfinite(x).all(axis=1)
-    if int(valid.sum()) < 10:
-        raise ValueError("Insufficient complete descriptor rows for HMM-B")
+    if int(valid.sum()) < 2:
+        raise ValueError("Insufficient complete descriptor rows for HMM-B scaling")
     medians, scales = _fit_robust_matrix(train_raw.loc[valid], list(HMM_B_COLUMNS))
     transform = FoldTransform(
         branch="HMM-B",
