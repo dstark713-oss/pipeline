@@ -2972,3 +2972,10 @@ M3 has mandatory atomic monthly-fold checkpoint/resume. The manifest binds the c
 ### M3 factor-coordinate continuity correction
 
 Before owner-run validation, the implementation was tightened to address PCA sign/rotation drift across expanding folds. Each fold's train-fitted PCA basis is orthogonally Procrustes-aligned to the preceding fold's basis in the common M0 feature-coordinate space. The rotation is applied to both train and OOS factor scores before fold-local standardization. Alignment uses train-fitted loadings only, adds no model-selection axis or confirmatory hypothesis, and records mean loading cosine/minimum principal cosine as descriptive diagnostics. The aligned basis is included in each atomic checkpoint and restored during resume. A change in selected PCA factor dimension is a hard error; no padding/truncation or pooled inference over incompatible coordinates is permitted. Synthetic alignment tests were added. No tests have been executed by the implementation author.
+
+
+### M3 period-support threshold preflight
+
+The existing H6 spec requires period support minima to be fixed before OOS after a non-OOS availability check. No M3 continuous-profile support minimum had been approved. The implementation therefore does not invent a value or silently borrow the EDA soft-state ESS threshold.
+
+Added `diagnose_m3_support.py`, which reports per-fold/per-period counts of unique target-end-purged observations after train-only M0 complete-input eligibility. It does not fit PCA/quantile models, inspect OOS performance or emit hypothesis tests. The M3 runner now requires an explicit positive `--minimum-period-support` argument, records it in the checkpoint manifest/run metadata, and applies the support gate to the latest fully matured training profile. A minimum is required in at least three of the four registered periods. The owner must review the diagnostic and approve the value before M3 real-data execution.
