@@ -229,7 +229,11 @@ def _predict_profiles(oos_frame, fits, factor_names):
     valid_x = np.isfinite(x_all).all(axis=1)
     for (iid, horizon), fit in fits.items():
         target = f"{iid}__H{horizon}"
-        actual = pd.to_numeric(oos_frame[target], errors="coerce").to_numpy(dtype=float)
+        if target in oos_frame.columns:
+            actual = pd.to_numeric(oos_frame[target], errors="coerce").to_numpy(dtype=float)
+        else:
+            # Prediction/domain diagnostics do not require a realized target.
+            actual = np.full(len(oos_frame), np.nan, dtype=float)
         part = oos_frame[
             ["fold_id", "decision_date", "decision_index", "period"]
         ].copy()
