@@ -23,7 +23,7 @@ The Research Agent is an independent research architect for the Global Macro inv
 
 ## 2. Current stage and next action
 
-<badge>ACTIVE</badge> **C9 — Factor / Residual Decomposition: design review only.**
+**Current active stage: C9 — Factor / Residual Decomposition, design review only.**
 
 H6 Shared Market State is closed. The next direction in the approved Stage 3 priority roadmap is C9. C9 is conceptually retained but has no frozen technical specification. No C9 implementation, model search, OOS run or Selector integration is authorized.
 
