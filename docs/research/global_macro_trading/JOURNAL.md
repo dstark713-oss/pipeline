@@ -2877,3 +2877,27 @@ A new architecture proposal is submitted at designs/h6_hmm_code_architecture.md.
 The proposal defines the module boundaries, fold-local memory strategy, synthetic test contract and exact 80 HMM hypothesis accounting. It deliberately does not inherit the superseded five-seed/covariance-floor proposal as an approved configuration. Initialization count, deterministic seed policy, convergence settings and covariance regularization remain explicit design decisions to freeze before implementation.
 
 **Status:** architecture proposed; owner approval pending. No HMM code, synthetic run, real-data fit, WF or OOS execution is authorized by this submission.
+
+
+## 2026-12-22 — HMM-A/HMM-B implementation batch committed
+
+Owner approved the HMM architecture, retained exactly five initialization seeds (29–33), and authorized implementation. The HMM code and synthetic tests are committed under `scripts/global_macro_research/h6/shared_state/`.
+
+Implemented:
+- HMM-A uses the existing M0 raw-coordinate builder, fold-local median/IQR scaling and train-only PCA (minimum components for 90% explained variance, maximum eight).
+- HMM-B uses the frozen twenty continuous EDA descriptors with fold-local train-only median/IQR scaling.
+- A diagonal Gaussian HMM EM implementation uses five starts (29–33), KMeans train initialization, max 200 iterations, tolerance 1e-4 and covariance floor 1e-6. Only converged finite starts compete by training log-likelihood; all-start failure marks fold/K invalid.
+- Canonical gaps split train sequences and reset the OOS filtered recursion; no smoothing.
+- Monthly state alignment uses Hungarian assignment within branch/K, with prior centroids reconstructed into the current fold's coordinate system.
+- Incremental OOS inference conditions on every matching EDA-States membership coordinate and tests only the K−1 HMM posterior coordinates with HAC lag H−1.
+- HMM posterior support/stability gates, fold fit diagnostics, machine-readable artifacts and automatic full Markdown reporting are wired into the runner.
+- Four synthetic test modules cover transforms, sequence gaps and boundary resets, filtering, one-row sequences, model fitting, alignment, incremental restriction, support thresholds and report generation.
+
+Model settings are frozen in code: seeds [29, 30, 31, 32, 33], max_iter 200, tolerance 1e-4, covariance floor 1e-6, train-state mass minimum 5% and train-state Kish ESS minimum 60.
+
+Directory layout:
+- code/tests: `scripts/global_macro_research/h6/shared_state/`;
+- run artifacts: `data/gm_dataset/h6_shared_state/hmm/`;
+- generated report: `docs/research/global_macro_trading/reports/h6_hmm_report.md`.
+
+**Validation gate:** implementation and test code are committed, but the Research Agent did not execute the synthetic suite. Owner-run synthetic PASS/FAIL is pending. No real-data HMM fit, WF or OOS execution has been performed or authorized. A separate explicit authorization is required after synthetic PASS. Final Holm(140) remains blocked pending all 140 raw p-values.
