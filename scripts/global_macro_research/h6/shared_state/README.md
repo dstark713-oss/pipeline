@@ -372,15 +372,15 @@ Before M3, the period-support minimum must be frozen from a non-model diagnostic
 python -m scripts.global_macro_research.h6.shared_state.diagnose_m3_support
 ~~~
 
-Review `data/gm_dataset/h6_shared_state/m3_support_diagnostics/period_support_summary.csv` and choose the minimum complete training observations required in a historical period before opening the M3 OOS results.
+Review `period_support_summary.csv` and choose the minimum complete training observations required in a historical period. Review `factor_alignment.csv` and choose the minimum adjacent-fold principal cosine required for factor stability. Both thresholds must be frozen before opening M3 OOS results.
 
 Run M3 only after the owner has reviewed the synthetic suite, approved the support minimum and explicitly authorized real-data execution:
 
 ~~~powershell
-python -m scripts.global_macro_research.h6.shared_state.run_m3 --minimum-period-support N
+python -m scripts.global_macro_research.h6.shared_state.run_m3 --minimum-period-support N --minimum-factor-subspace-cosine C
 ~~~
 
-Replace `N` with the owner-approved positive integer. The threshold is recorded in the checkpoint manifest and run metadata; changing it requires a new output directory.
+Replace `N` with the owner-approved positive integer and `C` with the owner-approved value in [0, 1]. Both thresholds are recorded in the checkpoint manifest and run metadata; changing either requires a new output directory.
 
 Optional paths:
 
