@@ -43,8 +43,12 @@ def _fit_robust_matrix(frame: pd.DataFrame, columns: list[str]):
     return medians, scales
 
 
-def fit_hmm_a(train_raw: pd.DataFrame):
-    """Reuse the approved M0 coordinate builder and fit PCA on train rows only."""
+def fit_hmm_a(train_raw: pd.DataFrame, *, fixed_components: int | None = None):
+    """Reuse the approved M0 coordinate builder and fit PCA on train rows only.
+
+    ``fixed_components`` is an M3-only pre-OOS design option. The default
+    preserves the original HMM-A 90%-variance selection rule.
+    """
     scaler = fit_robust_scaler(train_raw)
     scaled = transform_block_coordinates(train_raw, scaler)
     block_and_pair_columns = [
@@ -59,10 +63,18 @@ def fit_hmm_a(train_raw: pd.DataFrame):
     if n_valid < 2:
         raise ValueError("Insufficient complete M0 coordinate rows for PCA")
     max_components = min(8, x.shape[1], n_valid)
-    probe = PCA(n_components=max_components, svd_solver="full")
-    probe.fit(x[valid])
-    cumulative = np.cumsum(probe.explained_variance_ratio_)
-    n_components = min(int(np.searchsorted(cumulative, 0.90) + 1), 8, max_components)
+    if fixed_components is None:
+        probe = PCA(n_components=max_components, svd_solver="full")
+        probe.fit(x[valid])
+        cumulative = np.cumsum(probe.explained_variance_ratio_)
+        n_components = min(int(np.searchsorted(cumulative, 0.90) + 1), 8, max_components)
+    else:
+        n_components = int(fixed_components)
+        if n_components < 1 or n_components > max_components:
+            raise ValueError(
+                f"Cannot fit fixed PCA dimension {n_components}; "
+                f"available train rank is at most {max_components}"
+            )
     pca = PCA(n_components=n_components, svd_solver="full")
     pca.fit(x[valid])
     transform = FoldTransform(
