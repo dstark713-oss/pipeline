@@ -69,6 +69,10 @@ class M3InferenceTests(unittest.TestCase):
                     "status": "FITTED",
                     "baseline": 0.0,
                     "n_train": 100,
+                    "train_period_support": {
+                        "pre_2020": 100, "2020_2021": 100,
+                        "2022_2023": 100, "2024_onward": 100,
+                    },
                     "models": {
                         q: {"intercept": 0.0, "coef": np.array([1.0, 0.5])}
                         for q in (0.25, 0.50, 0.75)
