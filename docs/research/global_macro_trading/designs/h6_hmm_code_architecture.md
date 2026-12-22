@@ -241,7 +241,7 @@ No real-data fit, monthly WF or OOS execution has been performed by the Research
 Implementation contract:
 - One checkpoint per completed outer monthly fold, containing that fold's OOS panels, fold/K fit diagnostics, transform metadata, state-alignment records, compact fold-local target-model records, and the previous-model state required to align the next fold.
 - Checkpoint writes are atomic: write a temporary file, flush/fsync, then replace the final checkpoint path. An incomplete temporary file is never treated as a completed fold.
-- A run manifest binds checkpoints to the exact input fingerprints, ordered fold boundaries, frozen HMM configuration, library versions and code revision.
+- A run manifest binds checkpoints to the exact input fingerprints, ordered fold boundaries, frozen HMM configuration, library versions and production-source fingerprint.
 - Resume validates the manifest before loading any checkpoint. A mismatch or corrupt checkpoint is a hard error; never silently mix runs, delete checkpoints or recompute under changed inputs/settings.
 - Checkpoint payloads are restored in fold order. Final inference, support/stability aggregation and report generation are rebuilt from restored plus newly completed fold outputs.
 - Checkpoints remain local runtime artifacts under `data/gm_dataset/h6_shared_state/hmm/checkpoints/`; they are not committed to Git.
