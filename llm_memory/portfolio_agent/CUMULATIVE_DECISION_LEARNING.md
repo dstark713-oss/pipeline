@@ -555,3 +555,14 @@ Futures Psycho's corrected H-FP-001 result has limited statistically significant
 Data provenance correction: the RS/Ridge signal snapshot and H-FP-001 result are present in Git with 21 December data/generation timestamps. The separate working Global Macro refresh entrypoint is committed, but the state record says its end-to-end refresh and full test suite have not been run; generated working refresh artifacts are not in Git. Do not label that separate pipeline runtime-verified.
 
 **Decision:** HOLD. Keep SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot 0%, derivatives 0%. No BUY/ADD/REDUCE/SELL and no futures approval. The portfolio's defensive stance is retained because the local regime worsened and no candidate cleared the full investment/valuation/risk gate.
+
+
+## Performance learning — 2026-12-22 owner-reported returns
+
+The owner later supplied the missing daily returns: portfolio +0.14%, SBMM +0.03%, SBMX +1.74%. Daily Reward is -1.60 pp against the SBMX hurdle; portfolio beat SBMM by +0.11 pp and lagged SBMX by 1.60 pp. The fixed 50/50 daily attribution mix returned +0.885%, leaving the portfolio 0.745 pp behind it.
+
+Do not sum daily Reward gaps. For the consecutive 21-22 December observations, compound each series: portfolio +0.089930%, SBMM +0.070012%, SBMX -0.152364%. The two-day cumulative hurdle is SBMM at +0.070012%, so two-day cumulative Reward is +0.019918 pp. This narrow two-day result is positive but marginal and must not be presented as a full-period record.
+
+A sharp one-day SBMX rebound exposes the opportunity cost of the 92% reserve allocation, but does not by itself establish that increasing equity risk has positive marginal utility. The portfolio remains HOLD under the 22.12 review: the local regime is negative, recent 63/126-date absolute selector lifts remain negative, energy candidates overlap on the same export/fiscal/sanctions factor, and no new candidate cleared valuation and whole-portfolio risk compilation. Do not chase the index after a single rebound session.
+
+**Disposition unchanged:** SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot 0%, derivatives 0%; no BUY/ADD/REDUCE/SELL.
