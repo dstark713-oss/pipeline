@@ -17,8 +17,8 @@ class _ToyFilter:
     n_states=2
     startprob_=np.array([0.6,0.4])
     transmat_=np.array([[0.9,0.1],[0.2,0.8]])
-    def filter_one(self,x,previous):
-        prior=np.asarray(previous)@self.transmat_
+    def filter_one(self,x,previous,*,transition=True):
+        prior=np.asarray(previous)@self.transmat_ if transition else np.asarray(previous)
         likelihood=np.array([np.exp(-0.5*(x[0]+1)**2),np.exp(-0.5*(x[0]-1)**2)])
         posterior=prior*likelihood
         return posterior/posterior.sum()
@@ -44,7 +44,7 @@ class HMMCoreTests(unittest.TestCase):
         self.assertTrue(np.allclose(post.sum(axis=1),1.0))
         self.assertEqual(resets.tolist(),[True,False,True])
         self.assertEqual(reasons.tolist(),["INITIAL","CONTINUATION","GAP_RESET"])
-        restarted=model.filter_one(x[2],model.startprob_)
+        restarted=model.filter_one(x[2],model.startprob_,transition=False)
         self.assertTrue(np.allclose(post[2],restarted))
 
     def test_filtered_output_at_t_does_not_depend_on_future_observations(self):
