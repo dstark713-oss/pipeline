@@ -93,6 +93,33 @@ def _validate_checkpoint_prefix(checkpoint_dir, fold_count):
             )
 
 
+
+def _align_factor_basis(previous_components, current_components):
+    """Orthogonally align adjacent fold PCA bases in the common M0 feature space."""
+    current = np.asarray(current_components, dtype=float)
+    if current.ndim != 2 or not np.isfinite(current).all():
+        raise ValueError("Current M3 PCA components must be a finite matrix")
+    if previous_components is None:
+        return np.eye(current.shape[0]), current.copy(), {
+            "mean_loading_cosine": 1.0,
+            "minimum_principal_cosine": 1.0,
+        }
+    previous = np.asarray(previous_components, dtype=float)
+    if previous.shape != current.shape or not np.isfinite(previous).all():
+        raise ValueError(
+            "Adjacent M3 folds selected incompatible PCA factor dimensions; "
+            "refusing to pad, truncate or pool incomparable factor coordinates."
+        )
+    cross = previous @ current.T
+    left, singular_values, right = np.linalg.svd(cross, full_matrices=False)
+    rotation = left @ right
+    aligned = rotation @ current
+    cosines = np.clip(singular_values, 0.0, 1.0)
+    return rotation, aligned, {
+        "mean_loading_cosine": float(np.mean(np.sum(previous * aligned, axis=1))),
+        "minimum_principal_cosine": float(np.min(cosines)),
+    }
+
 def _period_label(value):
     date = pd.Timestamp(value)
     if date < pd.Timestamp("2020-01-01"):
@@ -369,7 +396,7 @@ def run_m3_walk_forward(
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     _validate_checkpoint_prefix(checkpoint_dir, len(folds))
     manifest = {
-        "schema_version": "h6_m3_fold_checkpoint_v1",
+        "schema_version": "h6_m3_fold_checkpoint_v2",
         "implementation_fingerprint": _implementation_fingerprint(),
         "input_fingerprints": {
             "m0_raw_coordinates": _fingerprint(raw),
@@ -398,16 +425,21 @@ def run_m3_walk_forward(
         os.replace(temporary, manifest_path)
 
     oos_parts, profile_parts, fit_rows = [], [], []
+    previous_components = None
     total = len(folds)
     for fold_number, fold in enumerate(folds, start=1):
         checkpoint = checkpoint_dir / f"fold_{fold_number:04d}.pkl"
         if checkpoint.exists():
             with checkpoint.open("rb") as handle:
                 payload = pickle.load(handle)
-            if payload.get("schema_version") != "h6_m3_fold_checkpoint_v1" or payload.get("fold_id") != fold.fold_id:
+            if payload.get("schema_version") != "h6_m3_fold_checkpoint_v2" or payload.get("fold_id") != fold.fold_id:
                 raise ValueError(f"Invalid M3 checkpoint: {checkpoint}")
-            if "oos_frame" not in payload or len(payload["oos_frame"]) == 0:
-                raise ValueError(f"Incomplete M3 checkpoint {checkpoint}: oos_frame")
+            if (
+                "oos_frame" not in payload or len(payload["oos_frame"]) == 0
+                or "aligned_components" not in payload
+            ):
+                raise ValueError(f"Incomplete M3 checkpoint {checkpoint}: oos_frame/aligned_components")
+            previous_components = np.asarray(payload["aligned_components"], dtype=float)
             expected_profiles = 20 * len(payload["oos_frame"])
             for key, expected in (("profile_rows", expected_profiles), ("fit_rows", 20)):
                 if key not in payload or len(payload[key]) != expected:
@@ -423,6 +455,13 @@ def run_m3_walk_forward(
         test_raw = raw.iloc[fold.test_indices].reset_index(drop=True)
         transform, train_scores = fit_hmm_a(train_raw)
         test_scores = transform_hmm_a_raw(test_raw, transform)
+        rotation, aligned_components, factor_alignment = _align_factor_basis(
+            previous_components, transform.pca.components_
+        )
+        if previous_components is not None:
+            train_scores = train_scores @ rotation.T
+            test_scores = test_scores @ rotation.T
+        previous_components = aligned_components.copy()
         factor_names = [f"{FACTOR_PREFIX}{i}" for i in range(train_scores.shape[1])]
         train_factor_valid = np.isfinite(train_scores).all(axis=1)
         if int(train_factor_valid.sum()) < len(factor_names) + 2:
@@ -459,13 +498,16 @@ def run_m3_walk_forward(
                 "component_count": component_count,
                 "factor_train_mean": factor_mean.tolist(),
                 "factor_train_scale": factor_scale.tolist(),
+                "factor_alignment_mean_loading_cosine": factor_alignment["mean_loading_cosine"],
+                "factor_subspace_minimum_principal_cosine": factor_alignment["minimum_principal_cosine"],
                 **row,
             }
             for row in fold_fit_rows
         ]
         payload = {
-            "schema_version": "h6_m3_fold_checkpoint_v1",
+            "schema_version": "h6_m3_fold_checkpoint_v2",
             "fold_id": fold.fold_id,
+            "aligned_components": previous_components,
             "oos_frame": oos_frame,
             "profile_rows": profile_frame,
             "fit_rows": fold_fit_rows,
@@ -492,12 +534,6 @@ def run_m3_walk_forward(
     for row in fit_rows:
         baselines[(str(row["fold_id"]), row["instrument_id"], int(row["horizon"]))] = row["baseline_mean"]
     component_counts = fit_frame.groupby("fold_id").component_count.first()
-    if component_counts.nunique() != 1:
-        raise RuntimeError(
-            "M3 fold-specific PCA selected different factor dimensions. "
-            "Refusing to pad, truncate, or pool incomparable factor coordinates; "
-            "the registered inference design requires an owner-reviewed resolution."
-        )
     inference = build_m3_confirmatory_tests(oos, baselines)
     stability = _build_stability(profiles)
     paths = {
