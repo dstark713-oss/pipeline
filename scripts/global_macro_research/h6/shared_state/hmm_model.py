@@ -125,14 +125,10 @@ def fit_diagonal_hmm(observations: np.ndarray, lengths: list[int], k: int):
                 gamma, xi, ll = _forward_backward(model, x, lengths)
                 start_sum = np.zeros(k)
                 offset = 0
-                trans_counts = np.full((k, k), 1e-8)
                 for length in lengths:
                     start_sum += gamma[offset]
-                    if length > 1:
-                        # Recompute per-sequence xi contributions through local forward/backward.
-                        _, local_xi, _ = _forward_backward(model, x[offset:offset+length], [length])
-                        trans_counts += local_xi
                     offset += length
+                trans_counts = xi + 1e-8
                 weights = gamma.sum(axis=0)
                 means = (gamma.T @ x) / np.maximum(weights[:, None], 1e-12)
                 diff = x[:, None, :] - means[None, :, :]
