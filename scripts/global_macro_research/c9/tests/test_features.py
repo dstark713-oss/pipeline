@@ -44,15 +44,27 @@ class FrozenFeatureTests(unittest.TestCase):
         self.assertTrue(np.isfinite(nq.loc[119:, "TREND60"]).all())
         self.assertTrue(np.isfinite(nq.loc[119:, "RV_RATIO20_60"]).all())
 
-    def test_gap_resets_full_lookback(self):
+    def test_calendar_gap_in_common_sequence_does_not_reset_lookback(self):
         frame = fixture(n=220)
+        # BTC-only intervals (for example, weekends) are excluded before this
+        # canonical common-interval sequence is built. A calendar gap between
+        # retained common intervals is therefore not itself a sequence break.
         frame.loc[100, "interval_start_date"] = "2021-01-01"
         result = build_feature_matrix(frame)
         nq = result.loc[result["target_id"].eq("NASDAQ100_INDEX")
                         & result["stream"].eq("FACTOR")].reset_index(drop=True)
-        self.assertEqual(nq.loc[100, "feature_reason_code"], "WARMUP_AFTER_CONTINUITY_BREAK")
-        self.assertTrue(nq.loc[101:218, "feature_reason_code"].eq("INSUFFICIENT_LOOKBACK").all())
         self.assertEqual(nq.loc[219, "feature_status"], "OK")
+
+    def test_non_ok_component_resets_full_lookback(self):
+        frame = fixture(n=221)
+        frame.loc[100, "status"] = "INSUFFICIENT_HISTORY"
+        result = build_feature_matrix(frame)
+        nq = result.loc[result["target_id"].eq("NASDAQ100_INDEX")
+                        & result["stream"].eq("FACTOR")].reset_index(drop=True)
+        self.assertEqual(nq.loc[100, "feature_reason_code"], "COMPONENT_NOT_OK_OR_NONFINITE")
+        self.assertEqual(nq.loc[101, "feature_reason_code"], "WARMUP_AFTER_CONTINUITY_BREAK")
+        self.assertTrue(nq.loc[102:219, "feature_reason_code"].eq("INSUFFICIENT_LOOKBACK").all())
+        self.assertEqual(nq.loc[220, "feature_status"], "OK")
 
 
 if __name__ == "__main__":
