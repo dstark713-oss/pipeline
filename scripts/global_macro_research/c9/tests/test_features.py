@@ -1,0 +1,58 @@
+from __future__ import annotations
+
+import unittest
+import numpy as np
+import pandas as pd
+
+from scripts.global_macro_research.c9.features import (
+    FEATURES_BY_CELL, build_feature_matrix,
+)
+
+
+def fixture(n=150):
+    rows = []
+    for target in ("NASDAQ100_INDEX", "BTCUSDT_SPOT"):
+        for i in range(n):
+            start = pd.Timestamp("2020-01-01") + pd.Timedelta(days=i)
+            end = start + pd.Timedelta(days=1)
+            rows.append({
+                "target_id": target, "decision_date": (end + pd.Timedelta(days=1)).date().isoformat(),
+                "interval_start_date": start.date().isoformat(),
+                "interval_end_date": end.date().isoformat(),
+                "status": "OK",
+                "factor_component": 0.001 * np.sin(i / 5) + 0.0001,
+                "residual_component": 0.002 * np.cos(i / 7) - 0.0001,
+            })
+    return pd.DataFrame(rows)
+
+
+class FrozenFeatureTests(unittest.TestCase):
+    def test_only_frozen_stream_vectors_are_registered(self):
+        self.assertEqual(FEATURES_BY_CELL[("NASDAQ100_INDEX", "FACTOR", 5)],
+                         ("MOM5", "TREND60", "RV_RATIO20_60"))
+        self.assertEqual(FEATURES_BY_CELL[("BTCUSDT_SPOT", "FACTOR", 20)],
+                         ("MOM60", "RV_RATIO20_60"))
+        self.assertEqual(len(FEATURES_BY_CELL), 8)
+
+    def test_warmup_and_feature_values(self):
+        result = build_feature_matrix(fixture())
+        nq = result.loc[result["target_id"].eq("NASDAQ100_INDEX")
+                        & result["stream"].eq("FACTOR")].reset_index(drop=True)
+        self.assertTrue(nq.loc[:118, "feature_status"].eq("WARMUP_OR_UNSUPPORTED").all())
+        self.assertTrue(nq.loc[119:, "feature_status"].eq("OK").all())
+        self.assertTrue(np.isfinite(nq.loc[119:, "MOM5"]).all())
+        self.assertTrue(np.isfinite(nq.loc[119:, "TREND60"]).all())
+        self.assertTrue(np.isfinite(nq.loc[119:, "RV_RATIO20_60"]).all())
+
+    def test_gap_resets_full_lookback(self):
+        frame = fixture()
+        frame.loc[100, "interval_start_date"] = "2021-01-01"
+        result = build_feature_matrix(frame)
+        nq = result.loc[result["target_id"].eq("NASDAQ100_INDEX")
+                        & result["stream"].eq("FACTOR")].reset_index(drop=True)
+        self.assertTrue(nq.loc[100:218, "feature_status"].eq("WARMUP_OR_UNSUPPORTED").all())
+        self.assertEqual(nq.loc[219, "feature_status"], "OK")
+
+
+if __name__ == "__main__":
+    unittest.main()
