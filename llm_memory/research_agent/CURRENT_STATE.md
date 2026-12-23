@@ -205,3 +205,27 @@ Implemented:
 No tests have been executed in the owner's environment and no local data run has been performed. This is a code commit ready for owner pull/review, not a PASS. Next process step: owner pulls the commit, runs the focused synthetic test suite, reports failures/output; Research Agent fixes before any owner data run. C9.2 component EDA is blocked until C9.1 is run and its artifacts reviewed.
 
 The newly approved literature-grounded conceptual-design process applies to future new designs and substantial redesigns; it does not reopen C9.
+
+
+## 10A. C9.1 diagnostics and real-data OLS validation implementation (2026-12-23)
+
+Owner requested implementation after review of the first real-data construction report. The initial report's `unmatched_or_invalid_groups` metric was misleading: it counted factor-only interval keys as losses, especially for BTC. It has been replaced with target-denominator coverage diagnostics:
+- unique eligible target intervals;
+- matched and unmatched target intervals;
+- target interval match rate;
+- target decision/interval groups missing any factor and missing each individual factor;
+- invalid target rows and non-exclusive row-level exclusion reason counts (PIT/status, dates, age, interval metadata, source date and value).
+
+C9.1 now independently refits first, middle and last successful interval checkpoints for each target with direct `numpy.linalg.lstsq`, using only prior aligned observations and a standardized design. It checks prior observation count, rank, coefficients, intercept, standardized-design condition number, FACTOR and RESIDUAL. Tolerances are rtol=1e-7 and atol=1e-10. A failed checkpoint aborts the run before output replacement. The report and runner JSON expose validation results.
+
+Code and synthetic tests are committed to main in the following commits:
+- `482a253b81d2db16cbe316d875af3abfd6b98976` — target-specific interval coverage diagnostics;
+- `f43be5d6321a0df4ac98225237b50025df0c40ab` — direct real-data OLS validator;
+- `b428696ccf0ef4ed15c87f4dea0a0d62cd1a070c` — runner/report integration;
+- `c9af3ed15ab11eed2a69097fafa9ac80bfef3753` — standardized direct-fit numerical stability;
+- `d2cca57d832c977eb46b860d6ace6dea3bf6e92a` — target coverage tests;
+- `2126afb7851a9327afd9ca8c2d87d7c2e5125ba9` — direct OLS validation tests;
+- `50ebd63efc6385019ed888a3b4bc37cd13ea8203` — target-row exclusion reason diagnostics;
+- `f654d8b3def0b2a2ab10b9c6a9002a3b99f8295a` — report displays exclusion and condition-number errors.
+
+**Status:** implementation committed; tests and revised owner-local real-data run have not yet been executed. C9.1 remains NOT ACCEPTED pending focused synthetic tests, then a fresh real-data run and review of the revised report. Do not start C9.2 yet.
