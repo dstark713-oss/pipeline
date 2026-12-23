@@ -65,16 +65,29 @@ class CommonIntervalAlignmentTests(unittest.TestCase):
         )
         self.assertEqual(aligned.iloc[0]["decision_date"], "2020-01-03")
         self.assertEqual(diagnostics["duplicate_stale_interval_groups_removed"], 1)
-        # The BTC-only interval is outside the NASDAQ target + factor universe.
-        self.assertEqual(diagnostics["unmatched_or_invalid_groups"], 0)
+        # Coverage is measured against eligible intervals of the selected target.
+        self.assertEqual(diagnostics["target_unique_eligible_intervals"], 2)
+        self.assertEqual(diagnostics["matched_target_intervals"], 2)
+        self.assertEqual(diagnostics["unmatched_target_intervals"], 0)
+        self.assertEqual(diagnostics["target_interval_match_rate"], 1.0)
 
     def test_price_returns_become_log_returns_and_yields_remain_bps(self):
-        aligned, _ = align_common_intervals(_fixture(), "BTCUSDT_SPOT")
+        aligned, diagnostics = align_common_intervals(_fixture(), "BTCUSDT_SPOT")
         # Target instruments are normalized to target_return by the panel contract.
         self.assertAlmostEqual(aligned.iloc[0]["target_return"], np.log1p(0.01))
         self.assertAlmostEqual(aligned.iloc[0]["SP500_INDEX"], np.log1p(0.01))
         self.assertAlmostEqual(aligned.iloc[0]["US10Y"], 1.0)
         self.assertAlmostEqual(aligned.iloc[0]["US13W"], 1.0)
+        # The BTC-only interval is a genuine target interval lost to exact matching.
+        self.assertEqual(diagnostics["target_unique_eligible_intervals"], 3)
+        self.assertEqual(diagnostics["matched_target_intervals"], 2)
+        self.assertEqual(diagnostics["unmatched_target_intervals"], 1)
+        self.assertAlmostEqual(diagnostics["target_interval_match_rate"], 2 / 3)
+        self.assertEqual(diagnostics["target_decision_groups_missing_any_factor"], 1)
+        self.assertEqual(
+            diagnostics["target_decision_groups_missing_factor"],
+            {"SP500_INDEX": 1, "DXY": 1, "US10Y": 1, "US13W": 1},
+        )
 
     def test_unapproved_pit_rows_are_excluded(self):
         frame = _fixture()
