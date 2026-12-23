@@ -135,6 +135,14 @@ def build_matched_baseline_features(
         available_dates = pd.to_datetime(
             raw_series["available_decision_date"]
         ).to_numpy(dtype="datetime64[ns]")
+        if (
+            np.isnat(starts).any()
+            or np.isnat(ends).any()
+            or np.isnat(available_dates).any()
+            or np.any(starts >= ends)
+            or np.any(available_dates <= ends)
+        ):
+            raise ValueError(f"Invalid target interval/PIT availability chronology for {target}.")
         origins = components.loc[components["target_id"].eq(target)].copy()
         origins = origins.sort_values(
             ["interval_end_date", "interval_start_date", "decision_date"]
