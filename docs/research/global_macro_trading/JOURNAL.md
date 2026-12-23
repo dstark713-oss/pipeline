@@ -3378,3 +3378,20 @@ Follow-up C9.4 diagnostics:
 - `6e3df0b2`: report table exposes those gap diagnostics.
 - `9f468a09`: protocol updated to require the same diagnostics.
 These are reporting-only additions; no real-data run has occurred.
+
+## 2026-12-24 — C9.4 confirmatory result and Stage 3 hypothesis-sequence closure
+
+Owner-run C9.4 confirmatory walk-forward report reviewed from `reports/c9/confirmatory_report.md`:
+- 34,528 OOS prediction rows across the fixed eight-cell family.
+- All eight C9 component-vs-matched-baseline cells are KILLED under the frozen statistical and stability gates.
+- No feature search, model tuning, post-hoc rescue or Selector admission follows from the result.
+- The active approved Stage 3 sequence H6 → C9 is complete. Stage 4 Global Macro Tool / Selector / Sizing design is the next planned phase and requires a separate scoped decision.
+- C5 remains deferred without a scientific verdict; C7 remains deprioritized, not scientifically killed. Neither is an active approved experiment.
+
+### Matched baseline interpretation
+
+The C9.4 own-series Logistic Regression comparator has Log Loss 0.665898–0.724854 and AUC 0.414348–0.515205 across the eight cells. AUC is near or below chance-level ranking in these cells. However, the baseline was not separately compared with a constant/prevalence-only classifier. Its independent predictive skill is therefore **not established**. Retain it as a measured comparator, not as a validated predictor and not as a proven useless model.
+
+### Interpretation boundary correction
+
+Economic reference/portfolio metrics are excluded from the current pre-Selector hypothesis interpretation. They must not be inspected, reported or used to evaluate the hypothesis sequence before the Selector gate. The C9.4 report was corrected to remove the Buy & Hold economic-reference section; model-comparison metrics remain.
