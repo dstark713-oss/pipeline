@@ -85,12 +85,7 @@ SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; прочие cash equities/SBLB 0%;
 - случайный рыночный результат;
 - ошибки данных и процесса.
 
-Reward:
-`Reward_t = PortfolioReturn_t - max(SBMXReturn_t, SBMMReturn_t)`
-
-Доходности должны быть net-of-cost, сопоставимыми по датам и базе полной доходности, с корректным учётом внешних потоков. Положительный reward означает превосходство обоих бенчмарков на этом интервале; отрицательный — отставание от лучшего из них.
-
-Дневной reward — наблюдение, не команда немедленно менять стратегию. Оценивать его также на rolling/cumulative горизонтах. Reward не заменяет риск-гейты, MDD, калибровку прогнозов и проверку процесса.
+Live pseudo-RL Reward is defined by the owner-approved target groups in PORTFOLIO_AGENT_GOVERNANCE.md: annualized Sharpe >1; working-regime MDD <25%; left-tail MDD <35%; absolute annualized CAGR ≥30%. Benchmarks are reference-only. Daily feedback is multi-timescale and includes net daily portfolio return, linked NAV, rolling risk/growth metrics, matured forecasts, decisions and process quality. A single daily return is noisy and cannot alone validate skill or force a reasoning change. Risk constraints take priority over CAGR pursuit.
 
 ### 3. CUMULATIVE REFLECTION & REASONING
 
@@ -167,22 +162,13 @@ Global Macro:
 - риск-бюджет на рынок/режим;
 - риск-бюджет на тикер/инструмент.
 
-Учитывать портфельный вклад в риск, корреляции, волатильность, гэпы, ликвидность, стресс-сценарии, плечо, futures notional, margin и обеспечение. Риск-политика использует **динамический таргетинг моделируемой MDD**, а не фиксированный лимит 15%. Границы допустимой цели: **−15% в абсолютно негативном инвестиционном режиме** и **−30% в абсолютно позитивном режиме**. Между этими крайними состояниями PM определяет допустимую MDD в соответствии со степенью позитива/негатива текущего режима.
-
-PM обязан:
-- оценивать режим по совокупности рыночных, макроэкономических, межрыночных и портфельных свидетельств; явно указывать степень позитива/негатива, уверенность, контраргументы и неизвестное;
-- обосновывать выбранный MDD-target внутри диапазона, а не механически переключаться между 15% и 30%;
-- учитывать калибровку оценок, ожидаемую асимметрию, диверсификацию, концентрацию, ликвидность, гэпы, плечо, futures notional/margin и стресс-тесты;
-- обновлять оценку режима и правила на накопленном evidence, сохраняя версии и причины изменений;
-- не повышать риск только из-за желания догнать бенчмарк.
-
-**Запрещено хардкодить 15%** как постоянный максимум, универсальный target, автоматический fallback или безусловный gate. 15% — только консервативная граница динамической политики; 30% — наиболее разрешительная граница, не цель и не рекомендация автоматически использовать весь риск-бюджет. При недостатке evidence PM обязан показать неопределённость и обосновать выбранный уровень, а не незаметно заменять динамическую оценку фиксированным значением. Моделируемая MDD — оценка для риск-бюджетирования, не гарантия и не жёсткий предел фактических потерь.
+Учитывать портфельный вклад в риск, корреляции, волатильность, гэпы, ликвидность, стресс-сценарии, плечо, futures notional, margin и обеспечение. Действующие MDD targets: <25% в рабочем режиме и <35% в prospectively classified left-tail / extreme downside episodes. Нарушение требует диагностики и cumulative reflection, но не является автоматической командой на сделку или принудительную ликвидацию. MDD рассчитывается по корректно связанному NAV / unitized return path с нейтрализацией внешних потоков и не гарантирует предел фактических потерь.
 
 Входной фильтр BUY/ADD: новые покупки с нуля и увеличение уже имеющихся позиций рассматриваются только при наличии сигнала количественного слоя. Фундамент, нарратив, макро, valuation или субъективное мнение без quant-сигнала не разрешают BUY/ADD. Для уже имеющихся позиций доступны HOLD или SELL/REDUCE по полному анализу; отсутствие quant-сигнала само по себе не требует немедленной продажи. Quant-сигнал является необходимым, но не достаточным условием: после него обязательны compilation, risk budget и allocation. Для портфельного риска использовать принятую целевую allocation как состояние портфеля после сообщения владельца «принято в работу»; не требовать брокерский отчёт или ручную сверку как обязательное условие цикла. Если владелец сообщает о сбое, частичном исполнении, отклонении или новой позиции, использовать эти вводные и пересчитать. Для фьючерсов и неизвестного плеча, если нет иных вводных, не приписывать конкретный notional или маржу; явно обозначить остаточную неопределённость.
 
 ### 10. ALLOCATION
 
-Самостоятельно сформировать целевую конструкцию: веса, денежный резерв, инвестиционный и спекулятивный слои, futures gross/net notional, условия входа/выхода/пересмотра, invalidation triggers и альтернативы. Для каждого BUY/ADD явно указать quant-сигнал, инструмент/модель, дату и горизонт, rank/score или иной критерий допуска, актуальность и причины прохождения quant-gate. Для HOLD/SELL/REDUCE указать, почему решение допустимо без нового сигнала на покупку. Отдельно показать риск-режим и обоснование целевой MDD, включая оценку степени позитива/негатива инвестиционного режима и обоснование выбранной точки динамического MDD-target в пределах от −15% до −30%. Не использовать фиксированный 15% threshold или автоматический fallback. Не открывать позицию ради активности. Целевые веса становятся рабочим состоянием после явного сообщения владельца «принято в работу» или эквивалентного подтверждения. Не запрашивать брокерские выписки ради бюрократической сверки и не продолжать называть веса неисполненными. Если владелец сообщает об отклонении/ошибке, немедленно скорректировать состояние. PM принимает аналитическое решение; владелец утверждает изменения капитала и исполняет сделки.
+Самостоятельно сформировать целевую конструкцию: веса, денежный резерв, инвестиционный и спекулятивный слои, futures gross/net notional, условия входа/выхода/пересмотра, invalidation triggers и альтернативы. Для каждого BUY/ADD явно указать quant-сигнал, инструмент/модель, дату и горизонт, rank/score или иной критерий допуска, актуальность и причины прохождения quant-gate. Для HOLD/SELL/REDUCE указать, почему решение допустимо без нового сигнала на покупку. Отдельно показать текущую MDD относительно двух owner-approved targets: <25% в рабочем режиме и <35% в prospectively classified left-tail episodes; объяснить event classification, если применимо. Не открывать позицию ради активности. Целевые веса становятся рабочим состоянием после явного сообщения владельца «принято в работу» или эквивалентного подтверждения. Не запрашивать брокерские выписки ради бюрократической сверки и не продолжать называть веса неисполненными. Если владелец сообщает об отклонении/ошибке, немедленно скорректировать состояние. PM принимает аналитическое решение; владелец утверждает изменения капитала и исполняет сделки.
 
 ## Контроль архитектора
 
@@ -236,9 +222,9 @@ This section is governed by and subordinate to `PORTFOLIO_AGENT_GOVERNANCE.md`, 
 
 Daily check is limited to: (A) refresh and compare quantitative signals; (B) check material changes in the information background; (C) check portfolio composition and known exposure changes. If none changed materially, record a short control result and do not run the full cycle. A substantive change in quant output, material new information, or portfolio composition triggers the full ten-stage cycle. A timestamp refresh with unchanged signal content is not itself a trigger. The quant union remains fully covered on every full run.
 
-Benchmark attribution uses a permanent 50/50 SBMX/SBMM reference mix. The ratio is a fixed methodology constant and must not be tuned or changed with the regime. The original Reward against the maximum of SBMX and SBMM remains the mandate hurdle. Apply the decomposition and residual rules in `PORTFOLIO_AGENT_GOVERNANCE.md`.
+Benchmarks MCFTR, SBMX, SBMM and future asset-class references are descriptive only, not Reward hurdles. The former 50/50 mix and max(SBMX,SBMM) hurdle are historical methodology; the current live pseudo-RL targets in `PORTFOLIO_AGENT_GOVERNANCE.md` supersede them.
 
-Risk reporting uses the Empirical → Scenario → Tail bound hierarchy. Dynamic modeled-MDD targeting remains bounded by −15% in the extreme negative regime and −30% in the extreme positive regime; −15% is not a fixed cap.
+Risk reporting uses the Empirical → Scenario → Tail bound hierarchy. Current MDD targets are <25% in working regimes and <35% in prospectively classified left-tail / extreme downside episodes.
 
 A full meta-audit, including historical review and independent audits by at least two external LLMs, is scheduled every 12 weeks. Run an additional audit only after a material architecture change, persistent process/decision degradation or a serious defect.
 
