@@ -84,9 +84,11 @@ def _calculate(values: np.ndarray, target: str, stream: str) -> dict[str, float]
 def build_feature_matrix(components: pd.DataFrame) -> pd.DataFrame:
     """Build only the owner-frozen C9 component feature vectors.
 
-    Each origin includes its latest completed component interval. Any non-OK
-    row or interval discontinuity resets the rolling history; windows are never
-    shortened or bridged.
+    Each origin includes its latest completed component interval. History
+    follows the ordered canonical common-interval sequence. A non-OK or
+    non-finite component row present in that sequence resets rolling history.
+    Calendar distance alone is not a continuity break; windows are never
+    shortened or bridged across an invalid sequence row.
     """
     required = {
         "target_id", "decision_date", "interval_start_date", "interval_end_date",
