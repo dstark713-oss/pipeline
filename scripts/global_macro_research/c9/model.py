@@ -125,7 +125,7 @@ def build_matched_baseline_features(
         raw_series = raw_series.sort_values(
             ["_end", "_start"]
         ).reset_index(drop=True)
-        if raw_series.duplicated(["_start", "_end"]).any():
+        if raw_series.duplicated(["_start", "_end"]).any() or raw_series.duplicated("_end").any():
             raise ValueError(f"Duplicate full target intervals for {target}.")
         returns = raw_series["_return"].to_numpy(dtype=np.float64)
         if not np.isfinite(returns).all():
@@ -135,12 +135,6 @@ def build_matched_baseline_features(
         available_dates = pd.to_datetime(
             raw_series["available_decision_date"]
         ).to_numpy(dtype="datetime64[ns]")
-        segment_starts = np.zeros(len(raw_series), dtype=np.int64)
-        for i in range(1, len(raw_series)):
-            segment_starts[i] = (
-                i if starts[i] != ends[i - 1] else segment_starts[i - 1]
-            )
-
         origins = components.loc[components["target_id"].eq(target)].copy()
         origins = origins.sort_values(
             ["interval_end_date", "interval_start_date", "decision_date"]
