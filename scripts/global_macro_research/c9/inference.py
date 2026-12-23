@@ -92,20 +92,23 @@ def evaluate_predictions(predictions: pd.DataFrame) -> tuple[pd.DataFrame, pd.Da
             c9_ll = float(np.mean(c9_loss))
             base_ll = float(np.mean(base_loss))
             brier = float(brier_score_loss(y, c9_p))
+            baseline_brier = float(brier_score_loss(y, base_p))
             auc = float(roc_auc_score(y, c9_p)) if len(np.unique(y)) == 2 else float("nan")
+            baseline_auc = float(roc_auc_score(y, base_p)) if len(np.unique(y)) == 2 else float("nan")
             # Positive values mean the component model reduces log loss.
             delta = base_loss - c9_loss
             test = newey_west_mean_test(delta, lag=int(horizon) - 1)
             relative_improvement = (base_ll - c9_ll) / base_ll if base_ll > 0 else float("nan")
         else:
-            c9_ll = base_ll = brier = auc = relative_improvement = float("nan")
+            c9_ll = base_ll = brier = baseline_brier = auc = baseline_auc = relative_improvement = float("nan")
             test = {"n": 0, "mean": float("nan"), "se": float("nan"),
                     "t_stat": float("nan"), "p_value": 1.0}
         inference_rows.append({
             "target_id": target, "stream": stream, "horizon": horizon,
             "oos_n": n, "c9_log_loss": c9_ll, "baseline_log_loss": base_ll,
             "relative_log_loss_improvement": relative_improvement,
-            "brier_score": brier, "roc_auc": auc,
+            "brier_score": brier, "baseline_brier_score": baseline_brier,
+            "roc_auc": auc, "baseline_roc_auc": baseline_auc,
             "mean_paired_loss_improvement": test["mean"],
             "hac_se": test["se"], "hac_t": test["t_stat"],
             "raw_p_value": test["p_value"],
