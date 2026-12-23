@@ -3342,3 +3342,32 @@ Additional commits after the initial C9.4 handoff:
 - `e7d65d03`, `064a0ce8`: exact baseline vectors in report and corrected Stage-4 report language.
 
 **Current gate:** C9.4 implementation is committed to main; synthetic suite has not been run by the owner. The next step is owner-side synthetic validation only. Real-data WF remains locked until that suite reports PASS and the owner invokes the runner with `--confirm-oos`.
+
+
+## 2026-12-24 — C9.4 Stage-2 feature definitions and gap-preserving inference frozen
+
+The Stage-4 source review was taken one level deeper into the approved Stage-2 feature contract. The C9.4 baseline now follows the exact raw operators:
+- non-overlapping return blocks 0–5, 5–20, 20–60, 60–120 and 120–240;
+- `sigma_60 = sqrt(sum(r²))` over the latest 60 adjacent target log returns;
+- 0–20 and 0–60 coordinates are deterministic sums of the corresponding Stage-2 blocks, not new information sources.
+
+The Stage-2 cross-sectional rank transform is not reproduced: it is defined over the PIT TOP50 stock cohort, which does not exist for standalone Nasdaq/BTC targets. Ranking across the two targets or five macro instruments would invent a different universe. Raw Stage-2 operators are retained and both models use train-only RobustScaler. Cross-security beta/residual features and PIT liquidity rank remain excluded for the previously documented lack of a valid LOO constituent universe / PIT liquidity rank.
+
+Matched-baseline history is computed at each C9 origin from the full PIT target series:
+- only intervals ending strictly before the origin decision date;
+- only observations whose canonical availability decision date is no later than the origin;
+- full target-only intervals, including BTC weekend observations;
+- no history bridging across unavailable intervals or true interval-adjacency breaks.
+Components provide the origin schedule only; raw target history provides baseline values.
+
+C9.4 now also preserves the canonical component-panel origin sequence index through dataset alignment and predictions. HAC and the four chronological stability blocks use that index. Missing/invalid origins remain actual gaps; Newey-West/Bartlett covariance pairs are formed only at exact sequence lags, not by compressing surviving forecasts into adjacent observations. Synthetic tests cover this gap behavior and exact Stage-2 block/sigma arithmetic.
+
+Buy & Hold uses the full PIT-eligible target interval series from the canonical decision panel. It reports interval count and continuity breaks; compound metrics are withheld when the selected OOS interval sequence is incomplete.
+
+Additional latest commits:
+- `3af55c73`, `d76f2a6a`: gap-preserving HAC and test;
+- `fd7bc39b`, `a393007b`, `5d79f6de`, `956260fd`: canonical sequence indices and missing-origin gap tests;
+- `f4a20d18`, `074e9f95`, `aec8f5d0`: Stage-2 rank-transform limitation, report disclosure and exact feature formula tests;
+- `a8ede4c3`, `869fbe00`, `3ab32569`, `0bf12981`: chronological protocol, runtime implementation cleanup.
+
+**Current gate unchanged:** implementation is committed to main; owner synthetic validation is still pending. No real-data walk-forward or confirmatory OOS has been executed.
