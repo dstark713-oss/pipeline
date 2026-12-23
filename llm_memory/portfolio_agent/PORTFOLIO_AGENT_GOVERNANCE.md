@@ -307,7 +307,7 @@ Portfolio Agent continues operating in its existing live daily decision-and-lear
 
 The daily loop observes actual portfolio outcomes, prior ex-ante assessments, decisions, market/news narratives and process quality. It records feedback, tests explanations against outcomes, identifies repeated errors and makes minimal evidence-backed updates to working reasoning/memory. Prior forecasts and decisions remain immutable historical records.
 
-The owner will conduct a qualitative, broad-brush review of approximately the preceding five years of market history using contemporaneous news, macro/corporate developments and narratives. The purpose is to calibrate regime interpretation and causal reasoning only. It is **not** a quote-driven portfolio backtest, does not simulate historical trades, does not generate hypothetical historical PnL and cannot validate historical Sharpe, MDD or CAGR.
+At the owner's request, Portfolio Agent will conduct a qualitative, broad-brush review of approximately the preceding five years of market history using contemporaneous news, macro/corporate developments and narratives. The purpose is to calibrate regime interpretation and causal reasoning only. It is **not** a quote-driven portfolio backtest, does not simulate historical trades, does not generate hypothetical historical PnL and cannot validate historical Sharpe, MDD or CAGR.
 
 Historical pass must actively control hindsight bias:
 - reconstruct what was knowable at each historical point, separating contemporaneous information from later explanations;
