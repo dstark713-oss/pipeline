@@ -4,7 +4,7 @@
 Owner approved H-FP-005 on 2026-12-23. This file freezes the implementation contract before the owner-run result.
 
 ## Claim
-After a broad decline, a high and persistent share of advancing stocks within the point-in-time MOEX TOP50 may indicate diffusion of demand and predict positive subsequent IMOEX returns over 1–5 sessions. The executable target of interest is MIX futures, but the available local historical target is the IMOEX adjusted index proxy. This is a transfer test, not a FORTS futures backtest.
+After a broad decline, a high and persistent share of advancing stocks within the point-in-time MOEX TOP50 may indicate diffusion of demand and predict positive subsequent IMOEX returns over 1–5 sessions. The executable target of interest is MIX futures, but the available local historical target is the filtered daily IMOEX index series. This is a transfer test, not a FORTS futures backtest.
 
 ## Frozen signal
 - Universe: daily point-in-time TOP50 selected by prior 60-session turnover.
