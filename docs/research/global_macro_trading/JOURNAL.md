@@ -3222,3 +3222,25 @@ Corrected on main:
 - Section 9 continuity wording explicitly records the treatment of upstream-excluded BTC-only intervals.
 
 Commits: `c62b2db0e7b8001165d67d9b4e6171ecc0641ac5` (implementation), `3b5bc7b91309d6a281b7cb3067fbf3085fa527a3` (tests), `8f20a1e4c589d74ee8e2de4674ea9545656b23a5` (normative clarification). The owner's existing report is not accepted for BTC feature support; it must be regenerated after the corrected synthetic tests pass. Labels are unchanged. No C9.4/OOS authorization is implied.
+
+## 2026-12-23 — C9.3 alignment, finite-label and PIT-provenance hardening
+
+A second audit of C9.3 identified two implementation/reporting gaps:
+- Label eligibility used numeric non-null values but did not reject positive/negative infinity. labels.py now requires component status OK and a finite component return before an observation can be either an origin or a future eligible interval. Synthetic tests cover both cases.
+- The report displayed marginal feature and label support without proving exact origin overlap. run_labels.py now joins on target, stream, decision date and origin interval end; reports complete feature origins, valid label origins, matched origins, feature-only and label-only counts; and persists the eight-cell summary in SQLite table support_alignment.
+
+The report now explicitly documents the upstream PIT gate inherited from C9.1: eligible feature status, approved date-based PIT status, non-negative age, source observation date equal to interval end, exact interval-length/age metadata, and decision date strictly after interval end. Since the C9.1 component database retains common-interval rows and source fingerprint rather than raw per-instrument PIT fields, C9.3 correctly labels this as inherited provenance, not an independent row-level PIT re-audit.
+
+Also corrected the feature-builder docstring to match the frozen canonical-sequence continuity rule and repaired the calendar-gap test fixture so its modified interval remains internally valid. Frozen features, formulas, windows and horizons were not changed. No model fitting, OOS evaluation or C9.4 work was performed.
+
+Commits on main:
+- b4034675 finite-only label eligibility;
+- 66376c82 continuity documentation correction;
+- 023d483a exact origin-alignment report;
+- 5b2b4e73 non-finite label tests;
+- aa066c21 integration commits completed;
+- 836740d3 exact alignment tests;
+- bebe3b3f persisted support-alignment table and PIT provenance metadata;
+- de89d254 valid calendar-gap fixture.
+
+Status: implementation committed to main; runtime tests and regenerated real-data report have not yet been observed. Next owner step: pull main, run focused C9 feature/label tests, execute python -m scripts.global_macro_research.c9.run_labels, then push the regenerated report and SQLite artifact if the repository data policy permits. C9.4 remains separately gated and unauthorized.
