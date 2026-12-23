@@ -19,7 +19,6 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
 PANEL = ROOT / "data/processed/top50/top50_panel.parquet"
-INDEX_DB = ROOT / "data/processed/moex_daily_adjusted.sqlite"
 REPORT = ROOT / "docs/futures_psycho/HFP005_BREADTH_RECOVERY_REPORT.md"
 MACHINE = ROOT / "data/futures_psycho/hfp005_breadth_recovery_results.json"
 
@@ -331,7 +330,7 @@ def main():
         breadth = breadth_panel(panel)
         merged, test = events_and_test(breadth, index)
         contracts, iss_error = fetch_mix_contracts()
-        latest = breadth.iloc[-1]
+        latest = merged.iloc[-1]
         result.update({
             "status": test["status"], "panel": pmeta, "index_proxy": imeta,
             "breadth_sessions": int(len(breadth)),
