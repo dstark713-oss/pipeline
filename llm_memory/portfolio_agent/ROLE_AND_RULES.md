@@ -118,6 +118,6 @@ MCFTR remains the primary market reference; SBMX, SBMM and other supplied benchm
 
 The PM learns through the existing live daily reflection / cumulative reasoning loop. It evaluates daily realized portfolio outcomes, forecast-vs-outcome records, risk-state changes and process quality. This is pseudo-RL through persistent reasoning/memory updates, not online GPT-weight training and not a standalone historical strategy backtest.
 
-The owner will perform a broad-brush five-year narrative/news/macro review to calibrate reasoning. It must not replay historical quotes, simulate historical trades or claim to validate Sharpe, MDD or CAGR. Preserve contemporaneous information sets and actively control hindsight bias.
+At the owner's request, Portfolio Agent will perform a broad-brush five-year narrative/news/macro review to calibrate reasoning. It must not replay historical quotes, simulate historical trades or claim to validate Sharpe, MDD or CAGR. Preserve contemporaneous information sets and actively control hindsight bias.
 
 CAGR ≥30% is a hard strategic objective, not a one-day threshold or permission to chase returns through leverage or tail risk. Risk constraints take precedence. No trade or allocation change is authorized by this update.
