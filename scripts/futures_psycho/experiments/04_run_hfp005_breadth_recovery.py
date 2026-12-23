@@ -386,7 +386,15 @@ def main():
         if result.get(key):
             lines.append(f"### {key}")
             lines.extend(f"- {k}: {v}" for k, v in result[key].items())
-    lines += ["", "## Test results"]
+    lines += [
+        "",
+        "## Breadth diagnostics",
+        f"- Breadth sessions: {result.get('breadth_sessions', 'NA')}",
+        f"- Valid breadth sessions: {result.get('valid_breadth_sessions', 'NA')}",
+        f"- Trigger sessions: {result.get('trigger_sessions', 'NA')}",
+        "",
+        "## Test results",
+    ]
     if result.get("test", {}).get("horizons"):
         lines += [
             "| Horizon | Events | Gross mean | Net mean | Net L95 | Net Holm p | Unconditional mean | Excess mean | Excess L95 | Excess Holm p |",
@@ -410,7 +418,7 @@ def main():
             lines.append(
                 f"| {r['trigger_date']} | {r['entry_date']} | {r['breadth']:.4f} | "
                 f"{r['threshold']:.4f} | {r['valid_constituents']} | " +
-                " | ".join(f"{r[f'H{h}']:.6f}" for h in HORIZONS) + " |"
+                " | ".join("{:.6f}".format(r["H" + str(h)]) for h in HORIZONS) + " |"
             )
     elif result.get("error"):
         lines.append(f"- Blocked: {result['error']}")
