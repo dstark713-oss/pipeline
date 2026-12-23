@@ -275,7 +275,7 @@ def run_confirmatory(
         raise RuntimeError("C9.3 feature DB and component DB fingerprints do not match.")
 
     phase_start = time.perf_counter()
-    baseline_features = build_matched_baseline_features(components)
+    baseline_features = build_matched_baseline_features(components, target_series)
     datasets = build_cell_datasets(component_features, labels, baseline_features)
     phase_timings["feature_construction_and_alignment"] = time.perf_counter() - phase_start
     feature_db_hash = hashlib.sha256(feature_db.read_bytes()).hexdigest()
