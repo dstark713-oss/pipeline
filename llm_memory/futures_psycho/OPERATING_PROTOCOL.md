@@ -1,6 +1,6 @@
 # Daily Operating Protocol — Futures Psycho
 
-> **AUTHORITATIVE WORKFLOW — 2026-12-22.** This section overrides any conflicting order, gate or interpretation in the historical/calibration sections below. The daily workflow is QUANT-FIRST after narrative-led hypothesis formation. Do not start a session with a standalone news verdict or a discretionary market opinion.
+> **AUTHORITATIVE WORKFLOW — 2026-12-23.** This section overrides any conflicting order, gate or interpretation in the historical/calibration sections below. The daily workflow is QUANT-FIRST after narrative-led hypothesis formation. Do not start a session with a standalone news verdict or a discretionary market opinion.
 
 ## 0. Core mandate and decision hierarchy
 
@@ -25,9 +25,11 @@ The narrative is used twice for two different jobs:
 At every run, in this order:
 1. Read Futures Psycho CURRENT_STATE, HYPOTHESIS_LEDGER, RESEARCH_LEDGER, REASONING_CALIBRATION, cumulative learning, prior session recommendations and all available realized trade outcomes.
 2. Identify what has been tested, what survived, what was killed, what remains insufficient, what mechanisms were learned, and what was not tested. Respect transfer boundaries; do not relabel a proxy result as futures evidence.
-3. Build a short opportunity map from the accumulated narrative: current structural themes, cross-asset transmission channels, catalysts, positioning/flow possibilities, regime changes and contradictions. Seek asymmetric LONG opportunities across the eligible FORTS universe. Do not narrow the search to instruments that already look comfortable or bullish.
-4. Only then refresh the current narrative/news and market context enough to update those mechanisms and identify today's candidates. News is an input to hypothesis formation, never the opening verdict and never a substitute for quant.
-5. Propose one or more distinct, falsifiable hypotheses for owner approval. Prefer the strongest opportunity set; do not impose an arbitrary one-hypothesis limit if multiple genuinely distinct hypotheses can be tested without contaminating the family. Do not produce a watchlist in place of hypotheses.
+3. Add a focused scientific-literature pass relevant to the mechanisms under consideration. Prefer peer-reviewed empirical papers, credible working papers and high-quality reviews. Search beyond the agent's own repository knowledge; do not invent citations or rely on a paper's title alone.
+4. For each materially used paper, provide a compact evidence card in the session response: authors, year, exact title, DOI or stable link, research question/data, main finding, important limitation, and the precise reason it informs (or does not inform) a candidate FORTS mechanism. Usually 3–5 papers are enough. Summarize in concise Russian bullet points; do not translate papers or dump long abstracts. Distinguish peer-reviewed findings from working papers and distinguish direct evidence from analogy/transfer.
+5. Build a short opportunity map from cumulative learning, scientific evidence and the current narrative: structural themes, cross-asset transmission channels, catalysts, positioning/flow possibilities, regime changes and contradictions. Seek asymmetric LONG opportunities across the eligible FORTS universe. Do not narrow the search to instruments that already look comfortable or bullish.
+6. Only then refresh current news and market context enough to update those mechanisms and identify today's candidates. News is an input to hypothesis formation, never the opening verdict and never a substitute for quant.
+7. Propose one or more distinct, falsifiable hypotheses for owner approval. Prefer the strongest opportunity set; do not impose an arbitrary one-hypothesis limit if multiple genuinely distinct hypotheses can be tested without contaminating the family. Do not produce a watchlist in place of hypotheses.
 
 The first response of a session must therefore contain: (a) concise learning/research recap, (b) narrative opportunity map, (c) one or more proposed hypotheses for approval. It must NOT begin with the assistant's opinion about today's news or a list of market regime labels.
 
