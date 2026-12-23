@@ -21,6 +21,13 @@ ORIGIN_KEYS = [
 ]
 
 
+def _normalize_dates(frame: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+    result = frame.copy()
+    for column in columns:
+        result[column] = pd.to_datetime(result[column]).dt.strftime("%Y-%m-%d")
+    return result
+
+
 def build_cell_datasets(
     component_features: pd.DataFrame,
     labels: pd.DataFrame,
@@ -31,7 +38,11 @@ def build_cell_datasets(
     sequence_keys = [
         "target_id", "decision_date", "interval_start_date", "interval_end_date",
     ]
-    sequence = components.loc[:, sequence_keys].copy()
+    sequence = _normalize_dates(
+        components.loc[:, sequence_keys],
+        ["decision_date", "interval_start_date", "interval_end_date"],
+    )
+    sequence["target_id"] = sequence["target_id"].astype(str)
     if sequence.duplicated(sequence_keys).any():
         raise ValueError("Duplicate canonical component origins.")
     sequence = sequence.sort_values(
@@ -46,6 +57,11 @@ def build_cell_datasets(
             component_features["target_id"].eq(target)
             & component_features["stream"].eq(stream)
         ].copy()
+        cf = _normalize_dates(
+            cf, ["decision_date", "interval_start_date", "interval_end_date"]
+        )
+        cf["target_id"] = cf["target_id"].astype(str)
+        cf["stream"] = cf["stream"].astype(str)
         cf = cf.merge(
             sequence,
             on=sequence_keys,
@@ -60,6 +76,11 @@ def build_cell_datasets(
             baseline_features["target_id"].eq(target)
             & baseline_features["stream"].eq(stream)
         ].copy()
+        bf = _normalize_dates(
+            bf, ["decision_date", "interval_start_date", "interval_end_date"]
+        )
+        bf["target_id"] = bf["target_id"].astype(str)
+        bf["stream"] = bf["stream"].astype(str)
         bf = bf.rename(columns={"interval_end_date": "origin_interval_end_date"})
         bf = bf.loc[:, ORIGIN_KEYS + list(baseline_names)]
         lab = labels.loc[
@@ -68,6 +89,9 @@ def build_cell_datasets(
             & labels["horizon"].eq(horizon)
             & labels["label_status"].eq("OK")
         ].copy()
+        lab = _normalize_dates(lab, ["decision_date", "origin_interval_end_date"])
+        lab["target_id"] = lab["target_id"].astype(str)
+        lab["stream"] = lab["stream"].astype(str)
         lab = lab.loc[:, ORIGIN_KEYS + [
             "label", "future_end_date", "future_start_date", "future_return_sum",
         ]]
