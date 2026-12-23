@@ -241,3 +241,6 @@ Reviewed construction report:
 - Six direct OLS checkpoints agree with the efficient expanding estimator to floating-point noise. No post-warm-up decomposition failures.
 
 C9.2 implementation is on main: component EDA module (`9a0b0547`), runner (`f5943079`), synthetic tests (`164b4d4f`), and report formatting correction (`b98a8e51`). C9.2 covers distributions/tails, signed and magnitude dependence, annual/252-common-interval rolling stability, factor/residual covariance and variance identity, coefficient paths and condition numbers. Tests and owner-local EDA run are pending. Do not freeze features or start C9.3 until the owner run/report is reviewed. No confirmatory OOS is authorized.
+
+
+C9.2 implementation follow-up (main, 2026-12-23): diagnostics were expanded after the initial implementation to include annual coefficient stability and compact summaries of rolling 252-common-interval diagnostics. Relevant commits: `0672bceb6386ef4029bde41b420ce3af88ea455e` and `5d37793c5a442aa5a5c69f6c8ba088114dc12a97`. The current state checkpoint commit is `f8364851bf92132259805ca74dcaf1ce4a1fbc93`; verify the live branch head before the next write. C9.2 synthetic tests and owner run remain pending; C9.1 is closed.
