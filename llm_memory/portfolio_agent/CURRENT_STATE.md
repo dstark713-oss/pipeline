@@ -1,3 +1,14 @@
+# PM VERSION FREEZE — SCIENCE-v1.0 — 2026-12-24
+
+- Initial scientific-literature calibration completed and committed in `SCIENTIFIC_EVIDENCE_REVIEW.md`.
+- Standing scientific layer is active for every full PM cycle: after current market/narrative assessment, before final compilation. Targeted review; no fixed daily paper count.
+- Three evidence streams: accumulated live learning / historical narrative; current Quant-market-issuer-portfolio evidence; scientific literature.
+- Literature informs mechanisms, counterarguments, limitations and testable hypotheses. It does not independently authorize trades, override Quant gates or change allocation.
+- **Version freeze:** no methodology/protocol redesign until either (1) a new quantitative layer is ready, or (2) degradation in live results warrants review. One noisy daily return is not enough by itself.
+- No allocation, Reward target, Quant Tool, Research Agent or trading-authority change is part of this update.
+
+---
+
 # Owner-approved live pseudo-RL clarification — 2026-12-24
 
 - Daily input: owner-supplied actual portfolio percentage return. No routine NAV reconstruction, broker ledger or custom monitoring tool.
