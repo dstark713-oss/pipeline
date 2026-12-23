@@ -23,11 +23,15 @@ The Research Agent is an independent research architect for the Global Macro inv
 
 ## 2. Current stage and next action
 
-**Current active stage: C9.1 — Component Construction, under the fully owner-approved C9 specification and architecture.**
+**Current active stage: Stage 4 — Global Macro Tool / Selector design and assembly planning.**
 
-H6 Shared Market State is closed. The next direction in the approved Stage 3 priority roadmap is C9. C9 concept and four-stream architecture were approved by the owner on 2026-12-23. The detailed technical specification is in [C9 Factor / Residual Decomposition](../../docs/research/global_macro_trading/designs/c9_factor_residual_decomposition_spec.md), with the companion [C9 architecture](../../docs/research/global_macro_trading/designs/c9_architecture.md); both are owner-approved on 2026-12-23. C9.1 component construction is authorized within the frozen design; confirmatory model/OOS execution remains gated by its later explicit execution approval, and Selector integration is out of scope.
+H6 Shared Market State is closed for its registered specifications. C9 Factor / Residual Decomposition is also closed: C9.1 component construction, C9.2 targeted EDA, C9.3 frozen feature/label construction and C9.4 confirmatory OOS are complete. C9.4 emitted 8/8 KILLED across the fixed family. No C9 feature search, rescue specification, or Selector admission is authorized by this result.
 
-The immediate task is C9.1 component construction. The approved sequence is: construct the new factor/residual objects on the existing PIT panel; run targeted EDA on those derived objects; then freeze labels/features and execute the confirmatory test. Do not restart the Global Macro data foundation or repeat general EDA.
+The matched own-series Logistic Regression baseline is retained as a comparator. Its OOS Log Loss ranges 0.665898–0.724854 and AUC 0.414348–0.515205 across the eight cells. It was not separately tested against a constant/prevalence-only classifier; therefore its independent predictive skill remains unestablished. Do not call it a validated predictor or conclude it has no skill.
+
+The currently approved active Stage 3 hypothesis sequence (H6 → C9) is complete. Stage 4 Global Macro Tool assembly is the next planned phase, but requires its own scoped design/owner decision. C5 remains deferred without scientific verdict; C7 remains deprioritized, not killed. Neither is an active experiment and neither should be restarted automatically.
+
+Economic reference/portfolio metrics are outside the pre-Selector hypothesis interpretation. Do not inspect, report, or use them to evaluate these hypotheses before the Selector gate.
 
 ### Why the previous C9 design draft was rejected
 
