@@ -116,9 +116,6 @@ def run_monthly_walk_forward(
         for frame in datasets.values()
         for month in frame["decision_date"].dt.to_period("M").astype(str).unique()
     })
-    if not months:
-        raise ValueError("No eligible monthly origins are available.")
-
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = checkpoint_dir / "manifest.json"
     manifest_hash = _manifest_hash(manifest)
