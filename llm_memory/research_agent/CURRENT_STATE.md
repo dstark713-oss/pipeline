@@ -292,3 +292,15 @@ Implementation on main:
 Frozen version: `C9_FEATURE_FREEZE_2026-12-23_V1`. This code implements only the exact frozen vectors. No search, selection, ablation-based selection, feature additions/removals/substitutions, re-windowing, re-normalization or tuning. H5/H20 labels use the next eligible common component intervals; zero sums and insufficient future support have explicit statuses. Missing feature reason codes and continuity resets are implemented.
 
 Next owner step: pull main; run focused synthetic tests; execute `python -m scripts.global_macro_research.c9.run_labels`; push `docs/research/global_macro_trading/reports/c9/label_support_report.md`. Research Agent reviews the support report and implementation results. C9.4 OOS remains blocked pending separate explicit owner authorization. No test or real-data PASS is claimed yet.
+
+
+## C9.3 owner-run review — BTC continuity defect corrected — 2026-12-23
+
+The owner supplied the real-data feature-reason summary. It showed zero complete BTC feature rows, with all post-warm-up BTC observations limited to history lengths 1–4. This was traced to an implementation defect: `features.py` compared each interval start with the prior interval end and therefore reset history across calendar gaps. BTC-only intervals without exact common-factor matches (notably weekends) are intentionally excluded upstream; they are not missing rows in the canonical C9 common-interval sequence. The implementation contradicted the frozen continuity definition, which is based on adjacent rows in that sequence.
+
+Correction committed on main:
+- `c62b2db0e7b8001165d67d9b4e6171ecc0641ac5`: remove calendar-endpoint reset; reset only on explicit non-OK/non-finite component rows; mark the first valid row after reset as warm-up after continuity break.
+- `3b5bc7b91309d6a281b7cb3067fbf3085fa527a3`: add tests for calendar gaps not resetting and explicit invalid rows resetting full lookback.
+- `8f20a1e4c589d74ee8e2de4674ea9545656b23a5`: clarify normative continuity semantics in feature synthesis Section 9.
+
+Live main HEAD verified as `8f20a1e4c589d74ee8e2de4674ea9545656b23a5`. The previous owner-generated feature support report is superseded and must not be used to judge BTC feature coverage. Next owner run: pull main, run the focused C9 feature/label tests, then regenerate the C9.3 report. The synthetic tests and corrected real-data run are not yet runtime-verified. Frozen feature names, formulas, windows and horizons remain unchanged. C9.4 remains gated and unauthorized.
