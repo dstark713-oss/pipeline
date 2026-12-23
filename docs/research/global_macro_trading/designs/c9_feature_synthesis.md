@@ -254,7 +254,7 @@ All inputs are the already accepted C9 component return streams, ordered by exac
 
 ### Continuity, warm-up and failure behavior
 
-- "Contiguous" means adjacent rows in the canonical C9 common-interval sequence with no missing, invalid, non-OK decomposition or continuity break. Never bridge a missing row or interval gap. Do not silently shorten a window.
+- "Contiguous" means adjacent rows in the canonical C9 common-interval sequence with no missing/invalid component row, non-OK decomposition or explicit continuity break. A BTC-only interval excluded upstream because it has no exact common-factor match (notably a weekend-only interval) is not a missing row in this sequence and does not reset feature history. Calendar distance between retained common intervals is not by itself a continuity break. Never bridge an invalid row present in the canonical sequence; do not silently shorten a window.
 - A feature is missing until its full declared lookback and denominator history are available. No imputation, forward fill, clipping, winsorization or fallback estimator.
 - Non-finite values, zero/unsupported scale denominators, insufficient BPV adjacent pairs, or continuity breaks produce missing feature values and explicit reason codes.
 - Rolling statistics are computed once from past data and reused across H5/H20 wherever the frozen definitions coincide.
