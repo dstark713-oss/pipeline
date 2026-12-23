@@ -46,6 +46,14 @@ def component_fixture(n: int = 180) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def target_series_fixture(components: pd.DataFrame) -> pd.DataFrame:
+    result = components[[
+        "target_id", "interval_start_date", "interval_end_date", "target_return",
+    ]].copy()
+    result["available_decision_date"] = components["decision_date"].to_numpy()
+    return result
+
+
 class FullTargetSeriesTests(unittest.TestCase):
     def test_buy_hold_source_keeps_target_only_intervals(self):
         rows = []
@@ -83,7 +91,7 @@ class MatchedBaselineTests(unittest.TestCase):
 
     def test_baseline_uses_raw_target_history_and_stage4_families(self):
         frame = component_fixture(150)
-        baseline = build_matched_baseline_features(frame)
+        baseline = build_matched_baseline_features(frame, target_series_fixture(frame))
         nq = baseline.loc[
             baseline["target_id"].eq("NASDAQ100_INDEX")
             & baseline["stream"].eq("FACTOR")
@@ -96,13 +104,13 @@ class MatchedBaselineTests(unittest.TestCase):
 
     def test_future_target_returns_do_not_change_prior_baseline_features(self):
         frame = component_fixture(150)
-        original = build_matched_baseline_features(frame)
+        original = build_matched_baseline_features(frame, target_series_fixture(frame))
         changed = frame.copy()
         changed.loc[
             (changed["target_id"] == "NASDAQ100_INDEX")
             & (changed.index >= 100), "target_return"
         ] += 10.0
-        revised = build_matched_baseline_features(changed)
+        revised = build_matched_baseline_features(changed, target_series_fixture(changed))
         key = (
             original["target_id"].eq("NASDAQ100_INDEX")
             & original["stream"].eq("FACTOR")
@@ -123,7 +131,7 @@ class MatchedBaselineTests(unittest.TestCase):
         components = component_fixture(180)
         features = build_feature_matrix(components)
         labels = build_labels(components)
-        baseline = build_matched_baseline_features(components)
+        baseline = build_matched_baseline_features(components, target_series_fixture(components))
         datasets = build_cell_datasets(features, labels, baseline)
         self.assertEqual(set(datasets), set(FEATURES_BY_CELL))
         for cell, frame in datasets.items():
