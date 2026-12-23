@@ -257,3 +257,14 @@ Core empirical asymmetry: NASDAQ FACTOR variance share 89.20%, BTC RESIDUAL vari
 Feature freeze is explicitly OPEN. Four versions required: Research Agent initial proposal, independent Qwen proposal, scientific version, owner proposal. Owner's draft list is in JOURNAL.md. After Qwen returns, Research Agent must synthesize all four into its own integrated recommendation; do not mechanically union or copy the owner's list. C9.3 remains blocked until owner approves the integrated freeze.
 
 Established owner-run convention: when the user reports a run without traceback/error, treat the requested run as PASS; do not demand duplicate test logs absent an ambiguity or failure.
+
+
+## C9.2 four-version feature synthesis — 2026-12-23
+
+All four required feature-design versions have been reviewed. The independent Qwen proposal is candidate #2. The comparative matrix and integrated Research Agent recommendation are in:
+- `docs/research/global_macro_trading/designs/c9_feature_synthesis.md`
+
+Integrated recommendation status: PROPOSED / awaiting owner review; NOT FROZEN.
+Core direction: compact component-specific feature candidates, horizon-matched normalization, strict prior-only availability, challenger isolation and explicit redundancy/PIT checks.
+Critical corrections: BPV ratios must be length-normalized (compare BPV_k/k); path trends require horizon-matched noise normalization; contemporaneous NQ FACTOR–RESIDUAL covariance does not prove lagged prediction; variance shares are not R-squared; BTC RESIDUAL heavy tails do not prove jump dominance.
+C9.3 remains BLOCKED until the owner explicitly approves or revises the integrated feature specification. Do not implement or freeze features yet.

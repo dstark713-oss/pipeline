@@ -3165,3 +3165,19 @@ Owner's stated intuition: describe volatility where it dominates and search for 
 The owner explicitly explained the extra exploration as curiosity: this is a newly derived object he has not worked with before, and the EDA made it an interesting new "toy" to inspect more deeply. Record neutrally: the project is intentionally spending additional time on exploratory understanding before freeze. This is not a process failure.
 
 After Qwen's proposal arrives, Research Agent compares all four versions and produces its own integrated final recommendation. Do not mechanically union the lists or simply adopt the owner's version. Compare rationale, evidence, overlap, measurement validity, PIT safety, feature count and fit to observed component structure. Owner approval is required before feature freeze and C9.3.
+
+
+## 2026-12-23 — C9.2 four-version comparison and integrated feature recommendation
+
+The independent Qwen proposal was received as candidate #2. The four required versions are now available: Research Agent generic baseline, Qwen independent design, scientific/literature-grounded design, and owner proposal. Their full comparison and the Research Agent's integrated recommendation are documented in `designs/c9_feature_synthesis.md`.
+
+Key synthesis decisions:
+- Keep compact, component-specific core candidates and separate challenger hypotheses; do not mechanically union the lists.
+- Prefer length-consistent normalized scale ratios over raw RV levels when the intended feature is a change in scale.
+- Define trends on synthetic cumulative component-return paths, not instrument price levels, and normalize by a horizon-matched noise scale.
+- Treat NQ FACTOR–RESIDUAL cross-inputs as challengers only: contemporaneous correlation does not establish lagged predictability.
+- Treat BTC RESIDUAL BPV/jump measures as challengers pending finite-sample and continuity validation; EDA does not establish a jump-dominated process.
+- Variance shares are decomposition-composition descriptors, not explained variance or R-squared.
+- Non-overlapping H20 block counts inform caution but do not mechanically determine feature budget.
+
+The integrated recommendation is PROPOSED, not frozen. Owner approval is required. C9.3 implementation, feature freeze and confirmatory OOS remain blocked.
