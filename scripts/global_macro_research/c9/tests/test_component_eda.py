@@ -35,11 +35,13 @@ class ComponentEDATests(unittest.TestCase):
         result = analyze_components(fixture())
         self.assertEqual(set(result), {
             "stream_summary", "annual_stability", "rolling_stability",
-            "component_relationships", "coefficient_stability",
+            "rolling_summary", "component_relationships", "coefficient_stability",
+            "coefficient_annual_stability",
         })
         self.assertEqual(len(result["stream_summary"]), 4)
         self.assertEqual(len(result["component_relationships"]), 2)
         self.assertEqual(len(result["coefficient_stability"]), 8)
+        self.assertEqual(len(result["coefficient_annual_stability"]), 8)
         self.assertTrue((result["stream_summary"]["n"] == 300).all())
 
     def test_variance_identity(self):
