@@ -24,7 +24,7 @@ from scripts.global_macro_research.c9.walk_forward import (
     build_cell_datasets, purged_training_mask, run_monthly_walk_forward,
 )
 from scripts.global_macro_research.c9.run_confirmatory import (
-    _full_target_return_series, run_confirmatory,
+    _buy_hold_summary, _full_target_return_series, run_confirmatory,
 )
 
 
@@ -60,6 +60,31 @@ class FullTargetSeriesTests(unittest.TestCase):
     def test_real_data_runner_requires_explicit_authorization(self):
         with self.assertRaises(PermissionError):
             run_confirmatory(authorized=False)
+
+    def test_buy_hold_withholds_compound_metrics_on_interval_gap(self):
+        target_series = pd.DataFrame([
+            {
+                "target_id": "NASDAQ100_INDEX",
+                "interval_start_date": "2020-01-02",
+                "interval_end_date": "2020-01-04",
+                "target_return": 0.01,
+            },
+            {
+                "target_id": "NASDAQ100_INDEX",
+                "interval_start_date": "2020-01-05",
+                "interval_end_date": "2020-01-06",
+                "target_return": 0.02,
+            },
+        ])
+        predictions = pd.DataFrame([
+            {"target_id": "NASDAQ100_INDEX", "decision_date": "2020-01-03"},
+            {"target_id": "NASDAQ100_INDEX", "decision_date": "2020-01-07"},
+        ])
+        result = _buy_hold_summary(target_series, predictions)
+        row = result.loc[result["target_id"].eq("NASDAQ100_INDEX")].iloc[0]
+        self.assertEqual(row["continuity_breaks"], 1)
+        self.assertEqual(row["status"], "INCOMPLETE_TARGET_SERIES")
+        self.assertTrue(pd.isna(row["cumulative_return"]))
 
     def test_buy_hold_source_keeps_target_only_intervals(self):
         rows = []
