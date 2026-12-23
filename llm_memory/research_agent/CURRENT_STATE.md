@@ -244,3 +244,16 @@ C9.2 implementation is on main: component EDA module (`9a0b0547`), runner (`f594
 
 
 C9.2 implementation follow-up (main, 2026-12-23): diagnostics were expanded after the initial implementation to include annual coefficient stability and compact summaries of rolling 252-common-interval diagnostics. Relevant commits: `0672bceb6386ef4029bde41b420ce3af88ea455e` and `5d37793c5a442aa5a5c69f6c8ba088114dc12a97`. The current state checkpoint commit is `f8364851bf92132259805ca74dcaf1ce4a1fbc93`; verify the live branch head before the next write. C9.2 synthetic tests and owner run remain pending; C9.1 is closed.
+
+
+## C9.2 interpretation and feature-generation checkpoint — 2026-12-23
+
+C9.2 EDA has been reviewed and interpreted. Durable artifacts:
+- `docs/research/global_macro_trading/reports/c9/component_eda_interpretation.md` — detailed interpretation of empirical results;
+- `docs/research/global_macro_trading/designs/c9_feature_candidates_scientific.md` — literature-grounded candidate version.
+
+Core empirical asymmetry: NASDAQ FACTOR variance share 89.20%, BTC RESIDUAL variance share 92.36%. Signed lag-1 ACF is weak; absolute-return lag-1 ACF is positive across all four streams. All components are heavy-tailed; BTC RESIDUAL is particularly high-variance and negatively skewed. These are descriptive findings, not predictive/causal results.
+
+Feature freeze is explicitly OPEN. Four versions required: Research Agent initial proposal, independent Qwen proposal, scientific version, owner proposal. Owner's draft list is in JOURNAL.md. After Qwen returns, Research Agent must synthesize all four into its own integrated recommendation; do not mechanically union or copy the owner's list. C9.3 remains blocked until owner approves the integrated freeze.
+
+Established owner-run convention: when the user reports a run without traceback/error, treat the requested run as PASS; do not demand duplicate test logs absent an ambiguity or failure.

@@ -3142,3 +3142,26 @@ C9.2 computes descriptive diagnostics only; no OOS, labels or feature selection 
 ## 2026-12-23 — C9.2 diagnostics expanded
 
 C9.2 diagnostics were expanded before owner execution to include dated rolling 252-common-interval summaries, annual coefficient stability, and summary quantiles for rolling mean/volatility and factor/residual contribution shares. This keeps both full dated rolling series and compact report summaries. Commits: `0672bceb` and `5d37793c`. C9.2 tests have not yet been run by the owner; do not describe them as PASS until the owner reports the run under the established no-traceback convention.
+
+
+## 2026-12-23 — C9.2 interpretation and four-version feature exploration
+
+The owner requested a durable commit of the detailed C9.2 interpretation and clarified that the Research Agent's initial feature vector is only one candidate version, not a completed feature freeze. The owner was surprised by the decomposition: prior expectation was mostly noise leading toward idiosyncratic/nonlinear dependence. Instead, the EDA showed a strong asymmetry: NASDAQ variance is predominantly FACTOR (89.20% factor share), while BTC variance is predominantly RESIDUAL (92.36% residual share). This is a reason for deeper exploration, not proof of prediction or causality.
+
+The owner requires four candidate versions before synthesis:
+1. Research Agent initial proposal, documented in `reports/c9/component_eda_interpretation.md`;
+2. independent Qwen proposal;
+3. scientific/literature-grounded proposal, compiled in `designs/c9_feature_candidates_scientific.md`;
+4. owner proposal, recorded below.
+
+Owner's proposed candidate features:
+- NASDAQ FACTOR: realized volatility 60; volatility ratio 20/60; volatility-of-volatility 60; 60-interval linear-regression price slope.
+- NASDAQ RESIDUAL: realized volatility 20; 20-interval linear-regression slope; own 60-interval momentum.
+- BTC FACTOR: own momentum 60; own momentum 20; realized volatility 60.
+- BTC RESIDUAL: volatility-of-volatility 20; realized volatility 20; volatility ratio 20/60; 20-interval linear-regression slope.
+
+Owner's stated intuition: describe volatility where it dominates and search for direction in the other component. These are candidate hypotheses; exact formulas, normalization, lags and redundancy checks remain open.
+
+The owner explicitly explained the extra exploration as curiosity: this is a newly derived object he has not worked with before, and the EDA made it an interesting new "toy" to inspect more deeply. Record neutrally: the project is intentionally spending additional time on exploratory understanding before freeze. This is not a process failure.
+
+After Qwen's proposal arrives, Research Agent compares all four versions and produces its own integrated final recommendation. Do not mechanically union the lists or simply adopt the owner's version. Compare rationale, evidence, overlap, measurement validity, PIT safety, feature count and fit to observed component structure. Owner approval is required before feature freeze and C9.3.
