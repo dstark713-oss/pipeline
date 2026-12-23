@@ -128,6 +128,15 @@ def _render_report(
             + ", ".join(f"{iid}={count:,}" for iid, count in missing.items())
             + "."
         )
+        exclusion_reasons = diag["target_row_exclusion_reasons_nonexclusive"]
+        lines.append(
+            "Target-row exclusion reasons (non-exclusive counts): "
+            + ", ".join(
+                f"{reason}={count:,}"
+                for reason, count in exclusion_reasons.items()
+            )
+            + "."
+        )
         lines.append("Raw feature rows: " + ", ".join(
             f"{iid}={count:,}" for iid, count in sorted(diag["raw_feature_rows"].items())
         ))
@@ -141,8 +150,8 @@ def _render_report(
         "",
         "Selected first, middle and last successful intervals for each target were independently refit with direct numpy.linalg.lstsq using only prior aligned observations. Coefficients, intercept, standardized-design condition number, FACTOR and RESIDUAL are compared.",
         "",
-        "| Target | Decision date | Interval end | Prior observations | Direct rank | Condition number | Max abs beta error | Intercept error | FACTOR error | RESIDUAL error |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Target | Decision date | Interval end | Prior observations | Direct rank | Direct condition | Condition error | Max abs beta error | Intercept error | FACTOR error | RESIDUAL error |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for target, checks in ols_validation.items():
         for check in checks:
@@ -151,6 +160,7 @@ def _render_report(
                 f"| {target} | {check['decision_date']} | {check['interval_end_date']} "
                 f"| {check['training_observations']:,} | {check['direct_rank']} "
                 f"| {check['direct_condition_number']:.8g} "
+                f"| {errors['condition_number']:.3g} "
                 f"| {errors['beta']:.3g} | {errors['intercept']:.3g} "
                 f"| {errors['factor_component']:.3g} "
                 f"| {errors['residual_component']:.3g} |"
