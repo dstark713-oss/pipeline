@@ -3117,3 +3117,23 @@ The owner requested implementation of two review findings from the first real-da
 The runner now performs direct standardized-design `numpy.linalg.lstsq` checks at the first, middle and last successful decomposition checkpoints for each target. Each direct fit uses strictly prior aligned observations and verifies training count, rank, coefficients, intercept, condition number, FACTOR and RESIDUAL. Failed validation prevents replacement of the output database/report.
 
 Implementation and synthetic tests were committed to main across commits `482a253b`, `f43be5d6`, `b428696c`, `c9af3ed1`, `d2cca57d`, `2126afb7`, `50ebd63e`, and `f654d8b3`. These commits establish code only: no tests or owner-local rerun have yet been observed. C9.1 remains open pending synthetic PASS and a fresh report review.
+
+
+## 2026-12-23 — C9.1 accepted; C9.2 implementation opened
+
+Owner reported the updated C9.1 real-data run with no traceback and JSON status `ols_validation_status: PASS`, three direct-OLS checkpoints for each target, and unchanged input fingerprint `e370ff78c9b0f43396dcffdb0b23e006335c02fa06dc90efe3fa319be9b32e94`. Per the established owner workflow, absence of traceback/error in a reported run means the requested focused tests and run passed; do not request duplicate test logs unless an error or ambiguity is present.
+
+Reviewed the pushed C9.1 report:
+- NASDAQ100: 9,296 eligible target intervals; 9,068 matched (97.55%); 228 unmatched; 8,564 successful decompositions after the 504-observation warm-up.
+- BTC: 4,458 eligible target intervals; 2,390 matched (53.61%); 2,068 unmatched; 1,886 successful decompositions after warm-up. The reduced coverage is consistent with exact common-interval matching: BTC-only intervals without all four factor intervals are excluded, not imputed. The large invalid-row count corresponds to the panel's pre-inception BTC rows, not a failure of the 2014+ usable BTC series.
+- All six direct real-data OLS checkpoints (first/middle/last for each target) passed. Coefficient, intercept, condition-number, FACTOR and RESIDUAL discrepancies are at floating-point noise levels. All post-warm-up rows are status OK; the only non-OK rows are the expected 504 INS UFFICIENT_HISTORY warm-up rows per target.
+
+C9.1 is accepted and closed. No causal, predictive or trading claim follows from component construction.
+
+C9.2 Component EDA implementation has been committed to main:
+- `9a0b0547` — descriptive distribution, tail, dependence, annual/rolling stability, factor/residual variance accounting, coefficient-path and condition diagnostics;
+- `f5943079` — C9.2 runner;
+- `164b4d4f` — synthetic EDA tests;
+- `b98a8e51` — report count and numeric formatting correction.
+
+C9.2 computes descriptive diagnostics only; no OOS, labels or feature selection from holdout. Exact component feature vectors and matched-baseline procedure remain unfrozen pending review of the owner-run C9.2 report. Next owner step: pull main, run focused C9 tests, execute `python -m scripts.global_macro_research.c9.run_component_eda`, push the generated `component_eda_report.md`; Research Agent reviews it before feature freeze and C9.3.
