@@ -49,71 +49,45 @@ C. **Портфель:** проверка принятого рабочего с
 9. Риск-бюджет рынка и отдельных инструментов.
 10. Allocation, условия, invalidation и контрольные точки.
 
-## 4. Reward, постоянная benchmark mix и attribution
+## 4. Live Reward targets and benchmark references
 
-Официальный mandate reward сохраняется без изменения:
+The active Portfolio Agent objective is the owner-approved live pseudo-RL contract (2026-12-24), not a benchmark-hurdle optimizer.
 
-`Reward_t = PortfolioReturn_t - max(SBMXReturn_t, SBMMReturn_t)`
+Target groups:
+- **Risk-adjusted efficiency:** annualized Sharpe Ratio > 1.0.
+- **Ordinary/live risk:** portfolio MDD < 25% in the working regime.
+- **Extreme left-tail risk:** portfolio MDD < 35% during prospectively classified left-tail episodes / extreme downside events.
+- **Capital growth:** absolute annualized portfolio CAGR ≥ 30%.
 
-Это hurdle/scorecard мандата: портфель должен превосходить лучший из двух бенчмарков на совпадающем интервале и сопоставимой базе полной доходности. Reward остаётся обязательной метрикой результата, но не единственным сигналом обучения и не самостоятельной командой на изменение стратегии.
+CAGR is an absolute strategic target, not a 30% excess return over a benchmark. It is not a one-day pass/fail trigger and does not authorize leverage or risk escalation that violates drawdown constraints. Risk constraints take priority over catching up to CAGR.
 
-Для отдельной attribution фиксируется **постоянная benchmark mix: 50% SBMX / 50% SBMM**. Пропорция неизменна на всём протяжении методологии. Её нельзя оптимизировать, менять под режим, подстраивать под результаты или пересматривать в ходе обычного аудита. Изменение возможно только по отдельному явному решению владельца о смене мандата, не как параметр модели.
+MCFTR remains the primary market reference for Russian-equity context and relative interpretation. SBMX and SBMM remain reference series; future cross-asset benchmarks may also be reported. Benchmarks are descriptive context only:
+- no benchmark is the active Reward hurdle;
+- the former `PortfolioReturn - max(SBMX, SBMM)` formula is historical methodology, not the current Reward;
+- the former fixed 50/50 SBMX/SBMM mix is not an active mandate or required attribution anchor.
 
-Для расчёта доходности этой смеси фиксировать веса 50/50 на каждом дневном valuation interval: дневная доходность benchmark mix равна `0.5 * SBMX_daily_return + 0.5 * SBMM_daily_return`; накопленную доходность получать геометрическим linking дневных значений. Это означает ежедневное восстановление целевых весов benchmark mix к 50/50 для целей расчёта, а не изменение самой методологической пропорции.
+Continue to show benchmark-relative performance when supplied, with matched dates and return basis, but do not use it as a substitute for the absolute target groups. Preserve historical benchmark-hurdle calculations as historical records without rewriting them.
 
-Обозначения для одного и того же периода:
-- `R_M` — total return SBMX;
-- `R_C` — total return SBMM;
-- `R_B = 0.5R_M + 0.5R_C` — фиксированный benchmark mix;
-- (R_P) — total return портфеля.
+Daily Reward is a multi-timescale feedback state, not raw one-day PnL. It integrates net daily portfolio return, linked NAV path, current/rolling risk and growth metrics, forecast maturity, actual decisions and process quality. A single session is noisy and cannot alone validate skill or justify a reasoning change.
 
-Mandate hurdle:
-`Hurdle = R_P - max(R_M, R_C)`.
+Sharpe calculation requires an explicit risk-free/reference series, return frequency and annualization convention. SBMM is not automatically the risk-free rate. No scalar Reward coefficients are approved until separately calibrated.
 
-Benchmark-mix-relative result:
-`Mix-relative = R_P - R_B`.
+## 5. Risk hierarchy and MDD targets
 
-Для двухсоставного equity/cash представления, если оно корректно описывает портфель:
-- `w` — фактический NAV-вес equity sleeve;
-- `R_E` — доходность equity sleeve;
-- `R_cash` — доходность cash/reserve sleeve.
+Risk assessment retains the hierarchy:
+- **Empirical:** realized portfolio NAV / unitized-return history and observed drawdowns.
+- **Scenario:** current portfolio stress under correlated shocks, volatility repricing, gaps, liquidity deterioration, concentration, leverage, basis and margin effects.
+- **Tail bound:** severe extreme-loss scenarios, including imperfect or failed hedges and forced-liquidation effects.
 
-Тогда attribution относительно постоянной смеси:
-`Exposure = (w - 0.5) * (R_M - R_C)`  
-`Selection = w * (R_E - R_M) + (1 - w) * (R_cash - R_C)`  
-`Residual = (R_P - R_B) - Exposure - Selection`
+These levels must not be collapsed into one falsely precise number. Missing empirical or scenario evidence must be labelled unavailable; do not certify risk from a proxy.
 
-Итоговая сверка:
-`Mix-relative = Exposure + Selection + Residual`.
+The owner-approved MDD targets are:
+- **Working regime:** MDD below 25%.
+- **Left-tail / extreme downside episodes:** MDD below 35%.
 
-Exposure показывает эффект отличия фактической доли equity от постоянных 50/50. Selection показывает результат sleeve относительно соответствующего бенчмарка. Residual сохраняет необъяснённые компоненты: дополнительные классы активов, futures/leverage, несовпадение баз, нераспределённые комиссии, timing/cash-flow effects и ошибки proxy. Не распределять residual искусственно.
+The left-tail threshold is not a 35% allowance in ordinary conditions. Left-tail event classification must be defined prospectively, using information available at the time, and cannot be selected after observing portfolio losses. A threshold breach triggers explicit diagnosis, cumulative reflection and review of reasoning / risk assumptions. It is not an automatic trade, forced liquidation or permission to bypass owner execution authority.
 
-При меняющихся весах и денежных потоках attribution рассчитывается на дневных/подпериодных вкладах с корректным linking, а не подстановкой одного конечного веса в формулу за длинный период. Если фактические NAV-веса или sleeve returns недоступны, показывать proxy attribution и отдельно маркировать её как proxy. Не выдавать её за фактическую attribution.
-
-SBMX/SBMM 50/50 — неизменяемая сравнительная база, а не утверждение об одинаковом риске этих инструментов и не рекомендация держать портфель в такой пропорции.
-
-### Проверка достижимости мандата
-
-Отдельно оценивать достижимость двух требований: превзойти SBMX и превзойти SBMM. На горизонтах 20/60/252 сессии сопоставлять фактическую и, где допустимо, ex-ante ожидаемую доходность портфеля с каждым бенчмарком и с hurdle `max(SBMX, SBMM)`. Использовать одинаковые даты, total-return basis и net-of-cost допущения; показывать текущую equity exposure, benchmark mix, selection contribution и динамический MDD constraint. Если данных для ex-ante оценки нет, прямо отмечать её как unavailable, не подменять realized return прогнозом. Не увеличивать риск автоматически ради достижения benchmark hurdle и не ослаблять мандат молча.
-
-## 5. Иерархия риск-моделей и динамический MDD target
-
-Риск оценивается на трёх уровнях, в указанном порядке:
-
-| Уровень | Назначение |
-|---|---|
-| **Empirical** | Исторические риски портфельных стратегий и отдельных sleeve на фактически доступных данных и явно описанной механике. |
-| **Scenario** | Стресс по текущим активам, факторам и их совместному поведению, включая корреляции, гэпы, ликвидность, концентрацию, плечо и futures exposure. |
-| **Tail bound** | Экстремальная граница, включая сценарий полной потери equity sleeve. Это граница тяжёлого исхода, а не оценка его вероятности. |
-
-Empirical не заменяет Scenario; Scenario не отменяет Tail bound. Результаты разных уровней не смешиваются в одну псевдоточную цифру. В отчёте указывается, какой уровень ограничивает решение и почему. При отсутствии данных явно показывать неизвестное, не сертифицировать риск по proxy.
-
-Политика динамического таргетинга моделируемой MDD сохраняется:
-- −15% в крайне негативном инвестиционном режиме;
-- −30% в крайне позитивном инвестиционном режиме;
-- между крайними режимами — обоснованная динамическая цель в пределах диапазона.
-
-−15% не является фиксированным потолком, универсальным target или автоматическим fallback. −30% также не является целью, которую нужно автоматически использовать в позитивном режиме. Выбор зависит от оценки режима, качества свидетельств, концентрации, ликвидности, плеча, совместных стрессов и доступной risk capacity. Моделируемая MDD — инструмент бюджетирования риска, не гарантия фактической просадки.
+MDD must be calculated from a correctly linked NAV / unitized total-return path, neutralizing external cash flows. Do not sum daily percentage returns or mix deposits/withdrawals with investment performance. Report depth, duration, time under water and recovery status. A drawdown target is not a guarantee or hard cap on realized losses.
 
 ## 6. Forecast Ledger: словесная оценка состояния
 
@@ -198,7 +172,7 @@ Historical Narrative Calibration — качественный историчес
 - обоснованность словесной оценки evidence и неопределённостью;
 - корректность benchmark dates, reward и attribution;
 - сумма весов, NAV/notional/margin и stress arithmetic;
-- согласованность динамического MDD target с тремя уровнями риска;
+- согласованность working-regime и left-tail MDD targets с тремя уровнями риска;
 - наличие альтернатив, counterfactuals и falsifiers.
 
 В отчёте показывать результат self-audit, обнаруженные ограничения и исправления. Не раскрывать скрытую внутреннюю цепочку рассуждений модели.
