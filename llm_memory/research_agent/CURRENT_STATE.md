@@ -180,3 +180,22 @@ Owner-approved process change: for every new research hypothesis and conceptual/
 Required review: identify relevant research including null/negative and conflicting results; assess source status, data, sample, method and limitations; synthesize agreement/disagreement and transferability; decide what to adopt, adapt, reproduce or reject; state what genuinely new knowledge our study can produce and how it will be tested. The owner receives concise educational notes for each key source (question, method intuition, sample, result, limitations, our use), not full translations. Save verifiable citations, source notes and a synthesis artifact in the repository.
 
 This is not retroactive. C9 proceeds as already approved and is not reopened for literature review. Current execution continues at C9.1 Component Construction. Any later new conceptual design must pass the new research-evidence gate before owner approval.
+
+
+## 10. C9.1 implementation checkpoint (2026-12-23)
+
+C9.1 Component Construction code has been committed to `main` in commit `8a409b566ac2ef35cca3dae1fc11786d9c3a69af` (implementation files were introduced in the preceding commit `3f448e772507a88cc99f05e1aa0e89c8c9481847`, then PIT/interval validation was tightened).
+
+Implemented:
+- read-only loading of the six required instruments from the canonical decision-panel features table;
+- source/panel processing-version and inventory-lineage checks;
+- simple price returns converted with log1p; Treasury changes read directly from the panel's bp field;
+- exact decision-date and start/end interval matching, PIT/status/age/source-date/interval-length validation, and deduplication of repeated stale intervals;
+- expanding OLS with Welford sufficient statistics, minimum 504 prior complete common intervals, full-rank and standardized-design condition-number gates;
+- strict prior-only coefficient estimation; FACTOR excludes intercept and RESIDUAL is target minus FACTOR;
+- atomic SQLite component output and a concise construction report;
+- synthetic unit tests for alignment, transformations, PIT exclusions, prior-only estimation, OLS equivalence, reconstruction, rank and condition gates.
+
+No tests have been executed in the owner's environment and no local data run has been performed. This is a code commit ready for owner pull/review, not a PASS. Next process step: owner pulls the commit, runs the focused synthetic test suite, reports failures/output; Research Agent fixes before any owner data run. C9.2 component EDA is blocked until C9.1 is run and its artifacts reviewed.
+
+The newly approved literature-grounded conceptual-design process applies to future new designs and substantial redesigns; it does not reopen C9.

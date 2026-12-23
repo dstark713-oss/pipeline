@@ -12,7 +12,7 @@
 - **H6 per-instrument ветка:** Phase 1 Matching закрыта как описательный baseline без SURVIVED; Phase 2 Elastic Net — KILLED; Phase 3 Decision Tree и HistGradientBoosting — KILLED. Phase 3 OOS: 26.2 минуты, 323,908 prediction rows. Обе nonlinear-модели проиграли train-fold climatology во всех binary instrument/horizon комбинациях; ни одно положительное сравнение не прошло Holm. Следующая отдельная гипотеза — общее пространство состояний рынков и инструмент-специфичные условные профили реакций: [ChatGPT H6 shared market-state design](designs/h6_shared_market_state_design_chatgpt.md). Документ PROPOSED; реализация не разрешена до согласования. Подробности — [JOURNAL.md](JOURNAL.md).
 - Длинные/дорогие OOS-прогоны и повтор C4.4 не предлагаются без отдельного явного разрешения владельца.
 
-- **C9 Factor / Residual Decomposition:** спецификация и архитектура полностью согласованы 2026-12-23; текущий подэтап — C9.1 Component Construction. Подтверждающий OOS остаётся отдельным execution gate. См. [C9 specification](designs/c9_factor_residual_decomposition_spec.md), [C9 architecture](designs/c9_architecture.md) и [Research Agent current state](../../../llm_memory/research_agent/CURRENT_STATE.md).
+- **C9 Factor / Residual Decomposition:** спецификация и архитектура полностью согласованы 2026-12-23; C9.1 Component Construction implementation committed, awaiting owner pull and synthetic tests. Подтверждающий OOS остаётся отдельным execution gate. См. [C9 specification](designs/c9_factor_residual_decomposition_spec.md), [C9 architecture](designs/c9_architecture.md) и [Research Agent current state](../../../llm_memory/research_agent/CURRENT_STATE.md).
 
 ## Каноническая навигация
 

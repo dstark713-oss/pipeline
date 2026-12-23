@@ -3097,3 +3097,14 @@ The feature vector remains intentionally deferred until targeted C9 component ED
 **Исключение:** текущий C9 уже прошёл концептуальное согласование и продолжается без возврата на новый research review. Новое правило начинает действовать со следующих новых дизайнов и существенных перепроектирований. Оно не тормозит текущие исполнительные подэтапы утверждённого C9.
 
 C9 specification и architecture получили полное owner approval 2026-12-23. Следующий подэтап — C9.1 Component Construction. Реализация разрешена в рамках зафиксированной спецификации; любые изменения её методологии требуют отдельного обоснования и согласования.
+
+
+## 2026-12-23 — C9.1 Component Construction implementation committed
+
+Owner fully approved the C9 specification and architecture and authorized C9.1. Initial implementation committed on `main`:
+- `3f448e772507a88cc99f05e1aa0e89c8c9481847` — C9 package, input lineage validation, exact-interval panel alignment, expanding OLS, runner and synthetic tests.
+- `8a409b566ac2ef35cca3dae1fc11786d9c3a69af` — corrected standardized covariance scaling in the sufficient-statistics OLS solver and tightened PIT interval/source-age metadata checks.
+
+C9.1 reads the canonical PIT decision panel once, aligns each target independently to the four factors on exact decision-date and interval endpoints, removes repeated stale copies of the same interval, converts simple price returns to log returns, and uses the existing Treasury bp field directly. Expanding OLS estimates coefficients strictly from prior complete common intervals; current observations enter history only after their own decomposition. The intercept is estimated but assigned to RESIDUAL. The implementation uses Welford sufficient statistics and a 4×4 standardized system rather than repeatedly refitting the entire history.
+
+Synthetic tests were authored for exact interval matching, duplicate stale intervals, return transformations, PIT exclusions, direct-OLS equivalence, no same-row leakage, reconstruction, minimum history, rank failure and condition-number failure. The OLS scaling identity was independently checked against direct NumPy least squares on a deterministic synthetic sample. **The repository test suite has not been run, and no owner-local data run has occurred.** The next required step is owner pull and focused synthetic test execution; fixes precede any data run. C9.2 is blocked until C9.1 artifacts are produced and reviewed.
