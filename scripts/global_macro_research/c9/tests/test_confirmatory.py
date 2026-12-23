@@ -19,8 +19,8 @@ from scripts.global_macro_research.c9.inference import (
 )
 from scripts.global_macro_research.c9.labels import build_labels
 from scripts.global_macro_research.c9.model import (
-    MATCHED_BASELINE_BY_CELL, build_matched_baseline_features,
-    fit_predict_probability,
+    MATCHED_BASELINE_BY_CELL, _baseline_values,
+    build_matched_baseline_features, fit_predict_probability,
 )
 from scripts.global_macro_research.c9.walk_forward import (
     build_cell_datasets, purged_training_mask, run_monthly_walk_forward,
@@ -121,6 +121,21 @@ class MatchedBaselineTests(unittest.TestCase):
         self.assertEqual(set(MATCHED_BASELINE_BY_CELL), set(FEATURES_BY_CELL))
         for cell, names in MATCHED_BASELINE_BY_CELL.items():
             self.assertEqual(len(names), len(FEATURES_BY_CELL[cell]))
+
+    def test_stage2_return_blocks_and_sigma_match_registered_formulas(self):
+        history = list(np.arange(1, 241, dtype=float))
+        values = _baseline_values(history)
+        self.assertAlmostEqual(values["RET_BLOCK_0_5"], sum(range(236, 241)))
+        self.assertAlmostEqual(values["RET_BLOCK_5_20"], sum(range(221, 236)))
+        self.assertAlmostEqual(values["RET_BLOCK_20_60"], sum(range(181, 221)))
+        self.assertAlmostEqual(values["RET_BLOCK_60_120"], sum(range(121, 181)))
+        self.assertAlmostEqual(values["RET_BLOCK_120_240"], sum(range(1, 121)))
+        self.assertAlmostEqual(values["RET_BLOCK_0_20"], sum(range(221, 241)))
+        self.assertAlmostEqual(values["RET_BLOCK_0_60"], sum(range(181, 241)))
+        self.assertAlmostEqual(
+            values["SIGMA_60"],
+            np.sqrt(np.square(np.arange(181, 241, dtype=float)).sum()),
+        )
 
     def test_baseline_uses_raw_target_history_and_stage4_families(self):
         frame = component_fixture(150)
