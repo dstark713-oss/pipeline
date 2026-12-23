@@ -12,28 +12,34 @@
 
 ## 2. Matched baseline feature pool
 
-The matched baseline uses the original target's own raw log-return history, not C9 factor/residual estimates. Its feature families come from completed Stage-4 work:
+Stage 4 in the Level 1 research track begins from the ten already-built Stage 2 features: five non-overlapping past-return blocks; beta 120 and residual-return blocks 0–20 / 20–240 against a lagged-PIT leave-one-out constituent benchmark; sigma 60; and current PIT liquidity rank. See `docs/research/models/LEVEL1_STAGE4_MODEL_TRAINING_DESIGN_01.md` and `LEVEL1_STAGE2_FEATURES_DESIGN.md`.
 
-- H4-A \`momentum_20\`: sum of the latest 20 usable close-to-close log returns.
-- H4-A \`linreg_slope_60\`: OLS slope of the cumulative log-return path over 60 usable closes (59 close-to-close returns), in log-return-per-observation units.
-- H3-B HAR-RV coordinates \`RV1\`, \`RV5\`, \`RV22\`: log of mean squared returns over the latest 1, 5 and 22 usable observations. These are scale descriptors, not intraday realized volatility.
+For the two standalone C9 targets (NASDAQ100_INDEX and BTCUSDT_SPOT), the closest directly applicable Stage-4 coordinates are the own-return blocks and sigma 60. The Stage-4 cross-security beta/residual features require a PIT leave-one-out constituent benchmark, which is not defined for these standalone target series. The Stage-4 PIT liquidity rank is also not defined for these targets. Neither family is replaced with an invented proxy.
+
+The selected baseline features are computed from the original target's raw log-return history, not C9 FACTOR/RESIDUAL estimates:
+- `RET_BLOCK_0_5`: sum of the latest 5 usable target log returns.
+- `RET_BLOCK_20_60`: sum of returns 20–59 observations before the origin.
+- `RET_BLOCK_60_120`: sum of returns 60–119 observations before the origin.
+- `RET_BLOCK_0_20`: sum of Stage-2 blocks 0–5 and 5–20, equivalently the latest 20 returns.
+- `RET_BLOCK_0_60`: sum of Stage-2 blocks 0–5, 5–20 and 20–60, equivalently the latest 60 returns.
+- `SIGMA_60`: `sqrt(sum(r²))` over the latest 60 adjacent target log returns, matching the Stage-2 risk-control definition.
 
 The selection is frozen by semantic proximity and feature-count matching. Every cell has exactly the same number of input coordinates in the C9 model and the matched model:
 
 | Target | Stream | Horizon | Frozen C9 count | Matched Stage-4 baseline vector |
 |---|---|---:|---:|---|
-| NASDAQ100_INDEX | FACTOR | H5 | 3 | MOMENTUM_20; SLOPE_60; LOG_RV22 |
-| NASDAQ100_INDEX | FACTOR | H20 | 3 | MOMENTUM_20; SLOPE_60; LOG_RV22 |
-| NASDAQ100_INDEX | RESIDUAL | H5 | 2 | MOMENTUM_20; LOG_RV22 |
-| NASDAQ100_INDEX | RESIDUAL | H20 | 2 | MOMENTUM_20; LOG_RV22 |
-| BTCUSDT_SPOT | FACTOR | H5 | 2 | MOMENTUM_20; LOG_RV22 |
-| BTCUSDT_SPOT | FACTOR | H20 | 2 | SLOPE_60; LOG_RV22 |
-| BTCUSDT_SPOT | RESIDUAL | H5 | 3 | SLOPE_60; LOG_RV5; LOG_RV22 |
-| BTCUSDT_SPOT | RESIDUAL | H20 | 3 | SLOPE_60; LOG_RV5; LOG_RV22 |
+| NASDAQ100_INDEX | FACTOR | H5 | 3 | RET_BLOCK_0_5; RET_BLOCK_20_60; SIGMA_60 |
+| NASDAQ100_INDEX | FACTOR | H20 | 3 | RET_BLOCK_0_5; RET_BLOCK_20_60; SIGMA_60 |
+| NASDAQ100_INDEX | RESIDUAL | H5 | 2 | RET_BLOCK_0_20; SIGMA_60 |
+| NASDAQ100_INDEX | RESIDUAL | H20 | 2 | RET_BLOCK_0_20; SIGMA_60 |
+| BTCUSDT_SPOT | FACTOR | H5 | 2 | RET_BLOCK_0_20; SIGMA_60 |
+| BTCUSDT_SPOT | FACTOR | H20 | 2 | RET_BLOCK_0_60; SIGMA_60 |
+| BTCUSDT_SPOT | RESIDUAL | H5 | 3 | RET_BLOCK_0_60; RET_BLOCK_60_120; SIGMA_60 |
+| BTCUSDT_SPOT | RESIDUAL | H20 | 3 | RET_BLOCK_0_60; RET_BLOCK_60_120; SIGMA_60 |
 
-The BTC FACTOR H20 baseline uses H4-A's 60-close slope as the closest available long-horizon directional descriptor to C9 MOM60. BTC RESIDUAL uses a slope and two HAR-RV scales as the closest Stage-4 pool analogue to robust trend and scale. Stage 4 contains no direct downside-asymmetry feature; no C9-derived downside coordinate is added to the baseline. This limitation is explicit.
+The BTC FACTOR H20 vector uses the 0–60 own-return block as the closest Stage-4 directional analogue to C9 MOM60. BTC RESIDUAL has no direct downside-asymmetry feature in the Stage-4 pool; its fixed baseline uses the nearest available short/long own-return context and sigma 60. This limitation is disclosed rather than patched with a C9-derived feature.
 
-All baseline coordinates are computed strictly from raw target returns completed before the forecast origin. The C9 and matched models use identical target/stream/horizon labels, exact origin keys, OOS dates, monthly folds, purge rule, fixed Logistic Regression parameters and train-only RobustScaler. The matched baseline therefore tests whether the component representation adds information beyond an own-series Stage-4 feature set, not whether one model receives more coordinates.
+All baseline coordinates are computed strictly from raw target returns completed before the forecast origin. The C9 and matched models use identical target/stream/horizon labels, exact origin keys, OOS dates, monthly folds, purge rule, fixed Logistic Regression parameters and train-only RobustScaler. The matched baseline therefore tests whether the component representation adds information beyond the applicable Stage-4 own-return/risk-control feature pool, not whether one model receives more coordinates.
 
 ## 3. Model and walk-forward
 
