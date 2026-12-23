@@ -1,3 +1,15 @@
+# Owner-approved live pseudo-RL clarification — 2026-12-24
+
+- Daily input: owner-supplied actual portfolio percentage return. No routine NAV reconstruction, broker ledger or custom monitoring tool.
+- Targets: simplified annualized Sharpe (r=0) >1; ordinary working MDD <25%; MDD during MCFTR left-tail episodes <35%; absolute annualized CAGR ≥30%.
+- Sharpe convention: mean daily return / daily standard deviation × sqrt(252), with risk-free rate fixed at zero.
+- CAGR and MDD use the compounded daily-return path.
+- MCFTR left-tail flags: (1) one-session fall ≥10%; (2) accumulated drawdown ≥15% from prior high-water mark. Public sources only; no custom monitor.
+- MCFTR remains primary market reference; SBMX/SBMM and other benchmarks are descriptive context, not Reward hurdles.
+- Daily pseudo-RL is verbal/multi-timescale reasoning feedback against actual results and prior ex-ante reasoning. No GPT-weight training.
+- Five-year narrative calibration covers approximately 2021-12-24 to 2026-12-24. It is not a quote-driven backtest and creates no historical PnL or metric validation.
+- No allocation, trade authority, Quant Tool or Research Agent change.
+
 # Owner-approved live pseudo-RL reward contract — 2026-12-24
 
 This is the current Portfolio Agent objective and supersedes earlier benchmark-hurdle and dynamic-MDD wording for prospective reward evaluation.
