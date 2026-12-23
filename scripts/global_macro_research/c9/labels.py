@@ -34,8 +34,10 @@ def build_labels(components: pd.DataFrame, horizons: tuple[int, ...] = HORIZONS)
         frame["_decision"] = pd.to_datetime(frame["decision_date"])
         frame = frame.sort_values(["_end", "_start", "_decision"]).reset_index(drop=True)
         for stream, column in STREAM_COLUMNS.items():
+            frame[column] = pd.to_numeric(frame[column], errors="coerce")
+            finite_component = np.isfinite(frame[column].to_numpy(dtype=np.float64))
             valid = frame.loc[
-                frame["status"].eq("OK") & pd.to_numeric(frame[column], errors="coerce").notna()
+                frame["status"].eq("OK") & finite_component
             ].copy().reset_index(drop=True)
             ends = valid["_end"].to_numpy(dtype="datetime64[ns]")
             returns = valid[column].to_numpy(dtype=np.float64)
