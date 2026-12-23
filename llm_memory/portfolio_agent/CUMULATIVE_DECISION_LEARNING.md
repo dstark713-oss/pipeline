@@ -39,3 +39,18 @@ HOLD, unchanged weights: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, derivative
 4. NVTK gas/LNG/export factor decomposition; do not infer diversification or concentration from sector names.
 5. Obtain owner-reported 18.12 return observation if available; do not interpolate.
 6. Decide with owner whether up-day benchmark lag under the max(SBMX,SBMM) hurdle is an accepted cost of defensive exposure, whether exposure should be reconsidered, or whether the mandate itself should be reviewed. PM cannot choose this silently.
+
+
+## PM cycle — signal date / decision date 2026-12-23
+
+Owner supplied the missing 23.12 daily performance: portfolio +0.12%, SBMM +0.04%, SBMX +1.19%. Daily Reward = -1.07 pp; fixed 50/50 mix = +0.615%, mix-relative = -0.495 pp. On a matched 21–23.12 three-session compounded basis, portfolio +0.210038%, SBMM +0.110040%, SBMX +1.035823%, fixed daily-reset 50/50 mix +0.581743%; cumulative mandate Reward versus the compounded hurdle = -0.825785 pp and mix-relative = -0.371705 pp. This is not a 20/60/252 assessment; 18.12 remains missing.
+
+Under the explicit 8% equity / 92% SBMM reserve proxy, 23.12 implied equity-sleeve return is +1.04%. Exposure contribution to mix-relative result is -0.483 pp; implied selection contribution -0.012 pp; residual zero by construction. The 8% sleeve would have needed +14.415% to clear the daily max(SBMX,SBMM) hurdle. These are algebraic diagnostics, not actual sleeve attribution or evidence that equity risk should be raised.
+
+Latest Quant snapshot is signal/data date 23.12, generated 17:11:10 UTC: RS/Ridge HEALTHY; PIT TOP50 50 valid adjusted-close; 49 complete candidates; Ridge version ridge-b-h20-367bd44b2534; 151,003 training rows; last matured label 22.12. Current union expanded to 15. Historical OOS monitor remains 2,434 paired dates, latest bar 11.11 (42 calendar days old), so it is stale as fresh absolute-return validation. Current top dual-rank names are TATN (#3/#1), LKOH (#4/#2), and SIBN (#1/#6); CNRU is RS #2 / Ridge #9. YDEX remains outside the union.
+
+Local regime remains negative, short moderately negative, long moderately negative toward neutral conditional on disinflation. Two-session MOEX recovery is not a confirmed regime reversal. CBR December survey raised 2026 CPI forecast to 7.4% and 2027 to 5.2%; key rate remains 14%. Brent's 23.12 intraday reversal after geopolitical de-escalation comments illustrates event sensitivity.
+
+Decision: **HOLD**, unchanged SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, derivatives 0%. No BUY/ADD/REDUCE/SELL. The strongest unheld dual-rank candidate LKOH still lacks a sufficiently comparable valuation/factor-risk case; TATN's rank leadership does not justify increasing an incumbent position without valuation and marginal contribution; YDEX's selector exit blocks ADD but does not alone establish an optimal reduction weight. Futures Psycho H-FP-001/H-FP-004/H-FP-005 remain killed for their tested specifications; no derivatives signal.
+
+The −16.5% modeled-MDD working point is retained as a qualitative PM budget, not an empirical or certified scenario constraint. Self-audit remains **INCOMPLETE, not PASS** because 20/60/252 shadow comparisons, public valuation matrix, incumbent counterfactuals, complete NAV risk and factor decomposition remain open. No Research Agent or Quant Tool code was changed.
