@@ -55,6 +55,8 @@ def build_cell_datasets(
         for name, frame in (("component features", cf), ("baseline features", bf), ("labels", lab)):
             if frame.duplicated(ORIGIN_KEYS).any():
                 raise ValueError(f"Duplicate {name} origins in {target}/{stream}/H{horizon}.")
+        if len(component_names) != len(baseline_names):
+            raise ValueError(f"Matched feature count differs in {target}/{stream}/H{horizon}.")
         merged = cf.merge(bf, on=ORIGIN_KEYS, how="inner", validate="one_to_one")
         merged = merged.merge(lab, on=ORIGIN_KEYS, how="inner", validate="one_to_one")
         component_x = merged.loc[:, list(component_names)].to_numpy(dtype=np.float64)
@@ -97,6 +99,12 @@ def _manifest_hash(manifest: dict) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def purged_training_mask(frame: pd.DataFrame, month: str) -> pd.Series:
+    """Training origins and their complete forward labels must precede test month."""
+    month_start = pd.Period(month, freq="M").start_time
+    return frame["decision_date"].lt(month_start) & frame["future_end_date"].lt(month_start)
+
+
 def run_monthly_walk_forward(
     datasets: dict[tuple[str, str, int], pd.DataFrame],
     checkpoint_dir: Path,
@@ -119,12 +127,19 @@ def run_monthly_walk_forward(
         if existing.get("manifest_hash") != manifest_hash or existing.get("manifest") != manifest:
             raise RuntimeError("Checkpoint manifest mismatch; refusing to mix runs.")
     else:
-        _atomic_pickle(checkpoint_dir / "manifest.tmp.pkl", {"manifest": manifest})
-        temp_manifest = checkpoint_dir / "manifest.tmp.pkl"
-        temp_manifest.replace(manifest_path)
-        manifest_path.write_text(json.dumps({
-            "manifest_hash": manifest_hash, "manifest": manifest,
-        }, indent=2, sort_keys=True), encoding="utf-8")
+        fd, temp_name = tempfile.mkstemp(
+            prefix="manifest_", suffix=".tmp", dir=checkpoint_dir
+        )
+        os.close(fd)
+        temp_manifest = Path(temp_name)
+        try:
+            temp_manifest.write_text(json.dumps({
+                "manifest_hash": manifest_hash, "manifest": manifest,
+            }, indent=2, sort_keys=True), encoding="utf-8")
+            os.replace(temp_manifest, manifest_path)
+        except Exception:
+            temp_manifest.unlink(missing_ok=True)
+            raise
 
     existing_files = sorted(checkpoint_dir.glob("fold_*.pkl"))
     completed = []
@@ -145,16 +160,12 @@ def run_monthly_walk_forward(
         prior_rows.extend(payload.get("rows", []))
 
     for month in months[len(completed):]:
-        month_start = pd.Period(month, freq="M").start_time
         fold_rows = []
         for (target, stream, horizon), frame in datasets.items():
             test_mask = frame["decision_date"].dt.to_period("M").astype(str).eq(month)
             if not test_mask.any():
                 continue
-            train_mask = (
-                frame["decision_date"].lt(month_start)
-                & frame["future_end_date"].lt(month_start)
-            )
+            train_mask = purged_training_mask(frame, month)
             train = frame.loc[train_mask]
             test = frame.loc[test_mask]
             if len(train) < MIN_TRAIN_OBSERVATIONS:
