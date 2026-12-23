@@ -3306,3 +3306,39 @@ Commits:
 - `7872fecf` fold/dependency manifest and runtime profiling.
 
 **Current gate:** implementation committed to main; owner synthetic validation pending. Do not execute real-data WF until the focused synthetic suite passes.
+
+
+## 2026-12-24 — C9.4 matched-baseline source corrected during static review
+
+The initial C9.4 implementation draft selected H4-A momentum/slope and H3-B HAR-RV features. Static repository review found that this was the wrong Stage-4 source: the normative phrase "Stage 4 EDA" refers to Level 1 Stage 4, whose model pool is the ten Stage 2 features documented in `docs/research/models/LEVEL1_STAGE4_MODEL_TRAINING_DESIGN_01.md` and `LEVEL1_STAGE2_FEATURES_DESIGN.md`. The initial H4-A/H3-B mapping is superseded and must not be used.
+
+The matched baseline is now corrected to the closest applicable Level-1 Stage-4 feature families for standalone macro targets:
+- non-overlapping own-return blocks from Stage 2;
+- `sigma_60` risk-control feature.
+- Cross-security beta/residual features are excluded because Stage 4 defines them against a lagged-PIT leave-one-out constituent benchmark, which is not defined for standalone Nasdaq/BTC target series.
+- PIT liquidity rank is excluded because no comparable cross-sectional PIT liquidity rank exists for these targets.
+- No direct downside-asymmetry feature exists in the Stage-4 pool; BTC RESIDUAL therefore uses the closest own-return block and sigma coordinates. No C9-derived feature is introduced.
+
+Fixed per-cell vectors are in `scripts/global_macro_research/c9/model.py` and the protocol table. Derived 0–20 and 0–60 return blocks are deterministic sums of the frozen Stage-2 non-overlapping blocks; they introduce no new source information. Feature count remains identical to the corresponding C9 vector in all eight cells.
+
+A second static-review correction moved matched-baseline history to the full PIT-eligible target series from the canonical decision panel. Components now supply only the C9 origin schedule; feature values come from the original target return history. The builder:
+- includes target-only intervals such as BTC weekends that are absent from the factor-common component sequence;
+- requires interval end strictly before the origin decision date;
+- requires the target observation's canonical availability decision date no later than the origin;
+- resets history at true interval-adjacency breaks and never bridges unavailable intervals;
+- validates interval chronology and duplicate endpoints.
+
+The Buy & Hold reference also uses the full PIT-eligible target series, not the factor-common component panel. Its return window begins strictly after the first OOS decision date. A synthetic test covers target-only intervals in both the matched baseline and full-target source.
+
+The real-data runner now requires explicit `--confirm-oos` on the CLI or `authorized=True` programmatically. No real-data WF/OOS has been run. Owner synthetic validation remains pending.
+
+Additional commits after the initial C9.4 handoff:
+- `7e3f2783`, `e9d2f49a`: no-lookahead and fold-boundary tests;
+- `018a4a3c`, `cdaa97d7`, `9cde91ba`, `15b08aba`, `21f528c0`: full target-series Buy & Hold, provenance and paired secondary metrics;
+- `577ec8e5`, `b4671a9e`, `6f66df67`: full target-series test and protocol/report clarifications;
+- `3bc78c6b`, `0884cdf1`: Level-1 Stage-4 matched baseline implementation and tests;
+- `32bd2d97`, `2dbe99c0`, `28e20fee`, `be23050e`, `03b6419a`, `f2906237`, `7f252307`, `d72edd46`, `6c205747`, `86e81475`, `a6c892da`, `e3c90f34`: full PIT target history, availability cutoffs, continuity, tests and provenance;
+- `9612a8a3`, `d567d3b0`, `f181e8bb`: explicit real-data authorization gate and its test;
+- `e7d65d03`, `064a0ce8`: exact baseline vectors in report and corrected Stage-4 report language.
+
+**Current gate:** C9.4 implementation is committed to main; synthetic suite has not been run by the owner. The next step is owner-side synthetic validation only. Real-data WF remains locked until that suite reports PASS and the owner invokes the runner with `--confirm-oos`.
