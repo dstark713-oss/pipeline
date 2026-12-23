@@ -18,6 +18,7 @@ from .config import (
 from .decomposition import expanding_ols_decomposition
 from .inputs import load_inputs
 from .panel import align_common_intervals
+from .validation import validate_real_data_ols
 
 
 def _write_sqlite(
@@ -84,6 +85,7 @@ def _render_report(
     input_fingerprint: str,
     diagnostics: dict[str, dict],
     results: list[pd.DataFrame],
+    ols_validation: dict[str, list[dict]],
 ) -> str:
     lines = [
         "# C9.1 — Component Construction Report",
@@ -99,25 +101,67 @@ def _render_report(
         "",
         "## Construction coverage",
         "",
-        "| Target | Complete common intervals | Removed stale duplicates | Unmatched/invalid groups |",
-        "|---|---:|---:|---:|",
+        "Coverage denominator is the number of unique eligible target intervals, not all factor/target interval keys.",
+        "",
+        "| Target | Eligible target intervals | Matched common intervals | Unmatched target intervals | Match rate | Invalid target rows | Removed stale common duplicates |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for target, diag in diagnostics.items():
         lines.append(
-            f"| {target} | {diag['deduplicated_common_intervals']} "
-            f"| {diag.get('duplicate_stale_interval_groups_removed', 0)} "
-            f"| {diag['unmatched_or_invalid_groups']} |"
+            f"| {target} | {diag['target_unique_eligible_intervals']:,} "
+            f"| {diag['matched_target_intervals']:,} "
+            f"| {diag['unmatched_target_intervals']:,} "
+            f"| {diag['target_interval_match_rate']:.2%} "
+            f"| {diag['invalid_target_rows']:,} "
+            f"| {diag.get('duplicate_stale_interval_groups_removed', 0):,} |"
         )
         lines.append("")
+        lines.append(
+            f"Target rows: raw={diag['target_raw_rows']:,}; "
+            f"eligible={diag['target_eligible_rows']:,}; "
+            f"decision/interval groups={diag['target_decision_interval_groups']:,}; "
+            f"decision groups missing any factor={diag['target_decision_groups_missing_any_factor']:,}."
+        )
+        missing = diag["target_decision_groups_missing_factor"]
+        lines.append(
+            "Target decision groups missing factor: "
+            + ", ".join(f"{iid}={count:,}" for iid, count in missing.items())
+            + "."
+        )
         lines.append("Raw feature rows: " + ", ".join(
-            f"{iid}={count}" for iid, count in sorted(diag["raw_feature_rows"].items())
+            f"{iid}={count:,}" for iid, count in sorted(diag["raw_feature_rows"].items())
         ))
         lines.append("Eligible feature rows: " + ", ".join(
-            f"{iid}={count}" for iid, count in sorted(diag["eligible_rows"].items())
+            f"{iid}={count:,}" for iid, count in sorted(diag["eligible_rows"].items())
         ))
         lines.append("")
 
-    lines.extend(["## Decomposition status", ""])
+    lines.extend([
+        "## Real-data OLS equivalence validation",
+        "",
+        "Selected first, middle and last successful intervals for each target were independently refit with direct numpy.linalg.lstsq using only prior aligned observations. Coefficients, intercept, standardized-design condition number, FACTOR and RESIDUAL are compared.",
+        "",
+        "| Target | Decision date | Interval end | Prior observations | Direct rank | Condition number | Max abs beta error | Intercept error | FACTOR error | RESIDUAL error |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+    for target, checks in ols_validation.items():
+        for check in checks:
+            errors = check["max_abs_errors"]
+            lines.append(
+                f"| {target} | {check['decision_date']} | {check['interval_end_date']} "
+                f"| {check['training_observations']:,} | {check['direct_rank']} "
+                f"| {check['direct_condition_number']:.8g} "
+                f"| {errors['beta']:.3g} | {errors['intercept']:.3g} "
+                f"| {errors['factor_component']:.3g} "
+                f"| {errors['residual_component']:.3g} |"
+            )
+    lines.extend([
+        "",
+        "Validation tolerances: rtol=1e-7, atol=1e-10. Any failed checkpoint aborts the run before output files are replaced.",
+        "",
+        "## Decomposition status",
+        "",
+    ])
     for result in results:
         target = str(result["target_id"].iloc[0])
         counts = result["status"].value_counts().sort_index()
@@ -143,7 +187,8 @@ def _render_report(
         "- These are statistical components, not causal effects or trading signals.",
         "- Rows without an eligible expanding-OLS estimate are retained with an explicit construction status and no component values.",
         "- No generic EDA, feature selection, labels, model fitting or OOS evaluation is performed in C9.1.",
-        "- Intervals without exact common start/end dates across the target and all four factors are excluded rather than filled or approximated.",
+        "- Intervals without exact common start/end dates and decision dates across the target and all four factors are excluded rather than filled or approximated.",
+        "- The target-interval match rate measures unique eligible target intervals matched by at least one complete common interval; it is not the fraction of all factor observations retained.",
     ])
     return "\n".join(lines) + "\n"
 
@@ -159,17 +204,26 @@ def build_components(
     )
     diagnostics = {}
     results = []
+    ols_validation = {}
     for target in TARGET_IDS:
         aligned, diag = align_common_intervals(features, target)
         diagnostics[target] = diag
         if aligned.empty:
             raise RuntimeError(f"No exact eligible common intervals available for {target}.")
-        results.append(expanding_ols_decomposition(aligned, target))
+        result = expanding_ols_decomposition(aligned, target)
+        # Direct, independent real-data OLS checks are a hard construction gate.
+        ols_validation[target] = validate_real_data_ols(
+            aligned, result, target
+        )
+        results.append(result)
 
     _write_sqlite(output_path, processed_meta, decision_meta, fingerprint, results)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(
-        _render_report(processed_meta, decision_meta, fingerprint, diagnostics, results),
+        _render_report(
+            processed_meta, decision_meta, fingerprint,
+            diagnostics, results, ols_validation,
+        ),
         encoding="utf-8",
     )
     return {
@@ -181,6 +235,10 @@ def build_components(
             str(r["target_id"].iloc[0]): int(r["status"].eq("OK").sum())
             for r in results
         },
+        "ols_validation_checkpoints": {
+            target: len(checks) for target, checks in ols_validation.items()
+        },
+        "ols_validation_status": "PASS",
     }
 
 
