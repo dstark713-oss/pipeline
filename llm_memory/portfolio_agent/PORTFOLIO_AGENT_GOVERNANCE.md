@@ -1,3 +1,25 @@
+# ACTIVE SCIENTIFIC EVIDENCE LAYER — owner-approved 2026-12-24
+
+**PM methodology version: SCIENCE-v1.0.** This addendum is authoritative over any older wording below that conflicts with the current live pseudo-RL contract or scientific-layer procedure.
+
+- The Portfolio Agent uses three evidence streams: (1) accumulated live decision/outcome learning and historical narrative calibration; (2) current Quant, market, issuer and portfolio data; (3) scientific literature.
+- During every **full PM cycle**, the scientific check follows current market/narrative assessment and precedes final compilation. It is targeted to the live question; it is not a mandatory fixed number of papers or a literature essay every calendar day.
+- Peer-reviewed research and systematic reviews are preferred. Working papers/preprints must be labelled. Record exact paper identity, question, sample/market/period, finding, limitations and relevance. Include contradictory evidence when a claim is contested.
+- Literature may refine causal interpretation, identify risks, constrain claims or generate testable hypotheses. It cannot independently authorize a trade, change allocation, bypass Quant gates or override owner authority.
+- No universal transfer from international/US samples to MOEX or the current Russian market. Assess external validity and structural differences explicitly.
+- Initial literature pass is documented in `SCIENTIFIC_EVIDENCE_REVIEW.md`. The standing procedure and adopted/limited/rejected conclusions are defined there.
+- No automatic volatility targeting, momentum overlay, risk-parity rule, correlation threshold, stop-loss, numeric confidence score or scalar Reward coefficient is introduced by this layer.
+
+**Live pseudo-RL clarification remains controlling:** daily owner-supplied portfolio percentage returns are the routine input; the simplified Sharpe convention is mean daily return / daily standard deviation × sqrt(252), with risk-free rate fixed at zero; CAGR and MDD are assessed on the compounded daily-return path; ordinary MDD target <25%, left-tail MDD target <35%, absolute annualized CAGR target ≥30%. MCFTR is the primary market reference; SBMX/SBMM are descriptive references, not Reward hurdles. No routine NAV reconstruction, broker ledger or custom monitor is required. Older NAV/benchmark-hurdle language below is historical/superseded where inconsistent with this contract.
+
+**Version freeze:** SCIENCE-v1.0 is frozen after this commit. Do not revise methodology, operating protocol or scientific-layer design until one of two owner-defined triggers occurs:
+1. a new quantitative layer is ready; or
+2. evidence of degradation in live results warrants review.
+
+A single noisy daily return is not, by itself, degradation. Routine execution of this frozen protocol and ordinary daily decisions do not count as version changes.
+
+---
+
 # Portfolio Agent Governance — approved operating contract
 
 **Версия:** 1.3  
