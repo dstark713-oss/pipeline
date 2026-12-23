@@ -1039,3 +1039,13 @@ The 21.12 and 22.12 observations are consecutive and owner-reported on the same 
 Interpretation: 22.12 was a strong equity-benchmark rebound day. The portfolio captured only a small positive return and materially lagged SBMX, while still slightly outperforming SBMM. Across the two consecutive days, compounding leaves the portfolio marginally ahead of the mandate hurdle because SBMM is the stronger cumulative benchmark over that pair. This is not a full-period cumulative result and does not replace a complete matched total-return/NAV series. No sleeve attribution is possible without holdings-level returns, flows and costs.
 
 The performance addendum does not change the prior 22.12 decision. Its rationale is superseded by the active PM review below: the latest Quant snapshot is 22.12; energy-factor overlap is a hypothesis, not measured concentration; and incumbent retention, proxy attribution and mandate attainability require explicit treatment.
+
+# Owner-approved valuation methodology amendment — 2026-12-23
+
+The owner approved an independent fundamental-valuation layer for Portfolio Agent. The governing contract is `llm_memory/portfolio_agent/VALUATION_FRAMEWORK.md`, with the policy integrated into `PORTFOLIO_AGENT_GOVERNANCE.md` §16.
+
+Key operating rule: do not use sell-side forecasts or target prices as the base case. Build the valuation from traceable issuer financial/operating data and explicit PM assumptions; use sell-side material only as a separately labelled cross-check. Select the method by business model (FCFF DCF for operating companies, normalized scenarios for cyclical businesses, Excess Return / DDM for banks, SOTP where appropriate). Show scenarios, sensitivities, market-implied expectations and limitations; do not manufacture precision or probabilities.
+
+An applicable independent valuation is required evidence for a new position or material ADD. Existing holdings must be assessed through valuation-aware initiate-from-cash and retention/REDUCE counterfactuals where a suitable method applies. Valuation informs but does not issue BUY/ADD/SELL instructions. If data or method are inadequate, report **INSUFFICIENT DATA / NOT ESTIMABLE** and identify the gap.
+
+This amendment does not alter the current owner-confirmed decision: **HOLD, no portfolio changes**. Allocation remains SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot/SBLB 0%, derivatives 0%. No Research Agent or Quant Tool code was changed.
