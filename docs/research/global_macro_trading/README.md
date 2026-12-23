@@ -2,17 +2,18 @@
 
 Это активная количественная исследовательская программа репозитория: построение Global Macro Tool для поиска и оценки возможностей на глобальных рынках и между классами активов.
 
-## Текущий статус — 2026-12-20
+## Текущий статус — 2026-12-24
 
 - **Stage 0 / data foundation, Stage 4 EDA:** закрыты.
 - **Stage 1:** закрыт; четыре survivors: H3-A volatility-state classification, H3-B EWMA(0.94), H1 pooled inter-class RS20/H20, H1 rates_fx RS20/H20 (RGBI vs CNY/RUB).
 - **Stage 2:** Batches 1–4 KILLED; P5 закрыт с одним историческим survivor (NASDAQ100/S&P500 correlation persistence), пятью KILLED и одним INSUFFICIENT. P5 survivor не является alpha или автоматическим Selector input.
 - **C4.4:** OOS run завершён и reviewed. 577,690 forecast rows, 444 monthly folds, Data Gate PASS, 4,440/4,440 tasks, 40,960 Sobol paths/origin (20 × 2,048). Формальный протокол: 0 challenger SURVIVED, 0 KILLED, 60 INSUFFICIENT; детали и все пять модельных метрик — [C4.4 OOS report](reports/stage3_c4_4_oos_report.md).
 - **Независимое архитектурное решение по пяти моделям:** EWMA-Gaussian SURVIVED как единственный retained candidate для C4 marginal VaR; POT-GPD KILLED для допуска, поскольку положительные matched VaR ячейки не имеют статистически подтверждённого превосходства над EWMA (paired CI пересекают ноль, Holm significance отсутствует); Gaussian GARCH, Student-t GARCH и текущая QR-спецификация KILLED. Ни одна модель не продвинута в Selector. Подробное различие формального протокола и архитектурного решения — [Research Agent state](../../../llm_memory/research_agent/CURRENT_STATE.md).
-- **H6 per-instrument ветка:** Phase 1 Matching закрыта как описательный baseline без SURVIVED; Phase 2 Elastic Net — KILLED; Phase 3 Decision Tree и HistGradientBoosting — KILLED. Phase 3 OOS: 26.2 минуты, 323,908 prediction rows. Обе nonlinear-модели проиграли train-fold climatology во всех binary instrument/horizon комбинациях; ни одно положительное сравнение не прошло Holm. Следующая отдельная гипотеза — общее пространство состояний рынков и инструмент-специфичные условные профили реакций: [ChatGPT H6 shared market-state design](designs/h6_shared_market_state_design_chatgpt.md). Документ PROPOSED; реализация не разрешена до согласования. Подробности — [JOURNAL.md](JOURNAL.md).
+- **H6 Shared Market State:** закрыта по зарегистрированным спецификациям. M1-A/M1-B, EDA-States K2/K3, HMM-A/HMM-B и M3 не прошли полные survival gates. Ни одна ветка не продвинута в Selector. Подробности — [Research Agent current state](../../../llm_memory/research_agent/CURRENT_STATE.md) и [JOURNAL.md](JOURNAL.md).
 - Длинные/дорогие OOS-прогоны и повтор C4.4 не предлагаются без отдельного явного разрешения владельца.
+- **Очередность:** активная последовательность Stage 3 (H6 → C9) завершена; следующая запланированная фаза — Stage 4 Global Macro Tool / Selector / Sizing. C5 остаётся deferred без научного вердикта, C7 — deprioritized, не KILLED. Это не означает, что все исторические идеи были опровергнуты.
 
-- **C9 Factor / Residual Decomposition:** спецификация и архитектура полностью согласованы 2026-12-23; C9.1 Component Construction implementation committed, awaiting owner pull and synthetic tests. Подтверждающий OOS остаётся отдельным execution gate. См. [C9 specification](designs/c9_factor_residual_decomposition_spec.md), [C9 architecture](designs/c9_architecture.md) и [Research Agent current state](../../../llm_memory/research_agent/CURRENT_STATE.md).
+- **C9 Factor / Residual Decomposition:** C9.1–C9.4 завершены. Confirmatory OOS: 34,528 прогнозов, все 8 ячеек KILLED по frozen gates. Matched own-series baseline сохранён как контрольная модель, но его самостоятельная предсказательная ценность отдельно не установлена. C9 закрыта без feature search/rescue. Экономические reference/portfolio-метрики исключены из текущей интерпретации до Selector. См. [C9 specification](designs/c9_factor_residual_decomposition_spec.md), [C9 architecture](designs/c9_architecture.md) и [C9.4 report](reports/c9/confirmatory_report.md).
 
 ## Каноническая навигация
 
