@@ -63,17 +63,21 @@ def validate_real_data_ols(
             )
         standardized_x = (x_train - means) / scales
         direct_condition = float(np.linalg.cond(standardized_x))
-        design = np.column_stack((np.ones(training_n, dtype=np.float64), x_train))
-        direct_coefficients, _, direct_rank, _ = np.linalg.lstsq(
-            design, y_train, rcond=None
+        standardized_design = np.column_stack((
+            np.ones(training_n, dtype=np.float64), standardized_x
+        ))
+        standardized_coefficients, _, direct_rank, _ = np.linalg.lstsq(
+            standardized_design, y_train, rcond=None
         )
         if direct_rank != len(FACTOR_IDS) + 1:
             raise AssertionError(
                 f"{target_id} position {position}: direct OLS design is rank deficient."
             )
 
-        direct_intercept = float(direct_coefficients[0])
-        direct_beta = direct_coefficients[1:]
+        direct_beta = standardized_coefficients[1:] / scales
+        direct_intercept = float(
+            standardized_coefficients[0] - np.dot(means, direct_beta)
+        )
         current_x = x_all[position]
         current_y = float(y_all[position])
         direct_factor = float(np.dot(direct_beta, current_x))
