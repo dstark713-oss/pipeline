@@ -9,7 +9,9 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import RobustScaler
 
-from scripts.global_macro_research.c9.features import build_feature_matrix
+from scripts.global_macro_research.c9.features import (
+    FEATURES_BY_CELL, build_feature_matrix,
+)
 from scripts.global_macro_research.c9.inference import (
     CELLS, evaluate_predictions, holm_adjust, newey_west_mean_test,
 )
@@ -45,7 +47,6 @@ def component_fixture(n: int = 180) -> pd.DataFrame:
 
 class MatchedBaselineTests(unittest.TestCase):
     def test_baseline_vectors_match_component_feature_counts(self):
-        from scripts.global_macro_research.c9.features import FEATURES_BY_CELL
         self.assertEqual(set(MATCHED_BASELINE_BY_CELL), set(FEATURES_BY_CELL))
         for cell, names in MATCHED_BASELINE_BY_CELL.items():
             self.assertEqual(len(names), len(FEATURES_BY_CELL[cell]))
@@ -151,7 +152,7 @@ class WalkForwardTests(unittest.TestCase):
                 )
                 self.assertTrue(
                     first.apply(
-                        lambda row: pd.Period(row["decision_date"], freq="M").strftime("%Y-%m")
+                        lambda row: str(pd.Period(row["decision_date"], freq="M"))
                         == row["fold_month"],
                         axis=1,
                     ).all()
