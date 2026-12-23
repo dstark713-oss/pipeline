@@ -4,7 +4,7 @@
 Owner approved H-FP-005 on 2026-12-23. This file freezes the implementation contract before the owner-run result.
 
 ## Claim
-After a broad decline, a high and persistent share of advancing stocks within the point-in-time MOEX TOP50 may indicate diffusion of demand and predict positive subsequent IMOEX returns over 1–5 sessions. The executable target of interest is MIX futures, but the available local historical target is the filtered daily IMOEX index series. This is a transfer test, not a FORTS futures backtest.
+A high and persistent share of advancing stocks within the point-in-time MOEX TOP50 may indicate diffusion of demand and predict positive subsequent IMOEX returns over 1–5 sessions. The frozen test does not impose a separate prior-drawdown condition; it tests persistent broad participation, not a narrowly conditioned post-selloff rebound. The executable target of interest is MIX futures, but the available local historical target is the filtered daily IMOEX index series. This is a transfer test, not a FORTS futures backtest.
 
 ## Frozen signal
 - Universe: daily point-in-time TOP50 selected by prior 60-session turnover.
@@ -12,6 +12,7 @@ After a broad decline, a high and persistent share of advancing stocks within th
 - Validity: at least 30 constituents must have an adjusted-close return against the immediately preceding common market session. Missing/non-consecutive observations are excluded, never forward-filled.
 - Threshold: trailing 252 valid breadth observations' 75th percentile, shifted one session so date t is excluded.
 - Trigger: breadth exceeds its own trailing threshold on two consecutive sessions.
+- Invalidation: no entry if breadth is at/below threshold, fewer than 30 names have valid consecutive-session returns, or the two-session condition is absent; an unentered trigger expires after the next session.
 - Entry: next common IMOEX session close after the second confirmation session.
 - Horizons: H1–H5 subsequent IMOEX sessions from entry close.
 - Cooldown: after an entry, suppress further entries for five sessions to prevent overlapping H5 cohorts.
