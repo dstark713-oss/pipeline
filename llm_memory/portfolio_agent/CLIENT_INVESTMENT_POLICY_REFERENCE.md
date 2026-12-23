@@ -8,6 +8,7 @@ The owner-approved Client Investment Policy and related Reward Function design a
 - Repository: `dstark713-oss/biz`
 - Policy: `portfolio/CLIENT_INVESTMENT_POLICY.md`
 - Reward design: `portfolio/REWARD_FUNCTION_DESIGN.md`
+- Candidate metric dictionary: `portfolio/REWARD_METRIC_DICTIONARY.md`
 
 These documents contain private owner preferences and commercial strategy context. This public Portfolio Agent memory file intentionally does not reproduce their substantive contents. Do not copy their contents into this repository, public reports, or client-facing materials. Refer to the private source when designing the next Portfolio Agent calibration.
 
