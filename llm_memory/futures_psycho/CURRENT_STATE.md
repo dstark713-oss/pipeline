@@ -275,3 +275,16 @@ Session closed. No new hypothesis is approved or script authorized.
 Owner approved the Breadth-confirmed recovery hypothesis. The frozen specification and single TEST + SIGNAL runner are committed on main. The runner consumes only existing local pipeline outputs: PIT TOP50 panel and raw Global Macro IMOEX daily source. It writes the full decision-critical result, OOS event rows, cost sensitivity, data coverage and current proxy signal to `docs/futures_psycho/HFP005_BREADTH_RECOVERY_REPORT.md`. Machine-readable JSON stays under ignored `data/futures_psycho/`.
 
 Status: **IMPLEMENTED / AWAITING_OWNER_RUN**. No test result, surviving hypothesis or trade signal is claimed. The target is IMOEX proxy, not actual MIX futures PnL; a positive proxy result cannot authorize a trade.
+
+
+## H-FP-005 — final owner-run review (2026-12-23)
+
+- Report: `docs/futures_psycho/HFP005_BREADTH_RECOVERY_REPORT.md`, owner-run output generated 17:45:25 UTC.
+- Verdict: **KILLED**. No signal, no trade.
+- OOS: 50 events per horizon; at 20 bps round-trip cost, net means H1–H5 = -0.1595%, -0.1733%, -0.2815%, -0.0491%, -0.0015%; all one-sided 95% lower bounds negative and all Holm p-values 1.000.
+- Excess versus unconditional IMOEX is negative at all five horizons; its lower bounds are also negative and Holm p-values 1.000.
+- Current proxy state as of 2026-12-22: breadth 0.86, trailing threshold 0.6891, 50 valid constituents, 43 advancers / 7 decliners; two-session trigger false.
+- Target is IMOEX index proxy, not actual MIX futures PnL. Execution remains blocked: no verified current MIX quote, spread, liquidity or margin.
+- Do not retune or rerun this frozen family to rescue the result. Session closed. Next research cycle must return to narrative-first, causal mechanism generation plus cumulative learning and scientific literature; no hypothesis or script is approved by this result.
+
+Current H-FP-005 status: **KILLED / REVIEWED / CLOSED**. Futures Psycho still has no supported trading hypothesis and no trade signal.
