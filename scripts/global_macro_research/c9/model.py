@@ -139,26 +139,26 @@ def build_matched_baseline_features(
         origins = origins.sort_values(
             ["interval_end_date", "interval_start_date", "decision_date"]
         )
-        for stream in ("FACTOR", "RESIDUAL"):
-            for row in origins.to_dict("records"):
-                decision = np.datetime64(pd.Timestamp(row["decision_date"]))
-                eligible = (ends < decision) & (available_dates <= decision)
-                eligible_indices = np.flatnonzero(eligible)
-                if len(eligible_indices):
-                    last = int(eligible_indices[-1])
-                    first = last
-                    while (
-                        first > 0
-                        and last - first < 239
-                        and eligible[first - 1]
-                        and starts[first] == ends[first - 1]
-                    ):
-                        first -= 1
-                    history = returns[first:last + 1].tolist()
-                else:
-                    history = []
-                vals = _baseline_values(history)
-                reason = "OK" if len(history) >= 120 else "INSUFFICIENT_LOOKBACK"
+        for row in origins.to_dict("records"):
+            decision = np.datetime64(pd.Timestamp(row["decision_date"]))
+            eligible = (ends < decision) & (available_dates <= decision)
+            eligible_indices = np.flatnonzero(eligible)
+            if len(eligible_indices):
+                last = int(eligible_indices[-1])
+                first = last
+                while (
+                    first > 0
+                    and last - first < 239
+                    and eligible[first - 1]
+                    and starts[first] == ends[first - 1]
+                ):
+                    first -= 1
+                history = returns[first:last + 1].tolist()
+            else:
+                history = []
+            vals = _baseline_values(history)
+            reason = "OK" if len(history) >= 120 else "INSUFFICIENT_LOOKBACK"
+            for stream in ("FACTOR", "RESIDUAL"):
                 rows.append({
                     "target_id": target,
                     "stream": stream,
