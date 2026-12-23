@@ -315,3 +315,17 @@ Second implementation audit closed three gaps without changing the frozen featur
 The frozen feature set, formulas, windows and H5/H20 horizons are unchanged. Calendar distance alone remains non-breaking in the canonical common-interval sequence; invalid/non-OK component rows reset feature history. Commits include b4034675, 66376c82, 023d483a, 5b2b4e73, aa066c21, 836740d3, bebe3b3f and de89d254.
 
 Current main HEAD should be checked before further writes. Runtime tests and regenerated real-data report are still pending. Next: owner pulls main, runs focused C9 feature/label tests and python -m scripts.global_macro_research.c9.run_labels, then pushes the regenerated Markdown report; the SQLite database remains local under ignored data/. C9.4 OOS remains unauthorized.
+
+## C9.3 owner report reviewed — exact support alignment confirmed (2026-12-23)
+
+Owner pushed a regenerated report timestamped 2026-12-23T18:53:22Z. Input fingerprint unchanged: e370ff78c9b0f43396dcffdb0b23e006335c02fa06dc90efe3fa319be9b32e94.
+
+Exact matched feature/valid-label origins:
+- NASDAQ FACTOR and RESIDUAL: 8,440 H5; 8,425 H20.
+- BTC FACTOR and RESIDUAL: 1,762 H5; 1,747 H20.
+
+Feature-only origins are exactly the unavailable future tail (5/20); label-only origins are exactly the 119-row feature warm-up. No zero-sum labels. These matched counts are the maximum C9.3 support before future train/test/model eligibility restrictions.
+
+Audit found the calendar-gap synthetic test had inadvertently moved its changed interval to the end of sorted history and made decision date precede interval end. Test fixture corrected in a08402e4219c151f85dd5b81e1f0018e04a39d8d by shifting that row and all later rows together, preserving sequence order and PIT date ordering while creating a genuine interior calendar gap. Test-only change; production outputs unchanged.
+
+Owner's prior focused test/run is treated as PASS under the no-error/no-traceback convention. The latest test-only correction requires one focused rerun. C9.3 is not yet fully closed pending that rerun. C9.4 OOS remains unauthorized.
