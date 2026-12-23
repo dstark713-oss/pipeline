@@ -3181,3 +3181,16 @@ Key synthesis decisions:
 - Non-overlapping H20 block counts inform caution but do not mechanically determine feature budget.
 
 The integrated recommendation is PROPOSED, not frozen. Owner approval is required. C9.3 implementation, feature freeze and confirmatory OOS remain blocked.
+
+
+## 2026-12-23 — C9.2 feature freeze approved; C9.3 authorized
+
+The owner explicitly approved the integrated four-stream feature composition and prohibited feature search/reselection. C9.2 is CLOSED. The normative frozen matrix and formulas are in `designs/c9_feature_synthesis.md`, Section 9. The C9 technical specification and architecture were updated to reflect the approval.
+
+Frozen vectors:
+- NQ FACTOR: MOM5, TREND60, RV_RATIO20_60 (H5 and H20).
+- NQ RESIDUAL: MOM20, RV_RATIO20_60 (H5 and H20).
+- BTC FACTOR: MOM20, RV_RATIO20_60 (H5); MOM60, RV_RATIO20_60 (H20).
+- BTC RESIDUAL: BPV_RATIO20_120, ROBUST_TREND60, DOWNSIDE_L1_60 (H5 and H20).
+
+C9.3 is authorized for deterministic implementation of only these features, H5/H20 labels, coverage/class-support/PIT diagnostics and synthetic boundary tests. No feature search, feature addition/removal/substitution, re-windowing, re-normalization, feature ablation for selection or retuning. C9.4 confirmatory OOS remains separately gated and is not authorized.

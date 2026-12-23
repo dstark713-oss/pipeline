@@ -1,7 +1,7 @@
 # C9.2 — Comparative Feature Review and Integrated Recommendation
 
 **Date:** 2026-12-23  
-**Status:** RECOMMENDATION PROPOSED — NOT FROZEN  
+**Status:** FROZEN / OWNER APPROVED — 2026-12-23  
 **Scope:** NQ FACTOR, NQ RESIDUAL, BTC FACTOR, BTC RESIDUAL; directional targets H5 and H20.  
 **Decision boundary:** this document closes the four-version design review. It does not authorize C9.3 implementation, feature freeze, confirmatory OOS, or trading use.
 
@@ -224,3 +224,43 @@ The following are design requirements, not optional implementation polish.
 The following remain **challengers**, not approved core inputs: NQ FACTOR log-RV dispersion; NQ RESIDUAL lagged FACTOR momentum20 and coupling252; BTC FACTOR factor variance share126 and alternative trend60; BTC RESIDUAL jump proxy60 and downside semivariance.
 
 This is the Research Agent's integrated recommendation for owner review. **Nothing is frozen. C9.3 remains blocked.** Owner approval or requested revisions are required before the feature specification is frozen or implementation begins.
+
+
+## 9. OWNER FREEZE — 2026-12-23
+
+**Status: FROZEN / OWNER APPROVED.** The owner approved the integrated composition. This section supersedes all earlier "proposed", "candidate", "challenger", "awaiting review" and "not frozen" wording in this document. The four candidate versions remain historical design inputs only.
+
+### Frozen feature matrix
+
+Feature names below are canonical. No feature may be added, removed, substituted, re-windowed, re-normalized, re-ranked or selected again without a new explicit owner decision. No feature search, hyperparameter search, feature ablation campaign or data-driven replacement is authorized.
+
+| Stream | H5 feature vector | H20 feature vector |
+|---|---|---|
+| NQ FACTOR | MOM5; TREND60; RV_RATIO20_60 | MOM5; TREND60; RV_RATIO20_60 |
+| NQ RESIDUAL | MOM20; RV_RATIO20_60 | MOM20; RV_RATIO20_60 |
+| BTC FACTOR | MOM20; RV_RATIO20_60 | MOM60; RV_RATIO20_60 |
+| BTC RESIDUAL | BPV_RATIO20_120; ROBUST_TREND60; DOWNSIDE_L1_60 | BPV_RATIO20_120; ROBUST_TREND60; DOWNSIDE_L1_60 |
+
+### Canonical measurement definitions
+
+All inputs are the already accepted C9 component return streams, ordered by exact common interval. A rolling feature at origin i uses only completed component observations strictly prior to the first future label interval. No feature may consume a return included in its own forward label.
+
+- `RV_k(i) = mean(r²)` over the latest k eligible, contiguous component returns available at origin i. `RV_RATIO20_60 = log(RV_20/RV_60)`. This is a ratio of per-observation mean squares, not sums of squares.
+- `MOM_k(i) = sum(r)` over the latest k eligible, contiguous component returns, divided by `sqrt(RV_120(i) × k)`. Use k=5 for NQ FACTOR, k=20 for NQ RESIDUAL and BTC FACTOR H5, and k=60 for BTC FACTOR H20.
+- `TREND60`: form the trailing cumulative component-return path from the latest 60 eligible contiguous returns; fit OLS of cumulative path level on integer time index 0…59; take fitted endpoint displacement `59 × slope`; divide by `sqrt(RV_120 × 60)`. This is a standardized path-trend statistic, not a price slope.
+- `BPV_k(i) = (π/2) × k/(k−1) × Σ(|r_j| × |r_{j−1}|)` over valid adjacent pairs inside the latest k eligible contiguous BTC RESIDUAL returns. `BPV_RATIO20_120 = log((BPV_20/20)/(BPV_120/120))`. The two windows must use the same uninterrupted continuity segment; no pair crosses a gap.
+- `ROBUST_TREND60`: same cumulative-path OLS construction as TREND60, but normalize the 60-interval endpoint displacement by `sqrt((BPV_120/120) × 60)`. Use BTC RESIDUAL only.
+- `DOWNSIDE_L1_60 = Σ(|r_j| × I(r_j<0))/Σ|r_j|` over the latest 60 eligible contiguous BTC RESIDUAL returns. A zero denominator yields missing with an explicit reason, never zero-imputation.
+
+### Continuity, warm-up and failure behavior
+
+- "Contiguous" means adjacent rows in the canonical C9 common-interval sequence with no missing, invalid, non-OK decomposition or continuity break. Never bridge a missing row or interval gap. Do not silently shorten a window.
+- A feature is missing until its full declared lookback and denominator history are available. No imputation, forward fill, clipping, winsorization or fallback estimator.
+- Non-finite values, zero/unsupported scale denominators, insufficient BPV adjacent pairs, or continuity breaks produce missing feature values and explicit reason codes.
+- Rolling statistics are computed once from past data and reused across H5/H20 wherever the frozen definitions coincide.
+- No feature transformations are fit globally. Any model preprocessing belongs to the later train-only model stage and does not alter these frozen feature definitions.
+- Preserve the original FACTOR/RESIDUAL component values, including the expanding OLS intercept in RESIDUAL.
+
+### Approval boundary
+
+C9.2 is CLOSED. The feature composition and formulas above are FROZEN. C9.3 is authorized to implement only these features, construct H5/H20 labels, and report support/coverage and PIT diagnostics. C9.3 may fix implementation defects to match this specification, but may not alter the feature set or definitions. C9.4 confirmatory OOS remains separately gated and is not authorized by this freeze.

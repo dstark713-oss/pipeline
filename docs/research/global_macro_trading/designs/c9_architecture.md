@@ -27,7 +27,7 @@ scripts/
       panel.py                  # one-time exact interval alignment and eligibility masks
       decomposition.py          # expanding OLS, intercept, FACTOR/RESIDUAL
       component_eda.py          # targeted diagnostics for the four derived series
-      features.py               # frozen component and matched-baseline features
+      features.py               # owner-frozen component and matched-baseline features
       labels.py                 # H5/H20 future component labels and purge metadata
       model.py                  # fixed Logistic Regression and train-only scaling
       walk_forward.py           # monthly expanding folds, OOS predictions, resume
@@ -128,7 +128,7 @@ Buy & Hold is calculated from the original full target price series over the sam
 
 ## 4. Runtime and performance plan
 
-The known project pain is repeated expensive work across long walk-forward runs. C9 avoids that pattern by construction.
+The known project pain is repeated expensive work across long walk-forward runs. C9 avoids that pattern by construction. The owner-frozen feature definitions in c9_feature_synthesis.md are immutable during C9.3; no search, ablation-based selection or retuning is permitted.
 
 ### A. One-time data preparation
 

@@ -268,3 +268,13 @@ Integrated recommendation status: PROPOSED / awaiting owner review; NOT FROZEN.
 Core direction: compact component-specific feature candidates, horizon-matched normalization, strict prior-only availability, challenger isolation and explicit redundancy/PIT checks.
 Critical corrections: BPV ratios must be length-normalized (compare BPV_k/k); path trends require horizon-matched noise normalization; contemporaneous NQ FACTOR–RESIDUAL covariance does not prove lagged prediction; variance shares are not R-squared; BTC RESIDUAL heavy tails do not prove jump dominance.
 C9.3 remains BLOCKED until the owner explicitly approves or revises the integrated feature specification. Do not implement or freeze features yet.
+
+
+## C9.2 CLOSED — owner feature freeze — 2026-12-23
+
+Owner explicitly approved the integrated four-stream feature composition and prohibited feature search/reselection. Normative frozen definitions: `docs/research/global_macro_trading/designs/c9_feature_synthesis.md` Section 9.
+- NQ FACTOR: MOM5, TREND60, RV_RATIO20_60.
+- NQ RESIDUAL: MOM20, RV_RATIO20_60.
+- BTC FACTOR: MOM20 + RV_RATIO20_60 for H5; MOM60 + RV_RATIO20_60 for H20.
+- BTC RESIDUAL: BPV_RATIO20_120, ROBUST_TREND60, DOWNSIDE_L1_60.
+C9.2 is CLOSED. C9.3 AUTHORIZED: implement exactly the frozen feature matrix, H5/H20 labels, coverage/class support/PIT diagnostics and deterministic synthetic boundary tests. Feature search, addition, removal, substitution, ablation-based selection and retuning are PROHIBITED. C9.4 confirmatory OOS remains separately gated and NOT AUTHORIZED.

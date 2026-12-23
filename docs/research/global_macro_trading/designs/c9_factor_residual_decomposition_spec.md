@@ -87,6 +87,10 @@ After C9.1 construction and validation, run a targeted EDA only on the four new 
 
 Use existing Stage 4 EDA families to guide candidate feature construction. Exact feature names and lags are deliberately deferred until this component EDA is reviewed. Freeze a small feature vector before confirmatory OOS. No OOS-driven feature selection.
 
+## 5A. Owner-approved C9.2 feature freeze (2026-12-23)
+
+The exact four-stream feature matrix and canonical formulas are frozen in [C9 feature synthesis](c9_feature_synthesis.md), Section 9. That section is normative and supersedes the earlier statement in Section 5 that exact feature names/lags are deferred. C9.2 is closed. C9.3 may implement only the frozen feature definitions, labels and support diagnostics. No feature search, selection, addition, removal, substitution, re-windowing, re-normalization or ablation-based selection is permitted. C9.4 OOS remains separately gated.
+
 ## 6. Labels, model and baselines
 
 For each of four streams and horizons H5/H20, the label is the sign of the sum of the next 5/20 eligible common component intervals. The first forecast interval is the first eligible common interval whose end date is on/after decision date D; every interval must be strictly post-decision under the canonical panel contract. H counts usable common intervals, not calendar days. Synthetic boundary tests must prove no off-by-one or future leakage.
@@ -142,9 +146,9 @@ Each executable block follows: implementation → deterministic synthetic tests 
 
 **C9.1 — Component construction.** Reuse the processed database and PIT panel; build two target decompositions and diagnostics. Validate OLS equivalence, PIT exclusion, exact interval matching, reconstruction, missingness and collinearity behavior. Output component series, coefficient paths and a concise construction report.
 
-**C9.2 — Component EDA and feature freeze.** Characterize the four derived series, explain construction effects, select and freeze the small component feature vector and matched baseline feature procedure. No confirmatory OOS.
+**C9.2 — Component EDA and feature freeze.** CLOSED. Characterize the four derived series, explain construction effects, compare four feature proposals, and freeze the owner-approved component feature vectors and matched-baseline feature procedure. No confirmatory OOS.
 
-**C9.3 — Labels and support.** Build H5/H20 labels, verify timestamp boundaries and purge, report class balance, OOS support and expected fold coverage. If a registered support gate cannot be met, final cell disposition is KILLED with a technical reason; do not relabel it as a third verdict.
+**C9.3 — Frozen features, labels and support.** Implement only the owner-frozen component feature vectors, build H5/H20 labels, verify timestamp boundaries and purge, and report feature coverage, class balance, OOS support and expected fold coverage. No feature selection or retuning. If a registered support gate cannot be met, final cell disposition is KILLED with a technical reason; do not relabel it as a third verdict.
 
 **C9.4 — Confirmatory walk-forward and inference.** Fit the fixed models, matched baselines, calculate metrics, HAC/Bartlett inference, Holm correction and stability gates. OOS run requires synthetic PASS and explicit owner authorization. Mandatory monthly checkpoint/resume.
 
@@ -152,4 +156,4 @@ Each executable block follows: implementation → deterministic synthetic tests 
 
 ## 10. Current disposition
 
-The C9 concept and technical decisions listed above have been accepted in discussion. This document and its architecture companion are now the complete proposal for owner review. **No implementation, component run, confirmatory model or OOS execution is authorized until the owner gives full approval of both documents.**
+The C9 concept and technical decisions listed above have been accepted in discussion. This document and its architecture companion are now the complete proposal for owner review. **C9.0–C9.2 are approved/closed. C9.3 implementation is authorized only within the frozen feature/label/support scope. Confirmatory model and OOS execution remain unauthorized until a separate explicit owner approval.**
