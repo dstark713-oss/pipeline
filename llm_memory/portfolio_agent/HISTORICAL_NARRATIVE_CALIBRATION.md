@@ -196,3 +196,107 @@ Purpose: calibrate the PM's causal reasoning about regimes, shocks, transmission
 **Hindsight-bias controls:** do not write as though the PM knew the eventual event outcome in advance. Do not use labels such as “COVID crash” or “war onset” as ex-ante signals. The user's reference to COVID 2020 and the 2022 war illustrates the risk of hindsight leakage; known historical labels must not be mistaken for predictive skill. Keep the review focused on the requested five-year window (approximately 2021-12-24 through 2026-12-24); earlier events may be mentioned only as background, not treated as in-window calibration observations.
 
 The output updates qualitative reasoning priors only. It must not create fabricated historical portfolio returns, Sharpe, MDD, CAGR, trade records or a claim that the current PM strategy would have achieved a particular result. The actual quantitative targets are assessed in live operation from the real portfolio return/NAV history.
+
+
+## Five-year narrative reasoning pass — completed 2026-12-24 (v0.3)
+
+**Window:** approximately 2021-12-24 to 2026-12-24.  
+**Method:** broad-stroke review of contemporaneous public news, central-bank material, macro reports and corporate/market-structure developments. No historical quote replay, trade reconstruction, portfolio simulation or hypothetical PnL. This is a qualitative calibration of reasoning, not an estimate of historical strategy performance.
+
+### A. Regime sequence
+
+#### Late 2021 to February 2022 — inflation tightening, then an abrupt regime break
+The pre-shock environment already contained rising global inflation, supply-chain disruption and monetary tightening. The Bank of Russia had raised its key rate to 8.5% by December 2021. By February 2022, the invasion and ensuing sanctions transformed the problem from a familiar inflation/valuation cycle into a market-access, settlement, capital-control, logistics and geopolitical shock. The exchange halted stock and derivatives trading after the initial shock and resumed it gradually from March. The emergency key rate reached 20% in February/March.
+
+**What a contemporaneous PM could know:** escalating geopolitical risk and rising inflation were visible; the exact scope, speed and financial-infrastructure consequences of the sanctions and trading restrictions were not knowable with confidence.
+
+**Narrative trap:** treating the shock as a normal valuation drawdown, or assuming that a market closure simply pauses price discovery and that reopening restores a continuous investable market.
+
+**Reasoning update:** distinguish economic value, quoted price, ability to trade, settlement access, custody, currency convertibility and repatriation. In a structural shock, market functioning itself becomes a risk factor.
+
+#### 2022 H2 — stabilization and adaptation mistaken easily for normalization
+High commodity prices, export rerouting, capital controls and import compression helped stabilize the external balance and the ruble. Inflation fell from its post-shock peak, and the key rate was cut from emergency levels to 7.5% by year-end. Domestic market trading resumed, but sanctions, asset segregation, technology restrictions and changed export routes persisted.
+
+**Dominant narrative:** the economy and market had adapted faster than expected; high energy receipts and domestic substitution could cushion the shock.
+
+**Counter-narrative:** adaptation was not restoration of the pre-2022 operating model. Some companies retained access to customers and cash generation; others faced longer routes, discounts, insurance, payment and equipment constraints.
+
+**Reasoning update:** stabilization of currency, inflation or index prices is not proof that issuer-level cash flows, ownership rights, settlement or export economics have normalized. Separate short-run stabilization from long-run productivity and capital access.
+
+#### 2023 — recovery driven by domestic demand and fiscal impulse, with delayed inflation costs
+The economy rebounded from the 2022 contraction. Government demand, defense-related production, transfers, investment and recovering consumption supported activity. At the same time, labor shortages, high capacity utilization, ruble weakness, import recovery and reduced external surpluses contributed to inflation pressure. The key rate rose from 7.5% in mid-2023 to 16% by December.
+
+**Dominant narrative:** the economy had proved resilient; domestic demand and corporate earnings were recovering.
+
+**Counter-narrative:** headline growth mixed genuine adaptation with a powerful fiscal impulse and a low comparison base. Demand could outrun productive capacity, while a weak ruble and tight labor market raised costs. Strong current earnings could coexist with deteriorating future financing conditions.
+
+**Reasoning update:** do not extrapolate nominal growth as sustainable real growth. Map fiscal stimulus to beneficiaries, cost pressures and future monetary tightening. A positive equity tape and strong reported earnings can be late-cycle evidence, not proof of improving forward risk/reward.
+
+#### 2024 — overheating, expensive capital and infrastructure fragmentation
+Demand remained strong while supply and labor capacity constrained output. Inflation accelerated and the key rate moved from 16% to 21% by October, remaining there at year-end. Sanctions against Moscow Exchange infrastructure changed the way USD/EUR trading and settlement operated. Corporate earnings and nominal activity remained robust in parts of the market, but high discount rates and funding costs pressured valuations, debt-heavy issuers, housing and long-duration growth assets.
+
+**Dominant narrative:** nominal growth and high profits supported equities; some expected that the rate cycle would soon turn.
+
+**Counter-narrative:** the economy was running above capacity and the policy response had long lags. A pause in rate hikes did not equal easing; high rates could persist and transmit into refinancing, demand, credit quality and valuation.
+
+**Reasoning update:** separate business quality from share valuation. Treat rate sensitivity as a transmission mechanism, not a universal label: interest expense, discount rate, mortgage affordability, working capital and customer demand affect issuers differently. Infrastructure and settlement risk remain distinct from ordinary volatility.
+
+#### 2025 — disinflation begins, but growth and equity narratives diverge
+Tight policy helped cool demand and inflation. The key rate began falling from 21% in June to 16% by December; annual inflation declined from 9.5% in 2024 to 5.6% in 2025. GDP growth slowed to about 1% after the rapid 2024 expansion, with staff shortages and limited productive capacity remaining constraints. Credit growth moderated. New sanctions against major oil companies in October showed that sanctions risk could reprice individual issuers and the whole export chain, not just create a generic sector discount.
+
+**Dominant narrative:** lower inflation and rate cuts would support bonds and then equities; sanctions might be priced in or bypassed.
+
+**Counter-narrative:** easing can be gradual and conditional; a slowing economy can weaken cyclicals before lower rates help valuations. Sanctions can alter counterparties, shipping, insurance, settlement and the ability to monetize assets. Market-wide indices can conceal sharp divergence between state-linked, export-sensitive and domestic-demand issuers.
+
+**Reasoning update:** never equate the first rate cut with a broad bull regime. Ask whether easing is driven by successful disinflation or collapsing demand; check whether the issuer benefits from lower rates before assuming the equity does. Assess sanctions issuer-by-issuer and through cash realization.
+
+#### 2026 — modest growth, uneven corporate resilience and a fragile disinflation path
+The key rate eased from 16% at the start of 2026 to 14% by December, but inflation remained above target and re-accelerated late in the year. The CBR described moderate growth, slower consumption, gradual labor-market easing and persistent supply constraints. Corporate outcomes diverged: aggregate non-financial company results weakened modestly, while some large oil/gas and non-ferrous groups improved; coal, ferrous metals, construction and other rate-sensitive areas faced pressure. Oil export earnings remained exposed to realized export prices, discounts, freight, sanctions and infrastructure interruptions. December's CBR decision held the rate at 14% and explicitly retained the possibility of further tightening if inflation pressure persisted.
+
+**Dominant narrative:** rate cuts, easing labor pressure and improving selected commodity prices could support a broad recovery.
+
+**Counter-narrative:** a 14% policy rate is still restrictive; easing can stall or reverse. Supply shocks can lift inflation even as demand slows. Sector dispersion is large, so index-level or macro averages are weak substitutes for issuer-level analysis.
+
+**Reasoning update:** avoid linear extrapolation from rate cuts or commodity prices. Track realized netbacks, volumes, operating capacity, financing cost, working capital and cash conversion. Distinguish temporary supply disruption from persistent loss of capacity, and do not assume monetary tightening can directly repair supply-side inflation.
+
+### B. Cross-period lessons for live reasoning
+
+1. **Narratives have different half-lives.** A crisis narrative can dominate immediately, but the second-order consequences often appear with a lag: sanctions → logistics/payment/discounts → cash flow → capex/debt → valuation.
+2. **Policy lags matter.** Rate changes transmit over several quarters. Do not price the full effect on the announcement date or assume the first cut reverses the prior tightening.
+3. **Fiscal stimulus is not free alpha.** It can support revenue, demand and earnings while increasing inflation, labor scarcity, rates and future fiscal pressure.
+4. **Commodity beta is not cash-flow beta.** Brent/benchmark prices must be translated into realized price, discount, freight, insurance, tax, FX, volume and exportability.
+5. **Currency is a two-sided factor.** Ruble weakness may support exporters' nominal ruble revenue while raising imported input costs, inflation and policy rates.
+6. **High nominal earnings are not automatically high equity returns.** Valuation, debt, capital intensity, cash conversion, dividends and ownership/settlement access matter.
+7. **Market structure can break historical relationships.** Trading halts, capital controls, sanctions, settlement restrictions and changes in index composition can invalidate simple pre-event analogies.
+8. **A broad index can hide dispersion.** State support, export exposure, domestic demand, rate sensitivity and sector-specific regulation create very different issuer paths.
+9. **One event is not a law.** 2022's financial shock and 2020's pandemic are known historical outcomes, not ex-ante signals. Use them to understand mechanisms and stress vulnerabilities, not to claim that the model could have predicted them.
+10. **Narrative is a prior, not a trade signal.** It may change what evidence matters and how a signal is interpreted; it cannot bypass Quant gates, valuation, portfolio risk review or owner execution authority.
+
+### C. How this changes the PM's reasoning protocol
+
+For every material macro/news narrative, the PM should ask in plain language:
+- What changed: demand, supply, price, cost, financing, regulation, market access or cash realization?
+- Who benefits directly, who pays, and who is only indirectly exposed?
+- What is the transmission lag?
+- What part of the current narrative is already reflected in price or consensus?
+- What evidence would falsify the narrative?
+- Is the event temporary, cyclical or structural?
+- Does the fact change the business, the valuation, the risk, or only the market mood?
+
+Use this as a compact causal checklist, not a mandatory research essay for every daily update. If no material narrative changed, keep the daily review short.
+
+### D. Source anchors
+
+- Bank of Russia, key rate and inflation historical series (includes 2021–2026): https://www.cbr.ru/eng/hd_base/infl/
+- Bank of Russia, Annual Report 2022, market halt/reopening and crisis measures: https://www.cbr.ru/Collection/Collection/File/46299/ar_2022_e.pdf
+- EBRD, Russia 2023 transition report, sanctions, external balance, labor and fiscal overheating: https://2023.tr-ebrd.com/country/russia/index.html
+- Bank of Russia, Annual Report 2023, activity and fiscal/market adaptation: https://cbr.ru/collection/collection/file/49164/ar_2023_e.pdf
+- IMF, November 2023 Regional Economic Outlook, Russia recovery and fiscal impulse: https://www.elibrary.imf.org/downloadpdf/display/book/9798400254116/CH001.pdf
+- Bank of Russia, Annual Report 2024, overheating and inflation: https://cbr.ru/collection/collection/file/55580/ar_2024_e.pdf
+- Bank of Russia, Annual Report 2025, growth deceleration and disinflation: https://www.cbr.ru/Collection/Collection/File/59814/ar_2025_e.pdf
+- Bank of Russia, Financial Stability Review 2026 Q2–Q3: https://www.cbr.ru/eng/analytics/finstab/ofs/2q_3q_2026/
+- Bank of Russia, 18 December 2026 policy statement: https://www.cbr.ru/press/event/?id=33084
+- KSE Institute, December 2026 Russia Chartbook, oil export earnings, budget and inflation: https://institute.kse.ua/news/russia-chartbook-by-kse-institute-lower-crude-prices-cut-oil-earnings-accelerating-inflation-pressures-the-cbr/
+- Reuters, 23 October 2025, US sanctions on Rosneft and Lukoil: https://www.reuters.com/business/energy/us-sanctioned-russian-oil-majors-rosneft-lukoil-2025-10-23/
+
+**Calibration conclusion:** the strongest reusable improvement is not a forecast that a particular year or crisis will repeat. It is the habit of tracing each narrative through its economic channel, lag, beneficiaries, cost-bearers and falsifiers, while separating contemporaneous information from hindsight.
