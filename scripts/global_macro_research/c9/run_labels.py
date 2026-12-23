@@ -33,6 +33,14 @@ def _write_database(path: Path, metadata: dict, features: pd.DataFrame, labels: 
             conn.executemany("INSERT INTO metadata VALUES (?, ?)", metadata.items())
             features.to_sql("features", conn, index=False)
             labels.to_sql("labels", conn, index=False)
+            alignment_rows = [
+                {"target_id": target, "stream": stream, "horizon": horizon, **counts}
+                for (target, stream, horizon), counts
+                in _support_alignment(features, labels).items()
+            ]
+            pd.DataFrame(alignment_rows).to_sql(
+                "support_alignment", conn, index=False
+            )
             conn.execute("CREATE INDEX idx_features_origin ON features(target_id, stream, decision_date)")
             conn.execute("CREATE INDEX idx_labels_cell_origin ON labels(target_id, stream, horizon, decision_date)")
             conn.commit()
@@ -164,6 +172,9 @@ def build_labels_and_features(
         "feature_search_allowed": "FALSE",
         "label_horizons": json.dumps(HORIZONS),
         "label_definition": "sign(sum of next H eligible common component returns)",
+        "label_eligibility": "component status OK and finite component return",
+        "origin_alignment_key": "target_id, stream, decision_date, origin_interval_end_date",
+        "pit_audit_status": "INHERITED_FROM_C9_1; RAW_ROW_LEVEL_PIT_FIELDS_NOT_RETAINED",
         "component_database": str(component_db),
     }
     report = _render_report(metadata, features, labels)
