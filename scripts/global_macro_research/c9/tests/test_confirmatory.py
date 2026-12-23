@@ -195,6 +195,29 @@ class MatchedBaselineTests(unittest.TestCase):
         expected = sum((i + 1) / 10000.0 for i in range(118, 123))
         self.assertAlmostEqual(selected["RET_BLOCK_0_5"], expected, places=12)
 
+    def test_missing_feature_origin_keeps_canonical_sequence_gap(self):
+        components = component_fixture(180)
+        features = build_feature_matrix(components)
+        labels = build_labels(components)
+        baseline = build_matched_baseline_features(
+            components, target_series_fixture(components)
+        )
+        missing_origin = components.loc[
+            components["target_id"].eq("NASDAQ100_INDEX")
+        ].iloc[140]
+        features = features.loc[
+            ~(
+                features["target_id"].eq("NASDAQ100_INDEX")
+                & features["stream"].eq("FACTOR")
+                & features["decision_date"].eq(missing_origin["decision_date"])
+            )
+        ].copy()
+        datasets = build_cell_datasets(features, labels, baseline, components)
+        indices = datasets[("NASDAQ100_INDEX", "FACTOR", 5)][
+            "origin_sequence_index"
+        ].to_numpy()
+        self.assertTrue(np.any(np.diff(indices) > 1))
+
     def test_exact_dataset_alignment_for_all_eight_cells(self):
         components = component_fixture(180)
         features = build_feature_matrix(components)
