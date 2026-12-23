@@ -233,7 +233,7 @@ def _render_report(
         "- Any non-converged model fit is a technical failure, not silently accepted.",
         "- Only SURVIVED or KILLED verdicts are emitted. Technical failures are not interpreted as evidence that the effect is absent.",
         "", "## Interpretation boundary", "",
-        "- The matched baseline is an own-target-series Logistic Regression using the own-return blocks and sigma_60 from the Level-1 Stage-4 / Stage-2 feature pool. It does not use C9 factor/residual outcomes as feature inputs.",
+        "- The matched baseline is an own-target-series Logistic Regression using the own-return blocks and sigma_60 from the Level-1 Stage-4 / Stage-2 feature pool. Features use the full PIT-eligible target series, including target-only intervals such as BTC weekends, with availability-date cutoffs and continuity resets. It does not use C9 factor/residual outcomes as feature inputs.",
         "- Stage-4 cross-security beta/residual features require a PIT leave-one-out constituent benchmark and PIT liquidity rank is not defined for standalone macro targets; neither is replaced with an invented proxy. The pool also has no direct downside-asymmetry coordinate, so BTC RESIDUAL uses the closest own-return block and sigma_60 coordinates.",
         "- The component and matched models use identical labels, exact origin dates, monthly folds, purging, feature counts, fixed LR parameters and train-only RobustScaler.",
         "- OOS association does not establish causality, tradability, portfolio utility or a Selector allocation.",
