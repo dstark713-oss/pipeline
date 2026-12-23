@@ -127,6 +127,41 @@ class MatchedBaselineTests(unittest.TestCase):
             revised.loc[other, columns].to_numpy(dtype=float),
         )
 
+    def test_baseline_includes_pit_available_target_only_intervals(self):
+        target = "NASDAQ100_INDEX"
+        series_rows = []
+        origin_rows = []
+        for i in range(140):
+            start = pd.Timestamp("2020-01-01") + pd.Timedelta(days=i)
+            end = start + pd.Timedelta(days=1)
+            ret = (i + 1) / 10000.0
+            series_rows.append({
+                "target_id": target,
+                "interval_start_date": start.date().isoformat(),
+                "interval_end_date": end.date().isoformat(),
+                "available_decision_date": (end + pd.Timedelta(days=1)).date().isoformat(),
+                "target_return": ret,
+            })
+            if i % 2 == 0:
+                origin_rows.append({
+                    "target_id": target,
+                    "decision_date": (end + pd.Timedelta(days=3)).date().isoformat(),
+                    "interval_start_date": start.date().isoformat(),
+                    "interval_end_date": end.date().isoformat(),
+                })
+        baseline = build_matched_baseline_features(
+            pd.DataFrame(origin_rows), pd.DataFrame(series_rows)
+        )
+        origin = origin_rows[60]
+        selected = baseline.loc[
+            baseline["stream"].eq("FACTOR")
+            & baseline["decision_date"].eq(origin["decision_date"])
+        ].iloc[0]
+        # At this origin, two target-only intervals after the common origin
+        # have already become PIT-available and belong in the 5-return block.
+        expected = sum((i + 1) / 10000.0 for i in range(118, 123))
+        self.assertAlmostEqual(selected["RET_BLOCK_0_5"], expected, places=12)
+
     def test_exact_dataset_alignment_for_all_eight_cells(self):
         components = component_fixture(180)
         features = build_feature_matrix(components)
