@@ -1,14 +1,5 @@
 # Local datasets and database files
-data/*
-!data/futures_psycho/
-data/futures_psycho/*
-!data/futures_psycho/rs20_experiment_config.json
-!data/futures_psycho/rs20_stock_universe_frozen.json
-!data/futures_psycho/rs20_spot_proxy_results.json
-!data/futures_psycho/rs20_spot_proxy_cost_grid.csv
-!data/futures_psycho/hfp004_dual_momentum_config.json
-!data/futures_psycho/hfp004_dual_momentum_results.json
-!data/futures_psycho/hfp004_dual_momentum_cost_grid.csv
+data/
 *.sqlite
 *.sqlite3
 *.db
