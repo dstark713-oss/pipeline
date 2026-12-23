@@ -55,8 +55,9 @@ def _baseline_values(history: list[float]) -> dict[str, float]:
     for window, name in ((1, "LOG_RV1"), (5, "LOG_RV5"), (22, "LOG_RV22")):
         if len(values) >= window:
             out[name] = _log_rv(values, window)
-    if len(values) >= 60:
-        path = np.cumsum(values[-60:])
+    if len(values) >= 59:
+        # H4-A defines slope over 60 usable closes, i.e. 59 close-to-close returns.
+        path = np.concatenate(([0.0], np.cumsum(values[-59:])))
         out["SLOPE_60"] = float(
             np.polyfit(np.arange(60, dtype=np.float64), path, 1)[0]
         )
