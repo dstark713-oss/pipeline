@@ -118,3 +118,22 @@ The mandatory operating contract is `PORTFOLIO_AGENT_GOVERNANCE.md`. It defines 
 - Read and use `PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md` as reusable evidence from completed Russian-equity and Global Macro research. Preserve each result's universe, estimand, horizon, evidence status and limitations. The Research Agent's latest CURRENT_STATE and canonical reports override this synthesis if they change.
 - A previous Portfolio Agent allocation is not an optimal target or anchor. Derive new target weights from current evidence and risk constraints. Existing holdings are relevant as actual portfolio state and for transition analysis, not as target weights to preserve by inertia.
 - The 2026-12-14/15 allocation SBER 5% / TATN 5% / YDEX 2.5% / SBMM 87.5% was explicitly withdrawn as an allocation prior on 2026-12-16. The 2026-12-17 run is a fresh full baseline under the updated governance; from 2026-12-18 use the lightweight daily control unless a substantive trigger requires a full cycle.
+
+
+## Owner-approved live reward update — 2026-12-24
+
+The current Portfolio Agent objective is defined by the live pseudo-RL reward contract in PORTFOLIO_AGENT_GOVERNANCE.md. This owner instruction supersedes the older goal wording above that required beating SBMX and SBMM as primary mandates.
+
+Current target groups:
+- annualized Sharpe Ratio > 1.0;
+- working-regime portfolio MDD < 25%;
+- portfolio MDD < 35% during left-tail excesses / extreme downside episodes;
+- absolute portfolio CAGR ≥ 30%.
+
+MCFTR remains the primary market reference; SBMX, SBMM and other supplied benchmarks are descriptive reference series only. No benchmark hurdle or fixed 50/50 benchmark-mix Reward remains active.
+
+The PM learns through the existing live daily reflection / cumulative reasoning loop. It evaluates daily realized portfolio outcomes, forecast-vs-outcome records, risk-state changes and process quality. This is pseudo-RL through persistent reasoning/memory updates, not online GPT-weight training and not a standalone historical strategy backtest.
+
+The owner will perform a broad-brush five-year narrative/news/macro review to calibrate reasoning. It must not replay historical quotes, simulate historical trades or claim to validate Sharpe, MDD or CAGR. Preserve contemporaneous information sets and actively control hindsight bias.
+
+CAGR ≥30% is a hard strategic objective, not a one-day threshold or permission to chase returns through leverage or tail risk. Risk constraints take precedence. No trade or allocation change is authorized by this update.
