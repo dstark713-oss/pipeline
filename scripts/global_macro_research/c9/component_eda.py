@@ -60,7 +60,7 @@ def analyze_components(components: pd.DataFrame) -> dict[str, pd.DataFrame]:
         raise ValueError("No successfully decomposed component rows.")
     valid["year"] = pd.to_datetime(valid["interval_end_date"]).dt.year
 
-    streams, annual, rolling, relations, betas = [], [], [], [], []
+    streams, annual, rolling, relations, betas, beta_annual = [], [], [], [], [], []
     for target in TARGET_IDS:
         frame = valid.loc[valid["target_id"].eq(target)].sort_values("interval_end_date").reset_index(drop=True)
         if frame.empty:
@@ -100,10 +100,16 @@ def analyze_components(components: pd.DataFrame) -> dict[str, pd.DataFrame]:
             "condition_max": float(frame["condition_number"].max()),
         })
         for factor in FACTOR_IDS:
+            beta_col = f"beta_{factor}"
             betas.append({
-                "target_id": target, "coefficient": f"beta_{factor}",
-                **_stats(frame[f"beta_{factor}"].to_numpy()),
+                "target_id": target, "coefficient": beta_col,
+                **_stats(frame[beta_col].to_numpy()),
             })
+            for year, group in frame.groupby("year", sort=True):
+                beta_annual.append({
+                    "target_id": target, "coefficient": beta_col,
+                    "year": int(year), **_stats(group[beta_col].to_numpy()),
+                })
         if len(frame) >= ROLLING_WINDOW:
             for i in range(ROLLING_WINDOW - 1, len(frame)):
                 w = frame.iloc[i - ROLLING_WINDOW + 1:i + 1]
@@ -121,12 +127,28 @@ def analyze_components(components: pd.DataFrame) -> dict[str, pd.DataFrame]:
                     "twice_covariance_share": 2 * wc / wv if wv else float("nan"),
                     "factor_residual_correlation": float(w["factor_component"].corr(w["residual_component"])),
                 })
+    rolling_frame = pd.DataFrame(rolling)
+    rolling_summary_rows = []
+    if not rolling_frame.empty:
+        for (target, stream), group in rolling_frame.groupby(["target_id", "stream"], dropna=False):
+            row = {"target_id": target, "stream": stream, "n_windows": int(len(group))}
+            for column in ("mean_252", "std_252", "factor_variance_share",
+                           "residual_variance_share", "twice_covariance_share",
+                           "factor_residual_correlation"):
+                if column in group and group[column].notna().any():
+                    values = group[column].dropna()
+                    row[f"{column}_median"] = float(values.median())
+                    row[f"{column}_q05"] = float(values.quantile(.05))
+                    row[f"{column}_q95"] = float(values.quantile(.95))
+            rolling_summary_rows.append(row)
     return {
         "stream_summary": pd.DataFrame(streams),
         "annual_stability": pd.DataFrame(annual),
-        "rolling_stability": pd.DataFrame(rolling),
+        "rolling_stability": rolling_frame,
+        "rolling_summary": pd.DataFrame(rolling_summary_rows),
         "component_relationships": pd.DataFrame(relations),
         "coefficient_stability": pd.DataFrame(betas),
+        "coefficient_annual_stability": pd.DataFrame(beta_annual),
     }
 
 
@@ -166,8 +188,13 @@ def render_report(metadata: dict, d: dict[str, pd.DataFrame]) -> str:
         "Var(target) = Var(FACTOR) + Var(RESIDUAL) + 2 Cov(FACTOR, RESIDUAL). Component variance shares need not sum to one without the covariance term.", "",
         "## Annual stability", "",
         _table(annual, ["target_id", "stream", "year", "n", "mean", "std", "skew", "excess_kurtosis", "acf_1", "abs_acf_1", "sq_acf_1"]), "",
+        "## Rolling 252-interval stability summary", "",
+        _table(d["rolling_summary"], list(d["rolling_summary"].columns)) if not d["rolling_summary"].empty else "No complete 252-interval windows.", "",
+        "The full dated rolling series is retained in the diagnostic SQLite database.", "",
         "## Coefficient-path stability", "",
         _table(beta, ["target_id", "coefficient", "n", "mean", "std", "median", "q05", "q95", "min", "max", "max_abs"]), "",
+        "### Annual coefficient stability", "",
+        _table(d["coefficient_annual_stability"], ["target_id", "coefficient", "year", "n", "mean", "std", "median", "q05", "q95", "min", "max"]), "",
         "## Interpretation boundary", "",
         "- Diagnostics are descriptive; they do not establish stationarity or causal effects.",
         "- Extreme observations are retained. No winsorization, clipping, smoothing or deletion is applied.",
