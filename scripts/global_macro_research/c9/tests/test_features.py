@@ -38,7 +38,7 @@ class FrozenFeatureTests(unittest.TestCase):
         result = build_feature_matrix(fixture())
         nq = result.loc[result["target_id"].eq("NASDAQ100_INDEX")
                         & result["stream"].eq("FACTOR")].reset_index(drop=True)
-        self.assertTrue(nq.loc[:118, "feature_status"].eq("WARMUP_OR_UNSUPPORTED").all())
+        self.assertTrue(nq.loc[:118, "feature_reason_code"].eq("INSUFFICIENT_LOOKBACK").all())
         self.assertTrue(nq.loc[119:, "feature_status"].eq("OK").all())
         self.assertTrue(np.isfinite(nq.loc[119:, "MOM5"]).all())
         self.assertTrue(np.isfinite(nq.loc[119:, "TREND60"]).all())
@@ -50,7 +50,8 @@ class FrozenFeatureTests(unittest.TestCase):
         result = build_feature_matrix(frame)
         nq = result.loc[result["target_id"].eq("NASDAQ100_INDEX")
                         & result["stream"].eq("FACTOR")].reset_index(drop=True)
-        self.assertTrue(nq.loc[100:218, "feature_status"].eq("WARMUP_OR_UNSUPPORTED").all())
+        self.assertEqual(nq.loc[100, "feature_reason_code"], "WARMUP_AFTER_CONTINUITY_BREAK")
+        self.assertTrue(nq.loc[101:218, "feature_reason_code"].eq("INSUFFICIENT_LOOKBACK").all())
         self.assertEqual(nq.loc[219, "feature_status"], "OK")
 
 
