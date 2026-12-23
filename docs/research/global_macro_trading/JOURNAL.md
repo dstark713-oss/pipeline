@@ -3243,4 +3243,4 @@ Commits on main:
 - bebe3b3f persisted support-alignment table and PIT provenance metadata;
 - de89d254 valid calendar-gap fixture.
 
-Status: implementation committed to main; runtime tests and regenerated real-data report have not yet been observed. Next owner step: pull main, run focused C9 feature/label tests, execute python -m scripts.global_macro_research.c9.run_labels, then push the regenerated report and SQLite artifact if the repository data policy permits. C9.4 remains separately gated and unauthorized.
+Status: implementation committed to main; runtime tests and regenerated real-data report have not yet been observed. Next owner step: pull main, run focused C9 feature/label tests, execute python -m scripts.global_macro_research.c9.run_labels, then push the regenerated Markdown report; the SQLite database remains local under ignored data/. C9.4 remains separately gated and unauthorized.
