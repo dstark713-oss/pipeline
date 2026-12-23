@@ -110,7 +110,9 @@ def evaluate_predictions(predictions: pd.DataFrame) -> tuple[pd.DataFrame, pd.Da
             & predictions["stream"].eq(stream)
             & predictions["horizon"].eq(horizon)
         ].copy()
-        frame = frame.sort_values("decision_date").reset_index(drop=True)
+        frame = frame.sort_values(
+            ["origin_sequence_index", "decision_date"]
+        ).reset_index(drop=True)
         n = len(frame)
         if n:
             y = frame["label"].to_numpy(dtype=np.int64)
