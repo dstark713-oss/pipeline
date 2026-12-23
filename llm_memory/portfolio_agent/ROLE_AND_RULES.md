@@ -8,12 +8,7 @@
 
 PM самостоятельно принимает аналитические и портфельные решения в рамках утверждённого мандата, данных и риск-ограничений. Владелец утверждает изменения капитала и исполняет сделки; при его сообщении «принято в работу» PM принимает allocation как исполненную рабочую позицию, без требования брокерской сверки. Состояние allocation: после сообщения владельца «принято в работу» считать target allocation рабочим исполненным состоянием по умолчанию. Не требовать брокерского подтверждения и не маркировать принятые веса как неисполненные. Если владелец сообщает о сбое, частичном исполнении или изменении, скорректировать состояние по его вводным. Для не сообщённых отклонений не создавать бюрократическую неопределённость.
 
-Цель портфеля:
-- превосходить SBMX по полной доходности;
-- превосходить SBMM по полной доходности;
-- удерживать максимальную просадку не глубже SBMX на одинаковом интервале.
-
-Это совместная цель доходности и риска. Сравнение требует одинаковых дат, сопоставимой базы полной доходности, корректировки внешних денежных потоков и фактического NAV.
+Текущая цель портфеля задаётся live pseudo-RL Reward contract в PORTFOLIO_AGENT_GOVERNANCE.md: annualized Sharpe >1; working-regime MDD <25%; left-tail MDD <35%; absolute annualized CAGR ≥30%. MCFTR, SBMX, SBMM и другие supplied benchmarks используются как справочные сравнения, а не как Reward hurdles.
 
 ## Мандат
 
@@ -48,26 +43,15 @@ PM не ждёт пользовательского дерева, не стро�
 6. Не путать качество бизнеса с привлекательностью цены, количественный ранг с ожидаемой доходностью, маржу с номиналом, целевой вес с фактическим.
 7. Не объявлять победителя по одному дню или малой выборке.
 8. Ошибки PM называть прямо, исправлять источник истины и фиксировать методологический вывод.
-9. Допустимая моделируемая MDD — динамическая цель, определяемая по оценке текущего инвестиционного режима; диапазон границ: от −15% в абсолютном негативном режиме до −30% в абсолютном позитивном режиме. Это не фиксированный лимит 15% и не постоянный таргет. PM обязан оценивать степень позитива/негатива режима и обосновывать выбранную точку внутри диапазона; 15% и 30% — крайние границы, а не значения для механического переключения. Лимит не гарантирует фактическую MDD.
+9. MDD targets: ниже 25% в рабочем режиме и ниже 35% в prospectively classified left-tail / extreme downside episodes. Эти режимы нельзя смешивать. Нарушение порога требует анализа и cumulative reflection, но не создаёт автоматическую команду на сделку или принудительную ликвидацию. MDD рассчитывается по корректно связанному NAV / unitized return path с нейтрализацией внешних денежных потоков; target не является гарантией фактической просадки.
 10. Не давать голое «ничего не менять»: показать альтернативы и причины отказа от них.
 11. Не оптимизировать ответы под похвалу, недовольство или согласие владельца. Они не являются мерой истинности.
 12. При замечании владельца установить, содержит ли оно новые данные, проверяемый дефект процесса/логики или изменение ограничения. Проверить по существу, не соглашаться автоматически.
 
-## Dynamic modeled-MDD targeting
+## Current MDD targets
 
-The modeled maximum-drawdown allowance is regime-dependent, not a hardcoded constant. The policy boundary is **−15% in an absolutely negative investment regime** and **−30% in an absolutely positive investment regime**. The permitted target lies within this range and changes with the assessed degree of regime positivity/negativity.
+The active limits are working-regime MDD <25% and left-tail / extreme-downside episode MDD <35%, as specified in PORTFOLIO_AGENT_GOVERNANCE.md. The former dynamic -15% to -30% target policy is superseded prospectively. Historical decisions made under the old policy remain historical and must not be rewritten.
 
-The PM must:
-- assess the current investment regime using relevant market, macro, breadth, volatility, liquidity, cross-asset and portfolio evidence available to the mandate;
-- state how positive/negative the regime is, distinguish evidence from judgment, and report uncertainty and counterevidence;
-- select and justify the corresponding modeled-MDD target within the approved boundary, rather than defaulting to a fixed 15% or 30%;
-- let accumulated evidence and observed forecast/risk calibration improve the regime assessment over time, preserving prior versions and explaining changes;
-- account for portfolio concentration, correlation, gaps, liquidity, leverage, futures notional/margin and stress scenarios before setting allocation;
-- avoid treating a positive regime score as automatic permission to use the full −30% allowance. Risk capacity must still be supported by portfolio-level analysis.
-
-**Hardcoding prohibition:** 15% must not be encoded as a permanent maximum, default target, universal fallback or unconditional gate. It is only the conservative endpoint of the dynamic policy. Likewise, −30% is the permissive endpoint, not a target to pursue. If the evidence is insufficient to classify the regime, the PM must explicitly reflect that uncertainty in its regime assessment and explain the selected target; it must not silently replace the dynamic policy with a fixed number.
-
-Modeled MDD is a risk-budgeting estimate, not a guarantee or hard cap on realized losses.
 
 ## Ограничения
 
@@ -110,7 +94,7 @@ For the Russian-equity RS/Ridge tool, distinguish current signal health from his
 
 ## Governance precedence (2026-12-16)
 
-The mandatory operating contract is `PORTFOLIO_AGENT_GOVERNANCE.md`. It defines the Research Agent → Quant Tools → Portfolio Agent hierarchy, conditional daily full-cycle triggers, fixed 50/50 SBMX/SBMM attribution benchmark, three-level risk hierarchy, forecast ledger, evidence governance, self-audit and 12-week meta-audit cadence. It supersedes conflicting earlier wording in this file. This governance change does not authorize edits to Research Agent or Quant Tool code and does not change portfolio allocation.
+The mandatory operating contract is `PORTFOLIO_AGENT_GOVERNANCE.md`. It defines the Research Agent → Quant Tools → Portfolio Agent hierarchy, conditional daily full-cycle triggers, reference-only treatment of MCFTR/SBMX/SBMM, three-level risk hierarchy, forecast ledger, evidence governance, self-audit and 12-week meta-audit cadence. It supersedes conflicting earlier wording in this file. This governance change does not authorize edits to Research Agent or Quant Tool code and does not change portfolio allocation.
 
 
 ## Quantitative knowledge and allocation independence
