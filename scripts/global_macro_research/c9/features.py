@@ -113,16 +113,31 @@ def build_feature_matrix(components: pd.DataFrame) -> pd.DataFrame:
                 end = pd.Timestamp(row["interval_end_date"])
                 status = row["status"]
                 value = float(row[column]) if pd.notna(row[column]) else float("nan")
+                continuity_break = previous_end is not None and start != previous_end
                 if status != "OK" or not np.isfinite(value):
                     history = []
                     previous_end = None
                     values = {name: float("nan") for name in FEATURE_COLUMNS}
+                    reason = "COMPONENT_NOT_OK_OR_NONFINITE"
                 else:
-                    if previous_end is not None and start != previous_end:
+                    if continuity_break:
                         history = []
                     history.append(value)
                     values = _calculate(np.asarray(history, dtype=np.float64), target, stream)
                     previous_end = end
+                    if continuity_break:
+                        reason = "WARMUP_AFTER_CONTINUITY_BREAK"
+                    elif len(history) < 120:
+                        reason = "INSUFFICIENT_LOOKBACK"
+                    else:
+                        cell_features = set(
+                            FEATURES_BY_CELL[(target, stream, 5)]
+                            + FEATURES_BY_CELL[(target, stream, 20)]
+                        )
+                        reason = (
+                            "OK" if all(np.isfinite(values[name]) for name in cell_features)
+                            else "UNSUPPORTED_DENOMINATOR_OR_ESTIMATOR"
+                        )
                 item = {
                     "target_id": target, "stream": stream,
                     "decision_date": row["decision_date"],
@@ -130,11 +145,8 @@ def build_feature_matrix(components: pd.DataFrame) -> pd.DataFrame:
                     "interval_end_date": row["interval_end_date"],
                     "component_status": status,
                     "feature_history_n": len(history),
-                    "feature_status": (
-                        "OK" if all(np.isfinite(values[name]) for name in
-                            FEATURES_BY_CELL[(target, stream, 5)] + FEATURES_BY_CELL[(target, stream, 20)])
-                        else "WARMUP_OR_UNSUPPORTED"
-                    ),
+                    "feature_status": "OK" if reason == "OK" else "MISSING",
+                    "feature_reason_code": reason,
                     **values,
                 }
                 rows.append(item)
