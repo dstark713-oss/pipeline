@@ -55,7 +55,7 @@ For each prediction, paired improvement is \`baseline_log_loss - C9_log_loss\`; 
 - Per-cell gates: at least 500 OOS predictions; at least 100 predictions and 25 observations of each class in every block; at least 2% relative Log Loss improvement; Holm-adjusted p<0.05; improvement in at least 3/4 blocks; no block deterioration greater than 10%, including the latest block.
 - Only \`SURVIVED\` or \`KILLED\` verdicts. Technical failures are \`KILLED\` with a technical reason and are not interpreted as statistical evidence of no effect.
 
-Buy & Hold is reported separately for each original target over its OOS decision-date span using the original target return series: cumulative return, CAGR and maximum drawdown. It is an economic reference, not a classifier or Log Loss comparator.
+Buy & Hold is reported separately for each original target over its OOS decision-date span using the full PIT-eligible target interval series from the canonical decision panel, not the factor-common matched component panel. Only target returns ending strictly after the first OOS decision date and no later than the final OOS decision date are compounded. Report cumulative return, CAGR and maximum drawdown. It is an economic reference, not a classifier or Log Loss comparator.
 
 ## 5. Checkpoint, resume and outputs
 
