@@ -1,9 +1,9 @@
 # Client Investment Policy — private source reference
 
 **Recorded:** 2026-12-24  
-**Status:** owner interview completed; private policy and Reward design are the authoritative source documents.
+**Status:** owner interview completed. The private interview record remains background context; the live pseudo-RL Reward contract approved on 2026-12-24 is authoritative in this repository's PORTFOLIO_AGENT_GOVERNANCE.md.
 
-The owner-approved Client Investment Policy and related Reward Function design are maintained in the private repository:
+The original owner interview notes and first-pass Reward design remain archived in the private repository as historical context:
 
 - Repository: `dstark713-oss/biz`
 - Policy: `portfolio/CLIENT_INVESTMENT_POLICY.md`
@@ -14,4 +14,4 @@ These documents contain private owner preferences and commercial strategy contex
 
 **Scope and transition boundary:** the client interview is complete and the new Reward architecture is at design v0.1. The existing production Reward, historical records, portfolio allocation and trading permissions remain unchanged until a separately versioned historical gate passes and the owner explicitly approves production admission.
 
-This reference is a location/status pointer only. It is not a public version of the Client Investment Policy and must not be treated as a replacement for the private source.
+The first-pass private Reward design is superseded prospectively by the live pseudo-RL Reward update recorded in PORTFOLIO_AGENT_GOVERNANCE.md on 2026-12-24. The private interview record remains historical source context. This reference is a location/status pointer only and does not reproduce private interview details.
