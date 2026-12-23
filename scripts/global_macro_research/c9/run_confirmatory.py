@@ -266,7 +266,12 @@ def run_confirmatory(
     report_path: Path = DEFAULT_REPORT,
     processed_db: Path = DEFAULT_PROCESSED_DB,
     decision_db: Path = DEFAULT_DECISION_DB,
+    authorized: bool = False,
 ) -> dict:
+    if not authorized:
+        raise PermissionError(
+            "C9.4 real-data WF is gated. Run synthetic tests and pass --confirm-oos explicitly."
+        )
     started = time.perf_counter()
     phase_timings = {}
     phase_start = time.perf_counter()
@@ -373,11 +378,17 @@ def main() -> None:
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--processed-db", type=Path, default=DEFAULT_PROCESSED_DB)
     parser.add_argument("--decision-db", type=Path, default=DEFAULT_DECISION_DB)
+    parser.add_argument(
+        "--confirm-oos", action="store_true",
+        help="Explicitly authorize the real-data confirmatory WF after synthetic PASS.",
+    )
     args = parser.parse_args()
+    if not args.confirm_oos:
+        parser.error("real-data C9.4 WF is gated; add --confirm-oos only after synthetic PASS")
     print(json.dumps(
         run_confirmatory(
             args.features, args.components, args.output_dir, args.report,
-            args.processed_db, args.decision_db,
+            args.processed_db, args.decision_db, authorized=True,
         ),
         indent=2,
     ))
