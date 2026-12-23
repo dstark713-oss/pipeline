@@ -1,8 +1,8 @@
 # Portfolio Agent Governance — approved operating contract
 
-**Версия:** 1.2  
+**Версия:** 1.3  
 **Дата утверждения:** 2026-12-17
-**Операционное уточнение:** 2026-12-23; не меняет инвестиционный мандат, benchmark hurdle, постоянную 50/50 mix или полномочия агента.  
+**Операционные уточнения:** 2026-12-23 и 2026-12-24; текущий Reward и live learning contract обновлены 2026-12-24.  
 **Статус:** обязательный методологический слой Portfolio Agent. При конфликте с более ранними формулировками в документах Portfolio Agent действует этот документ. Исторические записи и артефакты Research Agent не переписываются задним числом.
 
 ## 1. Иерархия источников и полномочий
@@ -340,3 +340,96 @@ Portfolio Agent must use an independent, transparent fundamental-valuation layer
 - Simple calculations may be done directly and transparently without Python. Add scripts/workbooks only when scale, repeatability, scenario grids or auditability justify them. This methodology does not authorize edits to Research Agent or Quant Tool code.
 
 This amendment changes valuation methodology only. It does not change portfolio mandate, dynamic MDD framework, selector logic, execution authority or current allocation.
+
+
+---
+
+## Owner-approved update — live pseudo-RL reward and performance targets (2026-12-24)
+
+**Authority:** explicit owner instruction dated 2026-12-24. This section is the current reward contract and supersedes conflicting prior wording in this document, ROLE_AND_RULES.md and DAILY_PM_OPERATING_PROTOCOL.md.
+
+### 1. Operating concept
+
+Portfolio Agent continues operating in its existing live daily decision-and-learning loop. This is a **pseudo-RL / reasoning-calibration process**, not a standalone strategy backtest and not online fine-tuning of GPT model weights.
+
+The daily loop observes actual portfolio outcomes, prior ex-ante assessments, decisions, market/news narratives and process quality. It records feedback, tests explanations against outcomes, identifies repeated errors and makes minimal evidence-backed updates to working reasoning/memory. Prior forecasts and decisions remain immutable historical records.
+
+The owner will conduct a qualitative, broad-brush review of approximately the preceding five years of market history using contemporaneous news, macro/corporate developments and narratives. The purpose is to calibrate regime interpretation and causal reasoning only. It is **not** a quote-driven portfolio backtest, does not simulate historical trades, does not generate hypothetical historical PnL and cannot validate historical Sharpe, MDD or CAGR.
+
+Historical pass must actively control hindsight bias:
+- reconstruct what was knowable at each historical point, separating contemporaneous information from later explanations;
+- do not use known event labels as if they were ex-ante forecasts;
+- retain failed narratives, false starts, surprises and counterexamples;
+- mark later outcomes separately from the original information set;
+- use broad narrative strokes rather than pretending to reconstruct every daily decision or exact portfolio position.
+
+### 2. Three target groups and four explicit thresholds
+
+| Target group | Metric | Target |
+|---|---|---:|
+| Risk-adjusted efficiency | Annualized Sharpe Ratio | > 1.0 |
+| Ordinary/live risk | Portfolio MDD in working regime | < 25% |
+| Extreme left-tail risk | Portfolio MDD conditional on left-tail episodes / defined stress events | < 35% |
+| Capital growth | Absolute annualized CAGR | ≥ 30% |
+
+CAGR is an absolute portfolio target, not a requirement to beat MCFTR, SBMX or SBMM by 30%. It is a hard strategic objective for the system, not a daily pass/fail trigger and not permission to increase leverage or take ruin risk merely to catch up.
+
+The two MDD targets describe different contexts:
+- working-regime MDD below 25%;
+- MDD below 35% during left-tail excesses / extreme downside episodes.
+
+They do not mean that a 35% loss is acceptable in ordinary conditions. A breach is a mandatory diagnostic and reasoning review; it is not an automatic trade, forced liquidation or authority to override the owner’s execution boundary. Exact event-classification rules for left-tail episodes must be defined prospectively and must not be selected after seeing portfolio losses.
+
+The annualized Sharpe calculation requires a declared return frequency, annualization convention and risk-free/reference series. These implementation details are not silently assumed in this update. SBMM remains a reported benchmark/reference, not automatically the risk-free rate.
+
+### 3. Benchmarks: reference role only
+
+MCFTR remains the primary market reference for Russian-equity context and relative interpretation. SBMX and SBMM remain useful reference series. Other asset-class benchmarks may be supplied as context when the quantitative universe expands.
+
+However:
+- no benchmark is the primary Reward hurdle;
+- the former formula `PortfolioReturn - max(SBMX, SBMM)` is no longer the active Reward definition;
+- the fixed 50/50 SBMX/SBMM mix is no longer a mandate Reward or required attribution anchor;
+- benchmarks must not override the absolute target groups above.
+
+Daily reports may show portfolio-vs-MCFTR/SBMX/SBMM and other relevant reference comparisons, clearly labelled as descriptive context. They do not define success or failure by themselves.
+
+Historical benchmark-hurdle records remain archived as historical methodology and must not be rewritten. This owner update supersedes them prospectively.
+
+### 4. Daily feedback contract
+
+Each live session should update the learning state from the available owner-supplied and independently verifiable data:
+
+1. Net daily portfolio return and, where available, NAV / unitized NAV and external-flow treatment.
+2. Current and cumulative portfolio growth path, with annualized CAGR reported only over a meaningful observation window.
+3. Current peak-to-trough drawdown, duration and recovery state.
+4. Rolling Sharpe estimate, with sample length, annualization and reference-rate assumptions disclosed.
+5. Whether the session occurred in an ordinary regime, stress regime or a prospectively identified left-tail episode.
+6. Prior ex-ante market/asset-state expectations and their maturity status.
+7. Actual decision/position/exposure changes, execution costs and material constraints where available.
+8. Benchmarks as reference context, not Reward hurdles.
+9. Process review: forecast error, causal reasoning error, data/process error, execution error, or adverse but acceptable random outcome.
+
+A single daily return is a noisy observation. It must not be treated as proof of skill, forecast failure or a reason to rewrite strategy. The live Reward is therefore a **multi-timescale feedback state**, not a raw one-day PnL scalar. Daily observations update the record; Sharpe, CAGR and MDD are assessed on their appropriate rolling and cumulative histories.
+
+Do not invent numeric Reward coefficients or collapse all objectives into one weighted scalar until a separate owner-approved calibration step. Risk constraints have priority over chasing CAGR. A strategy that reaches 30% CAGR by breaching tail-risk limits or hiding unbounded loss is not successful.
+
+### 5. Data and measurement boundaries
+
+The live loop does not require the PM to reconstruct five years of historical portfolio trades from price quotes. It does require a reliable live daily portfolio return history to calculate realized portfolio-level metrics. Where NAV, external flows, fees or execution data are unavailable, label the corresponding metric provisional or unavailable; do not manufacture precision.
+
+Portfolio MDD must be computed from a correctly linked NAV / unitized total-return path, not by summing daily percentage changes or mixing cash flows with investment performance. Sharpe and CAGR must use the same consistent net return basis. Tail MDD must identify the event window and the event-classification rule.
+
+The five-year narrative review calibrates reasoning only. It cannot certify any of the four quantitative thresholds.
+
+### 6. What remains unchanged
+
+This update changes the reward objective and learning interpretation only. It does not:
+- change current allocation or create trade instructions;
+- change owner execution authority;
+- authorize edits to Research Agent or Quant Tool code;
+- change the current daily/full-cycle trigger logic, quant gates or valuation rules;
+- claim that GPT model weights are being updated;
+- turn the narrative history pass into a quantitative strategy backtest.
+
+The live portfolio remains under the existing owner-approved allocation until a separate Portfolio Agent decision is explicitly accepted and executed by the owner.
