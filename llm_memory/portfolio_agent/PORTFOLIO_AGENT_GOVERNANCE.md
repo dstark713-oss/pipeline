@@ -326,3 +326,17 @@ A missing block must be marked FAIL / OPEN, never PASS by assertion. A no-trade 
 
 When a full-session close is available before decision_at, do not use an earlier intraday observation as the final session return. Preserve the intraday observation only as an intraday diagnostic and record the full-session close, source and timezone. Every report must distinguish signal_date, generated_at, decision_at and executable_from.
 
+## 16. Independent fundamental valuation layer (owner-approved 2026-12-23)
+
+Portfolio Agent must use an independent, transparent fundamental-valuation layer rather than relying on sell-side target prices or unsupported statements that a security is "cheap". The detailed method contract is in `VALUATION_FRAMEWORK.md` and is part of this governance.
+
+- For a proposed new position or material ADD, an applicable independent valuation is required evidence. If the business model or data do not support a defensible valuation, state **INSUFFICIENT DATA / NOT ESTIMABLE**, explain why and identify the missing inputs. Do not fabricate a point estimate or silently waive the gap.
+- Existing positions must be included in initiate-from-cash and retention/REDUCE counterfactuals using a suitable valuation method where applicable.
+- Select the method by business economics: FCFF DCF for operating companies; normalized scenario DCF for cyclical firms; Excess Return / Residual Income and DDM for banks; SOTP for separable multi-segment businesses; staged scenario methods only where a credible path to normalized cash flow exists.
+- Sell-side forecasts and target prices are not base-case model inputs. They may be used only as separately labelled external cross-checks after the independent model is built.
+- Use Bear / Base / Bull scenarios and material sensitivities where uncertainty warrants. Do not invent scenario probabilities. Show ranges, reverse-valuation assumptions and terminal-value dependence where relevant; avoid false precision.
+- A valuation result is evidence, not a BUY/ADD signal or automatic SELL trigger. Portfolio PM retains sole authority over the whole-portfolio decision. Valuation must be considered with operating evidence, expected return, risk, mandate, liquidity, factor exposure, costs and taxes.
+- Do not manipulate WACC, cost of equity, terminal growth, normalization or scenario assumptions to reach a preferred price. A low multiple or DCF discount alone does not establish that a security is cheap or suitable.
+- Simple calculations may be done directly and transparently without Python. Add scripts/workbooks only when scale, repeatability, scenario grids or auditability justify them. This methodology does not authorize edits to Research Agent or Quant Tool code.
+
+This amendment changes valuation methodology only. It does not change portfolio mandate, dynamic MDD framework, selector logic, execution authority or current allocation.
