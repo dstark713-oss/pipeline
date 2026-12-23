@@ -7,6 +7,7 @@ import pandas as pd
 
 from scripts.global_macro_research.c9.config import FACTOR_IDS
 from scripts.global_macro_research.c9.decomposition import expanding_ols_decomposition
+from scripts.global_macro_research.c9.validation import validate_real_data_ols
 
 
 class ExpandingOLSDecompositionTests(unittest.TestCase):
@@ -72,6 +73,17 @@ class ExpandingOLSDecompositionTests(unittest.TestCase):
             frame, "TEST", min_history=504, max_condition_number=1.01
         )
         self.assertEqual(result.iloc[504]["status"], "CONDITION_NUMBER_EXCEEDED")
+
+    def test_real_data_checkpoint_validator_matches_direct_lstsq(self):
+        frame, _, _ = self._frame(n=530)
+        result = expanding_ols_decomposition(frame, "TEST", min_history=504)
+        checks = validate_real_data_ols(frame, result, "TEST")
+        self.assertEqual(len(checks), 3)
+        self.assertTrue(all(check["status"] == "PASS" for check in checks))
+        self.assertEqual(
+            [check["training_observations"] for check in checks],
+            [504, 517, 529],
+        )
 
     def test_expanding_coefficients_match_direct_ols_at_later_checkpoint(self):
         frame, x, y = self._frame(n=530)
