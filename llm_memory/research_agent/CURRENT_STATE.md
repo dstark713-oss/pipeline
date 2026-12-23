@@ -50,22 +50,28 @@ The existing Stage 3 priority decision and journal establish the following conce
 - Each target is decomposed into a **FACTOR** component and a **RESIDUAL** component.
 - This creates four separate research streams: NASDAQ100 factor, NASDAQ100 residual, BTC factor and BTC residual.
 - The intended downstream purpose is to test whether common and asset-specific dynamics provide distinct, useful information that could change the future assessment of NASDAQ100 or BTC in the Selector.
-- The conceptual output was expected to be binary, but the event/label definition is not approved.
+- Four component streams are fixed. Component labels use the next 5/20 eligible common intervals; the full H5/H20 label and purge contract is frozen in the approved C9 specification.
 - Relative Strength is explicitly excluded as the mechanism for these components and as a way to choose between BTC and NASDAQ100.
 - The historical P5 NASDAQ100–S&P500 correlation-persistence survivor is context/evidence only. It is not automatically a C9 factor model, signal or Selector input.
 
-Still unfrozen and requiring design decisions:
-1. Economic estimand and exact factor/residual construction for each target.
-2. Factor candidate transformations, sign/scale conventions, lagging and PIT synchronization.
-3. Whether the factor basis is fixed or time-varying, and how estimation uncertainty is carried into residuals.
-4. Binary target/label definition, horizon and decision use for each of the four component streams.
-5. The limited component-level EDA needed to understand the derived series and detect construction artefacts.
-6. Baselines, confirmatory hypothesis family, dependence-aware inference and multiplicity correction.
-7. Chronological OOS design, purge/embargo, support and stability gates, practical-effect criteria and kill conditions.
-8. Model families and a bounded search/compute budget, justified separately for each component.
-9. What evidence would be sufficient for a future Selector interface. No direct Selector promotion is implied.
+Frozen C9 decisions:
+1. Targets: NASDAQ100_INDEX and BTCUSDT_SPOT; factors: SP500_INDEX, DXY, US10Y, US13W.
+2. Four streams: FACTOR and RESIDUAL for each target; S&P 500 is a factor input, not a third target.
+3. Price returns are converted from simple return to log return; Treasury changes use the decision panel's existing basis-point field.
+4. Expanding OLS uses only complete common intervals strictly before the interval being decomposed; minimum prior history 504; full rank; standardized-design condition number <= 10,000.
+5. Intercept is estimated and allocated to RESIDUAL; FACTOR is the sum of factor contributions; RESIDUAL is target return minus FACTOR.
+6. Exact common interval endpoints are required; repeated stale copies are deduplicated. BTC weekend-only intervals without matching factor intervals are excluded from decomposition, not fabricated.
+7. Logistic Regression, matched baseline, Buy & Hold, H5/H20, primary/secondary metrics, HAC Bartlett inference, Holm family and survival gates are specified in the approved C9 design.
+8. C9 has binary SURVIVED/KILLED verdicts only; technical failure is KILLED with a technical reason, never statistical rejection.
+9. Exact component feature vectors remain deferred until C9.2 targeted component EDA. Selector integration is a separate future decision.
 
-## 3A. C9 design status (2026-12-23)\n\n- Owner approved the C9 concept: NASDAQ100 and BTC targets; S&P 500, DXY, US10Y and US13W candidate common factors; separate FACTOR and RESIDUAL streams for each target.\n- Intended decomposition is point-in-time expanding exposure estimation: each date's factor contribution uses coefficients fitted only on eligible observations strictly before that date; residual is target return less factor contribution. Exact intercept allocation and transformations remain in the technical spec for owner review.\n- Targeted EDA is performed only after the new derived component series are constructed and validated. No generic reprocessing or repeat Stage 4 EDA.\n- Draft technical specification: [c9_factor_residual_decomposition_spec.md](../../docs/research/global_macro_trading/designs/c9_factor_residual_decomposition_spec.md). Status DRAFT_FOR_OWNER_REVIEW.\n- Implementation is blocked until the complete specification is approved.\n\n## 4. Completed research foundation
+## 3A. C9 design status (2026-12-23)
+
+- C9 technical specification and architecture are OWNER_APPROVED.
+- C9.1 Component Construction is the active substage; implementation is committed and awaits owner pull and synthetic test execution.
+- C9.2 targeted component EDA follows only after C9.1 outputs are run and reviewed.
+- Confirmatory OOS remains separately gated; no Selector integration is implied.
+\n## 4. Completed research foundation
 
 ### Data foundation and Stage 4 EDA
 
