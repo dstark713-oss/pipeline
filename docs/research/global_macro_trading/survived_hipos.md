@@ -1,0 +1,6 @@
+# Survived Hypotheses
+
+- NASDAQ100_INDEX — H20 — K2
+- NASDAQ100_INDEX — H5 — K3
+- GOLD_FUT_YAHOO — H20 — K2
+- SP500_INDEX — H20 — K2
