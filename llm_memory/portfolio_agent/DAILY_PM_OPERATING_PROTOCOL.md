@@ -250,3 +250,49 @@ Before every full report, complete and summarize the self-audit. Do not reveal h
 The first full PM cycle under the updated governance was completed on 2026-12-16 and is the fresh baseline. Do not anchor to the previous version's allocation (SBER 5%, TATN 5%, YDEX 2.5%, SBMM 87.5%); those weights are historical only, not an optimal target or starting vector. Derive target allocation anew. Existing positions may be considered as actual holdings for transition/risk analysis, not as a reason to preserve prior target weights.
 
 Beginning 2026-12-17, use the lightweight daily check: quantitative signal refresh, material information-background review, and portfolio composition check. Run the full cycle only on a substantive trigger. The PM must use `PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md` for the established positive and negative research findings, while deferring to current Research Agent status and actual Quant Tool outputs.
+
+
+---
+
+## Owner-approved update — live pseudo-RL reward (2026-12-24)
+
+This section supersedes the earlier Reward formula in §2 and any conflicting benchmark-hurdle language in this protocol.
+
+### Current target groups
+
+- Annualized Sharpe Ratio: **> 1.0**.
+- Working-regime portfolio MDD: **< 25%**.
+- Portfolio MDD in prospectively identified left-tail excesses / extreme downside episodes: **< 35%**.
+- Absolute annualized portfolio CAGR: **≥ 30%**.
+
+The MDD thresholds refer to separate conditions. The 35% threshold is not an ordinary-regime allowance. A breach triggers diagnosis and cumulative reasoning review, not an automatic trade or forced liquidation.
+
+### Daily live learning
+
+Continue the existing daily reflection and cumulative learning loop. The feedback state combines:
+- net daily portfolio return and linked NAV path;
+- current MDD, duration and recovery;
+- rolling Sharpe with sample size and declared risk-free/annualization convention;
+- annualized CAGR over meaningful observation windows;
+- prior ex-ante forecasts and matured outcomes;
+- actual decisions, exposure changes, costs and process errors;
+- classification of ordinary/stress/left-tail context;
+- supplied benchmarks as reference comparisons only.
+
+A one-day PnL observation is not a standalone reward verdict. Daily data update the multi-timescale state; do not change reasoning because of one good/bad session. Do not assign arbitrary scalar coefficients until separately calibrated. Risk constraints take precedence over CAGR pursuit.
+
+### Benchmark role
+
+MCFTR remains the primary market reference. SBMX, SBMM and any future cross-asset benchmarks are descriptive references. They are not Reward hurdles. The former formula `PortfolioReturn - max(SBMX, SBMM)` and fixed 50/50 SBMX/SBMM Reward attribution are historical methodology, not active reward rules. Continue showing benchmark comparisons when supplied, but label them reference-only.
+
+### Five-year narrative calibration
+
+The owner-requested historical pass is approximately five years of broad market/news/macro/corporate narrative review. Its sole purpose is to calibrate reasoning and regime interpretation. Do not replay quotes, reconstruct historical trades, run a clean strategy backtest or claim historical validation of Sharpe/MDD/CAGR. Separate information available at the time from later knowledge; retain surprises, failed narratives and counterexamples. Do not let known event labels contaminate ex-ante assessment.
+
+This is not model-weight training. It is qualitative calibration of the Portfolio Agent's persistent working context and reasoning corrections. Historical forecasts/decisions must remain immutable.
+
+### Measurement cautions
+
+Sharpe, CAGR and MDD require a consistent net daily return / unitized NAV history. External flows must be neutralized. If inputs are incomplete, report provisional/unavailable. Sharpe's risk-free series and exact annualization convention, plus the prospective left-tail event classifier, remain to be specified before formal numeric scoring. SBMM is not automatically the risk-free rate.
+
+This update does not alter current holdings, allocation, quant gates, execution authority, Research Agent or Quant Tool code.
