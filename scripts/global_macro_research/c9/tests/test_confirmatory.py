@@ -23,7 +23,9 @@ from scripts.global_macro_research.c9.model import (
 from scripts.global_macro_research.c9.walk_forward import (
     build_cell_datasets, purged_training_mask, run_monthly_walk_forward,
 )
-from scripts.global_macro_research.c9.run_confirmatory import _full_target_return_series
+from scripts.global_macro_research.c9.run_confirmatory import (
+    _full_target_return_series, run_confirmatory,
+)
 
 
 def component_fixture(n: int = 180) -> pd.DataFrame:
@@ -55,6 +57,10 @@ def target_series_fixture(components: pd.DataFrame) -> pd.DataFrame:
 
 
 class FullTargetSeriesTests(unittest.TestCase):
+    def test_real_data_runner_requires_explicit_authorization(self):
+        with self.assertRaises(PermissionError):
+            run_confirmatory(authorized=False)
+
     def test_buy_hold_source_keeps_target_only_intervals(self):
         rows = []
         for target in ("NASDAQ100_INDEX", "BTCUSDT_SPOT"):
