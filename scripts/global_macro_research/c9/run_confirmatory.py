@@ -13,8 +13,13 @@ import numpy as np
 import pandas as pd
 
 from .component_eda import load_component_database
+from .config import (
+    DEFAULT_DECISION_DB, DEFAULT_PROCESSED_DB,
+    ELIGIBLE_FEATURE_STATUSES, ELIGIBLE_PIT_STATUS, TARGET_IDS,
+)
 from .features import FEATURE_VERSION, FEATURES_BY_CELL
-from .inference import CELLS, evaluate_predictions
+from .inference import evaluate_predictions
+from .inputs import load_inputs
 from .model import (
     MATCHED_BASELINE_BY_CELL, MODEL_PARAMS, MIN_TRAIN_OBSERVATIONS,
     build_matched_baseline_features,
@@ -58,9 +63,75 @@ def _source_fingerprint() -> str:
     return digest.hexdigest()
 
 
-def _buy_hold_summary(components: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
+def _full_target_return_series(panel: pd.DataFrame) -> pd.DataFrame:
+    """Return full PIT-eligible target intervals, without factor common-match loss."""
     rows = []
-    for target in ("NASDAQ100_INDEX", "BTCUSDT_SPOT"):
+    for target in TARGET_IDS:
+        frame = panel.loc[panel["instrument_id"].eq(target)].copy()
+        if frame.empty:
+            raise RuntimeError(f"Target absent from canonical decision panel: {target}")
+        simple = pd.to_numeric(frame["feature_return"], errors="coerce")
+        valid_price = simple.gt(-1.0) & np.isfinite(simple.to_numpy(dtype=np.float64))
+        frame["target_return"] = np.nan
+        frame.loc[valid_price, "target_return"] = np.log1p(simple.loc[valid_price])
+        frame["feature_age_days"] = pd.to_numeric(frame["feature_age_days"], errors="coerce")
+        frame["feature_change_interval_days"] = pd.to_numeric(
+            frame["feature_change_interval_days"], errors="coerce"
+        )
+        valid = (
+            frame["feature_status"].isin(ELIGIBLE_FEATURE_STATUSES)
+            & frame["pit_eligibility"].eq(ELIGIBLE_PIT_STATUS)
+            & frame["feature_change_start_date"].notna()
+            & frame["feature_change_end_date"].notna()
+            & frame["feature_change_interval_days"].gt(0)
+            & frame["feature_age_days"].notna()
+            & frame["feature_age_days"].ge(0)
+            & frame["source_observation_date"].notna()
+            & frame["source_observation_date"].astype(str).eq(
+                frame["feature_change_end_date"].astype(str)
+            )
+            & frame["decision_date"].astype(str).gt(
+                frame["feature_change_end_date"].astype(str)
+            )
+            & frame["target_return"].notna()
+            & np.isfinite(frame["target_return"])
+        )
+        frame = frame.loc[valid].copy()
+        interval_days = (
+            pd.to_datetime(frame["feature_change_end_date"])
+            - pd.to_datetime(frame["feature_change_start_date"])
+        ).dt.days
+        age_days = (
+            pd.to_datetime(frame["decision_date"])
+            - pd.to_datetime(frame["source_observation_date"])
+        ).dt.days
+        frame = frame.loc[
+            frame["feature_change_interval_days"].eq(interval_days)
+            & frame["feature_age_days"].eq(age_days)
+        ].copy()
+        frame = frame.sort_values([
+            "decision_date", "feature_change_end_date", "feature_change_start_date"
+        ]).drop_duplicates(
+            ["feature_change_start_date", "feature_change_end_date"], keep="first"
+        )
+        for row in frame.itertuples(index=False):
+            rows.append({
+                "target_id": target,
+                "interval_start_date": str(row.feature_change_start_date),
+                "interval_end_date": str(row.feature_change_end_date),
+                "target_return": float(row.target_return),
+            })
+    result = pd.DataFrame(rows)
+    if result.empty:
+        raise RuntimeError("Canonical panel contains no eligible full target return history.")
+    return result.sort_values(
+        ["target_id", "interval_end_date", "interval_start_date"]
+    ).reset_index(drop=True)
+
+
+def _buy_hold_summary(target_series: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for target in TARGET_IDS:
         target_predictions = predictions.loc[predictions["target_id"].eq(target)]
         if target_predictions.empty:
             rows.append({"target_id": target, "oos_start": None, "oos_end": None,
@@ -68,7 +139,7 @@ def _buy_hold_summary(components: pd.DataFrame, predictions: pd.DataFrame) -> pd
             continue
         start = pd.to_datetime(target_predictions["decision_date"]).min()
         end = pd.to_datetime(target_predictions["decision_date"]).max()
-        series = components.loc[components["target_id"].eq(target)].copy()
+        series = target_series.loc[target_series["target_id"].eq(target)].copy()
         series["_end"] = pd.to_datetime(series["interval_end_date"])
         series = series.loc[series["_end"].between(start, end)].sort_values("_end")
         values = pd.to_numeric(series["target_return"], errors="coerce").to_numpy(dtype=np.float64)
@@ -80,8 +151,9 @@ def _buy_hold_summary(components: pd.DataFrame, predictions: pd.DataFrame) -> pd
             cumulative = float(path[-1] - 1.0)
             elapsed_days = max((end - start).days, 1)
             cagr = float(path[-1] ** (365.25 / elapsed_days) - 1.0) if path[-1] > 0 else np.nan
-            peaks = np.maximum.accumulate(np.concatenate(([1.0], path)))
-            drawdowns = np.concatenate(([1.0], path)) / peaks - 1.0
+            wealth = np.concatenate(([1.0], path))
+            peaks = np.maximum.accumulate(wealth)
+            drawdowns = wealth / peaks - 1.0
             mdd = float(np.min(drawdowns))
         rows.append({
             "target_id": target, "oos_start": start.date().isoformat(),
@@ -89,7 +161,6 @@ def _buy_hold_summary(components: pd.DataFrame, predictions: pd.DataFrame) -> pd
             "cagr": cagr, "max_drawdown": mdd,
         })
     return pd.DataFrame(rows)
-
 
 def _render_report(
     metadata: dict, predictions: pd.DataFrame, inference: pd.DataFrame,
@@ -176,6 +247,8 @@ def run_confirmatory(
     component_db: Path = DEFAULT_COMPONENT_DB,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
     report_path: Path = DEFAULT_REPORT,
+    processed_db: Path = DEFAULT_PROCESSED_DB,
+    decision_db: Path = DEFAULT_DECISION_DB,
 ) -> dict:
     started = time.perf_counter()
     phase_timings = {}
@@ -185,6 +258,12 @@ def run_confirmatory(
     phase_start = time.perf_counter()
     component_metadata, components = load_component_database(component_db)
     phase_timings["component_database_load"] = time.perf_counter() - phase_start
+    phase_start = time.perf_counter()
+    _, decision_metadata, canonical_panel, panel_fingerprint = load_inputs(
+        processed_db, decision_db
+    )
+    target_series = _full_target_return_series(canonical_panel)
+    phase_timings["full_target_series_load"] = time.perf_counter() - phase_start
     if feature_metadata.get("feature_version") != FEATURE_VERSION:
         raise RuntimeError("C9.3 feature version mismatch.")
     if feature_metadata.get("source_input_fingerprint") != component_metadata.get("input_fingerprint"):
@@ -202,6 +281,8 @@ def run_confirmatory(
     })
     manifest = {
         "source_component_fingerprint": str(component_metadata.get("input_fingerprint", "")),
+        "canonical_decision_panel_fingerprint": panel_fingerprint,
+        "decision_panel_version": str(decision_metadata.get("panel_version", "")),
         "feature_db_fingerprint": feature_db_hash,
         "feature_version": FEATURE_VERSION,
         "component_feature_vectors": {
@@ -230,7 +311,7 @@ def run_confirmatory(
     phase_timings["monthly_walk_forward_and_checkpoint_io"] = time.perf_counter() - phase_start
     phase_start = time.perf_counter()
     inference, stability = evaluate_predictions(predictions)
-    buy_hold = _buy_hold_summary(components, predictions)
+    buy_hold = _buy_hold_summary(target_series, predictions)
     phase_timings["inference_and_buy_hold"] = time.perf_counter() - phase_start
     runtime_seconds = time.perf_counter() - started
 
@@ -272,9 +353,14 @@ def main() -> None:
     parser.add_argument("--components", type=Path, default=DEFAULT_COMPONENT_DB)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    parser.add_argument("--processed-db", type=Path, default=DEFAULT_PROCESSED_DB)
+    parser.add_argument("--decision-db", type=Path, default=DEFAULT_DECISION_DB)
     args = parser.parse_args()
     print(json.dumps(
-        run_confirmatory(args.features, args.components, args.output_dir, args.report),
+        run_confirmatory(
+            args.features, args.components, args.output_dir, args.report,
+            args.processed_db, args.decision_db,
+        ),
         indent=2,
     ))
 
