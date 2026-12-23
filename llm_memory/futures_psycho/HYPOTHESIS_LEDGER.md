@@ -222,3 +222,17 @@ No results, survival status or current trade signal are claimed until the owner 
 - Separate heterogeneous asset classes unless a documented mechanism justifies pooling them. If a cross-asset ranking is proposed, specify comparable signal scaling, synchronized observation timing and contract/proxy mapping before testing.
 - Improve evidence fidelity where feasible: actual FORTS contract histories, rolls, quotes and realistic costs are preferable. If spot proxies are used, label the experiment as transfer research and never treat a surviving proxy result as an executable futures signal.
 - The next session must refresh the current narrative before proposing a hypothesis. The examples above are search directions, not a pre-approval or a watchlist. The owner must approve a complete frozen design before any script is written.
+
+
+## H-FP-005 — Breadth-confirmed recovery (2026-12-23)
+
+- Status: **OWNER_APPROVED / IMPLEMENTED / AWAITING_OWNER_RUN**.
+- Claim: persistent broad participation in a recovery, measured by PIT TOP50 advance/decline breadth, may predict positive IMOEX proxy returns over H1–H5 and motivate a later MIX futures validation.
+- Mechanism: demand diffusion after a broad selloff may distinguish market-wide recovery from a narrow index-heavy rebound.
+- Frozen trigger: breadth = advancers/(advancers+decliners), at least 30 valid names, above its trailing 252-valid-session 75th percentile for two consecutive sessions.
+- Entry: next common IMOEX session close; five-session cooldown; H1–H5.
+- Test target: raw daily IMOEX index close from the existing Global Macro source after documented OHLC/partial/weekend filters. This is a spot/index proxy, not MIX futures PnL.
+- OOS: final 30% of common sessions; primary round-trip cost 20 bps; sensitivity 10/20/30/50 bps; moving-block bootstrap 10,000 reps, block 5; Holm FWER 5% over ten economic comparisons.
+- Required files: `docs/futures_psycho/HFP005_BREADTH_RECOVERY_SPEC.md`, `docs/futures_psycho/HFP005_BREADTH_RECOVERY_REPORT.md`, runner `scripts/futures_psycho/experiments/04_run_hfp005_breadth_recovery.py`.
+- Machine output remains local under gitignored `data/futures_psycho/`. No JSON/CSV upload.
+- No signal or verdict exists until the owner runs the script and the report is reviewed. Even survival is transfer evidence only; actual MIX futures execution data and Portfolio Agent compatibility remain mandatory.
