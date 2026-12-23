@@ -268,3 +268,10 @@ Cumulative interpretation with H-FP-001:
 **Next-session research direction:** return to narrative-led mechanism generation, not momentum parameter variants. Refresh the current narrative, map a specific causal channel to a 1–5-day LONG repricing mechanism, define an observable trigger and invalidation, and only then propose a new hypothesis for owner approval. Candidate mechanism classes to investigate include rate repricing/duration sensitivity, physical supply/logistics shocks and commodity curve response, event-driven sector cash-flow repricing, and measurable cross-market lead-lag transmission. These are research directions only, not approved hypotheses. Keep heterogeneous assets separate unless pooling is justified and normalized. Prefer actual FORTS contract data where feasible; proxy-only results remain transfer research.
 
 Session closed. No new hypothesis is approved or script authorized.
+
+
+## H-FP-005 implementation — 2026-12-23
+
+Owner approved the Breadth-confirmed recovery hypothesis. The frozen specification and single TEST + SIGNAL runner are committed on main. The runner consumes only existing local pipeline outputs: PIT TOP50 panel and raw Global Macro IMOEX daily source. It writes the full decision-critical result, OOS event rows, cost sensitivity, data coverage and current proxy signal to `docs/futures_psycho/HFP005_BREADTH_RECOVERY_REPORT.md`. Machine-readable JSON stays under ignored `data/futures_psycho/`.
+
+Status: **IMPLEMENTED / AWAITING_OWNER_RUN**. No test result, surviving hypothesis or trade signal is claimed. The target is IMOEX proxy, not actual MIX futures PnL; a positive proxy result cannot authorize a trade.
