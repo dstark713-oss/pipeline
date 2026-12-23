@@ -3244,3 +3244,17 @@ Commits on main:
 - de89d254 valid calendar-gap fixture.
 
 Status: implementation committed to main; runtime tests and regenerated real-data report have not yet been observed. Next owner step: pull main, run focused C9 feature/label tests, execute python -m scripts.global_macro_research.c9.run_labels, then push the regenerated Markdown report; the SQLite database remains local under ignored data/. C9.4 remains separately gated and unauthorized.
+
+## 2026-12-23 — C9.3 owner rerun reviewed; calendar-gap test fixture tightened
+
+Owner pushed the regenerated C9.3 report after the finite-label and exact-alignment changes. The report timestamp is 2026-12-23T18:53:22Z and the source fingerprint remains e370ff78c9b0f43396dcffdb0b23e006335c02fa06dc90efe3fa319be9b32e94.
+
+Exact feature/valid-label intersections are confirmed:
+- NASDAQ FACTOR and RESIDUAL: 8,440 H5; 8,425 H20.
+- BTC FACTOR and RESIDUAL: 1,762 H5; 1,747 H20.
+
+Per cell, feature-only origins equal the unavailable future tail (5 for H5, 20 for H20); label-only origins equal the 119-row feature warm-up. No zero-sum labels. Class support remains reasonably balanced in aggregate. The exact matched counts are the maximum C9.3 origin support before later train/test and model eligibility restrictions.
+
+Review also caught that the synthetic calendar-gap test fixture moved one interval to the end of the sorted sequence, so it did not actually test an interior calendar gap and no longer kept that row's decision date after interval end. The test fixture has now been corrected by shifting that row and all following rows together, preserving canonical order and decision-after-completion timing while creating a genuine gap. Commit a08402e4219c151f85dd5b81e1f0018e04a39d8d. This is a test-only correction; production outputs and feature definitions are unchanged.
+
+Status: generated report reviewed; exact alignment accepted. Focused tests were run by owner under the established no-error/no-traceback convention, but the latest test-only fixture correction still needs a focused rerun. C9.3 implementation acceptance is pending that rerun. C9.4 remains gated and unauthorized.
