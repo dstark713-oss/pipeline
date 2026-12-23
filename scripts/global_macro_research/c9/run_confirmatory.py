@@ -121,6 +121,7 @@ def _full_target_return_series(panel: pd.DataFrame) -> pd.DataFrame:
                 "target_id": target,
                 "interval_start_date": str(row.feature_change_start_date),
                 "interval_end_date": str(row.feature_change_end_date),
+                "available_decision_date": str(row.decision_date),
                 "target_return": float(row.target_return),
             })
     result = pd.DataFrame(rows)
