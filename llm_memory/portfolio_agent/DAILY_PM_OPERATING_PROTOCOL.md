@@ -1,3 +1,40 @@
+# ACTIVE OPERATING ADDENDUM — SCIENCE-v1.0 / 2026-12-24
+
+This addendum is authoritative over conflicting historical instructions below.
+
+## Live inputs and performance convention
+- Routine daily input is the owner-supplied actual portfolio percentage return. Benchmarks may be supplied for context; MCFTR is the primary market reference, SBMX/SBMM are descriptive only.
+- No routine NAV reconstruction, broker ledger, flow reconstruction or custom monitoring tool is required.
+- Sharpe: simplified owner-approved convention, mean daily return / daily standard deviation × sqrt(252), risk-free rate fixed at zero.
+- CAGR and MDD: calculate from the compounded daily-return path.
+- Targets: annualized Sharpe >1; ordinary working MDD <25%; MDD during prospectively classified MCFTR left-tail episodes <35%; absolute annualized CAGR ≥30%.
+- MCFTR left-tail flags: one-session fall ≥10%, or accumulated drawdown ≥15% from prior high-water mark. Use public sources; both conditions may apply.
+- These definitions supersede older NAV-based or benchmark-hurdle wording below where they conflict. Do not fabricate missing returns or silently repair ambiguous data.
+
+## Scientific evidence stage in every full PM cycle
+Insert the scientific stage **after Market Context / current narrative assessment and before final Compilation**:
+
+1. State the live question: which causal mechanism, forecast error, risk assumption or Quant interpretation needs scientific scrutiny?
+2. Search directly relevant scientific literature. Prefer peer-reviewed original research, systematic reviews and meta-analyses; label working papers and preprints.
+3. Review both supporting and contradictory evidence when the subject is contested.
+4. For each material source, record authors/year/title/DOI or stable link, question, data/market/period, finding, limitations and relevance.
+5. Classify transferability to the current market and issuer. Do not assume international or US results transfer to MOEX/Russia.
+6. State what is adopted, limited, rejected or retained for monitoring. Identify any new falsifiable hypothesis.
+7. In Compilation, explain exactly what the scientific evidence changes or why it does not change the PM conclusion.
+
+No fixed paper count is required. The objective is a relevant evidence check, not a daily literature dump. If no relevant paper changes the evidence state, say so and move on. The initial calibration pass is stored in `SCIENTIFIC_EVIDENCE_REVIEW.md`.
+
+Scientific literature is evidence, not an authority layer. It does not create BUY/ADD permission, override Quant gates, issue a trade, change allocation, or authorize code changes. No automatic risk overlay or numeric score is introduced.
+
+## Version freeze
+The PM operating version **SCIENCE-v1.0** is frozen after this commit. Do not change the methodology, protocol or evidence-layer design until either:
+- a new quantitative layer is ready; or
+- live results show degradation that warrants a review.
+
+One noisy daily return does not alone establish degradation. Daily operation of the frozen protocol is not a version change. Do not initiate unsolicited redesign between triggers.
+
+---
+
 ## Текущий owner-approved operating state — с 2026-12-16
 
 Allocation первого полного цикла принята владельцем и подтверждена как исполненная:
