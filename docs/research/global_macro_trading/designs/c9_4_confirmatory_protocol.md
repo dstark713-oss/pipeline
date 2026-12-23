@@ -16,6 +16,8 @@ Stage 4 in the Level 1 research track begins from the ten already-built Stage 2 
 
 For the two standalone C9 targets (NASDAQ100_INDEX and BTCUSDT_SPOT), the closest directly applicable Stage-4 coordinates are the own-return blocks and sigma 60. The Stage-4 cross-security beta/residual features require a PIT leave-one-out constituent benchmark, which is not defined for these standalone target series. The Stage-4 PIT liquidity rank is also not defined for these targets. Neither family is replaced with an invented proxy.
 
+Stage 2 cross-sectionally rank-transforms its ten features among the PIT TOP50 stock universe on each formation date. C9 has no comparable PIT TOP50 cohort for either standalone target. Ranking across the two targets or the five macro instruments would change the Stage-2 universe and create an arbitrary transformation. The C9 matched baseline therefore retains the raw Stage-2 feature operators and uses the same train-only RobustScaler as the C9 model; this is an explicit domain adaptation, not a claim to reproduce Stage-2 cross-sectional rank values.
+
 The selected baseline features are computed from the original target's raw log-return history, not C9 FACTOR/RESIDUAL estimates:
 - `RET_BLOCK_0_5`: sum of the latest 5 usable target log returns.
 - `RET_BLOCK_20_60`: sum of returns 20–59 observations before the origin.
