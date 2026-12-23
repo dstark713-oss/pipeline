@@ -25,8 +25,19 @@ def build_cell_datasets(
     component_features: pd.DataFrame,
     labels: pd.DataFrame,
     baseline_features: pd.DataFrame,
+    components: pd.DataFrame,
 ) -> dict[tuple[str, str, int], pd.DataFrame]:
-    """Exact one-to-one feature/label alignment for all eight registered cells."""
+    """Exact one-to-one feature/label alignment with canonical origin positions."""
+    sequence_keys = [
+        "target_id", "decision_date", "interval_start_date", "interval_end_date",
+    ]
+    sequence = components.loc[:, sequence_keys].copy()
+    if sequence.duplicated(sequence_keys).any():
+        raise ValueError("Duplicate canonical component origins.")
+    sequence = sequence.sort_values(
+        ["target_id", "interval_end_date", "interval_start_date", "decision_date"]
+    ).reset_index(drop=True)
+    sequence["origin_sequence_index"] = sequence.groupby("target_id").cumcount()
     output = {}
     for cell, component_names in FEATURES_BY_CELL.items():
         target, stream, horizon = cell
@@ -35,8 +46,16 @@ def build_cell_datasets(
             component_features["target_id"].eq(target)
             & component_features["stream"].eq(stream)
         ].copy()
+        cf = cf.merge(
+            sequence,
+            on=sequence_keys,
+            how="left",
+            validate="many_to_one",
+        )
+        if cf["origin_sequence_index"].isna().any():
+            raise ValueError(f"Component feature origins missing canonical sequence index: {target}/{stream}.")
         cf = cf.rename(columns={"interval_end_date": "origin_interval_end_date"})
-        cf = cf.loc[:, ORIGIN_KEYS + list(component_names)]
+        cf = cf.loc[:, ORIGIN_KEYS + ["origin_sequence_index"] + list(component_names)]
         bf = baseline_features.loc[
             baseline_features["target_id"].eq(target)
             & baseline_features["stream"].eq(stream)
@@ -186,6 +205,7 @@ def run_monthly_walk_forward(
                     "target_id": target, "stream": stream, "horizon": horizon,
                     "decision_date": row["decision_date"].date().isoformat(),
                     "origin_interval_end_date": row["origin_interval_end_date"],
+                    "origin_sequence_index": int(row["origin_sequence_index"]),
                     "future_start_date": row["future_start_date"],
                     "future_end_date": row["future_end_date"],
                     "label": int(y_test[i]),
@@ -209,8 +229,9 @@ def run_monthly_walk_forward(
     result = pd.DataFrame(prior_rows)
     if result.empty:
         return pd.DataFrame(columns=[
-            "target_id", "stream", "horizon", "decision_date", "label",
-            "c9_probability", "baseline_probability", "fold_month",
+            "target_id", "stream", "horizon", "decision_date",
+            "origin_sequence_index", "label", "c9_probability",
+            "baseline_probability", "fold_month",
         ])
     return result.sort_values(
         ["target_id", "stream", "horizon", "decision_date"]
