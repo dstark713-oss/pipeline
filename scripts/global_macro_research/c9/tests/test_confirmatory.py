@@ -63,6 +63,31 @@ class MatchedBaselineTests(unittest.TestCase):
         self.assertTrue(np.isfinite(nq.loc[59, "LOG_RV22"]))
         self.assertEqual(len(baseline), len(frame) * 2)
 
+    def test_future_target_returns_do_not_change_prior_baseline_features(self):
+        frame = component_fixture(150)
+        original = build_matched_baseline_features(frame)
+        changed = frame.copy()
+        changed.loc[
+            (changed["target_id"] == "NASDAQ100_INDEX")
+            & (changed.index >= 100), "target_return"
+        ] += 10.0
+        revised = build_matched_baseline_features(changed)
+        key = (
+            original["target_id"].eq("NASDAQ100_INDEX")
+            & original["stream"].eq("FACTOR")
+            & original["decision_date"].eq(frame.loc[99, "decision_date"])
+        )
+        other = (
+            revised["target_id"].eq("NASDAQ100_INDEX")
+            & revised["stream"].eq("FACTOR")
+            & revised["decision_date"].eq(frame.loc[99, "decision_date"])
+        )
+        columns = list(MATCHED_BASELINE_BY_CELL[("NASDAQ100_INDEX", "FACTOR", 5)])
+        np.testing.assert_allclose(
+            original.loc[key, columns].to_numpy(dtype=float),
+            revised.loc[other, columns].to_numpy(dtype=float),
+        )
+
     def test_exact_dataset_alignment_for_all_eight_cells(self):
         components = component_fixture(180)
         features = build_feature_matrix(components)
@@ -117,10 +142,19 @@ class WalkForwardTests(unittest.TestCase):
             ):
                 first = run_monthly_walk_forward(datasets, checkpoint_dir, {"run": "A"})
                 second = run_monthly_walk_forward(datasets, checkpoint_dir, {"run": "A"})
+                self.assertGreater(len(first), 0)
                 self.assertEqual(len(first), len(second))
+                self.assertTrue(first["n_train"].ge(756).all())
                 self.assertEqual(
                     first["decision_date"].tolist(),
                     second["decision_date"].tolist(),
+                )
+                self.assertTrue(
+                    first.apply(
+                        lambda row: pd.Period(row["decision_date"], freq="M").strftime("%Y-%m")
+                        == row["fold_month"],
+                        axis=1,
+                    ).all()
                 )
                 with self.assertRaises(RuntimeError):
                     run_monthly_walk_forward(datasets, checkpoint_dir, {"run": "B"})
