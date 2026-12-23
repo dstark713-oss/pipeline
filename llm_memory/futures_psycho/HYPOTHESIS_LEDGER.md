@@ -227,7 +227,7 @@ No results, survival status or current trade signal are claimed until the owner 
 ## H-FP-005 — Breadth-confirmed recovery (2026-12-23)
 
 - Status: **OWNER_APPROVED / IMPLEMENTED / AWAITING_OWNER_RUN**.
-- Claim: persistent broad participation in a recovery, measured by PIT TOP50 advance/decline breadth, may predict positive IMOEX proxy returns over H1–H5 and motivate a later MIX futures validation.
+- Claim: persistent broad participation, measured by PIT TOP50 advance/decline breadth, may predict positive IMOEX proxy returns over H1–H5 and motivate a later MIX futures validation. The frozen rule has no separate prior-drawdown filter, so it tests breadth-led participation rather than a narrowly conditioned post-selloff rebound.
 - Mechanism: demand diffusion after a broad selloff may distinguish market-wide recovery from a narrow index-heavy rebound.
 - Frozen trigger: breadth = advancers/(advancers+decliners), at least 30 valid names, above its trailing 252-valid-session 75th percentile for two consecutive sessions.
 - Entry: next common IMOEX session close; five-session cooldown; H1–H5.
