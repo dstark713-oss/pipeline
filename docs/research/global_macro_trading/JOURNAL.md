@@ -3400,3 +3400,17 @@ Economic reference/portfolio metrics are excluded from the current pre-Selector 
 ## 2026-12-24 — EDA-States local survivors indexed
 
 Added `docs/research/global_macro_trading/survived_hipos.md` as a compact index of the four owner-retained EDA-States local survivors. The list records the instrument, horizon and K configuration only. Their existing status is unchanged: LOCAL_SURVIVORS / research candidates; EDA K2 and K3 remain branch-level KILLED.
+
+
+## 2026-12-24 — Consolidated retained-hypotheses register expanded
+
+Expanded `docs/research/global_macro_trading/survived_hipos.md` from the four H6 EDA-States local survivors into a consolidated register covering the retained Stage 1, Stage 2, C4 architectural candidate and H6 EDA-States findings:
+- H1 pooled inter-class RS20/H20;
+- H1 intra-class rates_fx RS20/H20 (RGBI versus CNY/RUB);
+- H3-A volatility-state classification;
+- H3-B EWMA(0.94) volatility estimator;
+- P5 NASDAQ100–S&P500 rolling-correlation persistence;
+- C4 EWMA-Gaussian marginal VaR reference/candidate;
+- four owner-retained EDA-States local survivor cells.
+
+The register does not promote any item to Selector. In particular, C4 EWMA-Gaussian is an owner-accepted architectural reference/candidate, distinct from the formal C4.4 challenger tally (0 SURVIVED, 0 KILLED, 60 INSUFFICIENT); EDA cells remain LOCAL_SURVIVORS while the K2/K3 branches remain KILLED. RS ML challengers, Stage 2 Batches 1–4, H6 M1/HMM/M3 and C9 are not included.
