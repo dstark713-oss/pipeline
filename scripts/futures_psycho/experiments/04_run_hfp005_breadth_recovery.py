@@ -259,8 +259,10 @@ def events_and_test(breadth, index):
         detail[f"H{h}"]["net_holm_p"] = adj[2*i]
         detail[f"H{h}"]["excess_holm_p"] = adj[2*i+1]
     survive = True
+    sufficient = True
     for h in HORIZONS:
         d = detail[f"H{h}"]
+        sufficient = sufficient and d["net_status"] == "OK" and d["excess_status"] == "OK"
         checks = (
             d["net_mean"] is not None and d["net_mean"] > 0,
             d["net_lower_95_one_sided"] is not None and d["net_lower_95_one_sided"] > 0,
@@ -270,8 +272,9 @@ def events_and_test(breadth, index):
             d["excess_holm_p"] <= ALPHA,
         )
         survive = survive and all(checks)
+    verdict = "INSUFFICIENT" if not sufficient else ("SURVIVED" if survive else "KILLED")
     return m, {
-        "status": "SURVIVED" if survive else "KILLED_OR_INSUFFICIENT",
+        "status": verdict,
         "oos_start": oos_start.date().isoformat(),
         "oos_sessions": int(m.tradedate.ge(oos_start).sum()),
         "oos_events": int(len(oos)),
@@ -280,6 +283,17 @@ def events_and_test(breadth, index):
         "holm_family_size": 10, "horizons": detail,
         "trigger_count": int(m.trigger.sum()),
         "non_overlapping_events_full_sample": int(len(e)),
+        "oos_event_rows": [
+            {
+                "trigger_date": r["trigger_date"].date().isoformat(),
+                "entry_date": r["entry_date"].date().isoformat(),
+                "breadth": float(r["breadth"]),
+                "threshold": float(r["threshold"]),
+                "valid_constituents": int(r["valid_constituents"]),
+                **{f"H{h}": float(r[f"gross_h{h}"]) for h in HORIZONS},
+            }
+            for r in oos.to_dict(orient="records")
+        ],
     }
 
 
@@ -333,6 +347,11 @@ def main():
                 "trigger": bool(latest.trigger),
                 "candidate_mix_contracts_from_iss": contracts,
                 "iss_error": iss_error,
+                "research_signal_state": (
+                    "NO_SIGNAL_HYPOTHESIS_NOT_SURVIVED"
+                    if test["status"] != "SURVIVED"
+                    else ("PROXY_TRIGGER_PRESENT_NOT_EXECUTABLE" if bool(latest.trigger) else "NO_CURRENT_PROXY_TRIGGER")
+                ),
                 "execution_status": "BLOCKED_PROXY_ONLY_NO_VERIFIED_FUTURES_QUOTE_MARGIN_OR_LIQUIDITY",
             },
             "decision": (
@@ -384,6 +403,15 @@ def main():
         lines += ["", "### Net mean cost sensitivity"]
         for h, d in result["test"]["horizons"].items():
             lines.append(f"- {h}: " + ", ".join(f"{c} bps={v:.6f}" for c, v in d["cost_sensitivity_net_mean"].items()))
+        lines += ["", "### OOS event observations", "",
+                   "| Trigger date | Entry date | Breadth | Threshold | Valid names | H1 | H2 | H3 | H4 | H5 |",
+                   "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        for r in result["test"].get("oos_event_rows", []):
+            lines.append(
+                f"| {r['trigger_date']} | {r['entry_date']} | {r['breadth']:.4f} | "
+                f"{r['threshold']:.4f} | {r['valid_constituents']} | " +
+                " | ".join(f"{r[f'H{h}']:.6f}" for h in HORIZONS) + " |"
+            )
     elif result.get("error"):
         lines.append(f"- Blocked: {result['error']}")
     else:
