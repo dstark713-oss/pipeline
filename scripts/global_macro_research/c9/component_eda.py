@@ -146,7 +146,7 @@ def _table(frame: pd.DataFrame, columns: list[str]) -> str:
     data = frame.loc[:, columns]
     head = "| " + " | ".join(columns) + " |"
     sep = "| " + " | ".join("---" for _ in columns) + " |"
-    rows = ["| " + " | ".join(str(v) for v in row) + " |" for row in data.itertuples(index=False, name=None)]
+    rows = ["| " + " | ".join(("NA" if pd.isna(v) else (f"{float(v):.5g}" if isinstance(v, (float, np.floating)) else str(v))) for v in row) + " |" for row in data.itertuples(index=False, name=None)]
     return "\n".join([head, sep, *rows])
 
 
@@ -156,7 +156,7 @@ def render_report(metadata: dict, d: dict[str, pd.DataFrame]) -> str:
         "# C9.2 — Component EDA Report", "",
         f"- Source input fingerprint: {metadata.get('input_fingerprint', 'UNKNOWN')}",
         f"- Processing version: {metadata.get('processing_version', 'UNKNOWN')}",
-        f"- Successful decomposition rows: {int(s['n'].sum())}",
+        f"- Successful decomposition rows: {int(rel['n'].sum())}",
         f"- Rolling window: {ROLLING_WINDOW} common intervals", "",
         "## Distribution, tails and dependence", "",
         _table(s, ["target_id", "stream", "n", "mean", "std", "skew", "excess_kurtosis", "q01", "q05", "median", "q95", "q99", "max_abs", "acf_1", "acf_5", "acf_20", "abs_acf_1", "sq_acf_1"]), "",
