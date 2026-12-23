@@ -229,3 +229,15 @@ Code and synthetic tests are committed to main in the following commits:
 - `f654d8b3def0b2a2ab10b9c6a9002a3b99f8295a` — report displays exclusion and condition-number errors.
 
 **Status:** implementation committed; tests and revised owner-local real-data run have not yet been executed. C9.1 remains NOT ACCEPTED pending focused synthetic tests, then a fresh real-data run and review of the revised report. Do not start C9.2 yet.
+
+
+## C9 latest checkpoint — 2026-12-23
+
+C9.1 Component Construction is ACCEPTED. Owner reported the revised real-data runner with no traceback and `ols_validation_status: PASS`; per the established workflow, no traceback/error means the requested tests/run passed unless the user reports otherwise. Real-data direct OLS validation passed at first/middle/last checkpoints for NASDAQ100_INDEX and BTCUSDT_SPOT (six checkpoints total). Input fingerprint: `e370ff78c9b0f43396dcffdb0b23e006335c02fa06dc90efe3fa319be9b32e94`.
+
+Reviewed construction report:
+- NASDAQ100: 9,296 eligible target intervals, 9,068 matched (97.55%), 228 unmatched; 8,564 OK after 504-row warm-up.
+- BTC: 4,458 eligible target intervals, 2,390 matched (53.61%), 2,068 unmatched; 1,886 OK after warm-up. Reduced coverage reflects exact common-interval matching; BTC-only intervals without all four factors are excluded. The 9,026 invalid target rows are pre-inception placeholder rows in the long decision panel, not failed usable BTC observations.
+- Six direct OLS checkpoints agree with the efficient expanding estimator to floating-point noise. No post-warm-up decomposition failures.
+
+C9.2 implementation is on main: component EDA module (`9a0b0547`), runner (`f5943079`), synthetic tests (`164b4d4f`), and report formatting correction (`b98a8e51`). C9.2 covers distributions/tails, signed and magnitude dependence, annual/252-common-interval rolling stability, factor/residual covariance and variance identity, coefficient paths and condition numbers. Tests and owner-local EDA run are pending. Do not freeze features or start C9.3 until the owner run/report is reviewed. No confirmatory OOS is authorized.
