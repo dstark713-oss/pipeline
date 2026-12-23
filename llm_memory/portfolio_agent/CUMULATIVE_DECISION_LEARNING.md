@@ -117,3 +117,22 @@ Reusable lessons:
 - Simple calculations can be performed directly and checked transparently. Python/scripts are justified by scale, repeatability and auditability, not by arithmetic complexity alone.
 
 The amendment changes valuation methodology only. It does not change the investment mandate, risk framework, Quant selectors, current allocation or execution boundary. The owner reconfirmed **HOLD** on 2026-12-23 and will make no portfolio changes.
+
+
+## Owner-approved reward and learning-method correction — 2026-12-24
+
+The owner corrected the proposed calibration approach. Portfolio Agent is **not** to be evaluated through a standalone quote-driven five-year strategy backtest. The current entity is a live daily pseudo-RL / reasoning-calibration loop: daily portfolio outcomes, prior ex-ante expectations, market/news narratives, risk state and process quality are reviewed; repeated errors and supported mechanisms update persistent working reasoning. This does not train GPT model weights.
+
+The owner will perform a broad-brush narrative/news/macro review of approximately five years to calibrate regime interpretation. This is not a price-series replay, historical trade simulation, hypothetical PnL reconstruction or validation of quantitative performance metrics. Preserve the contemporaneous information set at each historical point; separate ex-ante beliefs from later-known outcomes and retain failed narratives and surprises.
+
+Current target groups:
+- annualized Sharpe Ratio > 1.0;
+- ordinary/working-regime MDD < 25%;
+- MDD < 35% in left-tail excesses / extreme downside episodes;
+- absolute annualized CAGR ≥ 30%.
+
+CAGR 30% is an absolute strategic target, not benchmark-relative and not a one-day pass/fail. It must never justify leverage or tail exposure that breaches risk constraints. A daily return is noisy and does not alone validate or invalidate a reasoning rule. Daily updates feed a multi-timescale evaluation of NAV growth, drawdown, Sharpe, CAGR, forecast maturity and decision/process quality.
+
+MCFTR remains the primary market reference; SBMX, SBMM and future asset-class benchmarks are reference-only. The previous `PortfolioReturn - max(SBMX, SBMM)` hurdle and fixed 50/50 mix are superseded prospectively, but historical records remain unchanged.
+
+Metric caveats still open: risk-free series and annualization convention for Sharpe; prospective classification of left-tail episodes; reliable net daily NAV/return history with external flows neutralized. No arbitrary scalar coefficients have been approved. No current allocation or execution rule changed.
