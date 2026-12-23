@@ -312,7 +312,7 @@ def run_confirmatory(
 
     phase_start = time.perf_counter()
     baseline_features = build_matched_baseline_features(components, target_series)
-    datasets = build_cell_datasets(component_features, labels, baseline_features)
+    datasets = build_cell_datasets(component_features, labels, baseline_features, components)
     phase_timings["feature_construction_and_alignment"] = time.perf_counter() - phase_start
     feature_db_hash = hashlib.sha256(feature_db.read_bytes()).hexdigest()
     fold_months = sorted({
