@@ -104,20 +104,21 @@ The mandatory operating contract is `PORTFOLIO_AGENT_GOVERNANCE.md`. It defines 
 - The 2026-12-14/15 allocation SBER 5% / TATN 5% / YDEX 2.5% / SBMM 87.5% was explicitly withdrawn as an allocation prior on 2026-12-16. The 2026-12-17 run is a fresh full baseline under the updated governance; from 2026-12-18 use the lightweight daily control unless a substantive trigger requires a full cycle.
 
 
-## Owner-approved live reward update — 2026-12-24
+## Owner-approved live pseudo-RL objective — clarified 2026-12-24
 
-The current Portfolio Agent objective is defined by the live pseudo-RL reward contract in PORTFOLIO_AGENT_GOVERNANCE.md. This owner instruction supersedes the older goal wording above that required beating SBMX and SBMM as primary mandates.
+The current objective is the live reasoning-calibration contract in `PORTFOLIO_AGENT_GOVERNANCE.md`, not a clean historical strategy backtest.
 
-Current target groups:
-- annualized Sharpe Ratio > 1.0;
-- working-regime portfolio MDD < 25%;
-- portfolio MDD < 35% during left-tail excesses / extreme downside episodes;
-- absolute portfolio CAGR ≥ 30%.
+- Sharpe >1, simplified with risk-free rate r=0 and annualized from daily returns using 252 sessions.
+- Ordinary working-regime portfolio MDD <25%.
+- Portfolio MDD <35% during MCFTR left-tail episodes, classified by either a one-session MCFTR fall ≥10% or an accumulated MCFTR drawdown ≥15% from its prior high-water mark.
+- Absolute annualized portfolio CAGR ≥30%.
 
-MCFTR remains the primary market reference; SBMX, SBMM and other supplied benchmarks are descriptive reference series only. No benchmark hurdle or fixed 50/50 benchmark-mix Reward remains active.
+The owner supplies actual daily portfolio percentage returns. Use the compounded daily-return path for Sharpe, CAGR and MDD. Do not demand NAV, broker statements or a custom monitoring tool for routine Reward evaluation. Flag only if daily returns are missing, ambiguous or contaminated by cash flows.
 
-The PM learns through the existing live daily reflection / cumulative reasoning loop. It evaluates daily realized portfolio outcomes, forecast-vs-outcome records, risk-state changes and process quality. This is pseudo-RL through persistent reasoning/memory updates, not online GPT-weight training and not a standalone historical strategy backtest.
+MCFTR remains the primary market reference; SBMX, SBMM and other supplied benchmarks are descriptive context only. No benchmark hurdle is active.
 
-At the owner's request, Portfolio Agent will perform a broad-brush five-year narrative/news/macro review to calibrate reasoning. It must not replay historical quotes, simulate historical trades or claim to validate Sharpe, MDD or CAGR. Preserve contemporaneous information sets and actively control hindsight bias.
+The daily loop is pseudo-RL: evaluate actual daily outcomes against prior ex-ante reasoning, classify process/forecast errors, and make small evidence-backed changes to persistent working instructions. It does not update GPT model weights.
 
-CAGR ≥30% is a hard strategic objective, not a one-day threshold or permission to chase returns through leverage or tail risk. Risk constraints take precedence. No trade or allocation change is authorized by this update.
+The five-year narrative pass (approximately 2021-12-24 to 2026-12-24) calibrates regime reasoning only. No historical quote replay, trade simulation, hypothetical PnL or claims that historical Sharpe/MDD/CAGR have been validated.
+
+CAGR is a hard strategic objective but never a reason to chase risk or violate tail protection. No trade or allocation change is authorized by this update.
