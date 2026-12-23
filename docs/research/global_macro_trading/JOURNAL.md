@@ -3371,3 +3371,10 @@ Additional latest commits:
 - `a8ede4c3`, `869fbe00`, `3ab32569`, `0bf12981`: chronological protocol, runtime implementation cleanup.
 
 **Current gate unchanged:** implementation is committed to main; owner synthetic validation is still pending. No real-data walk-forward or confirmatory OOS has been executed.
+
+
+Follow-up C9.4 diagnostics:
+- `5c3e574f`: stability block rows now report canonical sequence start/end and missing positions within each block.
+- `6e3df0b2`: report table exposes those gap diagnostics.
+- `9f468a09`: protocol updated to require the same diagnostics.
+These are reporting-only additions; no real-data run has occurred.
