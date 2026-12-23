@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import sqlite3
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,7 @@ from .model import (
     MATCHED_BASELINE_BY_CELL, MODEL_PARAMS, MIN_TRAIN_OBSERVATIONS,
     build_matched_baseline_features,
 )
+from sklearn import __version__ as sklearn_version
 from .walk_forward import build_cell_datasets, run_monthly_walk_forward
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -92,6 +94,7 @@ def _buy_hold_summary(components: pd.DataFrame, predictions: pd.DataFrame) -> pd
 def _render_report(
     metadata: dict, predictions: pd.DataFrame, inference: pd.DataFrame,
     stability: pd.DataFrame, buy_hold: pd.DataFrame, runtime_seconds: float,
+    phase_timings: dict,
 ) -> str:
     lines = [
         "# C9.4 — Confirmatory Walk-Forward Report", "",
@@ -158,8 +161,13 @@ def _render_report(
         "- The Stage-4 pool does not contain a direct downside-asymmetry coordinate; BTC RESIDUAL therefore uses the closest available own-series slope and HAR-RV scale coordinates. This limitation is fixed and disclosed, not patched with a C9-derived feature.",
         "- The component and matched models use identical labels, exact origin dates, monthly folds, purging, feature counts, fixed LR parameters and train-only RobustScaler.",
         "- OOS association does not establish causality, tradability, portfolio utility or a Selector allocation.",
-        "- This runner is the confirmatory C9.4 execution. It must only be invoked after owner synthetic PASS and explicit OOS authorization.", "",
+        "- This runner is the confirmatory C9.4 execution. It must only be invoked after owner synthetic PASS and explicit OOS authorization.",
+        "", "## Runtime profile", "",
+        "| Phase | Seconds |",
+        "|---|---:|",
     ])
+    for name, seconds in phase_timings.items():
+        lines.append(f"| {name} | {seconds:.3f} |")
     return "\n".join(lines)
 
 
@@ -170,16 +178,28 @@ def run_confirmatory(
     report_path: Path = DEFAULT_REPORT,
 ) -> dict:
     started = time.perf_counter()
+    phase_timings = {}
+    phase_start = time.perf_counter()
     feature_metadata, component_features, labels = _read_feature_database(feature_db)
+    phase_timings["feature_database_load"] = time.perf_counter() - phase_start
+    phase_start = time.perf_counter()
     component_metadata, components = load_component_database(component_db)
+    phase_timings["component_database_load"] = time.perf_counter() - phase_start
     if feature_metadata.get("feature_version") != FEATURE_VERSION:
         raise RuntimeError("C9.3 feature version mismatch.")
     if feature_metadata.get("source_input_fingerprint") != component_metadata.get("input_fingerprint"):
         raise RuntimeError("C9.3 feature DB and component DB fingerprints do not match.")
 
+    phase_start = time.perf_counter()
     baseline_features = build_matched_baseline_features(components)
     datasets = build_cell_datasets(component_features, labels, baseline_features)
+    phase_timings["feature_construction_and_alignment"] = time.perf_counter() - phase_start
     feature_db_hash = hashlib.sha256(feature_db.read_bytes()).hexdigest()
+    fold_months = sorted({
+        month
+        for frame in datasets.values()
+        for month in frame["decision_date"].dt.to_period("M").astype(str).unique()
+    })
     manifest = {
         "source_component_fingerprint": str(component_metadata.get("input_fingerprint", "")),
         "feature_db_fingerprint": feature_db_hash,
@@ -195,12 +215,23 @@ def run_confirmatory(
         "fold_scheme": "monthly_expanding",
         "purge": "decision_date < month_start AND future_end_date < month_start",
         "implementation_fingerprint": _source_fingerprint(),
+        "fold_months": fold_months,
+        "runtime_environment": {
+            "python": sys.version.split()[0],
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
+            "scikit_learn": sklearn_version,
+        },
     }
+    phase_start = time.perf_counter()
     predictions = run_monthly_walk_forward(
         datasets, output_dir / "checkpoints", manifest
     )
+    phase_timings["monthly_walk_forward_and_checkpoint_io"] = time.perf_counter() - phase_start
+    phase_start = time.perf_counter()
     inference, stability = evaluate_predictions(predictions)
     buy_hold = _buy_hold_summary(components, predictions)
+    phase_timings["inference_and_buy_hold"] = time.perf_counter() - phase_start
     runtime_seconds = time.perf_counter() - started
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -214,8 +245,15 @@ def run_confirmatory(
         "feature_db_fingerprint": feature_db_hash,
         "implementation_fingerprint": manifest["implementation_fingerprint"],
     }
+    phase_timings["total_elapsed"] = runtime_seconds
+    (output_dir / "runtime_profile.json").write_text(
+        json.dumps(phase_timings, indent=2, sort_keys=True), encoding="utf-8"
+    )
     report_path.write_text(
-        _render_report(report_metadata, predictions, inference, stability, buy_hold, runtime_seconds),
+        _render_report(
+            report_metadata, predictions, inference, stability, buy_hold,
+            runtime_seconds, phase_timings,
+        ),
         encoding="utf-8",
     )
     return {
@@ -224,6 +262,7 @@ def run_confirmatory(
         "output_dir": str(output_dir),
         "report": str(report_path),
         "runtime_seconds": runtime_seconds,
+        "phase_timings": phase_timings,
     }
 
 
