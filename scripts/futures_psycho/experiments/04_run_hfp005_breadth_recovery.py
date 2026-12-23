@@ -345,6 +345,8 @@ def main():
                 "valid_constituents": int(latest.valid),
                 "advancers": int(latest.advancers), "decliners": int(latest.decliners),
                 "trigger": bool(latest.trigger),
+                "entry_rule": "If the hypothesis survives and the two-session trigger is present, proxy entry is the next common IMOEX session close.",
+                "invalidation": "No entry if breadth is at/below its trailing threshold, fewer than 30 constituents have valid consecutive-session returns, or the two-consecutive-session condition is absent; an unentered trigger expires after the next session.",
                 "candidate_mix_contracts_from_iss": contracts,
                 "iss_error": iss_error,
                 "research_signal_state": (
@@ -434,7 +436,8 @@ def main():
         lines.append("- Unavailable.")
     lines += [
         "", "## Interpretation boundary",
-        "- Target is the filtered raw daily IMOEX index close, not actual MIX futures returns. This is transfer research only.",
+        "- Target is the filtered raw daily IMOEX index close, not actual MIX futures returns. This is transfer research only.
+- The frozen trigger does not require a prior drawdown filter; it tests persistent broad participation, not a separately conditioned post-selloff rebound.",
         "- ISS contract identifiers do not verify current quote, spread, liquidity, margin or executable price.",
         "- Survival cannot authorize a trade; actual MIX futures validation and Portfolio Agent review remain required.",
         "- Killed/insufficient results cannot be rescued by post-result parameter changes.",
