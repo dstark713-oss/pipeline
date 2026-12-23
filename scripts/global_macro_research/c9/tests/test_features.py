@@ -49,8 +49,15 @@ class FrozenFeatureTests(unittest.TestCase):
         # BTC-only intervals (for example, weekends) are excluded before this
         # canonical common-interval sequence is built. A calendar gap between
         # retained common intervals is therefore not itself a sequence break.
-        frame.loc[100, "interval_start_date"] = "2021-01-01"
-        frame.loc[100, "interval_end_date"] = "2021-01-02"
+        # Move this row and all following rows forward together so the
+        # canonical order remains unchanged and every decision stays after
+        # its own completed interval. This creates a real calendar gap between
+        # retained common intervals without moving the test row to the tail.
+        for column in ("interval_start_date", "interval_end_date", "decision_date"):
+            dates = pd.to_datetime(frame.loc[100:219, column])
+            frame.loc[100:219, column] = (
+                dates + pd.Timedelta(days=10)
+            ).dt.strftime("%Y-%m-%d").to_numpy()
         result = build_feature_matrix(frame)
         nq = result.loc[result["target_id"].eq("NASDAQ100_INDEX")
                         & result["stream"].eq("FACTOR")].reset_index(drop=True)
