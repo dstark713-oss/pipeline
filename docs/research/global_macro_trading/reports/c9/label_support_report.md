@@ -1,6 +1,6 @@
 # C9.3 — Frozen Feature, Label and Support Report
 
-- Generated UTC: 2026-12-23T18:41:46.599689+00:00
+- Generated UTC: 2026-12-23T18:53:22.144057+00:00
 - Source component input fingerprint: e370ff78c9b0f43396dcffdb0b23e006335c02fa06dc90efe3fa319be9b32e94
 - Frozen feature version: C9_FEATURE_FREEZE_2026-12-23_V1
 - Feature search / selection / retuning: PROHIBITED
@@ -21,16 +21,16 @@
 
 ## Label support
 
-| Target | Stream | Horizon | Valid labels | Positive | Negative | Zero sums | Insufficient future |
-|---|---|---:|---:|---:|---:|---:|---:|
-| BTCUSDT_SPOT | FACTOR | H5 | 1,881 | 968 | 913 | 0 | 5 |
-| BTCUSDT_SPOT | FACTOR | H20 | 1,866 | 1,009 | 857 | 0 | 20 |
-| BTCUSDT_SPOT | RESIDUAL | H5 | 1,881 | 950 | 931 | 0 | 5 |
-| BTCUSDT_SPOT | RESIDUAL | H20 | 1,866 | 918 | 948 | 0 | 20 |
-| NASDAQ100_INDEX | FACTOR | H5 | 8,559 | 4,945 | 3,614 | 0 | 5 |
-| NASDAQ100_INDEX | FACTOR | H20 | 8,544 | 5,431 | 3,113 | 0 | 20 |
-| NASDAQ100_INDEX | RESIDUAL | H5 | 8,559 | 4,539 | 4,020 | 0 | 5 |
-| NASDAQ100_INDEX | RESIDUAL | H20 | 8,544 | 4,491 | 4,053 | 0 | 20 |
+| Target | Stream | Horizon | Valid labels | Positive | Negative | Zero sums | Insufficient future | Complete features | Matched origins | Feature-only | Label-only |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BTCUSDT_SPOT | FACTOR | H5 | 1,881 | 968 | 913 | 0 | 5 | 1,767 | 1,762 | 5 | 119 |
+| BTCUSDT_SPOT | FACTOR | H20 | 1,866 | 1,009 | 857 | 0 | 20 | 1,767 | 1,747 | 20 | 119 |
+| BTCUSDT_SPOT | RESIDUAL | H5 | 1,881 | 950 | 931 | 0 | 5 | 1,767 | 1,762 | 5 | 119 |
+| BTCUSDT_SPOT | RESIDUAL | H20 | 1,866 | 918 | 948 | 0 | 20 | 1,767 | 1,747 | 20 | 119 |
+| NASDAQ100_INDEX | FACTOR | H5 | 8,559 | 4,945 | 3,614 | 0 | 5 | 8,445 | 8,440 | 5 | 119 |
+| NASDAQ100_INDEX | FACTOR | H20 | 8,544 | 5,431 | 3,113 | 0 | 20 | 8,445 | 8,425 | 20 | 119 |
+| NASDAQ100_INDEX | RESIDUAL | H5 | 8,559 | 4,539 | 4,020 | 0 | 5 | 8,445 | 8,440 | 5 | 119 |
+| NASDAQ100_INDEX | RESIDUAL | H20 | 8,544 | 4,491 | 4,053 | 0 | 20 | 8,445 | 8,425 | 20 | 119 |
 
 ## Monthly support diagnostics
 
@@ -2177,7 +2177,9 @@ Monthly counts below are descriptive support only. No fold is fitted and no feat
 
 - Labels use the next H eligible common component intervals; H is not a calendar-day count.
 - Label status is explicit; zero forward sums are not silently assigned to either class.
-- Component features are computed from completed observations available at the origin only.
-- Missing, non-OK or discontinuous component rows reset rolling feature history; windows are never shortened or bridged.
+- Component features use the latest completed component interval available at the origin; labels start with the first eligible interval ending on/after the decision date. Exact origin alignment is keyed by target, stream, decision date and origin interval end.
+- Missing, non-OK or non-finite component rows in the canonical sequence reset rolling feature history; calendar distance alone does not. Windows are never shortened or bridged across an invalid sequence row.
+- PIT eligibility is inherited from C9.1 canonical-panel construction: eligible feature status, approved date-based PIT status, non-negative age, source observation date equal to interval end, exact interval-length/age metadata, and decision date strictly after interval end. The C9.1 component database retains the resulting common-interval rows and source fingerprint, not the raw per-instrument PIT fields; C9.3 therefore records this upstream gate and does not claim an independent row-level PIT re-audit.
+- Exact feature/label intersection is reported separately from each side's marginal support. Only matched origins can enter a later model dataset.
 - No classifier, scaler, walk-forward fold, OOS prediction, inference or trading rule is produced in C9.3.
 - C9.4 requires separate explicit owner authorization after this report is reviewed.
