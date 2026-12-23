@@ -339,6 +339,15 @@ class InferenceTests(unittest.TestCase):
         self.assertGreater(result["mean"], 0)
         self.assertLess(result["p_value"], 0.05)
 
+    def test_hac_does_not_compress_missing_origin_positions(self):
+        values = np.array([1.0, -1.0, 1.0, -1.0])
+        gapped = newey_west_mean_test(
+            values, lag=1, positions=np.array([0, 2, 4, 6])
+        )
+        compressed = newey_west_mean_test(values, lag=1)
+        self.assertAlmostEqual(gapped["se"], 0.5, places=12)
+        self.assertAlmostEqual(compressed["se"], 0.25, places=12)
+
     def test_fixed_eight_cell_family_and_survival_gates(self):
         rows = []
         for target, stream, horizon in CELLS:
