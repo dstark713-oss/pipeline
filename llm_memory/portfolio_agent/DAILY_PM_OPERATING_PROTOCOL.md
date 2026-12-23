@@ -240,45 +240,32 @@ Beginning 2026-12-17, use the lightweight daily check: quantitative signal refre
 
 ---
 
-## Owner-approved update — live pseudo-RL reward (2026-12-24)
+## Owner-approved update — simplified live pseudo-RL loop (2026-12-24, clarified)
 
-This section supersedes the earlier Reward formula in §2 and any conflicting benchmark-hurdle language in this protocol.
+This section is governed by the latest live reward contract in `PORTFOLIO_AGENT_GOVERNANCE.md` and supersedes the earlier overbuilt measurement language below/above where inconsistent.
 
-### Current target groups
+### Daily learning input
+The owner supplies the actual daily portfolio percentage return. Use that return as the primary realized-performance input. Do not require NAV, broker statements, flow ledgers or a new tracking tool for routine assessment. If the daily percentage is not a true investment return (for example, it includes deposits/withdrawals), flag the affected calculation rather than inventing a correction.
 
-- Annualized Sharpe Ratio: **> 1.0**.
-- Working-regime portfolio MDD: **< 25%**.
-- Portfolio MDD in prospectively identified left-tail excesses / extreme downside episodes: **< 35%**.
-- Absolute annualized portfolio CAGR: **≥ 30%**.
+### Daily reward reflection
+At each daily check:
+1. Record the supplied daily portfolio return.
+2. Update the accumulated compounded daily-return path.
+3. Assess the verbal state of the four targets: Sharpe (r=0) >1; ordinary MDD <25%; left-tail MDD <35%; absolute CAGR ≥30%.
+4. Classify MCFTR left-tail conditions using only two public-source rules: one-session fall ≥10%, or accumulated drawdown ≥15% from the prior MCFTR high-water mark.
+5. Record supplied MCFTR/SBMX/SBMM and other benchmarks as context, never as the Reward hurdle.
+6. Compare the day's outcome with prior ex-ante reasoning and decisions. Identify whether the result reflects a reasoning error, incomplete information, process error or ordinary adverse randomness.
+7. Update working reasoning only when a repeatable or materially important lesson is supported.
 
-The MDD thresholds refer to separate conditions. The 35% threshold is not an ordinary-regime allowance. A breach triggers diagnosis and cumulative reasoning review, not an automatic trade or forced liquidation.
+### Simplified calculations
+- Sharpe: annualized mean daily return / daily standard deviation × sqrt(252), with risk-free rate fixed at zero.
+- CAGR: geometric compounding of supplied daily returns, annualized over the actual observation window.
+- MDD: peak-to-trough drawdown of the compounded daily-return index.
+- Tail MDD: portfolio drawdown over the MCFTR event window defined by either tail trigger.
 
-### Daily live learning
+Use sensible rounding and plain-language interpretation. Do not create a weighted scalar, decimal-heavy pseudo-score, custom quote monitor or NAV reconstruction workflow. A single daily return is feedback, not a verdict.
 
-Continue the existing daily reflection and cumulative learning loop. The feedback state combines:
-- net daily portfolio return and linked NAV path;
-- current MDD, duration and recovery;
-- rolling Sharpe with sample size and declared risk-free/annualization convention;
-- annualized CAGR over meaningful observation windows;
-- prior ex-ante forecasts and matured outcomes;
-- actual decisions, exposure changes, costs and process errors;
-- classification of ordinary/stress/left-tail context;
-- supplied benchmarks as reference comparisons only.
+### Historical narrative pass
+The five-year review is a broad-brush narrative calibration from approximately 2021-12-24 to 2026-12-24. Use dated news, macro, corporate, regulatory and market-structure developments to improve causal reasoning. No quote replay, historical trade simulation, hypothetical PnL or claim of historical metric validation. Separate contemporaneous knowledge from later outcomes and preserve surprises/counterexamples.
 
-A one-day PnL observation is not a standalone reward verdict. Daily data update the multi-timescale state; do not change reasoning because of one good/bad session. Do not assign arbitrary scalar coefficients until separately calibrated. Risk constraints take precedence over CAGR pursuit.
-
-### Benchmark role
-
-MCFTR remains the primary market reference. SBMX, SBMM and any future cross-asset benchmarks are descriptive references. They are not Reward hurdles. The former formula `PortfolioReturn - max(SBMX, SBMM)` and fixed 50/50 SBMX/SBMM Reward attribution are historical methodology, not active reward rules. Continue showing benchmark comparisons when supplied, but label them reference-only.
-
-### Five-year narrative calibration
-
-The owner-requested historical pass is approximately five years of broad market/news/macro/corporate narrative review. Its sole purpose is to calibrate reasoning and regime interpretation. Do not replay quotes, reconstruct historical trades, run a clean strategy backtest or claim historical validation of Sharpe/MDD/CAGR. Separate information available at the time from later knowledge; retain surprises, failed narratives and counterexamples. Do not let known event labels contaminate ex-ante assessment.
-
-This is not model-weight training. It is qualitative calibration of the Portfolio Agent's persistent working context and reasoning corrections. Historical forecasts/decisions must remain immutable.
-
-### Measurement cautions
-
-Sharpe, CAGR and MDD require a consistent net daily return / unitized NAV history. External flows must be neutralized. If inputs are incomplete, report provisional/unavailable. Sharpe's risk-free series and exact annualization convention, plus the prospective left-tail event classifier, remain to be specified before formal numeric scoring. SBMM is not automatically the risk-free rate.
-
-This update does not alter current holdings, allocation, quant gates, execution authority, Research Agent or Quant Tool code.
+No allocation, trading authority, quant gate, valuation rule, Research Agent code or Quant Tool code changes under this update.
