@@ -3209,3 +3209,16 @@ Runtime artifacts are local under `data/gm_dataset/c9/features/`; the report is 
 The implementation deliberately contains no feature search, feature selection, ablation-based selection, tuning, classifier, walk-forward fitting or OOS prediction. Feature definitions are bound to `C9_FEATURE_FREEZE_2026-12-23_V1`. Missing feature values carry reason codes; component failures and interval discontinuities reset rolling history; windows are not shortened or bridged.
 
 Code is committed, but synthetic tests have NOT yet been run in the owner's environment and C9.3 real-data execution/report review remain pending. Per owner workflow, no traceback/error from a reported focused run means PASS; do not request duplicate logs if the run is reported cleanly. C9.4 remains separately gated and unauthorized.
+
+
+## 2026-12-23 — C9.3 BTC feature continuity defect and correction
+
+Owner-run C9.3 support output exposed zero complete BTC feature rows. The cause was an implementation mismatch: `features.py` treated every calendar endpoint discontinuity as a continuity break. This incorrectly reset BTC history across BTC-only intervals deliberately excluded upstream by exact common-factor matching (notably weekend-only intervals). The normative feature definition instead defines continuity over adjacent rows in the canonical C9 common-interval sequence.
+
+Corrected on main:
+- feature history now follows ordered canonical common-interval rows; calendar distance alone does not reset it;
+- an explicit non-OK/non-finite component row resets history, and the next valid row is marked `WARMUP_AFTER_CONTINUITY_BREAK`;
+- tests now separately assert that a calendar gap between retained common intervals does not reset history and that an explicit invalid component row does reset the full 120-row lookback;
+- Section 9 continuity wording explicitly records the treatment of upstream-excluded BTC-only intervals.
+
+Commits: `c62b2db0e7b8001165d67d9b4e6171ecc0641ac5` (implementation), `3b5bc7b91309d6a281b7cb3067fbf3085fa527a3` (tests), `8f20a1e4c589d74ee8e2de4674ea9545656b23a5` (normative clarification). The owner's existing report is not accepted for BTC feature support; it must be regenerated after the corrected synthetic tests pass. Labels are unchanged. No C9.4/OOS authorization is implied.
