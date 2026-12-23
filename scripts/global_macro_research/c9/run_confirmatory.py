@@ -1,0 +1,244 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sqlite3
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .component_eda import load_component_database
+from .features import FEATURE_VERSION, FEATURES_BY_CELL
+from .inference import CELLS, evaluate_predictions
+from .model import (
+    MATCHED_BASELINE_BY_CELL, MODEL_PARAMS, MIN_TRAIN_OBSERVATIONS,
+    build_matched_baseline_features,
+)
+from .walk_forward import build_cell_datasets, run_monthly_walk_forward
+
+ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_FEATURE_DB = ROOT / "data" / "gm_dataset" / "c9" / "features" / "c9_features_labels.sqlite"
+DEFAULT_COMPONENT_DB = ROOT / "data" / "gm_dataset" / "c9" / "components" / "c9_components.sqlite"
+DEFAULT_OUTPUT_DIR = ROOT / "data" / "gm_dataset" / "c9" / "confirmatory"
+DEFAULT_REPORT = ROOT / "docs" / "research" / "global_macro_trading" / "reports" / "c9" / "confirmatory_report.md"
+
+
+def _read_feature_database(path: Path) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
+    if not path.exists():
+        raise FileNotFoundError(f"C9.3 feature/label database not found: {path}")
+    conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        metadata = dict(conn.execute("SELECT key, value FROM metadata").fetchall())
+        features = pd.read_sql_query("SELECT * FROM features", conn)
+        labels = pd.read_sql_query("SELECT * FROM labels", conn)
+    finally:
+        conn.close()
+    return metadata, features, labels
+
+
+def _source_fingerprint() -> str:
+    paths = [
+        Path(__file__),
+        Path(__file__).with_name("model.py"),
+        Path(__file__).with_name("walk_forward.py"),
+        Path(__file__).with_name("inference.py"),
+        Path(__file__).with_name("features.py"),
+        Path(__file__).with_name("labels.py"),
+    ]
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(path.name.encode("utf-8"))
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def _buy_hold_summary(components: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for target in ("NASDAQ100_INDEX", "BTCUSDT_SPOT"):
+        target_predictions = predictions.loc[predictions["target_id"].eq(target)]
+        if target_predictions.empty:
+            rows.append({"target_id": target, "oos_start": None, "oos_end": None,
+                         "cumulative_return": np.nan, "cagr": np.nan, "max_drawdown": np.nan})
+            continue
+        start = pd.to_datetime(target_predictions["decision_date"]).min()
+        end = pd.to_datetime(target_predictions["decision_date"]).max()
+        series = components.loc[components["target_id"].eq(target)].copy()
+        series["_end"] = pd.to_datetime(series["interval_end_date"])
+        series = series.loc[series["_end"].between(start, end)].sort_values("_end")
+        values = pd.to_numeric(series["target_return"], errors="coerce").to_numpy(dtype=np.float64)
+        values = values[np.isfinite(values)]
+        if not len(values):
+            cumulative = cagr = mdd = np.nan
+        else:
+            path = np.exp(np.cumsum(values))
+            cumulative = float(path[-1] - 1.0)
+            elapsed_days = max((end - start).days, 1)
+            cagr = float(path[-1] ** (365.25 / elapsed_days) - 1.0) if path[-1] > 0 else np.nan
+            peaks = np.maximum.accumulate(np.concatenate(([1.0], path)))
+            drawdowns = np.concatenate(([1.0], path)) / peaks - 1.0
+            mdd = float(np.min(drawdowns))
+        rows.append({
+            "target_id": target, "oos_start": start.date().isoformat(),
+            "oos_end": end.date().isoformat(), "cumulative_return": cumulative,
+            "cagr": cagr, "max_drawdown": mdd,
+        })
+    return pd.DataFrame(rows)
+
+
+def _render_report(
+    metadata: dict, predictions: pd.DataFrame, inference: pd.DataFrame,
+    stability: pd.DataFrame, buy_hold: pd.DataFrame, runtime_seconds: float,
+) -> str:
+    lines = [
+        "# C9.4 — Confirmatory Walk-Forward Report", "",
+        f"- Generated UTC: {datetime.now(timezone.utc).isoformat()}",
+        f"- Source component fingerprint: {metadata['source_input_fingerprint']}",
+        f"- C9.3 feature version: {FEATURE_VERSION}",
+        f"- C9.3 feature DB fingerprint: {metadata['feature_db_fingerprint']}",
+        f"- Implementation fingerprint: {metadata['implementation_fingerprint']}",
+        f"- OOS prediction rows: {len(predictions):,}",
+        f"- Runtime seconds: {runtime_seconds:.3f}",
+        "- Hyperparameter / feature search: PROHIBITED",
+        "- Fold scheme: monthly expanding; training labels purged by future_end_date < test-month start",
+        f"- Minimum purged training observations: {MIN_TRAIN_OBSERVATIONS}",
+        "- Preprocessing: RobustScaler median/IQR fit on training fold only",
+        "- Matched baseline: Stage-4 H4-A momentum_20 / linreg_slope_60 and H3-B HAR-RV(1/5/22) feature pool; fixed per-cell vectors in the C9.4 design",
+        "- Primary paired difference: baseline log loss minus C9 component log loss; positive favours C9",
+        "- Inference: Newey-West/Bartlett HAC with lag H-1; Holm FWER 5% over fixed eight-cell family",
+        "", "## Cell results", "",
+        "| Target | Stream | H | OOS N | C9 Log Loss | Baseline Log Loss | Relative Improvement | Brier | AUC | HAC p | Holm p | Verdict |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for row in inference.to_dict("records"):
+        def fmt(value):
+            return "NA" if pd.isna(value) else f"{value:.6g}"
+        lines.append(
+            f"| {row['target_id']} | {row['stream']} | H{row['horizon']} | {row['oos_n']} "
+            f"| {fmt(row['c9_log_loss'])} | {fmt(row['baseline_log_loss'])} "
+            f"| {fmt(row['relative_log_loss_improvement'])} | {fmt(row['brier_score'])} "
+            f"| {fmt(row['roc_auc'])} | {fmt(row['raw_p_value'])} "
+            f"| {fmt(row['holm_adjusted_p'])} | {row['verdict']} |"
+        )
+    lines.extend(["", "## Verdict reasons", ""])
+    for row in inference.to_dict("records"):
+        lines.append(f"- **{row['target_id']} / {row['stream']} / H{row['horizon']}:** {row['verdict_reason']}")
+    lines.extend(["", "## Chronological stability", "",
+        "| Target | Stream | H | Block | N | Positive | Negative | Relative Improvement | Relative Deterioration |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|"])
+    for row in stability.to_dict("records"):
+        lines.append(
+            f"| {row['target_id']} | {row['stream']} | H{row['horizon']} | {row['block']} "
+            f"| {row['n']} | {row['positive']} | {row['negative']} "
+            f"| {row['relative_improvement']:.6g} | {row['relative_deterioration']:.6g} |"
+        )
+    lines.extend(["", "## Buy & Hold economic reference", "",
+        "Buy & Hold uses the original target log-return series over each target's OOS decision-date span. It is not a classifier and is not compared by Log Loss.",
+        "", "| Target | OOS Start | OOS End | Cumulative Return | CAGR | Maximum Drawdown |",
+        "|---|---|---|---:|---:|---:|"])
+    for row in buy_hold.to_dict("records"):
+        lines.append(
+            f"| {row['target_id']} | {row['oos_start']} | {row['oos_end']} "
+            f"| {row['cumulative_return']:.6g} | {row['cagr']:.6g} | {row['max_drawdown']:.6g} |"
+        )
+    lines.extend(["", "## Registered decision gates", "",
+        "- OOS support >= 500 predictions per cell.",
+        "- Four chronological blocks, >= 100 predictions and >= 25 observations of each class in every block.",
+        "- Relative Log Loss improvement >= 2%.",
+        "- Holm-adjusted p < 0.05 across all eight cells.",
+        "- Improvement in >= 3 of 4 chronological blocks.",
+        "- No block deterioration > 10%, including the latest block.",
+        "- Any non-converged model fit is a technical failure, not silently accepted.",
+        "- Only SURVIVED or KILLED verdicts are emitted. Technical failures are not interpreted as evidence that the effect is absent.",
+        "", "## Interpretation boundary", "",
+        "- The matched baseline is an own-target-series Logistic Regression using only Stage-4 EDA feature families. It does not use C9 factor/residual outcomes as feature inputs.",
+        "- The Stage-4 pool does not contain a direct downside-asymmetry coordinate; BTC RESIDUAL therefore uses the closest available own-series slope and HAR-RV scale coordinates. This limitation is fixed and disclosed, not patched with a C9-derived feature.",
+        "- The component and matched models use identical labels, exact origin dates, monthly folds, purging, feature counts, fixed LR parameters and train-only RobustScaler.",
+        "- OOS association does not establish causality, tradability, portfolio utility or a Selector allocation.",
+        "- This runner is the confirmatory C9.4 execution. It must only be invoked after owner synthetic PASS and explicit OOS authorization.", "",
+    ])
+    return "\n".join(lines)
+
+
+def run_confirmatory(
+    feature_db: Path = DEFAULT_FEATURE_DB,
+    component_db: Path = DEFAULT_COMPONENT_DB,
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+    report_path: Path = DEFAULT_REPORT,
+) -> dict:
+    started = time.perf_counter()
+    feature_metadata, component_features, labels = _read_feature_database(feature_db)
+    component_metadata, components = load_component_database(component_db)
+    if feature_metadata.get("feature_version") != FEATURE_VERSION:
+        raise RuntimeError("C9.3 feature version mismatch.")
+    if feature_metadata.get("source_input_fingerprint") != component_metadata.get("input_fingerprint"):
+        raise RuntimeError("C9.3 feature DB and component DB fingerprints do not match.")
+
+    baseline_features = build_matched_baseline_features(components)
+    datasets = build_cell_datasets(component_features, labels, baseline_features)
+    feature_db_hash = hashlib.sha256(feature_db.read_bytes()).hexdigest()
+    manifest = {
+        "source_component_fingerprint": str(component_metadata.get("input_fingerprint", "")),
+        "feature_db_fingerprint": feature_db_hash,
+        "feature_version": FEATURE_VERSION,
+        "component_feature_vectors": {
+            "|".join(map(str, key)): list(value) for key, value in FEATURES_BY_CELL.items()
+        },
+        "matched_baseline_vectors": {
+            "|".join(map(str, key)): list(value) for key, value in MATCHED_BASELINE_BY_CELL.items()
+        },
+        "model_params": MODEL_PARAMS,
+        "minimum_train_observations": MIN_TRAIN_OBSERVATIONS,
+        "fold_scheme": "monthly_expanding",
+        "purge": "decision_date < month_start AND future_end_date < month_start",
+        "implementation_fingerprint": _source_fingerprint(),
+    }
+    predictions = run_monthly_walk_forward(
+        datasets, output_dir / "checkpoints", manifest
+    )
+    inference, stability = evaluate_predictions(predictions)
+    buy_hold = _buy_hold_summary(components, predictions)
+    runtime_seconds = time.perf_counter() - started
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    predictions.to_csv(output_dir / "oos_predictions.csv", index=False)
+    inference.to_csv(output_dir / "cell_inference.csv", index=False)
+    stability.to_csv(output_dir / "stability_blocks.csv", index=False)
+    buy_hold.to_csv(output_dir / "buy_hold.csv", index=False)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_metadata = {
+        "source_input_fingerprint": manifest["source_component_fingerprint"],
+        "feature_db_fingerprint": feature_db_hash,
+        "implementation_fingerprint": manifest["implementation_fingerprint"],
+    }
+    report_path.write_text(
+        _render_report(report_metadata, predictions, inference, stability, buy_hold, runtime_seconds),
+        encoding="utf-8",
+    )
+    return {
+        "prediction_rows": int(len(predictions)),
+        "cell_verdicts": inference[["target_id", "stream", "horizon", "verdict"]].to_dict("records"),
+        "output_dir": str(output_dir),
+        "report": str(report_path),
+        "runtime_seconds": runtime_seconds,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the gated C9.4 confirmatory walk-forward.")
+    parser.add_argument("--features", type=Path, default=DEFAULT_FEATURE_DB)
+    parser.add_argument("--components", type=Path, default=DEFAULT_COMPONENT_DB)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
+    parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    args = parser.parse_args()
+    print(json.dumps(
+        run_confirmatory(args.features, args.components, args.output_dir, args.report),
+        indent=2,
+    ))
+
+
+if __name__ == "__main__":
+    main()
