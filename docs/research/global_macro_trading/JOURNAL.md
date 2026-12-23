@@ -3258,3 +3258,51 @@ Per cell, feature-only origins equal the unavailable future tail (5 for H5, 20 f
 Review also caught that the synthetic calendar-gap test fixture moved one interval to the end of the sorted sequence, so it did not actually test an interior calendar gap and no longer kept that row's decision date after interval end. The test fixture has now been corrected by shifting that row and all following rows together, preserving canonical order and decision-after-completion timing while creating a genuine gap. Commit a08402e4219c151f85dd5b81e1f0018e04a39d8d. This is a test-only correction; production outputs and feature definitions are unchanged.
 
 Status: generated report reviewed; exact alignment accepted. Focused tests were run by owner under the established no-error/no-traceback convention, but the latest test-only fixture correction still needs a focused rerun. C9.3 implementation acceptance is pending that rerun. C9.4 remains gated and unauthorized.
+
+
+## 2026-12-24 — C9.3 closed; C9.4 implementation and matched baseline frozen
+
+The owner confirmed PASS for the final focused C9.3 feature/label test rerun. C9.3 is therefore closed. The earlier pending-status note is superseded by this confirmation.
+
+The owner authorized a one-pass C9.4 implementation and delegated selection of the matched baseline, with the explicit instruction to use the closest features by meaning.
+
+The matched baseline is now frozen from completed Stage-4 feature families, computed on the original target's own raw log-return history rather than C9 FACTOR/RESIDUAL estimates:
+- H4-A own-series `momentum_20`;
+- H4-A `linreg_slope_60` over 60 usable closes;
+- H3-B HAR-RV scale coordinates `RV1/RV5/RV22`, represented as log mean squared returns.
+
+Per-cell baseline vectors are fixed in `scripts/global_macro_research/c9/model.py` and documented in `designs/c9_4_confirmatory_protocol.md`. Every matched model has exactly the same feature count as its C9 counterpart. BTC RESIDUAL has no direct downside-asymmetry analogue in the Stage-4 pool; the baseline uses the closest available slope and short/long HAR-RV scale coordinates. No C9-derived downside feature is inserted into the baseline.
+
+Implemented:
+- fixed Logistic Regression with L2, C=1, lbfgs, max_iter=2000, tol=1e-6 and train-only RobustScaler;
+- exact one-to-one feature/label/baseline origin alignment;
+- monthly expanding walk-forward with 756 completed training observations and strict purge on future label end before test-month start;
+- atomic monthly checkpoints, fingerprint-bound manifest, contiguous-prefix resume and hard rejection of incompatible/corrupt checkpoints;
+- paired OOS Log Loss, Brier, AUC, Newey-West/Bartlett HAC at lag H−1, Holm across the fixed eight-cell family;
+- four chronological support/stability blocks and the frozen SURVIVED/KILLED gates;
+- separate Buy & Hold economic reference and phase runtime profile;
+- deterministic synthetic tests for baseline mapping, exact alignment, purge, train-only scaling, checkpoint/resume, manifest mismatch, HAC, Holm and eight-cell gates.
+
+Files added:
+- `scripts/global_macro_research/c9/model.py`
+- `scripts/global_macro_research/c9/walk_forward.py`
+- `scripts/global_macro_research/c9/inference.py`
+- `scripts/global_macro_research/c9/run_confirmatory.py`
+- `scripts/global_macro_research/c9/tests/test_confirmatory.py`
+- `designs/c9_4_confirmatory_protocol.md`
+
+The normative C9 specification now links to the frozen C9.4 protocol. No real-data walk-forward, model fit or confirmatory OOS has been run by the Research Agent. Synthetic tests remain owner-run and pending. After the owner reports synthetic PASS, the previously stated conditional authorization permits the real-data WF under this frozen protocol; no feature/model retuning is implied.
+
+Commits:
+- `dd92220c` model and matched baseline;
+- `ab3aee29` monthly WF and checkpoint/resume;
+- `84300ef8` inference and decision gates;
+- `ed385cd7` confirmatory runner;
+- `d3e1310c` checkpoint/manifest hardening;
+- `c0797b2e` synthetic tests;
+- `78cec7ee` H4 slope window alignment;
+- `6b3ad674` C9.4 protocol;
+- `1cfc8d09` normative specification link;
+- `7872fecf` fold/dependency manifest and runtime profiling.
+
+**Current gate:** implementation committed to main; owner synthetic validation pending. Do not execute real-data WF until the focused synthetic suite passes.
