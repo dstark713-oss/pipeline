@@ -21,57 +21,78 @@ MODEL_PARAMS = {
 }
 MIN_TRAIN_OBSERVATIONS = 756
 
-# Stage-4 EDA-derived pool: H4-A own-series momentum_20 and
-# linreg_slope_60; H3-B HAR-RV scales 1/5/22. Selection is fixed
-# before OOS and matches the C9 feature count in every cell.
+# Stage 4 starts from the ten Stage 2 features. The matched C9 baseline
+# uses the closest applicable own-return and risk-control coordinates:
+# non-overlapping past-return blocks and sigma_60. Cross-security beta /
+# residual features require a PIT leave-one-out constituent benchmark, which
+# does not exist for these two standalone macro targets. PIT liquidity rank
+# is likewise not defined for the target series. Those coordinates are not
+# replaced with invented proxies.
 MATCHED_BASELINE_BY_CELL = {
-    ("NASDAQ100_INDEX", "FACTOR", 5): ("MOMENTUM_20", "SLOPE_60", "LOG_RV22"),
-    ("NASDAQ100_INDEX", "FACTOR", 20): ("MOMENTUM_20", "SLOPE_60", "LOG_RV22"),
-    ("NASDAQ100_INDEX", "RESIDUAL", 5): ("MOMENTUM_20", "LOG_RV22"),
-    ("NASDAQ100_INDEX", "RESIDUAL", 20): ("MOMENTUM_20", "LOG_RV22"),
-    ("BTCUSDT_SPOT", "FACTOR", 5): ("MOMENTUM_20", "LOG_RV22"),
-    ("BTCUSDT_SPOT", "FACTOR", 20): ("SLOPE_60", "LOG_RV22"),
-    ("BTCUSDT_SPOT", "RESIDUAL", 5): ("SLOPE_60", "LOG_RV5", "LOG_RV22"),
-    ("BTCUSDT_SPOT", "RESIDUAL", 20): ("SLOPE_60", "LOG_RV5", "LOG_RV22"),
+    ("NASDAQ100_INDEX", "FACTOR", 5): (
+        "RET_BLOCK_0_5", "RET_BLOCK_20_60", "SIGMA_60",
+    ),
+    ("NASDAQ100_INDEX", "FACTOR", 20): (
+        "RET_BLOCK_0_5", "RET_BLOCK_20_60", "SIGMA_60",
+    ),
+    ("NASDAQ100_INDEX", "RESIDUAL", 5): (
+        "RET_BLOCK_0_20", "SIGMA_60",
+    ),
+    ("NASDAQ100_INDEX", "RESIDUAL", 20): (
+        "RET_BLOCK_0_20", "SIGMA_60",
+    ),
+    ("BTCUSDT_SPOT", "FACTOR", 5): (
+        "RET_BLOCK_0_20", "SIGMA_60",
+    ),
+    ("BTCUSDT_SPOT", "FACTOR", 20): (
+        "RET_BLOCK_0_60", "SIGMA_60",
+    ),
+    ("BTCUSDT_SPOT", "RESIDUAL", 5): (
+        "RET_BLOCK_0_60", "RET_BLOCK_60_120", "SIGMA_60",
+    ),
+    ("BTCUSDT_SPOT", "RESIDUAL", 20): (
+        "RET_BLOCK_0_60", "RET_BLOCK_60_120", "SIGMA_60",
+    ),
 }
 BASELINE_FEATURE_COLUMNS = (
-    "MOMENTUM_20", "SLOPE_60", "LOG_RV1", "LOG_RV5", "LOG_RV22",
+    "RET_BLOCK_0_5", "RET_BLOCK_5_20", "RET_BLOCK_20_60",
+    "RET_BLOCK_60_120", "RET_BLOCK_120_240",
+    "RET_BLOCK_0_20", "RET_BLOCK_0_60", "SIGMA_60",
 )
-
-
-def _log_rv(values: np.ndarray, window: int) -> float:
-    x = np.asarray(values[-window:], dtype=np.float64)
-    if len(x) != window:
-        return float("nan")
-    rv = float(np.mean(x * x))
-    return float(np.log(rv)) if np.isfinite(rv) and rv > 0 else float("nan")
 
 
 def _baseline_values(history: list[float]) -> dict[str, float]:
     values = np.asarray(history, dtype=np.float64)
     out = {name: float("nan") for name in BASELINE_FEATURE_COLUMNS}
+    windows = (
+        (0, 5, "RET_BLOCK_0_5"),
+        (5, 20, "RET_BLOCK_5_20"),
+        (20, 60, "RET_BLOCK_20_60"),
+        (60, 120, "RET_BLOCK_60_120"),
+        (120, 240, "RET_BLOCK_120_240"),
+    )
+    for start, end, name in windows:
+        if len(values) >= end:
+            left = len(values) - end
+            right = len(values) - start if start else len(values)
+            out[name] = float(np.sum(values[left:right]))
     if len(values) >= 20:
-        out["MOMENTUM_20"] = float(np.sum(values[-20:]))
-    for window, name in ((1, "LOG_RV1"), (5, "LOG_RV5"), (22, "LOG_RV22")):
-        if len(values) >= window:
-            out[name] = _log_rv(values, window)
-    if len(values) >= 59:
-        # H4-A defines slope over 60 usable closes, i.e. 59 close-to-close returns.
-        path = np.concatenate(([0.0], np.cumsum(values[-59:])))
-        out["SLOPE_60"] = float(
-            np.polyfit(np.arange(60, dtype=np.float64), path, 1)[0]
-        )
+        out["RET_BLOCK_0_20"] = float(np.sum(values[-20:]))
+    if len(values) >= 60:
+        out["RET_BLOCK_0_60"] = float(np.sum(values[-60:]))
+        out["SIGMA_60"] = float(np.sqrt(np.sum(np.square(values[-60:]))))
     return out
 
 
 def build_matched_baseline_features(components: pd.DataFrame) -> pd.DataFrame:
-    """Build Stage-4 own-series features on raw target returns.
+    """Build Stage-2 own-return and risk-control features on raw target returns.
 
-    H4-A families: 20-observation momentum and 60-close log-price slope.
-    H3-B family: HAR-RV(1, 5, 22) scale coordinates, represented as log mean
-    squared returns. The target return history is independent of the C9
-    factor/residual estimates. Invalid raw target returns reset history.
-    Rows are duplicated by stream only to pair with the stream-specific labels.
+    Stage 4's ten-feature pool contains five non-overlapping past-return
+    blocks, cross-security beta/residual blocks, sigma_60 and PIT liquidity
+    rank. For standalone index/BTC targets, the LOO constituent benchmark and
+    cross-sectional PIT liquidity rank are not defined. The matched baseline
+    therefore uses only the closest applicable own-return blocks and sigma_60.
+    Raw target returns are independent of C9 FACTOR/RESIDUAL estimates.
     """
     required = {
         "target_id", "decision_date", "interval_start_date",
@@ -100,7 +121,7 @@ def build_matched_baseline_features(components: pd.DataFrame) -> pd.DataFrame:
             else:
                 history.append(value)
                 vals = _baseline_values(history)
-                reason = "OK" if len(history) >= 60 else "INSUFFICIENT_LOOKBACK"
+                reason = "OK" if len(history) >= 120 else "INSUFFICIENT_LOOKBACK"
             for stream in ("FACTOR", "RESIDUAL"):
                 rows.append({
                     "target_id": target,
