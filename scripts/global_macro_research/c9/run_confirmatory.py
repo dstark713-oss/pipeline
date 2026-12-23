@@ -214,7 +214,7 @@ def _render_report(
             f"| {row['relative_improvement']:.6g} | {row['relative_deterioration']:.6g} |"
         )
     lines.extend(["", "## Buy & Hold economic reference", "",
-        "Buy & Hold uses the original target log-return series over each target's OOS decision-date span. It is not a classifier and is not compared by Log Loss.",
+        "Buy & Hold uses the full PIT-eligible original target interval series from the canonical decision panel, not factor-common matched component rows. It includes returns ending strictly after the first OOS decision date and no later than the final OOS decision date. It is not a classifier and is not compared by Log Loss.",
         "", "| Target | OOS Start | OOS End | Cumulative Return | CAGR | Maximum Drawdown |",
         "|---|---|---|---:|---:|---:|"])
     for row in buy_hold.to_dict("records"):
