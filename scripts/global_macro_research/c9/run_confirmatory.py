@@ -187,8 +187,8 @@ def _render_report(
         "- Primary paired difference: baseline log loss minus C9 component log loss; positive favours C9",
         "- Inference: Newey-West/Bartlett HAC with lag H-1; Holm FWER 5% over fixed eight-cell family",
         "", "## Cell results", "",
-        "| Target | Stream | H | OOS N | C9 Log Loss | Baseline Log Loss | Relative Improvement | Brier | AUC | HAC p | Holm p | Verdict |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+        "| Target | Stream | H | OOS N | C9 Log Loss | Baseline Log Loss | Relative Improvement | C9 Brier | Base Brier | C9 AUC | Base AUC | HAC p | Holm p | Verdict |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for row in inference.to_dict("records"):
         def fmt(value):
@@ -197,7 +197,8 @@ def _render_report(
             f"| {row['target_id']} | {row['stream']} | H{row['horizon']} | {row['oos_n']} "
             f"| {fmt(row['c9_log_loss'])} | {fmt(row['baseline_log_loss'])} "
             f"| {fmt(row['relative_log_loss_improvement'])} | {fmt(row['brier_score'])} "
-            f"| {fmt(row['roc_auc'])} | {fmt(row['raw_p_value'])} "
+            f"| {fmt(row['baseline_brier_score'])} | {fmt(row['roc_auc'])} "
+            f"| {fmt(row['baseline_roc_auc'])} | {fmt(row['raw_p_value'])} "
             f"| {fmt(row['holm_adjusted_p'])} | {row['verdict']} |"
         )
     lines.extend(["", "## Verdict reasons", ""])
