@@ -49,19 +49,24 @@ def _trend(values: np.ndarray, noise_variance: float, robust: bool = False) -> f
     return float(endpoint_displacement / np.sqrt(noise_variance * 60.0))
 
 
-def _calculate(values: np.ndarray, stream: str) -> dict[str, float]:
+def _calculate(values: np.ndarray, target: str, stream: str) -> dict[str, float]:
     out = {name: float("nan") for name in FEATURE_COLUMNS}
     if len(values) < 120:
         return out
+    allowed = set(
+        FEATURES_BY_CELL[(target, stream, 5)]
+        + FEATURES_BY_CELL[(target, stream, 20)]
+    )
     rv20, rv60, rv120 = _rv(values, 20), _rv(values, 60), _rv(values, 120)
     if rv20 > 0 and rv60 > 0:
         out["RV_RATIO20_60"] = float(np.log(rv20 / rv60))
     if rv120 > 0:
         for window, name in ((5, "MOM5"), (20, "MOM20"), (60, "MOM60")):
-            if len(values) >= window:
+            if name in allowed:
                 out[name] = float(np.sum(values[-window:]) / np.sqrt(rv120 * window))
-        out["TREND60"] = _trend(values, rv120)
-    if stream == "RESIDUAL":
+        if "TREND60" in allowed:
+            out["TREND60"] = _trend(values, rv120)
+    if "BPV_RATIO20_120" in allowed:
         bpv20, bpv120 = _bpv(values, 20), _bpv(values, 120)
         if bpv20 > 0 and bpv120 > 0:
             out["BPV_RATIO20_120"] = float(np.log((bpv20 / 20.0) / (bpv120 / 120.0)))
@@ -103,11 +108,11 @@ def build_feature_matrix(components: pd.DataFrame) -> pd.DataFrame:
         for stream, column in STREAM_COLUMNS.items():
             history: list[float] = []
             previous_end = None
-            for row in target_frame.itertuples(index=False):
-                start = pd.Timestamp(getattr(row, "_start"))
-                end = pd.Timestamp(getattr(row, "_end"))
-                status = getattr(row, "status")
-                value = float(getattr(row, column)) if pd.notna(getattr(row, column)) else float("nan")
+            for row in target_frame.to_dict("records"):
+                start = pd.Timestamp(row["interval_start_date"])
+                end = pd.Timestamp(row["interval_end_date"])
+                status = row["status"]
+                value = float(row[column]) if pd.notna(row[column]) else float("nan")
                 if status != "OK" or not np.isfinite(value):
                     history = []
                     previous_end = None
@@ -116,13 +121,13 @@ def build_feature_matrix(components: pd.DataFrame) -> pd.DataFrame:
                     if previous_end is not None and start != previous_end:
                         history = []
                     history.append(value)
-                    values = _calculate(np.asarray(history, dtype=np.float64), stream)
+                    values = _calculate(np.asarray(history, dtype=np.float64), target, stream)
                     previous_end = end
                 item = {
                     "target_id": target, "stream": stream,
-                    "decision_date": getattr(row, "decision_date"),
-                    "interval_start_date": getattr(row, "interval_start_date"),
-                    "interval_end_date": getattr(row, "interval_end_date"),
+                    "decision_date": row["decision_date"],
+                    "interval_start_date": row["interval_start_date"],
+                    "interval_end_date": row["interval_end_date"],
                     "component_status": status,
                     "feature_history_n": len(history),
                     "feature_status": (
