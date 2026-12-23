@@ -90,15 +90,6 @@
 | BTCUSDT_SPOT | RESIDUAL | H20 | 3 | 240 | 1890 | 2129 | 0 | 146 | 94 | -0.04235 | 0.04235 |
 | BTCUSDT_SPOT | RESIDUAL | H20 | 4 | 240 | 2130 | 2369 | 0 | 67 | 173 | 0.013936 | -0.013936 |
 
-## Buy & Hold economic reference
-
-Buy & Hold uses the full PIT-eligible original target interval series from the canonical decision panel, not factor-common matched component rows. It includes returns ending strictly after the first OOS decision date and no later than the final OOS decision date. It is not a classifier and is not compared by Log Loss.
-
-| Target | OOS Start | OOS End | Intervals | Gaps | Status | Cumulative Return | CAGR | Maximum Drawdown |
-|---|---|---|---:|---:|---|---:|---:|---:|
-| NASDAQ100_INDEX | 1995-11-01 | 2026-11-24 | 7816 | 0 | OK | 42.6241 | 0.129239 | -0.828972 |
-| BTCUSDT_SPOT | 2021-11-03 | 2026-11-19 | 1842 | 0 | OK | -0.016964 | -0.00338691 | -0.766346 |
-
 ## Registered decision gates
 
 - OOS support >= 500 predictions per cell.
@@ -115,6 +106,8 @@ Buy & Hold uses the full PIT-eligible original target interval series from the c
 - The matched baseline is an own-target-series Logistic Regression using the own-return blocks and sigma_60 from the Level-1 Stage-4 / Stage-2 feature pool. Features use the full PIT-eligible target series, including target-only intervals such as BTC weekends, with availability-date cutoffs and continuity resets. It does not use C9 factor/residual outcomes as feature inputs.
 - Stage-4 cross-security beta/residual features require a PIT leave-one-out constituent benchmark and PIT liquidity rank is not defined for standalone macro targets; neither is replaced with an invented proxy. Stage-2 cross-sectional TOP50 ranks are not reproduced because no comparable macro TOP50 cohort exists; raw operators are used with train-only RobustScaler. The pool also has no direct downside-asymmetry coordinate, so BTC RESIDUAL uses the closest own-return block and sigma_60 coordinates.
 - The component and matched models use identical labels, exact origin dates, monthly folds, purging, feature counts, fixed LR parameters and train-only RobustScaler.
+- Baseline standalone diagnostics: Log Loss ranges from 0.665898 to 0.724854 and AUC from 0.414348 to 0.515205 across the eight cells. AUC is near or below chance-level ranking in these cells; this is a descriptive warning, not a standalone baseline verdict.
+- The matched baseline was evaluated as the comparator required by C9.4, not against a constant/prevalence-only classifier. Therefore this report does not establish that the baseline has independent predictive skill, nor does it establish that it is useless. A separate preregistered benchmark would be required for that claim.
 - OOS association does not establish causality, tradability, portfolio utility or a Selector allocation.
 - This runner is the confirmatory C9.4 execution. It must only be invoked after owner synthetic PASS and explicit OOS authorization.
 
@@ -127,5 +120,5 @@ Buy & Hold uses the full PIT-eligible original target interval series from the c
 | full_target_series_load | 2.999 |
 | feature_construction_and_alignment | 8.627 |
 | monthly_walk_forward_and_checkpoint_io | 45.430 |
-| inference_and_buy_hold | 0.263 |
+| inference | 0.263 |
 | total_elapsed | 57.746 |
