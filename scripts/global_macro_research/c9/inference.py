@@ -93,10 +93,13 @@ def holm_adjust(p_values: list[float]) -> list[float]:
 
 
 def _chronological_blocks(frame: pd.DataFrame, n_blocks: int = 4) -> list[pd.DataFrame]:
+    if n_blocks < 1:
+        raise ValueError("n_blocks must be at least one.")
     ordered = frame.sort_values(
         ["origin_sequence_index", "decision_date"]
     ).reset_index(drop=True)
-    return [part.copy() for part in np.array_split(ordered, n_blocks)]
+    index_blocks = np.array_split(np.arange(len(ordered)), n_blocks)
+    return [ordered.iloc[index].copy() for index in index_blocks]
 
 
 def evaluate_predictions(predictions: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
