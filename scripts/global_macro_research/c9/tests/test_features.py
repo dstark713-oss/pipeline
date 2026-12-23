@@ -50,6 +50,7 @@ class FrozenFeatureTests(unittest.TestCase):
         # canonical common-interval sequence is built. A calendar gap between
         # retained common intervals is therefore not itself a sequence break.
         frame.loc[100, "interval_start_date"] = "2021-01-01"
+        frame.loc[100, "interval_end_date"] = "2021-01-02"
         result = build_feature_matrix(frame)
         nq = result.loc[result["target_id"].eq("NASDAQ100_INDEX")
                         & result["stream"].eq("FACTOR")].reset_index(drop=True)
