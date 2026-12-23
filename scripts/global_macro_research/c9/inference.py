@@ -174,9 +174,18 @@ def evaluate_predictions(predictions: pd.DataFrame) -> tuple[pd.DataFrame, pd.Da
                 deterioration = (cl - bl) / bl if bl > 0 else float("nan")
                 block_improvements.append(improvement > 0)
                 block_deteriorations.append(deterioration)
+            sequence_start = int(block["origin_sequence_index"].iloc[0]) if len(block) else None
+            sequence_end = int(block["origin_sequence_index"].iloc[-1]) if len(block) else None
+            sequence_span = (
+                sequence_end - sequence_start + 1
+                if sequence_start is not None and sequence_end is not None else 0
+            )
             stability_rows.append({
                 "target_id": target, "stream": stream, "horizon": horizon,
-                "block": idx, "n": len(block), "positive": positives,
+                "block": idx, "n": len(block), "sequence_start": sequence_start,
+                "sequence_end": sequence_end,
+                "missing_sequence_positions": max(sequence_span - len(block), 0),
+                "positive": positives,
                 "negative": negatives, "relative_improvement": improvement,
                 "relative_deterioration": deterioration,
             })
