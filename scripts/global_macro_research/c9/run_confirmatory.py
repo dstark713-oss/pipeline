@@ -25,6 +25,7 @@ from .model import (
     build_matched_baseline_features,
 )
 from sklearn import __version__ as sklearn_version
+from scipy import __version__ as scipy_version
 from .walk_forward import build_cell_datasets, run_monthly_walk_forward
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -342,6 +343,7 @@ def run_confirmatory(
             "numpy": np.__version__,
             "pandas": pd.__version__,
             "scikit_learn": sklearn_version,
+            "scipy": scipy_version,
         },
     }
     phase_start = time.perf_counter()
