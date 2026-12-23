@@ -2,6 +2,8 @@
 
 - Daily input: owner-supplied actual portfolio percentage return. No routine NAV reconstruction, broker ledger or custom monitoring tool.
 
+**Authority:** this top block is the current owner-approved operating state and supersedes older Reward, NAV and dynamic-MDD wording retained in historical entries below. Do not treat superseded instructions as active.
+
 - Targets: simplified annualized Sharpe (r=0) >1; ordinary working MDD <25%; MDD during MCFTR left-tail episodes <35%; absolute annualized CAGR ≥30%.
 - Sharpe convention: mean daily return / daily standard deviation × sqrt(252), with risk-free rate fixed at zero.
 - CAGR and MDD use the compounded daily-return path.
