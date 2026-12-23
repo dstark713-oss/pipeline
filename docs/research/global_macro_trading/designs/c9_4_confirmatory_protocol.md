@@ -55,7 +55,7 @@ All baseline coordinates are computed from the full PIT-eligible raw target retu
 
 For each prediction, paired improvement is \`baseline_log_loss - C9_log_loss\`; positive values favour C9.
 
-- Newey-West/HAC mean test with Bartlett kernel and lag H−1 (4 for H5, 19 for H20).
+- Newey-West/HAC mean test with Bartlett kernel and lag H−1 (4 for H5, 19 for H20). HAC lags use the canonical common-interval sequence index from the component panel; missing/invalid forecast origins remain gaps and are never compressed into adjacent observations.
 - Holm FWER 5% across the fixed eight-cell family. Missing/invalid cells remain in the family with raw p=1.
 - Four chronological OOS blocks, ordered by decision date and split into four contiguous near-equal observation groups.
 - Per-cell gates: at least 500 OOS predictions; at least 100 predictions and 25 observations of each class in every block; at least 2% relative Log Loss improvement; Holm-adjusted p<0.05; improvement in at least 3/4 blocks; no block deterioration greater than 10%, including the latest block.
