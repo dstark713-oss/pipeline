@@ -1,3 +1,53 @@
+# Independent Qwen review — signal/decision date 2026-12-23
+
+**Disposition: HOLD. Qwen's proposed allocation is not adopted.** This is an independent PM review of the external opinion, not an owner instruction and not an execution. Owner-approved allocation remains SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot/SBLB 0%, derivatives 0%.
+
+## Accepted corrections to the prior PM analysis
+
+1. The prior oil-market framing was too coarse. Brent alone is not the realized Russian producer price. The Urals Baltic discount to Dated Brent widened to $35.95/bbl for the week ending 18.12.2026, a material negative netback signal. Reassess oil producers using realized export netbacks, tax/logistics, refining and domestic sales, not Brent alone.
+2. The 18.12 CBR decision at 14% and the raised 2027 average-rate path (12.5–13.5% baseline) strengthen the high-for-longer downside for long-duration and rate-sensitive equities.
+3. Sanctions must be issuer- and jurisdiction-specific. Gazprom Neft is on the US SDN list; Lukoil and Rosneft were designated in the October 2025 OFAC package. PJSC Tatneft is subject to UK sanctions (18.12.2025); absence of US SDN designation does not mean low overall sanctions exposure. EU listings in November 2026 include Tatneft subsidiaries.
+4. SBER's 9M26 IFRS net profit grew 17%, ROE was 24%, and H20.0 was 13.7%. This strengthens the fundamental case, but forecast dividends are not declared dividends and the capital-policy conditions do not guarantee a payout.
+5. FLOT's 9M26 TCE revenue grew 65%, EBITDA 114%, adjusted profit was RUB30.8bn / RUB12.97 per share, and net debt/EBITDA was 0.7x. However, absolute net debt rose about 80% to USD648m from USD359m and cash/financial assets declined. FLOT is promoted to a priority research candidate, not an approved position.
+6. TATN's 9M26 board recommendation is RUB64.32/share in total, with RUB31.44/share as the additional cash tranche. The disclosure found for the register date states 10.01.2027, not 22.01.2027. Verify final AGM/corporate-action status before relying on payment timing.
+
+## Rejected parts of Qwen's reasoning
+
+1. Do not replace the owner-approved mandate with a cash-carry objective. The mandate hurdle remains max(SBMX, SBMM), assessed on matched total-return periods. SBMM yield is an important opportunity-cost input, not a substitute mandate.
+2. The five daily SBMM observations do not establish a 9.1–13.1% annual yield range. Those are alternative annualizations under different day-count assumptions, not verified fund yields. Reconcile NAV total return over longer calendar periods, including fees and actual accrual.
+3. Dividend yield, ROE and capital adequacy are not a complete valuation. Qwen's SBER 8% and TATN 5% weights are not supported by comparable P/E, P/B, normalized earnings, credit-cost and marginal portfolio-risk analysis.
+4. FLOT's freight mechanism is plausible but not proven as portfolio diversification. No measured covariance/factor contribution or full position-level spot/contract exposure was supplied. Its 6.5–7.55 RUB dividend is a forecast, not an announced payment.
+5. The 15% equity-sleeve stress arithmetic (15% × -80% = -12% NAV; total wipeout = -15% NAV) is a single-sleeve shock, not portfolio MDD utilization or proof that the dynamic MDD target is respected. The current -16.5% point remains qualitative, not a certified binding constraint.
+6. YDEX being outside the selector union and failing a fresh initiation test blocks ADD but does not automatically imply SELL to zero. Retention/REDUCE requires a valuation, transition-cost and tax counterfactual.
+7. No-carry or current IFRS losses alone do not eliminate every capital-appreciation thesis. Each exclusion needs an explicit expected-return/risk comparison.
+
+## Decision and portfolio implications
+
+**HOLD, no BUY / ADD / REDUCE / SELL.** Retain SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; derivatives 0%.
+
+- SBER: stronger operating evidence; no increase until valuation, capital/dividend and credit-cycle analysis are complete.
+- TATN: retain current position; no increase until netback, sanctions, valuation and marginal oil-factor contribution are assessed.
+- FLOT: elevate to priority research candidate; no 2% initiation until valuation, dividend status, sanctions, fleet/contract mix and portfolio factor contribution are measured.
+- SIBN/LKOH/ROSN: stricter oil-netback and issuer-specific sanctions review; no automatic liquidation or initiation from rank alone.
+- YDEX: retain pending explicit retention/REDUCE counterfactual; no ADD.
+- Dynamic MDD working point remains -16.5% qualitative; no claim that a 15% equity sleeve fits a certified risk budget.
+
+Qwen correctly identified material omissions in the prior PM analysis. The review therefore changes the research priorities and strengthens the negative oil/high-rate risk assessment, but does not supply enough evidence to change the portfolio weights. The 8% equity sleeve is not declared optimal; it remains the owner-approved current state pending comparative portfolio tests.
+
+## Required follow-up work
+
+1. Reconcile SBMM calendar total return and effective annual yield using actual NAV history over 20/60/252 sessions and longer calendar windows.
+2. Build comparable valuation and downside matrices for SBER, TATN and FLOT, including declared vs forecast distributions.
+3. Build issuer-specific Urals/netback, sanctions, tax, logistics and refining exposure for SIBN/TATN/LKOH/ROSN.
+4. Test FLOT's actual spot/contract fleet mix, freight sensitivity and portfolio factor/covariance contribution.
+5. Complete 8/10/12/15% equity-sleeve counterfactuals under matched expected-return, benchmark, stress and liquidity assumptions. Do not infer risk capacity from the isolated -80% sleeve shock.
+6. Complete YDEX retention/REDUCE counterfactual with valuation, transition costs and tax data.
+
+**Self-audit: INCOMPLETE.** No portfolio weights changed. No Research Agent or Quant Tool code was modified.
+
+
+---
+
 # ACTIVE PM DECISION — signal date 2026-12-23 / decision date 2026-12-23
 
 **Status: HOLD. No allocation change.** Full PM cycle triggered by material Quant rank/universe changes. Quant signal/data date 2026-12-23; generated 2026-12-23T17:11:10.933365Z. Owner-reported daily performance for 23.12 was received before this decision. The owner-accepted portfolio state remains the 16.12 allocation, last reaffirmed 21.12: SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; other spot/SBLB 0%; derivatives 0%.
