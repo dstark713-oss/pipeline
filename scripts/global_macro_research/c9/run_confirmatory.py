@@ -73,9 +73,13 @@ def _full_target_return_series(panel: pd.DataFrame) -> pd.DataFrame:
         if frame.empty:
             raise RuntimeError(f"Target absent from canonical decision panel: {target}")
         simple = pd.to_numeric(frame["feature_return"], errors="coerce")
-        valid_price = simple.gt(-1.0) & np.isfinite(simple.to_numpy(dtype=np.float64))
+        simple_values = simple.to_numpy(dtype=np.float64, na_value=np.nan)
+        valid_price = pd.Series(
+            np.isfinite(simple_values) & (simple_values > -1.0),
+            index=frame.index,
+        )
         frame["target_return"] = np.nan
-        frame.loc[valid_price, "target_return"] = np.log1p(simple.loc[valid_price])
+        frame.loc[valid_price, "target_return"] = np.log1p(simple_values[valid_price.to_numpy()])
         frame["feature_age_days"] = pd.to_numeric(frame["feature_age_days"], errors="coerce")
         frame["feature_change_interval_days"] = pd.to_numeric(
             frame["feature_change_interval_days"], errors="coerce"
