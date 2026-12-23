@@ -101,7 +101,8 @@ def build_matched_baseline_features(
         "target_id", "decision_date", "interval_start_date", "interval_end_date",
     }
     series_required = {
-        "target_id", "interval_start_date", "interval_end_date", "target_return",
+        "target_id", "interval_start_date", "interval_end_date",
+        "available_decision_date", "target_return",
     }
     missing_origins = sorted(origin_required - set(components.columns))
     missing_series = sorted(series_required - set(target_series.columns))
@@ -131,6 +132,9 @@ def build_matched_baseline_features(
             raise ValueError(f"Non-finite full target returns for {target}.")
         starts = raw_series["_start"].to_numpy(dtype="datetime64[ns]")
         ends = raw_series["_end"].to_numpy(dtype="datetime64[ns]")
+        available_dates = pd.to_datetime(
+            raw_series["available_decision_date"]
+        ).to_numpy(dtype="datetime64[ns]")
         segment_starts = np.zeros(len(raw_series), dtype=np.int64)
         for i in range(1, len(raw_series)):
             segment_starts[i] = (
@@ -144,11 +148,19 @@ def build_matched_baseline_features(
         for stream in ("FACTOR", "RESIDUAL"):
             for row in origins.to_dict("records"):
                 decision = np.datetime64(pd.Timestamp(row["decision_date"]))
-                pos = int(np.searchsorted(ends, decision, side="left"))
-                if pos:
-                    segment_start = int(segment_starts[pos - 1])
-                    history_start = max(segment_start, pos - 240)
-                    history = returns[history_start:pos].tolist()
+                eligible = (ends < decision) & (available_dates <= decision)
+                eligible_indices = np.flatnonzero(eligible)
+                if len(eligible_indices):
+                    last = int(eligible_indices[-1])
+                    first = last
+                    while (
+                        first > 0
+                        and last - first < 239
+                        and eligible[first - 1]
+                        and starts[first] == ends[first - 1]
+                    ):
+                        first -= 1
+                    history = returns[first:last + 1].tolist()
                 else:
                     history = []
                 vals = _baseline_values(history)
