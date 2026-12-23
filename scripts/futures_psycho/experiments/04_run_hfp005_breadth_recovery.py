@@ -71,41 +71,66 @@ def load_panel():
 
 
 def load_index():
-    if not INDEX_DB.exists():
-        raise FileNotFoundError(f"Existing adjusted MOEX database not found: {INDEX_DB}")
-    con = sqlite3.connect(INDEX_DB.resolve().as_uri() + "?mode=ro", uri=True)
+    # Use the existing raw Global Macro source so the latest refreshed session
+    # is available; apply the daily-bar validity policy used by process_dataset.py.
+    raw_db = ROOT / "data/gm_dataset/global_macro.sqlite"
+    if not raw_db.exists():
+        raise FileNotFoundError(f"Existing raw Global Macro database not found: {raw_db}")
+    con = sqlite3.connect(raw_db.resolve().as_uri() + "?mode=ro", uri=True)
     try:
         con.execute("PRAGMA query_only=ON")
         rows = con.execute("""
-            SELECT UPPER(secid), tradedate, adjusted_close
-            FROM adjusted_daily_bars
-            WHERE UPPER(secid) IN ('IMOEX','IMOEX2')
-            ORDER BY tradedate, secid
+            SELECT candle_time, open, high, low, close, is_partial
+            FROM candles
+            WHERE instrument_id='IMOEX' AND timeframe='1d'
+            ORDER BY candle_time
         """).fetchall()
     finally:
         con.close()
     if not rows:
-        raise ValueError("No IMOEX/IMOEX2 series in adjusted_daily_bars; no substitute will be fabricated.")
-    x = pd.DataFrame(rows, columns=["secid", "tradedate", "adjusted_close"])
-    x["tradedate"] = pd.to_datetime(x.tradedate, errors="coerce").dt.normalize()
-    x["adjusted_close"] = pd.to_numeric(x.adjusted_close, errors="coerce")
-    x = x.dropna(subset=["tradedate", "adjusted_close"])
-    x = x.loc[x.adjusted_close.gt(0)].copy()
-    x["priority"] = x.secid.map({"IMOEX": 0, "IMOEX2": 1}).fillna(9)
-    x = x.sort_values(["tradedate", "priority"]).drop_duplicates("tradedate")
-    x = x.sort_values("tradedate").reset_index(drop=True)
+        raise ValueError("No daily IMOEX rows in the existing Global Macro source.")
+    raw = pd.DataFrame(rows, columns=["candle_time", "open", "high", "low", "close", "is_partial"])
+    raw["tradedate"] = pd.to_datetime(raw.candle_time, errors="coerce").dt.normalize()
+    for col in ("open", "high", "low", "close"):
+        raw[col] = pd.to_numeric(raw[col], errors="coerce")
+    raw["is_partial"] = raw["is_partial"].fillna(0).astype(bool)
+    raw = raw.dropna(subset=["tradedate"]).sort_values("tradedate")
+    if raw.tradedate.duplicated().any():
+        raise ValueError("Duplicate daily IMOEX source dates.")
+    working_saturdays = {
+        "2016-02-20", "2018-04-28", "2018-06-09", "2018-12-29",
+        "2021-02-20", "2024-04-27", "2024-11-02", "2024-12-28", "2025-11-01",
+    }
+    segment, records = 0, []
+    for row in raw.itertuples(index=False):
+        day = row.tradedate.date().isoformat()
+        weekend_excluded = row.tradedate.weekday() >= 5 and day not in working_saturdays
+        valid_ohlc = (
+            pd.notna(row.open) and pd.notna(row.high) and pd.notna(row.low)
+            and pd.notna(row.close) and row.close > 0
+            and row.high >= max(row.open, row.close, row.low)
+            and row.low <= min(row.open, row.close, row.high)
+        )
+        if row.is_partial or weekend_excluded or not valid_ohlc:
+            segment += 1
+            continue
+        records.append({
+            "tradedate": row.tradedate,
+            "adjusted_close": float(row.close),
+            "continuity_segment": segment,
+        })
+    x = pd.DataFrame(records)
     if len(x) < 300:
-        raise ValueError(f"IMOEX proxy history too short: {len(x)} rows.")
+        raise ValueError(f"Usable IMOEX daily proxy history too short: {len(x)} rows.")
     meta = {
-        "path": str(INDEX_DB.relative_to(ROOT)), "table": "adjusted_daily_bars",
-        "series": sorted(x.secid.unique().tolist()), "rows": int(len(x)),
+        "path": str(raw_db.relative_to(ROOT)), "table": "candles",
+        "instrument_id": "IMOEX", "timeframe": "1d",
+        "rows": int(len(x)), "continuity_segments": int(x.continuity_segment.nunique()),
         "from": x.tradedate.min().date().isoformat(),
         "through": x.tradedate.max().date().isoformat(),
-        "boundary": "IMOEX adjusted index proxy; not MIX futures returns.",
+        "boundary": "Raw daily IMOEX index close after approved OHLC/partial/weekend filters; not MIX futures returns.",
     }
-    return x[["tradedate", "adjusted_close"]], meta
-
-
+    return x, meta
 def breadth_panel(panel):
     dates = pd.DatetimeIndex(sorted(panel.tradedate.unique()))
     prev_session = pd.Series(dates[:-1].values, index=dates[1:])
@@ -186,7 +211,7 @@ def events_and_test(breadth, index):
         p0 = float(m.iloc[entry].adjusted_close)
         for h in HORIZONS:
             end = entry + h
-            if end >= len(m):
+            if end >= len(m) or m.iloc[end].continuity_segment != m.iloc[entry].continuity_segment:
                 complete = False
                 break
             row[f"gross_h{h}"] = float(m.iloc[end].adjusted_close / p0 - 1.0)
@@ -204,6 +229,8 @@ def events_and_test(breadth, index):
         net = gross - PRIMARY_COST_BPS / 10000.0
         base = m.loc[m.tradedate.ge(oos_start), ["tradedate", "adjusted_close"]].copy()
         base[f"fwd{h}"] = base.adjusted_close.shift(-h) / base.adjusted_close - 1.0
+        base[f"fwd{h}_segment"] = base.continuity_segment.shift(-h)
+        base.loc[base.continuity_segment.ne(base[f"fwd{h}_segment"]), f"fwd{h}"] = np.nan
         unconditional = base[f"fwd{h}"].dropna().to_numpy(float)
         benchmark_mean = float(unconditional.mean()) if len(unconditional) else np.nan
         net_stat = block_stat(net, rng)
