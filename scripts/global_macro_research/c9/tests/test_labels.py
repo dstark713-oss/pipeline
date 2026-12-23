@@ -41,6 +41,28 @@ class ForwardLabelTests(unittest.TestCase):
         tail = result.loc[result["decision_date"] == fixture(8).iloc[7]["decision_date"]]
         self.assertTrue(tail["label_status"].eq("INSUFFICIENT_FUTURE_SUPPORT").all())
 
+    def test_nonfinite_component_is_not_an_eligible_future_interval(self):
+        frame = fixture(n=12)
+        frame.loc[1, "factor_component"] = np.inf
+        result = build_labels(frame, horizons=(5,))
+        row = result.loc[
+            result["target_id"].eq("NASDAQ100_INDEX")
+            & result["stream"].eq("FACTOR")
+            & result["decision_date"].eq(frame.iloc[0]["decision_date"])
+        ].iloc[0]
+        self.assertEqual(row["future_intervals"], 5)
+        self.assertEqual(row["future_start_date"], frame.iloc[2]["interval_start_date"])
+
+    def test_nonfinite_origin_is_not_emitted_as_an_origin(self):
+        frame = fixture(n=12)
+        frame.loc[0, "factor_component"] = np.inf
+        result = build_labels(frame, horizons=(5,))
+        origins = result.loc[
+            result["target_id"].eq("NASDAQ100_INDEX")
+            & result["stream"].eq("FACTOR")
+        ]
+        self.assertNotIn(frame.iloc[0]["decision_date"], set(origins["decision_date"]))
+
     def test_origin_must_be_completed_before_decision(self):
         frame = fixture()
         frame.loc[0, "decision_date"] = frame.loc[0, "interval_end_date"]
