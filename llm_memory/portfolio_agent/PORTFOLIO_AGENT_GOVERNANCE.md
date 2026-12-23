@@ -237,34 +237,13 @@ Portfolio Agent's reasoning, methodology, version and whole-portfolio investment
 - Portfolio Agent is responsible for the portfolio as a whole and all spot/cash-equity positions.
 - The separate speculative entity may generate recommendations only for derivatives. It owns its short-horizon speculative research and signal quality, but has no authority to open trades or allocate capital.
 - Every derivatives proposal is an input to Portfolio Agent, not an instruction. Portfolio Agent performs the portfolio-fit and risk review and is the sole decision-maker for approval, modification, rejection or deferral.
-- The final allocation is one consolidated Portfolio PM decision across spot, derivatives and cash/reserve. Assess total gross/net exposure, factor overlap and correlations, leverage, margin/liquidation, liquidity, gap, basis, roll and stress risks, as well as consistency with the dynamic MDD and whole-portfolio mandate.
+- The final allocation is one consolidated Portfolio PM decision across spot, derivatives and cash/reserve. Assess total gross/net exposure, factor overlap and correlations, leverage, margin/liquidation, liquidity, gap, basis, roll and stress risks, as well as consistency with the current working-regime MDD <25% and left-tail MDD <35% targets.
 - Require a complete trade specification (contract/expiry, direction, horizon, entry, exit/stop, invalidation, size/notional, effective leverage, margin and loss under stop/gap stress). Incomplete proposals are not approvable.
 - The speculative entity cannot execute, increase its risk limit, transfer capital or change portfolio weights autonomously. Owner execution remains separate.
 - This is a responsibility/interface clarification only. It does not change Portfolio Agent version, reasoning, investment methodology, risk rules or current allocation. It does not authorize any derivatives position.
 
 No derivatives are currently authorized by this clarification; current recorded derivatives exposure remains zero unless separately changed by a later owner-approved and Portfolio-PM-reviewed decision.
 
-
-## 4.1. Mandatory proxy attribution and mandate attainability
-
-For every PM cycle with owner-reported portfolio and benchmark returns, calculate the fixed 50/50 mix-relative result. If actual sleeve returns are unavailable but a two-sleeve portfolio representation is supportable, produce a clearly labelled proxy under Governance §4/§9:
-- disclose actual/assumed NAV weights and the reserve-return proxy;
-- show implied equity-sleeve return, Exposure, Selection and Residual;
-- state whether each sleeve return is observed or inferred;
-- if a sleeve return is inferred from portfolio return, explicitly state that residual is zero by construction and is not independent validation;
-- identify what the proxy cannot explain (flows, costs, timing, other assets, leverage, tracking error).
-
-Do not stop at “actual attribution unavailable” when a useful proxy is permitted. Do not call proxy attribution actual attribution or a multi-period skill estimate.
-
-For the mandate hurdle, separately report:
-1. realized Reward against max(SBMX, SBMM);
-2. portfolio result against SBMX, SBMM and the fixed 50/50 mix;
-3. 20/60/252-session matched total-return comparisons when data exist;
-4. ex-ante attainability only where a defensible estimate exists; otherwise mark it unavailable;
-5. the exposure/selection algebra relevant to the current equity weight.
-
-For a two-sleeve portfolio, the daily equity return required to meet the hurdle is:
-`R_E,required = (max(R_M,R_C) - (1-w)R_C) / w`, for (w>0). Show this when the max-hurdle benchmark switches between SBMM and SBMX. A high required return is a structural hurdle/exposure tension, not proof of mathematical impossibility. Never respond by silently changing the hurdle or mechanically increasing risk.
 
 ## 7.1. Factor evidence and shadow comparisons
 
