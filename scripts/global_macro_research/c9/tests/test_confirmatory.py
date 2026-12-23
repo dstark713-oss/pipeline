@@ -23,6 +23,7 @@ from scripts.global_macro_research.c9.model import (
 from scripts.global_macro_research.c9.walk_forward import (
     build_cell_datasets, purged_training_mask, run_monthly_walk_forward,
 )
+from scripts.global_macro_research.c9.run_confirmatory import _full_target_return_series
 
 
 def component_fixture(n: int = 180) -> pd.DataFrame:
@@ -43,6 +44,35 @@ def component_fixture(n: int = 180) -> pd.DataFrame:
                 "residual_component": ret - 0.0007 * np.sin(i / 7 + target_idx),
             })
     return pd.DataFrame(rows)
+
+
+class FullTargetSeriesTests(unittest.TestCase):
+    def test_buy_hold_source_keeps_target_only_intervals(self):
+        rows = []
+        for target in ("NASDAQ100_INDEX", "BTCUSDT_SPOT"):
+            for i in range(3):
+                start = pd.Timestamp("2020-01-03") + pd.Timedelta(days=i * 2)
+                end = start + pd.Timedelta(days=1)
+                decision = end + pd.Timedelta(days=1)
+                rows.append({
+                    "instrument_id": target,
+                    "decision_date": decision.date().isoformat(),
+                    "feature_status": "FRESH_PREVIOUS_CALENDAR_DAY",
+                    "pit_eligibility": "DATE_BASED_APPROXIMATION",
+                    "source_observation_date": end.date().isoformat(),
+                    "feature_age_days": 1,
+                    "feature_return": 0.01,
+                    "feature_change_start_date": start.date().isoformat(),
+                    "feature_change_end_date": end.date().isoformat(),
+                    "feature_change_interval_days": 1,
+                })
+        panel = pd.DataFrame(rows)
+        result = _full_target_return_series(panel)
+        self.assertEqual(len(result), 6)
+        self.assertEqual(result.groupby("target_id").size().to_dict(), {
+            "BTCUSDT_SPOT": 3, "NASDAQ100_INDEX": 3,
+        })
+        self.assertTrue(np.allclose(result["target_return"], np.log1p(0.01)))
 
 
 class MatchedBaselineTests(unittest.TestCase):
