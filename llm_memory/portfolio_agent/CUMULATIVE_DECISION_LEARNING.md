@@ -123,7 +123,7 @@ The amendment changes valuation methodology only. It does not change the investm
 
 The owner corrected the proposed calibration approach. Portfolio Agent is **not** to be evaluated through a standalone quote-driven five-year strategy backtest. The current entity is a live daily pseudo-RL / reasoning-calibration loop: daily portfolio outcomes, prior ex-ante expectations, market/news narratives, risk state and process quality are reviewed; repeated errors and supported mechanisms update persistent working reasoning. This does not train GPT model weights.
 
-The owner will perform a broad-brush narrative/news/macro review of approximately five years to calibrate regime interpretation. This is not a price-series replay, historical trade simulation, hypothetical PnL reconstruction or validation of quantitative performance metrics. Preserve the contemporaneous information set at each historical point; separate ex-ante beliefs from later-known outcomes and retain failed narratives and surprises.
+At the owner's request, Portfolio Agent will perform a broad-brush narrative/news/macro review of approximately five years to calibrate regime interpretation. This is not a price-series replay, historical trade simulation, hypothetical PnL reconstruction or validation of quantitative performance metrics. Preserve the contemporaneous information set at each historical point; separate ex-ante beliefs from later-known outcomes and retain failed narratives and surprises.
 
 Current target groups:
 - annualized Sharpe Ratio > 1.0;
