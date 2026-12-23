@@ -3395,3 +3395,8 @@ The C9.4 own-series Logistic Regression comparator has Log Loss 0.665898–0.724
 ### Interpretation boundary correction
 
 Economic reference/portfolio metrics are excluded from the current pre-Selector hypothesis interpretation. They must not be inspected, reported or used to evaluate the hypothesis sequence before the Selector gate. The C9.4 report was corrected to remove the Buy & Hold economic-reference section; model-comparison metrics remain.
+
+
+## 2026-12-24 — EDA-States local survivors indexed
+
+Added `docs/research/global_macro_trading/survived_hipos.md` as a compact index of the four owner-retained EDA-States local survivors. The list records the instrument, horizon and K configuration only. Their existing status is unchanged: LOCAL_SURVIVORS / research candidates; EDA K2 and K3 remain branch-level KILLED.
