@@ -1,6 +1,6 @@
-- Daily input: owner-supplied actual portfolio percentage return. No routine NAV reconstruction, broker ledger or custom monitoring tool.
-
 # Owner-approved live pseudo-RL clarification — 2026-12-24
+
+- Daily input: owner-supplied actual portfolio percentage return. No routine NAV reconstruction, broker ledger or custom monitoring tool.
 
 - Targets: simplified annualized Sharpe (r=0) >1; ordinary working MDD <25%; MDD during MCFTR left-tail episodes <35%; absolute annualized CAGR ≥30%.
 - Sharpe convention: mean daily return / daily standard deviation × sqrt(252), with risk-free rate fixed at zero.
