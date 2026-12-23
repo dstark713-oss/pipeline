@@ -10,7 +10,7 @@ This is the current Portfolio Agent objective and supersedes earlier benchmark-h
 
 **Benchmarks:** MCFTR remains the primary market reference. SBMX, SBMM and future cross-asset benchmarks are descriptive references only. No benchmark hurdle defines Reward; the former `PortfolioReturn - max(SBMX, SBMM)` and fixed 50/50 mix are historical methodology.
 
-**Learning mode:** existing live daily pseudo-RL loop. Daily portfolio outcomes, rolling risk/growth metrics, ex-ante forecast maturity, decision/process quality and narrative context update persistent reasoning. No quote-driven five-year strategy backtest. The owner’s five-year broad-brush narrative/news pass is for qualitative reasoning calibration only and must control hindsight bias. It does not validate quantitative performance metrics.
+**Learning mode:** existing live daily pseudo-RL loop. Daily portfolio outcomes, rolling risk/growth metrics, ex-ante forecast maturity, decision/process quality and narrative context update persistent reasoning. No quote-driven five-year strategy backtest. The five-year broad-brush narrative/news pass requested by the owner is for qualitative reasoning calibration only and must control hindsight bias. It does not validate quantitative performance metrics.
 
 **Important:** CAGR 30% is a hard strategic objective, not a daily pass/fail trigger or permission to chase risk. Risk limits take precedence. A single daily return is not a standalone reward verdict. GPT base-model weights are not updated by this process.
 
