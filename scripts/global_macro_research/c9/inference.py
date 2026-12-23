@@ -93,7 +93,9 @@ def holm_adjust(p_values: list[float]) -> list[float]:
 
 
 def _chronological_blocks(frame: pd.DataFrame, n_blocks: int = 4) -> list[pd.DataFrame]:
-    ordered = frame.sort_values("decision_date").reset_index(drop=True)
+    ordered = frame.sort_values(
+        ["origin_sequence_index", "decision_date"]
+    ).reset_index(drop=True)
     return [part.copy() for part in np.array_split(ordered, n_blocks)]
 
 
