@@ -208,7 +208,7 @@ def _render_report(
         "- Preprocessing: RobustScaler median/IQR fit on training fold only",
         "- Matched baseline: Level-1 Stage-4 own-return blocks and sigma_60 from the ten-feature Stage-2 pool; cross-security LOO and PIT-liquidity features are not defined for standalone macro targets",
         "- Primary paired difference: baseline log loss minus C9 component log loss; positive favours C9",
-        "- Inference: Newey-West/Bartlett HAC with lag H-1; Holm FWER 5% over fixed eight-cell family",
+        "- Inference: Newey-West/Bartlett HAC with lag H-1 on canonical common-interval sequence positions (gaps are not compressed); Holm FWER 5% over fixed eight-cell family",
     ]
     lines.extend(["", "## Matched baseline vectors", "",
         "| Target | Stream | H | Feature count | Frozen baseline features |",
