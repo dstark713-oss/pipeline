@@ -76,4 +76,4 @@ Buy & Hold is reported separately for each original target over its OOS decision
 
 Synthetic tests cover baseline semantics/count matching, exact origin alignment, target-return history, strict label-end purge, train-only scaling, monthly checkpoint/resume and manifest mismatch, HAC, Holm and all eight decision gates.
 
-A synthetic PASS authorizes the owner to review the implementation and then separately authorize the real-data confirmatory WF/OOS. This design file and its implementation do not themselves authorize that run.
+A synthetic PASS is a prerequisite, not an automatic execution trigger. The owner must explicitly invoke the real-data runner with `--confirm-oos`; direct programmatic execution also requires `authorized=True`. This prevents accidental real-data WF/OOS before the synthetic suite passes.
