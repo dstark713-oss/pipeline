@@ -236,12 +236,13 @@ def _render_report(
     for row in inference.to_dict("records"):
         lines.append(f"- **{row['target_id']} / {row['stream']} / H{row['horizon']}:** {row['verdict_reason']}")
     lines.extend(["", "## Chronological stability", "",
-        "| Target | Stream | H | Block | N | Positive | Negative | Relative Improvement | Relative Deterioration |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|"])
+        "| Target | Stream | H | Block | N | Sequence Start | Sequence End | Missing Positions | Positive | Negative | Relative Improvement | Relative Deterioration |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"])
     for row in stability.to_dict("records"):
         lines.append(
             f"| {row['target_id']} | {row['stream']} | H{row['horizon']} | {row['block']} "
-            f"| {row['n']} | {row['positive']} | {row['negative']} "
+            f"| {row['n']} | {row['sequence_start']} | {row['sequence_end']} "
+            f"| {row['missing_sequence_positions']} | {row['positive']} | {row['negative']} "
             f"| {row['relative_improvement']:.6g} | {row['relative_deterioration']:.6g} |"
         )
     lines.extend(["", "## Buy & Hold economic reference", "",
