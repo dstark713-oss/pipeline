@@ -236,3 +236,26 @@ No results, survival status or current trade signal are claimed until the owner 
 - Required files: `docs/futures_psycho/HFP005_BREADTH_RECOVERY_SPEC.md`, `docs/futures_psycho/HFP005_BREADTH_RECOVERY_REPORT.md`, runner `scripts/futures_psycho/experiments/04_run_hfp005_breadth_recovery.py`.
 - Machine output remains local under gitignored `data/futures_psycho/`. No JSON/CSV upload.
 - No signal or verdict exists until the owner runs the script and the report is reviewed. Even survival is transfer evidence only; actual MIX futures execution data and Portfolio Agent compatibility remain mandatory.
+
+
+## H-FP-005 Breadth-confirmed recovery — owner-run result review (2026-12-23)
+
+Owner-run report was pushed in commit `2bcd510d57ae1f0c872634d961422f56521f0f65`: `docs/futures_psycho/HFP005_BREADTH_RECOVERY_REPORT.md`, generated 2026-12-23 17:45:25 UTC.
+
+**Final verdict: KILLED. NO SIGNAL / NO TRADES.** The frozen OOS economic gates failed at every horizon. Each horizon has 50 events. At 20 bps round-trip cost:
+
+| Horizon | Gross mean | Net mean | Net one-sided L95 | Net Holm p | Excess vs unconditional IMOEX | Excess L95 | Excess Holm p |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| H1 | 0.0405% | -0.1595% | -0.4864% | 1.0000 | -0.1622% | -0.4863% | 1.0000 |
+| H2 | 0.0267% | -0.1733% | -0.7023% | 1.0000 | -0.1749% | -0.7149% | 1.0000 |
+| H3 | -0.0815% | -0.2815% | -0.8855% | 1.0000 | -0.2852% | -0.8745% | 1.0000 |
+| H4 | 0.1509% | -0.0491% | -0.6154% | 1.0000 | -0.0574% | -0.6329% | 1.0000 |
+| H5 | 0.1985% | -0.0015% | -0.6805% | 1.0000 | -0.0119% | -0.6707% | 1.0000 |
+
+The gross H4/H5 means do not rescue the hypothesis: net estimates are non-positive and confidence bounds remain negative; excess versus unconditional IMOEX is negative throughout. Cost sensitivity also shows no robust positive edge: at 10 bps H4/H5 means are slightly positive, but the frozen primary cost is 20 bps and inferential gates fail. No post-result cost or horizon selection is permitted.
+
+Data: PIT TOP50 panel, 199,255 rows / 206 tickers / 5,510 sessions; 3,285 valid breadth sessions; 172 trigger sessions overall; OOS sample 50 events per horizon. Target is filtered raw IMOEX close, not MIX futures PnL. Current as-of date 2026-12-22: breadth 0.86, threshold 0.6891, 50 valid names, 43 advancers / 7 decliners, two-session trigger false. Signal state `NO_SIGNAL_HYPOTHESIS_NOT_SURVIVED`; execution blocked because actual MIX quote, spread, liquidity and margin were not verified.
+
+Cumulative interpretation: H-FP-005 is a distinct breadth mechanism from the killed raw-return TOP3 momentum family in H-FP-001/H-FP-004, so this is not evidence that all market breadth concepts fail. It does establish that this exact PIT TOP50 breadth trigger, IMOEX proxy target, horizons and frozen costs did not demonstrate OOS economic value. Do not tune threshold, breadth definition, cooldown, horizons or costs to rescue this result. Any future breadth idea must be independently motivated, registered and tested on fresh/independent evidence. Prefer actual MIX futures validation for any surviving proxy mechanism.
+
+Status: **KILLED / REVIEWED / CLOSED**. No approved trading hypothesis; no trade.
