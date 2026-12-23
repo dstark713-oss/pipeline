@@ -65,11 +65,14 @@ class CommonIntervalAlignmentTests(unittest.TestCase):
         )
         self.assertEqual(aligned.iloc[0]["decision_date"], "2020-01-03")
         self.assertEqual(diagnostics["duplicate_stale_interval_groups_removed"], 1)
-        self.assertEqual(diagnostics["unmatched_or_invalid_groups"], 1)
+        # The BTC-only interval is outside the NASDAQ target + factor universe.
+        self.assertEqual(diagnostics["unmatched_or_invalid_groups"], 0)
 
     def test_price_returns_become_log_returns_and_yields_remain_bps(self):
         aligned, _ = align_common_intervals(_fixture(), "BTCUSDT_SPOT")
-        self.assertAlmostEqual(aligned.iloc[0]["BTCUSDT_SPOT"], np.log1p(0.01))
+        # Target instruments are normalized to target_return by the panel contract.
+        self.assertAlmostEqual(aligned.iloc[0]["target_return"], np.log1p(0.01))
+        self.assertAlmostEqual(aligned.iloc[0]["SP500_INDEX"], np.log1p(0.01))
         self.assertAlmostEqual(aligned.iloc[0]["US10Y"], 1.0)
         self.assertAlmostEqual(aligned.iloc[0]["US13W"], 1.0)
 
