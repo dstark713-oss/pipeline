@@ -3194,3 +3194,18 @@ Frozen vectors:
 - BTC RESIDUAL: BPV_RATIO20_120, ROBUST_TREND60, DOWNSIDE_L1_60 (H5 and H20).
 
 C9.3 is authorized for deterministic implementation of only these features, H5/H20 labels, coverage/class-support/PIT diagnostics and synthetic boundary tests. No feature search, feature addition/removal/substitution, re-windowing, re-normalization, feature ablation for selection or retuning. C9.4 confirmatory OOS remains separately gated and is not authorized.
+
+
+## 2026-12-23 — C9.3 frozen feature and label implementation committed
+
+C9.3 implementation is now present on main:
+- `scripts/global_macro_research/c9/features.py` — only the frozen four-stream feature matrix; exact rolling windows, normalization, BPV, path trend, downside share and continuity resets;
+- `scripts/global_macro_research/c9/labels.py` — H5/H20 sign labels from the next eligible common component intervals, explicit zero-sum and insufficient-future statuses;
+- `scripts/global_macro_research/c9/run_labels.py` — local SQLite artifact and Markdown support report;
+- deterministic synthetic tests: `tests/test_features.py`, `tests/test_labels.py`.
+
+Runtime artifacts are local under `data/gm_dataset/c9/features/`; the report is `docs/research/global_macro_trading/reports/c9/label_support_report.md`.
+
+The implementation deliberately contains no feature search, feature selection, ablation-based selection, tuning, classifier, walk-forward fitting or OOS prediction. Feature definitions are bound to `C9_FEATURE_FREEZE_2026-12-23_V1`. Missing feature values carry reason codes; component failures and interval discontinuities reset rolling history; windows are not shortened or bridged.
+
+Code is committed, but synthetic tests have NOT yet been run in the owner's environment and C9.3 real-data execution/report review remain pending. Per owner workflow, no traceback/error from a reported focused run means PASS; do not request duplicate logs if the run is reported cleanly. C9.4 remains separately gated and unauthorized.

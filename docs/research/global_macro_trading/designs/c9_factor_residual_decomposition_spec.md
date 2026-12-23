@@ -148,7 +148,7 @@ Each executable block follows: implementation → deterministic synthetic tests 
 
 **C9.2 — Component EDA and feature freeze.** CLOSED. Characterize the four derived series, explain construction effects, compare four feature proposals, and freeze the owner-approved component feature vectors and matched-baseline feature procedure. No confirmatory OOS.
 
-**C9.3 — Frozen features, labels and support.** Implement only the owner-frozen component feature vectors, build H5/H20 labels, verify timestamp boundaries and purge, and report feature coverage, class balance, OOS support and expected fold coverage. No feature selection or retuning. If a registered support gate cannot be met, final cell disposition is KILLED with a technical reason; do not relabel it as a third verdict.
+**C9.3 — Frozen features, labels and support.** Implementation committed on main (features.py, labels.py, run_labels.py and deterministic tests). Owner synthetic test execution and real-data run/report review are pending. Implement only the owner-frozen component feature vectors, build H5/H20 labels, verify timestamp boundaries and purge, and report feature coverage, class balance, OOS support and expected fold coverage. No feature selection or retuning. If a registered support gate cannot be met, final cell disposition is KILLED with a technical reason; do not relabel it as a third verdict.
 
 **C9.4 — Confirmatory walk-forward and inference.** Fit the fixed models, matched baselines, calculate metrics, HAC/Bartlett inference, Holm correction and stability gates. OOS run requires synthetic PASS and explicit owner authorization. Mandatory monthly checkpoint/resume.
 

@@ -278,3 +278,17 @@ Owner explicitly approved the integrated four-stream feature composition and pro
 - BTC FACTOR: MOM20 + RV_RATIO20_60 for H5; MOM60 + RV_RATIO20_60 for H20.
 - BTC RESIDUAL: BPV_RATIO20_120, ROBUST_TREND60, DOWNSIDE_L1_60.
 C9.2 is CLOSED. C9.3 AUTHORIZED: implement exactly the frozen feature matrix, H5/H20 labels, coverage/class support/PIT diagnostics and deterministic synthetic boundary tests. Feature search, addition, removal, substitution, ablation-based selection and retuning are PROHIBITED. C9.4 confirmatory OOS remains separately gated and NOT AUTHORIZED.
+
+
+## C9.3 implementation — committed, owner run pending — 2026-12-23
+
+Implementation on main:
+- `scripts/global_macro_research/c9/features.py`
+- `scripts/global_macro_research/c9/labels.py`
+- `scripts/global_macro_research/c9/run_labels.py`
+- `scripts/global_macro_research/c9/tests/test_features.py`
+- `scripts/global_macro_research/c9/tests/test_labels.py`
+
+Frozen version: `C9_FEATURE_FREEZE_2026-12-23_V1`. This code implements only the exact frozen vectors. No search, selection, ablation-based selection, feature additions/removals/substitutions, re-windowing, re-normalization or tuning. H5/H20 labels use the next eligible common component intervals; zero sums and insufficient future support have explicit statuses. Missing feature reason codes and continuity resets are implemented.
+
+Next owner step: pull main; run focused synthetic tests; execute `python -m scripts.global_macro_research.c9.run_labels`; push `docs/research/global_macro_trading/reports/c9/label_support_report.md`. Research Agent reviews the support report and implementation results. C9.4 OOS remains blocked pending separate explicit owner authorization. No test or real-data PASS is claimed yet.
