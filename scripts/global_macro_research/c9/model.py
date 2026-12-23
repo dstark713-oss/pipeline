@@ -8,8 +8,6 @@ from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import RobustScaler
 
-from .features import FEATURES_BY_CELL
-
 MODEL_PARAMS = {
     "penalty": "l2",
     "C": 1.0,
