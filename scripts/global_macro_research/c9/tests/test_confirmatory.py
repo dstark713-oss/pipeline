@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 from sklearn.preprocessing import RobustScaler
+from sklearn.exceptions import ConvergenceWarning
 
 from scripts.global_macro_research.c9.features import (
     FEATURES_BY_CELL, build_feature_matrix,
@@ -263,6 +265,28 @@ class WalkForwardTests(unittest.TestCase):
                 )
                 with self.assertRaises(RuntimeError):
                     run_monthly_walk_forward(datasets, checkpoint_dir, {"run": "B"})
+
+    def test_nonconverged_fit_is_explicitly_flagged(self):
+        class NonConvergedModel:
+            classes_ = np.array([0, 1])
+            n_iter_ = np.array([2000])
+
+            def fit(self, x, y):
+                warnings.warn("synthetic nonconvergence", ConvergenceWarning)
+                return self
+
+            def predict_proba(self, x):
+                return np.tile([0.5, 0.5], (len(x), 1))
+
+        x = np.zeros((756, 1), dtype=float)
+        y = np.arange(756) % 2
+        with patch(
+            "scripts.global_macro_research.c9.model.LogisticRegression",
+            return_value=NonConvergedModel(),
+        ):
+            _, converged, message = fit_predict_probability(x, y, np.zeros((2, 1)))
+        self.assertFalse(converged)
+        self.assertIn("synthetic nonconvergence", message)
 
     def test_model_scaler_is_fitted_on_train_only(self):
         captured = {}
