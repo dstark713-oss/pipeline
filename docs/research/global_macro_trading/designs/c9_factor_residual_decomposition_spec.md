@@ -99,7 +99,7 @@ For each of four streams and horizons H5/H20, the label is the sign of the sum o
 
 **Challenger:** Logistic Regression with L2, `C=1.0`, `solver="lbfgs"`, `max_iter=2000`, `tol=1e-6`, `class_weight=None`. RobustScaler (median/IQR) is fit on training data only. Record convergence warnings; a non-converged fit is not silently accepted.
 
-**Matched model baseline:** Logistic Regression with exactly the same fixed parameters, same feature count, same dates, labels, folds and train-only preprocessing. Its feature pool is derived from the already completed Stage 4 EDA, not from C9 component outcomes. Freeze the feature-selection procedure before OOS.
+**Matched model baseline:** Logistic Regression with exactly the same fixed parameters, same feature count, same dates, labels, folds and train-only preprocessing. Its feature pool is derived from the already completed Stage 4 EDA, not from C9 component outcomes. Freeze the feature-selection procedure before OOS. The exact Stage-4 feature pool, fixed per-cell vectors, same-count mapping and downside-asymmetry limitation are frozen in [C9.4 Confirmatory Walk-Forward Protocol](c9_4_confirmatory_protocol.md).
 
 **Economic baseline:** ordinary Buy & Hold for NASDAQ100 and BTC over the same OOS date range, using the full underlying price series. Report cumulative return, CAGR and maximum drawdown. It is an economic reference, not a classifier and not a direct Log Loss comparator.
 
