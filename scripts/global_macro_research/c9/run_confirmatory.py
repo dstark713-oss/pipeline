@@ -143,7 +143,7 @@ def _buy_hold_summary(target_series: pd.DataFrame, predictions: pd.DataFrame) ->
         end = pd.to_datetime(target_predictions["decision_date"]).max()
         series = target_series.loc[target_series["target_id"].eq(target)].copy()
         series["_end"] = pd.to_datetime(series["interval_end_date"])
-        series = series.loc[series["_end"].between(start, end)].sort_values("_end")
+        series = series.loc[series["_end"].gt(start) & series["_end"].le(end)].sort_values("_end")
         values = pd.to_numeric(series["target_return"], errors="coerce").to_numpy(dtype=np.float64)
         values = values[np.isfinite(values)]
         if not len(values):
