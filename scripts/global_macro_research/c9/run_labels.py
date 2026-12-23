@@ -47,7 +47,7 @@ def _render_report(metadata: dict, features: pd.DataFrame, labels: pd.DataFrame)
     lines = [
         "# C9.3 — Frozen Feature, Label and Support Report", "",
         f"- Generated UTC: {datetime.now(timezone.utc).isoformat()}",
-        f"- Source component input fingerprint: {metadata.get('input_fingerprint', 'UNKNOWN')}",
+        f"- Source component input fingerprint: {metadata.get('source_input_fingerprint', 'UNKNOWN')}",
         f"- Frozen feature version: {FEATURE_VERSION}",
         "- Feature search / selection / retuning: PROHIBITED",
         "- OOS model fitting: NOT PERFORMED",
