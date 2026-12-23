@@ -15,7 +15,8 @@ from scripts.global_macro_research.c9.features import (
     FEATURES_BY_CELL, build_feature_matrix,
 )
 from scripts.global_macro_research.c9.inference import (
-    CELLS, evaluate_predictions, holm_adjust, newey_west_mean_test,
+    CELLS, _chronological_blocks, evaluate_predictions, holm_adjust,
+    newey_west_mean_test,
 )
 from scripts.global_macro_research.c9.labels import build_labels
 from scripts.global_macro_research.c9.model import (
@@ -385,6 +386,17 @@ class InferenceTests(unittest.TestCase):
         compressed = newey_west_mean_test(values, lag=1)
         self.assertAlmostEqual(gapped["se"], 0.5, places=12)
         self.assertAlmostEqual(compressed["se"], 0.25, places=12)
+
+    def test_chronological_blocks_remain_dataframes(self):
+        frame = pd.DataFrame({
+            "origin_sequence_index": np.arange(12),
+            "decision_date": pd.date_range("2020-01-01", periods=12),
+            "label": np.arange(12) % 2,
+        })
+        blocks = _chronological_blocks(frame, 4)
+        self.assertEqual(len(blocks), 4)
+        self.assertTrue(all(isinstance(block, pd.DataFrame) for block in blocks))
+        self.assertEqual([len(block) for block in blocks], [3, 3, 3, 3])
 
     def test_fixed_eight_cell_family_and_survival_gates(self):
         rows = []
