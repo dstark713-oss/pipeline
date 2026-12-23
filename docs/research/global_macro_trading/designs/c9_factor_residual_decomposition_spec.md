@@ -1,9 +1,9 @@
 # C9 — Factor / Residual Decomposition
 
-**Status:** DRAFT_FOR_OWNER_REVIEW  
+**Status:** OWNER_APPROVED — 2026-12-23  
 **Concept:** owner-approved 2026-12-23  
 **Technical decisions:** owner-approved in discussion 2026-12-23; recorded below  
-**Implementation/OOS:** not authorized until the complete document is approved  
+**Implementation:** C9.1 authorized under this approved design. Confirmatory OOS remains separately gated by explicit owner authorization  
 **Stage:** Global Macro C9
 
 ## 1. Research question and scope

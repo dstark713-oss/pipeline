@@ -23,11 +23,11 @@ The Research Agent is an independent research architect for the Global Macro inv
 
 ## 2. Current stage and next action
 
-**Current active stage: C9 — Factor / Residual Decomposition, owner-approved concept and technical decisions; full specification + architecture under owner review.**
+**Current active stage: C9.1 — Component Construction, under the fully owner-approved C9 specification and architecture.**
 
-H6 Shared Market State is closed. The next direction in the approved Stage 3 priority roadmap is C9. C9 concept and four-stream architecture were approved by the owner on 2026-12-23. The detailed technical specification is in [C9 Factor / Residual Decomposition](../../docs/research/global_macro_trading/designs/c9_factor_residual_decomposition_spec.md), with the companion [C9 architecture](../../docs/research/global_macro_trading/designs/c9_architecture.md); both remain DRAFT_FOR_OWNER_REVIEW. No C9 implementation, model search, OOS run or Selector integration is authorized until the complete specification is approved.
+H6 Shared Market State is closed. The next direction in the approved Stage 3 priority roadmap is C9. C9 concept and four-stream architecture were approved by the owner on 2026-12-23. The detailed technical specification is in [C9 Factor / Residual Decomposition](../../docs/research/global_macro_trading/designs/c9_factor_residual_decomposition_spec.md), with the companion [C9 architecture](../../docs/research/global_macro_trading/designs/c9_architecture.md); both are owner-approved on 2026-12-23. C9.1 component construction is authorized within the frozen design; confirmatory model/OOS execution remains gated by its later explicit execution approval, and Selector integration is out of scope.
 
-The immediate task is owner review and closure of the C9 technical specification. The approved sequence is: construct the new factor/residual objects on the existing PIT panel; run targeted EDA on those derived objects; then freeze labels/features and execute the confirmatory test. Do not restart the Global Macro data foundation or repeat general EDA.
+The immediate task is C9.1 component construction. The approved sequence is: construct the new factor/residual objects on the existing PIT panel; run targeted EDA on those derived objects; then freeze labels/features and execute the confirmatory test. Do not restart the Global Macro data foundation or repeat general EDA.
 
 ### Why the previous C9 design draft was rejected
 
@@ -170,4 +170,13 @@ C9 uses the existing decision-panel `features` table. Price `feature_return` is 
 
 Architecture companion: [c9_architecture.md](../../docs/research/global_macro_trading/designs/c9_architecture.md). It defines the proposed package tree, local artifact layout, one-time panel loading/alignment, incremental expanding-OLS sufficient statistics, reuse of feature arrays, monthly atomic checkpoint/resume, bounded parallelism and phase-level profiling.
 
-C9 remains DRAFT_FOR_OWNER_REVIEW. No code, component build, model run or OOS execution is authorized before full owner approval. Exact feature vectors remain deferred until C9 component EDA.
+C9 specification and architecture were fully approved by the owner on 2026-12-23. C9.1 component construction is now authorized. Confirmatory model/OOS remains separately gated. Exact feature vectors remain deferred until C9 component EDA.
+
+
+## 9. Process update — literature-grounded conceptual design (2026-12-23)
+
+Owner-approved process change: for every new research hypothesis and conceptual/methodological design after the already-approved C9, and for every substantial redesign, the Research Agent must conduct a research review before design freeze. Owner, ChatGPT and Qwen ideas remain hypothesis sources, not substitutes for accumulated scientific/empirical evidence.
+
+Required review: identify relevant research including null/negative and conflicting results; assess source status, data, sample, method and limitations; synthesize agreement/disagreement and transferability; decide what to adopt, adapt, reproduce or reject; state what genuinely new knowledge our study can produce and how it will be tested. The owner receives concise educational notes for each key source (question, method intuition, sample, result, limitations, our use), not full translations. Save verifiable citations, source notes and a synthesis artifact in the repository.
+
+This is not retroactive. C9 proceeds as already approved and is not reopened for literature review. Current execution continues at C9.1 Component Construction. Any later new conceptual design must pass the new research-evidence gate before owner approval.

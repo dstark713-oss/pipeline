@@ -1,8 +1,8 @@
 # C9 — System Architecture and Runtime Design
 
-**Status:** DRAFT_FOR_OWNER_REVIEW  
+**Status:** OWNER_APPROVED — 2026-12-23  
 **Companion:** [C9 technical specification](c9_factor_residual_decomposition_spec.md)  
-**Implementation/OOS:** not authorized before full owner approval
+**Implementation:** C9.1 authorized under this architecture; confirmatory OOS remains separately gated
 
 ## 1. Design principles
 

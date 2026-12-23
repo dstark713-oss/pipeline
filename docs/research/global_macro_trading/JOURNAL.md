@@ -3084,3 +3084,16 @@ Input contract clarified against the existing code:
 Architecture companion `designs/c9_architecture.md` added. It defines a bounded C9 package, local artifact/report layout, data flow, incremental sufficient-statistics expanding OLS, one-time panel alignment and feature construction, atomic monthly checkpoints/resume, bounded parallelism and phase-level profiling. Runtime budget will be measured on the owner's machine before a hard time limit is frozen; no arbitrary speed claim is made.
 
 The feature vector remains intentionally deferred until targeted C9 component EDA. No implementation or OOS run is authorized. Both the technical specification and architecture remain DRAFT_FOR_OWNER_REVIEW pending full owner approval.
+
+
+## 2026-12-23 — Новый обязательный research review для будущих дизайнов
+
+Владелец утвердил изменение общего процесса. Для всех новых исследовательских гипотез и концептуальных/методологических дизайнов после текущего C9, а также для существенных новых перепроектирований, до фиксации дизайна вводится обязательный этап review накопленных исследований.
+
+Требование не ограничивается идеями владельца, ChatGPT и Qwen. Research Agent самостоятельно ищет и критически оценивает релевантные научные и эмпирические работы, working papers, мета-анализы и авторитетные методологические источники; рассматривает подтверждающие, отрицательные и противоречащие результаты; извлекает применимые методы и результаты; проверяет переносимость на наши рынки/данные; формулирует, что можно заимствовать, адаптировать, воспроизвести или отвергнуть и какое новое знание может дать наше исследование.
+
+Владелец получает компактное обучение по каждому ключевому использованному источнику: вопрос, идея метода, выборка, главный результат, ограничения и логика применения. Полный перевод статей не нужен. Источники и решения документируются проверяемыми ссылками, source notes и итоговым evidence synthesis.
+
+**Исключение:** текущий C9 уже прошёл концептуальное согласование и продолжается без возврата на новый research review. Новое правило начинает действовать со следующих новых дизайнов и существенных перепроектирований. Оно не тормозит текущие исполнительные подэтапы утверждённого C9.
+
+C9 specification и architecture получили полное owner approval 2026-12-23. Следующий подэтап — C9.1 Component Construction. Реализация разрешена в рамках зафиксированной спецификации; любые изменения её методологии требуют отдельного обоснования и согласования.
