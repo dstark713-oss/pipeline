@@ -107,26 +107,21 @@ def build_feature_matrix(components: pd.DataFrame) -> pd.DataFrame:
         ).reset_index(drop=True)
         for stream, column in STREAM_COLUMNS.items():
             history: list[float] = []
-            previous_end = None
+            continuity_reset_pending = False
             for row in target_frame.to_dict("records"):
-                start = pd.Timestamp(row["interval_start_date"])
-                end = pd.Timestamp(row["interval_end_date"])
                 status = row["status"]
                 value = float(row[column]) if pd.notna(row[column]) else float("nan")
-                continuity_break = previous_end is not None and start != previous_end
                 if status != "OK" or not np.isfinite(value):
                     history = []
-                    previous_end = None
+                    continuity_reset_pending = True
                     values = {name: float("nan") for name in FEATURE_COLUMNS}
                     reason = "COMPONENT_NOT_OK_OR_NONFINITE"
                 else:
-                    if continuity_break:
-                        history = []
                     history.append(value)
                     values = _calculate(np.asarray(history, dtype=np.float64), target, stream)
-                    previous_end = end
-                    if continuity_break:
+                    if continuity_reset_pending:
                         reason = "WARMUP_AFTER_CONTINUITY_BREAK"
+                        continuity_reset_pending = False
                     elif len(history) < 120:
                         reason = "INSUFFICIENT_LOOKBACK"
                     else:
