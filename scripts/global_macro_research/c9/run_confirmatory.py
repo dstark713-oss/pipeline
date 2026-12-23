@@ -141,18 +141,33 @@ def _buy_hold_summary(target_series: pd.DataFrame, predictions: pd.DataFrame) ->
     for target in TARGET_IDS:
         target_predictions = predictions.loc[predictions["target_id"].eq(target)]
         if target_predictions.empty:
-            rows.append({"target_id": target, "oos_start": None, "oos_end": None,
-                         "cumulative_return": np.nan, "cagr": np.nan, "max_drawdown": np.nan})
+            rows.append({
+                "target_id": target, "oos_start": None, "oos_end": None,
+                "interval_n": 0, "continuity_breaks": 0, "status": "NO_OOS_PREDICTIONS",
+                "cumulative_return": np.nan, "cagr": np.nan, "max_drawdown": np.nan,
+            })
             continue
         start = pd.to_datetime(target_predictions["decision_date"]).min()
         end = pd.to_datetime(target_predictions["decision_date"]).max()
         series = target_series.loc[target_series["target_id"].eq(target)].copy()
+        series["_start"] = pd.to_datetime(series["interval_start_date"])
         series["_end"] = pd.to_datetime(series["interval_end_date"])
         series = series.loc[series["_end"].gt(start) & series["_end"].le(end)].sort_values("_end")
         values = pd.to_numeric(series["target_return"], errors="coerce").to_numpy(dtype=np.float64)
         values = values[np.isfinite(values)]
-        if not len(values):
+        interval_n = int(len(series))
+        continuity_breaks = int(
+            (series["_start"].iloc[1:].to_numpy() != series["_end"].iloc[:-1].to_numpy()).sum()
+        ) if interval_n > 1 else 0
+        if not interval_n:
             cumulative = cagr = mdd = np.nan
+            status = "NO_ELIGIBLE_INTERVALS"
+        elif continuity_breaks:
+            cumulative = cagr = mdd = np.nan
+            status = "INCOMPLETE_TARGET_SERIES"
+        elif len(values) != interval_n:
+            cumulative = cagr = mdd = np.nan
+            status = "NONFINITE_TARGET_RETURN"
         else:
             path = np.exp(np.cumsum(values))
             cumulative = float(path[-1] - 1.0)
@@ -162,10 +177,12 @@ def _buy_hold_summary(target_series: pd.DataFrame, predictions: pd.DataFrame) ->
             peaks = np.maximum.accumulate(wealth)
             drawdowns = wealth / peaks - 1.0
             mdd = float(np.min(drawdowns))
+            status = "OK"
         rows.append({
             "target_id": target, "oos_start": start.date().isoformat(),
-            "oos_end": end.date().isoformat(), "cumulative_return": cumulative,
-            "cagr": cagr, "max_drawdown": mdd,
+            "oos_end": end.date().isoformat(), "interval_n": interval_n,
+            "continuity_breaks": continuity_breaks, "status": status,
+            "cumulative_return": cumulative, "cagr": cagr, "max_drawdown": mdd,
         })
     return pd.DataFrame(rows)
 
@@ -228,11 +245,12 @@ def _render_report(
         )
     lines.extend(["", "## Buy & Hold economic reference", "",
         "Buy & Hold uses the full PIT-eligible original target interval series from the canonical decision panel, not factor-common matched component rows. It includes returns ending strictly after the first OOS decision date and no later than the final OOS decision date. It is not a classifier and is not compared by Log Loss.",
-        "", "| Target | OOS Start | OOS End | Cumulative Return | CAGR | Maximum Drawdown |",
-        "|---|---|---|---:|---:|---:|"])
+        "", "| Target | OOS Start | OOS End | Intervals | Gaps | Status | Cumulative Return | CAGR | Maximum Drawdown |",
+        "|---|---|---|---:|---:|---|---:|---:|---:|"])
     for row in buy_hold.to_dict("records"):
         lines.append(
             f"| {row['target_id']} | {row['oos_start']} | {row['oos_end']} "
+            f"| {row['interval_n']} | {row['continuity_breaks']} | {row['status']} "
             f"| {row['cumulative_return']:.6g} | {row['cagr']:.6g} | {row['max_drawdown']:.6g} |"
         )
     lines.extend(["", "## Registered decision gates", "",
