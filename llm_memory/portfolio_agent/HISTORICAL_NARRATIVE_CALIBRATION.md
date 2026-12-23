@@ -179,3 +179,20 @@
 
 - v0.1 — 2026-12-16: первый самостоятельный историко-нарративный проход по режимам 2022/2023/2024/2025–2026 и отраслевым контекстам текущего RS/Ridge universe.
 - Следующие версии должны добавлять только подтверждённые причинные поправки, контрпримеры и существенные изменения режима. Старые выводы не удалять; отмечать superseded/invalidated с датой и основанием.
+
+
+## Owner-directed five-year narrative calibration — 2026-12-24
+
+The next historical reasoning pass is a broad-brush review of approximately five years of market, macro, corporate, regulatory and news narratives. It is **not** a quote-driven strategy backtest, historical trading simulation or quantitative validation of portfolio returns.
+
+Purpose: calibrate the PM's causal reasoning about regimes, shocks, transmission channels, lags, policy responses, market structure and issuer-level consequences. Use dated news and contemporaneous evidence. For each episode, distinguish:
+1. information available to a market participant at the time;
+2. prevailing narrative / consensus and what it missed;
+3. plausible alternative interpretations at that date;
+4. subsequent developments and realized outcome, shown separately;
+5. the causal mechanism, lag, surprise and counterexample;
+6. what reasoning rule, if any, should be updated for future live decisions.
+
+**Hindsight-bias controls:** do not write as though the PM knew the eventual event outcome in advance. Do not use labels such as “COVID crash” or “war onset” as ex-ante signals. The user's reference to COVID 2020 and the 2022 war illustrates the risk of hindsight leakage; known historical labels must not be mistaken for predictive skill. Keep the review focused on the requested five-year window (approximately 2021-12-24 through 2026-12-24); earlier events may be mentioned only as background, not treated as in-window calibration observations.
+
+The output updates qualitative reasoning priors only. It must not create fabricated historical portfolio returns, Sharpe, MDD, CAGR, trade records or a claim that the current PM strategy would have achieved a particular result. The actual quantitative targets are assessed in live operation from the real portfolio return/NAV history.
