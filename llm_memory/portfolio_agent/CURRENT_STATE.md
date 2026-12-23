@@ -1,3 +1,23 @@
+# Owner-approved live pseudo-RL reward contract — 2026-12-24
+
+This is the current Portfolio Agent objective and supersedes earlier benchmark-hurdle and dynamic-MDD wording for prospective reward evaluation.
+
+**Live targets**
+- Annualized Sharpe Ratio > 1.0.
+- Working-regime MDD < 25%.
+- Left-tail / extreme-downside episode MDD < 35%.
+- Absolute annualized CAGR ≥ 30%.
+
+**Benchmarks:** MCFTR remains the primary market reference. SBMX, SBMM and future cross-asset benchmarks are descriptive references only. No benchmark hurdle defines Reward; the former `PortfolioReturn - max(SBMX, SBMM)` and fixed 50/50 mix are historical methodology.
+
+**Learning mode:** existing live daily pseudo-RL loop. Daily portfolio outcomes, rolling risk/growth metrics, ex-ante forecast maturity, decision/process quality and narrative context update persistent reasoning. No quote-driven five-year strategy backtest. The owner’s five-year broad-brush narrative/news pass is for qualitative reasoning calibration only and must control hindsight bias. It does not validate quantitative performance metrics.
+
+**Important:** CAGR 30% is a hard strategic objective, not a daily pass/fail trigger or permission to chase risk. Risk limits take precedence. A single daily return is not a standalone reward verdict. GPT base-model weights are not updated by this process.
+
+**Current portfolio remains unchanged:** HOLD; SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot/SBLB 0%, derivatives 0%. No trade authority is created by the reward update.
+
+---
+
 # Independent Qwen review — signal/decision date 2026-12-23
 
 **Disposition: HOLD. Qwen's proposed allocation is not adopted.** This is an independent PM review of the external opinion, not an owner instruction and not an execution. Owner-approved allocation remains SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot/SBLB 0%, derivatives 0%.
