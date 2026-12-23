@@ -227,7 +227,7 @@ def events_and_test(breadth, index):
     for h in HORIZONS:
         gross = oos[f"gross_h{h}"].to_numpy(float) if len(oos) else np.array([])
         net = gross - PRIMARY_COST_BPS / 10000.0
-        base = m.loc[m.tradedate.ge(oos_start), ["tradedate", "adjusted_close"]].copy()
+        base = m.loc[m.tradedate.ge(oos_start), ["tradedate", "adjusted_close", "continuity_segment"]].copy()
         base[f"fwd{h}"] = base.adjusted_close.shift(-h) / base.adjusted_close - 1.0
         base[f"fwd{h}_segment"] = base.continuity_segment.shift(-h)
         base.loc[base.continuity_segment.ne(base[f"fwd{h}_segment"]), f"fwd{h}"] = np.nan
