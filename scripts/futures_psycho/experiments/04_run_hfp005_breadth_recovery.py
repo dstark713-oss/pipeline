@@ -423,7 +423,7 @@ def main():
         lines.append("- Unavailable.")
     lines += [
         "", "## Interpretation boundary",
-        "- Target is IMOEX adjusted index, not actual MIX futures returns. This is transfer research only.",
+        "- Target is the filtered raw daily IMOEX index close, not actual MIX futures returns. This is transfer research only.",
         "- ISS contract identifiers do not verify current quote, spread, liquidity, margin or executable price.",
         "- Survival cannot authorize a trade; actual MIX futures validation and Portfolio Agent review remain required.",
         "- Killed/insufficient results cannot be rescued by post-result parameter changes.",
