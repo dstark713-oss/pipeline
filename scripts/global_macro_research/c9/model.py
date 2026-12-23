@@ -149,6 +149,9 @@ def build_matched_baseline_features(
         )
         for row in origins.to_dict("records"):
             decision = np.datetime64(pd.Timestamp(row["decision_date"]))
+            origin_end = np.datetime64(pd.Timestamp(row["interval_end_date"]))
+            if not origin_end < decision:
+                raise ValueError(f"Origin interval is not complete at decision date for {target}.")
             eligible = (ends < decision) & (available_dates <= decision)
             eligible_indices = np.flatnonzero(eligible)
             if len(eligible_indices):
