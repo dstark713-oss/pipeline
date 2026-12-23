@@ -304,3 +304,14 @@ Correction committed on main:
 - `8f20a1e4c589d74ee8e2de4674ea9545656b23a5`: clarify normative continuity semantics in feature synthesis Section 9.
 
 Live main HEAD verified as `8f20a1e4c589d74ee8e2de4674ea9545656b23a5`. The previous owner-generated feature support report is superseded and must not be used to judge BTC feature coverage. Next owner run: pull main, run the focused C9 feature/label tests, then regenerate the C9.3 report. The synthetic tests and corrected real-data run are not yet runtime-verified. Frozen feature names, formulas, windows and horizons remain unchanged. C9.4 remains gated and unauthorized.
+
+## C9.3 hardening checkpoint — 2026-12-23
+
+Second implementation audit closed three gaps without changing the frozen feature matrix:
+- Labels now require finite component returns, not merely non-null numeric values. Infinite values are excluded as both forecast origins and future eligible intervals.
+- Exact feature/label origin intersections are computed per target/stream/horizon using target, stream, decision date and origin interval end. The report shows marginal counts and matched/feature-only/label-only origins; SQLite persists the summary in support_alignment.
+- PIT provenance is explicit: C9.3 inherits C9.1's canonical-panel eligibility checks (feature/PIT status, age, source date, exact interval metadata and decision-after-interval boundary). The component database does not retain raw instrument-level PIT fields, so no independent row-level PIT re-audit is claimed.
+
+The frozen feature set, formulas, windows and H5/H20 horizons are unchanged. Calendar distance alone remains non-breaking in the canonical common-interval sequence; invalid/non-OK component rows reset feature history. Commits include b4034675, 66376c82, 023d483a, 5b2b4e73, aa066c21, 836740d3, bebe3b3f and de89d254.
+
+Current main HEAD should be checked before further writes. Runtime tests and regenerated real-data report are still pending. Next: owner pulls main, runs focused C9 feature/label tests and python -m scripts.global_macro_research.c9.run_labels, then pushes the new report. C9.4 OOS remains unauthorized.
