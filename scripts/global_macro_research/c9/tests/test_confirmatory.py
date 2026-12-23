@@ -1,0 +1,182 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import RobustScaler
+
+from scripts.global_macro_research.c9.features import build_feature_matrix
+from scripts.global_macro_research.c9.inference import (
+    CELLS, evaluate_predictions, holm_adjust, newey_west_mean_test,
+)
+from scripts.global_macro_research.c9.labels import build_labels
+from scripts.global_macro_research.c9.model import (
+    MATCHED_BASELINE_BY_CELL, build_matched_baseline_features,
+    fit_predict_probability,
+)
+from scripts.global_macro_research.c9.walk_forward import (
+    build_cell_datasets, purged_training_mask, run_monthly_walk_forward,
+)
+
+
+def component_fixture(n: int = 180) -> pd.DataFrame:
+    rows = []
+    for target_idx, target in enumerate(("NASDAQ100_INDEX", "BTCUSDT_SPOT")):
+        for i in range(n):
+            start = pd.Timestamp("2018-01-01") + pd.Timedelta(days=i)
+            end = start + pd.Timedelta(days=1)
+            ret = 0.001 * np.sin(i / 9 + target_idx) + 0.0002 * np.cos(i / 4)
+            rows.append({
+                "target_id": target,
+                "decision_date": (end + pd.Timedelta(days=1)).date().isoformat(),
+                "interval_start_date": start.date().isoformat(),
+                "interval_end_date": end.date().isoformat(),
+                "status": "OK",
+                "target_return": ret,
+                "factor_component": 0.0007 * np.sin(i / 7 + target_idx),
+                "residual_component": ret - 0.0007 * np.sin(i / 7 + target_idx),
+            })
+    return pd.DataFrame(rows)
+
+
+class MatchedBaselineTests(unittest.TestCase):
+    def test_baseline_vectors_match_component_feature_counts(self):
+        from scripts.global_macro_research.c9.features import FEATURES_BY_CELL
+        self.assertEqual(set(MATCHED_BASELINE_BY_CELL), set(FEATURES_BY_CELL))
+        for cell, names in MATCHED_BASELINE_BY_CELL.items():
+            self.assertEqual(len(names), len(FEATURES_BY_CELL[cell]))
+
+    def test_baseline_uses_raw_target_history_and_stage4_families(self):
+        frame = component_fixture(150)
+        baseline = build_matched_baseline_features(frame)
+        nq = baseline.loc[
+            baseline["target_id"].eq("NASDAQ100_INDEX")
+            & baseline["stream"].eq("FACTOR")
+        ].reset_index(drop=True)
+        self.assertEqual(nq.loc[0, "baseline_reason_code"], "INSUFFICIENT_LOOKBACK")
+        self.assertTrue(np.isfinite(nq.loc[59, "MOMENTUM_20"]))
+        self.assertTrue(np.isfinite(nq.loc[59, "SLOPE_60"]))
+        self.assertTrue(np.isfinite(nq.loc[59, "LOG_RV22"]))
+        self.assertEqual(len(baseline), len(frame) * 2)
+
+    def test_exact_dataset_alignment_for_all_eight_cells(self):
+        components = component_fixture(180)
+        features = build_feature_matrix(components)
+        labels = build_labels(components)
+        baseline = build_matched_baseline_features(components)
+        datasets = build_cell_datasets(features, labels, baseline)
+        self.assertEqual(set(datasets), set(FEATURES_BY_CELL))
+        for cell, frame in datasets.items():
+            self.assertFalse(frame.duplicated([
+                "target_id", "stream", "decision_date", "origin_interval_end_date"
+            ]).any())
+            self.assertTrue(np.isfinite(frame["label"]).all())
+            self.assertGreater(len(frame), 0)
+
+
+class WalkForwardTests(unittest.TestCase):
+    def test_purge_requires_label_endpoint_strictly_before_fold(self):
+        frame = pd.DataFrame({
+            "decision_date": pd.to_datetime([
+                "2020-01-01", "2020-01-10", "2020-02-01", "2020-02-02"
+            ]),
+            "future_end_date": pd.to_datetime([
+                "2020-01-20", "2020-02-01", "2020-02-10", "2020-02-11"
+            ]),
+        })
+        mask = purged_training_mask(frame, "2020-02")
+        self.assertEqual(mask.tolist(), [True, False, False, False])
+
+    def test_checkpoint_resume_and_manifest_guard(self):
+        n = 900
+        dates = pd.date_range("2018-01-01", periods=n, freq="D")
+        frame = pd.DataFrame({
+            "decision_date": dates,
+            "future_end_date": dates + pd.Timedelta(days=5),
+            "origin_interval_end_date": dates.strftime("%Y-%m-%d"),
+            "future_start_date": (dates + pd.Timedelta(days=1)).strftime("%Y-%m-%d"),
+            "label": np.arange(n) % 2,
+            "MOM5": np.sin(np.arange(n) / 10),
+            "BASE_MOM": np.cos(np.arange(n) / 11),
+        })
+        frame.attrs["component_features"] = ("MOM5",)
+        frame.attrs["baseline_features"] = ("BASE_MOM",)
+        datasets = {("NASDAQ100_INDEX", "FACTOR", 5): frame}
+        fake = lambda train_x, train_y, test_x: (
+            np.full(len(test_x), 0.55), True, ""
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            checkpoint_dir = Path(temp)
+            with patch(
+                "scripts.global_macro_research.c9.walk_forward.fit_predict_probability",
+                side_effect=fake,
+            ):
+                first = run_monthly_walk_forward(datasets, checkpoint_dir, {"run": "A"})
+                second = run_monthly_walk_forward(datasets, checkpoint_dir, {"run": "A"})
+                self.assertEqual(len(first), len(second))
+                self.assertEqual(
+                    first["decision_date"].tolist(),
+                    second["decision_date"].tolist(),
+                )
+                with self.assertRaises(RuntimeError):
+                    run_monthly_walk_forward(datasets, checkpoint_dir, {"run": "B"})
+
+    def test_model_scaler_is_fitted_on_train_only(self):
+        captured = {}
+        class RecordingScaler(RobustScaler):
+            def fit(self, x, y=None):
+                captured["median"] = np.median(np.asarray(x), axis=0)
+                return super().fit(x, y)
+
+        rng = np.random.default_rng(42)
+        x = rng.normal(size=(800, 2))
+        y = (x[:, 0] + 0.2 * x[:, 1] > 0).astype(int)
+        test_x = np.full((3, 2), 1e9)
+        with patch(
+            "scripts.global_macro_research.c9.model.RobustScaler",
+            RecordingScaler,
+        ):
+            p, converged, _ = fit_predict_probability(x, y, test_x)
+        np.testing.assert_allclose(captured["median"], np.median(x, axis=0))
+        self.assertEqual(len(p), 3)
+        self.assertTrue(converged)
+
+
+class InferenceTests(unittest.TestCase):
+    def test_holm_adjustment_is_monotone_and_bounded(self):
+        adjusted = holm_adjust([0.01, 0.04, 0.03, 0.002])
+        self.assertEqual(len(adjusted), 4)
+        self.assertTrue(all(0 <= p <= 1 for p in adjusted))
+        self.assertGreaterEqual(adjusted[0], 0.01)
+        self.assertGreaterEqual(adjusted[1], 0.04)
+
+    def test_newey_west_detects_large_positive_mean(self):
+        result = newey_west_mean_test(np.tile([0.2, 0.3], 300), lag=4)
+        self.assertGreater(result["mean"], 0)
+        self.assertLess(result["p_value"], 0.05)
+
+    def test_fixed_eight_cell_family_and_survival_gates(self):
+        rows = []
+        for target, stream, horizon in CELLS:
+            for i in range(600):
+                y = i % 2
+                rows.append({
+                    "target_id": target, "stream": stream, "horizon": horizon,
+                    "decision_date": (pd.Timestamp("2010-01-01") + pd.Timedelta(days=i)).date().isoformat(),
+                    "label": y,
+                    "c9_probability": 0.9 if y else 0.1,
+                    "baseline_probability": 0.5,
+                    "c9_converged": True, "baseline_converged": True,
+                })
+        inference, stability = evaluate_predictions(pd.DataFrame(rows))
+        self.assertEqual(len(inference), 8)
+        self.assertEqual(len(stability), 32)
+        self.assertTrue(inference["verdict"].eq("SURVIVED").all())
+
+
+if __name__ == "__main__":
+    unittest.main()
