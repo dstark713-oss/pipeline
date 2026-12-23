@@ -3126,7 +3126,7 @@ Owner reported the updated C9.1 real-data run with no traceback and JSON status 
 Reviewed the pushed C9.1 report:
 - NASDAQ100: 9,296 eligible target intervals; 9,068 matched (97.55%); 228 unmatched; 8,564 successful decompositions after the 504-observation warm-up.
 - BTC: 4,458 eligible target intervals; 2,390 matched (53.61%); 2,068 unmatched; 1,886 successful decompositions after warm-up. The reduced coverage is consistent with exact common-interval matching: BTC-only intervals without all four factor intervals are excluded, not imputed. The large invalid-row count corresponds to the panel's pre-inception BTC rows, not a failure of the 2014+ usable BTC series.
-- All six direct real-data OLS checkpoints (first/middle/last for each target) passed. Coefficient, intercept, condition-number, FACTOR and RESIDUAL discrepancies are at floating-point noise levels. All post-warm-up rows are status OK; the only non-OK rows are the expected 504 INS UFFICIENT_HISTORY warm-up rows per target.
+- All six direct real-data OLS checkpoints (first/middle/last for each target) passed. Coefficient, intercept, condition-number, FACTOR and RESIDUAL discrepancies are at floating-point noise levels. All post-warm-up rows are status OK; the only non-OK rows are the expected 504 INSUFFICIENT_HISTORY warm-up rows per target.
 
 C9.1 is accepted and closed. No causal, predictive or trading claim follows from component construction.
 
@@ -3137,3 +3137,8 @@ C9.2 Component EDA implementation has been committed to main:
 - `b98a8e51` — report count and numeric formatting correction.
 
 C9.2 computes descriptive diagnostics only; no OOS, labels or feature selection from holdout. Exact component feature vectors and matched-baseline procedure remain unfrozen pending review of the owner-run C9.2 report. Next owner step: pull main, run focused C9 tests, execute `python -m scripts.global_macro_research.c9.run_component_eda`, push the generated `component_eda_report.md`; Research Agent reviews it before feature freeze and C9.3.
+
+
+## 2026-12-23 — C9.2 diagnostics expanded
+
+C9.2 diagnostics were expanded before owner execution to include dated rolling 252-common-interval summaries, annual coefficient stability, and summary quantiles for rolling mean/volatility and factor/residual contribution shares. This keeps both full dated rolling series and compact report summaries. Commits: `0672bceb` and `5d37793c`. C9.2 tests have not yet been run by the owner; do not describe them as PASS until the owner reports the run under the established no-traceback convention.
