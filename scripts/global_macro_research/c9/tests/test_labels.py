@@ -5,6 +5,8 @@ import numpy as np
 import pandas as pd
 
 from scripts.global_macro_research.c9.labels import build_labels
+from scripts.global_macro_research.c9.features import FEATURE_COLUMNS
+from scripts.global_macro_research.c9.run_labels import _support_alignment
 
 
 def fixture(n=40):
@@ -62,6 +64,44 @@ class ForwardLabelTests(unittest.TestCase):
             & result["stream"].eq("FACTOR")
         ]
         self.assertNotIn(frame.iloc[0]["decision_date"], set(origins["decision_date"]))
+
+    def test_exact_feature_label_origin_intersection(self):
+        feature_rows = []
+        label_rows = []
+        for target in ("NASDAQ100_INDEX", "BTCUSDT_SPOT"):
+            for stream in ("FACTOR", "RESIDUAL"):
+                for i in range(2):
+                    feature_rows.append({
+                        "target_id": target,
+                        "stream": stream,
+                        "decision_date": f"2020-01-{i + 3:02d}",
+                        "interval_end_date": f"2020-01-{i + 1:02d}",
+                        **{name: 0.1 for name in FEATURE_COLUMNS},
+                    })
+                for horizon in (5, 20):
+                    label_rows.extend([
+                        {
+                            "target_id": target, "stream": stream, "horizon": horizon,
+                            "decision_date": "2020-01-03",
+                            "origin_interval_end_date": "2020-01-01",
+                            "label_status": "OK",
+                        },
+                        {
+                            "target_id": target, "stream": stream, "horizon": horizon,
+                            "decision_date": "2020-01-05",
+                            "origin_interval_end_date": "2020-01-02",
+                            "label_status": "OK",
+                        },
+                    ])
+        alignment = _support_alignment(
+            pd.DataFrame(feature_rows), pd.DataFrame(label_rows)
+        )
+        for counts in alignment.values():
+            self.assertEqual(counts["complete_feature_origins"], 2)
+            self.assertEqual(counts["valid_label_origins"], 2)
+            self.assertEqual(counts["matched_origins"], 1)
+            self.assertEqual(counts["feature_only_origins"], 1)
+            self.assertEqual(counts["label_only_origins"], 1)
 
     def test_origin_must_be_completed_before_decision(self):
         frame = fixture()
