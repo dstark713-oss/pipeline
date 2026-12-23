@@ -20,18 +20,24 @@ def _fixture() -> pd.DataFrame:
         ("2020-01-06", "2020-01-03", "2020-01-05", 0.02, -2.0),
     ):
         for iid in instruments:
+            interval_days = (
+                pd.Timestamp(end) - pd.Timestamp(start)
+            ).days
+            age_days = (
+                pd.Timestamp(decision_date) - pd.Timestamp(end)
+            ).days
             rows.append({
                 "decision_date": decision_date,
                 "instrument_id": iid,
                 "feature_status": "FRESH_PREVIOUS_CALENDAR_DAY",
                 "pit_eligibility": "DATE_BASED_APPROXIMATION",
                 "source_observation_date": end,
-                "feature_age_days": 1,
+                "feature_age_days": age_days,
                 "feature_return": price_return if iid not in {"US10Y", "US13W"} else None,
                 "feature_yield_change_bps": yield_change if iid in {"US10Y", "US13W"} else None,
                 "feature_change_start_date": start,
                 "feature_change_end_date": end,
-                "feature_change_interval_days": 1,
+                "feature_change_interval_days": interval_days,
             })
     rows.append({
         "decision_date": "2020-01-07",

@@ -73,8 +73,13 @@ def align_common_intervals(
         pd.to_datetime(eligible["feature_change_end_date"])
         - pd.to_datetime(eligible["feature_change_start_date"])
     ).dt.days
+    calculated_age_days = (
+        pd.to_datetime(eligible["decision_date"])
+        - pd.to_datetime(eligible["source_observation_date"])
+    ).dt.days
     eligible = eligible.loc[
         eligible["feature_change_interval_days"].eq(calculated_interval_days)
+        & eligible["feature_age_days"].eq(calculated_age_days)
     ].copy()
 
     keys = ["decision_date", "feature_change_start_date", "feature_change_end_date"]
