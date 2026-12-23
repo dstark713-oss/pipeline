@@ -24,23 +24,51 @@ def _binary_log_loss(y: np.ndarray, p: np.ndarray) -> np.ndarray:
     return -(y * np.log(p) + (1 - y) * np.log(1 - p))
 
 
-def newey_west_mean_test(values: np.ndarray, lag: int) -> dict:
-    """Two-sided Newey-West/Bartlett test of a paired mean loss difference."""
-    x = np.asarray(values, dtype=np.float64)
-    x = x[np.isfinite(x)]
+def newey_west_mean_test(
+    values: np.ndarray,
+    lag: int,
+    positions: np.ndarray | None = None,
+) -> dict:
+    """Two-sided Bartlett HAC test, preserving gaps in canonical origin positions."""
+    raw = np.asarray(values, dtype=np.float64)
+    if positions is None:
+        raw_positions = np.arange(len(raw), dtype=np.int64)
+    else:
+        raw_positions = np.asarray(positions)
+        if raw_positions.ndim != 1 or len(raw_positions) != len(raw):
+            raise ValueError("HAC positions must match the loss-difference vector.")
+        if not np.isfinite(raw_positions).all():
+            raise ValueError("HAC positions must be finite.")
+        if not np.equal(raw_positions, raw_positions.astype(np.int64)).all():
+            raise ValueError("HAC positions must be integer sequence indices.")
+        raw_positions = raw_positions.astype(np.int64)
+    valid = np.isfinite(raw)
+    x = raw[valid]
+    pos = raw_positions[valid]
     n = len(x)
+    if lag < 0:
+        raise ValueError("HAC lag cannot be negative.")
+    if n > 1 and np.any(np.diff(pos) <= 0):
+        raise ValueError("HAC positions must be unique and strictly increasing.")
     if n <= max(lag + 1, 2):
         return {"n": n, "mean": float("nan"), "se": float("nan"),
                 "t_stat": float("nan"), "p_value": 1.0}
+
     mean = float(np.mean(x))
     centered = x - mean
-    long_run = float(np.dot(centered, centered) / n)
+    variance_numerator = float(np.dot(centered, centered))
     for k in range(1, lag + 1):
-        gamma = float(np.dot(centered[k:], centered[:-k]) / n)
+        right = np.searchsorted(pos, pos + k)
+        candidates = np.flatnonzero(right < n)
+        if len(candidates):
+            matched = candidates[pos[right[candidates]] == pos[candidates] + k]
+            cross = float(np.dot(centered[matched], centered[right[matched]]))
+        else:
+            cross = 0.0
         weight = 1.0 - k / (lag + 1.0)
-        long_run += 2.0 * weight * gamma
-    variance = max(long_run, 0.0)
-    se = float(np.sqrt(variance / n))
+        variance_numerator += 2.0 * weight * cross
+    variance_of_mean = max(variance_numerator, 0.0) / (n * n)
+    se = float(np.sqrt(variance_of_mean))
     if se == 0:
         p_value = 1.0 if mean == 0 else 0.0
         t_stat = 0.0 if mean == 0 else float(np.sign(mean) * np.inf)
@@ -49,7 +77,6 @@ def newey_west_mean_test(values: np.ndarray, lag: int) -> dict:
         p_value = float(2.0 * student_t.sf(abs(t_stat), df=n - 1))
     return {"n": n, "mean": mean, "se": se, "t_stat": float(t_stat),
             "p_value": float(p_value)}
-
 
 def holm_adjust(p_values: list[float]) -> list[float]:
     p = np.asarray(p_values, dtype=np.float64)
@@ -72,6 +99,8 @@ def _chronological_blocks(frame: pd.DataFrame, n_blocks: int = 4) -> list[pd.Dat
 
 def evaluate_predictions(predictions: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Compute fixed eight-cell inference and four-block stability gates."""
+    if "origin_sequence_index" not in predictions.columns:
+        raise ValueError("Predictions are missing canonical origin sequence indices.")
     inference_rows = []
     stability_rows = []
     for cell in CELLS:
@@ -97,7 +126,10 @@ def evaluate_predictions(predictions: pd.DataFrame) -> tuple[pd.DataFrame, pd.Da
             baseline_auc = float(roc_auc_score(y, base_p)) if len(np.unique(y)) == 2 else float("nan")
             # Positive values mean the component model reduces log loss.
             delta = base_loss - c9_loss
-            test = newey_west_mean_test(delta, lag=int(horizon) - 1)
+            positions = frame["origin_sequence_index"].to_numpy(dtype=np.int64)
+            test = newey_west_mean_test(
+                delta, lag=int(horizon) - 1, positions=positions
+            )
             relative_improvement = (base_ll - c9_ll) / base_ll if base_ll > 0 else float("nan")
         else:
             c9_ll = base_ll = brier = baseline_brier = auc = baseline_auc = relative_improvement = float("nan")
