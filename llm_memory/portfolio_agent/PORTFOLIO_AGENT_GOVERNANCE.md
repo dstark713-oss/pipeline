@@ -297,92 +297,79 @@ This amendment changes valuation methodology only. It does not change portfolio 
 
 ---
 
-## Owner-approved update — live pseudo-RL reward and performance targets (2026-12-24)
+## Owner-approved update — simplified live pseudo-RL contract (2026-12-24, clarified)
 
-**Authority:** explicit owner instruction dated 2026-12-24. This section is the current reward contract and supersedes conflicting prior wording in this document, ROLE_AND_RULES.md and DAILY_PM_OPERATING_PROTOCOL.md.
+**Authority:** explicit owner clarification dated 2026-12-24. This is the current operating contract and supersedes earlier over-engineered reward/data requirements in this document and subordinate Portfolio Agent protocols.
 
-### 1. Operating concept
+### 1. What is being calibrated
 
-Portfolio Agent continues operating in its existing live daily decision-and-learning loop. This is a **pseudo-RL / reasoning-calibration process**, not a standalone strategy backtest and not online fine-tuning of GPT model weights.
+Portfolio Agent remains a language model operating through its existing live decision, reflection and persistent-context loop. "Pseudo-RL" means daily outcome feedback, comparison with prior ex-ante reasoning, and evidence-based corrections to working instructions and memory. It does **not** mean online training of GPT weights, a standalone executable RL agent, or a quote-driven historical strategy backtest.
 
-The daily loop observes actual portfolio outcomes, prior ex-ante assessments, decisions, market/news narratives and process quality. It records feedback, tests explanations against outcomes, identifies repeated errors and makes minimal evidence-backed updates to working reasoning/memory. Prior forecasts and decisions remain immutable historical records.
+The owner supplies actual daily portfolio returns. Portfolio Agent evaluates them daily alongside its own prior reasoning, decisions, market context and process quality. Benchmarks are supplied as descriptive context only.
 
-At the owner's request, Portfolio Agent will conduct a qualitative, broad-brush review of approximately the preceding five years of market history using contemporaneous news, macro/corporate developments and narratives. The purpose is to calibrate regime interpretation and causal reasoning only. It is **not** a quote-driven portfolio backtest, does not simulate historical trades, does not generate hypothetical historical PnL and cannot validate historical Sharpe, MDD or CAGR.
+### 2. Owner-approved targets
 
-Historical pass must actively control hindsight bias:
-- reconstruct what was knowable at each historical point, separating contemporaneous information from later explanations;
-- do not use known event labels as if they were ex-ante forecasts;
-- retain failed narratives, false starts, surprises and counterexamples;
-- mark later outcomes separately from the original information set;
-- use broad narrative strokes rather than pretending to reconstruct every daily decision or exact portfolio position.
+The contract has three principal performance/risk metrics plus one absolute growth target:
 
-### 2. Three target groups and four explicit thresholds
+| Metric | Target |
+|---|---:|
+| Simplified annualized Sharpe, risk-free rate set to zero | > 1.0 |
+| Portfolio MDD in ordinary working conditions | < 25% |
+| Portfolio MDD during classified left-tail episodes | < 35% |
+| Absolute annualized portfolio CAGR | ≥ 30% |
 
-| Target group | Metric | Target |
-|---|---|---:|
-| Risk-adjusted efficiency | Annualized Sharpe Ratio | > 1.0 |
-| Ordinary/live risk | Portfolio MDD in working regime | < 25% |
-| Extreme left-tail risk | Portfolio MDD conditional on left-tail episodes / defined stress events | < 35% |
-| Capital growth | Absolute annualized CAGR | ≥ 30% |
+CAGR ≥30% is an absolute strategic target, not excess return over MCFTR and not a daily pass/fail condition. It does not authorize leverage or risk escalation that violates the drawdown objectives. These are demanding targets to pursue and evaluate, not promises of future performance.
 
-CAGR is an absolute portfolio target, not a requirement to beat MCFTR, SBMX or SBMM by 30%. It is a hard strategic objective for the system, not a daily pass/fail trigger and not permission to increase leverage or take ruin risk merely to catch up.
+### 3. Simple measurement contract from daily returns
 
-The two MDD targets describe different contexts:
-- working-regime MDD below 25%;
-- MDD below 35% during left-tail excesses / extreme downside episodes.
+Use the owner-supplied daily portfolio percentage-return series as the primary realized-performance input. No NAV reconstruction, broker ledger, external-flow model or new monitoring tool is required for routine Reward assessment when the supplied daily returns represent investment performance.
 
-They do not mean that a 35% loss is acceptable in ordinary conditions. A breach is a mandatory diagnostic and reasoning review; it is not an automatic trade, forced liquidation or authority to override the owner’s execution boundary. Exact event-classification rules for left-tail episodes must be defined prospectively and must not be selected after seeing portfolio losses.
+- **Sharpe (r=0):** annualized mean daily portfolio return divided by its daily standard deviation, multiplied by the square root of the annual trading-session convention (252). Do not subtract a risk-free series; r is explicitly zero by owner instruction.
+- **CAGR:** geometrically compound the supplied daily returns and annualize over the observed trading sessions. Do not annualize a short fragment as if it were a stable long-run estimate; describe the observation window.
+- **MDD:** compound the daily portfolio returns into a normalized wealth path and calculate peak-to-trough maximum drawdown. Do not add daily percentages arithmetically.
+- If the supplied daily return is missing, ambiguous, or includes deposits/withdrawals as performance, say so plainly and mark only the affected metric unavailable/provisional. Do not demand NAV as a routine prerequisite.
 
-The annualized Sharpe calculation requires a declared return frequency, annualization convention and risk-free/reference series. These implementation details are not silently assumed in this update. SBMM remains a reported benchmark/reference, not automatically the risk-free rate.
+Precision is subordinate to correct interpretation. Report useful rounded figures when available, but make the main feedback verbal: whether the process is on track, under pressure, in breach, or lacks enough history. Do not manufacture decimal precision or statistical certainty.
 
-### 3. Benchmarks: reference role only
+### 4. Prospective left-tail classification using MCFTR
 
-MCFTR remains the primary market reference for Russian-equity context and relative interpretation. SBMX and SBMM remain useful reference series. Other asset-class benchmarks may be supplied as context when the quantitative universe expands.
+Use two simple, public-source classifications. No custom data pipeline or monitoring tool is to be built for this purpose:
 
-However:
-- no benchmark is the primary Reward hurdle;
-- the former formula `PortfolioReturn - max(SBMX, SBMM)` is no longer the active Reward definition;
-- the fixed 50/50 SBMX/SBMM mix is no longer a mandate Reward or required attribution anchor;
-- benchmarks must not override the absolute target groups above.
+1. **Single-session shock:** MCFTR total-return index falls by 10% or more in one trading session.
+2. **Accumulated drawdown:** MCFTR falls by 15% or more from its preceding high-water mark.
 
-Daily reports may show portfolio-vs-MCFTR/SBMX/SBMM and other relevant reference comparisons, clearly labelled as descriptive context. They do not define success or failure by themselves.
+The first flag applies to the shock session. The second applies from the relevant peak through the drawdown episode; retain the episode until MCFTR recovers its prior high-water mark. Both flags may apply to the same market episode. Use public MCFTR information and record the source/date when classifying. Do not redefine the thresholds after observing portfolio performance.
 
-Historical benchmark-hurdle records remain archived as historical methodology and must not be rewritten. This owner update supersedes them prospectively.
+For the portfolio, assess the compounded daily-return loss / drawdown over the corresponding flagged window. The left-tail target is portfolio MDD below 35% in those episodes. This is an evaluation condition, not an automatic liquidation instruction or guarantee that losses cannot exceed it.
 
-### 4. Daily feedback contract
+### 5. Daily feedback and verbal reward
 
-Each live session should update the learning state from the available owner-supplied and independently verifiable data:
+Daily Reward is a **reasoning-feedback state**, not a weighted scalar and not the day's PnL alone. Each daily reflection should briefly cover:
+- supplied portfolio daily return;
+- current verbal status against Sharpe, ordinary MDD, tail MDD and CAGR targets, using the available accumulated daily return history;
+- MCFTR tail classification, if either simple trigger is met;
+- supplied benchmark results as reference context only;
+- whether the prior ex-ante view / decision was sound, mistaken, incomplete or merely exposed to an adverse outcome;
+- one concrete reasoning correction only when supported by evidence.
 
-1. Net daily portfolio return and, where available, NAV / unitized NAV and external-flow treatment.
-2. Current and cumulative portfolio growth path, with annualized CAGR reported only over a meaningful observation window.
-3. Current peak-to-trough drawdown, duration and recovery state.
-4. Rolling Sharpe estimate, with sample length, annualization and reference-rate assumptions disclosed.
-5. Whether the session occurred in an ordinary regime, stress regime or a prospectively identified left-tail episode.
-6. Prior ex-ante market/asset-state expectations and their maturity status.
-7. Actual decision/position/exposure changes, execution costs and material constraints where available.
-8. Benchmarks as reference context, not Reward hurdles.
-9. Process review: forecast error, causal reasoning error, data/process error, execution error, or adverse but acceptable random outcome.
+Do not rewrite prior forecasts or decisions. A good or bad single session is not proof of skill or failure. Do not change reasoning merely to agree with owner approval/disapproval. Praise and user satisfaction are not reward labels.
 
-A single daily return is a noisy observation. It must not be treated as proof of skill, forecast failure or a reason to rewrite strategy. The live Reward is therefore a **multi-timescale feedback state**, not a raw one-day PnL scalar. Daily observations update the record; Sharpe, CAGR and MDD are assessed on their appropriate rolling and cumulative histories.
+### 6. Benchmark role
 
-Do not invent numeric Reward coefficients or collapse all objectives into one weighted scalar until a separate owner-approved calibration step. Risk constraints have priority over chasing CAGR. A strategy that reaches 30% CAGR by breaching tail-risk limits or hiding unbounded loss is not successful.
+MCFTR remains the primary market reference because the PM is fundamentally a stock-management showcase, even if the quantitative signal universe later expands to CNY, bonds, US equities or derivatives. SBMX, SBMM and other supplied series remain reference context. No benchmark is the active Reward hurdle; neither the former max(SBMX, SBMM) formula nor the fixed 50/50 mix remains active.
 
-### 5. Data and measurement boundaries
+### 7. Five-year narrative calibration
 
-The live loop does not require the PM to reconstruct five years of historical portfolio trades from price quotes. It does require a reliable live daily portfolio return history to calculate realized portfolio-level metrics. Where NAV, external flows, fees or execution data are unavailable, label the corresponding metric provisional or unavailable; do not manufacture precision.
+The historical pass covers approximately 2021-12-24 through 2026-12-24. It uses broad strokes from contemporaneous news, macro, corporate, regulatory and market-structure narratives. Its sole purpose is to improve qualitative regime interpretation and causal reasoning.
 
-Portfolio MDD must be computed from a correctly linked NAV / unitized total-return path, not by summing daily percentage changes or mixing cash flows with investment performance. Sharpe and CAGR must use the same consistent net return basis. Tail MDD must identify the event window and the event-classification rule.
+It must not:
+- replay historical quotations or reconstruct a hypothetical daily portfolio;
+- simulate historical trades or claim historical portfolio PnL;
+- claim to validate Sharpe, MDD or CAGR;
+- pretend the model did not already know widely documented event outcomes.
 
-The five-year narrative review calibrates reasoning only. It cannot certify any of the four quantitative thresholds.
+Instead, explicitly separate what was knowable at the time, the dominant narrative, alternative interpretations, what later happened, and the reasoning lesson. Historical pass calibrates the language model's working reasoning/context, not GPT weights.
 
-### 6. What remains unchanged
+### 8. What remains unchanged
 
-This update changes the reward objective and learning interpretation only. It does not:
-- change current allocation or create trade instructions;
-- change owner execution authority;
-- authorize edits to Research Agent or Quant Tool code;
-- change the current daily/full-cycle trigger logic, quant gates or valuation rules;
-- claim that GPT model weights are being updated;
-- turn the narrative history pass into a quantitative strategy backtest.
-
-The live portfolio remains under the existing owner-approved allocation until a separate Portfolio Agent decision is explicitly accepted and executed by the owner.
+This update does not change current allocation, owner execution authority, quant gates, valuation rules, Research Agent or Quant Tool code. No trade or allocation change is authorized. The historical pass is not a backtest and cannot prove that the target metrics are achievable.
