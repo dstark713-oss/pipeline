@@ -200,7 +200,7 @@ class MatchedBaselineTests(unittest.TestCase):
         features = build_feature_matrix(components)
         labels = build_labels(components)
         baseline = build_matched_baseline_features(components, target_series_fixture(components))
-        datasets = build_cell_datasets(features, labels, baseline)
+        datasets = build_cell_datasets(features, labels, baseline, components)
         self.assertEqual(set(datasets), set(FEATURES_BY_CELL))
         for cell, frame in datasets.items():
             self.assertFalse(frame.duplicated([
@@ -246,6 +246,7 @@ class WalkForwardTests(unittest.TestCase):
             "decision_date": dates,
             "future_end_date": dates + pd.Timedelta(days=5),
             "origin_interval_end_date": dates.strftime("%Y-%m-%d"),
+            "origin_sequence_index": np.arange(n),
             "future_start_date": (dates + pd.Timedelta(days=1)).strftime("%Y-%m-%d"),
             "label": np.arange(n) % 2,
             "MOM5": np.sin(np.arange(n) / 10),
@@ -346,6 +347,7 @@ class InferenceTests(unittest.TestCase):
                 rows.append({
                     "target_id": target, "stream": stream, "horizon": horizon,
                     "decision_date": (pd.Timestamp("2010-01-01") + pd.Timedelta(days=i)).date().isoformat(),
+                    "origin_sequence_index": i,
                     "label": y,
                     "c9_probability": 0.9 if y else 0.1,
                     "baseline_probability": 0.5,
