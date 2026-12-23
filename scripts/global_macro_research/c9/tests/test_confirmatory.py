@@ -223,6 +223,22 @@ class WalkForwardTests(unittest.TestCase):
         mask = purged_training_mask(frame, "2020-02")
         self.assertEqual(mask.tolist(), [True, False, False, False])
 
+    def test_zero_support_is_preserved_as_empty_result_not_silent_skip(self):
+        frame = pd.DataFrame({
+            "decision_date": pd.Series(dtype="datetime64[ns]"),
+            "future_end_date": pd.Series(dtype="datetime64[ns]"),
+        })
+        frame.attrs["component_features"] = ("X",)
+        frame.attrs["baseline_features"] = ("B",)
+        with tempfile.TemporaryDirectory() as temp:
+            result = run_monthly_walk_forward(
+                {("NASDAQ100_INDEX", "FACTOR", 5): frame},
+                Path(temp),
+                {"run": "EMPTY"},
+            )
+            self.assertTrue(result.empty)
+            self.assertTrue((Path(temp) / "manifest.json").exists())
+
     def test_checkpoint_resume_and_manifest_guard(self):
         n = 900
         dates = pd.date_range("2018-01-01", periods=n, freq="D")
