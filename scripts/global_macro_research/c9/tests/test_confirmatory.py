@@ -89,9 +89,9 @@ class MatchedBaselineTests(unittest.TestCase):
             & baseline["stream"].eq("FACTOR")
         ].reset_index(drop=True)
         self.assertEqual(nq.loc[0, "baseline_reason_code"], "INSUFFICIENT_LOOKBACK")
-        self.assertTrue(np.isfinite(nq.loc[59, "MOMENTUM_20"]))
-        self.assertTrue(np.isfinite(nq.loc[59, "SLOPE_60"]))
-        self.assertTrue(np.isfinite(nq.loc[59, "LOG_RV22"]))
+        self.assertTrue(np.isfinite(nq.loc[119, "RET_BLOCK_0_5"]))
+        self.assertTrue(np.isfinite(nq.loc[119, "RET_BLOCK_20_60"]))
+        self.assertTrue(np.isfinite(nq.loc[119, "SIGMA_60"]))
         self.assertEqual(len(baseline), len(frame) * 2)
 
     def test_future_target_returns_do_not_change_prior_baseline_features(self):
