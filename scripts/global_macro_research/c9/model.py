@@ -84,45 +84,75 @@ def _baseline_values(history: list[float]) -> dict[str, float]:
     return out
 
 
-def build_matched_baseline_features(components: pd.DataFrame) -> pd.DataFrame:
-    """Build Stage-2 own-return and risk-control features on raw target returns.
+def build_matched_baseline_features(
+    components: pd.DataFrame,
+    target_series: pd.DataFrame,
+) -> pd.DataFrame:
+    """Build Stage-2 own-return/risk features from the full PIT target series.
 
-    Stage 4's ten-feature pool contains five non-overlapping past-return
-    blocks, cross-security beta/residual blocks, sigma_60 and PIT liquidity
-    rank. For standalone index/BTC targets, the LOO constituent benchmark and
-    cross-sectional PIT liquidity rank are not defined. The matched baseline
-    therefore uses only the closest applicable own-return blocks and sigma_60.
-    Raw target returns are independent of C9 FACTOR/RESIDUAL estimates.
+    Components supply only the exact C9 origin schedule and stream labels.
+    Feature history comes from the original target series, including eligible
+    target-only intervals (e.g. BTC weekends) excluded from the factor-common
+    C9 sequence. At each origin, only target intervals with end_date strictly
+    before decision_date are eligible. Invalid interval adjacency starts a
+    new history segment; windows are never bridged across such a break.
     """
-    required = {
-        "target_id", "decision_date", "interval_start_date",
-        "interval_end_date", "target_return",
+    origin_required = {
+        "target_id", "decision_date", "interval_start_date", "interval_end_date",
     }
-    missing = sorted(required - set(components.columns))
-    if missing:
-        raise ValueError(f"Missing baseline input columns: {missing}")
+    series_required = {
+        "target_id", "interval_start_date", "interval_end_date", "target_return",
+    }
+    missing_origins = sorted(origin_required - set(components.columns))
+    missing_series = sorted(series_required - set(target_series.columns))
+    if missing_origins or missing_series:
+        raise ValueError(
+            f"Missing baseline origin columns: {missing_origins}; "
+            f"missing target-series columns: {missing_series}"
+        )
 
     rows: list[dict] = []
-    for target, frame in components.groupby("target_id", sort=True):
-        frame = frame.copy()
-        frame["_end"] = pd.to_datetime(frame["interval_end_date"])
-        frame["_start"] = pd.to_datetime(frame["interval_start_date"])
-        frame = frame.sort_values(
-            ["_end", "_start", "decision_date"]
+    for target in sorted(components["target_id"].unique()):
+        raw_series = target_series.loc[target_series["target_id"].eq(target)].copy()
+        if raw_series.empty:
+            raise ValueError(f"No full target return history for {target}.")
+        raw_series["_start"] = pd.to_datetime(raw_series["interval_start_date"])
+        raw_series["_end"] = pd.to_datetime(raw_series["interval_end_date"])
+        raw_series["_return"] = pd.to_numeric(
+            raw_series["target_return"], errors="coerce"
+        )
+        raw_series = raw_series.sort_values(
+            ["_end", "_start"]
         ).reset_index(drop=True)
-        history: list[float] = []
-        for row in frame.to_dict("records"):
-            raw = pd.to_numeric(pd.Series([row["target_return"]]), errors="coerce").iloc[0]
-            value = float(raw) if pd.notna(raw) else float("nan")
-            if not np.isfinite(value):
-                history = []
-                vals = {name: float("nan") for name in BASELINE_FEATURE_COLUMNS}
-                reason = "TARGET_RETURN_NOT_FINITE"
-            else:
-                history.append(value)
+        if raw_series.duplicated(["_start", "_end"]).any():
+            raise ValueError(f"Duplicate full target intervals for {target}.")
+        returns = raw_series["_return"].to_numpy(dtype=np.float64)
+        if not np.isfinite(returns).all():
+            raise ValueError(f"Non-finite full target returns for {target}.")
+        starts = raw_series["_start"].to_numpy(dtype="datetime64[ns]")
+        ends = raw_series["_end"].to_numpy(dtype="datetime64[ns]")
+        segment_starts = np.zeros(len(raw_series), dtype=np.int64)
+        for i in range(1, len(raw_series)):
+            segment_starts[i] = (
+                i if starts[i] != ends[i - 1] else segment_starts[i - 1]
+            )
+
+        origins = components.loc[components["target_id"].eq(target)].copy()
+        origins = origins.sort_values(
+            ["interval_end_date", "interval_start_date", "decision_date"]
+        )
+        for stream in ("FACTOR", "RESIDUAL"):
+            for row in origins.to_dict("records"):
+                decision = np.datetime64(pd.Timestamp(row["decision_date"]))
+                pos = int(np.searchsorted(ends, decision, side="left"))
+                if pos:
+                    segment_start = int(segment_starts[pos - 1])
+                    history_start = max(segment_start, pos - 240)
+                    history = returns[history_start:pos].tolist()
+                else:
+                    history = []
                 vals = _baseline_values(history)
                 reason = "OK" if len(history) >= 120 else "INSUFFICIENT_LOOKBACK"
-            for stream in ("FACTOR", "RESIDUAL"):
                 rows.append({
                     "target_id": target,
                     "stream": stream,
@@ -140,7 +170,6 @@ def build_matched_baseline_features(components: pd.DataFrame) -> pd.DataFrame:
     return result.sort_values(
         ["target_id", "stream", "interval_end_date", "decision_date"]
     ).reset_index(drop=True)
-
 
 def fit_predict_probability(
     train_x: np.ndarray,
