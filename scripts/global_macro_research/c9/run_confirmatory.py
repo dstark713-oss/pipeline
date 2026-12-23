@@ -55,6 +55,8 @@ def _source_fingerprint() -> str:
         Path(__file__).with_name("inference.py"),
         Path(__file__).with_name("features.py"),
         Path(__file__).with_name("labels.py"),
+        Path(__file__).with_name("inputs.py"),
+        Path(__file__).with_name("config.py"),
     ]
     digest = hashlib.sha256()
     for path in paths:
@@ -171,6 +173,7 @@ def _render_report(
         "# C9.4 — Confirmatory Walk-Forward Report", "",
         f"- Generated UTC: {datetime.now(timezone.utc).isoformat()}",
         f"- Source component fingerprint: {metadata['source_input_fingerprint']}",
+        f"- Canonical decision-panel fingerprint: {metadata['canonical_decision_panel_fingerprint']}",
         f"- C9.3 feature version: {FEATURE_VERSION}",
         f"- C9.3 feature DB fingerprint: {metadata['feature_db_fingerprint']}",
         f"- Implementation fingerprint: {metadata['implementation_fingerprint']}",
@@ -323,6 +326,7 @@ def run_confirmatory(
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_metadata = {
         "source_input_fingerprint": manifest["source_component_fingerprint"],
+        "canonical_decision_panel_fingerprint": panel_fingerprint,
         "feature_db_fingerprint": feature_db_hash,
         "implementation_fingerprint": manifest["implementation_fingerprint"],
     }
