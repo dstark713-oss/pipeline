@@ -314,4 +314,4 @@ Second implementation audit closed three gaps without changing the frozen featur
 
 The frozen feature set, formulas, windows and H5/H20 horizons are unchanged. Calendar distance alone remains non-breaking in the canonical common-interval sequence; invalid/non-OK component rows reset feature history. Commits include b4034675, 66376c82, 023d483a, 5b2b4e73, aa066c21, 836740d3, bebe3b3f and de89d254.
 
-Current main HEAD should be checked before further writes. Runtime tests and regenerated real-data report are still pending. Next: owner pulls main, runs focused C9 feature/label tests and python -m scripts.global_macro_research.c9.run_labels, then pushes the new report. C9.4 OOS remains unauthorized.
+Current main HEAD should be checked before further writes. Runtime tests and regenerated real-data report are still pending. Next: owner pulls main, runs focused C9 feature/label tests and python -m scripts.global_macro_research.c9.run_labels, then pushes the regenerated Markdown report; the SQLite database remains local under ignored data/. C9.4 OOS remains unauthorized.
