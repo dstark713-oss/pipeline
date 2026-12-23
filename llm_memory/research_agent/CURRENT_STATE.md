@@ -233,7 +233,7 @@ Code and synthetic tests are committed to main in the following commits:
 
 ## C9 latest checkpoint — 2026-12-23
 
-C9.1 Component Construction is ACCEPTED. Owner reported the revised real-data runner with no traceback and `ols_validation_status: PASS`; per the established workflow, no traceback/error means the requested tests/run passed unless the user reports otherwise. Real-data direct OLS validation passed at first/middle/last checkpoints for NASDAQ100_INDEX and BTCUSDT_SPOT (six checkpoints total). Input fingerprint: `e370ff78c9b0f43396dcffdb0b23e006335c02fa06dc90efe3fa319be9b32e94`.
+C9.1 Component Construction is ACCEPTED. Owner reported the revised real-data runner with no traceback and `ols_validation_status: PASS`; per the established workflow, no traceback/error means the requested tests/run passed unless the user reports otherwise. Focused C9.1 synthetic tests and the owner-local runner passed under the established no-traceback convention. Real-data direct OLS validation passed at first/middle/last checkpoints for NASDAQ100_INDEX and BTCUSDT_SPOT (six checkpoints total). Input fingerprint: `e370ff78c9b0f43396dcffdb0b23e006335c02fa06dc90efe3fa319be9b32e94`.
 
 Reviewed construction report:
 - NASDAQ100: 9,296 eligible target intervals, 9,068 matched (97.55%), 228 unmatched; 8,564 OK after 504-row warm-up.
