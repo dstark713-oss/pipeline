@@ -102,3 +102,18 @@ Qwen correctly identified material omissions in the prior PM analysis. The revie
 6. Complete YDEX retention/REDUCE counterfactual with valuation, transition costs and tax data.
 
 **Self-audit: INCOMPLETE.** No portfolio weights changed. No Research Agent or Quant Tool code was modified.
+
+# Methodological update — independent fundamental valuation (2026-12-23)
+
+Owner approved a new valuation layer after the PM identified that sell-side target prices and qualitative "cheap/expensive" labels are insufficiently transparent as the basis for initiation and material adds.
+
+Reusable lessons:
+- DCF is not inherently objective. Its advantage is that assumptions, cash-flow mechanics, discount rates, terminal value and sensitivities are visible and challengeable.
+- Method must fit the issuer: FCFF DCF for operating companies; normalized mid-cycle/scenario DCF for cyclical issuers; Excess Return / Residual Income and DDM for banks; SOTP for separable businesses. Do not force a conventional industrial DCF onto a bank.
+- Build the base case from issuer filings and operating data plus explicit, sourced market assumptions. Sell-side forecasts/targets are external cross-checks only, never hidden base-case inputs.
+- Show Bear/Base/Bull ranges and material sensitivities. Do not invent scenario probabilities, tune WACC to a desired answer, extrapolate peak-cycle earnings indefinitely or hide weak cash generation behind terminal value.
+- Reverse valuation is useful to expose the operating assumptions embedded in the current price. Multiples are cross-checks, not standalone proof of cheapness.
+- A valuation is evidence for Compilation, not an autonomous trade signal. New positions and material adds require applicable valuation evidence; insufficient data must be labelled, not filled with invented estimates. Incumbents need valuation-aware initiate-from-cash and retention/REDUCE counterfactuals.
+- Simple calculations can be performed directly and checked transparently. Python/scripts are justified by scale, repeatability and auditability, not by arithmetic complexity alone.
+
+The amendment changes valuation methodology only. It does not change the investment mandate, risk framework, Quant selectors, current allocation or execution boundary. The owner reconfirmed **HOLD** on 2026-12-23 and will make no portfolio changes.
