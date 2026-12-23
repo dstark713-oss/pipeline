@@ -45,7 +45,7 @@ class FrozenFeatureTests(unittest.TestCase):
         self.assertTrue(np.isfinite(nq.loc[119:, "RV_RATIO20_60"]).all())
 
     def test_gap_resets_full_lookback(self):
-        frame = fixture()
+        frame = fixture(n=220)
         frame.loc[100, "interval_start_date"] = "2021-01-01"
         result = build_feature_matrix(frame)
         nq = result.loc[result["target_id"].eq("NASDAQ100_INDEX")
