@@ -359,6 +359,7 @@ def _non_overlapping_summary(
         ["universe", "horizon", "score"], sort=True
     ):
         group = group.sort_values("decision_date").drop_duplicates("decision_date")
+        group = group.loc[group["n"].gt(0)]
         source = panel.loc[
             panel["universe"].eq(universe)
             & panel["horizon_observations"].eq(horizon)
@@ -864,7 +865,7 @@ def rebuild_matched_diagnostics(
             "matched_benchmark": "realized maximum on the exact score-available date/instrument cross-section",
         }
         manifest_path.write_text(
-            json.dumps(manifest, indent=2, ensure_ascii=False, default=str) + "\\n",
+            json.dumps(manifest, indent=2, ensure_ascii=False, default=str) + "\n",
             encoding="utf-8",
         )
     print("[Oracle] Matched-sample diagnostics rebuilt from saved panel.", flush=True)
