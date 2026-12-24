@@ -3432,3 +3432,35 @@ Corrected implementation in `scripts/global_macro_research/selector/oracle.py`:
 A `--rebuild-matched` path recalculates date metrics, bootstrap inference and non-overlapping sensitivity from the already saved row-level `oracle_target_panel.csv`. It avoids repeating the original raw-data preparation and full Oracle run. The first-pass report is marked superseded. The corrected rebuild and tests remain pending owner-side execution; Stage II interpretation and Stage III progression remain blocked until the corrected output is reviewed.
 
 This correction does not change the Oracle's hindsight-only status, gross-return boundary, unequal calendar durations of H5/H20, or the vendor-continuous assumptions in U10.
+
+
+## 2026-12-25 — Selector Stage II: T3 и coverage refresh; границы интерпретации
+
+После matched-sample correction выполнен descriptive refresh из сохранённого `oracle_target_panel.csv`. Он обновил распределение T3, target coverage и доступность H3-B без повторной загрузки SQLite, пересчёта H3-B, date metrics или bootstrap. Текущий отчёт: `reports/selector/selector_stage_ii_oracle_report.md`; дизайн: `reports/selector/selector_stage_ii_oracle_design.md`.
+
+Зафиксированные результаты отчёта:
+- T1 positive fraction по датам: U10 H5 54.7%, H20 58.2%; exact-zero показан отдельно. Это prevalence, не directional forecast skill.
+- T2 realized top-minus-bottom tercile spread: U10 H5 0.0602, H20 0.1218 в decimal return units. Это hindsight cross-sectional dispersion, не прогнозируемый spread.
+- T3 pooled mean log return: U10 H5 0.00170, H20 0.00708; observation-level positive share 54.24% / 57.35%. Это описательная статистика target, не качество regression forecast.
+- На matched H3-B-available cross-section T4c lambda=0.25 имеет минимальный selection regret среди проверенных T4 variants: U10 0.00049 (H5) / 0.00095 (H20); U7 0.00055 / 0.00110. Это hindsight diagnostic на ограниченной выборке (2,188 H5 / 2,173 H20 valid dates), а не доказательство predictive или statistically significant superiority.
+- T4b Gaussian ES из того же EWMA sigma математически дублирует ранжирование T4a и не является независимым кандидатом.
+- Агрегированная T4 coverage разбавлена периодами до появления H3-B OOS forecasts. В 2021–2026 T4 eligibility составляет примерно 66–79% valid targets в зависимости от universe/horizon/year; 2020 — около 6.6% из-за неполного warm-up периода.
+- Target coverage по всему календарю штрафуется за pre-inception строки NO_PRIOR_ANCHOR и не является чистой оценкой качества данных в активной истории каждого инструмента.
+
+### Интерпретационные ограничения и открытый вопрос
+
+Oracle использует реализованные будущие outcomes и не может определить, какой target лучше по прогнозируемой expectancy, downside/tail-risk или OOS statistical significance. Сейчас нет доказанного победителя T1–T4:
+- T2 ближе всего к задаче cross-sectional selection;
+- T3 сохраняет величину доходности и подходит для оценки conditional mean;
+- T1 — более грубая directional задача;
+- T4 меняет objective, добавляя ex-ante risk.
+
+Чтобы ответить на вопрос о победителе, необходима отдельная chronological OOS оценка на matched dates/instruments: T1 proper probabilistic scores/calibration; T2 ranking metrics и top-k regret/spread; T3 MAE/RMSE и residual calibration плюс ranking utility; T4 downside/tail metrics и risk-aware selection utility. Сравнения должны использовать общие WF folds, purge/embargo, dependence-aware paired inference (HAC/block bootstrap), полную multiplicity correction и простые baselines. Экономическая expectancy должна быть отдельно пересчитана после явно описанного execution-cost model; текущие Oracle outcomes gross.
+
+### Контекстные и процессные решения владельца
+
+- Совместная разбивка instrument × year не добавляется в текущую работу: это расширило бы coverage diagnostics обратно в отдельный data-audit task и не отвечает на текущий вопрос о выборе target. Уже существующие marginal breakdowns по инструментам и годам остаются достаточными для текущего checkpoint.
+- Runtime/timer metadata не исправлять: владелец прямо указал, что таймер несущественен.
+- Не объявлять тесты/CI подтверждёнными без соответствующего свидетельства. По конвенции владельца отсутствие сообщения FAILED означает, что syntax check прошёл; не поднимать этот вопрос повторно и не требовать дублирующих логов.
+- Общий data audit, broad EDA и построение decision panel не повторять без подтверждённого отсутствия предыдущей проверки либо конкретного материального дефекта.
+- Контекст Research Agent должен восстанавливаться чтением README → CONTEXT → CURRENT_STATE → Concept E → Global Macro README → последних релевантных записей JOURNAL, а не формальным сообщением «контекст обновлён».
