@@ -1,6 +1,6 @@
 # Selector Stage II — Oracle and Target Design
 
-**Status:** Stage II implementation and initial full Oracle run completed; matched-sample diagnostic rebuild is implemented and pending owner-side execution/review. The initial un-matched report is superseded.  
+**Status:** Stage II implementation and initial full Oracle run completed; matched-sample rebuild now also regenerates T3 distribution and decomposed coverage diagnostics from the saved row panel. Owner-side execution/review pending. The initial un-matched report is superseded.  
 **Parent plan:** `selector_concept_e_integrated.md` (approved 2026-12-24).  
 **Stage I:** accepted by the project owner on 2026-12-25.  
 **Scope:** define the hindsight Oracle, target candidates, comparison metrics, theoretical rationale, and limits before implementation.
@@ -122,7 +122,7 @@ Report a small, predeclared lambda sensitivity grid as a Pareto profile, not as 
 
 For every target, horizon, and universe view, report:
 
-- valid cross-section coverage and exclusion reasons;
+- valid cross-section coverage and exclusion reasons, decomposed by instrument and horizon into target validity, H3-B forecast availability, and final T4 eligibility;
 - distribution, skew, tail quantiles, and cross-sectional dispersion;
 - top-1 and top-3 realized outcome versus the equal-weight cross-sectional mean;
 - top-minus-bottom spread where the target defines a ranking;
@@ -149,6 +149,19 @@ Forward targets overlap across adjacent decision dates. Observations must not be
 - Track every target variant, horizon, universe, risk estimator, lambda, metric, and sensitivity in the experiment registry. Multiple-testing treatment must cover the full registered family, not only the final reported winner.
 
 The Oracle itself is descriptive hindsight. Statistical significance of an Oracle spread does not establish that the spread is forecastable.
+
+### 4.1. T3 descriptive output and coverage decomposition
+
+T3 is reported as the realized regression target distribution, not ranked using its own realized value. The report includes count, mean, median, standard deviation, central and tail quantiles, extrema, positive share, and simple-return interpretation. Rows with accepted target status but simple return <= -1 are counted separately because log return is undefined; they are not silently clipped.
+
+Coverage has three separate stages and denominators:
+- target coverage = valid price-return targets / all registered panel rows;
+- H3-B forecast availability = matched expanding OOS forecasts available, regardless of target validity;
+- T4 eligibility = valid price-return targets AND matched H3-B forecast / valid price-return targets.
+
+The instrument-level table also reports valid targets without H3-B, H3-B forecasts outside valid targets, vendor-assumption rows, and realized calendar duration. U10/U7 overlap is intentional; their totals must not be added together as if they were disjoint samples.
+
+The fast rebuild reads the saved row-level panel and regenerates matched score diagnostics, bootstrap inference, coverage and T3 distribution in one command. It does not reload SQLite or rerun H3-B.
 
 ### 5.0. Artifact location contract
 
@@ -258,9 +271,10 @@ The initial T4 implementation is deliberately narrow:
 - T4b uses Gaussian lower-tail ES at 5%, calculated from that same sigma. It is not a separate empirical downside estimator; because it is a fixed positive multiple of sigma, its ranking must duplicate T4a. This is a mathematical diagnostic, not independent evidence.
 - T4c uses `r_log - lambda * sigma` over the predeclared lambda grid. It is a gross-return risk penalty, not net return and not an execution model.
 
-The output includes a separate T1/T2 diagnostic:
+The output includes separate T1/T2 diagnostics and a T3 descriptive distribution:
 - T1: positive-return fraction, non-positive fraction, and exact-zero count.
 - T2: realized return spread between top and bottom cross-sectional terciles, with average-rank tie handling. Ties are not broken by instrument identifier.
+- T3: descriptive distribution of realized log and simple returns, including tail quantiles and invalid `r_simple <= -1` counts. This is not a regression forecast evaluation.
 
 Moving-block lengths and non-overlapping origin spacing use the upper-tail observed calendar duration of each target horizon, rather than assuming H5/H20 equal calendar days. These remain diagnostics; they do not establish forecastability.
 
