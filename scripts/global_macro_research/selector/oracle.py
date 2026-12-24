@@ -404,6 +404,66 @@ def _target_class_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
         })
     return pd.DataFrame(rows)
 
+def _coverage_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
+    """Decompose target and H3-B availability without mixing denominators."""
+    grouped = panel.groupby(
+        ["universe", "instrument_id", "horizon_observations"], dropna=False, sort=True
+    )
+    out = grouped.agg(
+        rows=("decision_date", "size"),
+        valid_targets=("valid_target", "sum"),
+        h3b_forecasts_available=("sigma_hat", lambda x: int(x.notna().sum())),
+        exact_zero_returns=("exact_zero_return", "sum"),
+        mean_calendar_days=("target_interval_calendar_days", "mean"),
+        median_calendar_days=("target_interval_calendar_days", "median"),
+        vendor_assumption_rows=("target_status", lambda x: int(x.eq("VENDOR_CONTINUOUS_ASSUMPTION").sum())),
+    ).reset_index()
+    eligible = (
+        panel.assign(t4_eligible=panel["valid_target"] & panel["sigma_hat"].notna())
+        .groupby(["universe", "instrument_id", "horizon_observations"], sort=True)["t4_eligible"]
+        .sum().rename("t4_eligible_targets").reset_index()
+    )
+    out = out.merge(
+        eligible, on=["universe", "instrument_id", "horizon_observations"], validate="one_to_one"
+    )
+    out["valid_target_pct_of_rows"] = 100 * out["valid_targets"] / out["rows"].replace(0, np.nan)
+    out["h3b_pct_of_valid_targets"] = (
+        100 * out["t4_eligible_targets"] / out["valid_targets"].replace(0, np.nan)
+    )
+    out["valid_targets_without_h3b"] = out["valid_targets"] - out["t4_eligible_targets"]
+    out["h3b_forecasts_outside_valid_targets"] = (
+        out["h3b_forecasts_available"] - out["t4_eligible_targets"]
+    )
+    return out
+
+
+def _t3_distribution(panel: pd.DataFrame) -> pd.DataFrame:
+    """Descriptive distribution of the regression target; no hindsight ranking."""
+    valid = panel.loc[panel["valid_target"]].copy()
+    rows = []
+    for (universe, horizon), group in valid.groupby(
+        ["universe", "horizon_observations"], sort=True
+    ):
+        x = group["r_log"].dropna()
+        simple = group["target_return"].dropna()
+        rows.append({
+            "universe": universe, "horizon": int(horizon), "n": int(len(x)),
+            "mean_log_return": float(x.mean()), "median_log_return": float(x.median()),
+            "std_log_return": float(x.std()), "q01_log_return": float(x.quantile(.01)),
+            "q05_log_return": float(x.quantile(.05)), "q25_log_return": float(x.quantile(.25)),
+            "q75_log_return": float(x.quantile(.75)), "q95_log_return": float(x.quantile(.95)),
+            "q99_log_return": float(x.quantile(.99)), "min_log_return": float(x.min()),
+            "max_log_return": float(x.max()), "mean_simple_return": float(simple.mean()),
+            "median_simple_return": float(simple.median()),
+            "positive_share_pct": float(100 * x.gt(0).mean()),
+            "nonpositive_gross_wealth_rows": int(
+                (group["target_status"].isin(ACCEPTED_STATUSES)
+                 & pd.to_numeric(group["target_return"], errors="coerce").le(-1)).sum()
+            ),
+        })
+    return pd.DataFrame(rows)
+
+
 def _display_source_path(value: str) -> str:
     normalized = str(value).replace("\\", "/")
     marker = "data/gm_dataset/"
@@ -493,15 +553,19 @@ def _write_markdown_report(
 
     if not coverage.empty:
         cov = coverage.groupby(["universe", "horizon_observations"], as_index=False).agg(
-            rows=("rows", "sum"),
-            valid_targets=("valid_targets", "sum"),
-            valid_h3b_ewma=("valid_h3b_ewma", "sum"),
+            rows=("rows", "sum"), valid_targets=("valid_targets", "sum"),
+            t4_eligible_targets=("t4_eligible_targets", "sum"),
+            valid_targets_without_h3b=("valid_targets_without_h3b", "sum"),
+            h3b_forecasts_available=("h3b_forecasts_available", "sum"),
             vendor_assumption_rows=("vendor_assumption_rows", "sum"),
         )
         cov["target_coverage_pct"] = 100 * cov["valid_targets"] / cov["rows"].replace(0, np.nan)
-        cov["h3b_coverage_pct_of_valid"] = 100 * cov["valid_h3b_ewma"] / cov["valid_targets"].replace(0, np.nan)
+        cov["h3b_coverage_pct_of_valid"] = (
+            100 * cov["t4_eligible_targets"] / cov["valid_targets"].replace(0, np.nan)
+        )
     else:
         cov = pd.DataFrame()
+    t3 = outputs["oracle_t3_distribution.csv"]
 
     agree_summary = agreement.groupby(["left", "right"], as_index=False).agg(
         mean_spearman=("spearman", "mean"),
@@ -534,14 +598,49 @@ def _write_markdown_report(
         "",
         "## 1. Coverage",
         "",
+        "Denominators are explicit: target coverage = valid price targets / all panel rows. T4 eligibility = valid price targets with a matched H3-B expanding OOS EWMA forecast / valid price targets. H3-B forecasts outside valid target rows are reported separately and do not count as T4 coverage.",
+        "",
         _markdown_table(cov, ["universe", "horizon_observations", "rows", "valid_targets",
-            "target_coverage_pct", "valid_h3b_ewma", "h3b_coverage_pct_of_valid", "vendor_assumption_rows"],
-            ["Universe", "H", "Rows", "Valid price targets", "Target coverage, %",
-             "H3-B forecasts", "H3-B / valid targets, %", "Vendor-assumption rows"]),
+            "target_coverage_pct", "t4_eligible_targets", "h3b_coverage_pct_of_valid",
+            "valid_targets_without_h3b", "h3b_forecasts_available", "vendor_assumption_rows"],
+            ["Universe", "H", "All panel rows", "Valid price targets",
+             "Target coverage, %", "T4-eligible targets", "T4 / valid targets, %",
+             "Valid targets missing H3-B", "All H3-B forecasts", "Vendor-assumption rows"]),
         "",
-        "Coverage is based on price-return targets. Yield-only observations are not converted into price returns and are not included in T1–T4. Inspect instrument-level coverage before treating U10/U7 as fully covered; RGBI may be absent from return-based diagnostics.",
+        "### Instrument-level coverage",
         "",
-        "## 2. Hindsight ranking and risk-adjusted score diagnostics",
+        _markdown_table(coverage, ["universe", "instrument_id", "horizon_observations", "rows",
+            "valid_targets", "valid_target_pct_of_rows", "h3b_forecasts_available",
+            "t4_eligible_targets", "h3b_pct_of_valid_targets", "valid_targets_without_h3b",
+            "h3b_forecasts_outside_valid_targets", "mean_calendar_days", "median_calendar_days"],
+            ["Universe", "Instrument", "H", "Rows", "Valid targets", "Target coverage, %",
+             "H3-B forecasts", "T4 eligible", "T4 / valid targets, %",
+             "Valid targets missing H3-B", "H3-B outside valid targets",
+             "Mean interval, days", "Median interval, days"]),
+        "",
+        "This separates missing target data from missing risk forecasts. A low T4 count is not automatically a bad target: it can be an H3-B warm-up/OOS-coverage limitation. Conversely, if H3-B availability clusters by instrument or period, T4's eligible cross-section is compositionally selected.",
+        "",
+        "## 2. T1–T3 target diagnostics",
+        "",
+        "T1 is the realized sign label; T2 is the realized cross-sectional tercile; T3 is the realized log-return regression target. All three are hindsight target diagnostics, not model forecasts.",
+        "",
+        _markdown_table(t3, ["universe", "horizon", "n", "mean_log_return", "median_log_return",
+            "std_log_return", "q01_log_return", "q05_log_return", "q25_log_return",
+            "q75_log_return", "q95_log_return", "q99_log_return", "min_log_return",
+            "max_log_return", "mean_simple_return", "median_simple_return",
+            "positive_share_pct", "nonpositive_gross_wealth_rows"],
+            ["Universe", "H", "N", "Mean log return", "Median log return", "Std log return",
+             "P01", "P05", "P25", "P75", "P95", "P99", "Min", "Max",
+             "Mean simple return", "Median simple return", "Positive, %", "r <= -1 rows"]),
+        "",
+        _markdown_table(class_summary, ["universe", "horizon", "n_dates", "mean_positive_fraction",
+            "exact_zero_count", "mean_t2_top_minus_bottom", "all_instruments_negative_share"],
+            ["Universe", "H", "Dates", "T1 positive fraction", "T1 exact-zero observations",
+             "T2 top-minus-bottom tercile spread", "All instruments negative, %"]),
+        "",
+        "T3 is descriptive here. Using realized future T3 itself as a score would trivially reproduce the hindsight ranking and is not evidence of regression forecast quality. T3 predictive quality must later be evaluated from genuinely OOS predictions with regression losses and calibration diagnostics.",
+        "",
+        "## 3. Hindsight ranking and risk-adjusted score diagnostics",
         "",
         _markdown_table(grouped, ["universe", "horizon", "score", "n_dates", "mean_n_instruments",
             "mean_top_minus_mean", "ci_low", "ci_high", "mean_top1_return",
@@ -691,19 +790,8 @@ def run_oracle(
         )
 
     print("[Oracle] 8/8 Writing CSV outputs and run manifest...", flush=True)
-    coverage = (
-        panel.groupby(["universe", "instrument_id", "horizon_observations"], dropna=False)
-        .agg(
-            rows=("decision_date", "size"),
-            valid_targets=("valid_target", "sum"),
-            exact_zero_returns=("exact_zero_return", "sum"),
-            valid_h3b_ewma=("sigma_hat", lambda x: int(x.notna().sum())),
-            mean_calendar_days=("target_interval_calendar_days", "mean"),
-            median_calendar_days=("target_interval_calendar_days", "median"),
-            vendor_assumption_rows=("target_status", lambda x: int(x.eq("VENDOR_CONTINUOUS_ASSUMPTION").sum())),
-        )
-        .reset_index()
-    )
+    coverage = _coverage_diagnostics(panel)
+    t3_distribution = _t3_distribution(panel)
     exclusions = (
         panel.groupby(["universe", "horizon_observations", "target_status"], dropna=False)
         .size().rename("rows").reset_index()
@@ -728,6 +816,7 @@ def run_oracle(
         "oracle_non_overlapping.csv": non_overlap,
         "oracle_bootstrap_inference.csv": pd.DataFrame(inference_rows),
         "oracle_coverage.csv": coverage,
+        "oracle_t3_distribution.csv": t3_distribution,
         "oracle_exclusions.csv": exclusions,
         "oracle_return_distribution.csv": distribution,
     }
@@ -772,7 +861,7 @@ def run_oracle(
             "Targets are gross close-to-close research returns; no execution costs are modeled.",
             "H5/H20 count usable observations and do not imply equal calendar holding time.",
             "U10 includes vendor-continuous commodity assumptions; U7 excludes those instruments.",
-            "H3-B expanding EWMA forecasts are available only on the historical OOS coverage.",
+            "H3-B expanding EWMA forecasts are available only on the historical OOS coverage; T4 eligibility is valid-target AND matched forecast availability.",
             "T4b Gaussian ES is a constant multiple of the same EWMA sigma as T4a and is not treated as an independent score.",
             "Matched hindsight benchmarks are recomputed on each score's exact available date/instrument cross-section.",
             "T4c is a gross-return risk penalty, not a net-return target.",
@@ -864,6 +953,10 @@ def rebuild_matched_diagnostics(
         print(f"[Oracle] Matched bootstrap {index}/{len(groups)}: {universe} H{horizon} {score}", flush=True)
 
     dates.to_csv(output_dir / "oracle_date_metrics.csv", index=False)
+    coverage = _coverage_diagnostics(panel)
+    t3_distribution = _t3_distribution(panel)
+    coverage.to_csv(output_dir / "oracle_coverage.csv", index=False)
+    t3_distribution.to_csv(output_dir / "oracle_t3_distribution.csv", index=False)
     non_overlap.to_csv(output_dir / "oracle_non_overlapping.csv", index=False)
     pd.DataFrame(inference_rows).to_csv(output_dir / "oracle_bootstrap_inference.csv", index=False)
     manifest_path = output_dir / "oracle_run_manifest.json"
@@ -906,6 +999,7 @@ def generate_report_from_existing(
         "oracle_rank_agreement.csv",
         "oracle_non_overlapping.csv",
         "oracle_target_class_diagnostics.csv",
+        "oracle_t3_distribution.csv",
     ]
     outputs = {}
     for name in names:
