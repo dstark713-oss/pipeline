@@ -292,16 +292,30 @@ Current H-FP-005 status: **KILLED / REVIEWED / CLOSED**. Futures Psycho still ha
 
 ## H-FP-006 — Inventory Shock Continuation (2026-12-24)
 
-- Owner approved the EIA commercial-inventory shock → subsequent Brent Spot H1–H5 research hypothesis.
-- Status: `OWNER_APPROVED / API_PREFLIGHT_PENDING`.
-- Implemented only the lightweight EIA access smoke test: `scripts/futures_psycho/experiments/05_check_hfp006_data_access.py`.
-- The smoke test checks five rows from each EIA API series (`PET.WCESTUS1.W`, `PET.RBRTE.D`) and downloads sample CSVs from the oldest and latest linked WPSR archive issues. It writes `docs/futures_psycho/HFP006_DATA_ACCESS_CHECK.md`.
-- Owner must run locally with a free EIA key in `EIA_API_KEY`; do not commit the key. Commands:
+- Owner approved a simplified implementation: one local weekly inventory CSV plus the existing Yahoo Brent series. The earlier EIA API/WPSR archive preflight is superseded and not required.
+- Status: `OWNER_APPROVED / IMPLEMENTED / AWAITING_OWNER_RUN`.
+- Inventory input: `data/futures_psycho/us-crude-oil-stocks.csv`; owner inspected 2,308 rows, columns `date` and `crude_stocks_excl_spr`, dates 1982-08-20 through 2026-12-18.
+- Brent input: `data/gm_dataset/global_macro.sqlite`, table `candles`, `BRENT_FUT_YAHOO` / Yahoo symbol `BZ=F`, daily bars. Read-only, completed valid OHLC rows only.
+- Runner: `scripts/futures_psycho/experiments/06_run_hfp006_inventory_shock.py`.
+- Frozen specification: `docs/futures_psycho/HFP006_INVENTORY_SHOCK_SPEC.md`.
+- Owner-run report destination: `docs/futures_psycho/HFP006_INVENTORY_SHOCK_REPORT.md`.
+- Machine output: `data/futures_psycho/hfp006_inventory_shock_results.json` (local/gitignored; do not commit).
+- Frozen feature: weekly stock change; five-year seasonal median within ±14 day-of-year; at least 15 seasonal observations; residual normalized by 1.4826 × MAD of prior 260 weekly residuals; LONG trigger Z ≤ -1.
+- Calendar rule: assumed Wednesday publication = inventory Friday +5 days; conservative entry = following Friday close (+7 days). Initial reaction control spans the last Yahoo close before assumed Wednesday through entry close.
+- Test: H1–H5, five-session cooldown, final 30% weekly observations OOS, 20 bps primary round-trip cost, 10/20/30/50 bps sensitivity, unconditional Yahoo LONG benchmark, incremental regression controlling initial reaction; 10,000 block-bootstrap reps, block length five, Holm family 15, minimum 30 OOS events.
+- Limitations: current revised inventory history is not PIT; publication calendar is approximate; Yahoo BZ=F is a continuous futures proxy with unverified rolls and UTC date labels; no actual FORTS BR PnL. Any survivor still needs actual contract validation and Portfolio Agent review.
+- Exact owner command after pulling main:
 
   ```powershell
-  $env:EIA_API_KEY = "YOUR_EIA_KEY"
-  python scripts/futures_psycho/experiments/05_check_hfp006_data_access.py
+  git pull origin main
+  python scripts/futures_psycho/experiments/06_run_hfp006_inventory_shock.py
   ```
 
-- No full-history download, full TEST + SIGNAL runner, quantitative test or current signal exists yet. Full implementation is blocked until the owner-run access report confirms API response shape and the actual oldest/latest archived issue CSV availability.
-- Target is EIA Brent Spot proxy, not FORTS BR futures PnL. Any surviving proxy result is transfer evidence only.
+- Do not commit the inventory CSV or machine JSON. After running, commit only the human-readable report:
+  ```powershell
+  git add docs/futures_psycho/HFP006_INVENTORY_SHOCK_REPORT.md
+  git commit -m "Add H-FP-006 owner-run results"
+  git push origin main
+  ```
+
+No quantitative run or signal has been performed by the assistant.
