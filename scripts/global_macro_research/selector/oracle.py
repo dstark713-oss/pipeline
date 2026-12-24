@@ -489,7 +489,7 @@ def _write_markdown_report(
         "",
         f"- **Status:** {manifest.get('status', 'UNKNOWN')}",
         f"- **Runtime:** {elapsed_seconds:.2f} sec ({elapsed_seconds / 60:.2f} min)",
-        f"- **Panel rows (U10 + U7):** {manifest.get('panel_rows', 'n/a'):,}",
+        f"- **Panel rows (U10 + U7):** {int(manifest.get('panel_rows', 0) or 0):,}",
         f"- **Date-score observations:** {len(dates):,}",
         f"- **Decision panel SHA-256:** {manifest.get('target_source_sha256', 'n/a')}",
         f"- **H3-B forecasts SHA-256:** {manifest.get('h3b_forecast_source_sha256', 'n/a')}",
@@ -734,13 +734,56 @@ def run_oracle(
     }
 
 
+def generate_report_from_existing(
+    output_dir: Path,
+    elapsed_seconds: float | None = None,
+    panel_rows: int | None = None,
+) -> Path:
+    manifest_path = output_dir / "oracle_run_manifest.json"
+    if not manifest_path.exists():
+        raise FileNotFoundError(f"Oracle manifest not found: {manifest_path}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if panel_rows is not None:
+        manifest["panel_rows"] = int(panel_rows)
+    if elapsed_seconds is None:
+        elapsed_seconds = float(manifest.get("elapsed_seconds", 0.0))
+
+    names = [
+        "oracle_date_metrics.csv",
+        "oracle_bootstrap_inference.csv",
+        "oracle_coverage.csv",
+        "oracle_rank_agreement.csv",
+        "oracle_non_overlapping.csv",
+        "oracle_target_class_diagnostics.csv",
+    ]
+    outputs = {}
+    for name in names:
+        path = output_dir / name
+        if not path.exists():
+            raise FileNotFoundError(f"Oracle output missing: {path}")
+        outputs[name] = pd.read_csv(path)
+    return _write_markdown_report(output_dir, outputs, manifest, elapsed_seconds)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the Selector Stage II hindsight Oracle.")
     parser.add_argument("--panel-db", type=Path, default=DEFAULT_PANEL_DB)
     parser.add_argument("--h3b-predictions", type=Path, default=DEFAULT_H3B_PREDICTIONS)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--bootstrap-repetitions", type=int, default=BOOTSTRAP_REPETITIONS)
+    parser.add_argument("--report-only", action="store_true",
+                        help="Build Markdown report from existing Oracle CSV outputs without rerunning the experiment.")
+    parser.add_argument("--elapsed-seconds", type=float, default=None,
+                        help="Original Oracle runtime to record in a report-only run.")
+    parser.add_argument("--panel-rows", type=int, default=None,
+                        help="Original combined U10+U7 panel row count for a report-only run.")
     args = parser.parse_args()
+    if args.report_only:
+        report_path = generate_report_from_existing(
+            args.output_dir, elapsed_seconds=args.elapsed_seconds, panel_rows=args.panel_rows
+        )
+        print(f"[Oracle] Markdown report written: {report_path}", flush=True)
+        return
     result = run_oracle(
         panel_db=args.panel_db,
         h3b_predictions=args.h3b_predictions,
