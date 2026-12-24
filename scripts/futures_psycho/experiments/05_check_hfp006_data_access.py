@@ -1,0 +1,191 @@
+from __future__ import annotations
+
+"""Small EIA access smoke test for H-FP-006. No research or historical backfill.
+
+Checks:
+1) EIA API v2 access to commercial crude stocks (PET.WCESTUS1.W), 5 rows.
+2) EIA API v2 access to daily Brent spot (PET.RBRTE.D), 5 rows.
+3) EIA WPSR archive index and one latest issue's psw00.csv download.
+4) The archived CSV contains the commercial-crude series key WCESTUS1.
+
+Requires a free EIA API key in EIA_API_KEY. Uses only Python's standard library.
+Does not save downloaded data or expose the API key in output.
+"""
+
+import csv
+import io
+import json
+import os
+import re
+import sys
+from html.parser import HTMLParser
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urljoin
+from urllib.request import Request, urlopen
+
+API_BASE = "https://api.eia.gov/v2/seriesid/"
+WPSR_ARCHIVE_INDEX = "https://www.eia.gov/petroleum/supply/weekly/archive/"
+USER_AGENT = "FuturesPsycho-HFP006-AccessCheck/1.0"
+TIMEOUT_SECONDS = 30
+MAX_ARCHIVE_CSV_BYTES = 2_000_000
+
+
+class AnchorParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.anchors: list[tuple[str, str]] = []
+        self._href: str | None = None
+        self._text: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "a":
+            self._href = dict(attrs).get("href")
+            self._text = []
+
+    def handle_data(self, data: str) -> None:
+        if self._href is not None:
+            self._text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "a" and self._href is not None:
+            self.anchors.append((self._href, " ".join(" ".join(self._text).split())))
+            self._href = None
+            self._text = []
+
+
+def request_bytes(url: str, *, max_bytes: int | None = None) -> bytes:
+    request = Request(url, headers={"User-Agent": USER_AGENT})
+    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        status = getattr(response, "status", 200)
+        if status != 200:
+            raise RuntimeError(f"HTTP status {status}")
+        if max_bytes is None:
+            return response.read()
+        return response.read(max_bytes)
+
+
+def fetch_eia_series(api_key: str, series_id: str) -> list[dict]:
+    query = urlencode({"api_key": api_key, "length": 5})
+    url = f"{API_BASE}{series_id}?{query}"
+    payload = json.loads(request_bytes(url).decode("utf-8"))
+    if payload.get("error"):
+        raise RuntimeError(str(payload["error"]))
+    response = payload.get("response") or {}
+    rows = response.get("data")
+    if not isinstance(rows, list) or not rows:
+        raise RuntimeError("API response has no non-empty response.data array.")
+    valid = [
+        row for row in rows
+        if isinstance(row, dict)
+        and row.get("period") is not None
+        and row.get("value") is not None
+    ]
+    if not valid:
+        raise RuntimeError("API returned rows, but no rows contain period and value.")
+    return valid
+
+
+def check_api(api_key: str) -> None:
+    checks = (
+        ("PET.WCESTUS1.W", "weekly commercial crude stocks"),
+        ("PET.RBRTE.D", "daily Brent spot"),
+    )
+    for series_id, label in checks:
+        rows = fetch_eia_series(api_key, series_id)
+        print(
+            f"[OK] EIA API {label}: {series_id}; "
+            f"rows={len(rows)}; latest={rows[0].get('period')} "
+            f"value={rows[0].get('value')}"
+        )
+
+
+def check_wpsr_archive() -> None:
+    index_html = request_bytes(WPSR_ARCHIVE_INDEX).decode("utf-8", errors="replace")
+    parser = AnchorParser()
+    parser.feed(index_html)
+
+    issue_pattern = re.compile(
+        r"(?:^|/)archive/(\\d{4})/(\\d{4}_\\d{2}_\\d{2})/"
+        r"wpsr_\\d{4}_\\d{2}_\\d{2}\\.php(?:$|[?#])"
+    )
+    issue_url = None
+    for href, _label in parser.anchors:
+        if issue_pattern.search(href):
+            issue_url = urljoin(WPSR_ARCHIVE_INDEX, href)
+            break
+    if issue_url is None:
+        raise RuntimeError("No dated WPSR issue link found in the official archive index.")
+
+    issue_html = request_bytes(issue_url).decode("utf-8", errors="replace")
+    issue_parser = AnchorParser()
+    issue_parser.feed(issue_html)
+    csv_url = None
+    for href, _label in issue_parser.anchors:
+        if re.search(r"/download/psw00\\.csv(?:$|[?#])", href, flags=re.IGNORECASE):
+            csv_url = urljoin(issue_url, href)
+            break
+    if csv_url is None:
+        raise RuntimeError("Archived WPSR issue has no downloadable psw00.csv link.")
+
+    raw_csv = request_bytes(csv_url, max_bytes=MAX_ARCHIVE_CSV_BYTES)
+    if not raw_csv:
+        raise RuntimeError("Archived WPSR CSV download is empty.")
+    text = raw_csv.decode("utf-8-sig", errors="replace")
+    reader = csv.DictReader(io.StringIO(text))
+    required = {"Release_Date", "Date", "Sourcekey", "Value"}
+    fields = set(reader.fieldnames or [])
+    if not required.issubset(fields):
+        raise RuntimeError(
+            "Archived WPSR CSV schema mismatch; "
+            f"expected {sorted(required)}, received {sorted(fields)}."
+        )
+
+    stock_rows = [
+        row for row in reader
+        if (row.get("Sourcekey") or "").strip().upper() == "WCESTUS1"
+        and (row.get("Value") or "").strip()
+    ]
+    if not stock_rows:
+        raise RuntimeError("Archived WPSR CSV has no populated WCESTUS1 rows.")
+
+    sample = stock_rows[-1]
+    print(
+        "[OK] WPSR archive: index and dated issue downloadable; "
+        f"csv_bytes_read={len(raw_csv)}; "
+        f"commercial_stock_rows={len(stock_rows)}; "
+        f"sample_release={sample.get('Release_Date')}; "
+        f"sample_week={sample.get('Date')}; "
+        f"sample_value={sample.get('Value')}"
+    )
+    print(f"[INFO] Latest archived issue page: {issue_url}")
+    print("[INFO] This is a connectivity/schema smoke test, not a 10-year backfill.")
+
+
+def main() -> int:
+    api_key = os.environ.get("EIA_API_KEY", "").strip()
+    if not api_key:
+        print(
+            "[ERROR] EIA_API_KEY is not set. Register for a free key at "
+            "https://www.eia.gov/opendata/register.php, then set it in the "
+            "current shell. The key is read only from the environment.",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        check_api(api_key)
+        check_wpsr_archive()
+    except HTTPError as exc:
+        print(f"[FAIL] HTTP {exc.code}: {exc.reason}", file=sys.stderr)
+        return 1
+    except (URLError, TimeoutError, OSError, ValueError, RuntimeError) as exc:
+        print(f"[FAIL] {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+
+    print("[PASS] H-FP-006 data-access smoke test passed.")
+    print("[NEXT] No full-history download was attempted. Awaiting review before implementation.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
