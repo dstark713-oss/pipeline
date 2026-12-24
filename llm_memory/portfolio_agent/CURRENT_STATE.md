@@ -46,9 +46,9 @@ These are descriptive calculations on eight non-contiguous observations, not a r
 ### MCFTR verification and tail state
 - 23.12 close 6,443.70 (+1.49%).
 - 24.12 close 6,422.15 (−0.33%).
-- 52-week high 7,772.47; 24.12 drawdown from this high = −17.37%.
+- Finam's MOEX-linked quote and Finmarket daily reports show a 52-week high of 7,772.47; 24.12 drawdown from this high = −17.37%. Investing.com's 52-week metadata instead shows 7,283.10, conflicting with those MOEX-linked sources and the wider daily series. Use 7,772.47 provisionally, but retain a source-conflict flag until the MOEX ISS archive is independently reconciled.
 - 15% threshold = 6,606.60. 03.12 close 6,649.67; 04.12 close 6,550.11. Tail episode crossed the threshold on 04.12 and remains active at 24.12.
-- This activates the MCFTR left-tail classification and the portfolio's <35% tail-MDD objective. It does not mean portfolio MDD is −17.37%.
+- On the MOEX-linked series this activates the MCFTR left-tail classification and the portfolio's <35% tail-MDD objective; classification is provisional because of the vendor high-water-mark discrepancy. It does not mean portfolio MDD is −17.37%.
 - MCFTR values are publicly available. Do not mark the index unavailable again. Use direct MCFTR when published; SBMX is only an explicitly labelled approximation fallback. SBMX tracks MCFTR but has its own costs/tracking difference and daily returns are not identical.
 
 ## 3. Current Quant snapshot — 24.12.2026
