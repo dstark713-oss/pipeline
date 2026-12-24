@@ -150,6 +150,13 @@ Forward targets overlap across adjacent decision dates. Observations must not be
 
 The Oracle itself is descriptive hindsight. Statistical significance of an Oracle spread does not establish that the spread is forecastable.
 
+### 5.0. Artifact location contract
+
+- Machine-readable outputs (CSV row panels, diagnostics, JSON manifest) belong under `data/gm_dataset/selector_oracle/`.
+- Human-readable Markdown reports belong under `docs/research/global_macro_trading/reports/selector/`.
+- The Oracle writer validates this boundary and rejects Markdown paths under `data/`.
+- The run manifest records the repository-relative Markdown report path.
+
 ### 5.1. Matched-sample comparison contract
 
 Every score is evaluated only on the date/instrument rows where that score and the canonical target are both valid. For each score/date, recompute the hindsight benchmark as the maximum realized return within that exact available cross-section. Report:
