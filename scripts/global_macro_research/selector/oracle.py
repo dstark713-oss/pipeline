@@ -297,20 +297,6 @@ def _moving_block_ci(values: np.ndarray, block_length: int, repetitions: int, se
     }
 
 
-def _non_overlapping_summary(frame: pd.DataFrame, horizon: int) -> pd.DataFrame:
-    rows = []
-    for (universe, score), group in frame.groupby(["universe", "score"], sort=True):
-        group = group.sort_values("decision_date").drop_duplicates("decision_date")
-        selected = group.iloc[::horizon]
-        values = selected["top_minus_mean_log_return"].dropna().to_numpy(float)
-        rows.append({
-            "universe": universe, "horizon": horizon, "score": score,
-            "n_origins": int(len(values)),
-            "mean_top_minus_mean_log_return": float(np.mean(values)) if len(values) else np.nan,
-        })
-    return pd.DataFrame(rows)
-
-
 def _rank_agreement(panel: pd.DataFrame, score_cols: list[str]) -> pd.DataFrame:
     rows = []
     grouped = panel.groupby(
