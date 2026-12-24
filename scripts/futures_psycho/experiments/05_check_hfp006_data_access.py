@@ -5,8 +5,8 @@ from __future__ import annotations
 Checks:
 1) EIA API v2 access to commercial crude stocks (PET.WCESTUS1.W), 5 rows.
 2) EIA API v2 access to daily Brent spot (PET.RBRTE.D), 5 rows.
-3) EIA WPSR archive index and one latest issue's psw00.csv download.
-4) The archived CSV contains the commercial-crude series key WCESTUS1.
+3) EIA WPSR archive index and the oldest/latest linked issue CSVs.
+4) Each sampled archive CSV contains the commercial-crude series key WCESTUS1.
 
 Requires a free EIA API key in EIA_API_KEY. Uses only Python's standard library.
 Does not save downloaded data or expose the API key in output.
@@ -117,71 +117,78 @@ def check_wpsr_archive() -> dict:
     parser.feed(index_html)
 
     issue_pattern = re.compile(
-        r"(?:^|/)(\d{4})/(\d{4}_\d{2}_\d{2})/"
-        r"wpsr_\d{4}_\d{2}_\d{2}\.php(?:$|[?#])"
+        r"(?:^|/)(\\d{4})/(\\d{4}_\\d{2}_\\d{2})/"
+        r"wpsr_\\d{4}_\\d{2}_\\d{2}\\.php(?:$|[?#])"
     )
-    issue_url = None
+    issues = []
     for href, _label in parser.anchors:
-        if issue_pattern.search(href):
-            issue_url = urljoin(WPSR_ARCHIVE_INDEX, href)
-            break
-    if issue_url is None:
-        raise RuntimeError("No dated WPSR issue link found in the official archive index.")
+        match = issue_pattern.search(href)
+        if match:
+            release_date = match.group(2).replace("_", "-")
+            issues.append((release_date, urljoin(WPSR_ARCHIVE_INDEX, href)))
+    if not issues:
+        raise RuntimeError("No dated WPSR issue links found in the official archive index.")
 
-    issue_html = request_bytes(issue_url).decode("utf-8", errors="replace")
-    issue_parser = AnchorParser()
-    issue_parser.feed(issue_html)
-    csv_url = None
-    for href, _label in issue_parser.anchors:
-        if re.search(r"(?:^|/)download/psw00\.csv(?:$|[?#])", href, flags=re.IGNORECASE):
-            csv_url = urljoin(issue_url, href)
-            break
-    if csv_url is None:
-        raise RuntimeError("Archived WPSR issue has no downloadable psw00.csv link.")
+    issues.sort(key=lambda item: item[0])
+    samples = []
+    for sample_kind, (release_date, issue_url) in (
+        ("oldest_linked", issues[0]),
+        ("latest_linked", issues[-1]),
+    ):
+        issue_html = request_bytes(issue_url).decode("utf-8", errors="replace")
+        issue_parser = AnchorParser()
+        issue_parser.feed(issue_html)
+        csv_url = None
+        for href, _label in issue_parser.anchors:
+            if re.search(r"(?:^|/)download/psw00\\.csv(?:$|[?#])", href, flags=re.IGNORECASE):
+                csv_url = urljoin(issue_url, href)
+                break
+        if csv_url is None:
+            raise RuntimeError(f"{sample_kind} WPSR issue has no downloadable psw00.csv link.")
 
-    raw_csv = request_bytes(csv_url, max_bytes=MAX_ARCHIVE_CSV_BYTES)
-    if not raw_csv:
-        raise RuntimeError("Archived WPSR CSV download is empty.")
-    text = raw_csv.decode("utf-8-sig", errors="replace")
-    reader = csv.DictReader(io.StringIO(text))
-    required = {"Release_Date", "Date", "Sourcekey", "Value"}
-    fields = set(reader.fieldnames or [])
-    if not required.issubset(fields):
-        raise RuntimeError(
-            "Archived WPSR CSV schema mismatch; "
-            f"expected {sorted(required)}, received {sorted(fields)}."
+        raw_csv = request_bytes(csv_url, max_bytes=MAX_ARCHIVE_CSV_BYTES)
+        if not raw_csv:
+            raise RuntimeError(f"{sample_kind} WPSR CSV download is empty.")
+        text = raw_csv.decode("utf-8-sig", errors="replace")
+        reader = csv.DictReader(io.StringIO(text))
+        required = {"Release_Date", "Date", "Sourcekey", "Value"}
+        fields = set(reader.fieldnames or [])
+        if not required.issubset(fields):
+            raise RuntimeError(
+                f"{sample_kind} WPSR CSV schema mismatch; "
+                f"expected {sorted(required)}, received {sorted(fields)}."
+            )
+        stock_rows = [
+            row for row in reader
+            if (row.get("Sourcekey") or "").strip().upper() == "WCESTUS1"
+            and (row.get("Value") or "").strip()
+        ]
+        if not stock_rows:
+            raise RuntimeError(f"{sample_kind} WPSR CSV has no populated WCESTUS1 rows.")
+        sample = stock_rows[-1]
+        samples.append({
+            "kind": sample_kind,
+            "issue_release_date": release_date,
+            "issue_url": issue_url,
+            "csv_url": csv_url,
+            "csv_bytes_read": len(raw_csv),
+            "commercial_stock_rows": len(stock_rows),
+            "sample_release_date": sample.get("Release_Date"),
+            "sample_data_week": sample.get("Date"),
+            "sample_value": sample.get("Value"),
+        })
+        print(
+            f"[OK] WPSR {sample_kind}: issue={release_date}; "
+            f"csv_bytes_read={len(raw_csv)}; WCESTUS1_rows={len(stock_rows)}; "
+            f"sample_week={sample.get('Date')}; sample_value={sample.get('Value')}"
         )
 
-    stock_rows = [
-        row for row in reader
-        if (row.get("Sourcekey") or "").strip().upper() == "WCESTUS1"
-        and (row.get("Value") or "").strip()
-    ]
-    if not stock_rows:
-        raise RuntimeError("Archived WPSR CSV has no populated WCESTUS1 rows.")
-
-    sample = stock_rows[-1]
-    result = {
-        "issue_url": issue_url,
-        "csv_url": csv_url,
-        "csv_bytes_read": len(raw_csv),
-        "commercial_stock_rows": len(stock_rows),
-        "sample_release_date": sample.get("Release_Date"),
-        "sample_data_week": sample.get("Date"),
-        "sample_value": sample.get("Value"),
+    return {
+        "linked_issue_count": len(issues),
+        "oldest_linked_release_date": issues[0][0],
+        "latest_linked_release_date": issues[-1][0],
+        "samples": samples,
     }
-    print(
-        "[OK] WPSR archive: index and dated issue downloadable; "
-        f"csv_bytes_read={len(raw_csv)}; "
-        f"commercial_stock_rows={len(stock_rows)}; "
-        f"sample_release={sample.get('Release_Date')}; "
-        f"sample_week={sample.get('Date')}; "
-        f"sample_value={sample.get('Value')}"
-    )
-    print(f"[INFO] Latest archived issue page: {issue_url}")
-    print("[INFO] This is a connectivity/schema smoke test, not a 10-year backfill.")
-    return result
-
 
 def write_report(api_results: list[dict], archive_result: dict) -> Path:
     report_path = Path(__file__).resolve().parents[3] / "docs" / "futures_psycho" / "HFP006_DATA_ACCESS_CHECK.md"
@@ -207,24 +214,29 @@ def write_report(api_results: list[dict], archive_result: dict) -> Path:
         )
     lines.extend([
         "",
-        "## WPSR archive sample",
+        "## WPSR archive coverage discovered",
         "",
-        f"- Archived issue page: {archive_result['issue_url']}",
-        f"- CSV URL: {archive_result['csv_url']}",
-        f"- Bytes read (capped): {archive_result['csv_bytes_read']}",
-        f"- Populated WCESTUS1 rows found: {archive_result['commercial_stock_rows']}",
-        f"- Sample release date: {archive_result['sample_release_date']}",
-        f"- Sample data week: {archive_result['sample_data_week']}",
-        f"- Sample value (thousand barrels): {archive_result['sample_value']}",
+        f"- Linked issue pages found: {archive_result['linked_issue_count']}",
+        f"- Oldest linked release: {archive_result['oldest_linked_release_date']}",
+        f"- Latest linked release: {archive_result['latest_linked_release_date']}",
+        "",
+        "| Sample | Release date | CSV bytes read | WCESTUS1 rows | Sample data week | Sample value |",
+        "|---|---|---:|---:|---|---:|",
+    ])
+    for item in archive_result["samples"]:
+        lines.append(
+            f"| {item['kind']} | {item['issue_release_date']} | {item['csv_bytes_read']} | "
+            f"{item['commercial_stock_rows']} | {item['sample_data_week']} | {item['sample_value']} |"
+        )
+    lines.extend([
         "",
         "## Boundary",
         "",
-        "This check proves only that the free EIA API and one dated WPSR archive CSV can be reached and parsed. It does not download the full history, validate every archive year, reconstruct all historical vintages, or run the H-FP-006 research test. Full implementation remains gated on owner review of this report.",
+        "This check proves only that the free EIA API and the oldest/latest linked WPSR archive CSVs can be reached and parsed. It does not download the full history, validate every archive year, reconstruct all historical vintages, or run the H-FP-006 research test. Full implementation remains gated on owner review of this report.",
         "",
     ])
-    report_path.write_text("\n".join(lines), encoding="utf-8")
+    report_path.write_text("\\n".join(lines), encoding="utf-8")
     return report_path
-
 
 def main() -> int:
     api_key = os.environ.get("EIA_API_KEY", "").strip()
