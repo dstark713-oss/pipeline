@@ -288,3 +288,20 @@ Status: **IMPLEMENTED / AWAITING_OWNER_RUN**. No test result, surviving hypothes
 - Do not retune or rerun this frozen family to rescue the result. Session closed. Next research cycle must return to narrative-first, causal mechanism generation plus cumulative learning and scientific literature; no hypothesis or script is approved by this result.
 
 Current H-FP-005 status: **KILLED / REVIEWED / CLOSED**. Futures Psycho still has no supported trading hypothesis and no trade signal.
+
+
+## H-FP-006 — Inventory Shock Continuation (2026-12-24)
+
+- Owner approved the EIA commercial-inventory shock → subsequent Brent Spot H1–H5 research hypothesis.
+- Status: `OWNER_APPROVED / API_PREFLIGHT_PENDING`.
+- Implemented only the lightweight EIA access smoke test: `scripts/futures_psycho/experiments/05_check_hfp006_data_access.py`.
+- The smoke test checks five rows from each EIA API series (`PET.WCESTUS1.W`, `PET.RBRTE.D`) and downloads sample CSVs from the oldest and latest linked WPSR archive issues. It writes `docs/futures_psycho/HFP006_DATA_ACCESS_CHECK.md`.
+- Owner must run locally with a free EIA key in `EIA_API_KEY`; do not commit the key. Commands:
+
+  ```powershell
+  $env:EIA_API_KEY = "YOUR_EIA_KEY"
+  python scripts/futures_psycho/experiments/05_check_hfp006_data_access.py
+  ```
+
+- No full-history download, full TEST + SIGNAL runner, quantitative test or current signal exists yet. Full implementation is blocked until the owner-run access report confirms API response shape and the actual oldest/latest archived issue CSV availability.
+- Target is EIA Brent Spot proxy, not FORTS BR futures PnL. Any surviving proxy result is transfer evidence only.
