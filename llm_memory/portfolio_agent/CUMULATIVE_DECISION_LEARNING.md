@@ -33,3 +33,13 @@ The canonical exact daily return table is in CURRENT_STATE.md. Eight owner-repor
 
 ## 5. Historical allocation context
 Earlier drafts used 5/5/2.5/87.5 and 12.5–15% equity sleeves. These are historical only. They are not current targets or priors. Current accepted allocation is recorded at the top of CURRENT_STATE.md.
+
+
+## 6. Independent Qwen audit review — 2026-12-25
+- Scope for this focused review: incumbents SBER/TATN/YDEX plus LKOH, the alternative highlighted in the Qwen comparison. FLOT/Sovcomflot was a Quant RS-only candidate, not a PM-originated investment thesis; do not describe it as the PM's own idea.
+- MCFTR 24.12 close is publicly available (6,422.15, −0.33%); 52-week high 7,772.47. Drawdown −17.37%, with the −15% threshold crossed on 04.12. The market left-tail episode is active. Never claim MCFTR unavailable without checking public index data. SBMX tracks MCFTR but is only an approximation fallback, not an exact substitute.
+- Matched eight-session portfolio compound +0.3303%, MCFTR +0.1404%; relative +0.1896 pp. Sharpe 8.42 vs MCFTR 0.30 and SBMM 103.52 on the same tiny sample. This does not establish skill; reserve volatility dominates the Sharpe comparison.
+- Qwen correctly identified SBER ER/DDM inconsistency. Corrected both models to the same ROE, retention, sustainable growth and cost-of-equity assumptions. Revised scenario range 167/298/556 versus price ≈275; do not reuse the unreconciled ER base 445 to justify SBER 8%.
+- YDEX retention is not a default HOLD. 9M CFO contains a large net working-capital inflow from Financial Services customer deposits/loans/securities; CFO less capex is not clean distributable FCFF. After removing that funding inflow, annualized cash proxy is ≈53.6bn before treating SBC as a shareholder cost, ≈25.5bn after. Primary SOTP remains incomplete; price is near the optimistic staged-FCFF case. YDEX is a REDUCE candidate, but selector exit alone is not the reason.
+- LKOH is Quant RS#3/Ridge#2 and the relevant Qwen-highlighted alternative. H1 2026 FCF was strong, but working-capital timing and NCI/lease/share-count bridges matter. Normalized FCFF DCF range ≈3,026/5,522/9,494 vs price ≈5,244; Base upside only ≈5%. No automatic ADD; oil-factor overlap with TATN needs stress evidence.
+- A low multiple, rank or model discount does not authorize a trade. A no-change decision must still explain the incumbent retention counterfactual and the best alternative. Conversely, an external LLM's allocation recommendation is not binding; independently reconcile its arithmetic and assumptions.
