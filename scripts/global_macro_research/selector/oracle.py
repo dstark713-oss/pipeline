@@ -312,6 +312,74 @@ def _rank_agreement(panel: pd.DataFrame, score_cols: list[str]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _calendar_overlap_days(group: pd.DataFrame, horizon: int) -> int:
+    durations = pd.to_numeric(
+        group["target_interval_calendar_days"], errors="coerce"
+    ).dropna()
+    if durations.empty:
+        return int(horizon)
+    # Use a conservative upper-tail calendar duration so the block covers
+    # most realized target-window overlap, not merely H calendar dates.
+    return max(int(horizon), int(math.ceil(durations.quantile(0.90))))
+
+
+def _non_overlapping_summary(
+    frame: pd.DataFrame, panel: pd.DataFrame
+) -> pd.DataFrame:
+    rows = []
+    for (universe, horizon, score), group in frame.groupby(
+        ["universe", "horizon", "score"], sort=True
+    ):
+        group = group.sort_values("decision_date").drop_duplicates("decision_date")
+        source = panel.loc[
+            panel["universe"].eq(universe)
+            & panel["horizon_observations"].eq(horizon)
+        ]
+        stride_days = _calendar_overlap_days(source, int(horizon))
+        selected_dates = []
+        last_date = None
+        for date in group["decision_date"]:
+            if last_date is None or (date - last_date).days >= stride_days:
+                selected_dates.append(date)
+                last_date = date
+        selected = group.loc[group["decision_date"].isin(selected_dates)]
+        values = selected["top_minus_mean_log_return"].dropna().to_numpy(float)
+        rows.append({
+            "universe": universe, "horizon": int(horizon), "score": score,
+            "calendar_stride_days": stride_days,
+            "n_origins": int(len(values)),
+            "mean_top_minus_mean_log_return": float(np.mean(values)) if len(values) else np.nan,
+        })
+    return pd.DataFrame(rows)
+
+
+def _target_class_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for (universe, horizon, date), group in panel.groupby(
+        ["universe", "horizon_observations", "decision_date"], sort=True
+    ):
+        valid = group.loc[group["valid_target"]].copy()
+        if valid.empty:
+            continue
+        top = valid.loc[valid["t2_tercile"].eq(2), "r_log"]
+        bottom = valid.loc[valid["t2_tercile"].eq(0), "r_log"]
+        rows.append({
+            "universe": universe, "horizon": int(horizon), "decision_date": date,
+            "n_valid": int(len(valid)),
+            "t1_positive_fraction": float(valid["t1_direction"].mean()),
+            "t1_negative_or_zero_fraction": float(valid["t1_direction"].eq(0).mean()),
+            "t1_exact_zero_count": int(valid["exact_zero_return"].sum()),
+            "t2_top_tercile_n": int(len(top)),
+            "t2_bottom_tercile_n": int(len(bottom)),
+            "t2_top_tercile_mean_return": float(top.mean()) if len(top) else np.nan,
+            "t2_bottom_tercile_mean_return": float(bottom.mean()) if len(bottom) else np.nan,
+            "t2_top_minus_bottom_return": float(top.mean() - bottom.mean())
+                if len(top) and len(bottom) else np.nan,
+            "best_realized_return": float(valid["r_log"].max()),
+            "all_instruments_negative": bool(valid["r_log"].lt(0).all()),
+        })
+    return pd.DataFrame(rows)
+
 def run_oracle(
     panel_db: Path = DEFAULT_PANEL_DB,
     h3b_predictions: Path = DEFAULT_H3B_PREDICTIONS,
@@ -337,20 +405,21 @@ def run_oracle(
     rank_cols = ["t3_log_return", "t4a_return_per_vol", "t4b_return_per_gaussian_es",
                  *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID]]
     agreement = _rank_agreement(panel, rank_cols)
-    non_overlap = pd.concat([
-        _non_overlapping_summary(
-            dates.loc[dates["horizon"].eq(horizon)], horizon
-        )
-        for horizon in HORIZONS
-    ], ignore_index=True)
+    non_overlap = _non_overlapping_summary(dates, panel)
+    class_diagnostics = _target_class_diagnostics(panel)
 
     inference_rows = []
     for (universe, horizon, score), group in dates.groupby(
         ["universe", "horizon", "score"], sort=True
     ):
+        source = panel.loc[
+            panel["universe"].eq(universe)
+            & panel["horizon_observations"].eq(horizon)
+        ]
+        block_length = _calendar_overlap_days(source, int(horizon))
         ci = _moving_block_ci(
             group.sort_values("decision_date")["top_minus_mean_log_return"].to_numpy(float),
-            block_length=horizon, repetitions=bootstrap_repetitions,
+            block_length=block_length, repetitions=bootstrap_repetitions,
             seed=SEED + horizon + len(inference_rows),
         )
         inference_rows.append({"universe": universe, "horizon": horizon, "score": score, **ci})
@@ -387,6 +456,7 @@ def run_oracle(
     outputs = {
         "oracle_target_panel.csv": panel,
         "oracle_date_metrics.csv": dates,
+        "oracle_target_class_diagnostics.csv": class_diagnostics,
         "oracle_rank_agreement.csv": agreement,
         "oracle_non_overlapping.csv": non_overlap,
         "oracle_bootstrap_inference.csv": pd.DataFrame(inference_rows),
@@ -421,7 +491,12 @@ def run_oracle(
             "method": "circular moving-block bootstrap over ordered decision dates",
             "repetitions": bootstrap_repetitions,
             "seed": SEED,
-            "block_length_dates_by_horizon": {str(h): h for h in HORIZONS},
+            "block_length_dates_by_horizon_and_universe": {
+                f"{u}_H{h}": _calendar_overlap_days(
+                    panel.loc[panel["universe"].eq(u) & panel["horizon_observations"].eq(h)], h
+                )
+                for u in ("U10", "U7") for h in HORIZONS
+            },
         },
         "limitations": [
             "Oracle scores use realized future outcomes and are not forecasts.",
