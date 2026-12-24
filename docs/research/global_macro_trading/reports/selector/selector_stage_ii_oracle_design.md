@@ -159,7 +159,7 @@ Coverage has three separate stages and denominators:
 - H3-B forecast availability = matched expanding OOS forecasts available, regardless of target validity;
 - T4 eligibility = valid price-return targets AND matched H3-B forecast / valid price-return targets.
 
-The instrument-level table also reports valid targets without H3-B, H3-B forecasts outside valid targets, vendor-assumption rows, and realized calendar duration. U10/U7 overlap is intentional; their totals must not be added together as if they were disjoint samples.
+The instrument-level table also reports valid targets without H3-B, H3-B forecasts outside valid targets, vendor-assumption rows, and realized calendar duration. A calendar-year table exposes warm-up or time-clustered availability; a target-status table identifies the source-side exclusions. U10/U7 overlap is intentional; their totals must not be added together as if they were disjoint samples.
 
 The fast descriptive refresh reads the saved row-level panel and regenerates only coverage and T3 distribution, preserving already rebuilt matched score diagnostics and bootstrap inference. It does not reload SQLite or rerun H3-B. Run:
 
