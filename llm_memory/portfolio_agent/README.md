@@ -1,14 +1,21 @@
-# Portfolio Agent
+# Portfolio Agent memory
 
-Единая рабочая директория. Вся портфельная память и документация ведётся только здесь.
+Canonical working directory for portfolio mandate, decisions and reusable evidence.
 
-- ROLE_AND_RULES.md — роль, мандат, полномочия и ограничения.
-- PORTFOLIO_AGENT_GOVERNANCE.md — канонический согласованный governance: иерархия источников, daily/full-cycle triggers, attribution, risk hierarchy, verbal state/outlook assessment contract, forecast/evidence controls, audit cadence и запрет якорения на прошлые allocation.
-- PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md — количественные выводы Research Agent по российским акциям и Global Macro: поддержанные, ограниченные, отвергнутые и описательные результаты с практическими границами.
-- HISTORICAL_NARRATIVE_CALIBRATION.md — качественный исторический prior для словесной оценки состояния рынка и тикеров; не статистическая калибровка.
-- CURRENT_STATE.md — компилируемый рабочий контекст, обновляется каждую сессию.
-- DAILY_PM_OPERATING_PROTOCOL.md — обязательный процесс ежедневного анализа.
-- CUMULATIVE_DECISION_LEARNING.md — накопительные наблюдения, исторические сравнения (архив) и результаты; новые циклы автономного PM без обязательного консенсуса.
-- Current live pseudo-RL targets: Sharpe >1, working MDD <25%, left-tail MDD <35%, absolute CAGR ≥30%. MCFTR/SBMX/SBMM are reference-only; see PORTFOLIO_AGENT_GOVERNANCE.md and DAILY_PM_OPERATING_PROTOCOL.md.
+## Source of truth
+- PORTFOLIO_AGENT_GOVERNANCE.md — owner-approved mandate, authority, risk, Reward, evidence hierarchy, audit cadence and portfolio-wide decision boundary.
+- DAILY_PM_OPERATING_PROTOCOL.md — active daily/full-cycle workflow and report contract.
+- CURRENT_STATE.md — only live state: latest decision, allocation, returns, Quant snapshot, valuation and open work. Replace stale state; do not append another full copy of the past.
+- CUMULATIVE_DECISION_LEARNING.md — compact historical decisions, process corrections and durable lessons. No duplicate daily PM reports.
+- VALUATION_FRAMEWORK.md — mandatory independent valuation methods and execution standard.
+- PORTFOLIO_AGENT_QUANT_KNOWLEDGE.md — reusable Quant/Research findings and limits.
+- SCIENTIFIC_EVIDENCE_REVIEW.md — scientific evidence cards and transferability limits.
+- HISTORICAL_NARRATIVE_CALIBRATION.md — compact historical macro/sector prior, not a statistical forecast.
+- CLIENT_INVESTMENT_POLICY_REFERENCE.md — private-source location and confidentiality boundary only.
 
-Не создавать отдельные файлы на каждый день или этап. Новая информация интегрируется в эти документы. Старые прогнозы сохраняются в накопительной истории без переписывания задним числом; рабочие выводы компилируются и заменяются актуальной версией. Другие каталоги репозитория могут содержать исходные данные и исследовательские артефакты, но портфельная документация живёт только здесь.
+## Rules
+- Do not create a new file for each day, ticker or stage. Integrate current facts into CURRENT_STATE and durable lessons into CUMULATIVE_DECISION_LEARNING.
+- Preserve exact owner-reported returns; never interpolate missing observations. Historical daily logs are not a substitute for a complete NAV/flow/fee ledger.
+- Do not change SCIENCE-v1.0 or Quant/Research code absent the owner's stated methodology-change trigger.
+- No new BUY/ADD without Quant eligibility, fundamental evidence, independent valuation, portfolio-fit and risk checks. Valuation informs; it does not authorize execution.
+- No derivatives exposure without a complete proposal and Portfolio PM approval.
