@@ -1,131 +1,109 @@
 # Current Research State
 
-**Last consolidated:** 2026-12-25  
-**Program:** Global Macro Research / Selector  
+**Checkpoint:** 2026-12-25  
 **Repository:** `dstark713-oss/pipeline`, `main`  
-**Normative active plan:** [Selector Concept E](../../docs/research/global_macro_trading/reports/selector/selector_concept_e_integrated.md)  
-**Chronological source of truth:** [JOURNAL.md](../../docs/research/global_macro_trading/JOURNAL.md)
+**Program:** Global Macro Research / Selector  
+**Normative plan:** [Selector Concept E](../../docs/research/global_macro_trading/reports/selector/selector_concept_e_integrated.md)  
+**History:** [JOURNAL.md](../../docs/research/global_macro_trading/JOURNAL.md)
 
-This is the compact operating checkpoint, not an experiment archive. Frozen designs, reports and the journal retain full evidence and history.
+## 1. Exact position
 
-## 1. Current position
+- Stage 0 data foundation and broad Stage 4 EDA: complete. Do not restart generic data audit, panel construction or EDA.
+- Stage 1 source research: complete. Selector Stage I source audit accepted on 2026-12-25.
+- Stage 2 hypothesis sequence H6 → C9: complete. C9.4 confirmatory OOS 8/8 KILLED.
+- Selector Concept E: approved synthesis of A (typed experts), B (scientific synthesis), C (Qwen), D (owner). No concept gets priority by authorship.
+- Selector Stage II Oracle: implementation, full historical run, matched-sample rebuild and descriptive T3/coverage refresh completed. Current report is in docs. Stage II interpretation / target choice remains open.
+- Stage III Deterministic Selector has not started. Do not design or implement it until Stage II target interpretation is resolved and the next gate is agreed.
 
-Stage 3 hypothesis sequence H6 → C9 is complete. Selector Concept E was synthesized from four independent proposals (ChatGPT, scientific-literature synthesis, Qwen and owner) and approved on 2026-12-24. Stage I source audit was accepted on 2026-12-25. Stage II Oracle implementation and the first full historical run are complete.
+## 2. Current task and explicit exclusions
 
-Artifact-location invariant: machine-readable CSV/JSON outputs stay under `data/gm_dataset/selector_oracle/`; human-readable Markdown reports stay under `docs/research/global_macro_trading/reports/selector/`. The Oracle now enforces this separation and records the report path in its JSON manifest.
+**Current task:** understand which target formulation is best for return expectancy, risk profile and statistical significance, and what evidence is still required.
 
-**Current gate: Stage II T3/coverage report refresh and review.** Matched-sample score diagnostics and inference have already been rebuilt. The new fast path computes T3's descriptive log/simple-return distribution and decomposes coverage into valid target availability, H3-B forecast availability, and final T4 eligibility, by instrument and horizon. It preserves the existing matched metrics and bootstrap output.
+Do not:
+- run another data audit;
+- add an instrument × year cross-tab. This would turn the current work back into a coverage/data-audit task and does not answer target selection;
+- fix elapsed-time metadata. Owner explicitly said the timer is irrelevant;
+- repeat SQLite loading, H3-B calculation, full Oracle, bootstrap or date metrics without a concrete defect and explicit need;
+- repeatedly ask the user to restate decisions or reopen test status.
 
-Immediate objective:
-- run `python -m scripts.global_macro_research.selector.oracle --refresh-descriptive` from the saved `oracle_target_panel.csv` (no SQLite reload, H3-B rerun, date-metric rebuild, or bootstrap rerun);
-- inspect the refreshed report, instrument-level coverage and T3 distribution;
-- retain gross-return and hindsight-only interpretation boundaries;
-- only then decide whether Stage II supports progression to Stage III.
+The current report has marginal coverage by instrument and by year, not a joint instrument × year table. This is a known boundary, not an open task.
 
-Do not assume that a previous research survivor is automatically admitted to Selector. Stage I audit is complete; Stage II is not considered reviewed/closed until the corrected matched-sample report is inspected.
+## 3. Stage II source files and execution
 
-## 2. Concept E — fixed architecture and sequence
+- Design: `docs/research/global_macro_trading/reports/selector/selector_stage_ii_oracle_design.md`
+- Report: `docs/research/global_macro_trading/reports/selector/selector_stage_ii_oracle_report.md`
+- Implementation: `scripts/global_macro_research/selector/oracle.py`
+- Tests: `scripts/global_macro_research/tests/test_selector_oracle.py`
+- Local machine outputs: `data/gm_dataset/selector_oracle/`
 
-### Core principles
-- Preserve semantic source types: **Alpha, State, Risk, Dependence**. Do not combine them as equal votes or a generic score.
-- Explicitly distinguish source permissions: **nominate / constrain / inform**.
-- Track dependence and derivation. In particular, C4 is derived from H3-B and is not an independent vote by default.
-- H1 RS20 is relative ranking, not an absolute-return or directional forecast.
-- H3-A, H3-B, C4 and P5 do not become directional Alpha by implication.
-- EDA local survivors are candidates, not admitted signals.
-- No model family wins in advance. DMA, regime switching and MoE are challengers, not required complexity.
-- Deterministic Selector internals are intentionally unspecified until that branch is reached.
+Owner-reported full run: COMPLETED, 458,456 panel rows, approximately 1,486.57 seconds. Matched metrics and descriptive refresh were later regenerated from the saved row-level panel. Latest report commit: `87abf063c47f728c8a939d85d49777671aee21f3`.
 
-### Ordered implementation plan
-1. **Audit and type sources.**
-2. Oracle and compare targets T1–T4. (Implementation and initial run complete; matched-sample diagnostic rebuild and review pending.)
-3. Design and test Deterministic Selector.
-4. Learned models and forecast combinations with WF.
-5. Conditional utility, interactions and source selection.
-6. EDA feature pool.
-7. Decision Engine.
-8. Separate Sizing and stress tests.
-9. Multiple-testing control, CSCV/PBO and final comparison.
-10. Select an architecture or reject all candidates.
+`--refresh-descriptive` reads the saved panel and refreshes T3/coverage without reloading SQLite, rerunning H3-B, rebuilding matched date metrics or rerunning bootstrap. `--rebuild-matched` separately rebuilds matched date metrics/bootstrap from the saved panel.
 
-Do not reorder or silently skip gates.
+## 4. What the current results say
 
-### Targets and evaluation
-- T1: binary direction.
-- T2: return quantiles.
-- T3: return regression.
-- T4: risk-adjusted outcome of an individual instrument, not portfolio Sharpe.
-- Stage II reports T3's realized log-return distribution descriptively and evaluates T4 using gross log return divided by ex-ante H3-B EWMA volatility (T4a), a Gaussian-ES rescaling of the same sigma (T4b, mathematically redundant for ranking), and gross log return minus a pre-specified volatility penalty (T4c). Coverage separately counts valid targets, matched H3-B forecasts, and T4-eligible rows.
-- T4c lambda variants are compared only on their common H3-B-available cross-section; each score's hindsight upper bound is recomputed on that exact same set.
-- These are gross research labels, not net-return targets or executable PnL. Execution costs remain outside Stage II.
-- T4 formulas remain research candidates, not frozen Selector targets. Risk estimators, scaling and lambda require further comparison.
+### T1–T3
 
-The Oracle uses realized future outcomes to compare target formulations. It is not a predictor and cannot provide an independent performance claim. Separate target usefulness under hindsight from predictability using information available at decision time.
+- T1 positive fraction by date: U10 H5 54.7%, H20 58.2%; exact-zero counts are separate. This is prevalence, not directional predictability.
+- T2 realized top-minus-bottom tercile spread: U10 H5 0.0602, H20 0.1218 (decimal return units). This is hindsight cross-sectional dispersion, not a forecastable spread.
+- T3 pooled realized mean log return: U10 H5 0.00170, H20 0.00708; observation-level positive share 54.24% / 57.35%. Descriptive target distribution, not regression forecast quality.
+- T3 is `log(1 + simple_return)`; 0.01 is approximately 1%. No accepted target rows with simple return <= -1 appeared in the refreshed table.
 
-The full historical dataset has already been researched. Do not describe any period as untouched holdout. Learned candidates use chronological WF over available history with information strictly available at each origin, appropriate purge/embargo and matched comparisons. Apply multiple-testing correction to the actual tried family, including targets, features, models, parameters, combinations, thresholds and sizing. CSCV/PBO diagnose selection overfitting across candidate configurations; they do not replace WF or train temporal forecasting models.
+### T4
 
-### Architecture candidates
-- Deterministic typed evidence + permissions + risk/dependence constraints + conflict handling/abstention.
-- Linear: Logistic Regression, Ridge/L2, Elastic Net.
-- Nonlinear: controlled CatBoost.
-- Forecast combination: equal-weight baseline, shrinkage, specialist experts, conditional predictive ability, encompassing, leave-one-out and calibrated probability pooling.
-- Dynamic combinations (DMA, switching, MoE) only if simpler candidates show a reason to need them.
-- Hybrid typed constraints + learned Alpha remains eligible.
-- Sizing is a separate layer and must pass stress tests; it is not part of Selector source admission.
+- T4a = realized log return / ex-ante H3-B EWMA horizon volatility.
+- T4c(lambda) = realized log return minus lambda × ex-ante EWMA volatility penalty; grid [0.25, 0.5, 1, 2].
+- T4b Gaussian ES uses the same EWMA sigma as T4a and is a constant multiple; it is not an independent ranking candidate.
+- On the matched H3-B-available cross-section, T4c lambda=0.25 has the smallest reported selection regret among tested T4 variants: U10 0.00049 (H5) / 0.00095 (H20); U7 0.00055 / 0.00110. This is hindsight evidence on a smaller sample (2,188 H5 / 2,173 H20 valid dates), not proven predictive or statistically significant superiority.
+- T4a/T4c coverage is limited by H3-B expanding OOS availability. Only per-score matched hindsight comparisons are valid; comparing T4 against full-universe Oracle aggregates is invalid.
 
-## 3. Existing evidence map — not Selector admission
+### Coverage
 
-The following is a navigation summary. Exact estimands, gates and limitations remain in the linked reports and designs.
+Aggregate H3-B/T4 coverage is diluted by years before H3-B OOS forecasts exist. In 2021–2026, T4 eligibility is roughly 66–79% of valid targets depending on universe/horizon/year; 2020 is about 6.6% due to partial warm-up coverage. Overall target coverage is also penalized by pre-inception `NO_PRIOR_ANCHOR` rows and is not a clean measure of data quality during each instrument's active history.
 
-### Retained research findings / candidates
-- **H1 pooled inter-class RS20 H20:** retained simple relative-strength ranking candidate. It is not absolute direction or proven executable edge. Pooled LogReg and Ridge challengers did not demonstrate incremental ranking value and were closed/KILLED under their frozen comparison.
-- **H1 intra-class rates_fx RS20 H20:** retained relative-ranking finding for RGBI versus CNY/RUB; separate from pooled inter-class evidence.
-- **H3-A:** volatility-state classification retained from its registered test. It is a State candidate, not directional Alpha by default.
-- **H3-B:** EWMA(0.94) volatility estimator retained as a Risk candidate. Direct EWMA-vs-HAR forecast-loss comparison was inconclusive at H5 and H20; do not claim a statistically established winner.
-- **P5:** NASDAQ100–S&P500 rolling-correlation persistence survived its registered historical-dependence test. It is Dependence evidence, not Alpha or directional prediction.
-- **C4:** formal C4.4 challenger tally was 0 SURVIVED / 0 KILLED / 60 INSUFFICIENT under its frozen gates. Separately, owner accepted EWMA-Gaussian as the retained architectural reference/candidate for marginal VaR; other named challengers were dispositioned separately in the C4 report. C4 is derived from H3-B. No C4 model is already admitted to Selector.
-- **H6 EDA-States:** four owner-retained LOCAL_SURVIVORS only: NASDAQ100 H20 K2; NASDAQ100 H5 K3; GOLD H20 K2; S&P500 H20 K2. K2/K3 branches themselves were KILLED. The four cells remain research candidates, not causal findings, validated trading signals or Selector inputs.
+## 5. Target decision: unresolved
 
-### Closed / deferred evidence
-- **H6:** M1 PCA+GMM, EDA-States branches, HMM-A/B and M3 failed their registered branch-level survival gates. Do not generalize those failures beyond the tested specifications.
-- **C9 Factor/Residual:** C9.1–C9.4 completed; confirmatory OOS produced 8/8 KILLED. No feature search, rescue or Selector admission. Its matched own-series Logistic Regression comparator was not separately tested against a constant/prevalence-only classifier, so independent skill is unestablished.
-- **Stage 2 Batches 1–4:** tested relationships KILLED.
-- **H2 RS forecasting ML:** tested Ridge/Logistic specifications KILLED.
-- **C5:** deferred without scientific KILLED verdict.
-- **C7:** deprioritized, not scientifically KILLED.
-- Do not resurrect closed specifications through post-hoc changes. A genuinely new mechanism requires a new design and research review.
+The hindsight Oracle does **not** answer which target is best by:
+- expected return / expectancy;
+- downside or tail-risk profile;
+- forecast loss and calibration;
+- OOS statistical superiority.
 
-## 4. Data and operating invariants
+No T1–T4 candidate currently wins those criteria. Current interpretation:
+- T2 is most directly aligned with cross-sectional selection.
+- T3 preserves return magnitude and supports conditional-mean estimation.
+- T1 is a coarse directional target.
+- T4 changes the objective by incorporating ex-ante risk.
+- T4c lambda=0.25 is the most efficient tested T4 hindsight selector on its matched sample, but predictive/economic superiority is unproven.
 
-- Existing processed database, canonical decision panel and broad Stage 4 descriptive EDA are complete. Do not restart generic ingestion, panel construction, data-quality audit or broad EDA without a concrete material defect.
-- Decision timestamp approximation: 00:05 UTC on date D; use observations strictly before D. This is an agreed date-based approximation, not proof of exact cross-market synchronization.
-- Universe: 10 research instruments (IMOEX, RGBI, CNY/RUB, S&P500, NASDAQ100, BTC, ETH, Brent, Gold, Copper); 5 context markers (VIX, DXY, US10Y, US5Y, US13W); 2 volume-only proxies (CNYRUBF, IMOEXF).
-- Crypto weekends remain. No synthetic bars, forward-fill or zero-return imputation.
-- H means usable observations, not identical calendar days or certified exchange sessions.
-- CNYRUBF and IMOEXF are volume-only, not price series or targets.
-- Brent, Gold and Copper retain `VENDOR_CONTINUOUS_ASSUMPTION`; do not claim verified same-contract futures returns or executable futures P&L.
-- Preserve PIT availability, source age, continuity, missingness and exact interval endpoints.
-- Raw/processed databases, SQLite, caches, checkpoints and bulky runtime artifacts remain local and out of Git.
+A proper decision requires chronological OOS predictions for all target families on matched dates/instruments:
+- T1: log loss, Brier, calibration and directional diagnostics.
+- T2: Spearman/Kendall, NDCG or pairwise ranking loss, top-k regret and long-short spread.
+- T3: MAE/RMSE or robust regression loss, residual calibration and separate ranking utility.
+- T4: risk-adjusted ranking, downside deviation, expected shortfall/tail loss, drawdown and negative-selection frequency.
+- Common equal-weight/simple baselines; paired date-level inference with overlap-aware block bootstrap or HAC; chronological folds with purge/embargo; multiplicity correction across the full tried target/model/parameter family.
+- Economic expectancy after a separately specified execution-cost model. Current Oracle returns are gross.
 
-## 5. Research Agent operating rules
+Do not force one target to serve every purpose. A plausible division is T2 for selection/ranking, T3 for return magnitude, and T4 for risk-aware utility/risk constraints. This is a hypothesis, not a decision.
 
-- User is system architect and retains authority over priorities, design approval, capital and real-world execution.
-- Research Agent owns independent methodological judgement, research design, experiment governance, evidence interpretation and repository navigation.
-- Challenge owner assumptions; approval is not scientific evidence.
-- Do not implement or run experiments before the relevant gate is approved.
-- Do not propose long/expensive reruns as routine debugging. Reuse committed evidence and local artifacts; request explicit authorization before repeating expensive runs.
-- Preserve negative findings and exact scope. Distinguish Proposed, Approved, Committed, User-run, Reviewed and Runtime-verified.
-- A commit or code inspection is not proof of runtime success.
-- User convention: if the user reports a run without traceback/error, treat that requested run as PASS unless ambiguity or an explicit failure exists; do not demand duplicate logs.
-- Keep human-facing explanations concise and substantive. Do not bury decisions in oversized documentation.
+## 6. Retained evidence map
 
-## 6. Canonical navigation
+- H1 pooled inter-class RS20/H20: relative-ranking candidate, not absolute direction; Logistic/Ridge challengers showed no incremental ranking value and were KILLED.
+- H1 intra-class rates_fx RS20/H20: retained only for RGBI vs CNY/RUB.
+- H3-A: volatility-state classification; State candidate.
+- H3-B: EWMA(0.94) volatility estimator; Risk candidate. EWMA vs HAR comparison inconclusive at H5/H20.
+- P5: NASDAQ100–S&P500 rolling-correlation persistence; Dependence candidate.
+- C4: formal C4.4 tally 0 SURVIVED / 0 KILLED / 60 INSUFFICIENT; EWMA-Gaussian separately retained as architectural reference; derived from H3-B.
+- H6 EDA-States: four LOCAL_SURVIVORS only (NASDAQ100 H20 K2; NASDAQ100 H5 K3; GOLD H20 K2; SP500 H20 K2). Not admitted to Selector.
+- C9.1–C9.4: confirmatory OOS 8/8 KILLED; no post-hoc rescue.
+- Stage 2 Batches 1–4 and H2 ML: KILLED for tested specifications. C5 deferred; C7 deprioritized, neither scientifically KILLED.
 
-1. [CONTEXT.md](CONTEXT.md) — authority, invariants and working constraints.
-2. This file — current operational state and next action.
-3. [Selector Concept E](../../docs/research/global_macro_trading/reports/selector/selector_concept_e_integrated.md) — normative approved plan.
-4. [Global Macro README](../../docs/research/global_macro_trading/README.md) — program map.
-5. [PROCESS.md](../../docs/research/global_macro_trading/PROCESS.md) and [WORKFLOW.md](../../docs/research/global_macro_trading/WORKFLOW.md) — research gates and literature review requirements.
-6. [JOURNAL.md](../../docs/research/global_macro_trading/JOURNAL.md) — full chronological decisions and corrections; never truncate.
-7. Source-specific frozen designs, reports and code contracts referenced by the source register during Stage I.
-8. [KNOWLEDGE.md](KNOWLEDGE.md) — separate Russian-equity track only; never transfer findings to Global Macro without a new test.
+## 7. Operating rules
+
+- Refresh context using the mandatory sequence in Research Agent README. Do not merely say “context updated”.
+- No repeated data audit without proof the prior audit was absent or a concrete material defect.
+- No explicit FAILED/error report means the owner's syntax check passed. Do not repeatedly question this. Do not claim pytest/full suite/CI passed without confirmation.
+- Human Markdown in `docs/`; machine-readable artifacts in `data/`. Selector Oracle paths are in section 3.
+- Ignore timer metadata; owner said it is irrelevant.
+- `KNOWLEDGE.md` is a separate Russian-equity track and remains untouched.
+- Keep this checkpoint operational; preserve full experiment history in JOURNAL and source reports.
