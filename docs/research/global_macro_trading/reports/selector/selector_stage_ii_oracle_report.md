@@ -1,7 +1,7 @@
 # Selector Stage II — Oracle report
 
 - **Status:** COMPLETED
-- **Runtime:** 1486.57 sec (24.78 min)
+- **Runtime:** 0.00 sec (0.00 min)
 - **Panel rows (U10 + U7):** 458,456
 - **Date-score observations:** 323,616
 - **Decision panel SHA-256:** aadf24c551767bbd5a2d26e6645a5bfda90c6fe64cf7dcd88e6df1e2e768202c
@@ -11,16 +11,253 @@
 
 ## 1. Coverage
 
-| Universe | H | Rows | Valid price targets | Target coverage, % | H3-B forecasts | H3-B / valid targets, % | Vendor-assumption rows |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| U10 | 5 | 134840 | 77187 | 57.24340 | 15763 | 20.42183 | 19295 |
-| U10 | 20 | 134840 | 72878 | 54.04776 | 15397 | 21.12709 | 16511 |
-| U7 | 5 | 94388 | 57892 | 61.33407 | 11377 | 19.65211 | 0 |
-| U7 | 20 | 94388 | 56367 | 59.71840 | 11101 | 19.69415 | 0 |
+Denominators are explicit: target coverage = valid price targets / all panel rows. T4 eligibility = valid price targets with a matched H3-B expanding OOS EWMA forecast / valid price targets. H3-B forecasts outside valid target rows are reported separately and do not count as T4 coverage.
 
-Coverage is based on price-return targets. Yield-only observations are not converted into price returns and are not included in T1–T4. Inspect instrument-level coverage before treating U10/U7 as fully covered; RGBI may be absent from return-based diagnostics.
+| Universe | H | All panel rows | Valid price targets | Target coverage, % | T4-eligible targets | T4 / valid targets, % | Valid targets missing H3-B | All H3-B forecasts | Vendor-assumption rows |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| U10 | 5 | 134840 | 77187 | 57.24340 | 15763 | 20.42183 | 61424 | 15763 | 19295 |
+| U10 | 20 | 134840 | 72878 | 54.04776 | 15397 | 21.12709 | 57481 | 15397 | 16511 |
+| U7 | 5 | 94388 | 57892 | 61.33407 | 11377 | 19.65211 | 46515 | 11377 | 0 |
+| U7 | 20 | 94388 | 56367 | 59.71840 | 11101 | 19.69415 | 45266 | 11101 | 0 |
 
-## 2. Hindsight ranking and risk-adjusted score diagnostics
+### Instrument-level coverage
+
+| Universe | Instrument | H | Rows | Valid targets | Target coverage, % | H3-B forecasts | T4 eligible | T4 / valid targets, % | Valid targets missing H3-B | H3-B outside valid targets | Mean interval, days | Median interval, days |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| U10 | BRENT_FUT_YAHOO | 5 | 13484 | 6330 | 46.94453 | 1462 | 1462 | 23.09637 | 4868 | 0 | 7.70611 | 7.00000 |
+| U10 | BRENT_FUT_YAHOO | 20 | 13484 | 5398 | 40.03263 | 1432 | 1432 | 26.52834 | 3966 | 0 | 30.24304 | 29.00000 |
+| U10 | BTCUSDT_SPOT | 5 | 13484 | 4454 | 33.03174 | 2188 | 2188 | 49.12438 | 2266 | 0 | 5.00000 | 5.00000 |
+| U10 | BTCUSDT_SPOT | 20 | 13484 | 4439 | 32.92050 | 2173 | 2173 | 48.95247 | 2266 | 0 | 20.00000 | 20.00000 |
+| U10 | CNYRUB_TOM | 5 | 13484 | 4972 | 36.87333 | 1409 | 1409 | 28.33870 | 3563 | 0 | 7.42257 | 7.00000 |
+| U10 | CNYRUB_TOM | 20 | 13484 | 4950 | 36.71018 | 1337 | 1337 | 27.01010 | 3613 | 0 | 29.27273 | 28.00000 |
+| U10 | COPPER_FUT_YAHOO | 5 | 13484 | 7576 | 56.18511 | 1462 | 1462 | 19.29778 | 6114 | 0 | 7.95961 | 7.00000 |
+| U10 | COPPER_FUT_YAHOO | 20 | 13484 | 5873 | 43.55532 | 1432 | 1432 | 24.38277 | 4441 | 0 | 31.10135 | 30.00000 |
+| U10 | ETHUSDT_SPOT | 5 | 13484 | 3305 | 24.51053 | 2188 | 2188 | 66.20272 | 1117 | 0 | 5.00000 | 5.00000 |
+| U10 | ETHUSDT_SPOT | 20 | 13484 | 3290 | 24.39929 | 2173 | 2173 | 66.04863 | 1117 | 0 | 20.00000 | 20.00000 |
+| U10 | GOLD_FUT_YAHOO | 5 | 13484 | 5389 | 39.96589 | 1462 | 1462 | 27.12934 | 3927 | 0 | 7.40449 | 7.00000 |
+| U10 | GOLD_FUT_YAHOO | 20 | 13484 | 5240 | 38.86087 | 1432 | 1432 | 27.32824 | 3808 | 0 | 29.37320 | 29.00000 |
+| U10 | IMOEX | 5 | 13484 | 10180 | 75.49689 | 1346 | 1346 | 13.22200 | 8834 | 0 | 7.63851 | 7.00000 |
+| U10 | IMOEX | 20 | 13484 | 9456 | 70.12756 | 1274 | 1274 | 13.47293 | 8182 | 0 | 29.74593 | 28.00000 |
+| U10 | NASDAQ100_INDEX | 5 | 13484 | 13475 | 99.93325 | 1503 | 1503 | 11.15399 | 11972 | 0 | 7.38746 | 7.00000 |
+| U10 | NASDAQ100_INDEX | 20 | 13484 | 13454 | 99.77751 | 1488 | 1488 | 11.05991 | 11966 | 0 | 29.32095 | 29.00000 |
+| U10 | RGBI | 5 | 13484 | 8031 | 59.55948 | 1240 | 1240 | 15.44017 | 6791 | 0 | 7.70794 | 7.00000 |
+| U10 | RGBI | 20 | 13484 | 7324 | 54.31623 | 1168 | 1168 | 15.94757 | 6156 | 0 | 29.93949 | 28.00000 |
+| U10 | SP500_INDEX | 5 | 13484 | 13475 | 99.93325 | 1503 | 1503 | 11.15399 | 11972 | 0 | 7.38746 | 7.00000 |
+| U10 | SP500_INDEX | 20 | 13484 | 13454 | 99.77751 | 1488 | 1488 | 11.05991 | 11966 | 0 | 29.32095 | 29.00000 |
+| U7 | BTCUSDT_SPOT | 5 | 13484 | 4454 | 33.03174 | 2188 | 2188 | 49.12438 | 2266 | 0 | 5.00000 | 5.00000 |
+| U7 | BTCUSDT_SPOT | 20 | 13484 | 4439 | 32.92050 | 2173 | 2173 | 48.95247 | 2266 | 0 | 20.00000 | 20.00000 |
+| U7 | CNYRUB_TOM | 5 | 13484 | 4972 | 36.87333 | 1409 | 1409 | 28.33870 | 3563 | 0 | 7.42257 | 7.00000 |
+| U7 | CNYRUB_TOM | 20 | 13484 | 4950 | 36.71018 | 1337 | 1337 | 27.01010 | 3613 | 0 | 29.27273 | 28.00000 |
+| U7 | ETHUSDT_SPOT | 5 | 13484 | 3305 | 24.51053 | 2188 | 2188 | 66.20272 | 1117 | 0 | 5.00000 | 5.00000 |
+| U7 | ETHUSDT_SPOT | 20 | 13484 | 3290 | 24.39929 | 2173 | 2173 | 66.04863 | 1117 | 0 | 20.00000 | 20.00000 |
+| U7 | IMOEX | 5 | 13484 | 10180 | 75.49689 | 1346 | 1346 | 13.22200 | 8834 | 0 | 7.63851 | 7.00000 |
+| U7 | IMOEX | 20 | 13484 | 9456 | 70.12756 | 1274 | 1274 | 13.47293 | 8182 | 0 | 29.74593 | 28.00000 |
+| U7 | NASDAQ100_INDEX | 5 | 13484 | 13475 | 99.93325 | 1503 | 1503 | 11.15399 | 11972 | 0 | 7.38746 | 7.00000 |
+| U7 | NASDAQ100_INDEX | 20 | 13484 | 13454 | 99.77751 | 1488 | 1488 | 11.05991 | 11966 | 0 | 29.32095 | 29.00000 |
+| U7 | RGBI | 5 | 13484 | 8031 | 59.55948 | 1240 | 1240 | 15.44017 | 6791 | 0 | 7.70794 | 7.00000 |
+| U7 | RGBI | 20 | 13484 | 7324 | 54.31623 | 1168 | 1168 | 15.94757 | 6156 | 0 | 29.93949 | 28.00000 |
+| U7 | SP500_INDEX | 5 | 13484 | 13475 | 99.93325 | 1503 | 1503 | 11.15399 | 11972 | 0 | 7.38746 | 7.00000 |
+| U7 | SP500_INDEX | 20 | 13484 | 13454 | 99.77751 | 1488 | 1488 | 11.05991 | 11966 | 0 | 29.32095 | 29.00000 |
+
+This separates missing target data from missing risk forecasts. A low T4 count is not automatically a bad target: it can be an H3-B warm-up/OOS-coverage limitation. Conversely, if H3-B availability clusters by instrument or period, T4's eligible cross-section is compositionally selected.
+
+### Calendar-year coverage
+
+| Universe | H | Year | Rows | Valid targets | H3-B forecasts | T4 eligible | Target coverage, % | T4 / valid targets, % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| U10 | 5 | 1990 | 3640 | 726 | 0 | 0 | 19.94505 | 0.00000 |
+| U10 | 5 | 1991 | 3650 | 730 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 5 | 1992 | 3660 | 732 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 5 | 1993 | 3650 | 730 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 5 | 1994 | 3650 | 730 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 5 | 1995 | 3650 | 730 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 5 | 1996 | 3660 | 732 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 5 | 1997 | 3650 | 830 | 0 | 0 | 22.73973 | 0.00000 |
+| U10 | 5 | 1998 | 3650 | 1093 | 0 | 0 | 29.94521 | 0.00000 |
+| U10 | 5 | 1999 | 3650 | 1084 | 0 | 0 | 29.69863 | 0.00000 |
+| U10 | 5 | 2000 | 3660 | 1160 | 0 | 0 | 31.69399 | 0.00000 |
+| U10 | 5 | 2001 | 3650 | 1337 | 0 | 0 | 36.63014 | 0.00000 |
+| U10 | 5 | 2002 | 3650 | 1336 | 0 | 0 | 36.60274 | 0.00000 |
+| U10 | 5 | 2003 | 3650 | 1448 | 0 | 0 | 39.67123 | 0.00000 |
+| U10 | 5 | 2004 | 3660 | 1537 | 0 | 0 | 41.99454 | 0.00000 |
+| U10 | 5 | 2005 | 3650 | 1541 | 0 | 0 | 42.21918 | 0.00000 |
+| U10 | 5 | 2006 | 3650 | 1523 | 0 | 0 | 41.72603 | 0.00000 |
+| U10 | 5 | 2007 | 3650 | 1729 | 0 | 0 | 47.36986 | 0.00000 |
+| U10 | 5 | 2008 | 3660 | 1677 | 0 | 0 | 45.81967 | 0.00000 |
+| U10 | 5 | 2009 | 3650 | 1768 | 0 | 0 | 48.43836 | 0.00000 |
+| U10 | 5 | 2010 | 3650 | 1895 | 0 | 0 | 51.91781 | 0.00000 |
+| U10 | 5 | 2011 | 3650 | 1894 | 0 | 0 | 51.89041 | 0.00000 |
+| U10 | 5 | 2012 | 3660 | 2438 | 0 | 0 | 66.61202 | 0.00000 |
+| U10 | 5 | 2013 | 3650 | 2718 | 0 | 0 | 74.46575 | 0.00000 |
+| U10 | 5 | 2014 | 3650 | 3007 | 0 | 0 | 82.38356 | 0.00000 |
+| U10 | 5 | 2015 | 3650 | 3275 | 0 | 0 | 89.72603 | 0.00000 |
+| U10 | 5 | 2016 | 3660 | 3246 | 0 | 0 | 88.68852 | 0.00000 |
+| U10 | 5 | 2017 | 3650 | 3337 | 0 | 0 | 91.42466 | 0.00000 |
+| U10 | 5 | 2018 | 3650 | 3634 | 0 | 0 | 99.56164 | 0.00000 |
+| U10 | 5 | 2019 | 3650 | 3640 | 0 | 0 | 99.72603 | 0.00000 |
+| U10 | 5 | 2020 | 3660 | 3660 | 241 | 241 | 100.00000 | 6.58470 |
+| U10 | 5 | 2021 | 3650 | 3650 | 2671 | 2671 | 100.00000 | 73.17808 |
+| U10 | 5 | 2022 | 3650 | 3650 | 2714 | 2714 | 100.00000 | 74.35616 |
+| U10 | 5 | 2023 | 3650 | 3650 | 2745 | 2745 | 100.00000 | 75.20548 |
+| U10 | 5 | 2024 | 3660 | 3660 | 2566 | 2566 | 100.00000 | 70.10929 |
+| U10 | 5 | 2025 | 3650 | 3602 | 2553 | 2553 | 98.68493 | 70.87729 |
+| U10 | 5 | 2026 | 3360 | 3058 | 2273 | 2273 | 91.01190 | 74.32963 |
+| U10 | 20 | 1990 | 3640 | 726 | 0 | 0 | 19.94505 | 0.00000 |
+| U10 | 20 | 1991 | 3650 | 730 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 20 | 1992 | 3660 | 732 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 20 | 1993 | 3650 | 730 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 20 | 1994 | 3650 | 730 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 20 | 1995 | 3650 | 730 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 20 | 1996 | 3660 | 732 | 0 | 0 | 20.00000 | 0.00000 |
+| U10 | 20 | 1997 | 3650 | 830 | 0 | 0 | 22.73973 | 0.00000 |
+| U10 | 20 | 1998 | 3650 | 1071 | 0 | 0 | 29.34247 | 0.00000 |
+| U10 | 20 | 1999 | 3650 | 1084 | 0 | 0 | 29.69863 | 0.00000 |
+| U10 | 20 | 2000 | 3660 | 1055 | 0 | 0 | 28.82514 | 0.00000 |
+| U10 | 20 | 2001 | 3650 | 1096 | 0 | 0 | 30.02740 | 0.00000 |
+| U10 | 20 | 2002 | 3650 | 1097 | 0 | 0 | 30.05479 | 0.00000 |
+| U10 | 20 | 2003 | 3650 | 1243 | 0 | 0 | 34.05479 | 0.00000 |
+| U10 | 20 | 2004 | 3660 | 1464 | 0 | 0 | 40.00000 | 0.00000 |
+| U10 | 20 | 2005 | 3650 | 1328 | 0 | 0 | 36.38356 | 0.00000 |
+| U10 | 20 | 2006 | 3650 | 1333 | 0 | 0 | 36.52055 | 0.00000 |
+| U10 | 20 | 2007 | 3650 | 1475 | 0 | 0 | 40.41096 | 0.00000 |
+| U10 | 20 | 2008 | 3660 | 1205 | 0 | 0 | 32.92350 | 0.00000 |
+| U10 | 20 | 2009 | 3650 | 1311 | 0 | 0 | 35.91781 | 0.00000 |
+| U10 | 20 | 2010 | 3650 | 1449 | 0 | 0 | 39.69863 | 0.00000 |
+| U10 | 20 | 2011 | 3650 | 1571 | 0 | 0 | 43.04110 | 0.00000 |
+| U10 | 20 | 2012 | 3660 | 2225 | 0 | 0 | 60.79235 | 0.00000 |
+| U10 | 20 | 2013 | 3650 | 2486 | 0 | 0 | 68.10959 | 0.00000 |
+| U10 | 20 | 2014 | 3650 | 2975 | 0 | 0 | 81.50685 | 0.00000 |
+| U10 | 20 | 2015 | 3650 | 3211 | 0 | 0 | 87.97260 | 0.00000 |
+| U10 | 20 | 2016 | 3660 | 3153 | 0 | 0 | 86.14754 | 0.00000 |
+| U10 | 20 | 2017 | 3650 | 3331 | 0 | 0 | 91.26027 | 0.00000 |
+| U10 | 20 | 2018 | 3650 | 3590 | 0 | 0 | 98.35616 | 0.00000 |
+| U10 | 20 | 2019 | 3650 | 3618 | 0 | 0 | 99.12329 | 0.00000 |
+| U10 | 20 | 2020 | 3660 | 3660 | 241 | 241 | 100.00000 | 6.58470 |
+| U10 | 20 | 2021 | 3650 | 3650 | 2626 | 2626 | 100.00000 | 71.94521 |
+| U10 | 20 | 2022 | 3650 | 3650 | 2714 | 2714 | 100.00000 | 74.35616 |
+| U10 | 20 | 2023 | 3650 | 3650 | 2745 | 2745 | 100.00000 | 75.20548 |
+| U10 | 20 | 2024 | 3660 | 3660 | 2440 | 2440 | 100.00000 | 66.66667 |
+| U10 | 20 | 2025 | 3650 | 3491 | 2508 | 2508 | 95.64384 | 71.84188 |
+| U10 | 20 | 2026 | 3360 | 2806 | 2123 | 2123 | 83.51190 | 75.65930 |
+| U7 | 5 | 1990 | 2548 | 726 | 0 | 0 | 28.49294 | 0.00000 |
+| U7 | 5 | 1991 | 2555 | 730 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 5 | 1992 | 2562 | 732 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 5 | 1993 | 2555 | 730 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 5 | 1994 | 2555 | 730 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 5 | 1995 | 2555 | 730 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 5 | 1996 | 2562 | 732 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 5 | 1997 | 2555 | 830 | 0 | 0 | 32.48532 | 0.00000 |
+| U7 | 5 | 1998 | 2555 | 1093 | 0 | 0 | 42.77886 | 0.00000 |
+| U7 | 5 | 1999 | 2555 | 1084 | 0 | 0 | 42.42661 | 0.00000 |
+| U7 | 5 | 2000 | 2562 | 1067 | 0 | 0 | 41.64715 | 0.00000 |
+| U7 | 5 | 2001 | 2555 | 1058 | 0 | 0 | 41.40900 | 0.00000 |
+| U7 | 5 | 2002 | 2555 | 1050 | 0 | 0 | 41.09589 | 0.00000 |
+| U7 | 5 | 2003 | 2555 | 1325 | 0 | 0 | 51.85910 | 0.00000 |
+| U7 | 5 | 2004 | 2562 | 1464 | 0 | 0 | 57.14286 | 0.00000 |
+| U7 | 5 | 2005 | 2555 | 1420 | 0 | 0 | 55.57730 | 0.00000 |
+| U7 | 5 | 2006 | 2555 | 1414 | 0 | 0 | 55.34247 | 0.00000 |
+| U7 | 5 | 2007 | 2555 | 1424 | 0 | 0 | 55.73386 | 0.00000 |
+| U7 | 5 | 2008 | 2562 | 1229 | 0 | 0 | 47.97034 | 0.00000 |
+| U7 | 5 | 2009 | 2555 | 1357 | 0 | 0 | 53.11155 | 0.00000 |
+| U7 | 5 | 2010 | 2555 | 1337 | 0 | 0 | 52.32877 | 0.00000 |
+| U7 | 5 | 2011 | 2555 | 1442 | 0 | 0 | 56.43836 | 0.00000 |
+| U7 | 5 | 2012 | 2562 | 1382 | 0 | 0 | 53.94223 | 0.00000 |
+| U7 | 5 | 2013 | 2555 | 1720 | 0 | 0 | 67.31898 | 0.00000 |
+| U7 | 5 | 2014 | 2555 | 1930 | 0 | 0 | 75.53816 | 0.00000 |
+| U7 | 5 | 2015 | 2555 | 2190 | 0 | 0 | 85.71429 | 0.00000 |
+| U7 | 5 | 2016 | 2562 | 2196 | 0 | 0 | 85.71429 | 0.00000 |
+| U7 | 5 | 2017 | 2555 | 2242 | 0 | 0 | 87.74951 | 0.00000 |
+| U7 | 5 | 2018 | 2555 | 2555 | 0 | 0 | 100.00000 | 0.00000 |
+| U7 | 5 | 2019 | 2555 | 2555 | 0 | 0 | 100.00000 | 0.00000 |
+| U7 | 5 | 2020 | 2562 | 2562 | 175 | 175 | 100.00000 | 6.83060 |
+| U7 | 5 | 2021 | 2555 | 2555 | 1915 | 1915 | 100.00000 | 74.95108 |
+| U7 | 5 | 2022 | 2555 | 2555 | 1958 | 1958 | 100.00000 | 76.63405 |
+| U7 | 5 | 2023 | 2555 | 2555 | 1992 | 1992 | 100.00000 | 77.96477 |
+| U7 | 5 | 2024 | 2562 | 2562 | 1813 | 1813 | 100.00000 | 70.76503 |
+| U7 | 5 | 2025 | 2555 | 2555 | 1929 | 1929 | 100.00000 | 75.49902 |
+| U7 | 5 | 2026 | 2352 | 2074 | 1595 | 1595 | 88.18027 | 76.90453 |
+| U7 | 20 | 1990 | 2548 | 726 | 0 | 0 | 28.49294 | 0.00000 |
+| U7 | 20 | 1991 | 2555 | 730 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 20 | 1992 | 2562 | 732 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 20 | 1993 | 2555 | 730 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 20 | 1994 | 2555 | 730 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 20 | 1995 | 2555 | 730 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 20 | 1996 | 2562 | 732 | 0 | 0 | 28.57143 | 0.00000 |
+| U7 | 20 | 1997 | 2555 | 830 | 0 | 0 | 32.48532 | 0.00000 |
+| U7 | 20 | 1998 | 2555 | 1071 | 0 | 0 | 41.91781 | 0.00000 |
+| U7 | 20 | 1999 | 2555 | 1084 | 0 | 0 | 42.42661 | 0.00000 |
+| U7 | 20 | 2000 | 2562 | 1004 | 0 | 0 | 39.18813 | 0.00000 |
+| U7 | 20 | 2001 | 2555 | 971 | 0 | 0 | 38.00391 | 0.00000 |
+| U7 | 20 | 2002 | 2555 | 964 | 0 | 0 | 37.72994 | 0.00000 |
+| U7 | 20 | 2003 | 2555 | 1212 | 0 | 0 | 47.43640 | 0.00000 |
+| U7 | 20 | 2004 | 2562 | 1464 | 0 | 0 | 57.14286 | 0.00000 |
+| U7 | 20 | 2005 | 2555 | 1328 | 0 | 0 | 51.97652 | 0.00000 |
+| U7 | 20 | 2006 | 2555 | 1330 | 0 | 0 | 52.05479 | 0.00000 |
+| U7 | 20 | 2007 | 2555 | 1334 | 0 | 0 | 52.21135 | 0.00000 |
+| U7 | 20 | 2008 | 2562 | 1005 | 0 | 0 | 39.22717 | 0.00000 |
+| U7 | 20 | 2009 | 2555 | 1205 | 0 | 0 | 47.16243 | 0.00000 |
+| U7 | 20 | 2010 | 2555 | 1190 | 0 | 0 | 46.57534 | 0.00000 |
+| U7 | 20 | 2011 | 2555 | 1394 | 0 | 0 | 54.55969 | 0.00000 |
+| U7 | 20 | 2012 | 2562 | 1254 | 0 | 0 | 48.94614 | 0.00000 |
+| U7 | 20 | 2013 | 2555 | 1720 | 0 | 0 | 67.31898 | 0.00000 |
+| U7 | 20 | 2014 | 2555 | 1930 | 0 | 0 | 75.53816 | 0.00000 |
+| U7 | 20 | 2015 | 2555 | 2190 | 0 | 0 | 85.71429 | 0.00000 |
+| U7 | 20 | 2016 | 2562 | 2196 | 0 | 0 | 85.71429 | 0.00000 |
+| U7 | 20 | 2017 | 2555 | 2242 | 0 | 0 | 87.74951 | 0.00000 |
+| U7 | 20 | 2018 | 2555 | 2555 | 0 | 0 | 100.00000 | 0.00000 |
+| U7 | 20 | 2019 | 2555 | 2555 | 0 | 0 | 100.00000 | 0.00000 |
+| U7 | 20 | 2020 | 2562 | 2562 | 175 | 175 | 100.00000 | 6.83060 |
+| U7 | 20 | 2021 | 2555 | 2555 | 1870 | 1870 | 100.00000 | 73.18982 |
+| U7 | 20 | 2022 | 2555 | 2555 | 1958 | 1958 | 100.00000 | 76.63405 |
+| U7 | 20 | 2023 | 2555 | 2555 | 1992 | 1992 | 100.00000 | 77.96477 |
+| U7 | 20 | 2024 | 2562 | 2562 | 1687 | 1687 | 100.00000 | 65.84699 |
+| U7 | 20 | 2025 | 2555 | 2555 | 1929 | 1929 | 100.00000 | 75.49902 |
+| U7 | 20 | 2026 | 2352 | 1885 | 1490 | 1490 | 80.14456 | 79.04509 |
+
+### Target exclusions by source status
+
+| Universe | H | Target status | Rows |
+| --- | --- | --- | --- |
+| U10 | 5 | CONTINUITY_BREAK | 3959 |
+| U10 | 5 | NO_FUTURE_HORIZON | 71 |
+| U10 | 5 | NO_PRIOR_ANCHOR | 53623 |
+| U10 | 5 | OK | 57892 |
+| U10 | 5 | VENDOR_CONTINUOUS_ASSUMPTION | 19295 |
+| U10 | 20 | CONTINUITY_BREAK | 8069 |
+| U10 | 20 | NO_FUTURE_HORIZON | 270 |
+| U10 | 20 | NO_PRIOR_ANCHOR | 53623 |
+| U10 | 20 | OK | 56367 |
+| U10 | 20 | VENDOR_CONTINUOUS_ASSUMPTION | 16511 |
+| U7 | 5 | CONTINUITY_BREAK | 1176 |
+| U7 | 5 | NO_FUTURE_HORIZON | 47 |
+| U7 | 5 | NO_PRIOR_ANCHOR | 35273 |
+| U7 | 5 | OK | 57892 |
+| U7 | 20 | CONTINUITY_BREAK | 2565 |
+| U7 | 20 | NO_FUTURE_HORIZON | 183 |
+| U7 | 20 | NO_PRIOR_ANCHOR | 35273 |
+| U7 | 20 | OK | 56367 |
+
+## 2. T1–T3 target diagnostics
+
+T1 is the realized sign label; T2 is the realized cross-sectional tercile; T3 is the realized log-return regression target. All three are hindsight target diagnostics, not model forecasts.
+
+| Universe | H | N | Mean log return | Median log return | Std log return | P01 | P05 | P25 | P75 | P95 | P99 | Min | Max | Mean simple return | Median simple return | Positive, % | r <= -1 rows |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| U10 | 5 | 77187 | 0.00170 | 0.00179 | 0.04386 | -0.13470 | -0.06039 | -0.01342 | 0.01802 | 0.06026 | 0.13124 | -0.75006 | 0.66700 | 0.00266 | 0.00179 | 54.23711 | 0 |
+| U10 | 20 | 72878 | 0.00708 | 0.00734 | 0.09037 | -0.27681 | -0.11992 | -0.02439 | 0.04100 | 0.12794 | 0.29178 | -0.86551 | 0.84240 | 0.01123 | 0.00737 | 57.35064 | 0 |
+| U7 | 5 | 57892 | 0.00203 | 0.00183 | 0.04529 | -0.14611 | -0.06068 | -0.01197 | 0.01720 | 0.06175 | 0.14342 | -0.75006 | 0.66700 | 0.00305 | 0.00183 | 54.89187 | 0 |
+| U7 | 20 | 56367 | 0.00826 | 0.00791 | 0.09382 | -0.29919 | -0.12274 | -0.02134 | 0.04027 | 0.13658 | 0.31706 | -0.86040 | 0.84240 | 0.01275 | 0.00794 | 58.58038 | 0 |
+
+| Universe | H | Dates | T1 positive fraction | T1 exact-zero observations | T2 top-minus-bottom tercile spread | All instruments negative, % |
+| --- | --- | --- | --- | --- | --- | --- |
+| U10 | 5 | 13478 | 0.54707 | 118 | 0.06019 | 13.39219 |
+| U10 | 20 | 13463 | 0.58209 | 51 | 0.12178 | 13.78593 |
+| U7 | 5 | 13478 | 0.55136 | 79 | 0.06144 | 15.62546 |
+| U7 | 20 | 13463 | 0.59049 | 28 | 0.12577 | 15.11550 |
+
+T3 return values are decimal units (0.01 = 1%). T3 is descriptive here. Using realized future T3 itself as a score would trivially reproduce the hindsight ranking and is not evidence of regression forecast quality. T3 predictive quality must later be evaluated from genuinely OOS predictions with regression losses and calibration diagnostics.
+
+## 3. Hindsight ranking and risk-adjusted score diagnostics
 
 | Universe | H | Score | Valid dates | Mean instruments/date | Selected top-1 minus matched cross-section | Bootstrap CI low | Bootstrap CI high | Mean selected top-1 | Matched hindsight top-1 | Matched hindsight headroom | Headroom CI low | Headroom CI high | Selection regret vs hindsight | Regret CI low | Regret CI high | Mean top-3 | Matched cross-section mean | Selected top-1 negative, % | All candidates negative, % | Block length, dates |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -50,15 +287,6 @@ Coverage is based on price-return targets. Yield-only observations are not conve
 | U7 | 20 | t4c_lambda_2 | 2173 | 5.10861 | 0.05176 | 0.04180 | 0.06229 | 0.05865 | 0.09422 | 0.08734 | 0.07654 | 0.09854 | 0.03558 | 0.02892 | 0.04331 | 0.02789 | 0.00688 | 26.92131 | 15.73861 | 32 |
 
 Each score is evaluated only on dates and instruments where that score is available. The matched hindsight top-1 is recalculated on exactly that same cross-section. Therefore selected top-1 cannot exceed its matched hindsight top-1; the difference is reported as selection regret. Valid dates and mean instruments/date expose the smaller H3-B-covered sample. These are hindsight diagnostics, not forecast skill or tradable strategy results.
-
-## 3. Target-class diagnostics
-
-| Universe | H | Dates | Mean positive-return fraction | Exact-zero observations | Mean T2 top-minus-bottom return | All instruments negative, % |
-| --- | --- | --- | --- | --- | --- | --- |
-| U10 | 5 | 13478 | 0.54707 | 118 | 0.06019 | 13.39219 |
-| U10 | 20 | 13463 | 0.58209 | 51 | 0.12178 | 13.78593 |
-| U7 | 5 | 13478 | 0.55136 | 79 | 0.06144 | 15.62546 |
-| U7 | 20 | 13463 | 0.59049 | 28 | 0.12577 | 15.11550 |
 
 ## 4. Rank agreement
 
@@ -116,7 +344,17 @@ T4b Gaussian ES is a fixed positive multiple of the same EWMA sigma used by T4a.
 - Overlapping target windows remain dependent; interpret bootstrap and non-overlap sensitivity together.
 - This Oracle uses realized future outcomes for hindsight diagnostics. It does not authorize a Selector architecture or source admission.
 
-## 7. Source and run configuration
+## 7. Theoretical interpretation
+
+- **T1 — direction:** a binary sign target discards magnitude. Later model evaluation should use genuinely OOS probabilistic metrics (log loss/Brier score) and calibration, not classify the realized Oracle labels in-sample.
+- **T2 — relative ranking:** pointwise regression does not automatically optimize cross-sectional ordering. Ranking-specific objectives are a legitimate later challenger; see Poh et al. (2021), [Building Cross-Sectional Systematic Strategies by Learning to Rank](https://doi.org/10.3905/jfds.2021.1.060).
+- **T3 — return magnitude:** regression preserves magnitude in log-return units, but a good conditional-mean estimate need not produce the best ordering. Evaluate OOS MAE/RMSE and residual calibration separately from ranking metrics.
+- **T4 — risk transformation:** volatility scaling or a volatility penalty changes the economic objective; it is not free alpha. The risk estimate must be point-in-time and evaluated on the matched H3-B-covered sample. See CFA Institute, [The Impact of Volatility Targeting](https://rpc.cfainstitute.org/research/cfa-digest/2019/07/dig-v49-7-2).
+- **Redundancy and selection bias:** Gaussian ES from the same sigma is only a constant rescaling, while choosing among many lambdas/targets creates multiple-testing risk. PBO/CSCV can diagnose configuration-selection overfit but cannot replace chronological WF; see Bailey et al. (2017), [The Probability of Backtest Overfitting](https://doi.org/10.21314/JCF.2016.322).
+
+These references motivate distinct target families; they do not establish that any target is forecastable or economically superior in this dataset.
+
+## 8. Source and run configuration
 
 - Target source: data/gm_dataset/global_macro_decision_panel.sqlite
 - H3-B source: data/gm_dataset/h3_b_volatility/oos_predictions.csv
