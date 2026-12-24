@@ -94,7 +94,7 @@ def check_api(api_key: str) -> None:
         rows = fetch_eia_series(api_key, series_id)
         print(
             f"[OK] EIA API {label}: {series_id}; "
-            f"rows={len(rows)}; latest={rows[0].get('period')} "
+            f"rows={len(rows)}; sample_period={rows[0].get('period')} "
             f"value={rows[0].get('value')}"
         )
 
@@ -105,8 +105,8 @@ def check_wpsr_archive() -> None:
     parser.feed(index_html)
 
     issue_pattern = re.compile(
-        r"(?:^|/)archive/(\\d{4})/(\\d{4}_\\d{2}_\\d{2})/"
-        r"wpsr_\\d{4}_\\d{2}_\\d{2}\\.php(?:$|[?#])"
+        r"(?:^|/)(\d{4})/(\d{4}_\d{2}_\d{2})/"
+        r"wpsr_\d{4}_\d{2}_\d{2}\.php(?:$|[?#])"
     )
     issue_url = None
     for href, _label in parser.anchors:
@@ -121,7 +121,7 @@ def check_wpsr_archive() -> None:
     issue_parser.feed(issue_html)
     csv_url = None
     for href, _label in issue_parser.anchors:
-        if re.search(r"/download/psw00\\.csv(?:$|[?#])", href, flags=re.IGNORECASE):
+        if re.search(r"(?:^|/)download/psw00\.csv(?:$|[?#])", href, flags=re.IGNORECASE):
             csv_url = urljoin(issue_url, href)
             break
     if csv_url is None:
