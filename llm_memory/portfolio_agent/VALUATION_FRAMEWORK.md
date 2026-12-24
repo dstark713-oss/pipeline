@@ -118,3 +118,52 @@ Use a reproducible spreadsheet/script only when scale, repeated updates, scenari
 The valuation layer sits after fundamental/company analysis and before nonlinear Compilation. Quant ranks remain relative selectors, not intrinsic valuations or absolute-return forecasts. Valuation informs compilation alongside operating evidence, market regime, risk, portfolio fit and counterfactuals. It does not override the mandate or risk framework.
 
 The approval of this framework changes the Portfolio Agent's valuation methodology only. It does **not** approve any security, alter current weights, create an allocation target or authorize execution.
+
+
+## 11. Mandatory execution standard — added 2026-12-24
+
+The framework is not satisfied by naming a valuation method, listing missing work, or repeating that valuation is required. **Portfolio PM owns the research and calculation.** In every full PM cycle the PM must:
+
+1. Value every current incumbent and every name in the current Quant-union, including names that appear in only one selector. An incumbent outside the current selector universe still receives a retention/REDUCE counterfactual.
+2. Retrieve the latest available issuer disclosures, price, market capitalization, diluted share count, cash/debt and operating drivers. If the latest period is only H1, use H1 and label it; do not silently imply 9M data exist.
+3. Build the appropriate primary model where inputs permit. A multiple screen is not a completed DCF, DDM, Excess Return or SOTP.
+4. Calculate Bear / Base / Bull values from explicit assumptions. Show the formula, units, share count, net-debt/cash bridge and the market-price comparison. Independently recalculate key arithmetic before publishing.
+5. Where a primary model cannot be completed, provide the strongest valid cross-check and classify the primary valuation as **NOT ESTIMABLE** with the exact missing inputs and why they matter. This is a bounded result, not a reason to omit the issuer or stop the Compilation.
+6. Compile the valuation with Quant evidence, operating quality, regime, factor exposure, liquidity, portfolio fit, incumbent counterfactual and the dynamic MDD budget. No single valuation discount creates a BUY/ADD instruction.
+
+### 11.1 Coverage and status labels
+
+Every issuer in the valuation matrix must have exactly one primary status:
+
+- **MODELLED:** primary intrinsic model completed with traceable inputs and Bear/Base/Bull outputs.
+- **CROSS-CHECK ONLY:** primary model incomplete, but a valid market-multiple, yield or earnings diagnostic is calculated and clearly labelled as non-intrinsic.
+- **NOT ESTIMABLE:** even a defensible primary range cannot be calculated from available reconciled data. State the exact missing inputs; include any safe observable diagnostics.
+
+The matrix must include valuation date, price/date/source, accounting period/basis, share count, market capitalization, net debt/cash treatment, primary method, scenario outputs, sensitivities, cross-checks, and status. Do not mix stale and current prices without marking the different cut-offs.
+
+### 11.2 Model-specific minimums
+
+- **Banks:** reconcile common equity/book value, tangible equity where relevant, diluted shares, sustainable ROE, capital adequacy, cost of equity, payout and retained growth. Excess Return and DDM are separate checks; show both when inputs permit. Do not value bank debt as ordinary industrial net debt.
+- **Cyclical energy:** normalize realized netback, production, tax, export discount, logistics, capex and working capital across a cycle. Distinguish FCFF from FCFE: FCFF is discounted at WACC and bridged through net debt; FCFE is discounted at cost of equity. Do not add cash twice.
+- **Shipping:** normalize TCE/freight rates, utilization, fleet mix, operating costs, maintenance/dry-dock capex, debt and payout. A single high-rate reporting period is not a perpetual run-rate.
+- **Technology/platforms:** use staged segment cash flows or SOTP where segment economics materially differ. Reconcile customer funds, restricted cash, fintech deposits, lending assets/liabilities, leases, infrastructure capex and dilution before treating reported net cash as surplus.
+- **Housing/credit-linked platforms:** model transaction volumes, take rates, mortgage/developer credit cycle, NPLs, funding costs, working capital and regulatory constraints.
+- **Regulated utilities:** model tariff path, allowed returns, subsidy/compensation, capex, debt funding, refinancing and dilution.
+
+### 11.3 Arithmetic and reporting controls
+
+For each scenario:
+- FCFF DCF: forecast FCFF explicitly; calculate terminal value from the final explicit-year cash flow grown once by terminal growth; discount the terminal value back by the full forecast horizon; then bridge EV to equity exactly once.
+- FCFE DCF: discount equity cash flows at cost of equity. Add only demonstrably excess non-operating cash not already embedded in FCFE.
+- Excess Return: opening book equity plus discounted future residual income. Align ROE, cost of equity, growth and retention assumptions.
+- DDM: discount distributable dividends, not net income; payout must be compatible with capital, reinvestment and regulation.
+- Multiples: show numerator/denominator period alignment and all debt/cash adjustments. Do not compare EV/EBITDA using LTM EBITDA with a 9M enterprise-value numerator without labelling the annualization.
+- Reverse valuation: solve for the operating assumptions implied by market price where useful. A reverse result is a diagnostic, not proof of mispricing.
+
+Do not publish a point estimate with false precision. If Bear/Base/Bull assumptions are too wide to discriminate, say so and keep the valuation from authorizing a trade.
+
+## 12. 2026-12-24 implementation record
+
+A first full-universe valuation pass is recorded in `CURRENT_STATE.md` for the 24.12.2026 price cut-off. It includes primary scenario models for SBER, TATN and FLOT; a staged earnings cross-check for YDEX; and explicit CROSS-CHECK ONLY / NOT ESTIMABLE classifications for the rest of the 14-name Quant union plus incumbent YDEX.
+
+That pass is **not** a claim that every issuer has a completed intrinsic model. It is the required coverage baseline. Subsequent cycles must improve the named issuer-specific gaps rather than reverting to a generic statement that valuation is missing.
