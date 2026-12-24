@@ -843,6 +843,7 @@ def rebuild_matched_diagnostics(
     manifest_path = output_dir / "oracle_run_manifest.json"
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["date_score_rows"] = int(len(dates))
         manifest["matched_sample_rebuild"] = {
             "status": "COMPLETED",
             "source": "saved oracle_target_panel.csv",
