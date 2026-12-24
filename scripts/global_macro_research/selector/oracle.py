@@ -400,6 +400,168 @@ def _target_class_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
         })
     return pd.DataFrame(rows)
 
+def _markdown_table(frame: pd.DataFrame, columns: list[str], headers: list[str] | None = None) -> str:
+    if frame.empty:
+        return "_Нет данных._"
+    view = frame.loc[:, columns].copy()
+    if headers:
+        view.columns = headers
+
+    def cell(value):
+        if pd.isna(value):
+            return "—"
+        if isinstance(value, (float, np.floating)):
+            return f"{value:.5f}"
+        return str(value).replace("|", r"\|").replace("\n", " ")
+
+    header = "| " + " | ".join(map(str, view.columns)) + " |"
+    divider = "| " + " | ".join("---" for _ in view.columns) + " |"
+    body = [
+        "| " + " | ".join(cell(value) for value in row) + " |"
+        for row in view.itertuples(index=False, name=None)
+    ]
+    return "\n".join([header, divider, *body])
+
+
+def _write_markdown_report(
+    output_dir: Path,
+    outputs: dict[str, pd.DataFrame],
+    manifest: dict,
+    elapsed_seconds: float,
+) -> Path:
+    dates = outputs["oracle_date_metrics.csv"]
+    inference = outputs["oracle_bootstrap_inference.csv"]
+    coverage = outputs["oracle_coverage.csv"]
+    agreement = outputs["oracle_rank_agreement.csv"]
+    non_overlap = outputs["oracle_non_overlapping.csv"]
+    classes = outputs["oracle_target_class_diagnostics.csv"]
+
+    grouped = dates.groupby(["universe", "horizon", "score"], as_index=False).agg(
+        n_dates=("decision_date", "nunique"),
+        mean_top_minus_mean=("top_minus_mean_log_return", "mean"),
+        median_top_minus_mean=("top_minus_mean_log_return", "median"),
+        mean_top1_return=("top1_realized_log_return", "mean"),
+        mean_top3_return=("top3_mean_realized_log_return", "mean"),
+        mean_cross_section=("cross_section_mean_log_return", "mean"),
+        best_negative_share=("best_candidate_negative", "mean"),
+        all_negative_share=("all_candidates_negative", "mean"),
+    ) if not dates.empty else pd.DataFrame()
+    if not grouped.empty:
+        grouped = grouped.merge(
+            inference[["universe", "horizon", "score", "ci_low", "ci_high", "block_length_dates"]],
+            on=["universe", "horizon", "score"], how="left",
+        )
+        grouped["best_negative_share"] *= 100
+        grouped["all_negative_share"] *= 100
+        grouped = grouped.sort_values(["universe", "horizon", "score"])
+
+    if not coverage.empty:
+        cov = coverage.groupby(["universe", "horizon_observations"], as_index=False).agg(
+            rows=("rows", "sum"),
+            valid_targets=("valid_targets", "sum"),
+            valid_h3b_ewma=("valid_h3b_ewma", "sum"),
+            vendor_assumption_rows=("vendor_assumption_rows", "sum"),
+        )
+        cov["target_coverage_pct"] = 100 * cov["valid_targets"] / cov["rows"].replace(0, np.nan)
+        cov["h3b_coverage_pct_of_valid"] = 100 * cov["valid_h3b_ewma"] / cov["valid_targets"].replace(0, np.nan)
+    else:
+        cov = pd.DataFrame()
+
+    agree_summary = agreement.groupby(["left", "right"], as_index=False).agg(
+        mean_spearman=("spearman", "mean"),
+        median_spearman=("spearman", "median"),
+        mean_kendall=("kendall", "mean"),
+        n_dates=("decision_date", "nunique"),
+    ) if not agreement.empty else pd.DataFrame()
+
+    class_summary = classes.groupby(["universe", "horizon"], as_index=False).agg(
+        n_dates=("decision_date", "nunique"),
+        mean_positive_fraction=("t1_positive_fraction", "mean"),
+        exact_zero_count=("t1_exact_zero_count", "sum"),
+        mean_t2_top_minus_bottom=("t2_top_minus_bottom_return", "mean"),
+        all_instruments_negative_share=("all_instruments_negative", "mean"),
+    ) if not classes.empty else pd.DataFrame()
+    if not class_summary.empty:
+        class_summary["all_instruments_negative_share"] *= 100
+
+    lines = [
+        "# Selector Stage II — Oracle report",
+        "",
+        f"- **Status:** {manifest.get('status', 'UNKNOWN')}",
+        f"- **Runtime:** {elapsed_seconds:.2f} sec ({elapsed_seconds / 60:.2f} min)",
+        f"- **Panel rows (U10 + U7):** {manifest.get('panel_rows', 'n/a'):,}",
+        f"- **Date-score observations:** {len(dates):,}",
+        f"- **Decision panel SHA-256:** {manifest.get('target_source_sha256', 'n/a')}",
+        f"- **H3-B forecasts SHA-256:** {manifest.get('h3b_forecast_source_sha256', 'n/a')}",
+        f"- **Horizons:** {', '.join('H' + str(x) for x in manifest.get('horizons', []))}",
+        f"- **Bootstrap:** {manifest.get('bootstrap', {}).get('repetitions', 0):,} repetitions; seed {manifest.get('bootstrap', {}).get('seed', 'n/a')}",
+        "",
+        "## 1. Coverage",
+        "",
+        _markdown_table(cov, ["universe", "horizon_observations", "rows", "valid_targets",
+            "target_coverage_pct", "valid_h3b_ewma", "h3b_coverage_pct_of_valid", "vendor_assumption_rows"],
+            ["Universe", "H", "Rows", "Valid price targets", "Target coverage, %",
+             "H3-B forecasts", "H3-B / valid targets, %", "Vendor-assumption rows"]),
+        "",
+        "Coverage is based on price-return targets. Yield-only observations are not converted into price returns and are not included in T1–T4. Inspect instrument-level coverage before treating U10/U7 as fully covered; RGBI may be absent from return-based diagnostics.",
+        "",
+        "## 2. Hindsight ranking and risk-adjusted score diagnostics",
+        "",
+        _markdown_table(grouped, ["universe", "horizon", "score", "n_dates",
+            "mean_top_minus_mean", "ci_low", "ci_high", "mean_top1_return", "mean_top3_return",
+            "mean_cross_section", "best_negative_share", "all_negative_share", "block_length_dates"],
+            ["Universe", "H", "Score", "Dates", "Mean top-1 minus cross-section",
+             "Bootstrap CI low", "Bootstrap CI high", "Mean top-1 return",
+             "Mean top-3 return", "Mean cross-section", "Best candidate negative, %",
+             "All candidates negative, %", "Block length, dates"]),
+        "",
+        "The hindsight score uses realized future returns to select the winner. Its top-1 result is a mechanical upper-bound / selection-headroom diagnostic, not forecast skill or a tradable strategy result. T4 scores use ex-ante H3-B expanding OOS volatility estimates, but realized performance remains an Oracle diagnostic.",
+        "",
+        "## 3. Target-class diagnostics",
+        "",
+        _markdown_table(class_summary, ["universe", "horizon", "n_dates", "mean_positive_fraction",
+            "exact_zero_count", "mean_t2_top_minus_bottom", "all_instruments_negative_share"],
+            ["Universe", "H", "Dates", "Mean positive-return fraction", "Exact-zero observations",
+             "Mean T2 top-minus-bottom return", "All instruments negative, %"]),
+        "",
+        "## 4. Rank agreement",
+        "",
+        _markdown_table(agree_summary, ["left", "right", "n_dates", "mean_spearman", "median_spearman", "mean_kendall"],
+            ["Score A", "Score B", "Dates", "Mean Spearman", "Median Spearman", "Mean Kendall"]),
+        "",
+        "T4b Gaussian ES is a fixed positive multiple of the same EWMA sigma used by T4a. Its ranking is mathematically identical to T4a; it is retained as a target-scale diagnostic, not an independent candidate.",
+        "",
+        "## 5. Non-overlapping origin sensitivity",
+        "",
+        _markdown_table(non_overlap, ["universe", "horizon", "score", "calendar_stride_days",
+            "n_origins", "mean_top_minus_mean_log_return"],
+            ["Universe", "H", "Score", "Calendar stride, days", "Origins", "Mean top-1 minus cross-section"]),
+        "",
+        "## 6. Method and interpretation limits",
+        "",
+        "- Targets are gross close-to-close research labels. No execution price, fees, spread, slippage, market impact, or fill model is included.",
+        "- H5/H20 count usable observations, not equal calendar holding periods.",
+        "- U10 includes vendor-continuous commodity assumptions; U7 excludes those instruments.",
+        "- H3-B risk inputs are expanding walk-forward OOS forecasts and have limited coverage.",
+        "- Circular moving-block bootstrap intervals are descriptive and do not establish predictability.",
+        "- Overlapping target windows remain dependent; interpret bootstrap and non-overlap sensitivity together.",
+        "- This Oracle uses realized future outcomes for hindsight diagnostics. It does not authorize a Selector architecture or source admission.",
+        "",
+        "## 7. Source and run configuration",
+        "",
+        f"- Target source: {manifest.get('target_source', '')}",
+        f"- H3-B source: {manifest.get('h3b_forecast_source', '')}",
+        f"- U10: {', '.join(manifest.get('universes', {}).get('U10', []))}",
+        f"- U7: {', '.join(manifest.get('universes', {}).get('U7', []))}",
+        f"- Risk model: {manifest.get('risk_forecast', {}).get('model', '')}, {manifest.get('risk_forecast', {}).get('wf_scheme', '')} OOS",
+        f"- T4c lambda grid: {manifest.get('risk_forecast', {}).get('lambda_grid', [])}",
+        "",
+    ]
+    path = output_dir / "selector_oracle_report.md"
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return path
+
+
 def run_oracle(
     panel_db: Path = DEFAULT_PANEL_DB,
     h3b_predictions: Path = DEFAULT_H3B_PREDICTIONS,
@@ -513,6 +675,8 @@ def run_oracle(
     manifest = {
         "experiment": "selector_stage_ii_oracle",
         "status": "COMPLETED",
+        "panel_rows": int(len(panel)),
+        "date_score_rows": int(len(dates)),
         "target_source": str(panel_db),
         "target_source_sha256": _sha256(panel_db),
         "h3b_forecast_source": str(h3b_predictions),
@@ -557,6 +721,8 @@ def run_oracle(
         encoding="utf-8",
     )
     elapsed = time.perf_counter() - run_started
+    report_path = _write_markdown_report(output_dir, outputs, manifest, elapsed)
+    print(f"[Oracle]    Markdown report: {report_path}", flush=True)
     print(
         f"[Oracle] COMPLETE: {len(panel):,} rows, {len(dates):,} date-score rows "
         f"in {elapsed:.1f}s. Output: {output_dir}",
@@ -564,7 +730,7 @@ def run_oracle(
     )
     return {
         "output_dir": str(output_dir), "rows": len(panel), "dates": len(dates),
-        "elapsed_seconds": round(elapsed, 2), "manifest": manifest,
+        "elapsed_seconds": round(elapsed, 2), "report_path": str(report_path), "manifest": manifest,
     }
 
 
