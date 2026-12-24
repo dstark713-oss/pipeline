@@ -238,3 +238,16 @@ def test_t3_distribution_reports_log_and_simple_return_moments():
     assert row["n"] == 6
     assert row["mean_log_return"] == pytest.approx(panel["r_log"].mean())
     assert row["positive_share_pct"] == pytest.approx(50.0)
+
+
+def test_t3_distribution_counts_accepted_returns_invalid_for_log_transform():
+    from scripts.global_macro_research.selector.oracle import _t3_distribution
+
+    targets = _targets()
+    targets.loc[0, "target_return"] = -1.0
+    targets.loc[0, "r_log"] = np.nan
+    panel = build_target_panel(targets, None)
+    panel["universe"] = "U7"
+    result = _t3_distribution(panel).iloc[0]
+    assert result["n"] == 5
+    assert result["nonpositive_gross_wealth_rows"] == 1
