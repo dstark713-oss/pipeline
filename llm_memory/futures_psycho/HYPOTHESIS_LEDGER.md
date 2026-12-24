@@ -275,3 +275,26 @@ Status: **KILLED / REVIEWED / CLOSED**. No approved trading hypothesis; no trade
 - **Current signal:** same Z rule; no signal unless hypothesis SURVIVED, latest inventory input is ≤14 days old, Z ≤-1, and conservative Friday entry is the latest usable Yahoo close. Pending entries wait; expired entries are not chased.
 - **Limitations:** inventory CSV is revised current history, not PIT vintages; calendar date is approximate; Yahoo BZ=F is a vendor continuous-futures proxy with unverified stitching/roll behavior and UTC date labels; no actual FORTS BR PnL. Any survivor still requires actual contract validation, current quote/spread/liquidity/margin and Portfolio Agent review.
 - **Artifacts:** runner `scripts/futures_psycho/experiments/06_run_hfp006_inventory_shock.py`; frozen spec `docs/futures_psycho/HFP006_INVENTORY_SHOCK_SPEC.md`; owner-run report `docs/futures_psycho/HFP006_INVENTORY_SHOCK_REPORT.md`; local machine JSON under ignored `data/futures_psycho/`. Never commit the CSV or machine output.
+
+
+## H-FP-006 — owner-run result review and closure (2026-12-24)
+
+Owner-run report pushed in commit `a6ff400ccbef7f52641747cc3e7072914e8dc030`, generated 2026-12-24 18:19:54 UTC: `docs/futures_psycho/HFP006_INVENTORY_SHOCK_REPORT.md`.
+
+**Final verdict: KILLED. NO SIGNAL / NO TRADES.** The frozen OOS sample contains 93 non-overlapping events at each horizon. At the primary 20 bps round-trip cost, all five net means are negative, all one-sided 95% lower bounds are negative, all Holm-adjusted p-values are 1.000, and excess versus unconditional Yahoo Brent LONG is negative at every horizon.
+
+| Horizon | Gross mean | Net mean | Net L95 | Excess vs unconditional LONG | Excess L95 | Shock beta | Beta L95 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| H1 | -0.0310% | -0.2310% | -0.6512% | -0.2560% | -0.6767% | -0.007318 | -0.014434 |
+| H2 | -0.4298% | -0.6298% | -1.3484% | -0.6813% | -1.3881% | -0.001580 | -0.010044 |
+| H3 | -0.4291% | -0.6291% | -1.4234% | -0.7078% | -1.5124% | -0.000800 | -0.011162 |
+| H4 | -0.6644% | -0.8644% | -1.8239% | -0.9675% | -1.9179% | +0.001772 | -0.008260 |
+| H5 | -0.4477% | -0.6477% | -1.5587% | -0.7787% | -1.6897% | +0.000874 | -0.011103 |
+
+The gross event mean is already negative at every horizon, before transaction costs. The unconditional Yahoo LONG benchmark is positive at all five horizons, so the tested shock events underperform both cash and the unconditional proxy baseline. H4/H5 have positive point estimates for the controlled shock slope, but their lower bounds remain negative and adjusted tests fail; this is not incremental evidence.
+
+Coverage: inventory CSV 2,308 rows (1982-08-20 to 2026-12-18); Yahoo BZ=F usable daily history 4,762 rows (2007-07-30 to 2026-12-23); 286 trigger observations, 141 complete non-overlapping events, 93 OOS events per horizon. Current Z=+0.482, so the latest observation does not trigger. Signal state is `NO_SIGNAL_HYPOTHESIS_NOT_SURVIVED`; execution is blocked because this is Yahoo continuous Brent proxy data, not verified FORTS BR futures PnL.
+
+Implementation review: the committed runner matches the frozen feature, event, cost, OOS and decision rules. No blocking implementation defect was identified that would reverse the verdict. The bootstrap inference is circular block resampling of event observations; the OOS benchmark uses unconditional overlapping h-session Yahoo returns. Both are documented implementation choices, not grounds for post-result redesign. The main evidence limitations remain material: inventory history is revised rather than point-in-time vintage data; release timing is approximated by a fixed calendar; Yahoo continuous-contract stitching/rolls and UTC session alignment are not independently audited.
+
+**Cumulative interpretation:** this kills the exact seasonal inventory-shock trigger on this Yahoo Brent proxy and frozen H1–H5 design. It does not prove that inventory information never matters, nor does it test actual FORTS BR. Do not tune the Z threshold, seasonality window, calendar offset, horizons, cooldown or cost assumptions to rescue this result. Any genuinely different inventory mechanism requires a separately motivated hypothesis, independent specification and fresh approval. Session closed; no replacement hypothesis or script is authorized by this result.
