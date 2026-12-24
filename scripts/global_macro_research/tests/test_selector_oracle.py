@@ -117,3 +117,35 @@ def test_build_target_panel_does_not_create_risk_targets_without_oos_forecast():
     assert result["t4b_return_per_gaussian_es"].isna().all()
     assert result["t4c_lambda_1"].isna().all()
     assert set(result["t4_risk_source"]) == {"NOT_SUPPLIED"}
+
+
+def test_calendar_overlap_uses_target_elapsed_time():
+    from scripts.global_macro_research.selector.oracle import _calendar_overlap_days
+
+    frame = pd.DataFrame({
+        "target_interval_calendar_days": [20, 24, 28, 35, 40]
+    })
+    assert _calendar_overlap_days(frame, 20) == 38
+
+
+def test_target_class_diagnostics_separates_direction_and_magnitude():
+    from scripts.global_macro_research.selector.oracle import _target_class_diagnostics
+
+    frame = build_target_panel(_targets(), None)
+    frame["universe"] = "U7"
+    diagnostics = _target_class_diagnostics(frame)
+    assert len(diagnostics) == 2
+    assert diagnostics["t1_exact_zero_count"].sum() == 1
+    assert diagnostics["t2_top_tercile_n"].min() >= 1
+    assert diagnostics["t2_bottom_tercile_n"].min() >= 1
+
+
+def test_moving_block_bootstrap_is_reproducible():
+    from scripts.global_macro_research.selector.oracle import _moving_block_ci
+
+    values = np.arange(50, dtype=float)
+    left = _moving_block_ci(values, 20, 200, 29)
+    right = _moving_block_ci(values, 20, 200, 29)
+    assert left == right
+    assert left["n_dates"] == 50
+    assert left["ci_low"] <= left["mean"] <= left["ci_high"]
