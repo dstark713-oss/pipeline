@@ -789,6 +789,87 @@ def run_oracle(
     }
 
 
+def rebuild_matched_diagnostics(
+    output_dir: Path,
+    bootstrap_repetitions: int = BOOTSTRAP_REPETITIONS,
+) -> None:
+    """Rebuild matched-sample metrics from the saved row-level panel.
+
+    This deliberately avoids reloading raw sources or rerunning the full Oracle.
+    """
+    panel_path = output_dir / "oracle_target_panel.csv"
+    if not panel_path.exists():
+        raise FileNotFoundError(
+            f"Saved row-level Oracle panel not found: {panel_path}. "
+            "A full Oracle run is required to create it."
+        )
+    print("[Oracle] Loading saved row-level panel for matched-sample rebuild...", flush=True)
+    panel = pd.read_csv(panel_path, parse_dates=["decision_date"])
+    score_cols = [
+        "oracle_hindsight_score", "t4a_return_per_vol",
+        *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID],
+    ]
+    required = {
+        "universe", "horizon_observations", "decision_date", "valid_target",
+        "r_log", *score_cols, "target_interval_calendar_days",
+    }
+    missing = sorted(required - set(panel.columns))
+    if missing:
+        raise RuntimeError(f"Saved Oracle panel lacks columns needed for matched rebuild: {missing}")
+
+    dates = _oracle_date_metrics(panel, score_cols)
+    non_overlap = _non_overlapping_summary(dates, panel)
+    inference_rows = []
+    groups = list(dates.groupby(["universe", "horizon", "score"], sort=True))
+    for index, ((universe, horizon, score), group) in enumerate(groups, start=1):
+        source = panel.loc[
+            panel["universe"].eq(universe)
+            & panel["horizon_observations"].eq(horizon)
+        ]
+        block_length = _calendar_overlap_days(source, int(horizon))
+        ordered = group.sort_values("decision_date")
+        seed = SEED + int(horizon) + index - 1
+        ci = _moving_block_ci(
+            ordered["top_minus_mean_log_return"].to_numpy(float),
+            block_length=block_length, repetitions=bootstrap_repetitions, seed=seed,
+        )
+        matched_ci = _moving_block_ci(
+            ordered["matched_hindsight_top_minus_mean_log_return"].to_numpy(float),
+            block_length=block_length, repetitions=bootstrap_repetitions, seed=seed + 1000,
+        )
+        regret_ci = _moving_block_ci(
+            ordered["selection_regret_vs_matched_hindsight"].to_numpy(float),
+            block_length=block_length, repetitions=bootstrap_repetitions, seed=seed + 2000,
+        )
+        inference_rows.append({
+            "universe": universe, "horizon": int(horizon), "score": score, **ci,
+            "matched_headroom_ci_low": matched_ci["ci_low"],
+            "matched_headroom_ci_high": matched_ci["ci_high"],
+            "regret_ci_low": regret_ci["ci_low"],
+            "regret_ci_high": regret_ci["ci_high"],
+        })
+        print(f"[Oracle] Matched bootstrap {index}/{len(groups)}: {universe} H{horizon} {score}", flush=True)
+
+    dates.to_csv(output_dir / "oracle_date_metrics.csv", index=False)
+    non_overlap.to_csv(output_dir / "oracle_non_overlapping.csv", index=False)
+    pd.DataFrame(inference_rows).to_csv(output_dir / "oracle_bootstrap_inference.csv", index=False)
+    manifest_path = output_dir / "oracle_run_manifest.json"
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["matched_sample_rebuild"] = {
+            "status": "COMPLETED",
+            "source": "saved oracle_target_panel.csv",
+            "bootstrap_repetitions": int(bootstrap_repetitions),
+            "score_set": score_cols,
+            "matched_benchmark": "realized maximum on the exact score-available date/instrument cross-section",
+        }
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False, default=str) + "\\n",
+            encoding="utf-8",
+        )
+    print("[Oracle] Matched-sample diagnostics rebuilt from saved panel.", flush=True)
+
+
 def generate_report_from_existing(
     output_dir: Path,
     elapsed_seconds: float | None = None,
@@ -827,12 +908,21 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--bootstrap-repetitions", type=int, default=BOOTSTRAP_REPETITIONS)
     parser.add_argument("--report-only", action="store_true",
-                        help="Build Markdown report from existing Oracle CSV outputs without rerunning the experiment.")
+                        help="Build Markdown report from existing Oracle CSV outputs.")
+    parser.add_argument("--rebuild-matched", action="store_true",
+                        help="Rebuild matched-sample diagnostics from the saved row-level panel, without rerunning data preparation.")
     parser.add_argument("--elapsed-seconds", type=float, default=None,
                         help="Original Oracle runtime to record in a report-only run.")
     parser.add_argument("--panel-rows", type=int, default=None,
                         help="Original combined U10+U7 panel row count for a report-only run.")
     args = parser.parse_args()
+    if args.rebuild_matched:
+        rebuild_matched_diagnostics(args.output_dir, args.bootstrap_repetitions)
+        report_path = generate_report_from_existing(
+            args.output_dir, elapsed_seconds=args.elapsed_seconds, panel_rows=args.panel_rows
+        )
+        print(f"[Oracle] Matched-sample report written: {report_path}", flush=True)
+        return
     if args.report_only:
         report_path = generate_report_from_existing(
             args.output_dir, elapsed_seconds=args.elapsed_seconds, panel_rows=args.panel_rows
