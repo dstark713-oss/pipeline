@@ -1009,6 +1009,41 @@ def generate_report_from_existing(
     return written
 
 
+def refresh_descriptive_diagnostics(
+    output_dir: Path,
+    report_path: Path = DEFAULT_REPORT,
+) -> Path:
+    """Refresh only T3 and coverage from the saved panel, preserving matched inference."""
+    panel_path = output_dir / "oracle_target_panel.csv"
+    if not panel_path.exists():
+        raise FileNotFoundError(
+            f"Saved row-level Oracle panel not found: {panel_path}. "
+            "Run the full Oracle once to create it."
+        )
+    print("[Oracle] Loading saved panel for T3 and coverage only...", flush=True)
+    panel = pd.read_csv(panel_path)
+    required = {
+        "universe", "instrument_id", "horizon_observations", "decision_date",
+        "valid_target", "r_log", "target_return", "target_status",
+        "sigma_hat", "exact_zero_return", "target_interval_calendar_days",
+    }
+    missing = sorted(required - set(panel.columns))
+    if missing:
+        raise RuntimeError(f"Saved Oracle panel lacks descriptive fields: {missing}")
+    coverage = _coverage_diagnostics(panel)
+    t3_distribution = _t3_distribution(panel)
+    coverage.to_csv(output_dir / "oracle_coverage.csv", index=False)
+    t3_distribution.to_csv(output_dir / "oracle_t3_distribution.csv", index=False)
+    print(
+        f"[Oracle] Wrote {len(coverage)} instrument-coverage rows and "
+        f"{len(t3_distribution)} T3 distribution rows.",
+        flush=True,
+    )
+    report = generate_report_from_existing(output_dir, report_path=report_path)
+    print(f"[Oracle] Updated report: {report}", flush=True)
+    return report
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the Selector Stage II hindsight Oracle.")
     parser.add_argument("--panel-db", type=Path, default=DEFAULT_PANEL_DB)
@@ -1022,11 +1057,19 @@ def main() -> None:
                         help="Build Markdown report from existing Oracle CSV outputs.")
     parser.add_argument("--rebuild-matched", action="store_true",
                         help="Rebuild matched-sample diagnostics from the saved row-level panel, without rerunning data preparation.")
+    parser.add_argument("--refresh-descriptive", action="store_true",
+                        help="Fast path: rebuild only T3 distribution and decomposed coverage from the saved panel, preserving existing matched inference.")
     parser.add_argument("--elapsed-seconds", type=float, default=None,
                         help="Original Oracle runtime to record in a report-only run.")
     parser.add_argument("--panel-rows", type=int, default=None,
                         help="Original combined U10+U7 panel row count for a report-only run.")
     args = parser.parse_args()
+    if args.refresh_descriptive:
+        report_path = refresh_descriptive_diagnostics(
+            args.output_dir, report_path=args.report_path,
+        )
+        print(f"[Oracle] Descriptive diagnostics refreshed: {report_path}", flush=True)
+        return
     if args.rebuild_matched:
         rebuild_matched_diagnostics(args.output_dir, args.bootstrap_repetitions)
         report_path = generate_report_from_existing(
