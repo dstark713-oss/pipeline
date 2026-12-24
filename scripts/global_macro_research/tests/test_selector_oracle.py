@@ -194,8 +194,12 @@ def test_selected_top1_negative_is_not_same_as_all_candidates_negative():
 
 
 def test_markdown_report_defaults_to_docs_not_data():
-    from scripts.global_macro_research.selector.oracle import DEFAULT_OUT, DEFAULT_REPORT
+    from scripts.global_macro_research.selector.oracle import (
+        DEFAULT_REPORT, _validate_report_path,
+    )
 
     assert "docs" in DEFAULT_REPORT.parts
     assert DEFAULT_REPORT.name == "selector_stage_ii_oracle_report.md"
     assert "data" not in DEFAULT_REPORT.parts
+    with pytest.raises(ValueError, match="under docs"):
+        _validate_report_path(Path("data/gm_dataset/selector_oracle/report.md"))
