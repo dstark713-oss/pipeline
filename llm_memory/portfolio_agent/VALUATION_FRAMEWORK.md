@@ -124,14 +124,14 @@ The approval of this framework changes the Portfolio Agent's valuation methodolo
 
 The framework is not satisfied by naming a valuation method, listing missing work, or repeating that valuation is required. **Portfolio PM owns the research and calculation.** In every full PM cycle the PM must:
 
-1. Value every current incumbent and every name in the current Quant-union, including names that appear in only one selector. An incumbent outside the current selector universe still receives a retention/REDUCE counterfactual.
+1. **Narrative coverage and valuation coverage are distinct.** Every name selected by any active Quant selector must receive a current narrative/fundamental scan and explicit PM disposition. This does not automatically require a new intrinsic valuation. Value every incumbent when no usable current valuation exists; value Quant-selected candidates that PM identifies as genuinely interesting rotation/initiation candidates; and refresh any existing valuation when a material trigger fires. An incumbent outside the current selector universe still receives a retention/REDUCE counterfactual.
 2. Retrieve the latest available issuer disclosures, price, market capitalization, diluted share count, cash/debt and operating drivers. If the latest period is only H1, use H1 and label it; do not silently imply 9M data exist.
 3. Build the appropriate primary model where inputs permit. A multiple screen is not a completed DCF, DDM, Excess Return or SOTP.
 4. Calculate Bear / Base / Bull values from explicit assumptions. Show the formula, units, share count, net-debt/cash bridge and the market-price comparison. Independently recalculate key arithmetic before publishing.
 5. Where a primary model cannot be completed, provide the strongest valid cross-check and classify the primary valuation as **NOT ESTIMABLE** with the exact missing inputs and why they matter. This is a bounded result, not a reason to omit the issuer or stop the Compilation.
 6. Compile the valuation with Quant evidence, operating quality, regime, factor exposure, liquidity, portfolio fit, incumbent counterfactual and the dynamic MDD budget. No single valuation discount creates a BUY/ADD instruction.
 
-### 11.1 Coverage and status labels
+### 11.1 Valuation scope and status labels
 
 Every issuer in the valuation matrix must have exactly one primary status:
 
@@ -139,7 +139,7 @@ Every issuer in the valuation matrix must have exactly one primary status:
 - **CROSS-CHECK ONLY:** primary model incomplete, but a valid market-multiple, yield or earnings diagnostic is calculated and clearly labelled as non-intrinsic.
 - **NOT ESTIMABLE:** even a defensible primary range cannot be calculated from available reconciled data. State the exact missing inputs; include any safe observable diagnostics.
 
-The matrix must include valuation date, price/date/source, accounting period/basis, share count, market capitalization, net debt/cash treatment, primary method, scenario outputs, sensitivities, cross-checks, and status. Do not mix stale and current prices without marking the different cut-offs.
+The valuation matrix must include valuation date, price/date/source, accounting period/basis, share count, market capitalization, net debt/cash treatment, primary method, scenario outputs, sensitivities, cross-checks, and status. Do not mix stale and current prices without marking the different cut-offs. The PM's Quant coverage log is separate and must show every selected ticker, narrative findings, disposition, valuation status (existing/current, refresh triggered, candidate assessment required, or not selected for valuation with reason).
 
 ### 11.2 Model-specific minimums
 
@@ -164,15 +164,13 @@ Do not publish a point estimate with false precision. If Bear/Base/Bull assumpti
 
 ## 12. 2026-12-24 implementation record
 
-A first full-universe valuation pass is recorded in `CURRENT_STATE.md` for the 24.12.2026 price cut-off. It includes primary scenario models for SBER, TATN and FLOT; a staged earnings cross-check for YDEX; and explicit CROSS-CHECK ONLY / NOT ESTIMABLE classifications for the rest of the 14-name Quant union plus incumbent YDEX.
-
-That pass is **not** a claim that every issuer has a completed intrinsic model. It is the required coverage baseline. Subsequent cycles must improve the named issuer-specific gaps rather than reverting to a generic statement that valuation is missing.
+A valuation pass for 24.12.2026 is recorded in `CURRENT_STATE.md`. Its historical scope is not a permanent rule to value every Quant-union ticker. Going forward, all Quant-selected tickers require narrative coverage; intrinsic valuation is scoped to incumbents, genuinely interesting candidates and trigger-driven refreshes. The PM must preserve this distinction in every report.
 
 
 ## 13. Focused independent-audit implementation record — 2026-12-25
-This is a scoped exception for the Qwen audit review, not a permanent replacement of the full-cycle coverage standard in section 11:
+This is a scoped review implementing the clarified coverage standard in section 11:
 - Covered current incumbents SBER, TATN, YDEX and the Qwen-highlighted alternative LKOH.
 - Explicitly excluded FLOT/Sovcomflot from PM investment-idea scope: it was a Quant RS-only name, not a PM-originated thesis.
 - Reconciled SBER Excess Return and DDM assumptions; YDEX staged consolidated FCFE-like cash-conversion proxy remains CROSS-CHECK ONLY and primary SOTP NOT ESTIMABLE pending segment capex, working-capital and Financial Services capital separation; LKOH FCFF DCF uses H1 2026 reviewed statements, explicit NCI/lease/net-cash bridge and normalized scenarios.
 - MCFTR 24.12 close and high-water-mark data verified from public sources; tail episode active.
-- PM recommendation is not an execution record. Actual holdings remain unchanged until owner approval.
+- Owner approved the YDEX 2.0% reduction to 0% and transfer of the full 2.0% allocation to SBMM on 25.12. The accepted working allocation is SBER 3.5%, TATN 2.5%, YDEX 0%, SBMM 94%, derivatives 0%. This is not a claim that a broker order was placed.
