@@ -10,18 +10,17 @@ This is the compact operating checkpoint, not an experiment archive. Frozen desi
 
 ## 1. Current position
 
-Stage 3 hypothesis sequence H6 → C9 is complete. Selector Concept E was synthesized from four independent proposals (ChatGPT, scientific-literature synthesis, Qwen and owner) and approved on 2026-12-24. No source proposal has priority by authorship.
+Stage 3 hypothesis sequence H6 → C9 is complete. Selector Concept E was synthesized from four independent proposals (ChatGPT, scientific-literature synthesis, Qwen and owner) and approved on 2026-12-24. Stage I source audit was accepted on 2026-12-25. Stage II Oracle implementation and the first full historical run are complete.
 
-**Selector implementation has not started.** Begin strictly with Concept E, Stage I: audit and type existing sources. Do not jump to Oracle, model implementation or source admission decisions before Stage I is completed.
+**Current gate: Stage II matched-sample diagnostics.** The first report compared scores on different available cross-sections and is superseded. The corrected implementation now computes a hindsight benchmark on the exact date/instrument subset available to each score, reports valid date and instrument coverage, and estimates matched selection regret. Rebuild these diagnostics from the saved row-level Oracle panel before interpreting target comparisons or advancing to Stage III.
 
 Immediate objective:
-- synchronize actual source contracts, reports and outputs with the approved Concept E source inventory;
-- distinguish each source's tested claim from its actual semantic meaning and downstream authority;
-- record PIT availability, horizon, version, validity, evidence limitations, dependencies and duplication;
-- classify source type and nominate/constrain/inform permissions;
-- assign admitted / conditional / quarantine / rejected only from the audited evidence.
+- run the matched-sample rebuild from the saved oracle_target_panel.csv (no raw-data rebuild or 25-minute full rerun);
+- inspect the corrected report, coverage and inference;
+- retain gross-return and hindsight-only interpretation boundaries;
+- only then decide whether Stage II supports progression to Stage III.
 
-Do not assume that a previous research survivor is automatically admitted to Selector. Stage I is an audit and evidence-mapping task, not a new experiment or a blanket re-run.
+Do not assume that a previous research survivor is automatically admitted to Selector. Stage I audit is complete; Stage II is not considered reviewed/closed until the corrected matched-sample report is inspected.
 
 ## 2. Concept E — fixed architecture and sequence
 
@@ -37,7 +36,7 @@ Do not assume that a previous research survivor is automatically admitted to Sel
 
 ### Ordered implementation plan
 1. **Audit and type sources.**
-2. Oracle and compare targets T1–T4.
+2. Oracle and compare targets T1–T4. (Implementation and initial run complete; matched-sample diagnostic rebuild and review pending.)
 3. Design and test Deterministic Selector.
 4. Learned models and forecast combinations with WF.
 5. Conditional utility, interactions and source selection.
@@ -54,10 +53,10 @@ Do not reorder or silently skip gates.
 - T2: return quantiles.
 - T3: return regression.
 - T4: risk-adjusted outcome of an individual instrument, not portfolio Sharpe.
-- T4a candidate: net return / ex-ante volatility.
-- T4b candidate: net return / ex-ante downside risk.
-- T4c candidate: net return minus a pre-specified risk penalty.
-- T4 formulas are candidates, not frozen targets. Risk estimators, scaling and lambda require research and comparison.
+- Stage II currently evaluates gross log return divided by ex-ante H3-B EWMA volatility (T4a), a Gaussian-ES rescaling of the same sigma (T4b, mathematically redundant for ranking), and gross log return minus a pre-specified volatility penalty (T4c).
+- T4c lambda variants are compared only on their common H3-B-available cross-section; each score's hindsight upper bound is recomputed on that exact same set.
+- These are gross research labels, not net-return targets or executable PnL. Execution costs remain outside Stage II.
+- T4 formulas remain research candidates, not frozen Selector targets. Risk estimators, scaling and lambda require further comparison.
 
 The Oracle uses realized future outcomes to compare target formulations. It is not a predictor and cannot provide an independent performance claim. Separate target usefulness under hindsight from predictability using information available at decision time.
 
