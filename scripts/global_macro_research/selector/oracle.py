@@ -396,11 +396,11 @@ def run_oracle(
     panel = pd.concat(universe_frames, ignore_index=True)
 
     score_cols = [
-        "oracle_hindsight_score", "t3_log_return", "t4a_return_per_vol",
+        "oracle_hindsight_score", "t4a_return_per_vol",
         "t4b_return_per_gaussian_es", *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID],
     ]
     dates = _oracle_date_metrics(panel, score_cols)
-    rank_cols = ["t3_log_return", "t4a_return_per_vol", "t4b_return_per_gaussian_es",
+    rank_cols = ["t4a_return_per_vol", "t4b_return_per_gaussian_es",
                  *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID]]
     agreement = _rank_agreement(panel, rank_cols)
     non_overlap = _non_overlapping_summary(dates, panel)
