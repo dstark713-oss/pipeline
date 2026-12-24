@@ -461,30 +461,36 @@ def _coverage_by_year(panel: pd.DataFrame) -> pd.DataFrame:
 
 def _t3_distribution(panel: pd.DataFrame) -> pd.DataFrame:
     """Descriptive distribution of the regression target; no hindsight ranking."""
-    valid = panel.loc[panel["valid_target"]].copy()
     rows = []
-    for (universe, horizon), group in valid.groupby(
+    for (universe, horizon), all_rows in panel.groupby(
         ["universe", "horizon_observations"], sort=True
     ):
+        group = all_rows.loc[all_rows["valid_target"]]
         x = group["r_log"].dropna()
         simple = group["target_return"].dropna()
+        invalid_log = (
+            all_rows["target_status"].isin(ACCEPTED_STATUSES)
+            & pd.to_numeric(all_rows["target_return"], errors="coerce").le(-1)
+        )
         rows.append({
             "universe": universe, "horizon": int(horizon), "n": int(len(x)),
-            "mean_log_return": float(x.mean()), "median_log_return": float(x.median()),
-            "std_log_return": float(x.std()), "q01_log_return": float(x.quantile(.01)),
-            "q05_log_return": float(x.quantile(.05)), "q25_log_return": float(x.quantile(.25)),
-            "q75_log_return": float(x.quantile(.75)), "q95_log_return": float(x.quantile(.95)),
-            "q99_log_return": float(x.quantile(.99)), "min_log_return": float(x.min()),
-            "max_log_return": float(x.max()), "mean_simple_return": float(simple.mean()),
-            "median_simple_return": float(simple.median()),
-            "positive_share_pct": float(100 * x.gt(0).mean()),
-            "nonpositive_gross_wealth_rows": int(
-                (group["target_status"].isin(ACCEPTED_STATUSES)
-                 & pd.to_numeric(group["target_return"], errors="coerce").le(-1)).sum()
-            ),
+            "mean_log_return": float(x.mean()) if len(x) else np.nan,
+            "median_log_return": float(x.median()) if len(x) else np.nan,
+            "std_log_return": float(x.std()) if len(x) else np.nan,
+            "q01_log_return": float(x.quantile(.01)) if len(x) else np.nan,
+            "q05_log_return": float(x.quantile(.05)) if len(x) else np.nan,
+            "q25_log_return": float(x.quantile(.25)) if len(x) else np.nan,
+            "q75_log_return": float(x.quantile(.75)) if len(x) else np.nan,
+            "q95_log_return": float(x.quantile(.95)) if len(x) else np.nan,
+            "q99_log_return": float(x.quantile(.99)) if len(x) else np.nan,
+            "min_log_return": float(x.min()) if len(x) else np.nan,
+            "max_log_return": float(x.max()) if len(x) else np.nan,
+            "mean_simple_return": float(simple.mean()) if len(simple) else np.nan,
+            "median_simple_return": float(simple.median()) if len(simple) else np.nan,
+            "positive_share_pct": float(100 * x.gt(0).mean()) if len(x) else np.nan,
+            "nonpositive_gross_wealth_rows": int(invalid_log.sum()),
         })
     return pd.DataFrame(rows)
-
 
 def _display_source_path(value: str) -> str:
     normalized = str(value).replace("\\", "/")
