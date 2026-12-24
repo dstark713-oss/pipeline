@@ -52,6 +52,16 @@ No parameter, threshold, universe choice or test variant may be selected after i
 
 Wait for the owner's explicit OK/NOT OK before writing or running the research script. The owner is approving the research design, not promising to trade.
 
+### External-data preflight gate
+
+When an approved hypothesis depends on an external API or archive not already proven usable in the owner's environment, implementation is staged:
+1. First write only a lightweight access smoke test. It may request a few observations and a small number of archive samples; it must not backfill the full history, calculate research outcomes, or emit a signal.
+2. The owner runs it locally and shares/pushes a human-readable access report. Secrets remain in environment variables and are never committed.
+3. Proceed to the full frozen TEST + SIGNAL implementation only after access, response schema, archive coverage and point-in-time/vintage availability are sufficient for the approved design. A successful HTTP response alone is not enough.
+4. If any required source or historical vintage cannot be obtained freely and reproducibly, revise the design or mark it blocked/insufficient before writing the full research runner.
+
+A smoke test is an infrastructure gate, not a research run and not evidence for or against the hypothesis.
+
 ## 3. One evening script: TEST + SIGNAL
 
 After approval, write **one self-contained script for that evening**. It must execute both components from the same frozen specification and data snapshot:
