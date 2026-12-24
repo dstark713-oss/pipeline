@@ -237,9 +237,12 @@ def _rank_metrics(group: pd.DataFrame, score_col: str) -> dict:
 
 def _oracle_date_metrics(panel: pd.DataFrame, score_cols: Iterable[str]) -> pd.DataFrame:
     rows = []
-    for (universe, horizon, date), all_group in panel.groupby(
+    grouped = panel.groupby(
         ["universe", "horizon_observations", "decision_date"], sort=True
-    ):
+    )
+    total = grouped.ngroups
+    started = time.perf_counter()
+    for index, ((universe, horizon, date), all_group) in enumerate(grouped, start=1):
         for score_col in score_cols:
             group = all_group.loc[all_group[score_col].notna()]
             metrics = _rank_metrics(group, score_col)
@@ -247,6 +250,12 @@ def _oracle_date_metrics(panel: pd.DataFrame, score_cols: Iterable[str]) -> pd.D
                 "universe": universe, "horizon": int(horizon),
                 "decision_date": date, "score": score_col, **metrics,
             })
+        if index == 1 or index % 250 == 0 or index == total:
+            print(
+                f"[Oracle]    date metrics {index:,}/{total:,} groups "
+                f"({time.perf_counter() - started:.1f}s)",
+                flush=True,
+            )
     return pd.DataFrame(rows)
 
 
@@ -296,9 +305,12 @@ def _non_overlapping_summary(frame: pd.DataFrame, horizon: int) -> pd.DataFrame:
 
 def _rank_agreement(panel: pd.DataFrame, score_cols: list[str]) -> pd.DataFrame:
     rows = []
-    for (universe, horizon, date), group in panel.groupby(
+    grouped = panel.groupby(
         ["universe", "horizon_observations", "decision_date"], sort=True
-    ):
+    )
+    total = grouped.ngroups
+    started = time.perf_counter()
+    for index, ((universe, horizon, date), group) in enumerate(grouped, start=1):
         for i, left in enumerate(score_cols):
             for right in score_cols[i + 1:]:
                 pair = group.loc[group[left].notna() & group[right].notna(), [left, right]]
@@ -311,6 +323,12 @@ def _rank_agreement(panel: pd.DataFrame, score_cols: list[str]) -> pd.DataFrame:
                     "kendall": pair[left].corr(pair[right], method="kendall"),
                     "n": int(len(pair)),
                 })
+        if index == 1 or index % 250 == 0 or index == total:
+            print(
+                f"[Oracle]    rank agreement {index:,}/{total:,} groups "
+                f"({time.perf_counter() - started:.1f}s)",
+                flush=True,
+            )
     return pd.DataFrame(rows)
 
 
