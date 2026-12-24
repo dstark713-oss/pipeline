@@ -117,8 +117,8 @@ def check_wpsr_archive() -> dict:
     parser.feed(index_html)
 
     issue_pattern = re.compile(
-        r"(?:^|/)(\\d{4})/(\\d{4}_\\d{2}_\\d{2})/"
-        r"wpsr_\\d{4}_\\d{2}_\\d{2}\\.php(?:$|[?#])"
+        r"(?:^|/)(\d{4})/(\d{4}_\d{2}_\d{2})/"
+        r"wpsr_\d{4}_\d{2}_\d{2}\.php(?:$|[?#])"
     )
     issues = []
     for href, _label in parser.anchors:
@@ -140,7 +140,7 @@ def check_wpsr_archive() -> dict:
         issue_parser.feed(issue_html)
         csv_url = None
         for href, _label in issue_parser.anchors:
-            if re.search(r"(?:^|/)download/psw00\\.csv(?:$|[?#])", href, flags=re.IGNORECASE):
+            if re.search(r"(?:^|/)download/psw00\.csv(?:$|[?#])", href, flags=re.IGNORECASE):
                 csv_url = urljoin(issue_url, href)
                 break
         if csv_url is None:
@@ -235,7 +235,7 @@ def write_report(api_results: list[dict], archive_result: dict) -> Path:
         "This check proves only that the free EIA API and the oldest/latest linked WPSR archive CSVs can be reached and parsed. It does not download the full history, validate every archive year, reconstruct all historical vintages, or run the H-FP-006 research test. Full implementation remains gated on owner review of this report.",
         "",
     ])
-    report_path.write_text("\\n".join(lines), encoding="utf-8")
+    report_path.write_text("\n".join(lines), encoding="utf-8")
     return report_path
 
 def main() -> int:
