@@ -14,11 +14,11 @@ Stage 3 hypothesis sequence H6 → C9 is complete. Selector Concept E was synthe
 
 Artifact-location invariant: machine-readable CSV/JSON outputs stay under `data/gm_dataset/selector_oracle/`; human-readable Markdown reports stay under `docs/research/global_macro_trading/reports/selector/`. The Oracle now enforces this separation and records the report path in its JSON manifest.
 
-**Current gate: Stage II matched-sample + target/coverage diagnostics.** The first report compared scores on different available cross-sections and is superseded. The corrected implementation computes each hindsight benchmark on the exact date/instrument subset available to that score and estimates matched selection regret. The rebuild now also produces T3's descriptive log/simple-return distribution and decomposes coverage into valid target availability, H3-B forecast availability, and final T4 eligibility, by instrument and horizon.
+**Current gate: Stage II T3/coverage report refresh and review.** Matched-sample score diagnostics and inference have already been rebuilt. The new fast path computes T3's descriptive log/simple-return distribution and decomposes coverage into valid target availability, H3-B forecast availability, and final T4 eligibility, by instrument and horizon. It preserves the existing matched metrics and bootstrap output.
 
 Immediate objective:
-- run the unified `--rebuild-matched` command from the saved `oracle_target_panel.csv` (no SQLite reload, H3-B rerun, or 25-minute raw-data rebuild);
-- inspect the corrected report, instrument-level coverage, T3 distribution and inference;
+- run `python -m scripts.global_macro_research.selector.oracle --refresh-descriptive` from the saved `oracle_target_panel.csv` (no SQLite reload, H3-B rerun, date-metric rebuild, or bootstrap rerun);
+- inspect the refreshed report, instrument-level coverage and T3 distribution;
 - retain gross-return and hindsight-only interpretation boundaries;
 - only then decide whether Stage II supports progression to Stage III.
 
