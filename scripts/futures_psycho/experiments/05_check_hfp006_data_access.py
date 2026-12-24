@@ -16,6 +16,8 @@ import csv
 import io
 import json
 import os
+from datetime import datetime, timezone
+from pathlib import Path
 import re
 import sys
 from html.parser import HTMLParser
@@ -85,21 +87,31 @@ def fetch_eia_series(api_key: str, series_id: str) -> list[dict]:
     return valid
 
 
-def check_api(api_key: str) -> None:
+def check_api(api_key: str) -> list[dict]:
+    results = []
     checks = (
         ("PET.WCESTUS1.W", "weekly commercial crude stocks"),
         ("PET.RBRTE.D", "daily Brent spot"),
     )
     for series_id, label in checks:
         rows = fetch_eia_series(api_key, series_id)
+        sample = rows[0]
+        results.append({
+            "series_id": series_id,
+            "label": label,
+            "rows_returned": len(rows),
+            "sample_period": sample.get("period"),
+            "sample_value": sample.get("value"),
+        })
         print(
             f"[OK] EIA API {label}: {series_id}; "
-            f"rows={len(rows)}; sample_period={rows[0].get('period')} "
-            f"value={rows[0].get('value')}"
+            f"rows={len(rows)}; sample_period={sample.get('period')} "
+            f"value={sample.get('value')}"
         )
+    return results
 
 
-def check_wpsr_archive() -> None:
+def check_wpsr_archive() -> dict:
     index_html = request_bytes(WPSR_ARCHIVE_INDEX).decode("utf-8", errors="replace")
     parser = AnchorParser()
     parser.feed(index_html)
@@ -149,6 +161,15 @@ def check_wpsr_archive() -> None:
         raise RuntimeError("Archived WPSR CSV has no populated WCESTUS1 rows.")
 
     sample = stock_rows[-1]
+    result = {
+        "issue_url": issue_url,
+        "csv_url": csv_url,
+        "csv_bytes_read": len(raw_csv),
+        "commercial_stock_rows": len(stock_rows),
+        "sample_release_date": sample.get("Release_Date"),
+        "sample_data_week": sample.get("Date"),
+        "sample_value": sample.get("Value"),
+    }
     print(
         "[OK] WPSR archive: index and dated issue downloadable; "
         f"csv_bytes_read={len(raw_csv)}; "
@@ -159,6 +180,50 @@ def check_wpsr_archive() -> None:
     )
     print(f"[INFO] Latest archived issue page: {issue_url}")
     print("[INFO] This is a connectivity/schema smoke test, not a 10-year backfill.")
+    return result
+
+
+def write_report(api_results: list[dict], archive_result: dict) -> Path:
+    report_path = Path(__file__).resolve().parents[3] / "docs" / "futures_psycho" / "HFP006_DATA_ACCESS_CHECK.md"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    lines = [
+        "# H-FP-006 EIA data-access smoke test",
+        "",
+        f"- Generated UTC: {generated}",
+        "- Status: PASS (connectivity and sample schema only)",
+        "- Historical backfill: NOT RUN",
+        "- API key: read from EIA_API_KEY; never written to this report",
+        "",
+        "## EIA API v2 sample requests",
+        "",
+        "| Series | Purpose | Rows returned | Sample period | Sample value |",
+        "|---|---|---:|---|---:|",
+    ]
+    for item in api_results:
+        lines.append(
+            f"| `{item['series_id']}` | {item['label']} | {item['rows_returned']} | "
+            f"{item['sample_period']} | {item['sample_value']} |"
+        )
+    lines.extend([
+        "",
+        "## WPSR archive sample",
+        "",
+        f"- Archived issue page: {archive_result['issue_url']}",
+        f"- CSV URL: {archive_result['csv_url']}",
+        f"- Bytes read (capped): {archive_result['csv_bytes_read']}",
+        f"- Populated WCESTUS1 rows found: {archive_result['commercial_stock_rows']}",
+        f"- Sample release date: {archive_result['sample_release_date']}",
+        f"- Sample data week: {archive_result['sample_data_week']}",
+        f"- Sample value (thousand barrels): {archive_result['sample_value']}",
+        "",
+        "## Boundary",
+        "",
+        "This check proves only that the free EIA API and one dated WPSR archive CSV can be reached and parsed. It does not download the full history, validate every archive year, reconstruct all historical vintages, or run the H-FP-006 research test. Full implementation remains gated on owner review of this report.",
+        "",
+    ])
+    report_path.write_text("\\n".join(lines), encoding="utf-8")
+    return report_path
 
 
 def main() -> int:
@@ -173,8 +238,9 @@ def main() -> int:
         return 2
 
     try:
-        check_api(api_key)
-        check_wpsr_archive()
+        api_results = check_api(api_key)
+        archive_result = check_wpsr_archive()
+        report_path = write_report(api_results, archive_result)
     except HTTPError as exc:
         print(f"[FAIL] HTTP {exc.code}: {exc.reason}", file=sys.stderr)
         return 1
@@ -183,6 +249,7 @@ def main() -> int:
         return 1
 
     print("[PASS] H-FP-006 data-access smoke test passed.")
+    print(f"[REPORT] {report_path}")
     print("[NEXT] No full-history download was attempted. Awaiting review before implementation.")
     return 0
 
