@@ -154,4 +154,4 @@ Modules should cover distributional shape/tails; temporal properties and structu
 
 The own-series momentum/reversal screen is closed as a limited screening pass only. It is not full EDA and does not support a conclusion that assets without self-momentum have no edge.
 
-Implementation target: scripts/global_macro_research/eda/; report target: docs/research/global_macro_trading/reports/eda/; machine output target: data/gm_dataset/eda/. These are planned paths; no implementation or run is claimed yet.
+Implementation target was `scripts/global_macro_research/eda/`; human reports belong in `docs/research/global_macro_trading/reports/eda/`; machine outputs belong in `data/gm_dataset/eda/`. The broad EDA implementation and descriptive atlas are complete and closed. This design remains methodology/provenance, not an open implementation task. Do not repeat broad EDA or data-quality audits without a documented material defect.
