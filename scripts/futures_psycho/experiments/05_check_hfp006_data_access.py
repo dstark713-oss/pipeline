@@ -222,7 +222,7 @@ def write_report(api_results: list[dict], archive_result: dict) -> Path:
         "This check proves only that the free EIA API and one dated WPSR archive CSV can be reached and parsed. It does not download the full history, validate every archive year, reconstruct all historical vintages, or run the H-FP-006 research test. Full implementation remains gated on owner review of this report.",
         "",
     ])
-    report_path.write_text("\\n".join(lines), encoding="utf-8")
+    report_path.write_text("\n".join(lines), encoding="utf-8")
     return report_path
 
 
