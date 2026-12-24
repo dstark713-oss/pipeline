@@ -435,6 +435,17 @@ def _markdown_table(frame: pd.DataFrame, columns: list[str], headers: list[str] 
     return "\n".join([header, divider, *body])
 
 
+def _validate_report_path(report_path: Path) -> Path:
+    resolved = report_path.resolve()
+    parts = {part.lower() for part in resolved.parts}
+    if "docs" not in parts or "data" in parts:
+        raise ValueError(
+            "Human-readable Oracle Markdown must be written under docs/, never data/. "
+            f"Received: {report_path}"
+        )
+    return resolved
+
+
 def _write_markdown_report(
     output_dir: Path,
     outputs: dict[str, pd.DataFrame],
@@ -442,6 +453,7 @@ def _write_markdown_report(
     elapsed_seconds: float,
     report_path: Path = DEFAULT_REPORT,
 ) -> Path:
+    report_path = _validate_report_path(report_path)
     dates = outputs["oracle_date_metrics.csv"]
     inference = outputs["oracle_bootstrap_inference.csv"]
     coverage = outputs["oracle_coverage.csv"]
@@ -769,6 +781,11 @@ def run_oracle(
     )
     elapsed = time.perf_counter() - run_started
     report_path = _write_markdown_report(output_dir, outputs, manifest, elapsed, DEFAULT_REPORT)
+    manifest["report_path"] = str(report_path.relative_to(ROOT))
+    (output_dir / "oracle_run_manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False, default=str) + "\n",
+        encoding="utf-8",
+    )
     print(f"[Oracle]    Markdown report: {report_path}", flush=True)
     print(
         f"[Oracle] COMPLETE: {len(panel):,} rows, {len(dates):,} date-score rows "
