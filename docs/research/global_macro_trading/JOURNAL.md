@@ -3414,3 +3414,21 @@ Expanded `docs/research/global_macro_trading/survived_hipos.md` from the four H6
 - four owner-retained EDA-States local survivor cells.
 
 The register does not promote any item to Selector. In particular, C4 EWMA-Gaussian is an owner-accepted architectural reference/candidate, distinct from the formal C4.4 challenger tally (0 SURVIVED, 0 KILLED, 60 INSUFFICIENT); EDA cells remain LOCAL_SURVIVORS while the K2/K3 branches remain KILLED. RS ML challengers, Stage 2 Batches 1–4, H6 M1/HMM/M3 and C9 are not included.
+
+
+## 2026-12-25 — Selector Stage II matched-sample correction
+
+Review of the first committed Oracle report identified a sample-comparability defect. H3-B expanding OOS forecasts cover only a subset of otherwise valid price-return targets, but the report counted empty score/date rows as valid dates and compared T4-selected outcomes against a full-universe hindsight benchmark. Those aggregates were not comparable; apparent T4 outperformance versus the full-universe hindsight top-1 was therefore an artifact of different cross-sections, not a valid result.
+
+Corrected implementation in `scripts/global_macro_research/selector/oracle.py`:
+- For each score/date, compute selected top-1, cross-sectional mean, matched hindsight top-1 (maximum realized return on the exact same eligible instruments), matched hindsight headroom and selection regret.
+- Report only valid score dates in aggregate counts and expose mean eligible instruments per date.
+- Add moving-block bootstrap intervals for matched hindsight headroom and selection regret.
+- Restrict non-overlapping-origin sampling to dates with valid score coverage.
+- Distinguish score-selected top-1 negative from all eligible candidates negative; the prior fields were duplicates because both used the realized maximum.
+- Exclude T4b Gaussian ES from separate score comparisons and inference: it is a constant positive rescaling of T4a's EWMA sigma and has no independent ranking information.
+- Render source paths relative to the repository data root rather than exposing local Windows paths.
+
+A `--rebuild-matched` path recalculates date metrics, bootstrap inference and non-overlapping sensitivity from the already saved row-level `oracle_target_panel.csv`. It avoids repeating the original raw-data preparation and full Oracle run. The first-pass report is marked superseded. The corrected rebuild and tests remain pending owner-side execution; Stage II interpretation and Stage III progression remain blocked until the corrected output is reviewed.
+
+This correction does not change the Oracle's hindsight-only status, gross-return boundary, unequal calendar durations of H5/H20, or the vendor-continuous assumptions in U10.
