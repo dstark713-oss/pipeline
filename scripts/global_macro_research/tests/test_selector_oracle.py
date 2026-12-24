@@ -55,8 +55,17 @@ def test_build_target_panel_preserves_zero_and_tied_quantile_ranks():
     assert np.isfinite(result["t4a_return_per_vol"]).all()
     # With one common positive sigma, Gaussian ES and sigma scaling have
     # identical cross-sectional ordering and a fixed ratio.
-    ratio = result["t4a_return_per_vol"] / result["t4b_return_per_gaussian_es"]
+    nonzero = result["r_log"].ne(0)
+    ratio = (
+        result.loc[nonzero, "t4a_return_per_vol"]
+        / result.loc[nonzero, "t4b_return_per_gaussian_es"]
+    )
+    assert np.isfinite(ratio).all()
     assert np.allclose(ratio, ratio.iloc[0])
+    # Zero realized return remains a valid target and maps to zero under
+    # both positive risk scales; the 0/0 ratio itself is undefined.
+    assert result.loc[~nonzero, "t4a_return_per_vol"].eq(0).all()
+    assert result.loc[~nonzero, "t4b_return_per_gaussian_es"].eq(0).all()
 
 
 def test_load_forward_targets_reads_only_canonical_target_contract(tmp_path):
