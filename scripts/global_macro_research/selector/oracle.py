@@ -151,6 +151,9 @@ def build_target_panel(
         frame["valid_target"], (frame["r_log"] > 0).astype(float), np.nan
     )
     frame["t3_log_return"] = frame["r_log"].where(frame["valid_target"])
+    # Perfect-foresight score is explicitly named to prevent confusing it
+    # with a forecast or a deployable T3 model output.
+    frame["oracle_hindsight_score"] = frame["r_log"].where(frame["valid_target"])
 
     frame["t2_tercile"] = np.nan
     eligible = frame.loc[frame["valid_target"]].groupby(
@@ -239,11 +242,7 @@ def _oracle_date_metrics(panel: pd.DataFrame, score_cols: Iterable[str]) -> pd.D
     ):
         for score_col in score_cols:
             group = all_group.loc[all_group[score_col].notna()]
-            if score_col == "r_log":
-                # Hindsight oracle sorts by realized outcome itself.
-                metrics = _rank_metrics(group, "r_log")
-            else:
-                metrics = _rank_metrics(group, score_col)
+            metrics = _rank_metrics(group, score_col)
             rows.append({
                 "universe": universe, "horizon": int(horizon),
                 "decision_date": date, "score": score_col, **metrics,
@@ -398,7 +397,7 @@ def run_oracle(
     panel = pd.concat(universe_frames, ignore_index=True)
 
     score_cols = [
-        "r_log", "t3_log_return", "t4a_return_per_vol",
+        "oracle_hindsight_score", "t3_log_return", "t4a_return_per_vol",
         "t4b_return_per_gaussian_es", *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID],
     ]
     dates = _oracle_date_metrics(panel, score_cols)
