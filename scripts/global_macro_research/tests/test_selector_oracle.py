@@ -191,3 +191,11 @@ def test_selected_top1_negative_is_not_same_as_all_candidates_negative():
     result = _rank_metrics(frame, "candidate_score")
     assert result["selected_top1_negative"] is True
     assert result["all_candidates_negative"] is False
+
+
+def test_markdown_report_defaults_to_docs_not_data():
+    from scripts.global_macro_research.selector.oracle import DEFAULT_OUT, DEFAULT_REPORT
+
+    assert "docs" in DEFAULT_REPORT.parts
+    assert DEFAULT_REPORT.name == "selector_stage_ii_oracle_report.md"
+    assert "data" not in DEFAULT_REPORT.parts
