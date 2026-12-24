@@ -12,6 +12,8 @@ This is the compact operating checkpoint, not an experiment archive. Frozen desi
 
 Stage 3 hypothesis sequence H6 → C9 is complete. Selector Concept E was synthesized from four independent proposals (ChatGPT, scientific-literature synthesis, Qwen and owner) and approved on 2026-12-24. Stage I source audit was accepted on 2026-12-25. Stage II Oracle implementation and the first full historical run are complete.
 
+Artifact-location invariant: machine-readable CSV/JSON outputs stay under `data/gm_dataset/selector_oracle/`; human-readable Markdown reports stay under `docs/research/global_macro_trading/reports/selector/`. The Oracle now enforces this separation and records the report path in its JSON manifest.
+
 **Current gate: Stage II matched-sample diagnostics.** The first report compared scores on different available cross-sections and is superseded. The corrected implementation now computes a hindsight benchmark on the exact date/instrument subset available to each score, reports valid date and instrument coverage, and estimates matched selection regret. Rebuild these diagnostics from the saved row-level Oracle panel before interpreting target comparisons or advancing to Stage III.
 
 Immediate objective:
