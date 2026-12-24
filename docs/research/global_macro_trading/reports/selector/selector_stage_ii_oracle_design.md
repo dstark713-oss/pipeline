@@ -1,6 +1,6 @@
 # Selector Stage II — Oracle and Target Design
 
-**Status:** research design draft; no Oracle experiment has been run.  
+**Status:** Stage II implementation and initial full Oracle run completed; matched-sample diagnostic rebuild is implemented and pending owner-side execution/review. The initial un-matched report is superseded.  
 **Parent plan:** `selector_concept_e_integrated.md` (approved 2026-12-24).  
 **Stage I:** accepted by the project owner on 2026-12-25.  
 **Scope:** define the hindsight Oracle, target candidates, comparison metrics, theoretical rationale, and limits before implementation.
@@ -149,6 +149,22 @@ Forward targets overlap across adjacent decision dates. Observations must not be
 - Track every target variant, horizon, universe, risk estimator, lambda, metric, and sensitivity in the experiment registry. Multiple-testing treatment must cover the full registered family, not only the final reported winner.
 
 The Oracle itself is descriptive hindsight. Statistical significance of an Oracle spread does not establish that the spread is forecastable.
+
+### 5.1. Matched-sample comparison contract
+
+Every score is evaluated only on the date/instrument rows where that score and the canonical target are both valid. For each score/date, recompute the hindsight benchmark as the maximum realized return within that exact available cross-section. Report:
+- valid dates and mean eligible instruments per date;
+- selected top-1 return and matched cross-section mean;
+- matched hindsight top-1 and matched hindsight headroom;
+- selection regret (matched hindsight top-1 minus score-selected top-1);
+- moving-block intervals for selected spread, matched headroom and regret;
+- non-overlapping-origin versions of the same quantities.
+
+This makes the matched hindsight top-1 an actual upper bound for the candidate on the same observations. A candidate top-1 exceeding that benchmark is a data or implementation defect. Scores with different coverage must not be ranked against one another using unmatched aggregates.
+
+T4b Gaussian ES is a constant positive rescaling of the same H3-B EWMA sigma used by T4a. It is not a separate ranking candidate and is excluded from independent score comparisons and bootstrap inference. Its value may remain in the row-level panel for traceability.
+
+Distinguish two negative-outcome diagnostics: whether the score-selected top-1 is negative, and whether every eligible candidate is negative. These are not equivalent.
 
 ## 6. Gross returns, costs, and execution boundary
 
