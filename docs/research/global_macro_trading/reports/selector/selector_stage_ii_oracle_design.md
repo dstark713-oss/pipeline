@@ -216,3 +216,29 @@ The Oracle implementation should produce:
    - what remains unproven about predictability.
 
 No Selector architecture, feature admission, or model fitting is authorized by this Stage II design.
+
+
+## 9. Initial implementation mapping
+
+The first implementation is in `scripts/global_macro_research/selector/oracle.py` and is intentionally an Oracle diagnostic, not a Selector or forecast model.
+
+Run from repository root:
+
+```bash
+python -m scripts.global_macro_research.selector.oracle
+```
+
+The runner reads the canonical `forward_targets` table and the existing H3-B `oos_predictions.csv`. It selects only `EWMA_0_94`, `expanding`, `forecast_status == OK` rows for T4. It does not refit or reimplement EWMA. If H3-B OOS forecasts are unavailable, the run stops rather than manufacturing a risk estimate.
+
+The initial T4 implementation is deliberately narrow:
+- T4a uses `r_log / sqrt(forecast_rv)`, where `forecast_rv` is the H3-B cumulative horizon variance forecast.
+- T4b uses Gaussian lower-tail ES at 5%, calculated from that same sigma. It is not a separate empirical downside estimator; because it is a fixed positive multiple of sigma, its ranking must duplicate T4a. This is a mathematical diagnostic, not independent evidence.
+- T4c uses `r_log - lambda * sigma` over the predeclared lambda grid. It is a gross-return risk penalty, not net return and not an execution model.
+
+The output includes a separate T1/T2 diagnostic:
+- T1: positive-return fraction, non-positive fraction, and exact-zero count.
+- T2: realized return spread between top and bottom cross-sectional terciles, with average-rank tie handling. Ties are not broken by instrument identifier.
+
+Moving-block lengths and non-overlapping origin spacing use the upper-tail observed calendar duration of each target horizon, rather than assuming H5/H20 equal calendar days. These remain diagnostics; they do not establish forecastability.
+
+Tests are in `scripts/global_macro_research/tests/test_selector_oracle.py`. The implementation and tests must be run against the user's local SQLite and H3-B artifacts before any empirical conclusions are recorded.
