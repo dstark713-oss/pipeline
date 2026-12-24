@@ -161,7 +161,13 @@ Coverage has three separate stages and denominators:
 
 The instrument-level table also reports valid targets without H3-B, H3-B forecasts outside valid targets, vendor-assumption rows, and realized calendar duration. U10/U7 overlap is intentional; their totals must not be added together as if they were disjoint samples.
 
-The fast rebuild reads the saved row-level panel and regenerates matched score diagnostics, bootstrap inference, coverage and T3 distribution in one command. It does not reload SQLite or rerun H3-B.
+The fast descriptive refresh reads the saved row-level panel and regenerates only coverage and T3 distribution, preserving already rebuilt matched score diagnostics and bootstrap inference. It does not reload SQLite or rerun H3-B. Run:
+
+```bash
+python -m scripts.global_macro_research.selector.oracle --refresh-descriptive
+```
+
+If matched-sample score diagnostics themselves need to be rebuilt, use `--rebuild-matched`; that path also refreshes coverage and T3 before writing the report.
 
 ### 5.0. Artifact location contract
 
