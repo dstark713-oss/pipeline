@@ -14,11 +14,11 @@ Stage 3 hypothesis sequence H6 → C9 is complete. Selector Concept E was synthe
 
 Artifact-location invariant: machine-readable CSV/JSON outputs stay under `data/gm_dataset/selector_oracle/`; human-readable Markdown reports stay under `docs/research/global_macro_trading/reports/selector/`. The Oracle now enforces this separation and records the report path in its JSON manifest.
 
-**Current gate: Stage II matched-sample diagnostics.** The first report compared scores on different available cross-sections and is superseded. The corrected implementation now computes a hindsight benchmark on the exact date/instrument subset available to each score, reports valid date and instrument coverage, and estimates matched selection regret. Rebuild these diagnostics from the saved row-level Oracle panel before interpreting target comparisons or advancing to Stage III.
+**Current gate: Stage II matched-sample + target/coverage diagnostics.** The first report compared scores on different available cross-sections and is superseded. The corrected implementation computes each hindsight benchmark on the exact date/instrument subset available to that score and estimates matched selection regret. The rebuild now also produces T3's descriptive log/simple-return distribution and decomposes coverage into valid target availability, H3-B forecast availability, and final T4 eligibility, by instrument and horizon.
 
 Immediate objective:
-- run the matched-sample rebuild from the saved oracle_target_panel.csv (no raw-data rebuild or 25-minute full rerun);
-- inspect the corrected report, coverage and inference;
+- run the unified `--rebuild-matched` command from the saved `oracle_target_panel.csv` (no SQLite reload, H3-B rerun, or 25-minute raw-data rebuild);
+- inspect the corrected report, instrument-level coverage, T3 distribution and inference;
 - retain gross-return and hindsight-only interpretation boundaries;
 - only then decide whether Stage II supports progression to Stage III.
 
@@ -55,7 +55,7 @@ Do not reorder or silently skip gates.
 - T2: return quantiles.
 - T3: return regression.
 - T4: risk-adjusted outcome of an individual instrument, not portfolio Sharpe.
-- Stage II currently evaluates gross log return divided by ex-ante H3-B EWMA volatility (T4a), a Gaussian-ES rescaling of the same sigma (T4b, mathematically redundant for ranking), and gross log return minus a pre-specified volatility penalty (T4c).
+- Stage II reports T3's realized log-return distribution descriptively and evaluates T4 using gross log return divided by ex-ante H3-B EWMA volatility (T4a), a Gaussian-ES rescaling of the same sigma (T4b, mathematically redundant for ranking), and gross log return minus a pre-specified volatility penalty (T4c). Coverage separately counts valid targets, matched H3-B forecasts, and T4-eligible rows.
 - T4c lambda variants are compared only on their common H3-B-available cross-section; each score's hindsight upper bound is recomputed on that exact same set.
 - These are gross research labels, not net-return targets or executable PnL. Execution costs remain outside Stage II.
 - T4 formulas remain research candidates, not frozen Selector targets. Risk estimators, scaling and lambda require further comparison.
