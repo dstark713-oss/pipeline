@@ -1,3 +1,122 @@
+# FULL PM CYCLE — signal / decision date 2026-12-24 — SCIENCE-v1.0
+
+## Decision
+**HOLD. No allocation change.** Working portfolio remains SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot/SBLB 0%, derivatives 0%. This is a fresh full-cycle decision on the 24.12 Quant snapshot, not a deferral to the next day. No BUY/ADD/REDUCE/SELL.
+
+## 1. Input and data-quality gate
+- Owner-reported daily return: portfolio 0.00%; SBMM +0.03%; SBMX -0.16%. Matched cutoff not independently verified; owner values are accepted as the daily observation.
+- Relative diagnostics: -0.03 pp vs SBMM and +0.16 pp vs SBMX. Benchmarks are descriptive only under the live pseudo-RL contract.
+- Current holdings use the latest owner-accepted state carried forward from 16.12; no new holdings or derivatives were reported.
+- Quant snapshot: `docs/tools/rs_ru_stocks/latest.md`, signal/data date 24.12, generated 17:28:51.839102 UTC.
+- Missing: full daily portfolio-return history for current Sharpe/CAGR/MDD; 24.12 MCFTR total-return close; current broker NAV is not required by the live contract and was not requested. No 20/60/252 matched portfolio/benchmark series were available in this run.
+- Futures agent: read `llm_memory/futures_psycho/PORTFOLIO_INTERFACE.md`, `OPERATING_PROTOCOL.md`, `HYPOTHESIS_LEDGER.md`, and `RESEARCH_LEDGER.md`. This is a portfolio interface/operating contract, not a validated live futures signal. No supported 1–5 day FORTS hypothesis or complete current contract trade proposal is recorded.
+
+## 2. Daily reflection and Reward
+Portfolio returned 0.00% on the session. It slightly lagged the cash-like SBMM reference and outperformed the falling SBMX reference. Neither comparison is a Reward hurdle. This is a neutral single-session observation, not evidence of skill or degradation.
+Sharpe >1, ordinary MDD <25%, left-tail MDD <35% and absolute CAGR ≥30% cannot be assessed from one daily observation. Status: **INSUFFICIENT HISTORY**, not pass or breach. Do not infer the long-term Reward state from a flat day.
+
+## 3. Cumulative reflection and correction
+No new repeatable reasoning defect is established by one flat session. The main new information is the changed 24.12 Quant ranking and the macro update: oil export netback pressure is materially worse than a Brent-only narrative would suggest; the Russian key rate remains 14% with inflation at 7.29% y/y in November. This reinforces the prior caution on Russian energy names and rate-sensitive domestic equities. No methodology correction is justified.
+
+## 4. Market context
+**Russia:** current state **негативное**; short horizon (1–4 weeks) **умеренно негативное**; long horizon (3–6 months) **умеренно негативное → нейтральное**, conditional on renewed disinflation and credible easing.
+- IMOEX closed 24.12 at 2,181.47, -0.50% on the day. The 21.12 decline (-2.22%) was followed by two positive sessions and another decline; no confirmed regime reversal.
+- CBR held the key rate at 14% on 18.12; underlying price pressure and expectations remain high. November inflation was 7.29% y/y. CBR notes monetary transmission typically takes 3–6 quarters.
+- Urals Baltic discount widened by $3.15 to $35.95/bbl for the week to 18.12, the widest since early 2023. Russian oil export earnings fell 22% m/m in November to $16.7bn in KSE's December chartbook. Brent fell 3.46% on 23.12 after immediate Iran-escalation risk receded; the geopolitical premium is unstable.
+- EU's 22nd sanctions package (17.12) extends economic restrictions and adds energy/infrastructure restrictions, including port/refinery measures. Issuer and route-specific exposure remains material.
+
+**Global:** current state **нейтральное**; short horizon **нейтральное → умеренно позитивное**, conditional on continuation of the US–China tariff truce and stable risk appetite; long horizon **умеренно негативное → нейтральное** due elevated rates, trade/critical-mineral uncertainty and energy-route risk.
+- Christmas Eve global equity gains occurred in thin liquidity; US 10Y yield around 5.03% and a firm dollar remain a headwind for long-duration assets.
+- Oil fell after geopolitical de-escalation comments, but shipping/energy infrastructure risks remain unresolved.
+
+**MCFTR tail classification:** latest available MCFTR observation in the searched source is 23.12 (+1.49%), 6,443.70; 52-week high 7,283.10, about 11.5% below that high. No one-session -10% fall or observed 15% drawdown from the available 52-week high. The 24.12 MCFTR close and longer high-water series were unavailable, so the classification is provisional, not certified.
+
+## 5. Quant audit
+- Overall status HEALTHY; RS 240/60 HEALTHY; Ridge Target B/H20 HEALTHY.
+- PIT TOP50: 50 valid adjusted-close series; 49 complete model candidates.
+- Ridge version `ridge-b-h20-544fe5ddeaf5`; 151,052 training rows; last matured label 23.12.
+- Historical OOS: 2,434 paired dates; latest bar 11.11 (43 calendar days old). The previously inspected `final_lockbox` is not untouched independent confirmation.
+- Ridge absolute lift: negative at 63 and 126 observations, positive at 252; Ridge-minus-RS lift positive at all three windows. This is stale historical relative evidence, not fresh absolute-return validation.
+- Current RS and Ridge scores remain relative ranks, not probabilities, expected returns, position sizes or standalone BUY instructions.
+
+Current RS TOP10: CNRU #1, SIBN #2, LKOH #3, TATN #4, FLOT #5, HYDR #6, POSI #7, DOMRF #8, HEAD #9, SBER #10.
+Current Ridge TOP10: TATN #1, LKOH #2, SBER #3, ROSN #4, SIBN #5, NVTK #6, OZON #7, GAZP #8, CNRU #9, DOMRF #10.
+Current union: 14 tickers. MOEX exited the Ridge TOP10 (was #10 in the previous snapshot); it is not a holding and this alone creates no action. YDEX is outside both current selectors.
+
+## 6. Per-ticker assessments
+Horizons: short 1–4 weeks; long 3–6 months. States are PM judgements, not mechanical rank translations.
+
+| Ticker | RS / Ridge | Current state | Short | Long | Main synthesis / action |
+|---|---:|---|---|---|---|
+| CNRU | 1 / 9 | нейтральное | умеренно негативное | нейтральное | Highest RS, weaker Ridge; housing/consumer credit and high-rate sensitivity. No valuation; no initiation. |
+| SIBN | 2 / 5 | нейтральное | умеренно негативное | нейтральное | Strong dual selector, but oil netback, export discounts, sanctions and debt sensitivity. No independent valuation; no initiation. |
+| LKOH | 3 / 2 | нейтральное | умеренно негативное | нейтральное | Strong dual selector; issuer-specific sanctions, foreign asset/settlement and export netback risks. No independent valuation; no initiation. |
+| TATN | 4 / 1 | нейтральное | умеренно негативное | нейтральное → умеренно позитивное | Strongest Ridge, top-4 RS; integrated business and declared interim dividend support, but Urals discount/sanctions/factor overlap limit adds. HOLD existing 2.5%; no ADD without valuation and marginal risk test. |
+| FLOT | 5 / — | умеренно позитивное | умеренно позитивное | нейтральное → умеренно позитивное | 9M TCE revenue +65%, EBITDA +114%, adjusted profit RUB30.8bn; net debt rose 80% to USD648m, cash/financial assets fell. Freight upside vs sanctions, fleet and route risk. Priority research candidate, not an approved position. |
+| HYDR | 6 / — | нейтральное | нейтральное | нейтральное → умеренно позитивное | 9M revenue incl. subsidies +18.2%; H1 financial debt RUB883bn, +8.8% YTD; capex and state tariff/regulatory dependence. No Ridge confirmation or valuation. |
+| POSI | 7 / — | нейтральное | умеренно негативное | умеренно позитивное | 9M revenue +48%, shipments +54%, IFRS net loss narrowed to RUB0.7bn; still weak cash conversion/seasonality and heavy R&D. No valuation or Ridge confirmation. |
+| DOMRF | 8 / 10 | умеренно негативное | негативное | нейтральное | Dual selector but mortgage/real-estate credit cycle and high-rate sensitivity; no current issuer valuation/credit review. |
+| HEAD | 9 / — | нейтральное | умеренно негативное | нейтральное | 9M revenue roughly flat and IFRS profit down 2.7%; Q3 adjusted EBITDA down 8.8%, staff costs up 11.9%. Labour-demand recovery depends partly on easing. |
+| SBER | 10 / 3 | умеренно позитивное | нейтральное | умеренно позитивное | 9M IFRS profit +17%, ROE 24%, H20.0 13.7%. Strong Ridge/weak-edge RS; capital, credit costs and payout constrain. HOLD 3.5%; no ADD before Excess Return/DDM and credit-cycle valuation. |
+| ROSN | — / 4 | нейтральное | умеренно негативное | нейтральное | 9M EBITDA +38%, FCF RUB733bn; capex RUB1.276tn and net debt/EBITDA 1.5x. Export netback and logistics constrain; no RS confirmation or valuation. |
+| NVTK | — / 6 | нейтральное | умеренно негативное | умеренно позитивное | 9M production +3.3%, but gas sales incl. LNG -1.1%; export/LNG infrastructure and EU restrictions. No RS confirmation or independent valuation. |
+| OZON | — / 7 | нейтральное | умеренно позитивное | умеренно позитивное | Ridge-only signal; e-commerce growth potential, but consumer demand, logistics/capex and high-rate valuation sensitivity. Current comparable valuation missing. |
+| GAZP | — / 8 | умеренно негативное | умеренно негативное | нейтральное | Ridge-only; high capex/debt, export-market reset and weak distributable cash flow remain the main constraints. No independent valuation. |
+| YDEX (holding) | — / — | умеренно позитивное | умеренно негативное | умеренно позитивное | Outside both selectors: blocks ADD, not automatic SELL. 9M revenue +16%, adjusted EBITDA +30%, adjusted net profit +46%, ROIC 32%; 2026 guidance withdrawn after data-centre attacks. HOLD 2% pending retention/REDUCE valuation counterfactual. |
+
+## 7. Scientific evidence check
+The live question: does a refreshed cross-sectional momentum shortlist, following a sharp down session and short rebound, justify more equity risk or a momentum-led add?
+- Moskowitz, Ooi & Pedersen (2012), “Time Series Momentum,” JFE: persistence documented across 58 liquid futures/forwards and multiple asset classes, but this is time-series momentum, not this stock cross-sectional selector.
+- Dierkes & Krupski (2022), “Isolating Momentum Crashes,” JEF: momentum crash risk clusters around sharp rebounds after bear markets. This supports explicitly separating selector strength from downside/reversal safety; it is not a direct MOEX signal.
+- Cederburg et al. (2020), “On the Performance of Volatility-Managed Portfolios,” JFE: broad real-time evidence challenges universal benefit from volatility management. No automatic volatility overlay is justified.
+- Page & Panariello (2018), “When Diversification Fails,” FAJ: downside dependence can differ from full-sample correlation; our missing factor/covariance evidence cannot be replaced by sector labels.
+- Harvey, Liu & Zhu (2016), “... and the Cross-Section of Expected Returns,” RFS: multiple testing raises the evidence bar; current RS/Ridge agreement is not independent replication because inputs/data context overlap.
+
+Disposition: apply these as interpretive constraints only. No new rule, score, gate or allocation is derived from papers. Transferability to MOEX remains limited and must be justified by mechanism.
+
+## 8. Valuation and compilation
+The independent valuation framework is binding. A new position or material ADD requires an issuer-appropriate independent valuation; ranks, dividend yield, ROE and analyst targets do not waive this gate.
+- SBER: Excess Return/DDM required. 9M profit/ROE support operating quality but capital adequacy and normalized credit costs/payout remain unresolved.
+- TATN/SIBN/LKOH/ROSN/GAZP/NVTK: normalized scenario FCFF with realized export netbacks, tax, logistics, capex, debt and issuer-specific sanctions. Brent alone is not a cash-flow proxy.
+- FLOT: normalized mid-cycle scenario FCFF with TCE/fleet/contract mix, utilization, capex, debt, insurance and sanctions.
+- YDEX/OZON/POSI/HEAD: segment-level/staged cash-flow model and reverse valuation; infrastructure, consumer demand, labor costs, capex and working capital need explicit treatment.
+- CNRU/DOMRF: housing/credit-cycle and funding/capital model, not a generic industrial DCF.
+- HYDR: regulated utility scenario valuation with capex, debt, tariffs and subsidy assumptions.
+
+A complete comparable DCF/DDM matrix was **not** produced in this cycle. This is an explicit PM work gap, not an implied cheap/expensive verdict. Therefore all new initiations and ADDs remain blocked by missing valuation evidence. Existing positions are not automatically sold because the selector signal is absent or valuation work is incomplete.
+
+Compilation: TATN/LKOH/SIBN are strong dual-ranked names but share material energy/export/netback exposure; TATN is already held. SBER is a dual-ranked incumbent with better operating evidence. FLOT has the strongest fresh operating momentum among RS-only names but leverage/cash and freight-normalization questions remain. YDEX has operating growth but no selector support and unresolved incident/valuation risk. No unheld candidate has a complete quant + fundamental + valuation + portfolio-fit package.
+
+## 9. Risk budget
+- Empirical MDD/Sharpe/CAGR: unavailable from the single supplied daily observation and incomplete return history; no pass/breach claim.
+- Scenario risk: no certified current covariance/stress matrix. Do not present sector overlap as measured correlation.
+- Spot exposure: 8% NAV (SBER 3.5%, TATN 2.5%, YDEX 2.0%), reserve 92%, no reported leverage, derivatives 0%.
+- Arithmetic sleeve diagnostics: a 50% loss across the entire 8% equity sleeve contributes about -4% to NAV; a total wipeout of that sleeve contributes -8% before any loss/marking/operational risk in SBMM or other effects. This is not a portfolio MDD estimate or proof of the <25% / <35% targets.
+- TATN is 31.25% of the equity sleeve and is the only direct oil producer holding; no evidence here proves a measured factor concentration breach.
+- No FORTS position: futures hypothesis H-FP-001 remains PROPOSED, not SUPPORTED; transfer of spot RS/Ridge or global H20 findings to 1–5 day FORTS is invalid without a separate test. No contract-level current signal, entry, expiry, invalidation, margin and lot specification was supplied. Futures allocation remains 0%.
+
+## 10. Allocation and alternatives
+**Decision: HOLD.**
+- SBER 3.5% — HOLD. Strong Ridge, weaker RS, good reported earnings; no valuation/capital-cycle case to increase.
+- TATN 2.5% — HOLD. Strongest dual ranking; oil netback and sanctions pressure argues against ADD, not enough to REDUCE.
+- YDEX 2.0% — HOLD. Selector exit blocks ADD, but operating growth and lack of a completed retention/REDUCE valuation counterfactual do not justify forced exit.
+- SBMM 92.0% — retain reserve. High-rate carry is useful, but not treated as guaranteed risk-free or as a substitute for MCFTR.
+- Other spot/SBLB 0%; derivatives 0%.
+
+Rejected alternatives:
+- TATN ADD / SBER ADD: valuation and marginal risk contribution missing.
+- LKOH/SIBN/ROSN/NVTK initiation: oil netback, sanctions, factor overlap and valuation unresolved.
+- FLOT initiation: strong operating data but no normalized freight valuation or portfolio diversification proof.
+- HYDR/POSI/DOMRF/HEAD/CNRU/OZON initiation: single-selector or rate/cycle risks plus missing valuation.
+- YDEX REDUCE/SELL: no completed counterfactual establishing that capital should be redeployed now.
+- Futures LONG: no supported hypothesis or executable contract signal.
+
+Falsifiers/triggers: material Quant deterioration; fresh issuer data changing cash flow/debt/capital; sustained improvement/worsening in Urals netback and sanctions routes; verified valuation showing an incumbent dominated by a candidate after costs/taxes; measured factor/stress evidence; owner-reported holdings or derivatives changes.
+
+**Self-audit: INCOMPLETE.** Full signal universe covered and decision made, but the comparable valuation matrix, complete daily return history, factor/covariance stress and 24.12 MCFTR close remain unavailable. This prevents a claim of optimal allocation or quantified target compliance. No Research Agent or Quant Tool code changed. SCIENCE-v1.0 methodology remains frozen.
+
+---
+
 # DAILY OBSERVATION — 2026-12-24 — Quant refresh received
 
 **Owner-reported returns:** portfolio 0.00%; SBMM +0.03%; SBMX -0.16%. Portfolio lagged SBMM by 0.03 percentage points and beat SBMX by 0.16 pp. These are descriptive benchmark comparisons only; under the current live pseudo-RL contract they are not a benchmark-hurdle Reward. One session is not evidence of performance degradation.
