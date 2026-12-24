@@ -437,6 +437,28 @@ def _coverage_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def _coverage_by_year(panel: pd.DataFrame) -> pd.DataFrame:
+    """Expose whether H3-B availability is concentrated in later calendar periods."""
+    frame = panel.copy()
+    frame["decision_year"] = pd.to_datetime(frame["decision_date"], errors="coerce").dt.year
+    frame["t4_eligible"] = frame["valid_target"] & frame["sigma_hat"].notna()
+    result = frame.groupby(
+        ["universe", "horizon_observations", "decision_year"], dropna=False, sort=True
+    ).agg(
+        rows=("decision_date", "size"),
+        valid_targets=("valid_target", "sum"),
+        h3b_forecasts_available=("sigma_hat", lambda x: int(x.notna().sum())),
+        t4_eligible_targets=("t4_eligible", "sum"),
+    ).reset_index()
+    result["target_coverage_pct"] = (
+        100 * result["valid_targets"] / result["rows"].replace(0, np.nan)
+    )
+    result["t4_pct_of_valid_targets"] = (
+        100 * result["t4_eligible_targets"] / result["valid_targets"].replace(0, np.nan)
+    )
+    return result
+
+
 def _t3_distribution(panel: pd.DataFrame) -> pd.DataFrame:
     """Descriptive distribution of the regression target; no hindsight ranking."""
     valid = panel.loc[panel["valid_target"]].copy()
@@ -566,6 +588,8 @@ def _write_markdown_report(
     else:
         cov = pd.DataFrame()
     t3 = outputs["oracle_t3_distribution.csv"]
+    coverage_year = outputs["oracle_coverage_by_year.csv"]
+    exclusions = outputs["oracle_exclusions.csv"]
 
     agree_summary = agreement.groupby(["left", "right"], as_index=False).agg(
         mean_spearman=("spearman", "mean"),
@@ -619,6 +643,19 @@ def _write_markdown_report(
              "Mean interval, days", "Median interval, days"]),
         "",
         "This separates missing target data from missing risk forecasts. A low T4 count is not automatically a bad target: it can be an H3-B warm-up/OOS-coverage limitation. Conversely, if H3-B availability clusters by instrument or period, T4's eligible cross-section is compositionally selected.",
+        "",
+        "### Calendar-year coverage",
+        "",
+        _markdown_table(coverage_year, ["universe", "horizon_observations", "decision_year", "rows",
+            "valid_targets", "h3b_forecasts_available", "t4_eligible_targets",
+            "target_coverage_pct", "t4_pct_of_valid_targets"],
+            ["Universe", "H", "Year", "Rows", "Valid targets", "H3-B forecasts",
+             "T4 eligible", "Target coverage, %", "T4 / valid targets, %"]),
+        "",
+        "### Target exclusions by source status",
+        "",
+        _markdown_table(exclusions, ["universe", "horizon_observations", "target_status", "rows"],
+            ["Universe", "H", "Target status", "Rows"]),
         "",
         "## 2. T1–T3 target diagnostics",
         "",
@@ -809,6 +846,7 @@ def run_oracle(
         "oracle_non_overlapping.csv": non_overlap,
         "oracle_bootstrap_inference.csv": pd.DataFrame(inference_rows),
         "oracle_coverage.csv": coverage,
+        "oracle_coverage_by_year.csv": _coverage_by_year(panel),
         "oracle_t3_distribution.csv": t3_distribution,
         "oracle_exclusions.csv": exclusions,
         "oracle_return_distribution.csv": distribution,
@@ -949,6 +987,7 @@ def rebuild_matched_diagnostics(
     coverage = _coverage_diagnostics(panel)
     t3_distribution = _t3_distribution(panel)
     coverage.to_csv(output_dir / "oracle_coverage.csv", index=False)
+    _coverage_by_year(panel).to_csv(output_dir / "oracle_coverage_by_year.csv", index=False)
     t3_distribution.to_csv(output_dir / "oracle_t3_distribution.csv", index=False)
     non_overlap.to_csv(output_dir / "oracle_non_overlapping.csv", index=False)
     pd.DataFrame(inference_rows).to_csv(output_dir / "oracle_bootstrap_inference.csv", index=False)
@@ -989,6 +1028,8 @@ def generate_report_from_existing(
         "oracle_date_metrics.csv",
         "oracle_bootstrap_inference.csv",
         "oracle_coverage.csv",
+        "oracle_coverage_by_year.csv",
+        "oracle_exclusions.csv",
         "oracle_rank_agreement.csv",
         "oracle_non_overlapping.csv",
         "oracle_target_class_diagnostics.csv",
