@@ -158,3 +158,36 @@ def test_moving_block_bootstrap_is_reproducible():
     assert left == right
     assert left["n_dates"] == 50
     assert left["ci_low"] <= left["mean"] <= left["ci_high"]
+
+
+def test_rank_metrics_uses_matched_hindsight_on_identical_cross_section():
+    from scripts.global_macro_research.selector.oracle import _rank_metrics
+
+    frame = pd.DataFrame({
+        "valid_target": [True, True, True],
+        "r_log": [0.20, 0.10, -0.10],
+        # The score selects the 0.10 return, not the realized best 0.20.
+        "candidate_score": [0.1, 0.9, 0.2],
+    })
+    result = _rank_metrics(frame, "candidate_score")
+    assert result["n"] == 3
+    assert result["top1_realized_log_return"] == pytest.approx(0.10)
+    assert result["matched_hindsight_top1_return"] == pytest.approx(0.20)
+    assert result["matched_hindsight_top_minus_mean_log_return"] == pytest.approx(
+        0.20 - frame["r_log"].mean()
+    )
+    assert result["selection_regret_vs_matched_hindsight"] == pytest.approx(0.10)
+    assert result["selection_regret_vs_matched_hindsight"] >= 0
+
+
+def test_selected_top1_negative_is_not_same_as_all_candidates_negative():
+    from scripts.global_macro_research.selector.oracle import _rank_metrics
+
+    frame = pd.DataFrame({
+        "valid_target": [True, True],
+        "r_log": [0.10, -0.20],
+        "candidate_score": [0.1, 0.9],
+    })
+    result = _rank_metrics(frame, "candidate_score")
+    assert result["selected_top1_negative"] is True
+    assert result["all_candidates_negative"] is False
