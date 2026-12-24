@@ -1074,6 +1074,7 @@ def refresh_descriptive_diagnostics(
     coverage = _coverage_diagnostics(panel)
     t3_distribution = _t3_distribution(panel)
     coverage.to_csv(output_dir / "oracle_coverage.csv", index=False)
+    _coverage_by_year(panel).to_csv(output_dir / "oracle_coverage_by_year.csv", index=False)
     t3_distribution.to_csv(output_dir / "oracle_t3_distribution.csv", index=False)
     print(
         f"[Oracle] Wrote {len(coverage)} instrument-coverage rows and "
