@@ -91,7 +91,7 @@ RS 240/60 and Ridge Target B/H20 HEALTHY. PIT TOP50 has 50 valid series, 49 comp
 - Staged consolidated FCFE-like cash-conversion proxy, not a completed SOTP: starting FCFE-like cash flow 25/50/80bn; 5-year growth 8/15/22%; cost of equity 22/19/17%; terminal growth 3/4/5%; 401.21m diluted shares. No cash is added as excess and no debt bridge is applied because this is an equity-cash-flow proxy. Bear/Base/Bull ≈403/1,291/3,283. Terminal value contributes ≈46/56/66% of equity value. Price is close to the optimistic Bull case, while the Base is materially lower. This is highly sensitive and remains CROSS-CHECK ONLY.
 - Reverse valuation: at cost of equity 19%, growth 20%, terminal growth 4%, current price implies starting FCFE-like cash flow ≈103bn, about twice the normalized cash-flow proxy before any further segment-level capital requirement.
 - Old earnings-multiple cross-check 1,942/2,988/4,258 was only a screen; market price 3,187 is ≈6.7% above its base. This alone is not enough to force a sale.
-- **Decision:** REDUCE 2.0% → 0%; owner approved the allocation change on 25.12 and the working portfolio state now records 0% YDEX / 94% SBMM. Primary SOTP remains incomplete; the reduction is based on the weak normalized cash conversion, price near the optimistic staged scenario, withdrawn guidance and absence from both selectors, not selector exit alone.
+- **Decision:** YDEX is now 0%; owner approved the reduction from 2.0% and transfer of proceeds to SBMM on 25.12. Working allocation records 0% YDEX / 94% SBMM. Primary SOTP remains incomplete; the reduction is based on the weak normalized cash conversion, price near the optimistic staged scenario, withdrawn guidance and absence from both selectors, not selector exit alone.
 
 ### LKOH — Quant/Qwen-highlighted alternative, not a current holding
 - Price ≈5,244. Last disclosed shares in circulation 585.884m (30.06.2026); the 23.11 transfer of 44.7m shares to the issuer requires reconciliation before treating this as a fresh exact share count.
@@ -109,7 +109,7 @@ RS 240/60 and Ridge Target B/H20 HEALTHY. PIT TOP50 has 50 valid series, 49 comp
 ## 5. Compilation and proposed action
 - SBER: HOLD 3.5%, no ADD.
 - TATN: HOLD 2.5%, no ADD.
-- YDEX: REDUCE 2.0% → 0.0%; owner-approved allocation change recorded 25.12.
+- YDEX: 0.0%; owner-approved reduction from 2.0% recorded 25.12.
 - LKOH: research/rotation candidate, but not approved for ADD at current base-case valuation.
 - SBMM: 94% after allocation of YDEX proceeds.
 - Derivatives: 0%.
