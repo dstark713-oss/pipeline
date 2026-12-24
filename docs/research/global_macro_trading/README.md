@@ -1,6 +1,6 @@
 # Global Macro Research
 
-Активная программа: построить исследовательский Global Macro Tool для оценки возможностей на глобальных рынках и между классами активов. Рабочий checkpoint: [Research Agent CURRENT_STATE](../../llm_memory/research_agent/CURRENT_STATE.md). Хронология: [JOURNAL](JOURNAL.md).
+Активная программа: построить исследовательский Global Macro Tool для оценки возможностей на глобальных рынках и между классами активов. Рабочий checkpoint: [Research Agent CURRENT_STATE](../../../llm_memory/research_agent/CURRENT_STATE.md). Хронология: [JOURNAL](JOURNAL.md).
 
 ## Статус на 2026-12-25
 
@@ -17,9 +17,9 @@
 
 ## Каноническая навигация
 
-- [Research Agent README](../../llm_memory/research_agent/README.md) — обязательный context-refresh sequence.
-- [CURRENT_STATE](../../llm_memory/research_agent/CURRENT_STATE.md) — точка остановки, факты, открытый вопрос и next action.
-- [CONTEXT](../../llm_memory/research_agent/CONTEXT.md) — методологические и операционные инварианты.
+- [Research Agent README](../../../llm_memory/research_agent/README.md) — обязательный context-refresh sequence.
+- [CURRENT_STATE](../../../llm_memory/research_agent/CURRENT_STATE.md) — точка остановки, факты, открытый вопрос и next action.
+- [CONTEXT](../../../llm_memory/research_agent/CONTEXT.md) — методологические и операционные инварианты.
 - [PROCESS](PROCESS.md) — исследовательский цикл и literature review.
 - [WORKFLOW](WORKFLOW.md) — контрольные ворота.
 - [ARCHITECTURE](ARCHITECTURE.md) — архитектурная карта.
