@@ -221,16 +221,24 @@ def _rank_metrics(group: pd.DataFrame, score_col: str) -> dict:
         return {"n": 0}
     # score is interpreted as higher-is-better; target return is the realized outcome.
     ranked = valid.sort_values(score_col, ascending=False, kind="mergesort")
+    cross_section_mean = float(valid["r_log"].mean())
+    matched_hindsight_top1 = float(valid["r_log"].max())
+    selected_top1 = float(ranked.iloc[0]["r_log"])
     return {
         "n": int(len(valid)),
-        "top1_realized_log_return": float(ranked.iloc[0]["r_log"]),
+        "top1_realized_log_return": selected_top1,
         "top3_mean_realized_log_return": float(ranked.head(3)["r_log"].mean()),
-        "cross_section_mean_log_return": float(valid["r_log"].mean()),
-        "top_minus_mean_log_return": float(ranked.iloc[0]["r_log"] - valid["r_log"].mean()),
+        "cross_section_mean_log_return": cross_section_mean,
+        "top_minus_mean_log_return": float(selected_top1 - cross_section_mean),
+        "matched_hindsight_top1_return": matched_hindsight_top1,
+        "matched_hindsight_top_minus_mean_log_return": float(
+            matched_hindsight_top1 - cross_section_mean
+        ),
+        "selection_regret_vs_matched_hindsight": float(matched_hindsight_top1 - selected_top1),
         "top_minus_bottom_log_return": float(
             ranked.head(1)["r_log"].mean() - ranked.tail(1)["r_log"].mean()
         ),
-        "best_candidate_negative": bool(valid["r_log"].max() < 0),
+        "selected_top1_negative": bool(selected_top1 < 0),
         "all_candidates_negative": bool(valid["r_log"].lt(0).all()),
     }
 
@@ -363,12 +371,17 @@ def _non_overlapping_summary(
                 selected_dates.append(date)
                 last_date = date
         selected = group.loc[group["decision_date"].isin(selected_dates)]
+        selected = selected.loc[selected["n"].gt(0)]
         values = selected["top_minus_mean_log_return"].dropna().to_numpy(float)
+        matched_headroom = selected["matched_hindsight_top_minus_mean_log_return"].dropna().to_numpy(float)
+        regret = selected["selection_regret_vs_matched_hindsight"].dropna().to_numpy(float)
         rows.append({
             "universe": universe, "horizon": int(horizon), "score": score,
             "calendar_stride_days": stride_days,
             "n_origins": int(len(values)),
             "mean_top_minus_mean_log_return": float(np.mean(values)) if len(values) else np.nan,
+            "mean_matched_hindsight_headroom": float(np.mean(matched_headroom)) if len(matched_headroom) else np.nan,
+            "mean_selection_regret": float(np.mean(regret)) if len(regret) else np.nan,
         })
     return pd.DataFrame(rows)
 
@@ -399,6 +412,14 @@ def _target_class_diagnostics(panel: pd.DataFrame) -> pd.DataFrame:
             "all_instruments_negative": bool(valid["r_log"].lt(0).all()),
         })
     return pd.DataFrame(rows)
+
+def _display_source_path(value: str) -> str:
+    normalized = str(value).replace("\\", "/")
+    marker = "data/gm_dataset/"
+    if marker in normalized:
+        return marker + normalized.split(marker, 1)[1]
+    return Path(normalized).name if normalized else "n/a"
+
 
 def _markdown_table(frame: pd.DataFrame, columns: list[str], headers: list[str] | None = None) -> str:
     if frame.empty:
@@ -436,22 +457,29 @@ def _write_markdown_report(
     non_overlap = outputs["oracle_non_overlapping.csv"]
     classes = outputs["oracle_target_class_diagnostics.csv"]
 
-    grouped = dates.groupby(["universe", "horizon", "score"], as_index=False).agg(
+    valid_dates = dates.loc[dates["n"].gt(0)].copy() if not dates.empty else dates
+    grouped = valid_dates.groupby(["universe", "horizon", "score"], as_index=False).agg(
         n_dates=("decision_date", "nunique"),
+        mean_n_instruments=("n", "mean"),
         mean_top_minus_mean=("top_minus_mean_log_return", "mean"),
         median_top_minus_mean=("top_minus_mean_log_return", "median"),
         mean_top1_return=("top1_realized_log_return", "mean"),
         mean_top3_return=("top3_mean_realized_log_return", "mean"),
         mean_cross_section=("cross_section_mean_log_return", "mean"),
-        best_negative_share=("best_candidate_negative", "mean"),
+        mean_matched_hindsight_top1=("matched_hindsight_top1_return", "mean"),
+        mean_matched_hindsight_headroom=("matched_hindsight_top_minus_mean_log_return", "mean"),
+        mean_selection_regret=("selection_regret_vs_matched_hindsight", "mean"),
+        selected_top1_negative_share=("selected_top1_negative", "mean"),
         all_negative_share=("all_candidates_negative", "mean"),
-    ) if not dates.empty else pd.DataFrame()
+    ) if not valid_dates.empty else pd.DataFrame()
     if not grouped.empty:
         grouped = grouped.merge(
-            inference[["universe", "horizon", "score", "ci_low", "ci_high", "block_length_dates"]],
+            inference[["universe", "horizon", "score", "ci_low", "ci_high", "block_length_dates",
+                       "matched_headroom_ci_low", "matched_headroom_ci_high",
+                       "regret_ci_low", "regret_ci_high"]],
             on=["universe", "horizon", "score"], how="left",
         )
-        grouped["best_negative_share"] *= 100
+        grouped["selected_top1_negative_share"] *= 100
         grouped["all_negative_share"] *= 100
         grouped = grouped.sort_values(["universe", "horizon", "score"])
 
@@ -507,15 +535,20 @@ def _write_markdown_report(
         "",
         "## 2. Hindsight ranking and risk-adjusted score diagnostics",
         "",
-        _markdown_table(grouped, ["universe", "horizon", "score", "n_dates",
-            "mean_top_minus_mean", "ci_low", "ci_high", "mean_top1_return", "mean_top3_return",
-            "mean_cross_section", "best_negative_share", "all_negative_share", "block_length_dates"],
-            ["Universe", "H", "Score", "Dates", "Mean top-1 minus cross-section",
-             "Bootstrap CI low", "Bootstrap CI high", "Mean top-1 return",
-             "Mean top-3 return", "Mean cross-section", "Best candidate negative, %",
-             "All candidates negative, %", "Block length, dates"]),
+        _markdown_table(grouped, ["universe", "horizon", "score", "n_dates", "mean_n_instruments",
+            "mean_top_minus_mean", "ci_low", "ci_high", "mean_top1_return",
+            "mean_matched_hindsight_top1", "mean_matched_hindsight_headroom",
+            "matched_headroom_ci_low", "matched_headroom_ci_high", "mean_selection_regret",
+            "regret_ci_low", "regret_ci_high", "mean_top3_return", "mean_cross_section",
+            "selected_top1_negative_share", "all_negative_share", "block_length_dates"],
+            ["Universe", "H", "Score", "Valid dates", "Mean instruments/date",
+             "Selected top-1 minus matched cross-section", "Bootstrap CI low", "Bootstrap CI high",
+             "Mean selected top-1", "Matched hindsight top-1", "Matched hindsight headroom",
+             "Headroom CI low", "Headroom CI high", "Selection regret vs hindsight",
+             "Regret CI low", "Regret CI high", "Mean top-3", "Matched cross-section mean",
+             "Selected top-1 negative, %", "All candidates negative, %", "Block length, dates"]),
         "",
-        "The hindsight score uses realized future returns to select the winner. Its top-1 result is a mechanical upper-bound / selection-headroom diagnostic, not forecast skill or a tradable strategy result. T4 scores use ex-ante H3-B expanding OOS volatility estimates, but realized performance remains an Oracle diagnostic.",
+        "Each score is evaluated only on dates and instruments where that score is available. The matched hindsight top-1 is recalculated on exactly that same cross-section. Therefore selected top-1 cannot exceed its matched hindsight top-1; the difference is reported as selection regret. Valid dates and mean instruments/date expose the smaller H3-B-covered sample. These are hindsight diagnostics, not forecast skill or tradable strategy results.",
         "",
         "## 3. Target-class diagnostics",
         "",
@@ -529,13 +562,16 @@ def _write_markdown_report(
         _markdown_table(agree_summary, ["left", "right", "n_dates", "mean_spearman", "median_spearman", "mean_kendall"],
             ["Score A", "Score B", "Dates", "Mean Spearman", "Median Spearman", "Mean Kendall"]),
         "",
-        "T4b Gaussian ES is a fixed positive multiple of the same EWMA sigma used by T4a. Its ranking is mathematically identical to T4a; it is retained as a target-scale diagnostic, not an independent candidate.",
+        "T4b Gaussian ES is a fixed positive multiple of the same EWMA sigma used by T4a. Its ranking is mathematically identical, so it is excluded from separate score comparisons and inference.",
         "",
         "## 5. Non-overlapping origin sensitivity",
         "",
         _markdown_table(non_overlap, ["universe", "horizon", "score", "calendar_stride_days",
-            "n_origins", "mean_top_minus_mean_log_return"],
-            ["Universe", "H", "Score", "Calendar stride, days", "Origins", "Mean top-1 minus cross-section"]),
+            "n_origins", "mean_top_minus_mean_log_return", "mean_matched_hindsight_headroom",
+            "mean_selection_regret"],
+            ["Universe", "H", "Score", "Calendar stride, days", "Valid origins",
+             "Selected top-1 minus matched cross-section", "Matched hindsight headroom",
+             "Selection regret"]),
         "",
         "## 6. Method and interpretation limits",
         "",
@@ -549,8 +585,8 @@ def _write_markdown_report(
         "",
         "## 7. Source and run configuration",
         "",
-        f"- Target source: {manifest.get('target_source', '')}",
-        f"- H3-B source: {manifest.get('h3b_forecast_source', '')}",
+        f"- Target source: {_display_source_path(manifest.get('target_source', ''))}",
+        f"- H3-B source: {_display_source_path(manifest.get('h3b_forecast_source', ''))}",
         f"- U10: {', '.join(manifest.get('universes', {}).get('U10', []))}",
         f"- U7: {', '.join(manifest.get('universes', {}).get('U7', []))}",
         f"- Risk model: {manifest.get('risk_forecast', {}).get('model', '')}, {manifest.get('risk_forecast', {}).get('wf_scheme', '')} OOS",
@@ -588,9 +624,12 @@ def run_oracle(
     panel = pd.concat(universe_frames, ignore_index=True)
     print(f"[Oracle]    panel: {len(panel):,} rows ({time.perf_counter() - run_started:.1f}s)", flush=True)
 
+    # T4b is a constant positive rescaling of T4a and therefore has no
+    # independent ranking information. Keep its panel column for traceability,
+    # but do not report or bootstrap it as a separate candidate.
     score_cols = [
         "oracle_hindsight_score", "t4a_return_per_vol",
-        "t4b_return_per_gaussian_es", *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID],
+        *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID],
     ]
     print("[Oracle] 4/8 Calculating date-level hindsight diagnostics...", flush=True)
     dates = _oracle_date_metrics(panel, score_cols)
@@ -616,14 +655,29 @@ def run_oracle(
             & panel["horizon_observations"].eq(horizon)
         ]
         block_length = _calendar_overlap_days(source, int(horizon))
+        ordered = group.sort_values("decision_date")
+        seed = SEED + horizon + len(inference_rows)
         ci = _moving_block_ci(
-            group.sort_values("decision_date")["top_minus_mean_log_return"].to_numpy(float),
-            block_length=block_length, repetitions=bootstrap_repetitions,
-            seed=SEED + horizon + len(inference_rows),
+            ordered["top_minus_mean_log_return"].to_numpy(float),
+            block_length=block_length, repetitions=bootstrap_repetitions, seed=seed,
         )
-        inference_rows.append({"universe": universe, "horizon": horizon, "score": score, **ci})
+        matched_ci = _moving_block_ci(
+            ordered["matched_hindsight_top_minus_mean_log_return"].to_numpy(float),
+            block_length=block_length, repetitions=bootstrap_repetitions, seed=seed + 1000,
+        )
+        regret_ci = _moving_block_ci(
+            ordered["selection_regret_vs_matched_hindsight"].to_numpy(float),
+            block_length=block_length, repetitions=bootstrap_repetitions, seed=seed + 2000,
+        )
+        inference_rows.append({
+            "universe": universe, "horizon": horizon, "score": score, **ci,
+            "matched_headroom_ci_low": matched_ci["ci_low"],
+            "matched_headroom_ci_high": matched_ci["ci_high"],
+            "regret_ci_low": regret_ci["ci_low"],
+            "regret_ci_high": regret_ci["ci_high"],
+        })
         print(
-            f"[Oracle]    bootstrap {len(inference_rows)}/28: {universe} H{horizon} {score} "
+            f"[Oracle]    bootstrap {len(inference_rows)}/24: {universe} H{horizon} {score} "
             f"({time.perf_counter() - run_started:.1f}s elapsed)",
             flush=True,
         )
@@ -711,7 +765,8 @@ def run_oracle(
             "H5/H20 count usable observations and do not imply equal calendar holding time.",
             "U10 includes vendor-continuous commodity assumptions; U7 excludes those instruments.",
             "H3-B expanding EWMA forecasts are available only on the historical OOS coverage.",
-            "T4b Gaussian ES is a constant multiple of the same EWMA sigma as T4a.",
+            "T4b Gaussian ES is a constant multiple of the same EWMA sigma as T4a and is not treated as an independent score.",
+            "Matched hindsight benchmarks are recomputed on each score's exact available date/instrument cross-section.",
             "T4c is a gross-return risk penalty, not a net-return target.",
             "Moving-block inference is descriptive and does not establish predictability.",
         ],
