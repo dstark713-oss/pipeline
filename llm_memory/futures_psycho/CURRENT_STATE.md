@@ -319,3 +319,16 @@ Current H-FP-005 status: **KILLED / REVIEWED / CLOSED**. Futures Psycho still ha
   ```
 
 No quantitative run or signal has been performed by the assistant.
+
+
+## H-FP-006 — final owner-run review and session close (2026-12-24)
+
+Owner-run report: `docs/futures_psycho/HFP006_INVENTORY_SHOCK_REPORT.md`, generated 2026-12-24 18:19:54 UTC and pushed in commit `a6ff400ccbef7f52641747cc3e7072914e8dc030`.
+
+**Final decision: H-FP-006 KILLED. NO SIGNAL / NO TRADES.** OOS contains 93 non-overlapping events per horizon. Gross mean, net mean and excess versus unconditional Yahoo Brent LONG are negative at every H1–H5 horizon. At 20 bps round-trip cost, net means are -0.231%, -0.630%, -0.629%, -0.864%, -0.648%; all one-sided 95% lower bounds are negative and all Holm-adjusted p-values are 1.000. The controlled shock slope is negative H1–H3 and positive but statistically unsupported H4–H5. The unconditional Yahoo LONG benchmark is positive at every horizon.
+
+Coverage: 2,308 inventory rows, 4,762 valid Yahoo daily rows, 286 trigger observations, 141 complete non-overlapping events and 93 OOS events per horizon. Latest inventory Z=+0.482, no current trigger. Signal state: `NO_SIGNAL_HYPOTHESIS_NOT_SURVIVED`. Execution remains blocked because Yahoo BZ=F is a continuous-futures proxy, not verified FORTS BR PnL.
+
+The committed runner was reviewed against the frozen specification; no blocking implementation defect was identified that would reverse the verdict. Limitations remain: revised non-PIT inventory history, approximate fixed publication calendar, unaudited Yahoo continuous-contract stitching/rolls and UTC date alignment.
+
+Cumulative conclusion is restricted to this exact inventory-shock specification and Yahoo Brent proxy. Do not tune parameters or calendar assumptions to rescue it; do not infer that all inventory mechanisms fail. No replacement hypothesis or script is approved. **Futures Psycho session closed; no supported hypothesis, no signal, no trade.**
