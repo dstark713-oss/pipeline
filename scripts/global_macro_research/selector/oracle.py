@@ -185,7 +185,6 @@ def build_target_panel(
 
         # Gaussian lower-tail ES as a positive loss scale. For fixed alpha this
         # is a constant multiple of sigma, so its ranking duplicates T4a.
-        z = -2.0  # overwritten by the exact normal quantile below
         try:
             from scipy.stats import norm
             z = float(norm.ppf(ES_ALPHA))
