@@ -2,8 +2,7 @@
 
 **Cut-off:** 2026-12-24 close; independent Qwen audit review 2026-12-25.  
 **Method:** SCIENCE-v1.0 frozen. No Quant/Research code or methodology changes.  
-**Actual owner-accepted allocation (unchanged pending approval):** SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; derivatives 0%.  
-**PM audit recommendation (not executed):** SBER HOLD 3.5%; TATN HOLD 2.5%; YDEX REDUCE 2.0% → 0%; SBMM 92.0% → 94.0%; LKOH remains a Quant/Qwen-highlighted alternative but no ADD at current base valuation. No trade authorized.
+**Owner-approved working allocation as of 2026-12-25:** SBER 3.5%, TATN 2.5%, YDEX 0.0%, SBMM 94.0%; derivatives 0%. YDEX proceeds are assigned fully to SBMM. This records the approved portfolio allocation in the agent state; it does not claim that a broker order was placed.
 
 ## 1. Scope of the 25.12 independent review
 Focused review covers:
@@ -82,7 +81,7 @@ RS 240/60 and Ridge Target B/H20 HEALTHY. PIT TOP50 has 50 valid series, 49 comp
 - Oil export netback, tax, logistics and sanctions risks remain material; overlap with LKOH is a factor concentration to stress, not a measured correlation.
 - **Decision:** HOLD 2.5%; no ADD.
 
-### YDEX — incumbent 2.0%
+### YDEX — former incumbent; approved weight 0.0% as of 25.12
 - Price ≈3,187; diluted shares 401.21m; market cap ≈1.279tn.
 - 9M 2026: revenue 1,169.6bn (+16%), adjusted EBITDA 250bn (+30%), adjusted net income 128.1bn (+46%), capex 114.6bn (+31.9%), operating cash flow 226.7bn. LTM adjusted EBITDA 338bn; ROIC reported 32%.
 - Cash 318.2bn, debt 296.4bn; company adjusted net debt 1.6bn. Balance sheet also contains 433.7bn client deposits/financial-services liabilities, 158.3bn client loans and debt-security investments; these are not surplus cash and require segment-level treatment.
@@ -92,7 +91,7 @@ RS 240/60 and Ridge Target B/H20 HEALTHY. PIT TOP50 has 50 valid series, 49 comp
 - Staged consolidated FCFE-like cash-conversion proxy, not a completed SOTP: starting FCFE-like cash flow 25/50/80bn; 5-year growth 8/15/22%; cost of equity 22/19/17%; terminal growth 3/4/5%; 401.21m diluted shares. No cash is added as excess and no debt bridge is applied because this is an equity-cash-flow proxy. Bear/Base/Bull ≈403/1,291/3,283. Terminal value contributes ≈46/56/66% of equity value. Price is close to the optimistic Bull case, while the Base is materially lower. This is highly sensitive and remains CROSS-CHECK ONLY.
 - Reverse valuation: at cost of equity 19%, growth 20%, terminal growth 4%, current price implies starting FCFE-like cash flow ≈103bn, about twice the normalized cash-flow proxy before any further segment-level capital requirement.
 - Old earnings-multiple cross-check 1,942/2,988/4,258 was only a screen; market price 3,187 is ≈6.7% above its base. This alone is not enough to force a sale.
-- **Decision:** HOLD is no longer accepted as an unexamined default. Recommend REDUCE 2.0% → 0% and retain proceeds in SBMM unless a completed SOTP/segment cash-flow model restores a defensible retention case. This is a PM recommendation, not executed.
+- **Decision:** REDUCE 2.0% → 0%; owner approved the allocation change on 25.12 and the working portfolio state now records 0% YDEX / 94% SBMM. Primary SOTP remains incomplete; the reduction is based on the weak normalized cash conversion, price near the optimistic staged scenario, withdrawn guidance and absence from both selectors, not selector exit alone.
 
 ### LKOH — Quant/Qwen-highlighted alternative, not a current holding
 - Price ≈5,244. Last disclosed shares in circulation 585.884m (30.06.2026); the 23.11 transfer of 44.7m shares to the issuer requires reconciliation before treating this as a fresh exact share count.
@@ -110,9 +109,9 @@ RS 240/60 and Ridge Target B/H20 HEALTHY. PIT TOP50 has 50 valid series, 49 comp
 ## 5. Compilation and proposed action
 - SBER: HOLD 3.5%, no ADD.
 - TATN: HOLD 2.5%, no ADD.
-- YDEX: REDUCE candidate 2.0% → 0.0%; proceeds to SBMM pending owner approval.
+- YDEX: REDUCE 2.0% → 0.0%; owner-approved allocation change recorded 25.12.
 - LKOH: research/rotation candidate, but not approved for ADD at current base-case valuation.
-- SBMM: actual 92%; proposed 94% only if YDEX reduction is approved.
+- SBMM: 94% after allocation of YDEX proceeds.
 - Derivatives: 0%.
 
 This differs from the prior blanket HOLD. The previous HOLD was not defensible because YDEX's retention counterfactual was incomplete. The new REDUCE recommendation is based on weak normalized cash conversion, price near the optimistic DCF case, withdrawn guidance and absence from both selectors; selector exit alone is not the reason. LKOH is not automatically substituted because its Base valuation offers only ≈5% upside and increases energy-factor concentration alongside TATN.
