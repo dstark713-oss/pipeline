@@ -638,7 +638,7 @@ def _write_markdown_report(
             ["Universe", "H", "Dates", "T1 positive fraction", "T1 exact-zero observations",
              "T2 top-minus-bottom tercile spread", "All instruments negative, %"]),
         "",
-        "T3 is descriptive here. Using realized future T3 itself as a score would trivially reproduce the hindsight ranking and is not evidence of regression forecast quality. T3 predictive quality must later be evaluated from genuinely OOS predictions with regression losses and calibration diagnostics.",
+        "T3 return values are decimal units (0.01 = 1%). T3 is descriptive here. Using realized future T3 itself as a score would trivially reproduce the hindsight ranking and is not evidence of regression forecast quality. T3 predictive quality must later be evaluated from genuinely OOS predictions with regression losses and calibration diagnostics.",
         "",
         "## 3. Hindsight ranking and risk-adjusted score diagnostics",
         "",
