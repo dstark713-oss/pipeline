@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import sqlite3
+import time
 from pathlib import Path
 from typing import Iterable
 
@@ -260,13 +261,16 @@ def _moving_block_ci(values: np.ndarray, block_length: int, repetitions: int, se
     rng = np.random.default_rng(seed)
     n_blocks = int(math.ceil(len(x) / block_length))
     estimates = np.empty(repetitions, dtype=float)
-    starts = np.arange(len(x))
-    for b in range(repetitions):
-        sampled = []
-        for _ in range(n_blocks):
-            start = int(rng.choice(starts))
-            sampled.extend(x[(start + np.arange(block_length)) % len(x)])
-        estimates[b] = float(np.mean(sampled[:len(x)]))
+    offsets = np.arange(block_length, dtype=np.int64)
+    # Vectorize block construction in bounded chunks. This preserves the
+    # circular moving-block bootstrap while avoiding millions of Python loops.
+    chunk_size = 256
+    for first in range(0, repetitions, chunk_size):
+        last = min(first + chunk_size, repetitions)
+        block_starts = rng.integers(0, len(x), size=(last - first, n_blocks))
+        indices = (block_starts[:, :, None] + offsets) % len(x)
+        sampled = x[indices.reshape(last - first, -1)[:, :len(x)]]
+        estimates[first:last] = sampled.mean(axis=1)
     return {
         "n_dates": int(len(x)), "mean": float(np.mean(x)),
         "ci_low": float(np.quantile(estimates, 0.025)),
@@ -384,8 +388,16 @@ def run_oracle(
     output_dir: Path = DEFAULT_OUT,
     bootstrap_repetitions: int = BOOTSTRAP_REPETITIONS,
 ) -> dict:
+    run_started = time.perf_counter()
+    print("[Oracle] 1/8 Loading canonical forward targets...", flush=True)
     targets, metadata = load_forward_targets(panel_db)
+    print(f"[Oracle]    loaded {len(targets):,} target rows ({time.perf_counter() - run_started:.1f}s)", flush=True)
+
+    print("[Oracle] 2/8 Loading H3-B expanding OOS forecasts...", flush=True)
     ewma = load_ewma_forecasts(h3b_predictions)
+    print(f"[Oracle]    loaded {len(ewma):,} EWMA forecasts ({time.perf_counter() - run_started:.1f}s)", flush=True)
+
+    print("[Oracle] 3/8 Building target panel and U10/U7 views...", flush=True)
     full = build_target_panel(targets, ewma)
 
     universe_frames = []
@@ -394,18 +406,27 @@ def run_oracle(
         sub["universe"] = universe
         universe_frames.append(sub)
     panel = pd.concat(universe_frames, ignore_index=True)
+    print(f"[Oracle]    panel: {len(panel):,} rows ({time.perf_counter() - run_started:.1f}s)", flush=True)
 
     score_cols = [
         "oracle_hindsight_score", "t4a_return_per_vol",
         "t4b_return_per_gaussian_es", *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID],
     ]
+    print("[Oracle] 4/8 Calculating date-level hindsight diagnostics...", flush=True)
     dates = _oracle_date_metrics(panel, score_cols)
-    rank_cols = ["t4a_return_per_vol", "t4b_return_per_gaussian_es",
-                 *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID]]
+    print(f"[Oracle]    {len(dates):,} date-score rows ({time.perf_counter() - run_started:.1f}s)", flush=True)
+
+    print("[Oracle] 5/8 Calculating rank agreement...", flush=True)
+    # T4b is a fixed positive rescaling of T4a, so their ranks are identical
+    # by construction; omit this redundant pairwise correlation calculation.
+    rank_cols = ["t4a_return_per_vol", *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID]]
     agreement = _rank_agreement(panel, rank_cols)
+
+    print("[Oracle] 6/8 Calculating non-overlap and target-class diagnostics...", flush=True)
     non_overlap = _non_overlapping_summary(dates, panel)
     class_diagnostics = _target_class_diagnostics(panel)
 
+    print("[Oracle] 7/8 Running moving-block bootstrap...", flush=True)
     inference_rows = []
     for (universe, horizon, score), group in dates.groupby(
         ["universe", "horizon", "score"], sort=True
@@ -421,7 +442,13 @@ def run_oracle(
             seed=SEED + horizon + len(inference_rows),
         )
         inference_rows.append({"universe": universe, "horizon": horizon, "score": score, **ci})
+        print(
+            f"[Oracle]    bootstrap {len(inference_rows)}/28: {universe} H{horizon} {score} "
+            f"({time.perf_counter() - run_started:.1f}s elapsed)",
+            flush=True,
+        )
 
+    print("[Oracle] 8/8 Writing CSV outputs and run manifest...", flush=True)
     coverage = (
         panel.groupby(["universe", "instrument_id", "horizon_observations"], dropna=False)
         .agg(
@@ -511,7 +538,16 @@ def run_oracle(
         json.dumps(manifest, indent=2, ensure_ascii=False, default=str) + "\n",
         encoding="utf-8",
     )
-    return {"output_dir": str(output_dir), "rows": len(panel), "dates": len(dates), "manifest": manifest}
+    elapsed = time.perf_counter() - run_started
+    print(
+        f"[Oracle] COMPLETE: {len(panel):,} rows, {len(dates):,} date-score rows "
+        f"in {elapsed:.1f}s. Output: {output_dir}",
+        flush=True,
+    )
+    return {
+        "output_dir": str(output_dir), "rows": len(panel), "dates": len(dates),
+        "elapsed_seconds": round(elapsed, 2), "manifest": manifest,
+    }
 
 
 def main() -> None:
