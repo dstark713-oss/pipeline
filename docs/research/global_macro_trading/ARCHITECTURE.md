@@ -1,6 +1,6 @@
 # Архитектура глобальной макроисследовательской системы
 
-**Статус на 2026-12-19:** data foundation и Stage 4 EDA закрыты; Stage 1 и Stage 2 закрыты по проверенным гипотезам. Stage 3 C4.4 OOS выполнен и reviewed; пять модельных disposition и ограничения записаны в [CURRENT_STATE](../../../llm_memory/research_agent/CURRENT_STATE.md) и [C4.4 OOS report](reports/stage3_c4_4_oos_report.md). Следующий этап — только H6 concept/design proposal; он не frozen и не разрешён к реализации. C5 deferred; C9 follows H6. Global Macro Tool, Selector и Sizing & Portfolio как рабочая система ещё не собраны.
+**Статус на 2026-12-25:** data foundation, Stage 4 EDA и Stage 1–3 hypothesis research (H6 → C9) закрыты в пределах зарегистрированных спецификаций. Selector Concept E утверждён; Stage I source audit принят; Stage II Oracle реализован, выполнен и обновлён matched-sample/T3/coverage diagnostics. Сейчас открыт вопрос интерпретации target T1–T4. Selector, Decision Engine и Sizing ещё не собраны; Stage III не начинался. Актуальный checkpoint и запрет повторного общего аудита — [Research Agent CURRENT_STATE](../../../llm_memory/research_agent/CURRENT_STATE.md).
 
 ## Цель системы
 
