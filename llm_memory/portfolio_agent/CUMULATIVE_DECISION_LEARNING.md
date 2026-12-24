@@ -136,3 +136,14 @@ CAGR 30% is an absolute strategic target, not benchmark-relative and not a one-d
 MCFTR remains the primary market reference; SBMX, SBMM and future asset-class benchmarks are reference-only. The previous `PortfolioReturn - max(SBMX, SBMM)` hurdle and fixed 50/50 mix are superseded prospectively, but historical records remain unchanged.
 
 Metric caveats still open: risk-free series and annualization convention for Sharpe; prospective classification of left-tail episodes; reliable net daily NAV/return history with external flows neutralized. No arbitrary scalar coefficients have been approved. No current allocation or execution rule changed.
+
+
+## Daily observation — 2026-12-24 (refreshed Quant snapshot)
+
+Owner-reported daily return: portfolio 0.00%, SBMM +0.03%, SBMX -0.16%. Relative observations: -0.03 pp versus SBMM and +0.16 pp versus SBMX. Benchmarks are descriptive under the current Reward contract; this single session is not degradation evidence.
+
+Quant refreshed for signal date 24.12, generated 17:28:51.839102 UTC. Existing RS 240/60 and Ridge Target B/H20 remain HEALTHY. PIT TOP50 has 50 valid adjusted-close series and 49 complete candidates. Ridge version advanced to ridge-b-h20-544fe5ddeaf5, training rows 151,052, latest matured label 23.12. RS TOP10 now begins CNRU/SIBN/LKOH/TATN; Ridge TOP10 begins TATN/LKOH/SBER/ROSN. Historical OOS coverage remains 2,434 paired dates with last bar 11.11 (43 days old); absolute Ridge lift remains negative at 63/126 and positive at 252, while relative Ridge-minus-RS lift is positive across windows. Treat this as a fresh current signal snapshot, not fresh OOS validation or proof of new alpha.
+
+The refresh is an updated run/retraining of the existing quantitative layer, not a newly completed model family. It supplies the current input for the next full PM allocation review. A futures-agent contract is reported prepared, but no derivative proposal/specification or approval is present in this observation; derivatives remain 0%.
+
+Market check: IMOEX fell on 24.12 (reported approximately -0.33% to -0.50%, vendor discrepancy), with no MCFTR left-tail trigger. CBR policy rate remains 14%, with the latest statement emphasizing persistent underlying inflation pressure and high expectations. Decision remains HOLD pending the planned full allocation review on the refreshed snapshot; current weights unchanged. SCIENCE-v1.0 remains frozen. No methodology, Quant Tool, Research Agent or trading-authority change.
