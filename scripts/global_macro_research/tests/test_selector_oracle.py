@@ -204,3 +204,37 @@ def test_markdown_report_defaults_to_docs_not_data():
     assert "data" not in DEFAULT_REPORT.parts
     with pytest.raises(ValueError, match="under docs"):
         _validate_report_path(Path("data/gm_dataset/selector_oracle/report.md"))
+
+
+def test_coverage_diagnostics_separates_target_and_h3b_gaps():
+    from scripts.global_macro_research.selector.oracle import _coverage_diagnostics
+
+    targets = _targets()
+    ewma = pd.DataFrame([{
+        "decision_date": targets.iloc[0]["decision_date"],
+        "instrument_id": targets.iloc[0]["instrument_id"],
+        "horizon_observations": 5,
+        "forecast_rv": 0.04,
+    }])
+    panel = build_target_panel(targets, ewma)
+    panel["universe"] = "U7"
+    coverage = _coverage_diagnostics(panel)
+    row = coverage.loc[coverage["instrument_id"].eq("A")].iloc[0]
+    assert row["rows"] == 2
+    assert row["valid_targets"] == 2
+    assert row["t4_eligible_targets"] == 1
+    assert row["valid_targets_without_h3b"] == 1
+    assert row["h3b_pct_of_valid_targets"] == pytest.approx(50.0)
+
+
+def test_t3_distribution_reports_log_and_simple_return_moments():
+    from scripts.global_macro_research.selector.oracle import _t3_distribution
+
+    panel = build_target_panel(_targets(), None)
+    panel["universe"] = "U7"
+    result = _t3_distribution(panel)
+    assert len(result) == 1
+    row = result.iloc[0]
+    assert row["n"] == 6
+    assert row["mean_log_return"] == pytest.approx(panel["r_log"].mean())
+    assert row["positive_share_pct"] == pytest.approx(50.0)
