@@ -1,3 +1,19 @@
+# DAILY OBSERVATION — 2026-12-24 — Quant refresh received
+
+**Owner-reported returns:** portfolio 0.00%; SBMM +0.03%; SBMX -0.16%. Portfolio lagged SBMM by 0.03 percentage points and beat SBMX by 0.16 pp. These are descriptive benchmark comparisons only; under the current live pseudo-RL contract they are not a benchmark-hurdle Reward. One session is not evidence of performance degradation.
+
+**Quant snapshot:** `docs/tools/rs_ru_stocks/latest.md`; signal/data date 2026-12-24; generated 2026-12-24T17:28:51.839102Z. RS 240/60 and Ridge Target B/H20 both HEALTHY. PIT TOP50 50 valid adjusted-close observations; 49 complete model candidates. Ridge version `ridge-b-h20-544fe5ddeaf5`; 151,052 training rows; latest matured label 2026-12-23. Historical OOS monitor HEALTHY, 2,434 paired dates; latest OOS bar 2026-11-11, 43 calendar days old. Historical absolute Ridge lift remains negative at 63/126 and positive at 252; Ridge-minus-RS lift positive at all three windows. This remains stale historical evidence, not fresh absolute-return validation.
+
+**Current selector output:** RS TOP10 = CNRU, SIBN, LKOH, TATN, FLOT, HYDR, POSI, DOMRF, HEAD, SBER. Ridge TOP10 = TATN, LKOH, SBER, ROSN, SIBN, NVTK, OZON, GAZP, CNRU, DOMRF. Relative ranks are not absolute-return forecasts, probabilities, position sizes or standalone trade instructions.
+
+**Interpretation:** this is a refresh/retrain of the existing RS 240/60 + Ridge H20 quantitative layer, not evidence that a new model family or new quantitative layer has been completed. The signal output has changed and is the input for the next full PM/allocation review. The futures-agent contract is reported as prepared, but no actual derivative signal, complete trade specification or owner approval is recorded here; derivatives exposure remains 0%.
+
+**Market check:** IMOEX closed lower on 24.12 (sources report approximately -0.33% to -0.50%; vendor values differ), following two recovery sessions. This is not a left-tail trigger. The CBR key rate remains 14%; its 18.12 statement highlighted renewed underlying price pressure and high inflation expectations. No single-day performance or market move justifies changing the portfolio.
+
+**Decision for this observation:** maintain current owner-approved portfolio pending the planned full allocation review on the refreshed Quant snapshot. HOLD; SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, other spot/SBLB 0%, derivatives 0%. No BUY/ADD/REDUCE/SELL. SCIENCE-v1.0 remains frozen; this data refresh does not itself authorize a methodology redesign.
+
+---
+
 # PM VERSION FREEZE — SCIENCE-v1.0 — 2026-12-24
 
 - Initial scientific-literature calibration completed and committed in `SCIENTIFIC_EVIDENCE_REVIEW.md`.
