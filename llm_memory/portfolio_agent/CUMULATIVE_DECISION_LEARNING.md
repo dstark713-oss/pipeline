@@ -9,20 +9,8 @@ Compact historical record. The current live state and latest full valuation matr
 - 2026-12-23: independent fundamental valuation approved. See VALUATION_FRAMEWORK.md.
 - 2026-12-24: simplified live pseudo-RL Reward contract clarified; see Governance and CURRENT_STATE. SCIENCE-v1.0 frozen.
 
-## 2. Recovered owner-reported daily performance
-| Date | Portfolio | SBMM | SBMX | Reward |
-|---|---:|---:|---:|---:|
-| 14.12 | +0.03% | +0.04% | +0.81% | −0.78 pp |
-| 15.12 | 0.00% | +0.03% | −0.07% | −0.03 pp |
-| 16.12 | +0.13% | +0.03% | +0.49% | −0.36 pp |
-| 17.12 | −0.04% | +0.03% | −1.28% | −0.07 pp |
-| 18.12 | MISSING | MISSING | MISSING | MISSING |
-| 21.12 | −0.05% | +0.04% | −1.86% | −0.09 pp |
-| 22.12 | +0.14% | +0.03% | +1.74% | −1.60 pp |
-| 23.12 | +0.12% | +0.04% | +1.19% | −1.07 pp |
-| 24.12 | 0.00% | +0.03% | −0.16% | −0.03 pp |
-
-The eight known observations are not a continuous complete return series because 18.12 is missing. Do not interpolate or present the observed-only metrics as a certified MDD/CAGR or target-compliance verdict.
+## 2. Performance-history pointer
+The canonical exact daily return table is in CURRENT_STATE.md. Eight owner-reported sessions are recovered (14–17 and 21–24 Dec); 18.12 is missing. Do not duplicate the table here, interpolate the gap, or treat old max-benchmark Reward values as the current live pseudo-RL Reward.
 
 ## 3. Durable process corrections
 - Reward under the live pseudo-RL contract is not a benchmark hurdle. SBMM/SBMX are reference/diagnostic series; do not reuse the older max-benchmark Reward formula after the 24.12 update.
