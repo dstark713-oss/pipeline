@@ -1,119 +1,136 @@
 # Portfolio Agent — current compiled state
-**As of:** 2026-12-24 close / decision date 2026-12-24  
-**Method:** SCIENCE-v1.0, frozen. Valuation date 2026-12-24.  
-**Decision:** **HOLD. No allocation change.** SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; other spot/SBLB 0%, derivatives 0%.
 
-## 1. Live mandate and reward
-- Annualized Sharpe (daily returns, r=0, sample standard deviation, √252): target >1.
-- Ordinary portfolio MDD <25%; MCFTR left-tail episode MDD <35%.
-- Absolute annualized CAGR ≥30%. Risk limits take precedence.
-- MCFTR is the primary market reference. SBMM/SBMX are descriptive only, not Reward hurdles.
-- Daily supplied portfolio returns are the primary performance input. Compound returns; do not sum daily percentages. Do not demand NAV routinely.
-- Tail trigger: MCFTR one-session loss ≥10% or drawdown ≥15% from prior high-water mark.
+**Cut-off:** 2026-12-24 close; independent Qwen audit review 2026-12-25.  
+**Method:** SCIENCE-v1.0 frozen. No Quant/Research code or methodology changes.  
+**Actual owner-accepted allocation (unchanged pending approval):** SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%; derivatives 0%.  
+**PM audit recommendation (not executed):** SBER HOLD 3.5%; TATN HOLD 2.5%; YDEX REDUCE 2.0% → 0%; SBMM 92.0% → 94.0%; LKOH remains a Quant/Qwen-highlighted alternative but no ADD at current base valuation. No trade authorized.
 
-## 2. Recovered daily performance history
-Exact owner-reported returns recovered from this file's earlier PM cycles. One trading session, 18.12, is missing; do not interpolate.
+## 1. Scope of the 25.12 independent review
+Focused review covers:
+- Current incumbents: SBER, TATN, YDEX.
+- Alternative explicitly highlighted in the prior Qwen comparison: LKOH.
+- FLOT/Sovcomflot is excluded from PM investment-idea scope. It was an RS-only Quant candidate in the 24.12 selector, not a Portfolio PM-originated investment thesis. The earlier report incorrectly gave it prominence as a priority PM candidate.
+- This focused review does not revalue the remaining Quant-union names. Their selector ranks remain visible below; no new idea is implied.
 
-| Date | Portfolio | SBMM | SBMX |
-|---|---:|---:|---:|
-| 14.12 | +0.03% | +0.04% | +0.81% |
-| 15.12 | 0.00% | +0.03% | −0.07% |
-| 16.12 | +0.13% | +0.03% | +0.49% |
-| 17.12 | −0.04% | +0.03% | −1.28% |
-| 18.12 | **MISSING** | **MISSING** | **MISSING** |
-| 21.12 | −0.05% | +0.04% | −1.86% |
-| 22.12 | +0.14% | +0.03% | +1.74% |
-| 23.12 | +0.12% | +0.04% | +1.19% |
-| 24.12 | 0.00% | +0.03% | −0.16% |
+## 2. Mandate and performance
+- Annualized Sharpe target >1, with daily r=0 and √252 convention.
+- Ordinary portfolio MDD <25%; MCFTR left-tail episode portfolio MDD <35%.
+- Absolute annualized portfolio CAGR ≥30%. Risk limits take priority.
+- MCFTR is primary market reference. SBMM/SBMX are descriptive comparators, not Reward hurdles.
+- MCFTR tail flags: one-session loss ≥10%, or drawdown ≥15% from prior high-water mark. A flag classifies the market episode; it is not itself a portfolio loss or automatic trade.
 
-For the **eight reported observations only**: compounded portfolio return +0.3303%; SBMM +0.2703%; SBMX +0.8109%. Portfolio relative to SBMM +0.0600 pp and to SBMX −0.4806 pp. These are incomplete-window figures because 18.12 is absent.
+### Owner-reported returns
+| Date | Portfolio | SBMM | SBMX | MCFTR |
+|---|---:|---:|---:|---:|
+| 14.12 | +0.03% | +0.04% | +0.81% | +1.81% |
+| 15.12 | 0.00% | +0.03% | −0.07% | −1.14% |
+| 16.12 | +0.13% | +0.03% | +0.49% | +0.66% |
+| 17.12 | −0.04% | +0.03% | −1.28% | −1.41% |
+| 18.12 | MISSING | MISSING | MISSING | −1.03% |
+| 21.12 | −0.05% | +0.04% | −1.86% | −1.89% |
+| 22.12 | +0.14% | +0.03% | +1.74% | +1.02% |
+| 23.12 | +0.12% | +0.04% | +1.19% | +1.49% |
+| 24.12 | 0.00% | +0.03% | −0.16% | −0.33% |
 
-Descriptive metrics on the eight known observations:
-- Sharpe ≈ **8.42** (sample daily standard deviation, r=0, √252).
-- Observed-only peak-to-trough drawdown ≈ **−0.09%**. This is not a certified MDD because the missing 18.12 return can alter the path.
-- Mechanical annualization of the eight-observation compound return ≈ **10.94%**. Not a reliable CAGR estimate; the missing session also prevents an exact full-window CAGR.
-- None of these short-window figures establishes target compliance or degradation. Do not report the old four-session Sharpe 9.04 / CAGR 14.13 as the full available history.
+For the eight matched owner-return observations (excluding 18.12):
+- Portfolio compounded: +0.3303%.
+- SBMM: +0.2703%.
+- SBMX: +0.8109%.
+- MCFTR: +0.1404%.
+- Portfolio minus MCFTR compounded: +0.1896 pp.
+- Sharpe: portfolio 8.42; SBMM 103.52; MCFTR 0.30.
+- Mechanical annualization of portfolio's eight observations: 10.94%.
 
-## 3. Current quantitative state
-24.12 snapshot: RS 240/60 and Ridge Target B/H20 HEALTHY; PIT TOP50 50 valid series, 49 complete candidates; Ridge `ridge-b-h20-544fe5ddeaf5`, 151,052 training rows, last matured label 23.12. Historical OOS monitor HEALTHY, 2,434 paired dates, latest bar 11.11.2026 (43 days stale). Ridge absolute lift negative over 63/126 observations, positive over 252; Ridge-minus-RS relative lift positive across windows. This is not fresh absolute-return validation.
+These are descriptive calculations on eight non-contiguous observations, not a reliable CAGR, certified MDD or evidence of PM/Quant skill. SBMM's extreme short-window Sharpe is a low-volatility/sample artefact, not a risk-free return estimate. Missing 18.12 remains unresolved; do not interpolate.
 
-RS TOP10: CNRU, SIBN, LKOH, TATN, FLOT, HYDR, POSI, DOMRF, HEAD, SBER.  
-Ridge TOP10: TATN, LKOH, SBER, ROSN, SIBN, NVTK, OZON, GAZP, CNRU, DOMRF.  
-Union: 14. YDEX is an incumbent outside both selectors. Ranks are relative selectors, not return forecasts, probabilities, weights or standalone BUY instructions.
+### MCFTR verification and tail state
+- 23.12 close 6,443.70 (+1.49%).
+- 24.12 close 6,422.15 (−0.33%).
+- 52-week high 7,772.47; 24.12 drawdown from this high = −17.37%.
+- 15% threshold = 6,606.60. 03.12 close 6,649.67; 04.12 close 6,550.11. Tail episode crossed the threshold on 04.12 and remains active at 24.12.
+- This activates the MCFTR left-tail classification and the portfolio's <35% tail-MDD objective. It does not mean portfolio MDD is −17.37%.
+- MCFTR values are publicly available. Do not mark the index unavailable again. Use direct MCFTR when published; SBMX is only an explicitly labelled approximation fallback. SBMX tracks MCFTR but has its own costs/tracking difference and daily returns are not identical.
 
-## 4. Market and issuer context
-Russia: negative regime; short 1–4 weeks moderately negative; long 3–6 months moderately negative toward neutral conditional on disinflation/easing. CBR key rate 14%; November CPI 7.29% y/y; Urals Baltic discount $35.95/bbl for week to 18.12; Russian oil export earnings −22% m/m in November. Brent alone is not Russian producer netback. Global regime neutral; holiday liquidity thin, US 10Y around 5%, energy-route and trade risks persist.
-IMOEX 24.12 −0.50%. Latest located MCFTR observation 23.12 +1.49%; 24.12 close and a complete high-water-mark series were not available, so tail classification remains provisional.
+## 3. Current Quant snapshot — 24.12.2026
+RS 240/60 and Ridge Target B/H20 HEALTHY. PIT TOP50 has 50 valid series, 49 complete model candidates. Ridge `ridge-b-h20-544fe5ddeaf5`, 151,052 training rows; last matured label 23.12. Historical OOS monitor HEALTHY, 2,434 paired dates, latest OOS bar 11.11 (43 calendar days stale). Ridge absolute lift negative over 63/126 and positive over 252; Ridge-minus-RS relative lift positive across windows. Not fresh absolute-return validation.
 
-## 5. Fundamental valuation and nonlinear compilation
-**Price cut-off:** 24.12.2026; prices/capitalizations from the 24.12 MOEX quote snapshot. Figures below are screening inputs, not executable prices. Scenario values are PM assumptions, not consensus forecasts; no scenario probabilities are assigned.
+- RS TOP10: CNRU, SIBN, LKOH, TATN, FLOT, HYDR, POSI, DOMRF, HEAD, SBER.
+- Ridge TOP10: TATN, LKOH, SBER, ROSN, SIBN, NVTK, OZON, GAZP, CNRU, DOMRF.
+- LKOH is RS #3 / Ridge #2; SBER RS #10 / Ridge #3; TATN RS #4 / Ridge #1.
+- YDEX is outside both selectors. Selector exit blocks ADD but is not, by itself, a SELL instruction.
+- FLOT is RS-only #5 and is not a PM-originated investment idea.
+- Ranks are relative selectors, not return forecasts, probabilities, weights or standalone BUY instructions.
 
-### Primary scenario models
-| Issuer | Method / scenario assumptions | Bear / Base / Bull, ₽ per share | 24.12 price | Read-through |
-|---|---|---:|---:|---|
-| SBER | Excess Return: BVPS 417 (equity 9.0tn / 21.587bn shares); sustainable ROE 16/20/23%, cost of equity 22/19/17%, g 3/4/5% | 285 / 445 / 625 | 275 | DDM cross-check: 196 / 311 / 389 using annualized 9M EPS, 40/50/50% payout and same cost/growth cases. 9M IFRS profit 1.530tn, ROE 24%, H20.0 13.7%. Low P/B ≈0.66 and annualized P/E ≈2.91, but capital, credit-cost and payout constraints remain. |
-| TATN | 5-year FCFE DCF; normalized annual FCFE 140/210/280bn, Ke 22/20/18%, g 2/3/4%, net cash 125bn, 2.251bn shares | 367 / 604 / 944 | 556 | H1 IFRS: OCF 207.9bn, capex 62.5bn, FCF 145.4bn, EBITDA 259.2bn. Terminal value is 41/47/53% of modeled operating value. Price near base; no clear margin of safety. |
-| FLOT | DDM; normalized annual adjusted profit 20/32/41bn, 50% payout, Ke 24/20/18%, g 1/3/4%, 2.375bn shares | 18 / 40 / 62 | 70 | 9M adjusted profit 30.8bn; annualized run-rate 41.1bn is not normalized mid-cycle. Net debt rose 80% to $648m; freight and sanctions/route normalization dominate. Current price exceeds bull DDM case. No initiation. |
-| YDEX | Staged earnings cross-check only: normalized profit 130/160/190bn × P/E 6/7.5/9; ~402m implied shares | 1,942 / 2,988 / 4,258 | 3,187 | 9M adjusted profit 128.1bn, EBITDA 250bn, capex 115bn; 2026 guidance withdrawn after data-centre attacks. Price near/slightly above base. Full segment FCFF/SOTP not completed; client-funds and infrastructure-capex reconciliation required. |
+## 4. Focused valuation and counterfactuals
+**Valuation date:** 24.12.2026. Prices are 24.12 close/quote snapshot. Scenario assumptions are PM estimates, not consensus forecasts; no scenario probabilities assigned. All values in RUB/share unless stated otherwise.
 
-### Quant-universe and incumbent valuation screen
-| Ticker | 24.12 price | Observable valuation evidence | Status / missing primary work |
-|---|---:|---|---|
-| LKOH | 5,246 | EV/EBITDA ≈2.54x using latest located 12M-to-Jun EBITDA 1.286tn and net cash 379bn | Cross-check only; update 9M cash flows, normalize export/netback and capex, then FCFF. |
-| ROSN | 312.3 | EV/EBITDA ≈2.60x using 9M EBITDA 2.264tn annualized and net debt inferred from 1.5x leverage; 9M FCF 733bn | Cross-check only; FCF/working-capital sustainability and debt bridge needed. |
-| NVTK | 904.3 | EV/EBITDA ≈3.18x using H1 normalized EBITDA annualized; net cash 43.5bn; H1 OCF less capex ≈80.5bn | Cross-check only; 9M report, LNG project capex, sanctions and normalized FCFF needed. Gas/LNG is not interchangeable with oil exposure. |
-| SIBN | 485.9 | EV/EBITDA ≈2.14x; 9M EBITDA 1.266tn, net debt 1.283tn; 9M OCF less capex ≈63bn | Cross-check only; weak 9M FCF conversion, export netback, capex and sanctions require normalized FCFF. |
-| GAZP | 91.6 | EV/EBITDA ≈2.36x from net debt 6.455tn / leverage 1.76x; 9M FCF 936bn | Cross-check only; high debt, capex cycle and durability of FCF must be modeled. |
-| OZON | 3,341 | 9M revenue 1.056tn, adjusted EBITDA 199.7bn, net profit 18.3bn; market cap 730.7bn | NOT ESTIMABLE: SOTP required. Do not treat reported net cash as surplus without separating FinTech customer funds, deposits, lending capital and segment liabilities. |
-| POSI | 1,251 | EV/LTM EBITDA ≈6.0x using LTM EBITDA 16.9bn and net debt/EBITDA 0.76x; scenario multiple check 736 / 1,088 / 1,497 | Multiple cross-check only. 9M IFRS revenue 16.1bn, EBITDA 2.7bn, loss 0.7bn; heavy seasonality/R&D and cash conversion prevent a reliable staged DCF yet. |
-| CNRU | 854 | EV/annualized 9M adjusted EBITDA ≈11.1x; scenario multiple check 565 / 759 / 979 | Multiple cross-check only. Need capex, working-capital and normalized housing-advertising cycle cash flows for staged DCF. |
-| HEAD | 2,384 | P/E ≈6.1x on annualized 9M adjusted profit; earnings-multiple check 1,775 / 2,705 / 3,804 | Not a primary DCF. Revenue flat; 9M IFRS profit 11bn, adjusted profit 14bn, adjusted EBITDA 15.8bn. Need cash conversion, labor-cycle and payout bridge. |
-| DOMRF | 2,145 | P/E ≈3.38x on annualized 9M net profit 86.3bn | NOT ESTIMABLE by Excess Return: bank equity/book value, capital path and payout/capital constraints not reconciled. Developer/mortgage exposure is material. |
-| HYDR | 0.4944 | EV/annualized 9M EBITDA ≈3.81x; net debt 833.6bn; 9M OCF 158bn, investing outflow 173bn | NOT ESTIMABLE: regulated tariff, subsidy, capex funding and debt trajectory need an explicit utility model. |
-| TATN | 556 | See primary FCFE DCF above | HOLD incumbent 2.5%; no ADD without stronger margin of safety and marginal portfolio-risk evidence. |
-| SBER | 275 | See Excess Return/DDM above | HOLD incumbent 3.5%; strongest incumbent valuation evidence, but no ADD until capital/credit-cycle sensitivity is reconciled. |
-| YDEX | 3,187 | See staged earnings cross-check above | HOLD incumbent 2%; selector exit blocks ADD, not automatic SELL. Retention/REDUCE counterfactual still requires segment valuation, transition costs and tax. |
+### SBER — incumbent 3.5%
+- Price ≈275; BVPS ≈416.9; P/B ≈0.66.
+- Reconciled Excess Return and DDM assumptions: payout 50%, sustainable growth g = ROE × retention; same ROE, g and cost of equity are used in both methods.
+- Bear: ROE 16%, Ke 28%, g 8% → value ≈167 (−39% vs price).
+- Base: ROE 20%, Ke 24%, g 10% → value ≈298 (+8%).
+- Bull: ROE 24%, Ke 21%, g 12% → value ≈556 (+102%).
+- DDM equals Excess Return under these internally consistent assumptions; this is a cross-check, not independent evidence. At ROE 20% and g 10%, price implies Ke ≈25.2%.
+- 9M IFRS ROE reported around 24%; H20.0 capital adequacy 13.7%. Sustainable ROE and distributable payout may be lower than the current run-rate.
+- Correction: prior ER base 445 and DDM base 311 were not comparable; they used different earnings/growth assumptions. Qwen correctly flagged inconsistency but its proposed SBER 8% target relied on the unreconciled higher ER case.
+- **Decision:** HOLD 3.5%; no ADD. Base upside is modest against a material Bear loss and capital/credit-cycle sensitivity.
 
-Multiples are diagnostics, not substitutes for intrinsic valuation. In particular, annualizing 9M cash flows is a screen, not a normalized forecast. No valuation result is a BUY/ADD instruction.
+### TATN — incumbent 2.5%
+- Price ≈556.
+- Existing five-year FCFE DCF: Bear/Base/Bull 367/604/944; Ke 22/20/18%, terminal growth 2/3/4%, normalized annual FCFE 140/210/280bn, net cash 125bn, 2.251bn shares.
+- Base upside ≈8.6%; Bear downside ≈34%. Latest available IFRS operating basis in this model is H1 2026, not 9M.
+- Oil export netback, tax, logistics and sanctions risks remain material; overlap with LKOH is a factor concentration to stress, not a measured correlation.
+- **Decision:** HOLD 2.5%; no ADD.
 
-## 6. Compilation and decision
-- **HOLD unchanged:** SBER 3.5%, TATN 2.5%, YDEX 2.0%, SBMM 92.0%, derivatives 0%.
-- SBER: strongest dual Quant support among incumbents and most defensible valuation case; current price is below base Excess Return and near DDM downside/base boundary. Capital and credit risks prevent an automatic increase.
-- TATN: price near base FCFE value; oil netback/sanctions risk and factor overlap prevent ADD.
-- YDEX: price near base earnings cross-check; withdrawn guidance and data-centre risk prevent ADD. No forced reduction without retention counterfactual.
-- FLOT: strongest fresh RS-only operating story, but current price above the DDM bull case under the stated payout/cost assumptions; no initiation.
-- LKOH/SIBN/ROSN/GAZP/NVTK: low headline multiples are not sufficient. Netback, sanctions, capex, debt and normalized FCF differ materially; no initiation until issuer DCFs are complete.
-- POSI/CNRU/HEAD: scenario ranges straddle or sit below current prices; incomplete primary cash-flow models and selector/portfolio-fit constraints block initiation.
-- DOMRF/HYDR/OZON: primary valuation not estimable from reconciled inputs; no initiation.
-- No candidate has the complete Quant + operating + independent valuation + risk/portfolio-fit package required for a new position.
+### YDEX — incumbent 2.0%
+- Price ≈3,187; diluted shares 401.21m; market cap ≈1.279tn.
+- 9M 2026: revenue 1,169.6bn (+16%), adjusted EBITDA 250bn (+30%), adjusted net income 128.1bn (+46%), capex 114.6bn (+31.9%), operating cash flow 226.7bn. LTM adjusted EBITDA 338bn; ROIC reported 32%.
+- Cash 318.2bn, debt 296.4bn; company adjusted net debt 1.6bn. Balance sheet also contains 433.7bn client deposits/financial-services liabilities, 158.3bn client loans and debt-security investments; these are not surplus cash and require segment-level treatment.
+- CFO-to-capex is not clean distributable FCFF: CFO includes a net +71.9bn working-capital inflow from financial-services deposits (+160.6), client loans (−60.4) and securities (−28.3). Removing that net inflow gives ≈40.2bn 9M cash after capex, ≈53.6bn annualized. The 9M cash-flow statement also adds back 21.1bn share-based compensation; subtracting it as a shareholder cost lowers the proxy to ≈25.5bn annualized.
+- Segment disclosure: Search/ads 9M revenue 404.7bn, adjusted EBITDA 183.9bn; City Services 648.8bn / 84.9bn; Personal Services 202.3bn / 5.2bn; B2B Tech 45.3bn / 11.6bn; Autonomous Tech EBITDA −18.6bn; Other/corporate −18.8bn. Aggregate segment EBITDA broadly reconciles to group 250bn.
+- **Primary SOTP remains NOT ESTIMABLE:** segment capex, working capital and cash conversion are not sufficiently separated; Financial Services needs a bank-like capital/credit/deposit model. October data-centre attacks led management to withdraw FY2026 guidance. Do not replace this gap with an arbitrary segment multiple.
+- Staged consolidated FCFF proxy, not a completed SOTP: starting FCFF 25/50/80bn; 5-year growth 8/15/22%; WACC 22/19/17%; terminal growth 3/4/5%; adjusted net debt 1.6bn; 401.21m diluted shares. Bear/Base/Bull ≈407/1,295/3,287. Terminal value contributes ≈46/56/66% of EV. Price is close to the optimistic Bull case, while the Base is materially lower. This is highly sensitive and remains CROSS-CHECK ONLY.
+- Reverse valuation: at WACC 19%, growth 20%, terminal growth 4%, current price implies starting FCFF ≈103bn, about twice the normalized cash-flow proxy before any further segment-level capital requirement.
+- Old earnings-multiple cross-check 1,942/2,988/4,258 was only a screen; market price 3,187 is ≈6.7% above its base. This alone is not enough to force a sale.
+- **Decision:** HOLD is no longer accepted as an unexamined default. Recommend REDUCE 2.0% → 0% and retain proceeds in SBMM unless a completed SOTP/segment cash-flow model restores a defensible retention case. This is a PM recommendation, not executed.
 
-## 7. Risk and derivatives
-Working allocation: 8% equities / 92% SBMM reserve; reported leverage 0%; derivatives 0%. A 50% loss on the equity sleeve is ≈−4% NAV; total wipeout ≈−8% NAV before reserve/operational risks. This is arithmetic, not empirical MDD or certification. No measured covariance/stress matrix is available.
-Futures Agent interface is an operating boundary, not a validated live FORTS signal. No supported executable 1–5 day hypothesis or contract-level risk package; keep derivatives at 0%.
+### LKOH — Quant/Qwen-highlighted alternative, not a current holding
+- Price ≈5,244. Last disclosed shares in circulation 585.884m (30.06.2026); the 23.11 transfer of 44.7m shares to the issuer requires reconciliation before treating this as a fresh exact share count.
+- H1 2026 reviewed interim statements: revenue 2,059bn, operating profit 611bn, EBITDA 815bn, attributable net income 431bn, OCF 790bn, capex 239bn, H1 FCF 551bn. Cash 661.4bn; borrowings 318.7bn; lease liabilities 165.9bn; net cash including leases ≈176.8bn. NCI 247.9bn.
+- LTM cross-check from Aton: EBITDA 1,222.5bn and FCF 832.2bn. H1 OCF includes favourable working-capital movements (taxes/payables), so do not capitalize the H1 FCF run-rate unchanged.
+- FCFF DCF assumptions, five explicit years:
+  - Bear: normalized FCFF 350bn, growth 0%, WACC 20%, terminal growth 2%.
+  - Base: normalized FCFF 500bn, growth 2%, WACC 18%, terminal growth 3%.
+  - Bull: normalized FCFF 650bn, growth 4%, WACC 16%, terminal growth 4%.
+  - EV-to-equity bridge: +176.8bn net cash −247.9bn NCI; 585.884m shares.
+  - Bear/Base/Bull ≈3,026/5,522/9,494 per share; Base upside ≈5.3%, Bear downside ≈42%, Bull upside ≈81%. Terminal value contributes ≈43/50/58% of EV.
+- EV/EBITDA cross-check ≈2.57x using LTM EBITDA and market EV including NCI/net cash. Low multiple reflects meaningful sanctions, export-netback, asset-control and capital-allocation risks; it is not an automatic BUY.
+- **Decision:** Quant-eligible and worth continued comparison, but no ADD at current price: base-case margin of safety is too small, terminal value sensitivity high, and oil-factor overlap with TATN is unmeasured. Not a substitute for YDEX until portfolio stress is checked.
 
-## 8. Open work and self-audit
-1. Recover 18.12 owner return; do not interpolate.
-2. Build matched 20/60/252 return comparisons when the observations exist; current 8-point sample is not enough.
-3. Complete primary DCF/FCFF for LKOH, ROSN, SIBN, GAZP and NVTK; complete bank Excess Return for DOMRF; regulated utility model for HYDR; SOTP/segment cash-flow for YDEX and OZON; cash-flow bridge for POSI, CNRU and HEAD.
-4. Reconcile factor/covariance and left-tail stress; sector labels are not measured correlation.
-5. Obtain 24.12 MCFTR close and continuous high-water-mark series for tail classification.
+## 5. Compilation and proposed action
+- SBER: HOLD 3.5%, no ADD.
+- TATN: HOLD 2.5%, no ADD.
+- YDEX: REDUCE candidate 2.0% → 0.0%; proceeds to SBMM pending owner approval.
+- LKOH: research/rotation candidate, but not approved for ADD at current base-case valuation.
+- SBMM: actual 92%; proposed 94% only if YDEX reduction is approved.
+- Derivatives: 0%.
 
-**Self-audit: PARTIAL.** Eight exact daily return observations recovered and measured descriptively; 18.12 missing. Four issuer-level scenario models/cross-checks produced and all 14 Quant names plus YDEX reviewed. Several candidates remain at multiple-screen or NOT ESTIMABLE status; do not call the valuation matrix fully complete. No Research Agent, Quant Tool or SCIENCE-v1.0 change. No trade authorized.
+This differs from the prior blanket HOLD. The previous HOLD was not defensible because YDEX's retention counterfactual was incomplete. The new REDUCE recommendation is based on weak normalized cash conversion, price near the optimistic DCF case, withdrawn guidance and absence from both selectors; selector exit alone is not the reason. LKOH is not automatically substituted because its Base valuation offers only ≈5% upside and increases energy-factor concentration alongside TATN.
+
+The 30% CAGR objective remains demanding and not demonstrated by current evidence. The mechanical 8.88% SBMM annualization used by Qwen is based on eight sessions and must not be treated as a sustainable reserve return or a forecast of the equity-sleeve hurdle. Risk constraints take priority; do not increase equity risk merely to force the CAGR target.
+
+## 6. Risk, triggers and self-audit
+- MCFTR left-tail episode active (−17.37% from HWM); tail MDD objective <35% applies. Portfolio MDD remains unverified because 18.12 is missing and the sample is short.
+- 8% equity sleeve full wipeout arithmetic = −8% NAV before reserve/operational risks; this is not empirical MDD or a position-sizing model.
+- No measured covariance/stress matrix. TATN/LKOH energy overlap is a qualitative factor concern, not a quantified correlation.
+- Open work: (1) recover 18.12 portfolio/SBMM/SBMX returns; (2) finish YDEX SOTP with segment capex, working capital, client-funds and Financial Services capital model; (3) reconcile LKOH post-November treasury share count; (4) measure TATN/LKOH factor/stress overlap; (5) maintain matched MCFTR daily series.
+- Self-audit: PARTIAL. MCFTR 24.12 close and HWM now verified; Qwen arithmetic independently reviewed; SBER ER/DDM assumptions reconciled; focused four-name valuation performed. YDEX primary SOTP remains incomplete; LKOH shares outstanding need current reconciliation; covariance/stress and full portfolio-return path remain incomplete. No methodology/version change and no trade executed.
 
 ## Source register
-- Prices/capitalizations 24.12: [MOEX quote snapshot](https://finranking.ru/investicii/akcii).
-- SBER 9M IFRS: [issuer release](https://www.sberbank.com/investor-relations/groupresults/msfo/msfo_2026_results_of_work_q3).
-- TATN H1 financials: [H1 2026 analysis and reported data](https://frontier.eninvs.com/region/ru/article/tatn-q22026?lang=en); [H1 FCF report](https://www.finmarket.ru/database/news/6714465?fid=7319&fs=W).
-- FLOT 9M IFRS: [issuer release](https://www.sovcomflot.ru/media/press_releases/item135499.html).
-- YDEX 9M: [issuer release](https://ir.yandex.ru/financial-releases?report=q3&year=2026).
-- ROSN 9M: [issuer release](https://rosneft.com/press/releases/item/225094/).
-- SIBN 9M: [financial results](https://www.finam.ru/publications/item/chistaya-pribyl-gazprom-nefti-po-msfo-za-9-mesyatsev-vyrosla-v-21-raza-20261127-1741/).
-- NVTK H1: [issuer release](https://www.novatek.ru/en/investors/events/index.php?id_4=7822).
-- GAZP 9M debt/FCF: [Interfax debt](https://m.interfax.ru/1131918); [company statement](https://t.me/s/Gazprom?before=2635).
-- LKOH 6M: [IFRS analysis](https://ovanex.org/ir_research_public.php?slug=6042c2b601205165f5ac67b2934334bb).
-- POSI 9M: [Kommersant results](https://www.kommersant.ru/doc/9093640).
-- CNRU 9M: [issuer release](https://ir.ciangroup.ru/ru/press-center/press-releases/tsian-prodolzhaet-obespechivat-rost-vyruchka-tsiana-vyrosla-na-16-a-rent/).
-- HEAD 9M: [AK&M results](https://www.akm.ru/news/pribyl_khedkhantera_po_msfo_za_9_mesyatsev_snizilas_na_2_7/).
-- HYDR 9M: [CBonds summary](https://cbonds.ru/news/4194609/).
-- DOMRF 9M: [issuer disclosure](https://disclosure.1prime.ru/catalog/-12/%7B9D0AC39D-53FF-4090-91A6-255727E61BF0%7D.uif?print=18.12.2026-09%3A24%3A02).
-- OZON 9M: [issuer release](https://ir.ozon.com/ru/sth/ozon-obyavlyaet-finansovye-rezultaty-za-tretiy-kvartal-2026-goda-918a6d93).
+- MCFTR 24.12 and 52-week range: [Finam quote, MOEX-provided data](https://www.finam.ru/quote/moex/mcftr/); [daily historical series](https://ru.investing.com/indices/moex-russia-total-return-indices-historical-data); [MOEX index definition](https://www.moex.com/ru/index/totalreturn/MCFTR).
+- SBMX tracking mandate: [First AM fund page](https://first-am.ru/individuals/etf/etf-moex).
+- YDEX 9M 2026: [issuer release and statements](https://ir.yandex.ru/financial-releases?report=q3&year=2026); [supplementary slides](https://yastatic.net/s3/ir-docs/docs/2026/q3/d3dd71aa5f4609f32b9129af61e0f135/3Q26_Supplementary_slides_RUS_n12f.pdf).
+- LKOH H1 2026 reviewed interim report: [financial statements](https://ai.finam.ru/report/download/r/MOEX%3ALKOH/); [share capital register](https://lukoil.ru/InvestorAndShareholderCenter/Securities/sharecapital); [H1 operating/financial summary](https://www.kommersant.ru/doc/8920852).
+- LKOH LTM cross-check: Aton corporate-bond book, 19.10.2026.
+- SBER 9M IFRS and capital: [issuer results](https://www.sberbank.com/investor-relations/groupresults/msfo/msfo_2026_results_of_work_q3).
+- TATN H1 financials: [H1 2026 financial data](https://frontier.eninvs.com/region/ru/article/tatn-q22026?lang=en); [H1 FCF report](https://www.finmarket.ru/database/news/6714465?fid=7319&fs=W).
