@@ -1,0 +1,119 @@
+from __future__ import annotations
+
+import sqlite3
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from scripts.global_macro_research.selector.oracle import (
+    ACCEPTED_STATUSES,
+    build_target_panel,
+    load_forward_targets,
+    load_ewma_forecasts,
+)
+
+
+def _targets() -> pd.DataFrame:
+    rows = []
+    values = {
+        "2020-01-01": [0.10, -0.05, 0.0],
+        "2020-01-02": [-0.02, 0.04, 0.01],
+    }
+    instruments = ["A", "B", "C"]
+    for date, returns in values.items():
+        for instrument, value in zip(instruments, returns):
+            rows.append({
+                "decision_date": pd.Timestamp(date),
+                "instrument_id": instrument,
+                "horizon_observations": 5,
+                "target_status": "OK",
+                "target_start_close_date": pd.Timestamp(date) - pd.Timedelta(days=1),
+                "target_end_close_date": pd.Timestamp(date) + pd.Timedelta(days=7),
+                "target_anchor_age_days": 1,
+                "target_interval_calendar_days": 8,
+                "target_return": value,
+                "r_log": np.log1p(value),
+                "u10": True,
+                "u7": True,
+            })
+    return pd.DataFrame(rows)
+
+
+def test_build_target_panel_preserves_zero_and_tied_quantile_ranks():
+    frame = _targets()
+    ewma = pd.DataFrame({
+        "decision_date": frame["decision_date"],
+        "instrument_id": frame["instrument_id"],
+        "horizon_observations": frame["horizon_observations"],
+        "forecast_rv": 0.04,
+    })
+    result = build_target_panel(frame, ewma)
+    zero = result.loc[result["target_return"].eq(0)].iloc[0]
+    assert bool(zero["exact_zero_return"])
+    assert zero["t1_direction"] == 0
+    assert np.isfinite(result["t4a_return_per_vol"]).all()
+    # With one common positive sigma, Gaussian ES and sigma scaling have
+    # identical cross-sectional ordering and a fixed ratio.
+    ratio = result["t4a_return_per_vol"] / result["t4b_return_per_gaussian_es"]
+    assert np.allclose(ratio, ratio.iloc[0])
+
+
+def test_load_forward_targets_reads_only_canonical_target_contract(tmp_path):
+    db = tmp_path / "panel.sqlite"
+    conn = sqlite3.connect(db)
+    conn.execute("""
+        CREATE TABLE forward_targets (
+            decision_date TEXT NOT NULL,
+            instrument_id TEXT NOT NULL,
+            horizon_observations INTEGER NOT NULL,
+            target_status TEXT NOT NULL,
+            target_start_close_date TEXT,
+            target_end_close_date TEXT,
+            target_anchor_age_days INTEGER,
+            target_interval_calendar_days INTEGER,
+            target_return REAL,
+            target_yield_change_bps REAL,
+            PRIMARY KEY (decision_date, instrument_id, horizon_observations)
+        )
+    """)
+    conn.execute("""
+        INSERT INTO forward_targets VALUES
+        ('2020-01-01','IMOEX',5,'OK','2019-12-31','2020-01-08',1,8,0.1,NULL),
+        ('2020-01-01','BTCUSDT_SPOT',20,'OK','2019-12-31','2020-01-21',1,21,-0.1,NULL)
+    """)
+    conn.commit()
+    conn.close()
+
+    frame, metadata = load_forward_targets(db)
+    assert len(frame) == 2
+    assert set(frame["horizon_observations"]) == {5, 20}
+    assert frame["r_log"].notna().all()
+    assert metadata == {}
+
+
+def test_load_ewma_forecasts_requires_unique_expanding_oos_keys(tmp_path):
+    path = tmp_path / "predictions.csv"
+    pd.DataFrame([
+        {
+            "decision_date": "2020-01-01", "instrument_id": "IMOEX",
+            "horizon": 5, "wf_scheme": "expanding", "model": "EWMA_0_94",
+            "forecast_rv": 0.02, "forecast_status": "OK",
+        },
+        {
+            "decision_date": "2020-01-01", "instrument_id": "IMOEX",
+            "horizon": 5, "wf_scheme": "rolling_5y", "model": "EWMA_0_94",
+            "forecast_rv": 0.03, "forecast_status": "OK",
+        },
+    ]).to_csv(path, index=False)
+    result = load_ewma_forecasts(path)
+    assert len(result) == 1
+    assert result.iloc[0]["forecast_rv"] == pytest.approx(0.02)
+
+
+def test_build_target_panel_does_not_create_risk_targets_without_oos_forecast():
+    result = build_target_panel(_targets(), ewma=None)
+    assert result["t4a_return_per_vol"].isna().all()
+    assert result["t4b_return_per_gaussian_es"].isna().all()
+    assert result["t4c_lambda_1"].isna().all()
+    assert set(result["t4_risk_source"]) == {"NOT_SUPPLIED"}
