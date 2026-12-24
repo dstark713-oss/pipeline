@@ -16,6 +16,10 @@ ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_PANEL_DB = ROOT / "data" / "gm_dataset" / "global_macro_decision_panel.sqlite"
 DEFAULT_H3B_PREDICTIONS = ROOT / "data" / "gm_dataset" / "h3_b_volatility" / "oos_predictions.csv"
 DEFAULT_OUT = ROOT / "data" / "gm_dataset" / "selector_oracle"
+DEFAULT_REPORT = (
+    ROOT / "docs" / "research" / "global_macro_trading" / "reports"
+    / "selector" / "selector_stage_ii_oracle_report.md"
+)
 ASSET_IDS = (
     "IMOEX", "BTCUSDT_SPOT", "ETHUSDT_SPOT", "NASDAQ100_INDEX", "SP500_INDEX",
     "COPPER_FUT_YAHOO", "BRENT_FUT_YAHOO", "GOLD_FUT_YAHOO", "RGBI", "CNYRUB_TOM",
@@ -436,6 +440,7 @@ def _write_markdown_report(
     outputs: dict[str, pd.DataFrame],
     manifest: dict,
     elapsed_seconds: float,
+    report_path: Path = DEFAULT_REPORT,
 ) -> Path:
     dates = outputs["oracle_date_metrics.csv"]
     inference = outputs["oracle_bootstrap_inference.csv"]
@@ -580,9 +585,9 @@ def _write_markdown_report(
         f"- T4c lambda grid: {manifest.get('risk_forecast', {}).get('lambda_grid', [])}",
         "",
     ]
-    path = output_dir / "selector_oracle_report.md"
-    path.write_text("\n".join(lines), encoding="utf-8")
-    return path
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text("\n".join(lines), encoding="utf-8")
+    return report_path
 
 
 def run_oracle(
@@ -763,7 +768,7 @@ def run_oracle(
         encoding="utf-8",
     )
     elapsed = time.perf_counter() - run_started
-    report_path = _write_markdown_report(output_dir, outputs, manifest, elapsed)
+    report_path = _write_markdown_report(output_dir, outputs, manifest, elapsed, DEFAULT_REPORT)
     print(f"[Oracle]    Markdown report: {report_path}", flush=True)
     print(
         f"[Oracle] COMPLETE: {len(panel):,} rows, {len(dates):,} date-score rows "
@@ -862,6 +867,7 @@ def generate_report_from_existing(
     output_dir: Path,
     elapsed_seconds: float | None = None,
     panel_rows: int | None = None,
+    report_path: Path = DEFAULT_REPORT,
 ) -> Path:
     manifest_path = output_dir / "oracle_run_manifest.json"
     if not manifest_path.exists():
@@ -886,14 +892,17 @@ def generate_report_from_existing(
         if not path.exists():
             raise FileNotFoundError(f"Oracle output missing: {path}")
         outputs[name] = pd.read_csv(path)
-    return _write_markdown_report(output_dir, outputs, manifest, elapsed_seconds)
+    return _write_markdown_report(output_dir, outputs, manifest, elapsed_seconds, report_path)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the Selector Stage II hindsight Oracle.")
     parser.add_argument("--panel-db", type=Path, default=DEFAULT_PANEL_DB)
     parser.add_argument("--h3b-predictions", type=Path, default=DEFAULT_H3B_PREDICTIONS)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT,
+                        help="Directory for machine-readable Oracle artifacts (CSV/JSON).")
+    parser.add_argument("--report-path", type=Path, default=DEFAULT_REPORT,
+                        help="Human-readable Markdown report path under docs/.")
     parser.add_argument("--bootstrap-repetitions", type=int, default=BOOTSTRAP_REPETITIONS)
     parser.add_argument("--report-only", action="store_true",
                         help="Build Markdown report from existing Oracle CSV outputs.")
@@ -907,13 +916,15 @@ def main() -> None:
     if args.rebuild_matched:
         rebuild_matched_diagnostics(args.output_dir, args.bootstrap_repetitions)
         report_path = generate_report_from_existing(
-            args.output_dir, elapsed_seconds=args.elapsed_seconds, panel_rows=args.panel_rows
+            args.output_dir, elapsed_seconds=args.elapsed_seconds, panel_rows=args.panel_rows,
+            report_path=args.report_path,
         )
         print(f"[Oracle] Matched-sample report written: {report_path}", flush=True)
         return
     if args.report_only:
         report_path = generate_report_from_existing(
-            args.output_dir, elapsed_seconds=args.elapsed_seconds, panel_rows=args.panel_rows
+            args.output_dir, elapsed_seconds=args.elapsed_seconds, panel_rows=args.panel_rows,
+            report_path=args.report_path,
         )
         print(f"[Oracle] Markdown report written: {report_path}", flush=True)
         return
