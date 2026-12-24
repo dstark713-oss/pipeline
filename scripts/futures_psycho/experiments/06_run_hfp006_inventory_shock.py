@@ -321,7 +321,10 @@ def signal_state(f, y, verdict):
     pos = int(np.searchsorted(yd, np.datetime64(scheduled), side="left"))
     actual = pd.Timestamp(y.iloc[pos]["date"]) if pos < len(y) else None
     trigger = z <= Z_TRIGGER
-    if verdict != "SURVIVED":
+    inventory_age_days = (latest - pd.Timestamp(r[STOCK_DATE])).days
+    if inventory_age_days > 14:
+        state = "NO_SIGNAL_STALE_INVENTORY_INPUT"
+    elif verdict != "SURVIVED":
         state = "NO_SIGNAL_HYPOTHESIS_NOT_SURVIVED"
     elif not trigger:
         state = "NO_CURRENT_TRIGGER"
@@ -340,6 +343,7 @@ def signal_state(f, y, verdict):
         "weekly_inventory_change": float(r["weekly_change"]),
         "seasonal_median_change": float(r["seasonal_median_change"]),
         "inventory_shock_z": z, "trigger_z_le_minus_1": bool(trigger),
+        "inventory_age_days": inventory_age_days,
         "hypothesis_status": verdict, "state": state,
         "execution_status": "BLOCKED_PROXY_ONLY_YAHOO_BZ_F_CONTINUOUS_SERIES_NOT_VERIFIED_FORTS_BR",
         "invalidation": "Z > -1, missing seasonal/MAD history, stale weekly data, or entry close already passed; never chase an expired trigger."
