@@ -1,25 +1,39 @@
 # Research Agent Context
 
-**Last consolidated:** 2026-12-25
+**Consolidated:** 2026-12-25 · **Repo:** `dstark713-oss/pipeline` · **Branch:** `main`
 
-Compact operating context for the Research Agent. This is an index, not a transcript or experiment archive.
+This is the operational entry point for Global Macro Research. A context refresh must restore the real project state, not merely announce that memory was updated.
 
-## Read order
+## Mandatory refresh sequence
 
-1. [CONTEXT.md](CONTEXT.md) — role, authority, methodological invariants and working constraints.
-2. [CURRENT_STATE.md](CURRENT_STATE.md) — current checkpoint, evidence map and next action.
-3. [Selector Concept E](../../docs/research/global_macro_trading/reports/selector/selector_concept_e_integrated.md) — approved normative plan; implementation not started at consolidation.
-4. [Global Macro Research Journal](../../docs/research/global_macro_trading/JOURNAL.md) — complete chronological history.
-5. [KNOWLEDGE.md](KNOWLEDGE.md) — reusable findings from the separate Russian-equity research track only.
+1. Read this README.
+2. Read [CONTEXT.md](CONTEXT.md) for authority, invariants and operating rules.
+3. Read [CURRENT_STATE.md](CURRENT_STATE.md) for the exact checkpoint and next task.
+4. Read the normative [Selector Concept E](../../docs/research/global_macro_trading/reports/selector/selector_concept_e_integrated.md).
+5. Read [Global Macro README](../../docs/research/global_macro_trading/README.md).
+6. Read the latest relevant entries in [JOURNAL.md](../../docs/research/global_macro_trading/JOURNAL.md). Trace older entries only when a specific decision/provenance requires it.
+7. Open the source report/design/code named by CURRENT_STATE before making claims or changing scope.
 
-## Source of truth
+A refresh is complete only after these sources are read and reconciled. Generic model memory, prior chat summaries and the phrase “context updated” are not substitutes for repository inspection.
 
-- Code and committed reports define repository state.
-- Concept E defines the approved Selector sequence and boundaries.
-- The journal preserves decisions, execution history and corrections. **Do not truncate or clean it.**
-- User-run outputs are not independently reproduced unless an execution record says so.
-- Distinguish approved, committed, user-run, reviewed and runtime-verified evidence.
-- Never infer successful runtime validation from code inspection.
-- Keep raw databases, Parquet files, caches and bulky machine outputs local and out of Git.
+## Authority and evidence
 
-Maintain these four context files only. Update CURRENT_STATE for operational checkpoints; append durable history to the appropriate journal. Do not create a new Markdown file for every checkpoint.
+- Concept E is the approved Selector plan; its ordered gates are binding.
+- User owns priorities, approvals, capital and real-world execution. Research Agent owns independent methodological judgement and must challenge weak reasoning.
+- Repository code, frozen designs, reports and JOURNAL define project state. CURRENT_STATE is the compact operational checkpoint.
+- Distinguish approved, committed, owner-run, reviewed and independently runtime-verified evidence.
+- Owner convention: absent an explicit FAILED/error report for a reported run, treat the syntax check as passed. Do not repeatedly ask for logs or reopen that status. Do not claim pytest/full-suite/CI execution unless explicitly confirmed.
+- Never repeat completed data audit or broad EDA unless repository evidence confirms the prior check was not performed, or a concrete material defect has been demonstrated and scoped.
+- Avoid expensive reruns. Reuse existing outputs and checkpoints.
+
+## Artifact boundaries
+
+Machine-readable data/CSV/JSON/row panels/manifests belong in `data/`. Human-readable Markdown belongs in `docs/`. Never place Markdown reports under `data/`. Raw databases, caches and bulky machine outputs remain local and out of Git.
+
+## Files
+
+- [CONTEXT.md](CONTEXT.md): durable operating rules.
+- [CURRENT_STATE.md](CURRENT_STATE.md): current research checkpoint.
+- [KNOWLEDGE.md](KNOWLEDGE.md): separate Russian-equity research track only; do not transfer its findings to Global Macro without new tests.
+
+Keep these files compact. Put chronological decisions and durable corrections in JOURNAL; keep detailed experiment evidence in its source report/design.
