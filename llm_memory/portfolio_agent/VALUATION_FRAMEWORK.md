@@ -167,3 +167,12 @@ Do not publish a point estimate with false precision. If Bear/Base/Bull assumpti
 A first full-universe valuation pass is recorded in `CURRENT_STATE.md` for the 24.12.2026 price cut-off. It includes primary scenario models for SBER, TATN and FLOT; a staged earnings cross-check for YDEX; and explicit CROSS-CHECK ONLY / NOT ESTIMABLE classifications for the rest of the 14-name Quant union plus incumbent YDEX.
 
 That pass is **not** a claim that every issuer has a completed intrinsic model. It is the required coverage baseline. Subsequent cycles must improve the named issuer-specific gaps rather than reverting to a generic statement that valuation is missing.
+
+
+## 13. Focused independent-audit implementation record — 2026-12-25
+This is a scoped exception for the Qwen audit review, not a permanent replacement of the full-cycle coverage standard in section 11:
+- Covered current incumbents SBER, TATN, YDEX and the Qwen-highlighted alternative LKOH.
+- Explicitly excluded FLOT/Sovcomflot from PM investment-idea scope: it was a Quant RS-only name, not a PM-originated thesis.
+- Reconciled SBER Excess Return and DDM assumptions; YDEX staged FCFF remains CROSS-CHECK ONLY and primary SOTP NOT ESTIMABLE pending segment capex, working-capital and Financial Services capital separation; LKOH FCFF DCF uses H1 2026 reviewed statements, explicit NCI/lease/net-cash bridge and normalized scenarios.
+- MCFTR 24.12 close and high-water-mark data verified from public sources; tail episode active.
+- PM recommendation is not an execution record. Actual holdings remain unchanged until owner approval.
