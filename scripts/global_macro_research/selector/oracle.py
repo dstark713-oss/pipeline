@@ -443,6 +443,10 @@ def _validate_report_path(report_path: Path) -> Path:
             "Human-readable Oracle Markdown must be written under docs/, never data/. "
             f"Received: {report_path}"
         )
+    try:
+        resolved.relative_to(ROOT.resolve())
+    except ValueError as exc:
+        raise ValueError("Oracle report path must remain inside the repository docs/ tree.") from exc
     return resolved
 
 
@@ -909,7 +913,13 @@ def generate_report_from_existing(
         if not path.exists():
             raise FileNotFoundError(f"Oracle output missing: {path}")
         outputs[name] = pd.read_csv(path)
-    return _write_markdown_report(output_dir, outputs, manifest, elapsed_seconds, report_path)
+    written = _write_markdown_report(output_dir, outputs, manifest, elapsed_seconds, report_path)
+    manifest["report_path"] = str(written.relative_to(ROOT.resolve()))
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False, default=str) + "\n",
+        encoding="utf-8",
+    )
+    return written
 
 
 def main() -> None:
