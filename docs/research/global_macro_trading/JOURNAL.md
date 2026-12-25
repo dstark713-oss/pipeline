@@ -3486,3 +3486,34 @@ Machine outputs:
 The final human-readable decision is appended idempotently under `## 9. Final target decision` in `docs/research/global_macro_trading/reports/selector/selector_stage_ii_oracle_report.md`.
 
 **Status:** implementation and focused tests are committed; owner must pull and execute the single finalizer command once. No target winner or test execution is claimed until the generated report is returned/reviewed. This closes the design loop without another data audit or OOS detour.
+
+
+## 2026-12-25 — Stage II paired comparison reviewed; T2 selected, report-label defect fixed
+
+The owner ran `--finalize-stage-ii` and committed the generated Markdown report. Review of the common-sample summary supports **T2 as the primary cross-sectional ranking target**. Across every U10/U7 × H5/H20 cell, every tested T4 score has both lower mean selected-basket log return and worse (more negative) ES5 than the T2 realized top-tercile hindsight reference.
+
+Selected-basket mean log return, T2 versus closest T4 variant (T4c lambda=0.25):
+- U10 H5: 0.03330 vs 0.03280
+- U10 H20: 0.07328 vs 0.07241
+- U7 H5: 0.03085 vs 0.03029
+- U7 H20: 0.06890 vs 0.06783
+
+ES5, T2 versus T4c lambda=0.25:
+- U10 H5: -0.01103 vs -0.01160
+- U10 H20: -0.01960 vs -0.02070
+- U7 H5: -0.01881 vs -0.01946
+- U7 H20: -0.03458 vs -0.03590
+
+All other tested T4 variants are further behind in these summary endpoints. Thus no tested T4 score is promoted as the default risk overlay. T4 remains an optional risk input for later model/decision experiments, not a selected target. T3 remains a continuous return-magnitude auxiliary label; T1 remains a direction auxiliary label. Their predictive utility is not established by this hindsight comparison.
+
+**Material report defect found during review:** the inference-row dictionary expanded the bootstrap metric record after assigning the T4 candidate identifier. The record's numeric `candidate` metric overwrote the identifier, so the paired table displayed numbers instead of T4 names and the automated overlay eligibility lookup could not match candidates. The code now writes the candidate identifier last and raises if candidate names are not among the declared T4 scores or if the expected paired-row count is incomplete.
+
+Commits fixing the issue:
+- `e9ec9060eb7fa62150289b1a4e3aa27cf3479ee1` — preserve T4 candidate identifier.
+- `4bbe6c66c25095fdf8ec006dc3ce84eef32674f9` — runtime validation of candidate identifiers and row completeness.
+
+**Decision:** T2 is the primary Stage II target. No T4 risk overlay is supported by the current common-sample results. The owner should pull and rerun only:
+```bash
+python -m scripts.global_macro_research.selector.oracle --finalize-stage-ii
+```
+This uses the saved panel; no data audit, SQLite reload, H3-B recomputation or full Oracle rerun is authorized or needed. The rerun is only to regenerate a correctly labelled paired-inference table and confirm the same decision. Do not reopen target design absent a material change in those corrected results.
