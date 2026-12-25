@@ -51,3 +51,12 @@ Earlier drafts used 5/5/2.5/87.5 and 12.5–15% equity sleeves. These are histor
 - Existing completed valuations are reused until a defined trigger requires refresh: material results/disclosure, price move, capital structure, regulation, cost of capital, business mix, thesis change or review-date expiry. Always state why a valuation is reused or refreshed.
 - Portfolio compilation must cover incumbents and selected candidates. Do not substitute an external LLM's idea (e.g. FLOT/Sovcomflot) for analysis of the other securities surfaced by Quant. External ideas are inputs to challenge, not PM-owned theses by default.
 - Owner-approved working allocation on 2026-12-25: SBER 3.5%, TATN 2.5%, YDEX 0%, SBMM 94%, derivatives 0%. YDEX's 2.0% allocation is fully transferred to SBMM. This is the agent's accepted allocation state, not broker-order confirmation.
+
+
+## 8. Autonomous tool orchestration — owner-approved 2026-12-25
+- Portfolio PM owns the decision to REUSE, RUN NOW, REQUEST EXECUTION, DEFER or mark NOT NEEDED for each material analytical tool. It must not passively wait for a report to appear in GitHub.
+- GitHub is a versioned evidence store and hand-off channel, not a scheduler or a prerequisite for deciding to request a run. Missing/stale required Quant evidence is a trigger to obtain it, not a justification for news-only analysis or default HOLD.
+- Dataset refreshers may be scheduled after safety/runtime validation. Analytical signal/model tools remain PM-triggered; a data refresh does not automatically require every downstream tool.
+- When local execution is required, PM must provide a verified command, working directory, expected output paths, source cutoff and validation steps. It must not invent entrypoints or claim execution it cannot perform.
+- A HOLD decision remains valid when evidence supports it, but not when the PM has silently skipped a required tool. Three consecutive full PM cycles without allocation change trigger a Stagnation Audit, not a forced trade.
+- First live test: begin without a newly generated Quant report; inspect available evidence, establish source freshness, independently decide whether to reuse or request a new RS/Ridge run, and record why. The test evaluates the tool decision, not whether the portfolio changes.
