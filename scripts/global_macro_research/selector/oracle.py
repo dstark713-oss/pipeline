@@ -691,32 +691,6 @@ def finalize_stage_ii_target_decision(
     inference["p_holm"] = inference.groupby("metric", group_keys=False)["p_value"].apply(_holm_adjust)
     summary.to_csv(output_dir / "oracle_target_decision_summary.csv", index=False)
     inference.to_csv(output_dir / "oracle_target_paired_inference.csv", index=False)
-    manifest_path = output_dir / "oracle_run_manifest.json"
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        manifest["stage_ii_target_decision"] = {
-            "status": "COMPLETED",
-            "method": "paired circular moving-block bootstrap",
-            "common_sample": "valid target AND matched H3-B expanding EWMA forecast",
-            "reference": "T2 realized-return top tercile",
-            "candidates": score_cols,
-            "robustness_cells": ["U10_H5", "U10_H20", "U7_H5", "U7_H20"],
-            "endpoints": [
-                "mean_log_return_diff", "loss_share_pct_diff", "es05_log_return_diff",
-            ],
-            "multiplicity": "Holm correction by endpoint across all candidates and robustness cells",
-            "bootstrap_repetitions": int(bootstrap_repetitions),
-            "primary_target": "T2",
-            "decision_rule": (
-                "T4 is optional risk overlay only when ES5 improves significantly in all "
-                "four robustness cells and no cell has significant expectancy deterioration; "
-                "this is not a formal non-inferiority test."
-            ),
-        }
-        manifest_path.write_text(
-            json.dumps(manifest, indent=2, ensure_ascii=False, default=str) + "\n",
-            encoding="utf-8",
-        )
 
     risk_qualified = []
     for candidate in score_cols:
@@ -826,6 +800,34 @@ def finalize_stage_ii_target_decision(
         "",
     ]
     report_path.write_text(existing + "\n\n" + "\n".join(section), encoding="utf-8")
+    manifest_path = output_dir / "oracle_run_manifest.json"
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["stage_ii_target_decision"] = {
+            "status": "COMPLETED",
+            "method": "paired circular moving-block bootstrap",
+            "common_sample": "valid target AND matched H3-B expanding EWMA forecast",
+            "reference": "T2 realized-return top tercile",
+            "candidates": score_cols,
+            "robustness_cells": ["U10_H5", "U10_H20", "U7_H5", "U7_H20"],
+            "endpoints": [
+                "mean_log_return_diff", "loss_share_pct_diff", "es05_log_return_diff",
+            ],
+            "multiplicity": "Holm correction by endpoint across all candidates and robustness cells",
+            "bootstrap_repetitions": int(bootstrap_repetitions),
+            "primary_target": "T2",
+            "risk_overlay": overlay,
+            "decision_text": decision,
+            "decision_rule": (
+                "T4 is optional risk overlay only when ES5 improves significantly in all "
+                "four robustness cells and no cell has significant expectancy deterioration; "
+                "this is not a formal non-inferiority test."
+            ),
+        }
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False, default=str) + "\n",
+            encoding="utf-8",
+        )
     print(f"[Oracle] Final target decision: {winner}; report: {report_path}", flush=True)
     return report_path, summary, inference
 
