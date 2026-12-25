@@ -398,3 +398,20 @@ Instead, explicitly separate what was knowable at the time, the dominant narrati
 ### 8. What remains unchanged
 
 This update does not change current allocation, owner execution authority, quant gates, valuation rules, Research Agent or Quant Tool code. No trade or allocation change is authorized. The historical pass is not a backtest and cannot prove that the target metrics are achievable.
+
+
+## Owner-authorized audit amendment — 2026-12-26: regime dynamics and exposure attribution
+This is a targeted operating correction following an independent external-LLM audit and owner review. It does not change SCIENCE-v1.0, Quant selectors, the live Sharpe/MDD/CAGR targets, or owner execution authority.
+
+1. **Regime is a trajectory, not a static adjective.** Every full PM cycle must report separately:
+   - long-cycle level (e.g. drawdown from a relevant high-water mark, valuation/cycle position);
+   - medium-term direction (roughly 1–3 months);
+   - short-term direction and acceleration (roughly 1–4 weeks);
+   - change versus the prior dated PM snapshot.
+   State whether conditions are deteriorating, stabilizing, improving or transitioning. Do not compress level, direction and acceleration into one label such as “negative”.
+2. **Lead and lag indicators.** When Russian rates/monetary conditions are material, inspect public RGBI history and the relevant OFZ yield/duration context directly; owner-provided datasets are useful but not a prerequisite. Also consider FX, inflation expectations and high-frequency inflation, policy rate/signal, fiscal and oil-export/netback conditions, business activity, earnings and market breadth. Separate observed facts from interpretation. A key-rate threshold (including 10%) is not a standalone entry gate.
+3. **Early transition versus confirmation.** The PM must identify which indicators are early transition signals and which are later confirmation. A portfolio may begin a staged exposure change before the macro regime is classified fully positive. Conversely, a short market bounce or one improving indicator does not by itself authorize an aggressive allocation. Proposed thresholds must be labelled provisional unless validated; no automatic trade is created by a threshold.
+4. **Factor exposure is mechanism-based.** Distinguish current portfolio holdings from the Quant/candidate universe. Do not describe a factor as a current portfolio concentration unless it is actually represented in holdings. Classify shared risks by economic transmission mechanism (rates, credit, housing/developer finance, commodity/netback, FX, sanctions/logistics, fiscal/state policy), not sector label alone.
+5. **Exposure/selection attribution.** Decompose benchmark-relative performance into exposure and selection only when actual daily weights/holdings and matched returns support it. If constant weights, reserve proxies or inferred sleeve returns are used, label the result an illustrative proxy, state assumptions and do not call it realized alpha.
+6. **Risk limits are not position weights.** Ordinary and left-tail MDD targets constrain the compounded portfolio path. They cannot be converted directly into a maximum equity weight by assuming total wipeout, nor does a tail flag automatically require either more or less exposure. Show scenario shock arithmetic separately from empirical MDD.
+7. **Sharpe is not a selector.** The Sharpe target remains part of the live contract, but a very high Sharpe on a low-volatility reserve does not establish superior capital-growth performance. Always discuss absolute return and MCFTR participation separately; do not silently change the approved Sharpe convention to an excess-return metric.
