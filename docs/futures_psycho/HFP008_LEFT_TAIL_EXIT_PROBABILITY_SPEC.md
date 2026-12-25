@@ -142,3 +142,21 @@ A current proxy trigger may be reported only after the hypothesis has SURVIVED. 
 - Access report: `docs/futures_psycho/HFP008_DATA_ACCESS_CHECK.md`
 - Full TEST + SIGNAL runner: not yet authorized/implemented.
 - Machine outputs, if later needed, remain local under ignored `data/futures_psycho/`; never commit CSV/JSON machine outputs.
+
+
+## Implementation freeze addendum (2026-12-25)
+
+The owner-run TEST + SIGNAL implementation is registered at
+`scripts/futures_psycho/experiments/09_run_hfp008_left_tail_exit_probability.py`.
+
+Implementation details frozen before the owner run:
+- OOS boundary is the final 30% of synchronized feature-ready IMOEX/RGBI decision dates, after causal feature availability. No OOS outcome is used to set feature thresholds.
+- Trigger, left-tail baseline (A true) and unconditional LONG baseline (all synchronized feature-ready dates) are each independently sampled on the same OOS date range.
+- All three samples use T-close signal, next IMOEX usable close T+1 entry, T+6 close exit, complete same-continuity-segment target and a separate five-session non-overlap cooldown.
+- The 20 bps round-trip cost is subtracted from event and both baseline returns. Cost sensitivity is reported for 10/20/30/50 bps.
+- Net-vs-cash inference uses a circular moving-block bootstrap over accepted event returns. Excess comparisons use independent circular moving-block resampling of the event and corresponding benchmark return sequences; 10,000 replications, block length five observations. Holm correction covers exactly the three pre-registered primary comparisons.
+- Minimum sample size is 30 accepted OOS trigger events and 30 accepted observations in each benchmark. Failure to meet any minimum is INSUFFICIENT, not KILLED and not a reason to relax the trigger.
+- Five diagnostic stocks use the established approved-board market calendar, TQBR priority/EQBR fallback and no-forward-fill continuity. Their returns are measured only when exact T, T+1 and T+6 dates exist; they never enter the trigger or survival gate.
+- The runner reports a current proxy state only if latest IMOEX/RGBI source dates are synchronized and no more than seven calendar days stale. Any proxy result remains non-executable FORTS research.
+- Human report: `docs/futures_psycho/HFP008_LEFT_TAIL_EXIT_PROBABILITY_REPORT.md`.
+- Machine JSON: local ignored path `data/futures_psycho/hfp008_left_tail_exit_probability_results.json`; never commit it.
