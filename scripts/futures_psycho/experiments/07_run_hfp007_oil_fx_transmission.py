@@ -154,7 +154,7 @@ def load_series() -> tuple[dict[str, pd.DataFrame], dict]:
             # A >7-calendar-day gap starts a new continuity segment. No return
             # is calculated across a long interruption or invalid-bar break.
             gap = raw["date"].diff().dt.days
-            raw["segment"] = gap.gt(7).cumsum().astype(int)
+            raw["segment"] = gap.gt(4).cumsum().astype(int)
             raw["log_close"] = np.log(raw["close"])
             raw["ret5"] = raw.groupby("segment", sort=False)["log_close"].diff(LOOKBACK)
 
