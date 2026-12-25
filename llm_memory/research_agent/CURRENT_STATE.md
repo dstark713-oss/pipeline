@@ -87,7 +87,29 @@ The final decision is not yet owner-run. Do not claim a target winner until the 
 - C9.1–C9.4: confirmatory OOS 8/8 KILLED; no post-hoc rescue.
 - Stage 2 Batches 1–4 and H2 ML: KILLED for tested specifications. C5 deferred; C7 deprioritized, neither scientifically KILLED.
 
-## 7. Operating rules
+## 7. Stage III — current approved direction
+
+The owner approved the Stage III deterministic comparison framework on 2026-12-25. Initial design brief:
+`docs/research/global_macro_trading/reports/selector/selector_stage_iii_deterministic_design.md`.
+
+Mandatory Selector baseline for every deterministic proposal and every later Selector family:
+- H5: RS20 + MOM20.
+- H20: RS60 + MOM60.
+- The baseline's exact source definitions, scales, aggregation, tie handling and missing-data behavior must be frozen before implementation. Do not add raw RS and momentum values without making their scales commensurable.
+
+Four independent deterministic proposals are required (the owner said “three” but enumerated four):
+1. ChatGPT reasoning-based.
+2. ChatGPT literature-based, grounded in cited research and an explicit evidence synthesis, not model-internal/OpenAI preferences.
+3. Qwen.
+4. Owner-authored proposal.
+
+Freeze proposals independently before cross-review. Do not majority-vote, average or automatically merge them. All are compared on the same admitted source register, PIT boundary, target T2, horizons, dates and evaluation protocol. No deterministic or later learned candidate is promoted unless it demonstrates defensible incremental value over the Dual Momentum baseline.
+
+Separate Sizing benchmark: Dual Momentum + Markowitz mean-variance allocation. The exact owner-selected Markowitz implementation is not present in the current normative documents and must be recovered/frozen before sizing implementation; do not silently substitute a generic optimizer. This sizing baseline does not replace the Selector baseline.
+
+The pending Stage II report-label finalizer is an owner-side formal closeout on the next report push; it does not require repeating Oracle or data audits. Stage III design work may proceed from the approved T2 decision and must not reopen Stage II absent a material defect.
+
+## 8. Operating rules
 
 - Refresh context using the mandatory sequence in Research Agent README. Do not merely say “context updated”.
 - No repeated data audit without proof the prior audit was absent or a concrete material defect.
