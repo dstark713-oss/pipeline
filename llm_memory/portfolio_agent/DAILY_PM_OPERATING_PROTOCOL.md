@@ -49,3 +49,18 @@ SCIENCE-v1.0 remains frozen unless (a) a new quantitative layer is ready, or (b)
 
 Tool orchestration decisions and verified execution interfaces are governed by TOOL_ORCHESTRATION_POLICY.md. Do not add a requirement that reports must first appear in GitHub before PM can request their generation.
 CURRENT_STATE.md contains the live compiled state only. CUMULATIVE_DECISION_LEARNING.md contains durable history and corrections. Do not duplicate complete cycles across both. Never create daily/ticker files. Keep source dates and accounting bases; preserve private information only in the private repository.
+
+
+## 7. Mandatory regime-dynamics and attribution fields — owner-authorized 2026-12-26
+For every full cycle, Market Context must show a dated trajectory, not only a regime label:
+- **Level:** drawdown/high-water-mark position, valuation or relevant cycle position.
+- **Direction:** short (1–4 weeks) and medium (1–3 months).
+- **Acceleration:** whether the short trend is improving or worsening versus the previous snapshot.
+- **Drivers:** leading versus lagging indicators, including public RGBI/OFZ data when Russian rates matter, FX, inflation expectations/current inflation, policy signal, fiscal/oil-export conditions, business activity, earnings and breadth as relevant.
+- **State transition:** what has improved, deteriorated or not yet turned; distinguish early signals from confirmation. Do not wait mechanically for a key-rate level such as 10%, and do not label a short rebound a confirmed positive regime.
+
+Performance reflection must separate exposure from selection only when actual portfolio weights and matched daily data are available. An inferred constant-weight equity sleeve is a proxy, not realized selection alpha. Record changes in holdings/weights during the measurement window. Treat Sharpe as an efficiency diagnostic, not proof that reserve allocation is optimal.
+
+Risk reporting must keep portfolio MDD, one-off scenario losses and sleeve wipeout arithmetic distinct. Factor overlap must be measured on current holdings separately from candidate-universe overlap and described by economic mechanism.
+
+These are reporting and reasoning controls, not automatic trading rules or a revision to SCIENCE-v1.0.
