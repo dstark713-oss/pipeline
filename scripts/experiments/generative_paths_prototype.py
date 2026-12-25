@@ -106,16 +106,18 @@ def validate_config(config: dict[str, Any], quant_names: list[str]) -> None:
             if not 0 <= prob <= 1:
                 raise ValueError(f"{world['name']}: probability must be between 0 and 1.")
             probs.append(prob)
-        adjustments = world.get("asset_adjustments", {})
-        for ticker, params in adjustments.items():
-            if ticker not in quant_names:
-                raise ValueError(f"{world['name']}: adjustment for non-Quant ticker {ticker}.")
+        adjustment_sets = [world.get("default_asset_adjustment", {})]
+        adjustment_sets.extend(world.get("asset_adjustments", {}).values())
+        for params in adjustment_sets:
             for key in ("daily_log_drift", "gap_scale", "intraday_scale", "wick_scale", "volume_scale"):
                 if key in params and not np.isfinite(float(params[key])):
-                    raise ValueError(f"{world['name']}/{ticker}: {key} must be finite.")
+                    raise ValueError(f"{world['name']}: {key} must be finite.")
             for key in ("gap_scale", "intraday_scale", "wick_scale", "volume_scale"):
                 if key in params and float(params[key]) < 0:
-                    raise ValueError(f"{world['name']}/{ticker}: {key} cannot be negative.")
+                    raise ValueError(f"{world['name']}: {key} cannot be negative.")
+        for ticker in world.get("asset_adjustments", {}):
+            if ticker not in quant_names:
+                raise ValueError(f"{world['name']}: adjustment for non-Quant ticker {ticker}.")
         cash_yield = float(world.get("cash_yield_annual_net", config["cash_model"]["annual_yield_net"]))
         if cash_yield <= -1:
             raise ValueError(f"{world['name']}: cash yield must be > -100%.")
@@ -142,8 +144,8 @@ def validate_config(config: dict[str, Any], quant_names: list[str]) -> None:
         if any(float(v) > 0 for k, v in weights.items() if k != "SBMM") and "SBMM" not in weights:
             pass
 
-    if "SBMM" not in config["cash_model"]:
-        raise ValueError("cash_model must explicitly describe SBMM.")
+    if config["cash_model"].get("instrument") != "SBMM":
+        raise ValueError("cash_model.instrument must be SBMM.")
 
 
 def load_ohlcv(db_path: Path, tickers: list[str], lookback: int) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
