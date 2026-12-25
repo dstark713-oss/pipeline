@@ -29,7 +29,7 @@ LEFT_TAIL_RETURN = -0.15
 RV_QUANTILE = 0.30
 LOOKBACK = 240
 SHORT = 5
-OOS_FRACTION = 0.30
+OOS_YEARS = 10
 COOLDOWN = 5
 PRIMARY_COST_BPS = 20.0
 COST_GRID_BPS = (10.0, 20.0, 30.0, 50.0)
@@ -372,10 +372,15 @@ def evaluate(panel: pd.DataFrame, imoex: pd.DataFrame) -> dict:
     ready = panel.loc[panel["features_ready"]].copy().reset_index(drop=True)
     if len(ready) < 500:
         raise ValueError(f"Only {len(ready)} synchronized feature-ready dates; expected >=500.")
-    split = int(len(ready) * (1.0 - OOS_FRACTION))
-    if split < 1 or split >= len(ready):
-        raise ValueError("Invalid chronological OOS split.")
-    oos_start = pd.Timestamp(ready.iloc[split]["date"])
+    latest_feature_date = pd.Timestamp(ready.iloc[-1]["date"])
+    oos_start = latest_feature_date - pd.DateOffset(years=OOS_YEARS)
+    oos_ready = ready.loc[ready["date"].ge(oos_start)]
+    train_ready = ready.loc[ready["date"].lt(oos_start)]
+    if train_ready.empty or len(oos_ready) < 500:
+        raise ValueError(
+            f"Insufficient history for a {OOS_YEARS}-calendar-year OOS window: "
+            f"train={len(train_ready)}, oos={len(oos_ready)}."
+        )
 
     # All three samples use the same OOS date boundary, exact entry/exit
     # convention, complete five-session target and independent 5-session cooldown.
@@ -425,8 +430,10 @@ def evaluate(panel: pd.DataFrame, imoex: pd.DataFrame) -> dict:
         "status": verdict,
         "oos_start": oos_start.date().isoformat(),
         "feature_ready_dates": int(len(ready)),
-        "train_fraction": 1.0 - OOS_FRACTION,
-        "oos_fraction": OOS_FRACTION,
+        "oos_calendar_years": OOS_YEARS,
+        "oos_end": latest_feature_date.date().isoformat(),
+        "train_feature_ready_dates": int(len(train_ready)),
+        "oos_feature_ready_dates": int(len(oos_ready)),
         "cooldown_sessions": COOLDOWN,
         "primary_cost_bps_round_trip": PRIMARY_COST_BPS,
         "cost_sensitivity_bps": list(COST_GRID_BPS),
@@ -595,7 +602,7 @@ def main() -> int:
         "- D: RV5 = sqrt(sum of five daily squared log returns); RV5 <= Q30 of prior 240 valid RV5 observations, current excluded, linear quantile.",
         "- Entry: next usable IMOEX close T+1; exit: IMOEX close T+6; one H5 holding period.",
         "- Diagnostic stocks: SBER, GAZP, LKOH, ROSN, NVTK separately; not a basket and not signal inputs.",
-        "- Chronological OOS: final 30% of synchronized feature-ready dates.",
+        f"- Chronological OOS: final {OOS_YEARS} calendar years, from {test['oos_start']} through {test['oos_end']}; earlier feature-ready dates are pre-OOS history.",
         f"- Five-session cooldown; primary round-trip cost {PRIMARY_COST_BPS:.0f} bps; sensitivities {COST_GRID_BPS}.",
         f"- Inference: {BOOT_REPS:,} circular moving-block bootstrap replications, block length {BLOCK}; Holm FWER 5% over three primary comparisons.",
         "- Baselines: net event return vs cash, cost-matched unconditional LONG IMOEX, and cost-matched left-tail-only IMOEX (A true).",
