@@ -1,6 +1,6 @@
 # Stage III — Deterministic Selector: design brief
 
-**Status:** owner-approved research direction, 2026-12-25. This document freezes the comparison framework and independent-proposal process. It does not yet freeze detailed admission rules, score arithmetic, or the exact Markowitz sizing implementation. No production code is authorized by this brief.
+**Status:** owner-approved research direction, 2026-12-25. This document freezes the comparison framework and independent-proposal process. The common Dual Momentum arithmetic and separate Markowitz sizing benchmark are frozen in [Stage III Baseline Contract](selector_stage_iii_baseline_contract.md). Proposal-specific admission rules and scores remain to be independently specified and reviewed. No production code is authorized by this brief.
 
 ## 1. Purpose
 
@@ -84,30 +84,27 @@ The historical dataset has already been extensively explored. Existing VAL/WF pr
 
 ## 5. Separate sizing baseline
 
-Sizing is evaluated separately from Selector. The initial sizing benchmark is:
+Sizing is evaluated separately from Selector. The initial benchmark is **Dual Momentum signal + constrained Markowitz minimum-variance allocation**.
 
-**Dual Momentum signal + Markowitz mean-variance portfolio allocation.**
+The exact formula is frozen in [Stage III Baseline Contract](selector_stage_iii_baseline_contract.md):
+- expected return: annualized trailing cumulative log return from the same L=20/60 Dual Momentum lookback;
+- covariance: Ledoit–Wolf shrinkage of up to 104 weekly as-of return vectors, with at least 52 listwise-complete vectors;
+- objective: minimize annualized variance subject to expected return no lower than the equal-weight Dual Momentum basket;
+- constraints: long-only, fully invested among eligible names, no leverage, fixed concentration cap;
+- fallback: equal weights when covariance history is insufficient or the optimizer fails; 100% cash when no instrument passes the absolute-momentum gate.
 
-“Markowitz” is understood here as the mean-variance portfolio framework, not as a fully specified implementation. The exact previously selected formula has not been recovered from the current normative documents. Before sizing implementation, the owner-selected variant must be identified and frozen, including:
-- expected-return input derived from the Dual Momentum signal;
-- covariance estimator and estimation window;
-- optimization objective and risk-aversion parameter or equivalent constraint;
-- long/short and position constraints, leverage and gross/net exposure limits;
-- treatment of missing covariance, singular matrices and unstable weights;
-- rebalance frequency and turnover controls;
-- transaction-cost assumptions.
-
-Do not silently substitute an arbitrary textbook optimizer and call it the already selected formula. The sizing baseline is a separate benchmark and does not change the Selector baseline.
+This is a fixed research benchmark, not a recovered owner-specific formula and not a live allocation rule. It avoids an arbitrary risk-aversion coefficient by anchoring the efficient-frontier point to the equal-weight Dual Momentum return estimate. Sizing remains separate and cannot change Selector ranking quality.
 
 ## 6. Sequence and gates
 
-1. Freeze the exact Dual Momentum signal arithmetic and eligible universe.
+1. Common Dual Momentum and Markowitz baseline arithmetic is frozen in the linked baseline contract.
 2. Produce four independent deterministic proposals and freeze their first versions.
 3. Review each proposal for point-in-time validity, semantic correctness, source permissions and operational completeness.
-4. Implement comparable candidates only after their rules are frozen.
-5. Evaluate every candidate against the same Dual Momentum baseline.
-6. Select no winner unless the predeclared comparative gate is passed.
-7. Only then proceed to learned Selector challengers under the same baseline contract.
+4. Reconcile interfaces without changing the common baseline opportunistically.
+5. Implement comparable candidates only after all four first versions and the review are frozen.
+6. Evaluate every candidate against the same Dual Momentum baseline.
+7. Select no winner unless the predeclared comparative gate is passed.
+8. Only then proceed to learned Selector challengers under the same baseline contract.
 
 The detailed sizing formula is a prerequisite for the later Sizing stage, not a reason to delay deterministic Selector design.
 
