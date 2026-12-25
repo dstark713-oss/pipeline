@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-MACRO_DB = ROOT / "data" / "gm_dataset" / "global_macro_processed.sqlite"
+MACRO_DB = ROOT / "data" / "gm_dataset" / "global_macro_working_processed.sqlite"
 STOCK_DB = ROOT / "data" / "processed" / "moex_daily_adjusted.sqlite"
 REPORT = ROOT / "docs" / "futures_psycho" / "HFP008_DATA_ACCESS_CHECK.md"
 
@@ -196,7 +196,7 @@ def write_report(macro: dict, stocks: dict) -> Path:
         "- Current signal: NOT CALCULATED",
         "- Databases: opened read-only; no database writes or refreshes",
         "",
-        "## Global Macro processed database",
+        "## Global Macro working processed database",
         "",
         f"- Path: `{macro['database']}`",
         f"- Processing version: `{macro['processing_version']}`",
