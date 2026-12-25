@@ -612,7 +612,7 @@ def finalize_stage_ii_target_decision(
             # T2 is the hindsight top-tercile reference on this exact common
             # H3-B-covered cross-section. Ties remain together.
             ranks = group["r_log"].rank(method="average", pct=True)
-            t2 = group.loc[ranks.ge(2 / 3), "r_log"]
+            t2 = group.loc[ranks.gt(2 / 3), "r_log"]
             if t2.empty:
                 t2 = group.nlargest(max(1, math.ceil(len(group) / 3)), "r_log")["r_log"]
             daily["T2_REALIZED_TOP_TERCILE"].append((date, float(t2.mean())))
