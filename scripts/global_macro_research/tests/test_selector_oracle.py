@@ -251,3 +251,27 @@ def test_t3_distribution_counts_accepted_returns_invalid_for_log_transform():
     result = _t3_distribution(panel).iloc[0]
     assert result["n"] == 5
     assert result["nonpositive_gross_wealth_rows"] == 1
+
+
+
+def test_paired_target_bootstrap_detects_constant_improvement():
+    from scripts.global_macro_research.selector.oracle import _paired_target_bootstrap
+
+    baseline = np.asarray([0.01, -0.02, 0.03, -0.01, 0.02, 0.01] * 4)
+    candidate = baseline + 0.005
+    rows = _paired_target_bootstrap(
+        baseline, candidate, block_length=3, repetitions=200, seed=17,
+    )
+    mean_row = next(row for row in rows if row["metric"] == "mean_log_return_diff")
+    assert mean_row["difference_candidate_minus_t2"] == pytest.approx(0.005)
+    assert mean_row["ci_low"] > 0
+    assert mean_row["ci_high"] >= mean_row["ci_low"]
+
+
+def test_holm_adjustment_is_monotone_and_bounded():
+    from scripts.global_macro_research.selector.oracle import _holm_adjust
+
+    p = pd.Series([0.01, 0.04, 0.03, 0.50])
+    adjusted = _holm_adjust(p)
+    assert adjusted.between(0, 1).all()
+    assert adjusted.iloc[0] <= adjusted.iloc[2] <= adjusted.iloc[1] <= adjusted.iloc[3]
