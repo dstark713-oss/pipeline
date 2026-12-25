@@ -151,7 +151,7 @@ def load_series() -> tuple[dict[str, pd.DataFrame], dict]:
             if len(raw) < 400:
                 raise ValueError(f"Insufficient usable history for {instrument_id}: {len(raw)} rows.")
 
-            # A >7-calendar-day gap starts a new continuity segment. No return
+            # A >4-calendar-day gap starts a new continuity segment. No return
             # is calculated across a long interruption or invalid-bar break.
             gap = raw["date"].diff().dt.days
             raw["segment"] = gap.gt(4).cumsum().astype(int)
@@ -290,6 +290,39 @@ def bootstrap_improvement(values: np.ndarray, rng: np.random.Generator) -> dict:
     return bootstrap_mean(values, rng)
 
 
+def bootstrap_excess(event_values: np.ndarray, benchmark_values: np.ndarray, rng: np.random.Generator) -> dict:
+    """Two-sample circular block bootstrap; includes uncertainty in both means."""
+    x = np.asarray(event_values, dtype=float)
+    b = np.asarray(benchmark_values, dtype=float)
+    x, b = x[np.isfinite(x)], b[np.isfinite(b)]
+    nx, nb = len(x), len(b)
+    if nx < MIN_EVENTS or nb < MIN_EVENTS:
+        return {
+            "n": int(nx), "benchmark_n": int(nb),
+            "mean": float(x.mean() - b.mean()) if nx and nb else None,
+            "lower": None, "p": None, "status": "INSUFFICIENT_SAMPLE",
+        }
+
+    def draw_blocks(values: np.ndarray, n: int) -> np.ndarray:
+        blocks = math.ceil(n / BLOCK)
+        starts = rng.integers(0, n, size=(BOOT_REPS, blocks))
+        indices = ((starts[:, :, None] + np.arange(BLOCK)[None, None, :]) % n).reshape(BOOT_REPS, -1)[:, :n]
+        return values[indices].mean(axis=1)
+
+    event_samples = draw_blocks(x, nx)
+    benchmark_samples = draw_blocks(b, nb)
+    differences = event_samples - benchmark_samples
+    observed = float(x.mean() - b.mean())
+    null = (event_samples - x.mean()) - (benchmark_samples - b.mean())
+    return {
+        "n": int(nx), "benchmark_n": int(nb),
+        "mean": observed,
+        "lower": float(np.quantile(differences, 0.05)),
+        "p": float((1 + np.count_nonzero(null >= observed)) / (BOOT_REPS + 1)),
+        "status": "OK",
+    }
+
+
 def holm(p_values: list[float | None]) -> list[float]:
     p = [1.0 if v is None or not np.isfinite(v) else float(v) for v in p_values]
     order = sorted(range(len(p)), key=lambda i: p[i])
@@ -306,6 +339,7 @@ def build_events(panel: pd.DataFrame, oos_start: pd.Timestamp, imoex: pd.DataFra
     imoex = imoex.sort_values("date").reset_index(drop=True).copy()
     close_by_pos = pd.Series(imoex["close"].to_numpy(float), index=np.arange(len(imoex)))
     date_by_pos = pd.Series(imoex["date"].to_numpy(), index=np.arange(len(imoex)))
+    segment_by_pos = pd.Series(imoex["segment"].to_numpy(), index=np.arange(len(imoex)))
     valid = panel.loc[panel["date"].ge(oos_start)].reset_index(drop=True)
     # Signal is known at date-t close; entry is the next usable IMOEX close.
     for i, row in enumerate(valid.itertuples(index=False)):
@@ -322,6 +356,9 @@ def build_events(panel: pd.DataFrame, oos_start: pd.Timestamp, imoex: pd.DataFra
         if last_entry_pos is not None and entry_pos <= last_entry_pos + COOLDOWN:
             continue
         if entry_pos + max(HORIZONS) >= len(imoex):
+            continue
+        # Event returns must not bridge a broken IMOEX continuity segment.
+        if segment_by_pos.loc[entry_pos + max(HORIZONS)] != segment_by_pos.loc[entry_pos]:
             continue
         events.append({
             "signal_date": pd.Timestamp(row.date),
@@ -358,12 +395,16 @@ def evaluate(panel: pd.DataFrame, imoex: pd.DataFrame) -> dict:
     if split <= MIN_TRAIN + max(HORIZONS) or split >= len(feature_panel) - max(HORIZONS):
         raise ValueError("Chronological train/OOS split leaves insufficient observations.")
     oos_start = pd.Timestamp(feature_panel.iloc[split]["date"])
+    oos_start_imoex_pos = int(feature_panel.iloc[split]["imoex_pos"])
     rng = np.random.default_rng(SEED)
     details, raw_p = {}, []
 
     for h in HORIZONS:
-        # Purge all training rows whose target extends into the OOS period.
-        train = feature_panel.iloc[: max(0, split - h)].copy()
+        # Purge by the actual IMOEX target calendar, not by the sparser
+        # synchronized-feature row count. No training target may reach OOS.
+        train = feature_panel.iloc[:split].loc[
+            feature_panel.iloc[:split]["imoex_pos"] + h < oos_start_imoex_pos
+        ].copy()
         test = feature_panel.iloc[split:].copy()
         model = fit_predict(train, test, h)
         if model["status"] != "OK":
@@ -400,16 +441,17 @@ def evaluate(panel: pd.DataFrame, imoex: pd.DataFrame) -> dict:
         imoex_sorted = imoex.sort_values("date").reset_index(drop=True)
         close_by_pos = pd.Series(imoex_sorted["close"].to_numpy(float), index=np.arange(len(imoex_sorted)))
         all_entry_positions = np.flatnonzero(imoex_sorted["date"].ge(oos_start).to_numpy())
+        imoex_segments = imoex_sorted["segment"].to_numpy()
         benchmark_values = [
             float(close_by_pos.loc[p + h] / close_by_pos.loc[p] - 1.0)
             for p in all_entry_positions
-            if p + h in close_by_pos.index
+            if p + h in close_by_pos.index and imoex_segments[p + h] == imoex_segments[p]
         ]
         benchmark_gross = float(np.mean(benchmark_values)) if benchmark_values else None
         benchmark_net = benchmark_gross - PRIMARY_COST_BPS / 10000.0 if benchmark_gross is not None else None
         net_stat = bootstrap_mean(net, rng)
-        excess = net - benchmark_net if benchmark_net is not None else np.array([])
-        excess_stat = bootstrap_mean(excess, rng)
+        benchmark_net_values = np.asarray(benchmark_values, dtype=float) - PRIMARY_COST_BPS / 10000.0
+        excess_stat = bootstrap_excess(net, benchmark_net_values, rng)
         details[f"H{h}"].update({
             "event_n": int(len(events)),
             "gross_mean": float(gross.mean()) if len(gross) else None,
@@ -423,6 +465,7 @@ def evaluate(panel: pd.DataFrame, imoex: pd.DataFrame) -> dict:
             "net_excess_lower_95": excess_stat["lower"],
             "net_excess_p": excess_stat["p"],
             "excess_status": excess_stat["status"],
+            "benchmark_n": excess_stat.get("benchmark_n"),
             "cost_sensitivity_net_mean": {
                 str(int(c)): float(np.mean(gross - c / 10000.0)) if len(gross) else None
                 for c in COST_GRID_BPS
