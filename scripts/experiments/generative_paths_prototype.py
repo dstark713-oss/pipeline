@@ -141,9 +141,6 @@ def validate_config(config: dict[str, Any], quant_names: list[str]) -> None:
             raise ValueError(f"{name}: short weights are not permitted.")
         if not np.isclose(sum(float(v) for v in weights.values()), 1.0, atol=1e-8):
             raise ValueError(f"{name}: weights must sum to 1.")
-        if any(float(v) > 0 for k, v in weights.items() if k != "SBMM") and "SBMM" not in weights:
-            pass
-
     if config["cash_model"].get("instrument") != "SBMM":
         raise ValueError("cash_model.instrument must be SBMM.")
 
