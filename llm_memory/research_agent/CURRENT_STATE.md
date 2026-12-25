@@ -67,7 +67,7 @@ The finalizer compares T4a/T4c against a T2 realized top-tercile hindsight refer
 
 - Per-date equal-weight top-tercile basket expectancy, negative-basket frequency and 5% lower-tail expected shortfall are reported.
 - Candidate-minus-T2 differences use paired circular moving-block bootstrap; Holm correction spans the full T4 candidate family across all four robustness cells, separately for each endpoint.
-- A T4 score replaces T2 only if both mean gross return and 5% ES improve significantly after Holm correction in every U10/U7 × H5/H20 cell. Otherwise T2 remains primary and T4 remains a separate risk layer.
+- T2 remains primary because its realized top tercile is a hindsight ceiling, not an achievable model. A T4 score is retained as a risk overlay only if 5% ES improves significantly after Holm correction in every U10/U7 × H5/H20 cell and no cell shows statistically significant expectancy deterioration. T4 never replaces T2 as the ranking target.
 - T3 remains the continuous return-magnitude auxiliary target; T1 remains the direction auxiliary label. T4b is redundant with T4a.
 
 This is an ex-post comparison of target transformations and their risk/expectancy geometry, not a forecast test. **No OOS is required inside the hindsight Oracle.** OOS belongs later, after the target definition is frozen, to test whether a model can predict it. Strategy-level net expectancy remains a separate downstream question requiring explicit execution costs.
