@@ -16,7 +16,7 @@
 
 ## 2. Current task and explicit exclusions
 
-**Current task:** receive and independently freeze the Qwen and owner Stage III deterministic Selector proposals before cross-review. The common Dual Momentum arithmetic and Markowitz sizing baseline are now frozen in `selector_stage_iii_baseline_contract.md`; implementation remains gated on all four initial proposals being frozen and reviewed.
+**Current task:** prepare Stage III implementation from the four frozen proposals using the clarified owner branch logic and the significance-only T2 comparison protocol. The four-way design review is complete; no candidate has been promoted.
 
 Do not:
 - run another data audit or add an instrument × year cross-tab;
@@ -119,7 +119,7 @@ Four independent deterministic proposals are required:
 
 The two ChatGPT proposals and blind Qwen prompt are committed. The Qwen prompt was initially issued before the detailed baseline arithmetic was frozen; the baseline contract is a common addendum and must be provided equally to Qwen and the owner before their proposal versions are frozen. It does not disclose either ChatGPT proposal. Do not cross-review, majority-vote, average or merge any proposals before all four first versions are frozen.
 
-No code or tests are authorized yet. Next task is receive/freeze Qwen and owner proposals, then conduct cross-review against the common source register and frozen baseline.
+No code or tests have been run for Stage III. The four-way review is complete; the owner branch boundaries and statistical evaluation framework have now been clarified.
 ## 8. Operating rules
 
 - Refresh context using the mandatory sequence in Research Agent README. Do not merely say “context updated”.
@@ -150,9 +150,9 @@ The prompt itself remains the record of the initial blind brief. The baseline co
 The two ChatGPT proposals remain distinct and independently frozen. Neither changes Stage I source admission or authorizes implementation.
 
 
-## 10. Stage III — four proposals frozen and cross-reviewed (2026-12-25)
+## 10. Stage III — four proposals frozen, reviewed and clarified (2026-12-25)
 
-All four first-version deterministic Selector proposals are now recorded:
+All four first-version deterministic Selector proposals are recorded:
 - [ChatGPT reasoning](../../docs/research/global_macro_trading/reports/selector/selector_stage_iii_chatgpt_reasoning_proposal.md)
 - [ChatGPT literature](../../docs/research/global_macro_trading/reports/selector/selector_stage_iii_chatgpt_literature_proposal.md)
 - [Qwen](../../docs/research/global_macro_trading/reports/selector/selector_stage_iii_qwen_proposal.md)
@@ -164,11 +164,20 @@ Recovered source facts:
 - H1 pooled RS20 was calculated independently on the full U10 cross-section; it was not prefiltered by EWMA VaR. It passed the registered H20 confirmatory gate; H5 failed; RS60 was descriptive.
 - H3-A is the existing pooled L2 Logistic Regression predicting whether future H-horizon realized variance exceeds past H-horizon realized variance. It emits OOS probabilities; it is not a price-direction classifier.
 - C4 EWMA-Gaussian VaR reuses H3-B EWMA(0.94) and remains an architectural risk candidate, not proven Selector Alpha.
-- The owner's new VaR → H3-A → RS sequence is a new composition hypothesis, not a previously tested experiment.
+- The owner's VaR → H3-A → RS sequence is a new composition hypothesis, not a previously tested experiment.
 
-Cross-review conclusion:
-- Qwen is the cleanest one-change H20 challenger: RS20 ordering with MOM60 gate.
-- Both ChatGPT proposals initially collapse to H1 RS20 ordering because only one broad comparable global Alpha source is currently available; their distinction is governance/evaluation architecture.
-- Owner proposal is the most novel and highest-complexity conditional architecture; bucket/tie, U7 middle, RS cutoff/universe and missing-output rules remain pre-implementation gates.
+Clarified owner group rules:
+- Sort VaR by positive forecast loss magnitude, ascending from lowest risk to highest.
+- U10: TOP5 / BOTTOM5.
+- U7: TOP3 / BOTTOM4. The split is exhaustive; the fourth-through-seventh names are BOTTOM4, with no unassigned middle instrument.
+- RS checks use the same U10 5+5 / U7 3+4 partition. TOP selects; BOTTOM rejects.
+- H5 and H20 use their matching saved VaR and H3-A outputs.
 
-No proposal is promoted. No code, tests or empirical run is authorized until the remaining specification gaps are closed. Do not repeat Stage I/II or data audits.
+Statistical evaluation is defined in the comparative review and deterministic design:
+- T2 is the only target family; H20 primary, H5 secondary.
+- Ranking track: paired per-date Spearman Rank IC versus Dual Momentum.
+- Selection track: selected-set mean T2 ordinal class and top-tercile precision, with matched-coverage comparisons and native coverage/abstention reported.
+- Paired date-level moving-block bootstrap preserves overlapping horizons; Holm correction controls the predeclared confirmatory family; two-sided family-wise alpha 0.05.
+- No Sharpe, CAGR, MDD or portfolio-performance metrics are used to promote Selector candidates. Markowitz sizing remains separate.
+
+No proposal is promoted. No Stage III code, tests or empirical comparison have been run. Do not repeat Stage I/II or generic data audits; proceed to implementation only under the frozen comparison protocol and owner branch rules.
