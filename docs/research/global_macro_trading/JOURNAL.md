@@ -3517,3 +3517,24 @@ Commits fixing the issue:
 python -m scripts.global_macro_research.selector.oracle --finalize-stage-ii
 ```
 This uses the saved panel; no data audit, SQLite reload, H3-B recomputation or full Oracle rerun is authorized or needed. The rerun is only to regenerate a correctly labelled paired-inference table and confirm the same decision. Do not reopen target design absent a material change in those corrected results.
+
+
+## 2026-12-25 — Stage III deterministic baseline and independent proposal process approved
+
+The owner approved a mandatory simple Dual Momentum benchmark for all Selector candidates:
+- H5: RS20 + MOM20.
+- H20: RS60 + MOM60.
+
+This is the minimum comparison bar for the deterministic Selector and all later Selector families. Every candidate must use the same point-in-time dates, eligible universe, horizon, T2 target, missingness rules and evaluation protocol. The exact RS/MOM definitions, scales, aggregation and tie/missing-data handling must be frozen before implementation. Raw relative-strength and absolute-momentum values must not be added without making their scales commensurable.
+
+The deterministic design will contain four independently authored proposals. Although the request called them “three versions,” it enumerated four:
+1. ChatGPT reasoning-based.
+2. ChatGPT literature-based, grounded in cited research and an explicit evidence synthesis, not OpenAI/model-internal preferences.
+3. Qwen.
+4. Owner-authored.
+
+Each proposal is frozen before cross-review. They are compared as distinct candidates; no majority vote, automatic averaging or forced merge is permitted. Every proposal must beat the Dual Momentum baseline under the predeclared common evaluation gate to qualify for promotion.
+
+Sizing remains a separate evaluation layer. Its baseline is Dual Momentum plus Markowitz mean-variance portfolio allocation. The exact previously selected Markowitz variant is not recovered in current normative docs and must be identified before implementation; no generic optimizer may be substituted under that name.
+
+Created `reports/selector/selector_stage_iii_deterministic_design.md` and linked it from Concept E. Updated the Research Agent checkpoint. This is a design approval, not implementation or a claim of test execution. The pending Stage II report-label finalizer remains a small owner-side closeout on the next report push and does not authorize or require another Oracle/data audit.
