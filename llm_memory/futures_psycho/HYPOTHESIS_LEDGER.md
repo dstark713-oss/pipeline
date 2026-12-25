@@ -298,3 +298,28 @@ Coverage: inventory CSV 2,308 rows (1982-08-20 to 2026-12-18); Yahoo BZ=F usable
 Implementation review: the committed runner matches the frozen feature, event, cost, OOS and decision rules. No blocking implementation defect was identified that would reverse the verdict. The bootstrap inference is circular block resampling of event observations; the OOS benchmark uses unconditional overlapping h-session Yahoo returns. Both are documented implementation choices, not grounds for post-result redesign. The main evidence limitations remain material: inventory history is revised rather than point-in-time vintage data; release timing is approximated by a fixed calendar; Yahoo continuous-contract stitching/rolls and UTC session alignment are not independently audited.
 
 **Cumulative interpretation:** this kills the exact seasonal inventory-shock trigger on this Yahoo Brent proxy and frozen H1–H5 design. It does not prove that inventory information never matters, nor does it test actual FORTS BR. Do not tune the Z threshold, seasonality window, calendar offset, horizons, cooldown or cost assumptions to rescue this result. Any genuinely different inventory mechanism requires a separately motivated hypothesis, independent specification and fresh approval. Session closed; no replacement hypothesis or script is authorized by this result.
+
+
+## H-FP-007 — Oil-FX Transmission (2026-12-25)
+
+**Status: OWNER_APPROVED / IMPLEMENTED / AWAITING_OWNER_RUN. No result or signal exists yet.**
+
+Owner approved the frozen hypothesis and TEST + SIGNAL design on 2026-12-25. The hypothesis tests whether the positive-quadrant interaction between five-observation Brent BZ=F proxy returns and CNY/RUB spot returns adds OOS predictive and economic value for subsequent IMOEX proxy returns, controlling for the separate oil, FX and recent IMOEX features.
+
+Frozen runner and spec:
+- Runner: `scripts/futures_psycho/experiments/07_run_hfp007_oil_fx_transmission.py`
+- Spec: `docs/futures_psycho/HFP007_OIL_FX_TRANSMISSION_SPEC.md`
+- Report destination: `docs/futures_psycho/HFP007_OIL_FX_TRANSMISSION_REPORT.md`
+- Local machine output only: `data/futures_psycho/hfp007_oil_fx_transmission_results.json`
+
+Inputs are existing raw Global Macro daily candles, read-only: Yahoo BZ=F continuous-futures proxy, MOEX CNYRUB_TOM spot FX and MOEX IMOEX index. The test does not use or reconstruct historical FORTS futures series. The proxy boundary is explicit and non-negotiable.
+
+Frozen event trigger: positive five-observation raw returns and positive causal z-scores for both Brent and CNY/RUB. Frozen H1–H5 horizons, next IMOEX close entry, five-session cooldown, 70/30 chronological split, 20 bps primary cost, 10/20/30/50 bps sensitivity, 10,000 circular moving-block bootstrap reps with block length five, Holm FWER 5% across 15 tests, and all-horizon statistical/economic survival gates. No post-result tuning.
+
+Pre-run implementation review identified and fixed:
+1. Event and unconditional benchmark IMOEX returns must not cross a continuity-segment break.
+2. Training purge must use actual IMOEX observation positions, not the shorter synchronized-feature row count.
+3. Net event excess inference must bootstrap both event and unconditional benchmark samples, rather than treating the benchmark mean as known.
+Fix commit: `391b027eef01bbb17243ff56d6dda42b0b86c721`.
+
+The owner-run report is not yet in GitHub. Do not infer a verdict, signal or trade until the owner runs the script and pushes the human-readable report. Assistant must not run the research script. Any surviving proxy result remains non-executable pending actual FORTS contract validation and Portfolio Agent review.
