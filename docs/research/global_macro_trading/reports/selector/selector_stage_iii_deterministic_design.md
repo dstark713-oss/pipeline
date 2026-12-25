@@ -10,31 +10,30 @@ The selected target is **T2**, with **H20 primary** and **H5 secondary**. T2 is 
 
 ## 2. Mandatory Selector baseline: Dual Momentum
 
-The same simple baseline is used against every deterministic proposal and every later Selector family:
+The exact arithmetic is frozen in [Stage III Baseline Contract](selector_stage_iii_baseline_contract.md). The shorthand means relative-strength ranking **plus** an absolute-momentum gate, not addition of two raw values.
 
-| Target horizon | Relative-strength input | Absolute/time-series momentum input |
-|---|---|---|
-| H5 | RS20 | MOM20 |
-| H20 | RS60 | MOM60 |
+| Target horizon | Lookback | Relative-strength input | Absolute-momentum gate |
+|---|---:|---|---|
+| H5 | 20 usable observations | Cross-sectional percentile rank of trailing cumulative log return | Same trailing cumulative log return must be strictly positive |
+| H20 | 60 usable observations | Cross-sectional percentile rank of trailing cumulative log return | Same trailing cumulative log return must be strictly positive |
 
-Conceptual baseline:
-- H5 score is formed from RS20 + MOM20.
-- H20 score is formed from RS60 + MOM60.
-- The baseline is intentionally simple and has no State/Risk/Dependence gating or conditional rule tree unless required by the frozen baseline definition.
+The existing H1 RS20 and H4 MOM20 implementations use the same trailing cumulative log-return quantity. Raw addition would double-count the same signal. The frozen Dual Momentum baseline therefore uses:
+- RS to order the fixed ten-instrument cross-section;
+- MOM to determine whether an instrument clears the zero-return absolute hurdle;
+- no positive-momentum candidates means abstention / cash.
 
-### 2.1. Baseline contract that must be frozen before implementation
+A complete valid ten-instrument cross-section, the canonical 00:05 UTC PIT boundary, three-calendar-day maximum source age, continuity rules, average-rank ties and missingness behavior are frozen in the linked contract. The baseline emits both the full RS diagnostic ordering and the positive-momentum selectable subset.
 
-The labels above identify the intended signal pair, not yet a complete arithmetic specification. Before coding, record:
-- exact RS20/RS60 source, meaning, sign and scale;
-- exact MOM20/MOM60 return definition, price convention and sign;
-- whether the two inputs are ranks, standardized values, binary gates or raw values;
-- exact aggregation rule and tie handling;
-- missing-data and stale-observation behavior;
-- eligible universe and decision timestamp.
+## 2.1. Separate sizing baseline: Dual Momentum + Markowitz
 
-**Important:** do not add raw RS and raw momentum values unless their scales are made commensurable. Relative-strength ranks and absolute returns are not automatically additive. A transparent rank-based combination or a separately justified absolute-momentum gate may be appropriate, but the choice must be frozen rather than silently assumed.
+The exact sizing benchmark is also frozen in the [Stage III Baseline Contract](selector_stage_iii_baseline_contract.md). It is a constrained minimum-variance Markowitz point on the efficient frontier:
+- expected returns are annualized trailing cumulative log returns from the same 20/60-observation Dual Momentum lookback;
+- covariance is estimated from up to 104 weekly as-of log-return vectors, with at least 52 listwise-complete vectors and Ledoit–Wolf shrinkage;
+- minimize annualized portfolio variance subject to expected return no lower than the equal-weight Dual Momentum basket;
+- long-only, fully invested among eligible names, no leverage, with a fixed concentration cap;
+- equal-weight fallback for insufficient covariance history or optimizer failure; 100% cash when no instrument passes the absolute-momentum gate.
 
-Baseline outputs must include a ranked instrument list and an explicit no-signal/insufficient-data outcome. The implementation is versioned and immutable during a comparison family.
+The return floor is anchored to the equal-weight basket, avoiding an arbitrary risk-aversion coefficient. Sizing remains a separate evaluation layer and cannot change Selector ranking quality. No implementation is authorized until all four independent proposals have been frozen and reviewed.
 
 ## 3. Four independent deterministic proposals
 
