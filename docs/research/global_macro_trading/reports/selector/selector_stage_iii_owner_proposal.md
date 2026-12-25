@@ -15,13 +15,15 @@ The novelty is the **sequence and interaction** of these established research ou
 
 ## Universe and risk buckets
 
-Run U10 with N=5 and U7 strict sensitivity (excluding BRENT, GOLD and COPPER vendor-continuous series) with N=3.
+Run the same rule separately on U10 and U7 strict sensitivity (U7 excludes BRENT, GOLD and COPPER vendor-continuous series).
 
-For each instrument and decision horizon, rank EWMA-Gaussian VaR:
-- TOP_N: N instruments with the smallest forecast loss magnitude (lowest marginal risk).
-- BOTTOM_N: N instruments with the largest forecast loss magnitude (highest marginal risk).
+For each horizon, sort instruments by forecast VaR loss magnitude in ascending order: the smallest predicted loss is the lowest-risk instrument; the largest predicted loss is the highest-risk instrument. C4 VaR is a negative lower-tail return quantile, so use positive loss magnitude (−VaR).
 
-C4 VaR is a negative lower-tail return quantile. Use a consistent positive loss convention, e.g. loss magnitude = negative VaR. Smaller loss magnitude is lower risk. This is an interface clarification, not a change to the submitted economic logic.
+The split is exhaustive and universe-dependent:
+- U10: TOP5 = five lowest-risk instruments; BOTTOM5 = five highest-risk instruments.
+- U7: TOP3 = three lowest-risk instruments; BOTTOM4 = four highest-risk instruments.
+
+There is no unassigned middle bucket. The U7 middle-ranked instrument belongs to BOTTOM4. This is simply the remainder after assigning TOP3.
 
 ## Existing H3-A classifier
 
@@ -48,7 +50,11 @@ For each instrument:
 | BOTTOM_N, higher risk | Non-rising / class 0 | RS check |
 | BOTTOM_N, higher risk | Rising / class 1 | Reject / no trade |
 
-For names sent to RS check: RS TOP_N selects; RS BOTTOM_N rejects.
+For names sent to RS check, rank RS20 within the active evaluation universe and split it by the same exhaustive rule:
+- U10: RS TOP5 selects; RS BOTTOM5 rejects.
+- U7: RS TOP3 selects; RS BOTTOM4 rejects.
+
+Thus every RS-checked name is assigned to one of the two groups; U7's fourth-through-seventh RS ranks are in BOTTOM4. The U7 within-universe ranking is a robustness specification and was not part of the original U10 H1 experiment.
 
 The selected set can contain more than N, fewer than N or zero instruments. The design allows an empty portfolio/no-trade outcome.
 
