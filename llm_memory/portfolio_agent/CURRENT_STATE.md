@@ -210,6 +210,6 @@ All prices use the 24.12 close where available. Models are independent PM screen
 - Current selector data date verified at 25.12; stale 24.12 universe replaced.
 - All 14 current Quant-union names covered, including new FESH and excluding exited HEAD.
 - Incumbents reviewed; prior valuations reused rather than recalculated without triggers.
-- Selective valuation queue defined; no unsupported point estimates manufactured.
-- No allocation change; HOLD on current incumbents is evidence-bounded, not a substitute for missing Quant.
+- Five-name valuation queue completed or explicitly bounded as cross-check / not-estimable; no unsupported per-share value manufactured where capital/FCFF bridge is missing.
+- PM recommendation is HOLD / no new BUY-ADD after candidate and risk audit; owner has NOT ACCEPTED this pass. The existing operational allocation is unchanged and no trade is implied.
 - Remaining gaps: owner portfolio/SBMM/SBMX return for 18.12; MCFTR daily value for 25.12 when published; portfolio return history from the 25.02.2025 MCFTR HWM for tail-MDD measurement; full covariance/stress matrix; SIBN FCFF normalization and ROSN net-debt bridge; OZON group debt/holdco claims and Fintech regulatory-capital allocation; FESH group IFRS and fleet data. The five-name valuation queue is no longer open.
