@@ -122,3 +122,15 @@ Be concrete and critical. Distinguish:
 If the evidence does not justify a complex selector, say so and propose the simplest defensible architecture. A proposal that largely reduces to the baseline is acceptable if that is what the evidence supports.
 
 Return the full proposal in Markdown. Do not mention this prompt or speculate about the other proposals.
+
+
+## Common baseline addendum (binding)
+
+The exact benchmark arithmetic has now been frozen in the shared [Stage III Baseline Contract](../reports/selector/selector_stage_iii_baseline_contract.md). Treat that document as a binding addendum to this prompt:
+- H5: L=20; H20: L=60 usable observations.
+- RS is the cross-sectional percentile rank of trailing cumulative log return across the fixed ten-instrument universe.
+- MOM is a strict positive absolute-momentum gate on that same cumulative log return; it is not added numerically to RS.
+- The complete PIT, freshness, continuity, tie, missingness, abstention and evaluation contracts are in the linked document.
+- The separate Markowitz sizing formula is documented there for the shared project benchmark only. Do not design or include a sizing method in your Selector proposal; sizing remains out of scope for this Qwen deliverable.
+
+This addendum contains no proposal authored by ChatGPT or the project owner. Preserve the independence requirement and do not infer a preferred Selector architecture from the baseline specification.
