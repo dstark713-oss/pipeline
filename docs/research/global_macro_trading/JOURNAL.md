@@ -3583,3 +3583,22 @@ The owner submitted the Qwen R1 challenger and owner-authored conditional Select
 Created proposal records for Qwen and the owner, plus a four-way comparative review. Main findings: Qwen is the cleanest one-change H20 challenger (RS20 ordering with MOM60 gate); both ChatGPT proposals initially produce the same global H1 RS20 ordering because there is only one broad comparable Alpha source; the owner proposal is the most novel and complex, with unresolved VaR ties/buckets, U7 middle instrument, RS cutoff/universe and missing-output behavior. C4 EWMA-Gaussian remains an architectural risk candidate, not proven selector Alpha. H3-A predicts future realized variance above/below past realized variance, not price direction.
 
 All four initial proposals are recorded and cross-reviewed at design level. No winner is promoted, no Stage I admission changes, no implementation, tests or empirical runs are authorized. Remaining pre-implementation closure gates are listed in reports/selector/selector_stage_iii_comparative_review.md.
+
+
+## 2026-12-25 — Уточнение Stage III Selector и статистического comparison gate
+
+После четырёхстороннего cross-review владелец уточнил группировки в своей условной архитектуре VaR → H3-A → RS.
+
+- VaR сортируется по положительной величине прогнозного убытка: от минимального риска к максимальному.
+- U10 делится исчерпывающе на TOP5 / BOTTOM5.
+- U7 делится исчерпывающе на TOP3 / BOTTOM4. Четвёртый по порядку инструмент не остаётся в отдельной средней группе, а входит в BOTTOM4.
+- RS-проверка использует аналогичное разбиение: U10 5+5, U7 3+4; RS TOP выбирает, RS BOTTOM отклоняет.
+- H5 и H20 используют соответствующие сохранённые горизонты VaR и H3-A OOS class outputs.
+
+Сравнительный протокол уточнён: оценка Selector проводится только на T2 и через статистическую значимость, без Sharpe/CAGR/MDD и других portfolio-performance метрик. Для ранжирующих кандидатов используется per-date Spearman Rank IC; для всех кандидатов, включая variable-size owner selector, — T2 ordinal quality выбранной группы и top-tercile precision с matched-coverage сравнением. Инференс парный по датам, moving-block bootstrap учитывает перекрывающиеся горизонты; Holm корректирует confirmatory family, двусторонний family-wise alpha = 0.05. H20 primary, H5 secondary.
+
+Qwen proposal не требует дополнительного branch-clarification: это узкий H20 challenger RS60 → RS20 при неизменном MOM60; H5 unchanged. Ранее сформулированные в cross-review вопросы о promotion rule и high-Spearman threshold не подтверждаются текстом сохранённой Qwen proposal и сняты.
+
+Для двух ChatGPT proposal-версий не требуется отдельный методологический блокирующий аудит: обе в текущей конфигурации используют один и тот же global H1 RS20 ordering; различие находится в evidence/governance/evaluation framing. Stage I admission status не меняется и остаётся нормативным.
+
+Обновлены owner proposal, comparative review, deterministic design и CURRENT_STATE. No Stage III implementation, tests or empirical comparison performed.
