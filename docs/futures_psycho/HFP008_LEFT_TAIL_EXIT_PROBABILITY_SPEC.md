@@ -3,8 +3,8 @@
 ## Status and scope
 
 - Owner accepted the revised hypothesis on 2026-12-25.
-- Current implementation stage: local-data access smoke test only.
-- No full research runner, quantitative result, or current signal is implemented yet.
+- Current implementation: owner-run TEST + SIGNAL runner is implemented; its macro input must be the refreshed working snapshot, never the frozen historical snapshot.
+- The runner refuses to start when the working snapshot metadata is missing or stale.
 - Direction: LONG-only research on the IMOEX proxy.
 - Primary target: IMOEX daily index proxy, exactly one five-session holding horizon.
 - This is not MIX futures PnL and cannot authorize a FORTS trade.
@@ -93,7 +93,7 @@ Do not form an equal-weight basket, average these five names into a synthetic IM
 
 Use existing local databases only, read-only:
 
-1. `data/gm_dataset/global_macro_processed.sqlite`
+1. `data/gm_dataset/global_macro_working_processed.sqlite`
    - table `observations`, approved `USABLE` rows and stored continuity segments;
    - exact series IDs `IMOEX` and `RGBI`;
    - table `metadata`, expected processing version `2026-12-14-mox-working-saturday-v5`.
@@ -102,7 +102,7 @@ Use existing local databases only, read-only:
    - `TQBR` / `EQBR` board rules and existing stock-panel exclusions/suspension treatment;
    - exact SECIDs SBER, GAZP, LKOH, ROSN, NVTK.
 
-The first implementation step is only a lightweight access smoke test. It checks paths, schema, exact series/ticker availability, small metadata/count/date samples and basic overlap. It does not download full histories, write or refresh databases, calculate research outcomes, produce a signal, or authorize a full runner.
+The lightweight access smoke test checks paths, schema, exact series/ticker availability, small metadata/count/date samples and basic overlap. It does not download full histories, write or refresh databases, calculate research outcomes, or produce a signal. Before each full run, the owner refreshes the working dataset with `python scripts/futures_psycho/dataset/refresh_working_dataset.py`. The full runner reads only `global_macro_working_processed.sqlite`, checks its generation timestamp and inclusive sample cutoff, and blocks if either is missing or more than seven calendar days stale. It never falls back to the frozen `global_macro_processed.sqlite` snapshot.
 
 Full TEST + SIGNAL implementation is gated on the owner-reviewed smoke-test report confirming the required series, schema, history coverage and common-date alignment. If the required series or historical coverage is unavailable, revise the data design or mark the hypothesis blocked/insufficient before writing the full runner.
 
@@ -157,7 +157,7 @@ Implementation details frozen before the owner run:
 - Net-vs-cash inference uses a circular moving-block bootstrap over accepted event returns. Excess comparisons use independent circular moving-block resampling of the event and corresponding benchmark return sequences; 10,000 replications, block length five observations. Holm correction covers exactly the three pre-registered primary comparisons.
 - Minimum sample size is 30 accepted OOS trigger events and 30 accepted observations in each benchmark. Failure to meet any minimum is INSUFFICIENT, not KILLED and not a reason to relax the trigger.
 - Five diagnostic stocks use the established approved-board market calendar, TQBR priority/EQBR fallback and no-forward-fill continuity. Their returns are measured only when exact T, T+1 and T+6 dates exist; they never enter the trigger or survival gate.
-- The runner reports a current proxy state only if latest IMOEX/RGBI source dates are synchronized and no more than seven calendar days stale. Any proxy result remains non-executable FORTS research.
+- The runner reads the refreshed working snapshot (`global_macro_working_processed.sqlite`) only; it validates snapshot generation metadata and the inclusive sample cutoff (maximum age seven calendar days) before computing any result. It reports a current proxy state only if latest IMOEX/RGBI source dates are synchronized and no more than seven calendar days stale. Any proxy result remains non-executable FORTS research.
 - Human report: `docs/futures_psycho/HFP008_LEFT_TAIL_EXIT_PROBABILITY_REPORT.md`.
 - Machine JSON: local ignored path `data/futures_psycho/hfp008_left_tail_exit_probability_results.json`; never commit it.
 
@@ -169,3 +169,12 @@ The first full run used the frozen final-30%-of-dates split and therefore evalua
 Owner-directed amendment: use a minimum ten-calendar-year chronological OOS window, ending at the last synchronized feature-ready date. Its start is calculated as the last feature-ready date minus ten calendar years. All earlier feature-ready dates remain pre-OOS history. No trigger component, threshold, entry/exit rule, cooldown, cost, benchmark, minimum sample size or statistical gate is changed.
 
 The initial four-year OOS result is retained as an insufficient preliminary run. Because the ten-year window was selected after that preliminary output was observed, the expanded evaluation is an amended analysis rather than a pristine untouched confirmatory holdout. The report must disclose this chronology. No parameter tuning or rescue variants are permitted.
+
+
+## Refreshed-data source correction (2026-12-25)
+
+A code-path audit after the owner run found a source-path mismatch: `refresh_working_dataset.py` rebuilds `data/gm_dataset/global_macro_working_processed.sqlite`, while the H-FP-008 smoke test and full runner had been reading the frozen `global_macro_processed.sqlite` snapshot (whose processor default cutoff is 2026-12-01). Therefore running the refresh command did not update the database consumed by H-FP-008.
+
+Correction: both H-FP-008 preflight and full runner now point to `global_macro_working_processed.sqlite`. The full runner requires processor metadata (`generated_at_utc`, `sample_upper_bound_inclusive`, and source fingerprint), and blocks if the snapshot cutoff or generation timestamp is more than seven calendar days old. No fallback to the frozen snapshot is permitted. The frozen research database and its historical cutoff remain unchanged.
+
+The prior owner report remains a valid result for the older frozen input snapshot, but its source freshness/current proxy state is not current. Rerun after pulling these changes and executing the refresh command. This source-path correction does not change the registered trigger, OOS boundary, event sample, costs, or statistical gates.
