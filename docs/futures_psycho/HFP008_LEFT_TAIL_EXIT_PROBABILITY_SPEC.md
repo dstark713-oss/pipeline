@@ -108,7 +108,7 @@ Full TEST + SIGNAL implementation is gated on the owner-reviewed smoke-test repo
 
 ## Confirmatory evaluation design (to be implemented only after preflight)
 
-- Chronological OOS: final 30% of eligible synchronized IMOEX/RGBI decision dates. All feature construction remains causal; thresholds use only prior observations.
+- Chronological OOS: final 10 calendar years ending on the last synchronized feature-ready IMOEX/RGBI date. The OOS start is that last feature-ready date minus ten calendar years; all earlier feature-ready dates are pre-OOS history. All feature construction remains causal; thresholds use only prior observations.
 - Primary round-trip cost: 20 bps. Sensitivity: 10/20/30/50 bps.
 - Five-session cooldown between accepted entries. No overlapping event holding periods.
 - Primary comparison 1: net event return versus cash.
@@ -150,7 +150,7 @@ The owner-run TEST + SIGNAL implementation is registered at
 `scripts/futures_psycho/experiments/09_run_hfp008_left_tail_exit_probability.py`.
 
 Implementation details frozen before the owner run:
-- OOS boundary is the final 30% of synchronized feature-ready IMOEX/RGBI decision dates, after causal feature availability. No OOS outcome is used to set feature thresholds.
+- OOS boundary is a fixed ten-calendar-year window ending on the last synchronized feature-ready IMOEX/RGBI decision date. The start is the last feature-ready date minus ten calendar years; earlier feature-ready dates are pre-OOS history. This replaces the earlier 70/30 date-count split because it produced only about 4.3 years of OOS evaluation despite more than 22 years of available feature-ready history. The trigger definitions and thresholds remain unchanged.
 - Trigger, left-tail baseline (A true) and unconditional LONG baseline (all synchronized feature-ready dates) are each independently sampled on the same OOS date range.
 - All three samples use T-close signal, next IMOEX usable close T+1 entry, T+6 close exit, complete same-continuity-segment target and a separate five-session non-overlap cooldown.
 - The 20 bps round-trip cost is subtracted from event and both baseline returns. Cost sensitivity is reported for 10/20/30/50 bps.
@@ -160,3 +160,12 @@ Implementation details frozen before the owner run:
 - The runner reports a current proxy state only if latest IMOEX/RGBI source dates are synchronized and no more than seven calendar days stale. Any proxy result remains non-executable FORTS research.
 - Human report: `docs/futures_psycho/HFP008_LEFT_TAIL_EXIT_PROBABILITY_REPORT.md`.
 - Machine JSON: local ignored path `data/futures_psycho/hfp008_left_tail_exit_probability_results.json`; never commit it.
+
+
+## Evaluation-window amendment (2026-12-25)
+
+The first full run used the frozen final-30%-of-dates split and therefore evaluated only 2022-06-06 through 2026-09-18, approximately 4.3 calendar years. The run produced two trigger events and was correctly classified INSUFFICIENT. The available feature-ready history begins 2004-11-17, so the short OOS window was caused by the percentage split, not by a lack of historical data.
+
+Owner-directed amendment: use a minimum ten-calendar-year chronological OOS window, ending at the last synchronized feature-ready date. Its start is calculated as the last feature-ready date minus ten calendar years. All earlier feature-ready dates remain pre-OOS history. No trigger component, threshold, entry/exit rule, cooldown, cost, benchmark, minimum sample size or statistical gate is changed.
+
+The initial four-year OOS result is retained as an insufficient preliminary run. Because the ten-year window was selected after that preliminary output was observed, the expanded evaluation is an amended analysis rather than a pristine untouched confirmatory holdout. The report must disclose this chronology. No parameter tuning or rescue variants are permitted.
