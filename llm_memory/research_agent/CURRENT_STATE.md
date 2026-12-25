@@ -12,18 +12,18 @@
 - Stage 1 source research: complete. Selector Stage I source audit accepted on 2026-12-25.
 - Stage 2 hypothesis sequence H6 → C9: complete. C9.4 confirmatory OOS 8/8 KILLED.
 - Selector Concept E: approved synthesis of A (typed experts), B (scientific synthesis), C (Qwen), D (owner). No concept gets priority by authorship.
-- Selector Stage II Oracle: implementation, full historical run, matched-sample rebuild and descriptive T3/coverage refresh completed. Current report is in docs. Stage II interpretation / target choice remains open.
-- Stage III Deterministic Selector has not started. Do not design or implement it until Stage II target interpretation is resolved and the next gate is agreed.
+- Selector Stage II Oracle: full historical run, matched-sample rebuild and T3/coverage refresh completed. A final paired target-decision pass is now implemented in `oracle.py`; it reads the saved row-level panel only and writes paired inference plus the final interpretation into the docs report. Owner run of this one-command finalizer is the only remaining Stage II action.
+- Stage III Deterministic Selector has not started. Do not design or implement it until the finalizer report is produced and reviewed.
 
 ## 2. Current task and explicit exclusions
 
-**Current task:** understand which target formulation is best for return expectancy, risk profile and statistical significance, and what evidence is still required.
+**Current task:** run the final paired Stage II target comparison once from the saved Oracle panel, review its generated decision section, and close the target-definition gate.
 
 Do not:
 - run another data audit;
 - add an instrument × year cross-tab. This would turn the current work back into a coverage/data-audit task and does not answer target selection;
 - fix elapsed-time metadata. Owner explicitly said the timer is irrelevant;
-- repeat SQLite loading, H3-B calculation, full Oracle, bootstrap or date metrics without a concrete defect and explicit need;
+- repeat SQLite loading, H3-B calculation, full Oracle, matched date metrics or coverage audits; the finalizer reuses the saved row-level panel;
 - repeatedly ask the user to restate decisions or reopen test status.
 
 The current report has marginal coverage by instrument and by year, not a joint instrument × year table. This is a known boundary, not an open task.
@@ -36,9 +36,9 @@ The current report has marginal coverage by instrument and by year, not a joint 
 - Tests: `scripts/global_macro_research/tests/test_selector_oracle.py`
 - Local machine outputs: `data/gm_dataset/selector_oracle/`
 
-Owner-reported full run: COMPLETED, 458,456 panel rows, approximately 1,486.57 seconds. Matched metrics and descriptive refresh were later regenerated from the saved row-level panel. Latest report commit: `87abf063c47f728c8a939d85d49777671aee21f3`.
+Owner-reported full run: COMPLETED, 458,456 panel rows. Matched metrics and descriptive refresh were regenerated from the saved row-level panel. Final target-decision implementation commits: `df96e32ec7c508eaf0d50f9b988995f0f4f13ca9`, `19102fa7d7e9a4de349c78d9b9cf7052e4fb626a`, `df1ab81f6314738a1df8f1fb584f3fa3b6d216ed`.
 
-`--refresh-descriptive` reads the saved panel and refreshes T3/coverage without reloading SQLite, rerunning H3-B, rebuilding matched date metrics or rerunning bootstrap. `--rebuild-matched` separately rebuilds matched date metrics/bootstrap from the saved panel.
+Single final command: `python -m scripts.global_macro_research.selector.oracle --finalize-stage-ii`. It reads `data/gm_dataset/selector_oracle/oracle_target_panel.csv`, writes machine outputs `oracle_target_decision_summary.csv` and `oracle_target_paired_inference.csv` under `data/gm_dataset/selector_oracle/`, and appends the interpretation to the Markdown report under `docs/`. It does not reload SQLite, rerun H3-B, rebuild the full Oracle or require OOS predictions.
 
 ## 4. What the current results say
 
@@ -61,30 +61,18 @@ Owner-reported full run: COMPLETED, 458,456 panel rows, approximately 1,486.57 s
 
 Aggregate H3-B/T4 coverage is diluted by years before H3-B OOS forecasts exist. In 2021–2026, T4 eligibility is roughly 66–79% of valid targets depending on universe/horizon/year; 2020 is about 6.6% due to partial warm-up coverage. Overall target coverage is also penalized by pre-inception `NO_PRIOR_ANCHOR` rows and is not a clean measure of data quality during each instrument's active history.
 
-## 5. Target decision: unresolved
+## 5. Target decision protocol
 
-The hindsight Oracle does **not** answer which target is best by:
-- expected return / expectancy;
-- downside or tail-risk profile;
-- forecast loss and calibration;
-- OOS statistical superiority.
+The finalizer compares T4a/T4c against a T2 realized top-tercile hindsight reference on the exact same H3-B-covered instruments and dates, separately for U10/U7 and H5/H20.
 
-No T1–T4 candidate currently wins those criteria. Current interpretation:
-- T2 is most directly aligned with cross-sectional selection.
-- T3 preserves return magnitude and supports conditional-mean estimation.
-- T1 is a coarse directional target.
-- T4 changes the objective by incorporating ex-ante risk.
-- T4c lambda=0.25 is the most efficient tested T4 hindsight selector on its matched sample, but predictive/economic superiority is unproven.
+- Per-date equal-weight top-tercile basket expectancy, negative-basket frequency and 5% lower-tail expected shortfall are reported.
+- Candidate-minus-T2 differences use paired circular moving-block bootstrap; Holm correction spans the full T4 candidate family across all four robustness cells, separately for each endpoint.
+- A T4 score replaces T2 only if both mean gross return and 5% ES improve significantly after Holm correction in every U10/U7 × H5/H20 cell. Otherwise T2 remains primary and T4 remains a separate risk layer.
+- T3 remains the continuous return-magnitude auxiliary target; T1 remains the direction auxiliary label. T4b is redundant with T4a.
 
-A proper decision requires chronological OOS predictions for all target families on matched dates/instruments:
-- T1: log loss, Brier, calibration and directional diagnostics.
-- T2: Spearman/Kendall, NDCG or pairwise ranking loss, top-k regret and long-short spread.
-- T3: MAE/RMSE or robust regression loss, residual calibration and separate ranking utility.
-- T4: risk-adjusted ranking, downside deviation, expected shortfall/tail loss, drawdown and negative-selection frequency.
-- Common equal-weight/simple baselines; paired date-level inference with overlap-aware block bootstrap or HAC; chronological folds with purge/embargo; multiplicity correction across the full tried target/model/parameter family.
-- Economic expectancy after a separately specified execution-cost model. Current Oracle returns are gross.
+This is an ex-post comparison of target transformations and their risk/expectancy geometry, not a forecast test. **No OOS is required inside the hindsight Oracle.** OOS belongs later, after the target definition is frozen, to test whether a model can predict it. Strategy-level net expectancy remains a separate downstream question requiring explicit execution costs.
 
-Do not force one target to serve every purpose. A plausible division is T2 for selection/ranking, T3 for return magnitude, and T4 for risk-aware utility/risk constraints. This is a hypothesis, not a decision.
+The final decision is not yet owner-run. Do not claim a target winner until the generated `## 9. Final target decision` section exists in the docs report. The finalizer itself contains the predeclared decision rule and emits the recommendation; do not reopen design or run another audit.
 
 ## 6. Retained evidence map
 
