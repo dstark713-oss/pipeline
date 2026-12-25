@@ -3538,3 +3538,14 @@ Each proposal is frozen before cross-review. They are compared as distinct candi
 Sizing remains a separate evaluation layer. Its baseline is Dual Momentum plus Markowitz mean-variance portfolio allocation. The exact previously selected Markowitz variant is not recovered in current normative docs and must be identified before implementation; no generic optimizer may be substituted under that name.
 
 Created `reports/selector/selector_stage_iii_deterministic_design.md` and linked it from Concept E. Updated the Research Agent checkpoint. This is a design approval, not implementation or a claim of test execution. The pending Stage II report-label finalizer remains a small owner-side closeout on the next report push and does not authorize or require another Oracle/data audit.
+
+
+## 2026-12-25 — Stage III: two ChatGPT proposals and blind Qwen prompt
+
+Prepared two separate deterministic Selector proposals:
+- `selector_stage_iii_chatgpt_reasoning_proposal.md`: rank-first, typed evidence gates, Alpha nomination, State/Risk/Dependence sidecars and explicit abstention.
+- `selector_stage_iii_chatgpt_literature_proposal.md`: literature-grounded conservative rank aggregation, shrinkage, conditional predictive-ability testing and coverage-aware selective decisions.
+
+Prepared `prompts/selector_stage_iii_qwen_independent_prompt.md` as a blind prompt. It contains the shared problem, T2/H20 primary and H5 secondary target, mandatory Dual Momentum benchmark, PIT/data contract and source inventory, but does not disclose either ChatGPT proposal or the owner's forthcoming proposal. The owner will submit their proposal last to reduce anchoring. Cross-review is deferred until all four initial proposals are frozen.
+
+Linked the artifacts from the Stage III design brief and refreshed CURRENT_STATE / Global Macro README. These are design artifacts only: no code, tests, empirical runs, source admission changes or sizing decisions. Exact Dual Momentum arithmetic remains a pre-implementation prerequisite; the exact owner-selected Markowitz formula remains a separate unresolved Sizing prerequisite.
