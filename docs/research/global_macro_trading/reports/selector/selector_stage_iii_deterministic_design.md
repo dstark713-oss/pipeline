@@ -120,3 +120,14 @@ The detailed sizing formula is a prerequisite for the later Sizing stage, not a 
 - No use of hindsight Oracle outcomes as live decision inputs.
 - No implementation or tuning before the proposal and baseline contracts are frozen.
 - No conflation of Selector ranking with portfolio sizing.
+
+
+## 8. Independent Stage III proposal artifacts
+
+The first two independently authored submissions are recorded separately:
+- [ChatGPT reasoning-based proposal](selector_stage_iii_chatgpt_reasoning_proposal.md)
+- [ChatGPT literature-grounded proposal](selector_stage_iii_chatgpt_literature_proposal.md)
+
+The blind [Qwen independent-proposal prompt](../../prompts/selector_stage_iii_qwen_independent_prompt.md) is prepared separately. It contains the common task, benchmark and evidence contract, but none of the other proposals. The owner proposal is intentionally pending and must be submitted last, before cross-review.
+
+These documents are proposal artifacts only. They do not authorize implementation, modify Stage I source admission, freeze the Dual Momentum arithmetic, or settle Markowitz sizing.
