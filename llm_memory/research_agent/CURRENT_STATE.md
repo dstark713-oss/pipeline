@@ -13,7 +13,7 @@
 - Stage 2 hypothesis sequence H6 → C9: complete. C9.4 confirmatory OOS 8/8 KILLED.
 - Selector Concept E: approved synthesis of A (typed experts), B (scientific synthesis), C (Qwen), D (owner). No concept gets priority by authorship.
 - Selector Stage II Oracle: full historical run, matched-sample rebuild and T3/coverage refresh completed. A final paired target-decision pass is now implemented in `oracle.py`; it reads the saved row-level panel only and writes paired inference plus the final interpretation into the docs report. Owner run of this one-command finalizer is the only remaining Stage II action.
-- Stage III Deterministic Selector has not started. Do not design or implement it until the finalizer report is produced and reviewed.
+- Stage III Deterministic Selector has not started. Do not design or implement it until the corrected paired report is regenerated and reviewed.
 
 ## 2. Current task and explicit exclusions
 
@@ -54,7 +54,7 @@ Single final command: `python -m scripts.global_macro_research.selector.oracle -
 - T4a = realized log return / ex-ante H3-B EWMA horizon volatility.
 - T4c(lambda) = realized log return minus lambda × ex-ante EWMA volatility penalty; grid [0.25, 0.5, 1, 2].
 - T4b Gaussian ES uses the same EWMA sigma as T4a and is a constant multiple; it is not an independent ranking candidate.
-- On the matched H3-B-available cross-section, T4c lambda=0.25 has the smallest reported selection regret among tested T4 variants: U10 0.00049 (H5) / 0.00095 (H20); U7 0.00055 / 0.00110. This is hindsight evidence on a smaller sample (2,188 H5 / 2,173 H20 valid dates), not proven predictive or statistically significant superiority.
+- Final paired common-sample summary: every tested T4 variant has lower selected-basket mean log return and worse ES5 than the T2 realized top-tercile reference in all U10/U7 × H5/H20 cells. T4c lambda=0.25 is the closest challenger, but still loses in all four cells. No T4 risk overlay is promoted. The T2 reference is hindsight, not an achievable strategy.
 - T4a/T4c coverage is limited by H3-B expanding OOS availability. Only per-score matched hindsight comparisons are valid; comparing T4 against full-universe Oracle aggregates is invalid.
 
 ### Coverage
@@ -67,7 +67,8 @@ The finalizer compares T4a/T4c against a T2 realized top-tercile hindsight refer
 
 - Per-date equal-weight top-tercile basket expectancy, negative-basket frequency and 5% lower-tail expected shortfall are reported.
 - Candidate-minus-T2 differences use paired circular moving-block bootstrap; Holm correction spans the full T4 candidate family across all four robustness cells, separately for each endpoint.
-- T2 remains primary because its realized top tercile is a hindsight ceiling, not an achievable model. A T4 score is retained as a risk overlay only if 5% ES improves significantly after Holm correction in every U10/U7 × H5/H20 cell and no cell shows statistically significant expectancy deterioration. T4 never replaces T2 as the ranking target. The expectancy screen is not a formal non-inferiority/equivalence test.
+- **Decision:** T2 is the primary ranking target. T3 remains a continuous return-magnitude auxiliary label; T1 remains a direction auxiliary label. No tested T4a/T4c variant qualifies as the default risk overlay; T4 remains a separate risk input only. T2's realized top tercile is a hindsight reference, not an achievable model or strategy. The overlay gate's expectancy screen is not a formal non-inferiority/equivalence test.
+- The first generated paired table had a candidate-label overwrite: numeric metric values replaced T4 identifiers, which also prevented automated overlay lookup. Fixed in commits `e9ec9060eb7fa62150289b1a4e3aa27cf3479ee1` and `4bbe6c66c25095fdf8ec006dc3ce84eef32674f9`. The saved-panel finalizer must be rerun once to regenerate the paired table with valid T4 names; no full Oracle/data audit is needed.
 - T3 remains the continuous return-magnitude auxiliary target; T1 remains the direction auxiliary label. T4b is redundant with T4a.
 
 This is an ex-post comparison of target transformations and their risk/expectancy geometry, not a forecast test. **No OOS is required inside the hindsight Oracle.** OOS belongs later, after the target definition is frozen, to test whether a model can predict it. Strategy-level net expectancy remains a separate downstream question requiring explicit execution costs.
