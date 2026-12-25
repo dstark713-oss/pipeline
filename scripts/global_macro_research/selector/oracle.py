@@ -614,11 +614,14 @@ def finalize_stage_ii_target_decision(
             ranks = group["r_log"].rank(method="average", pct=True)
             t2 = group.loc[ranks.gt(2 / 3), "r_log"]
             if t2.empty:
-                t2 = group.nlargest(max(1, math.ceil(len(group) / 3)), "r_log")["r_log"]
+                # Preserve all ties at the maximum rather than breaking them by row order.
+                t2 = group.loc[ranks.eq(ranks.max()), "r_log"]
             daily["T2_REALIZED_TOP_TERCILE"].append((date, float(t2.mean())))
-            k = max(1, math.ceil(len(group) / 3))
             for score in score_cols:
-                selected = group.nlargest(k, score)["r_log"]
+                score_ranks = group[score].rank(method="average", pct=True)
+                selected = group.loc[score_ranks.gt(2 / 3), "r_log"]
+                if selected.empty:
+                    selected = group.loc[score_ranks.eq(score_ranks.max()), "r_log"]
                 daily[score].append((date, float(selected.mean())))
 
         baseline_pairs = daily["T2_REALIZED_TOP_TERCILE"]
