@@ -1,6 +1,6 @@
 # Selector Concept E — Integrated Architecture and Research Plan
 
-**Status:** нормативный план утверждён 2026-12-24. Stage I принят; Stage II Oracle реализован и выполнен, matched-sample rebuild и T3/coverage refresh готовы. Открыта интерпретация target T1–T4; Stage III ещё не начат.  
+**Status:** нормативный план утверждён 2026-12-24. Stage I принят. Stage II Oracle и финальный paired target comparison выполнены; common-sample summary поддерживает T2 как основной ranking target и не поддерживает T4 risk overlay. Исправлена ошибка маркировки candidate в paired-inference report; требуется один повторный финализирующий прогон из сохранённой панели. Stage III ещё не начат.  
 **Scope:** исследование и выбор архитектуры Selector, включая постановку target, источники, модели, Decision Engine и отдельный Sizing-контур.  
 **Исходные концепты:** A — Typed Conditional Experts; B — Scientific-Literature Synthesis; C — Qwen Independent Proposal; D — User Proposal. Ни один из них не имеет приоритета по авторству.
 
