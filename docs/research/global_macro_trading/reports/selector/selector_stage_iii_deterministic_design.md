@@ -64,22 +64,19 @@ Dual Momentum is the mandatory Selector baseline. Compare every proposal on iden
 
 This is a statistical ranking/selection evaluation. **Do not use Sharpe, CAGR, MDD, portfolio volatility or other portfolio-performance metrics to promote a Selector.** Sizing is evaluated separately and cannot affect Selector ranking quality.
 
-### 4.1 Primary confirmatory endpoint
+### 4.1 Ranking track
 
-For each date, calculate Spearman Rank IC between the candidate's full cross-sectional ordering and realized T2 ordinal outcome (tercile order). The primary effect is the paired date-level difference:
+For candidates that emit a full ordering, calculate per-date Spearman Rank IC between the emitted cross-sectional order and realized T2 ordinal outcome (tercile order). The effect is the paired date-level difference versus Dual Momentum. H20 is the primary horizon; H5 is secondary.
 
-`Delta RankIC_t = RankIC_candidate,t - RankIC_DM,t`
+### 4.2 Selection track
 
-Report mean paired effect, confidence interval and multiplicity-adjusted p-value. H20 is the only primary horizon.
+For every candidate, and especially variable-size selectors, evaluate:
+- mean realized T2 ordinal class among selected instruments;
+- top-tercile precision and enrichment relative to the unconditional 1/3 reference rate;
+- selected versus non-selected T2 class difference;
+- Top-1 / Top-3 hit rate and regret where a full rank exists.
 
-### 4.2 Secondary selection endpoints
-
-- Top-tercile precision among selected instruments.
-- Top-tercile enrichment relative to the 1/3 unconditional reference rate.
-- Mean realized T2 ordinal class among selected instruments.
-- Difference in T2 class distribution between selected and non-selected instruments.
-- Top-1 / Top-3 hit rate and regret for rank-producing candidates.
-- For variable-size candidates, matched-coverage comparison against the baseline at the same per-date selection count.
+Compare candidate and baseline at matched per-date selection count wherever possible. Always report native selection count, coverage and abstention as well. A higher conditional hit rate obtained solely by selecting fewer instruments is not evidence of improvement at unmatched coverage.
 
 Always report selection count and coverage beside conditional metrics. A higher hit rate obtained solely by selecting fewer instruments is not evidence of improvement unless the comparison is matched on coverage.
 
