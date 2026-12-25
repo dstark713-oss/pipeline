@@ -111,7 +111,7 @@ For nine common observations (14–17 and 21–25 Dec; 18.12 omitted because own
 - SBER: HOLD 3.5%, no ADD; prior corrected ER/DDM reused.
 - TATN: HOLD 2.5%, no ADD; prior FCFE reused.
 - YDEX: 0.0%; owner-approved reduction from 2.0% remains in force.
-- DOMRF: best new valuation candidate, but no BUY/ADD; capital buffer and downside case do not provide enough margin of safety in the current market tail episode.
+- DOMRF: Quant-selected and structurally distinct from SBER, but no BUY/ADD until payout-consistent multi-stage ER/DDM replaces the one-stage g=4% model.
 - SIBN/ROSN: low headline multiples do not translate into a robust cash-flow margin of safety under normalized FCFF scenarios.
 - CNRU: current price is above the modelled Bull value.
 - OZON: SOTP component screen is positive in Base before debt/lease/capital bridge; not a per-share valuation and not actionable.
@@ -125,7 +125,7 @@ The 30% CAGR objective is not compatible with a 94% reserve allocation as a base
 - MCFTR all-time high 8,244 on 25.02.2025; close 6,490.26 on 25.12.2026; drawdown ~−21.27%. The accumulated-drawdown flag (−15%) is active. The prior −17.37% used a 52-week high, not the preceding all-time HWM.
 - Portfolio tail MDD from the corresponding 2025 HWM cannot be measured because the portfolio daily-return series for the full episode is not in the current record. This is a history-coverage gap, not a need for NAV reconstruction.
 - Equity sleeve is 6%; full wipeout arithmetic is −6% NAV before reserve/operational losses. This is not empirical MDD. No fresh covariance/stress matrix is available.
-- Energy factor overlap across TATN/LKOH/SIBN/ROSN/NVTK/GAZP is material but not quantified; SBER/DOMRF add bank-factor overlap.
+- Current holdings contain TATN as the only energy exposure; there is no multi-name energy overlap in the book. Other energy names are candidate/rotation exposures only. SBER and DOMRF are not both current holdings; assess shared rate/credit channels and DOMRF's housing/developer-finance mechanisms separately.
 - Remaining data gaps: owner portfolio/SBMM/SBMX return for 18.12; portfolio daily returns from 25.02.2025 HWM for tail-MDD measurement; full covariance/stress matrix; SIBN normalized FCFF; ROSN net-debt bridge; OZON segment debt/lease and Fintech capital allocation; FESH group IFRS and fleet data.
 - Self-audit: valuation queue for DOMRF/SIBN/ROSN/OZON/CNRU is completed or explicitly bounded. MCFTR daily series is now matched through 25.12; 18.12 benchmark data was not missing. The prior PM pass was incomplete because it declared valuation candidates without executing valuation and misreported MCFTR availability. This pass corrects both errors. No methodology/version change and no trade executed. PM recommendation remains NOT ACCEPTED by owner.
 
@@ -221,3 +221,59 @@ All prices use the 24.12 close where available. Models are independent PM screen
 - Five-name valuation queue completed or explicitly bounded as cross-check / not-estimable; no unsupported per-share value manufactured where capital/FCFF bridge is missing.
 - PM recommendation is HOLD / no new BUY-ADD after candidate and risk audit; owner has NOT ACCEPTED this pass. The existing operational allocation is unchanged and no trade is implied.
 - Remaining gaps: owner portfolio/SBMM/SBMX return for 18.12; portfolio return history from the 25.02.2025 MCFTR HWM for tail-MDD measurement; full covariance/stress matrix; SIBN FCFF normalization and ROSN net-debt bridge; OZON segment debt/lease and Fintech regulatory-capital allocation; FESH group IFRS and fleet data. The five-name valuation queue is no longer open.
+
+
+## 2026-12-26 — independent Qwen audit, owner challenge and PM reflection
+**Status:** This is the latest PM recommendation. It supersedes the 2026-12-25 no-ADD recommendation, but it does not overwrite the last owner-approved allocation. Current owner-approved operational allocation remains SBER 3.5%, TATN 2.5%, YDEX 0%, SBMM 94%, derivatives 0% until the owner accepts a new recommendation. No trade is claimed.
+
+### Market regime: level, direction and acceleration
+- **Long-cycle level:** MCFTR 25.12 close 6,490.26 versus ATH 8,244 (25.02.2025), drawdown approximately −21.27%; the −15% accumulated-drawdown flag remains active.
+- **Equity short-term direction:** MCFTR rose +3.27% over 22–25.12 in the owner-matched daily series. IMOEX also rebounded from its 21.12 close; this is a short-term recovery, not proof of a new bull regime.
+- **RGBI lead indicator:** MOEX-linked main-session history is approximately 109.30 on 25.12 versus 110.88 on 25.11 (about −1.43% over one month). It rebounded from 107.42 on 21.12 to 109.30 on 25.12 (+1.75%). Therefore the proposed 20-session positive-return T1 is NOT met, but the short-term bond-market turn is visible. Do not describe RGBI as unknown or wait for the policy rate to fall below 10%.
+- **Rates/inflation:** CBR kept the key rate at 14% on 18.12. It reported underlying inflation at 5–7% SAAR, October–November current price growth 9.2% SAAR, core 8.8% SAAR and annual inflation 7.8% as of 14.12; inflation expectations remain high. The CBR's December analyst survey revised the 2027 average key-rate expectation to 13.5% from 12.8%, with average CPI expectation 6.1% from 5.8%.
+- **Activity:** CBR reports business sentiment improved in October–December versus Q3 lows, consumer demand slowed versus H1 and investment activity continued recovering. This is a genuine positive counterweight to restrictive monetary conditions.
+- **FX/fiscal/commodity:** USD/RUB strengthened from 83.21 on 22.12 to 82.05 on 25.12, easing imported-inflation pressure but reducing ruble revenue for exporters. KSE estimates November Russian oil-export earnings fell 22% m/m to $16.7bn; the narrower Urals discount did not offset the lower realized export price. Reuters estimates 2026 oil/gas budget revenue at a six-year low. This is a separate fiscal/export headwind.
+- **Regime conclusion:** deep drawdown + improving short-term equity and bond impulse + still-negative medium-term RGBI trend + sticky inflation/restrictive rates + weaker oil-export revenue. Classify as **early transition / mixed**, not “everything is bad” and not confirmed positive.
+
+### Qwen audit: accepted, limited and rejected
+- **Accepted:** current holdings contain TATN as the only energy exposure; the other oil/gas names are candidates, not current portfolio overlap. Remove the claim that the current book has material multi-name energy overlap. TATN's 2.5% is a single-name/commodity exposure.
+- **Accepted with refinement:** DOMRF must not be collapsed into a generic “bank factor” with SBER. Shared channels include rates, credit and domestic liquidity; DOMRF-specific channels include mortgage securitization, developer/project finance, escrow, housing policy and state programs.
+- **Accepted:** DOMRF one-stage ER input g=4% is inconsistent with ROE around 20% and its 50% target payout policy. A 50% payout implies roughly 10% near-term book growth at 20% ROE. This does not make 10% a defensible perpetual terminal g; rebuild as a multi-stage ER/DDM model before initiating.
+- **Accepted with refinement:** SBER payout policy targets 50%. At 20% ROE, g approximately 10% is payout-consistent near term, but not automatically a valid perpetual terminal growth rate. Qwen's g=8% is not accepted as a final correction because it implies a different retention/payout assumption unless separately justified. Rebuild with explicit near-term payout and long-run fade; do not use the prior one-stage output as decisive for further ADD.
+- **Accepted:** the prior DOMRF capital-buffer explanation was weak and incomplete. Its 12.8% capital ratio versus 11.5% minimum is a 1.3pp buffer; SBER's reported 13.7% versus 13.3% is 0.4pp, but the ratios/regulatory regimes are not directly comparable. Do not reject DOMRF on capital buffer alone; the binding gap is payout-aware valuation and housing/credit stress.
+- **Rejected as realized alpha:** Qwen's exposure/selection decomposition is an illustrative identity under a constant 6% equity weight and SBMM proxy. Actual portfolio weights changed during the measured period (including YDEX exit), so +0.674pp implied sleeve-minus-MCFTR is not verified realized selection performance. The qualitative point that low equity exposure materially contributed to benchmark lag remains plausible.
+- **Rejected:** 25%/35% MDD limits do not imply 25%/35% maximum equity weights under a total-wipeout assumption. Those are portfolio-path drawdown limits, not a direct allocation formula.
+- **Rejected as an isolated anomaly:** SBMM +0.10–0.12% moves recur on prior Fridays (including 27.11, 04.12, 11.12 and 18.12). The 25.12 +0.11% print is not a unique outlier; retain the owner-reported return but do not annualize nine sparse observations into a stable cash yield.
+- **Accepted:** TATN is Ridge #1 but RS #6, not universally TOP1. Relative ranks are not expected returns or sizing rules.
+- **Sharpe:** keep the owner-approved Sharpe convention. A reserve-dominated Sharpe does not establish that the reserve allocation is optimal or that the stock sleeve is efficient.
+
+### PM allocation recommendation — pending owner acceptance
+| Instrument | Recommended weight |
+|---|---:|
+| SBER | 6.0% |
+| TATN | 4.0% |
+| DOMRF | 0.0% |
+| YDEX | 0.0% |
+| SBMM | 90.0% |
+| Derivatives | 0.0% |
+
+Rationale:
+- Move equity exposure from 6% to 10% as a first transition tranche. This is not a claim that the positive regime is confirmed; it recognizes the deep drawdown and the improving short-term MCFTR/RGBI impulse without waiting for a key-rate cut to 10%.
+- SBER and TATN are both current Quant-union names and existing holdings. TATN is Ridge #1 / RS #6; SBER is Ridge #3 / RS #10. The proposed weights remain moderate and avoid adding a new issuer before its valuation is repaired.
+- Do not add DOMRF yet. Its distinct housing/developer-finance exposure is recognized, but the payout-inconsistent one-stage valuation must be rebuilt. No new position until the multi-stage ER/DDM is complete.
+- Do not add LKOH/SIBN/ROSN/NVTK/GAZP merely to diversify tickers; current Quant eligibility and valuation/portfolio-fit gates still apply.
+- Indicative Bear-price scenario using the existing valuation ranges: SBER 6% × approximately −39.3%, TATN 4% × approximately −34.0% implies roughly −3.7% NAV before correlations, reserve losses and path effects. This is a scenario shock, NOT portfolio MDD and NOT proof of compliance.
+- This is a PM recommendation, not an owner-approved allocation and not a broker execution claim. Current operational state remains 3.5/2.5/0/94 until explicit owner acceptance.
+
+### Transition checkpoints — provisional PM monitoring, not a backtested automatic rule
+- **Current first tranche:** 10% equity as above, based on deep MCFTR drawdown and the short-term turn already observed.
+- **Next step toward 14%:** require the equity rebound to hold (no renewed local low; higher low / sustained positive 1–2 week impulse), RGBI's 20-session decline to stop worsening, and market breadth to broaden beyond a narrow handful of names. A positive 20-session RGBI return is confirmation, not a prerequisite for the first tranche.
+- **Next step toward 18%:** require sustained RGBI/OFZ improvement, broader market participation and improving earnings/netback/fiscal evidence. Do not wait for the policy rate to fall below 10%; do not use one rate cut as sufficient confirmation.
+- **De-risking:** as MCFTR drawdown narrows toward <10% and broad participation/positive regime become established, reassess and begin trimming toward strategic risk rather than adding late. Valuation approaching Base/Bull is an additional trim trigger.
+- These checkpoints are qualitative PM controls pending historical validation. They do not alter Quant signals, create automatic trades or supersede the 25% ordinary / 35% left-tail portfolio MDD limits.
+
+### Remaining work
+- Rebuild SBER and DOMRF financial-institution valuations with payout-consistent near-term growth and explicit terminal fade; do not use arbitrary single-stage g.
+- Reconcile daily owner portfolio/benchmark inputs for 18.12 and obtain actual daily weights through the return window before claiming exposure/selection attribution.
+- Track RGBI 5d/20d/1m/3m, OFZ YTM/duration, MCFTR trend/breadth, CNY/RUB, inflation expectations, fiscal/oil-export revenue and issuer earnings each full cycle.
+- Full portfolio tail-MDD still requires the owner's daily portfolio return history from the relevant HWM episode; current nine-session fragment is not sufficient.
