@@ -13,7 +13,7 @@
 - **Selector Concept E:** утверждённый нормативный план, синтез четырёх независимых концептов A–D.
 - **Selector Stage I:** source audit/type admission принят.
 - **Selector Stage II:** Oracle, matched-sample rebuild, T3/coverage refresh and final paired comparison выполнены. Common-sample summary показывает T2 выше всех T4 по expectancy и ES5 во всех U10/U7 × H5/H20 cells; T4 risk overlay не поддержан. Исправлен дефект маркировки T4-кандидатов в paired-inference таблице; требуется один повторный `--finalize-stage-ii` из сохранённой панели для корректного отчёта. OOS внутри hindsight Oracle не требуется.
-- **Stage III Deterministic Selector:** не начат; не переходить к реализации до закрытия target-interpretation gate.
+- **Stage III Deterministic Selector:** дизайн одобрен; две независимые ChatGPT proposal-версии подготовлены, blind prompt для Qwen опубликован. Owner proposal ожидается последним. Реализация не начата; точная арифметика Dual Momentum должна быть заморожена до кодирования.
 
 ## Каноническая навигация
 
