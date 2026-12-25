@@ -390,3 +390,16 @@ Cumulative conclusion is restricted to this exact inventory-shock specification 
   ```
   Push only the Markdown report after review; never add the machine JSON.
 - Status: **OWNER_APPROVED / PREFLIGHT_PASS / FULL_RUNNER_IMPLEMENTED / AWAITING_OWNER_RUN**. No experiment result, surviving hypothesis, proxy signal or trade exists yet.
+
+
+## H-FP-008 refreshed macro source path correction — 2026-12-25
+
+Post-run audit found that `refresh_working_dataset.py` writes `data/gm_dataset/global_macro_working_processed.sqlite`, while the H-FP-008 smoke test and full runner were pointed at the frozen `global_macro_processed.sqlite` (cutoff 2026-12-01). The owner had refreshed data correctly, but H-FP-008 did not consume it.
+
+Corrected on `main`:
+- H-FP-008 smoke test now reads `global_macro_working_processed.sqlite`.
+- H-FP-008 full runner now reads that same working snapshot and requires fresh processor metadata: generation timestamp, sample cutoff, source fingerprint.
+- Runner blocks when snapshot metadata is missing or cutoff/generation age exceeds seven calendar days. There is no fallback to the frozen snapshot.
+- The frozen historical database and processor default cutoff are intentionally untouched.
+
+The previous H-FP-008 report's two-event INSUFFICIENT result belongs to the old frozen snapshot through 2026-12-01. It is not the final rerun on refreshed data. After pulling, owner must run `python scripts/futures_psycho/dataset/refresh_working_dataset.py`, then rerun the H-FP-008 TEST + SIGNAL runner and push only its Markdown report. Machine JSON remains local/ignored.
