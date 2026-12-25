@@ -67,12 +67,12 @@ The finalizer compares T4a/T4c against a T2 realized top-tercile hindsight refer
 - Per-date equal-weight top-tercile basket expectancy, negative-basket frequency and 5% lower-tail expected shortfall are reported.
 - Candidate-minus-T2 differences use paired circular moving-block bootstrap; Holm correction spans the full T4 candidate family across all four robustness cells, separately for each endpoint.
 - **Decision:** T2 is the primary ranking target. T3 remains a continuous return-magnitude auxiliary label; T1 remains a direction auxiliary label. No tested T4a/T4c variant qualifies as the default risk overlay; T4 remains a separate risk input only. T2's realized top tercile is a hindsight reference, not an achievable model or strategy. The overlay gate's expectancy screen is not a formal non-inferiority/equivalence test.
-- The first generated paired table had a candidate-label overwrite: numeric metric values replaced T4 identifiers, which also prevented automated overlay lookup. Fixed in commits `e9ec9060eb7fa62150289b1a4e3aa27cf3479ee1` and `4bbe6c66c25095fdf8ec006dc3ce84eef32674f9`. The saved-panel finalizer must be rerun once to regenerate the paired table with valid T4 names; no full Oracle/data audit is needed.
+- The first generated paired table had a candidate-label overwrite: numeric metric values replaced T4 identifiers. Fixed in commits `e9ec9060eb7fa62150289b1a4e3aa27cf3479ee1` and `4bbe6c66c25095fdf8ec006dc3ce84eef32674f9`. The final target decision has since been reviewed and T2 selected; any remaining report-label closeout is owner-side and non-blocking.
 - T3 remains the continuous return-magnitude auxiliary target; T1 remains the direction auxiliary label. T4b is redundant with T4a.
 
 This is an ex-post comparison of target transformations and their risk/expectancy geometry, not a forecast test. **No OOS is required inside the hindsight Oracle.** OOS belongs later, after the target definition is frozen, to test whether a model can predict it. Strategy-level net expectancy remains a separate downstream question requiring explicit execution costs.
 
-The final decision is not yet owner-run. Do not claim a target winner until the generated `## 9. Final target decision` section exists in the docs report. The finalizer itself contains the predeclared decision rule and emits the recommendation; do not reopen design or run another audit.
+The substantive target decision is closed: T2 is primary. Do not reopen Stage II or repeat the Oracle; only a non-blocking owner-side report closeout may remain.
 
 ## 6. Retained evidence map
 
@@ -88,26 +88,38 @@ The final decision is not yet owner-run. Do not claim a target winner until the 
 
 ## 7. Stage III — current approved direction
 
-The owner approved the Stage III deterministic comparison framework on 2026-12-25. Initial design brief:
+The owner approved the Stage III deterministic comparison framework on 2026-12-25. Design brief:
 `docs/research/global_macro_trading/reports/selector/selector_stage_iii_deterministic_design.md`.
 
-Mandatory Selector baseline for every deterministic proposal and every later Selector family:
-- H5: RS20 + MOM20.
-- H20: RS60 + MOM60.
-- The baseline's exact source definitions, scales, aggregation, tie handling and missing-data behavior must be frozen before implementation. Do not add raw RS and momentum values without making their scales commensurable.
+**Frozen common baseline contract:**
+`docs/research/global_macro_trading/reports/selector/selector_stage_iii_baseline_contract.md`.
 
-Four independent deterministic proposals are required (the owner said “three” but enumerated four):
+Dual Momentum:
+- H5 uses L=20 usable observations; H20 uses L=60.
+- Raw signal is cumulative trailing log return.
+- RS is the percentile rank of that return across the fixed ten-instrument universe, using average ranks for ties.
+- MOM is the strict positive-return gate (M>0).
+- The notation RS + MOM means rank conditional on a positive absolute-momentum gate, not numeric addition. Existing H1 RS20 and H4 MOM20 code calculate the same raw trailing return; adding them would double-count one signal.
+- Complete ten-name cross-section, canonical 00:05 UTC PIT, maximum 3-calendar-day source age, continuity and missingness behavior are frozen in the contract.
+- No positive-momentum candidates means abstain / cash.
+
+Separate Markowitz sizing baseline:
+- expected return is annualized trailing cumulative log return from the same L=20/60 lookback;
+- covariance uses up to 104 weekly as-of observations, at least 52 listwise-complete vectors and Ledoit–Wolf shrinkage;
+- minimize annualized variance subject to expected return at least equal to the equal-weight Dual Momentum basket;
+- long-only, fully invested among eligible names, fixed concentration cap, no leverage;
+- equal-weight fallback for insufficient covariance history or solver failure; cash if no asset passes MOM.
+This is a fixed research benchmark, not live allocation guidance. Sizing remains separate from Selector ranking.
+
+Four independent deterministic proposals are required:
 1. ChatGPT reasoning-based.
-2. ChatGPT literature-based, grounded in cited research and an explicit evidence synthesis, not model-internal/OpenAI preferences.
+2. ChatGPT literature-based, grounded in cited research and an explicit evidence synthesis.
 3. Qwen.
-4. Owner-authored proposal.
+4. Owner-authored proposal, submitted last to reduce anchoring.
 
-Freeze proposals independently before cross-review. Do not majority-vote, average or automatically merge them. All are compared on the same admitted source register, PIT boundary, target T2, horizons, dates and evaluation protocol. No deterministic or later learned candidate is promoted unless it demonstrates defensible incremental value over the Dual Momentum baseline.
+The two ChatGPT proposals and blind Qwen prompt are committed. The Qwen prompt was initially issued before the detailed baseline arithmetic was frozen; the baseline contract is a common addendum and must be provided equally to Qwen and the owner before their proposal versions are frozen. It does not disclose either ChatGPT proposal. Do not cross-review, majority-vote, average or merge any proposals before all four first versions are frozen.
 
-Separate Sizing benchmark: Dual Momentum + Markowitz mean-variance allocation. The exact owner-selected Markowitz implementation is not present in the current normative documents and must be recovered/frozen before sizing implementation; do not silently substitute a generic optimizer. This sizing baseline does not replace the Selector baseline.
-
-The pending Stage II report-label finalizer is an owner-side formal closeout on the next report push; it does not require repeating Oracle or data audits. Stage III design work may proceed from the approved T2 decision and must not reopen Stage II absent a material defect.
-
+No code or tests are authorized yet. Next task is receive/freeze Qwen and owner proposals, then conduct cross-review against the common source register and frozen baseline.
 ## 8. Operating rules
 
 - Refresh context using the mandatory sequence in Research Agent README. Do not merely say “context updated”.
@@ -119,19 +131,20 @@ The pending Stage II report-label finalizer is an owner-side formal closeout on 
 - Keep this checkpoint operational; preserve full experiment history in JOURNAL and source reports.
 
 
-## 8. Stage III independent proposal checkpoint — 2026-12-25
+
+
+## 9. Stage III independent proposal checkpoint — 2026-12-25
 
 The first two proposal artifacts are committed on `main`:
 - `docs/research/global_macro_trading/reports/selector/selector_stage_iii_chatgpt_reasoning_proposal.md`
 - `docs/research/global_macro_trading/reports/selector/selector_stage_iii_chatgpt_literature_proposal.md`
 
-A blind Qwen prompt is committed separately:
+Blind Qwen prompt:
 - `docs/research/global_macro_trading/prompts/selector_stage_iii_qwen_independent_prompt.md`
 
-The prompt includes the shared target, benchmark, PIT/data contract and source inventory, but does not expose either ChatGPT proposal or the owner's forthcoming proposal. The owner will submit their proposal last. No cross-review or merging before all four first versions are frozen.
+Common baseline addendum:
+- `docs/research/global_macro_trading/reports/selector/selector_stage_iii_baseline_contract.md`
 
-The two ChatGPT proposals are distinct:
-- Reasoning-based: rank-first, typed evidence gates, Alpha nomination with State/Risk/Dependence sidecars and explicit abstention.
-- Literature-based: conservative comparable-forecast rank aggregation, shrinkage logic, conditional predictive-ability testing and coverage-aware selective decisions.
+The prompt itself remains the record of the initial blind brief. The baseline contract is supplied as a common addendum to Qwen and the owner before their proposals are frozen. It contains no ChatGPT proposal details.
 
-Neither proposal changes Stage I source admission or authorizes implementation. Exact Dual Momentum RS/MOM arithmetic remains unresolved and must be frozen before coding. Markowitz sizing remains separate; its exact owner-selected formula is still unrecovered.
+The two ChatGPT proposals remain distinct and independently frozen. Neither changes Stage I source admission or authorizes implementation.
