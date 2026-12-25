@@ -332,3 +332,21 @@ Coverage: 2,308 inventory rows, 4,762 valid Yahoo daily rows, 286 trigger observ
 The committed runner was reviewed against the frozen specification; no blocking implementation defect was identified that would reverse the verdict. Limitations remain: revised non-PIT inventory history, approximate fixed publication calendar, unaudited Yahoo continuous-contract stitching/rolls and UTC date alignment.
 
 Cumulative conclusion is restricted to this exact inventory-shock specification and Yahoo Brent proxy. Do not tune parameters or calendar assumptions to rescue it; do not infer that all inventory mechanisms fail. No replacement hypothesis or script is approved. **Futures Psycho session closed; no supported hypothesis, no signal, no trade.**
+
+
+## H-FP-007 — Oil-FX Transmission (2026-12-25)
+
+- Owner approved the hypothesis and the frozen specification on 2026-12-25.
+- Claim: simultaneous positive five-observation Brent BZ=F proxy and CNY/RUB spot returns, each above its own causal rolling baseline, may contain incremental information about subsequent IMOEX proxy returns beyond separate oil, FX and recent IMOEX effects.
+- Mechanism: nominal RUB export-revenue translation / oil-FX interaction. This is a new cross-market transmission hypothesis, not a momentum-family rescue.
+- Inputs: existing `data/gm_dataset/global_macro.sqlite`, read-only; `BRENT_FUT_YAHOO` (Yahoo BZ=F), `CNYRUB_TOM` (MOEX spot FX), `IMOEX` (MOEX index). No FORTS futures history is claimed or reconstructed.
+- Frozen features: five-observation log returns; each series standardized against preceding 252 valid returns (minimum 126), excluding current observation; interaction = positive Brent z × positive CNY/RUB z, only when both raw returns are positive.
+- Frozen event trigger: both raw returns >0 and both causal z-scores >0. Target horizons H1–H5; next usable IMOEX close entry; five-session cooldown; final 30% synchronized sample OOS; 20 bps primary round-trip cost; 10/20/30/50 bps sensitivity.
+- Statistical/economic gates: OLS full-vs-reduced model with interaction as sole added term; paired OOS forecast-loss improvement; event net return vs cash; net excess vs cost-matched unconditional LONG; 10,000 circular moving-block bootstrap reps, block length 5; Holm FWER 5% over 15 comparisons; minimum 30 training/OOS/event observations as specified. Every horizon must pass all frozen gates to survive.
+- Runner: `scripts/futures_psycho/experiments/07_run_hfp007_oil_fx_transmission.py`.
+- Spec: `docs/futures_psycho/HFP007_OIL_FX_TRANSMISSION_SPEC.md`.
+- Owner report destination: `docs/futures_psycho/HFP007_OIL_FX_TRANSMISSION_REPORT.md`. It is not present yet; owner run has not been reported.
+- Machine JSON remains local/ignored under `data/futures_psycho/`; never commit it.
+- Code review found and fixed three implementation issues before owner run: event and benchmark IMOEX returns could cross a continuity break; training purge used the synchronized-feature row count rather than the actual IMOEX target calendar; benchmark-excess inference treated the unconditional benchmark mean as fixed and omitted its sampling uncertainty. These were corrected in commit `391b027eef01bbb17243ff56d6dda42b0b86c721`.
+- Current status: **OWNER_APPROVED / IMPLEMENTED / AWAITING_OWNER_RUN**. Assistant has not run the research script or accessed owner-local data.
+- Hard transfer boundary: Yahoo continuous BZ=F is not verified BR futures; CNYRUB_TOM is spot FX, not FORTS futures; IMOEX is not MIX futures PnL. Even a surviving proxy result is not an executable signal. Actual FORTS contract mapping/history, current quote, spread, liquidity, margin, multiplier, roll treatment and Portfolio Agent compatibility remain mandatory.
