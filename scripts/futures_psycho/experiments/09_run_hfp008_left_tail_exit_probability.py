@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-MACRO_DB = ROOT / "data/gm_dataset/global_macro_processed.sqlite"
+MACRO_DB = ROOT / "data/gm_dataset/global_macro_working_processed.sqlite"
 STOCK_DB = ROOT / "data/processed/moex_daily_adjusted.sqlite"
 REPORT = ROOT / "docs/futures_psycho/HFP008_LEFT_TAIL_EXIT_PROBABILITY_REPORT.md"
 MACHINE = ROOT / "data/futures_psycho/hfp008_left_tail_exit_probability_results.json"
@@ -128,6 +128,38 @@ def load_macro() -> tuple[pd.DataFrame, dict]:
                 f"Global Macro version mismatch: expected {EXPECTED_VERSION}, "
                 f"got {metadata.get('processing_version')!r}."
             )
+        required_metadata = {
+            "generated_at_utc", "sample_upper_bound_inclusive",
+            "source_inventory_fingerprint",
+        }
+        missing_metadata = required_metadata - metadata.keys()
+        if missing_metadata:
+            raise ValueError(
+                f"Working Global Macro snapshot lacks refresh metadata: {sorted(missing_metadata)}. "
+                "Run scripts/futures_psycho/dataset/refresh_working_dataset.py first."
+            )
+        try:
+            snapshot_cutoff = pd.Timestamp(metadata["sample_upper_bound_inclusive"]).date()
+            snapshot_generated = pd.Timestamp(metadata["generated_at_utc"])
+            if snapshot_generated.tzinfo is None:
+                snapshot_generated = snapshot_generated.tz_localize("UTC")
+            snapshot_age_days = (
+                datetime.now(timezone.utc) - snapshot_generated.to_pydatetime()
+            ).total_seconds() / 86400.0
+        except Exception as exc:
+            raise ValueError(f"Invalid working snapshot freshness metadata: {exc}") from exc
+        today = datetime.now().date()
+        if (today - snapshot_cutoff).days > 7 or (snapshot_cutoff - today).days > 1:
+            raise ValueError(
+                f"Working Global Macro snapshot cutoff is {snapshot_cutoff}; "
+                f"today is {today}. Snapshot cutoff must be within the last 7 days. "
+                "Run scripts/futures_psycho/dataset/refresh_working_dataset.py first."
+            )
+        if snapshot_age_days < -1.0 or snapshot_age_days > 7.0:
+            raise ValueError(
+                f"Working Global Macro snapshot was generated {snapshot_age_days:.1f} days ago. "
+                "Run scripts/futures_psycho/dataset/refresh_working_dataset.py first."
+            )
         cols = {r["name"].lower() for r in conn.execute('PRAGMA table_info("observations")')}
         required = {"instrument_id", "observation_date", "close", "status", "continuity_segment"}
         if not required.issubset(cols):
@@ -164,6 +196,9 @@ def load_macro() -> tuple[pd.DataFrame, dict]:
 
     meta["database"] = str(MACRO_DB.relative_to(ROOT))
     meta["processing_version"] = metadata["processing_version"]
+    meta["sample_upper_bound_inclusive"] = metadata["sample_upper_bound_inclusive"]
+    meta["generated_at_utc"] = metadata["generated_at_utc"]
+    meta["source_inventory_fingerprint"] = metadata["source_inventory_fingerprint"]
     return series, meta
 
 
