@@ -64,3 +64,40 @@ Performance reflection must separate exposure from selection only when actual po
 Risk reporting must keep portfolio MDD, one-off scenario losses and sleeve wipeout arithmetic distinct. Factor overlap must be measured on current holdings separately from candidate-universe overlap and described by economic mechanism.
 
 These are reporting and reasoning controls, not automatic trading rules or a revision to SCIENCE-v1.0.
+
+
+## 8. Mandatory next-session regime scenario layer — owner-authorized 2026-12-26
+
+This layer is mandatory in **every daily session review**, including the lightweight run. It is not conditional on a full PM cycle. It must end with explicit scenarios, observable triggers and actions for the next eligible trading session.
+
+### 8.1 Required output
+For the next session, state:
+1. As-of date/time and the next eligible session.
+2. Current regime classification and the causal drivers supporting it.
+3. At least three conditional scenarios: base/continuity, favorable regime change and adverse regime change. Add a tail scenario when a discontinuous event is plausible.
+4. For each scenario: observable trigger, why it changes the regime assessment, immediate portfolio action, and what would invalidate the scenario.
+5. The action if none of the scenario triggers occurs. This is the default branch, not an omitted decision.
+
+Do not assign numerical scenario probabilities unless a defensible source/model provides them. Do not fabricate numeric thresholds. Use a published level, a documented policy threshold, or a clearly described material change in an observable regime variable.
+
+### 8.2 Regime evidence only — prohibited inputs
+This layer is **not a technical-analysis or momentum layer**. Do not use:
+- trailing price returns, moving averages, crossovers, breakouts, local highs/lows, chart patterns or price-volume formations;
+- market breadth momentum, relative-strength acceleration, or a price rebound as a risk-on trigger;
+- trader folklore such as "confirmation", "the trend is your friend", "buyers defended a level", or similar narratives.
+
+The Quant selector (RS/Ridge) remains a candidate-selection input under its own contract. It is not, by itself, a market-wide risk-regime or exposure signal. Do not reinterpret its ranks as expected returns or position sizes.
+
+Allowed regime evidence includes policy-rate decisions and communication, current inflation and expectations, real and nominal OFZ yields/term premia, credit conditions and defaults, fiscal balance and funding, oil/export receipts and realized netbacks, FX level and pass-through, business/investment activity, issuer cash flows, regulation, sanctions and market infrastructure. Separate observed facts from interpretation and missing data. A change in an asset price may be reported as a valuation or funding fact where relevant, but its recent direction or speed must not be used as a momentum trigger.
+
+### 8.3 Action mapping and risk sizing
+- State a concrete next-session action for every scenario: HOLD / ADD / BUY / REDUCE / SELL / no derivatives / permitted long overlay, with the exact instrument or exposure affected.
+- A Quant signal is necessary for a new equity BUY/ADD, but not sufficient. The PM must also establish regime compatibility, valuation/cash-flow support, portfolio fit and a scenario-loss case.
+- Do not impose an arbitrary maximum equity allocation such as 16%. There is no fixed equity-weight ceiling in this layer.
+- Do not derive maximum equity weight from the 25% ordinary or 35% left-tail MDD limits, nor from a one-shot total-wipeout calculation.
+- Size changes from the **incremental whole-portfolio loss under explicit scenarios**, including current holdings, reserve, factor concentration, correlations, gaps, liquidity and derivatives/margin where applicable. Compare the resulting path-risk assessment with the approved MDD limits. If reserve stress, covariance or path data are unavailable, label the sizing result provisional; do not certify compliance.
+- For futures, distinguish NAV capital, notional exposure, gross leverage and margin. A long-only mandate prohibits shorts. No leverage is added merely because the equity allocation is below a supposed ceiling.
+- Do not convert a single session's noise into an automatic trade. Equally, do not defer an actionable regime decision to distant milestones such as a future key-rate level when current causal evidence already supports a decision.
+
+### 8.4 Default and review discipline
+If no new regime trigger is observed, explicitly state the default action and why it remains preferable. A no-trade outcome must be an affirmative decision based on current evidence, not a missing scenario layer. Reopen the relevant scenario when its stated observable trigger occurs. Keep this layer separate from the frozen SCIENCE-v1.0 and Quant selector methodology; it changes daily PM reporting and decision discipline, not Research/Quant code or signal definitions.
