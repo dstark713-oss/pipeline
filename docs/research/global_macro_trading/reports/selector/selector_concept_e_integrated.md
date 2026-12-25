@@ -1,6 +1,6 @@
 # Selector Concept E — Integrated Architecture and Research Plan
 
-**Status:** нормативный план утверждён 2026-12-24. Stage I принят. Stage II Oracle и финальный paired target comparison выполнены; common-sample summary поддерживает T2 как основной ranking target и не поддерживает T4 risk overlay. Исправлена ошибка маркировки candidate в paired-inference report; требуется один повторный финализирующий прогон из сохранённой панели. Stage III ещё не начат.  
+**Status:** нормативный план утверждён 2026-12-24. Stage I принят. Stage II Oracle и финальный paired target comparison выполнены; T2 выбран основным ranking target, T4 не выбран как default overlay. Stage III design запущен: две независимые ChatGPT proposal-версии опубликованы, blind Qwen prompt подготовлен, owner proposal ожидается последним. Dual Momentum и Markowitz sizing baselines формально зафиксированы отдельным baseline contract; реализация не начата.  
 **Scope:** исследование и выбор архитектуры Selector, включая постановку target, источники, модели, Decision Engine и отдельный Sizing-контур.  
 **Исходные концепты:** A — Typed Conditional Experts; B — Scientific-Literature Synthesis; C — Qwen Independent Proposal; D — User Proposal. Ни один из них не имеет приоритета по авторству.
 
@@ -183,7 +183,7 @@ Oracle отвечает на два разных вопроса:
 
 Конкретные правила, приоритеты, условия nominate/constrain/inform и механизм abstention будут отдельно спроектированы, когда команда дойдёт до этого направления. В текущем концепте фиксируется необходимость полноценной разработки и сравнения детерминированного кандидата, но не его преждевременная спецификация.
 
-**Обязательный baseline и процесс независимых предложений:** до реализации любой версии Deterministic Selector она сравнивается с простым Dual Momentum baseline: H5 = RS20 + MOM20; H20 = RS60 + MOM60. Точная арифметика, шкалы и missing-data contract фиксируются отдельно до кодирования; raw RS и MOM нельзя складывать без согласования шкал. Разрабатываются четыре независимые версии: ChatGPT reasoning-based, ChatGPT literature-based (с проверяемым evidence synthesis, не на основании внутренних предпочтений модели), Qwen и owner proposal. Версии замораживаются до взаимного review и не усредняются/объединяются автоматически. Подробный протокол: [Stage III Deterministic Selector Design](selector_stage_iii_deterministic_design.md).
+**Обязательный baseline и процесс независимых предложений:** до реализации любая версия Deterministic Selector сравнивается с Dual Momentum baseline: H5 = RS20 rank + MOM20 positive gate; H20 = RS60 rank + MOM60 positive gate. Знак `+` означает сочетание относительного ранга и абсолютного фильтра, а не сложение дублирующих raw returns. Точная арифметика, PIT, ties и missingness зафиксированы в [Stage III Baseline Contract](selector_stage_iii_baseline_contract.md). Разрабатываются четыре независимые версии: ChatGPT reasoning-based, ChatGPT literature-based, Qwen и owner proposal. Версии замораживаются до взаимного review и не усредняются/объединяются автоматически. Подробный протокол: [Stage III Deterministic Selector Design](selector_stage_iii_deterministic_design.md).
 
 ### 6.2. Линейные обучаемые модели
 
@@ -290,7 +290,7 @@ Sizing не смешивается с Selector. Сначала фиксирую�
 
 ML sizing не допускается только потому, что он доступен. Он должен показать устойчивый прирост относительно прозрачной формулы при одинаковых сигналах Selector.
 
-**Sizing baseline:** Dual Momentum Selector + Markowitz mean-variance portfolio allocation. Точная ранее выбранная реализация Markowitz должна быть восстановлена и зафиксирована до sizing implementation; нельзя подменять её произвольным textbook optimizer. Этот sizing benchmark сравнивается отдельно и не меняет Selector baseline.
+**Sizing baseline:** Dual Momentum Selector + constrained Markowitz minimum-variance point on the efficient frontier. Expected return is the annualized trailing Dual Momentum return; covariance uses a 104-week as-of window with Ledoit–Wolf shrinkage; the optimizer minimizes variance subject to an expected-return floor equal to the equal-weight Dual Momentum basket, long-only weights and a fixed concentration cap. Fallbacks and weekly covariance sampling are frozen in the [Stage III Baseline Contract](selector_stage_iii_baseline_contract.md). This sizing benchmark is compared separately and does not change Selector ranking.
 
 ### 10.1. Стресс-тесты Sizing
 
