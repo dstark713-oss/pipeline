@@ -17,7 +17,7 @@
 
 ## 2. Current task and explicit exclusions
 
-**Current task:** run the final paired Stage II target comparison once from the saved Oracle panel, review its generated decision section, and close the target-definition gate.
+**Current task:** pull the candidate-label fix and rerun `--finalize-stage-ii` once from the saved panel; verify named T4 paired rows and close the Stage II target gate. The substantive decision is T2 primary; no T4 risk overlay is supported by the current common-sample summary.
 
 Do not:
 - run another data audit;
@@ -36,7 +36,7 @@ The current report has marginal coverage by instrument and by year, not a joint 
 - Tests: `scripts/global_macro_research/tests/test_selector_oracle.py`
 - Local machine outputs: `data/gm_dataset/selector_oracle/`
 
-Owner-reported full run: COMPLETED, 458,456 panel rows. Matched metrics and descriptive refresh were regenerated from the saved row-level panel. Final target-decision implementation commits: `df96e32ec7c508eaf0d50f9b988995f0f4f13ca9`, `19102fa7d7e9a4de349c78d9b9cf7052e4fb626a`, `df1ab81f6314738a1df8f1fb584f3fa3b6d216ed`, `ef25e9c7af37d591a002bbe63c6a33ff61c3fb8f`, `1127b1b18abbc59b432ede2b77fcdc6720015a1a`, `0b8ffdb9ef5a0a35f6bc2bf874d899ccef6ac1db`, `c77a0c778cfe596bded4fe2f06da011b89fbcc7c`, `8cd3ce058ab51e68ed255d93ea7b6fe9bc38636c`.
+Owner-reported full run: COMPLETED, 458,456 panel rows. Matched metrics and descriptive refresh were regenerated from the saved row-level panel. Final target-decision implementation commits include `8cd3ce058ab51e68ed255d93ea7b6fe9bc38636c`, `e9ec9060eb7fa62150289b1a4e3aa27cf3479ee1`, `4bbe6c66c25095fdf8ec006dc3ce84eef32674f9`. The latest two fix candidate-label overwrite and add runtime validation that paired rows retain all expected T4 identifiers and expected row count.
 
 Single final command: `python -m scripts.global_macro_research.selector.oracle --finalize-stage-ii`. It reads `data/gm_dataset/selector_oracle/oracle_target_panel.csv`, writes machine outputs `oracle_target_decision_summary.csv` and `oracle_target_paired_inference.csv` under `data/gm_dataset/selector_oracle/`, and appends the interpretation to the Markdown report under `docs/`. It does not reload SQLite, rerun H3-B, rebuild the full Oracle or require OOS predictions.
 
