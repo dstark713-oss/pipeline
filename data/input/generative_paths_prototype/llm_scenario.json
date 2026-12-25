@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "gp-2026-12-25-first-llm-json",
+  "as_of": "2026-12-25",
+  "llm_json_created_at": "2026-12-26",
+  "reasoning_summary": "Первый замер полного цикла генерации. Исторический OHLCV остаётся эмпирической основой. Не задаю направленный прогноз дрейфа по отдельным акциям: daily_log_drift=0. Три мира являются непересекающимися проверками чувствительности к масштабу ценовых разрывов и внутридневных движений, а не прогнозами и не вероятностными сценариями. SBMM моделируется отдельно с 13% net годовых как временным допущением; инфраструктурное обнуление оценивается отдельным стрессом.",
+  "quant_union": [
+    "CNRU",
+    "DOMRF",
+    "FESH",
+    "FLOT",
+    "GAZP",
+    "HYDR",
+    "LKOH",
+    "NVTK",
+    "OZON",
+    "POSI",
+    "ROSN",
+    "SBER",
+    "SIBN",
+    "TATN"
+  ],
+  "paths_per_world": 10000,
+  "horizon": 240,
+  "checkpoints": [
+    5,
+    20,
+    60,
+    120,
+    240
+  ],
+  "lookback_sessions": 288,
+  "seed": 20261225,
+  "chunk_size": 256,
+  "cash_model": {
+    "instrument": "SBMM",
+    "annual_yield_net": 0.13,
+    "yield_basis": "PM assumption for this experiment, not a verified current fund yield",
+    "infrastructure_loss_probability": null,
+    "infrastructure_stress": "SBMM principal and accrued value set to zero from day 1"
+  },
+  "worlds": [
+    {
+      "name": "reference_ohlcv",
+      "description": "Reference world. Resample observed OHLCV feature vectors without scale changes or added directional drift.",
+      "probability": null,
+      "average_block_length": 10,
+      "seed_offset": 0,
+      "default_asset_adjustment": {
+        "daily_log_drift": 0,
+        "gap_scale": 1,
+        "intraday_scale": 1,
+        "wick_scale": 1,
+        "volume_scale": 1
+      }
+    },
+    {
+      "name": "volatility_expansion_sensitivity",
+      "description": "Sensitivity only: overnight gaps and intraday close moves widened by 25%; wicks widened by 15%. Not assigned a probability.",
+      "probability": null,
+      "average_block_length": 10,
+      "seed_offset": 100000,
+      "default_asset_adjustment": {
+        "daily_log_drift": 0,
+        "gap_scale": 1.25,
+        "intraday_scale": 1.25,
+        "wick_scale": 1.15,
+        "volume_scale": 1
+      }
+    },
+    {
+      "name": "volatility_compression_sensitivity",
+      "description": "Sensitivity only: overnight gaps and intraday close moves compressed by 20%; wicks compressed by 10%. Not assigned a probability.",
+      "probability": null,
+      "average_block_length": 10,
+      "seed_offset": 200000,
+      "default_asset_adjustment": {
+        "daily_log_drift": 0,
+        "gap_scale": 0.8,
+        "intraday_scale": 0.8,
+        "wick_scale": 0.9,
+        "volume_scale": 1
+      }
+    }
+  ],
+  "allocations": [
+    {
+      "name": "current_owner_approved",
+      "weights": {
+        "SBER": 0.035,
+        "TATN": 0.025,
+        "SBMM": 0.94
+      }
+    },
+    {
+      "name": "diagnostic_equal_quant_10pct_equity",
+      "weights": {
+        "CNRU": 0.007142857142857143,
+        "DOMRF": 0.007142857142857143,
+        "FESH": 0.007142857142857143,
+        "FLOT": 0.007142857142857143,
+        "GAZP": 0.007142857142857143,
+        "HYDR": 0.007142857142857143,
+        "LKOH": 0.007142857142857143,
+        "NVTK": 0.007142857142857143,
+        "OZON": 0.007142857142857143,
+        "POSI": 0.007142857142857143,
+        "ROSN": 0.007142857142857143,
+        "SBER": 0.007142857142857143,
+        "SIBN": 0.007142857142857143,
+        "TATN": 0.007142857142857143,
+        "SBMM": 0.9
+      }
+    },
+    {
+      "name": "diagnostic_equal_quant_20pct_equity",
+      "weights": {
+        "CNRU": 0.014285714285714285,
+        "DOMRF": 0.014285714285714285,
+        "FESH": 0.014285714285714285,
+        "FLOT": 0.014285714285714285,
+        "GAZP": 0.014285714285714285,
+        "HYDR": 0.014285714285714285,
+        "LKOH": 0.014285714285714285,
+        "NVTK": 0.014285714285714285,
+        "OZON": 0.014285714285714285,
+        "POSI": 0.014285714285714285,
+        "ROSN": 0.014285714285714285,
+        "SBER": 0.014285714285714285,
+        "SIBN": 0.014285714285714285,
+        "TATN": 0.014285714285714285,
+        "SBMM": 0.8
+      }
+    }
+  ]
+}
