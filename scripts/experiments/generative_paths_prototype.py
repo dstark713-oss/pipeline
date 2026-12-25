@@ -571,7 +571,8 @@ def render_report(payload: dict[str, Any]) -> str:
         "",
         "## Method and limitations",
         "",
-        "- One 240-session path is evaluated at 5/20/60/120/240 days; horizons are not generated separately.",
+        "- One 240-session path is evaluated at 5/20/60/120/240 days; horizons are not generated separately.
+- Portfolio weights are buy-and-hold from the start of the path; no periodic rebalancing is applied.",
         "- All Quant-union instruments share the same sampled source-session indices within each world.",
         "- The LLM JSON controls world definitions, block length, per-instrument drift/scale adjustments, cash yield and portfolio candidates.",
         "- OHLCV bootstrap is empirical and conditional on the supplied transformations; it is not a validated forecast.",
@@ -626,12 +627,16 @@ def main() -> int:
         "timing": {
             "ohlcv_load_seconds": data_meta["load_seconds"],
             "simulation_seconds": round(simulation_seconds, 3),
-            "total_seconds": round(time.perf_counter() - total_started, 3),
+            "total_seconds": None,
         },
     }
 
     args.data_output.parent.mkdir(parents=True, exist_ok=True)
     args.docs_output.parent.mkdir(parents=True, exist_ok=True)
+    args.data_output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.docs_output.write_text(render_report(payload) + "\n", encoding="utf-8")
+    payload["timing"]["total_seconds"] = round(time.perf_counter() - total_started, 3)
+    # Refresh both outputs with the measured end-to-end script runtime.
     args.data_output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     args.docs_output.write_text(render_report(payload) + "\n", encoding="utf-8")
 
