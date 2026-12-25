@@ -3549,3 +3549,28 @@ Prepared two separate deterministic Selector proposals:
 Prepared `prompts/selector_stage_iii_qwen_independent_prompt.md` as a blind prompt. It contains the shared problem, T2/H20 primary and H5 secondary target, mandatory Dual Momentum benchmark, PIT/data contract and source inventory, but does not disclose either ChatGPT proposal or the owner's forthcoming proposal. The owner will submit their proposal last to reduce anchoring. Cross-review is deferred until all four initial proposals are frozen.
 
 Linked the artifacts from the Stage III design brief and refreshed CURRENT_STATE / Global Macro README. These are design artifacts only: no code, tests, empirical runs, source admission changes or sizing decisions. Exact Dual Momentum arithmetic remains a pre-implementation prerequisite; the exact owner-selected Markowitz formula remains a separate unresolved Sizing prerequisite.
+
+
+## 2026-12-25 — Stage III baseline arithmetic and Markowitz sizing frozen
+
+The owner delegated final specification of the Dual Momentum arithmetic and the separate Markowitz sizing benchmark. Reviewed the canonical H1 RS design/report and `scripts/global_macro_research/h4_momentum.py`.
+
+**Material finding:** H1 RS20 and H4 MOM20 both calculate the same trailing cumulative log return over 20 usable observations. Raw `RS + MOM` addition would double-count the same quantity. The shorthand is therefore frozen as a two-part Dual Momentum rule:
+- H5: L=20 usable observations; H20: L=60.
+- RS = average-tie cross-sectional percentile rank of trailing cumulative log return across the fixed ten-name universe.
+- MOM = strict absolute-momentum gate: the same trailing cumulative log return must be > 0.
+- The selectable set is the positive-MOM subset; the full ten-name RS order remains available for ranking diagnostics.
+- Complete ten-name cross-section, canonical 00:05 UTC PIT, maximum 3-calendar-day source age, continuity, missingness and abstention rules are specified in the contract.
+- No positive-MOM assets means cash/abstain. Zero does not pass.
+
+**Sizing baseline frozen separately:** constrained minimum-variance Markowitz point on the efficient frontier:
+- expected return = annualized trailing cumulative log return from the same L=20/60 lookback;
+- covariance = Ledoit–Wolf shrinkage covariance from up to 104 weekly as-of log-return vectors, minimum 52 listwise-complete vectors, annualized by 52;
+- objective = minimize annualized variance subject to expected return no lower than the equal-weight Dual Momentum basket;
+- long-only, fully invested among eligible names, no leverage, explicit concentration cap;
+- equal-weight fallback for insufficient covariance history or solver failure; 100% cash when no instrument passes the absolute gate;
+- daily recomputation; no costs or turnover penalty in this gross research baseline.
+
+This return-floor formulation selects a defined point on the Markowitz efficient frontier without inventing a risk-aversion coefficient. It is a research comparator, not a live allocation rule.
+
+Created `reports/selector/selector_stage_iii_baseline_contract.md`; linked it from the Stage III design brief, Concept E, Global Macro README and CURRENT_STATE. No code, tests, empirical runs or source-admission changes. All four initial Selector proposals must still be frozen before implementation. The frozen baseline contract is a common addendum to Qwen and the owner; it does not disclose either ChatGPT proposal.
