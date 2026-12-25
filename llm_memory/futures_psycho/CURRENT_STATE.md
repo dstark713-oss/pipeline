@@ -350,3 +350,20 @@ Cumulative conclusion is restricted to this exact inventory-shock specification 
 - Code review found and fixed three implementation issues before owner run: event and benchmark IMOEX returns could cross a continuity break; training purge used the synchronized-feature row count rather than the actual IMOEX target calendar; benchmark-excess inference treated the unconditional benchmark mean as fixed and omitted its sampling uncertainty. These were corrected in commit `391b027eef01bbb17243ff56d6dda42b0b86c721`.
 - Current status: **OWNER_APPROVED / IMPLEMENTED / AWAITING_OWNER_RUN**. Assistant has not run the research script or accessed owner-local data.
 - Hard transfer boundary: Yahoo continuous BZ=F is not verified BR futures; CNYRUB_TOM is spot FX, not FORTS futures; IMOEX is not MIX futures PnL. Even a surviving proxy result is not an executable signal. Actual FORTS contract mapping/history, current quote, spread, liquidity, margin, multiplier, roll treatment and Portfolio Agent compatibility remain mandatory.
+
+
+## H-FP-008 — Left-Tail Exit Probability (2026-12-25)
+
+- Owner accepted the revised hypothesis: test whether a joint set of same-date conditions is associated with a higher probability of positive five-session IMOEX returns after a deep negative 240-observation regime. This is not a sequential cascade, bottom call, or classical mean-reversion hypothesis.
+- Trigger conditions are simultaneous; no order among A/B/C/D is required:
+  - A: IMOEX trailing 240-observation simple return <= -15% (not drawdown from peak).
+  - B: two adjacent non-overlapping five-observation IMOEX returns are both negative, with the recent five-observation decline less negative than the preceding one.
+  - C: IMOEX five-observation return < 0 while RGBI price-index five-observation return > 0, aligned on exact common dates.
+  - D: five-observation realized volatility RV5 = sqrt(sum of five daily squared log returns) <= Q30 of the preceding 240 valid RV5 observations. Current RV5 excluded; NumPy linear quantile convention. Q30 replaces the overly restrictive proposed Q10 and is frozen, not optimized.
+- Entry at next usable IMOEX close T+1; exit at close T+6; exactly one H5 horizon. The five stocks SBER, GAZP, LKOH, ROSN and NVTK are diagnostics only, not a basket or trigger.
+- Frozen spec: `docs/futures_psycho/HFP008_LEFT_TAIL_EXIT_PROBABILITY_SPEC.md`.
+- First implementation stage only: local read-only access smoke test `scripts/futures_psycho/experiments/08_check_hfp008_data_access.py`; report destination `docs/futures_psycho/HFP008_DATA_ACCESS_CHECK.md`.
+- The smoke test checks existing processed Global Macro IMOEX/RGBI data and adjusted MOEX stock histories. It does not calculate research outcomes, download full histories, or generate a signal.
+- Full TEST + SIGNAL runner is intentionally not implemented until the owner runs and reviews the smoke-test report. If exact series, schemas or coverage are inadequate, revise the data design or mark INSUFFICIENT/BLOCKED before full implementation.
+- Proposed confirmatory family after preflight: net event return vs cash, excess vs cost-matched unconditional LONG IMOEX, and excess vs cost-matched left-tail-only baseline; one H5 horizon, 20 bps primary round-trip cost, 10/20/30/50 bps sensitivity, five-session cooldown, 10,000 circular moving-block bootstrap reps, block length 5, Holm FWER 5%, minimum 30 OOS trigger events and 30 observations per comparison sample.
+- Status: **OWNER_APPROVED / SPEC_REGISTERED / PREFLIGHT_IMPLEMENTED / AWAITING_OWNER_RUN**. No full experiment has run; no result, signal or trade is supported.
