@@ -150,9 +150,11 @@ This registry is intentionally limited to interfaces verified in repository docu
 - Classification: analytical signal tool; run on PM decision when data are current and signal evidence is needed. It is not a scheduled dataset refresher.
 
 ### Global Macro Research
-- The repository contains multiple hypothesis-specific Global Macro research modules and scripts. The inspected repository documentation does not establish one universal 'run all Global Macro' command.
+- The repository contains multiple hypothesis-specific Global Macro research modules and scripts. There is no verified universal 'run all Global Macro' command.
 - PM must identify the specific live question/module, inspect its README/spec and verified entrypoint, then choose the narrowest relevant run. Do not invent a generic command or launch a broad research suite just because the market narrative changed.
-- Runtime is unknown unless measured or supplied by the owner. Any owner estimate must be labelled as such.
+- The repository README documents multiple separate entrypoints (for example C1, H4, H1, Stage 2 and Stage 3 modules). Each has its own prerequisites, data gates, inference contract and outputs; a commit is not runtime verification.
+- **C4.4 OOS runner special restriction:** the documented execution command is 'python -m scripts.global_macro_research.stage3_c4_experiment --execute-oos'. The README explicitly records that the completed OOS workflow is multi-hour and that no rerun is authorized by default. Do not run or request this command without explicit, fresh owner authorization, even if a generic macro trigger fires. Readiness-only checks and other hypothesis-specific modules are separate operations and must not be conflated with a C4.4 OOS rerun.
+- Runtime is unknown for other modules unless measured or supplied by the owner. Any owner estimate must be labelled as such.
 - Classification: analytical research tools; PM-triggered, not routine scheduled refreshers.
 
 ### Registry completeness
