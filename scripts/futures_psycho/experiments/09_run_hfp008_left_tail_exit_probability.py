@@ -187,11 +187,20 @@ def load_macro() -> tuple[pd.DataFrame, dict]:
         d = d.sort_values("date").reset_index(drop=True)
         validate_unique_dates(d, instrument_id)
         series[instrument_id] = add_features(d, instrument_id)
+        latest_date = d["date"].max().date()
+        source_age_days = (datetime.now().date() - latest_date).days
+        if source_age_days < -1 or source_age_days > 7:
+            raise ValueError(
+                f"{instrument_id} latest usable source date is {latest_date} "
+                f"({source_age_days} calendar days old). Refresh the working dataset "
+                "with scripts/futures_psycho/dataset/refresh_working_dataset.py."
+            )
         meta[instrument_id] = {
             "usable_rows": int(len(d)),
             "first_date": d["date"].min().date().isoformat(),
-            "last_date": d["date"].max().date().isoformat(),
+            "last_date": latest_date.isoformat(),
             "continuity_segments": int(d["segment"].nunique()),
+            "source_age_calendar_days": source_age_days,
         }
 
     meta["database"] = str(MACRO_DB.relative_to(ROOT))
@@ -605,6 +614,11 @@ def main() -> int:
                 "feature_ready_dates": int(len(feature_dates)),
                 "first_feature_date": feature_dates.min().date().isoformat(),
                 "last_feature_date": feature_dates.max().date().isoformat(),
+                "macro_database": macro_meta["database"],
+                "macro_snapshot_generated_at_utc": macro_meta["generated_at_utc"],
+                "macro_snapshot_sample_upper_bound_inclusive": macro_meta["sample_upper_bound_inclusive"],
+                "imoex_latest_source_date": macro_meta["IMOEX"]["last_date"],
+                "rgbi_latest_source_date": macro_meta["RGBI"]["last_date"],
                 "stock_diagnostics": "SBER/GAZP/LKOH/ROSN/NVTK; separate names only; no equal-weight basket or index contribution attribution.",
             },
             "test": test,
