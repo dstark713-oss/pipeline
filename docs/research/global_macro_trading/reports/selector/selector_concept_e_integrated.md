@@ -1,6 +1,6 @@
 # Selector Concept E — Integrated Architecture and Research Plan
 
-**Status:** нормативный план утверждён 2026-12-24. Stage I принят. Stage II Oracle и финальный paired target comparison выполнены; T2 выбран основным ranking target, T4 не выбран как default overlay. Stage III design запущен: две независимые ChatGPT proposal-версии опубликованы, blind Qwen prompt подготовлен, owner proposal ожидается последним. Dual Momentum и Markowitz sizing baselines формально зафиксированы отдельным baseline contract; реализация не начата.  
+**Status:** нормативный план утверждён 2026-12-24. Stage I принят. Stage II Oracle и финальный paired target comparison выполнены; T2 выбран основным ranking target, T4 не выбран как default overlay. Stage III: четыре независимые proposal-версии зафиксированы и cross-reviewed; owner VaR/RS partitions уточнены (U10 5+5, U7 3+4); significance-based T2 comparison protocol определён. Dual Momentum и Markowitz sizing baselines зафиксированы отдельным baseline contract. Реализация ещё не начата.  
 **Scope:** исследование и выбор архитектуры Selector, включая постановку target, источники, модели, Decision Engine и отдельный Sizing-контур.  
 **Исходные концепты:** A — Typed Conditional Experts; B — Scientific-Literature Synthesis; C — Qwen Independent Proposal; D — User Proposal. Ни один из них не имеет приоритета по авторству.
 
