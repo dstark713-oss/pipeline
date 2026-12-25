@@ -300,9 +300,12 @@ def holm(p_values: list[float | None]) -> list[float]:
     return adjusted
 
 
-def build_events(panel: pd.DataFrame, oos_start: pd.Timestamp) -> pd.DataFrame:
+def build_events(panel: pd.DataFrame, oos_start: pd.Timestamp, imoex: pd.DataFrame) -> pd.DataFrame:
     events = []
     last_entry_pos = None
+    imoex = imoex.sort_values("date").reset_index(drop=True).copy()
+    close_by_pos = pd.Series(imoex["close"].to_numpy(float), index=np.arange(len(imoex)))
+    date_by_pos = pd.Series(imoex["date"].to_numpy(), index=np.arange(len(imoex)))
     valid = panel.loc[panel["date"].ge(oos_start)].reset_index(drop=True)
     # Signal is known at date-t close; entry is the next usable IMOEX close.
     for i, row in enumerate(valid.itertuples(index=False)):
@@ -318,12 +321,12 @@ def build_events(panel: pd.DataFrame, oos_start: pd.Timestamp) -> pd.DataFrame:
         entry_pos = int(row.imoex_pos) + 1
         if last_entry_pos is not None and entry_pos <= last_entry_pos + COOLDOWN:
             continue
-        if entry_pos + max(HORIZONS) >= int(panel["imoex_pos"].max()) + 1:
+        if entry_pos + max(HORIZONS) >= len(imoex):
             continue
         events.append({
             "signal_date": pd.Timestamp(row.date),
             "entry_pos": entry_pos,
-            "entry_date": pd.Timestamp(panel.loc[panel["imoex_pos"].eq(entry_pos), "date"].iloc[0]),
+            "entry_date": pd.Timestamp(date_by_pos.loc[entry_pos]),
             "brent_ret5": float(row.brent_ret5),
             "fx_ret5": float(row.fx_ret5),
             "brent_z5": float(row.brent_z5),
@@ -335,16 +338,15 @@ def build_events(panel: pd.DataFrame, oos_start: pd.Timestamp) -> pd.DataFrame:
     if not events:
         return pd.DataFrame()
     out = pd.DataFrame(events)
-    imoex = panel[["imoex_pos", "imoex_close"]].drop_duplicates("imoex_pos").set_index("imoex_pos")["imoex_close"]
     for h in HORIZONS:
         out[f"gross_h{h}"] = [
-            float(imoex.loc[p + h] / imoex.loc[p] - 1.0)
+            float(close_by_pos.loc[p + h] / close_by_pos.loc[p] - 1.0)
             for p in out["entry_pos"]
         ]
     return out
 
 
-def evaluate(panel: pd.DataFrame) -> dict:
+def evaluate(panel: pd.DataFrame, imoex: pd.DataFrame) -> dict:
     full_panel = panel.sort_values("date").reset_index(drop=True).copy()
     feature_panel = full_panel.dropna(
         subset=["brent_z5", "fx_z5", "imoex_z5", "interaction"]
@@ -384,7 +386,7 @@ def evaluate(panel: pd.DataFrame) -> dict:
         }
         raw_p.extend([None, None, loss_stat["p"]])
 
-    events = build_events(full_panel, oos_start)
+    events = build_events(full_panel, oos_start, imoex)
     for h in HORIZONS:
         d = details[f"H{h}"]
         if d["status"] != "OK":
@@ -395,10 +397,9 @@ def evaluate(panel: pd.DataFrame) -> dict:
         net = gross - PRIMARY_COST_BPS / 10000.0
         # Benchmark is the unconditional IMOEX return over every OOS entry
         # date eligible for the same horizon, with the same assumed round-trip cost.
-        all_entry_positions = full_panel.loc[
-            full_panel["date"].ge(oos_start), "imoex_pos"
-        ].drop_duplicates().astype(int).to_numpy()
-        close_by_pos = full_panel[["imoex_pos", "imoex_close"]].drop_duplicates("imoex_pos").set_index("imoex_pos")["imoex_close"]
+        imoex_sorted = imoex.sort_values("date").reset_index(drop=True)
+        close_by_pos = pd.Series(imoex_sorted["close"].to_numpy(float), index=np.arange(len(imoex_sorted)))
+        all_entry_positions = np.flatnonzero(imoex_sorted["date"].ge(oos_start).to_numpy())
         benchmark_values = [
             float(close_by_pos.loc[p + h] / close_by_pos.loc[p] - 1.0)
             for p in all_entry_positions
@@ -548,7 +549,7 @@ def main() -> int:
             "feature_valid_rows": int(panel[["brent_z5", "fx_z5", "imoex_z5", "interaction"]].notna().all(axis=1).sum()),
             "boundary": "BRENT_FUT_YAHOO is a vendor continuous-futures proxy; CNYRUB_TOM and IMOEX are underlying/index proxies; no actual FORTS PnL.",
         }
-        test = evaluate(panel)
+        test = evaluate(panel, series["IMOEX"])
         signal = current_signal(panel, test["status"], series)
         result.update({
             "status": test["status"],
