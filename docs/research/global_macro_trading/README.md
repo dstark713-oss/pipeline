@@ -13,7 +13,7 @@
 - **Selector Concept E:** утверждённый нормативный план, синтез четырёх независимых концептов A–D.
 - **Selector Stage I:** source audit/type admission принят.
 - **Selector Stage II:** Oracle, matched-sample rebuild, T3/coverage refresh and final paired comparison выполнены. Common-sample summary показывает T2 выше всех T4 по expectancy и ES5 во всех U10/U7 × H5/H20 cells; T4 risk overlay не поддержан. Исправлен дефект маркировки T4-кандидатов в paired-inference таблице; требуется один повторный `--finalize-stage-ii` из сохранённой панели для корректного отчёта. OOS внутри hindsight Oracle не требуется.
-- **Stage III Deterministic Selector:** четыре независимые версии зафиксированы и прошли design-level cross-review. [Сравнительный анализ](reports/selector/selector_stage_iii_comparative_review.md); [Baseline Contract](reports/selector/selector_stage_iii_baseline_contract.md). Победитель не выбран, реализация заблокирована до закрытия конкретных gaps.
+- **Stage III Deterministic Selector:** четыре независимые версии зафиксированы и прошли design-level cross-review. Owner VaR/RS partitions clarified: U10 5+5, U7 3+4. Statistical comparison protocol frozen around T2, paired date-level inference and Holm correction; no Sharpe/CAGR/MDD promotion metrics. [Сравнительный анализ](reports/selector/selector_stage_iii_comparative_review.md); [Deterministic design](reports/selector/selector_stage_iii_deterministic_design.md); [Baseline Contract](reports/selector/selector_stage_iii_baseline_contract.md). Winner not selected; no implementation or empirical comparison yet.
 
 ## Каноническая навигация
 
