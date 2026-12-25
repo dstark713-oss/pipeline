@@ -1,6 +1,6 @@
 # Portfolio Agent memory
 
-<badge>Temporarily suspended</badge>
+**Status: temporarily suspended**
 
 **Status:** agent temporarily paused by owner on 2026-12-26. Do not run its former daily/full PM operating cycle unless the owner explicitly resumes it. This is a suspension, not deletion or archival of its knowledge.
 
