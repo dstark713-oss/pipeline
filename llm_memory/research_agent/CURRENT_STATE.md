@@ -16,7 +16,7 @@
 
 ## 2. Current task and explicit exclusions
 
-**Current task:** develop and independently freeze the Stage III deterministic Selector proposals before cross-review. The mandatory Dual Momentum baseline arithmetic remains a prerequisite to implementation, not a reason to block proposal drafting.
+**Current task:** receive and independently freeze the Qwen and owner Stage III deterministic Selector proposals before cross-review. The common Dual Momentum arithmetic and Markowitz sizing baseline are now frozen in `selector_stage_iii_baseline_contract.md`; implementation remains gated on all four initial proposals being frozen and reviewed.
 
 Do not:
 - run another data audit or add an instrument × year cross-tab;
