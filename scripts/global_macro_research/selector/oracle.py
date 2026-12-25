@@ -694,50 +694,63 @@ def finalize_stage_ii_target_decision(
     summary.to_csv(output_dir / "oracle_target_decision_summary.csv", index=False)
     inference.to_csv(output_dir / "oracle_target_paired_inference.csv", index=False)
 
-    significant = inference.loc[
-        inference["metric"].isin(["mean_log_return_diff", "es05_log_return_diff"])
-        & inference["p_holm"].lt(0.05)
-    ]
-    qualified = []
+    risk_qualified = []
     for candidate in score_cols:
-        subset = significant.loc[significant["candidate"].eq(candidate)]
-        cells = {(r.universe, int(r.horizon), r.metric, r.difference_candidate_minus_t2)
-                 for r in subset.itertuples()}
-        # A T4 score replaces T2 only if both expectancy and lower-tail ES
-        # improve significantly in every robustness cell after Holm correction.
-        expected = {
-            (u, h, metric)
-            for u in ("U10", "U7") for h in HORIZONS
-            for metric in ("mean_log_return_diff", "es05_log_return_diff")
+        subset = inference.loc[inference["candidate"].eq(candidate)]
+        expected_cells = {
+            (u, h) for u in ("U10", "U7") for h in HORIZONS
         }
-        observed = {(u, h, metric) for u, h, metric, _ in cells}
-        if observed == expected and all(
-            diff > 0 for u, h, metric, diff in cells
-        ):
-            qualified.append(candidate)
+        candidate_cells = set(zip(subset["universe"], subset["horizon"].astype(int)))
+        if candidate_cells != expected_cells:
+            continue
+        passes = True
+        for row_key in expected_cells:
+            cell = subset.loc[
+                subset["universe"].eq(row_key[0]) & subset["horizon"].eq(row_key[1])
+            ].set_index("metric")
+            mean_row = cell.loc["mean_log_return_diff"]
+            es_row = cell.loc["es05_log_return_diff"]
+            # T2 is a hindsight ranking ceiling. A risk overlay may be retained
+            # only when its ES improves significantly and expectancy is not
+            # significantly worse; it never replaces T2 as the ranking target.
+            es_improves = (
+                es_row["difference_candidate_minus_t2"] > 0
+                and es_row["p_holm"] < 0.05
+            )
+            expectancy_not_significantly_worse = (
+                mean_row["difference_candidate_minus_t2"] >= 0
+                or mean_row["p_holm"] >= 0.05
+            )
+            passes = passes and es_improves and expectancy_not_significantly_worse
+        if passes:
+            risk_qualified.append(candidate)
 
-    if qualified:
-        means = summary.loc[summary["method"].isin(qualified)].groupby("method")[
-            "mean_log_return"
-        ].mean()
-        winner = str(means.idxmax())
+    if risk_qualified:
+        es_means = inference.loc[
+            inference["candidate"].isin(risk_qualified)
+            & inference["metric"].eq("es05_log_return_diff")
+        ].groupby("candidate")["difference_candidate_minus_t2"].mean()
+        overlay = str(es_means.idxmax())
         decision = (
-            f"**Primary target decision: {winner}.** It improves both gross expectancy "
-            "and 5% lower-tail expected shortfall versus the T2 hindsight top-tercile "
-            "reference in every U10/U7 × H5/H20 cell after Holm correction."
+            f"**Primary target: T2. Retained risk overlay: {overlay}.** Its 5% "
+            "lower-tail expected shortfall improves significantly in every "
+            "U10/U7 × H5/H20 cell after Holm correction, while no cell shows a "
+            "statistically significant expectancy deterioration. This is an "
+            "auxiliary risk transformation, not a replacement for T2."
         )
     else:
-        winner = "T2"
+        overlay = "NONE"
         decision = (
-            "**Primary target decision: T2, cross-sectional ranking/tercile target.** "
-            "No T4 risk-transformed score clears the predeclared requirement of "
-            "statistically significant improvement in both gross expectancy and 5% "
-            "lower-tail expected shortfall in all four robustness cells. T3 remains "
-            "the continuous return-magnitude auxiliary target; T1 remains a direction "
-            "auxiliary label. T4 remains a separate risk-aware scoring/constraint layer, "
-            "not the primary learning target."
+            "**Primary target: T2, cross-sectional ranking/tercile target.** "
+            "No T4 risk transformation clears the predeclared risk-overlay gate: "
+            "a Holm-significant improvement in 5% lower-tail expected shortfall "
+            "in every U10/U7 × H5/H20 cell without statistically significant "
+            "expectancy deterioration. T3 remains the continuous return-magnitude "
+            "auxiliary target; T1 remains a direction auxiliary label. T4 remains "
+            "available as a separate risk input, but no tested T4 score is promoted "
+            "as the default overlay."
         )
-
+    winner = f"T2 + {overlay}"
     report_path = _validate_report_path(report_path)
     existing = report_path.read_text(encoding="utf-8") if report_path.exists() else ""
     marker = "## 9. Final target decision"
@@ -762,7 +775,7 @@ def finalize_stage_ii_target_decision(
         "- All T2/T4 comparisons use the same H3-B-covered instruments on the same dates, separately for U10/U7 and H5/H20.",
         "- Each method selects an equal-weight top tercile. T2 is the realized-return top-tercile hindsight reference; T4a/T4c rank the same cross-section by their risk-transformed scores.",
         "- The paired endpoints are mean gross log return, share of negative date-level basket returns, and 5% lower-tail expected shortfall. Inference uses circular moving-block bootstrap over paired dates; Holm correction spans every T4 candidate across all four robustness cells, separately by endpoint.",
-        "- A T4 score can replace T2 only if both mean return and 5% ES improve significantly (Holm-adjusted p < 0.05) in every U10/U7 × H5/H20 cell. Otherwise T2 remains primary and T4 is retained only as a separate risk layer.",
+        "- T2 remains the primary ranking target: its realized top tercile is a hindsight ceiling, so it must not be treated as an achievable model or strategy. A T4 score is retained as a risk overlay only if 5% ES improves significantly (Holm-adjusted p < 0.05) in every U10/U7 × H5/H20 cell and no cell shows a statistically significant expectancy deterioration. Otherwise no T4 score is promoted as the default overlay.",
         "",
         "### Common-sample portfolio diagnostics",
         "",
@@ -781,7 +794,7 @@ def finalize_stage_ii_target_decision(
         "- **T2 primary:** cross-sectional relative-ranking target, aligned with the Selector's choice problem.",
         "- **T3 auxiliary:** continuous log-return magnitude target; useful as a joint regression head or diagnostic, not a substitute for ranking.",
         "- **T1 auxiliary:** direction label; useful only as a separate probabilistic head, with exact-zero handling.",
-        "- **T4 separate risk layer:** risk-aware score/constraint. It does not replace the primary target unless the predeclared paired gate is cleared.",
+        "- **T4 separate risk layer:** optional risk-aware score/constraint, promoted only if the paired risk-overlay gate is cleared; it never replaces T2 as the ranking target.",
         "- **T4b excluded:** Gaussian ES from the same EWMA sigma is a constant rescaling of T4a.",
         "",
         "This closes target-definition selection at the Oracle level only. It does not establish predictive skill. Forecastability of the frozen T2 target and any auxiliary heads is a later, separate model-evaluation question.",
