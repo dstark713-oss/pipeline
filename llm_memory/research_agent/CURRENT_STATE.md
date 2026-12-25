@@ -36,7 +36,7 @@ The current report has marginal coverage by instrument and by year, not a joint 
 - Tests: `scripts/global_macro_research/tests/test_selector_oracle.py`
 - Local machine outputs: `data/gm_dataset/selector_oracle/`
 
-Owner-reported full run: COMPLETED, 458,456 panel rows. Matched metrics and descriptive refresh were regenerated from the saved row-level panel. Final target-decision implementation commits: `df96e32ec7c508eaf0d50f9b988995f0f4f13ca9`, `19102fa7d7e9a4de349c78d9b9cf7052e4fb626a`, `df1ab81f6314738a1df8f1fb584f3fa3b6d216ed`.
+Owner-reported full run: COMPLETED, 458,456 panel rows. Matched metrics and descriptive refresh were regenerated from the saved row-level panel. Final target-decision implementation commits: `df96e32ec7c508eaf0d50f9b988995f0f4f13ca9`, `19102fa7d7e9a4de349c78d9b9cf7052e4fb626a`, `df1ab81f6314738a1df8f1fb584f3fa3b6d216ed`, `ef25e9c7af37d591a002bbe63c6a33ff61c3fb8f`.
 
 Single final command: `python -m scripts.global_macro_research.selector.oracle --finalize-stage-ii`. It reads `data/gm_dataset/selector_oracle/oracle_target_panel.csv`, writes machine outputs `oracle_target_decision_summary.csv` and `oracle_target_paired_inference.csv` under `data/gm_dataset/selector_oracle/`, and appends the interpretation to the Markdown report under `docs/`. It does not reload SQLite, rerun H3-B, rebuild the full Oracle or require OOS predictions.
 
