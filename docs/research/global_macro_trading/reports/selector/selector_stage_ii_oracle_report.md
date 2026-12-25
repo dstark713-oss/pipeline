@@ -363,7 +363,6 @@ These references motivate distinct target families; they do not establish that a
 - Risk model: EWMA_0_94, expanding OOS
 - T4c lambda grid: [0.25, 0.5, 1.0, 2.0]
 
-
 ## 9. Final target decision
 
 This is the final Stage II hindsight comparison. It reads only the saved row-level Oracle panel; it does not reload SQLite, recompute H3-B, fit a model, or run OOS forecasting.
@@ -412,66 +411,66 @@ Returns are decimal log-return units. These are date-level hindsight selection d
 
 | universe | horizon | candidate | metric | difference_candidate_minus_t2 | ci_low | ci_high | p_value | p_holm |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| U10 | 5 | 0.03097 | mean_log_return_diff | -0.00233 | -0.00273 | -0.00198 | 0.00050 | 0.01000 |
-| U10 | 5 | 7.53381 | loss_share_pct_diff | 1.09466 | 0.57952 | 1.73857 | 0.00150 | 0.01199 |
-| U10 | 5 | -0.01685 | es05_log_return_diff | -0.00582 | -0.00760 | -0.00396 | 0.00050 | 0.01000 |
-| U10 | 5 | 0.03280 | mean_log_return_diff | -0.00050 | -0.00058 | -0.00043 | 0.00050 | 0.01000 |
-| U10 | 5 | 6.82550 | loss_share_pct_diff | 0.38635 | 0.06439 | 0.70831 | 0.02899 | 0.07996 |
-| U10 | 5 | -0.01160 | es05_log_return_diff | -0.00057 | -0.00092 | -0.00017 | 0.00500 | 0.02499 |
-| U10 | 5 | 0.03150 | mean_log_return_diff | -0.00180 | -0.00201 | -0.00161 | 0.00050 | 0.01000 |
-| U10 | 5 | 7.79137 | loss_share_pct_diff | 1.35222 | 0.77270 | 2.06053 | 0.00100 | 0.01099 |
-| U10 | 5 | -0.01286 | es05_log_return_diff | -0.00183 | -0.00265 | -0.00111 | 0.00050 | 0.01000 |
-| U10 | 5 | 0.02757 | mean_log_return_diff | -0.00573 | -0.00626 | -0.00526 | 0.00050 | 0.01000 |
-| U10 | 5 | 9.85190 | loss_share_pct_diff | 3.41275 | 2.38249 | 4.57180 | 0.00050 | 0.01000 |
-| U10 | 5 | -0.01600 | es05_log_return_diff | -0.00497 | -0.00692 | -0.00331 | 0.00050 | 0.01000 |
-| U10 | 5 | 0.01861 | mean_log_return_diff | -0.01469 | -0.01598 | -0.01345 | 0.00050 | 0.01000 |
-| U10 | 5 | 14.87444 | loss_share_pct_diff | 8.43529 | 6.43915 | 10.49581 | 0.00050 | 0.01000 |
-| U10 | 5 | -0.01985 | es05_log_return_diff | -0.00882 | -0.01150 | -0.00628 | 0.00050 | 0.01000 |
-| U10 | 20 | 0.06899 | mean_log_return_diff | -0.00430 | -0.00523 | -0.00345 | 0.00050 | 0.01000 |
-| U10 | 20 | 5.79050 | loss_share_pct_diff | 0.65062 | 0.19519 | 1.30124 | 0.02499 | 0.07996 |
-| U10 | 20 | -0.03088 | es05_log_return_diff | -0.01128 | -0.01749 | -0.00508 | 0.00100 | 0.01000 |
-| U10 | 20 | 0.07241 | mean_log_return_diff | -0.00088 | -0.00111 | -0.00068 | 0.00050 | 0.01000 |
-| U10 | 20 | 5.46519 | loss_share_pct_diff | 0.32531 | 0.00000 | 0.71568 | 0.07996 | 0.07996 |
-| U10 | 20 | -0.02070 | es05_log_return_diff | -0.00110 | -0.00207 | -0.00020 | 0.02099 | 0.02499 |
-| U10 | 20 | 0.07023 | mean_log_return_diff | -0.00305 | -0.00366 | -0.00249 | 0.00050 | 0.01000 |
-| U10 | 20 | 6.05075 | loss_share_pct_diff | 0.91087 | 0.32531 | 1.62655 | 0.01199 | 0.05997 |
-| U10 | 20 | -0.02370 | es05_log_return_diff | -0.00409 | -0.00710 | -0.00140 | 0.00500 | 0.02499 |
-| U10 | 20 | 0.06246 | mean_log_return_diff | -0.01082 | -0.01272 | -0.00909 | 0.00050 | 0.01000 |
-| U10 | 20 | 7.48211 | loss_share_pct_diff | 2.34223 | 1.23617 | 3.64346 | 0.00050 | 0.01000 |
-| U10 | 20 | -0.03062 | es05_log_return_diff | -0.01102 | -0.01819 | -0.00488 | 0.00150 | 0.01049 |
-| U10 | 20 | 0.04542 | mean_log_return_diff | -0.02786 | -0.03238 | -0.02377 | 0.00050 | 0.01000 |
-| U10 | 20 | 12.16656 | loss_share_pct_diff | 7.02668 | 4.29408 | 10.14964 | 0.00050 | 0.01000 |
-| U10 | 20 | -0.04059 | es05_log_return_diff | -0.02099 | -0.03411 | -0.00970 | 0.00200 | 0.01199 |
-| U7 | 5 | 0.02801 | mean_log_return_diff | -0.00284 | -0.00330 | -0.00240 | 0.00050 | 0.01000 |
-| U7 | 5 | 13.20876 | loss_share_pct_diff | 1.48196 | 0.83763 | 2.19072 | 0.00050 | 0.01000 |
-| U7 | 5 | -0.02827 | es05_log_return_diff | -0.00946 | -0.01263 | -0.00638 | 0.00050 | 0.01000 |
-| U7 | 5 | 0.03029 | mean_log_return_diff | -0.00056 | -0.00066 | -0.00047 | 0.00050 | 0.01000 |
-| U7 | 5 | 12.30670 | loss_share_pct_diff | 0.57990 | 0.19330 | 1.09536 | 0.00650 | 0.03898 |
-| U7 | 5 | -0.01946 | es05_log_return_diff | -0.00065 | -0.00111 | -0.00019 | 0.00600 | 0.02499 |
-| U7 | 5 | 0.02883 | mean_log_return_diff | -0.00202 | -0.00229 | -0.00177 | 0.00050 | 0.01000 |
-| U7 | 5 | 13.53093 | loss_share_pct_diff | 1.80412 | 1.09536 | 2.64175 | 0.00050 | 0.01000 |
-| U7 | 5 | -0.02093 | es05_log_return_diff | -0.00211 | -0.00319 | -0.00114 | 0.00050 | 0.01000 |
-| U7 | 5 | 0.02469 | mean_log_return_diff | -0.00616 | -0.00680 | -0.00552 | 0.00050 | 0.01000 |
-| U7 | 5 | 16.55928 | loss_share_pct_diff | 4.83247 | 3.54381 | 6.18718 | 0.00050 | 0.01000 |
-| U7 | 5 | -0.02338 | es05_log_return_diff | -0.00457 | -0.00643 | -0.00304 | 0.00050 | 0.01000 |
-| U7 | 5 | 0.01604 | mean_log_return_diff | -0.01481 | -0.01644 | -0.01337 | 0.00050 | 0.01000 |
-| U7 | 5 | 22.10052 | loss_share_pct_diff | 10.37371 | 8.37629 | 12.62887 | 0.00050 | 0.01000 |
-| U7 | 5 | -0.02687 | es05_log_return_diff | -0.00805 | -0.01056 | -0.00544 | 0.00050 | 0.01000 |
-| U7 | 20 | 0.06280 | mean_log_return_diff | -0.00609 | -0.00750 | -0.00472 | 0.00050 | 0.01000 |
-| U7 | 20 | 12.95573 | loss_share_pct_diff | 1.30208 | 0.45573 | 2.47396 | 0.01999 | 0.07996 |
-| U7 | 20 | -0.06054 | es05_log_return_diff | -0.02596 | -0.03562 | -0.01453 | 0.00050 | 0.01000 |
-| U7 | 20 | 0.06783 | mean_log_return_diff | -0.00107 | -0.00131 | -0.00086 | 0.00050 | 0.01000 |
-| U7 | 20 | 12.23958 | loss_share_pct_diff | 0.58594 | 0.26042 | 1.04167 | 0.00550 | 0.03848 |
-| U7 | 20 | -0.03590 | es05_log_return_diff | -0.00132 | -0.00231 | -0.00049 | 0.00550 | 0.02499 |
-| U7 | 20 | 0.06540 | mean_log_return_diff | -0.00350 | -0.00419 | -0.00287 | 0.00050 | 0.01000 |
-| U7 | 20 | 13.41146 | loss_share_pct_diff | 1.75781 | 0.97656 | 2.60417 | 0.00100 | 0.01099 |
-| U7 | 20 | -0.03872 | es05_log_return_diff | -0.00414 | -0.00635 | -0.00218 | 0.00050 | 0.01000 |
-| U7 | 20 | 0.05742 | mean_log_return_diff | -0.01148 | -0.01429 | -0.00921 | 0.00050 | 0.01000 |
-| U7 | 20 | 15.36458 | loss_share_pct_diff | 3.71094 | 2.01823 | 5.66569 | 0.00100 | 0.01099 |
-| U7 | 20 | -0.04539 | es05_log_return_diff | -0.01081 | -0.01668 | -0.00448 | 0.00050 | 0.01000 |
-| U7 | 20 | 0.03980 | mean_log_return_diff | -0.02910 | -0.03509 | -0.02380 | 0.00050 | 0.01000 |
-| U7 | 20 | 18.42448 | loss_share_pct_diff | 6.77083 | 4.49056 | 9.44173 | 0.00050 | 0.01000 |
-| U7 | 20 | -0.04955 | es05_log_return_diff | -0.01497 | -0.02250 | -0.00684 | 0.00050 | 0.01000 |
+| U10 | 5 | t4a_return_per_vol | mean_log_return_diff | -0.00233 | -0.00273 | -0.00198 | 0.00050 | 0.01000 |
+| U10 | 5 | t4a_return_per_vol | loss_share_pct_diff | 1.09466 | 0.57952 | 1.73857 | 0.00150 | 0.01199 |
+| U10 | 5 | t4a_return_per_vol | es05_log_return_diff | -0.00582 | -0.00760 | -0.00396 | 0.00050 | 0.01000 |
+| U10 | 5 | t4c_lambda_0.25 | mean_log_return_diff | -0.00050 | -0.00058 | -0.00043 | 0.00050 | 0.01000 |
+| U10 | 5 | t4c_lambda_0.25 | loss_share_pct_diff | 0.38635 | 0.06439 | 0.70831 | 0.02899 | 0.07996 |
+| U10 | 5 | t4c_lambda_0.25 | es05_log_return_diff | -0.00057 | -0.00092 | -0.00017 | 0.00500 | 0.02499 |
+| U10 | 5 | t4c_lambda_0.5 | mean_log_return_diff | -0.00180 | -0.00201 | -0.00161 | 0.00050 | 0.01000 |
+| U10 | 5 | t4c_lambda_0.5 | loss_share_pct_diff | 1.35222 | 0.77270 | 2.06053 | 0.00100 | 0.01099 |
+| U10 | 5 | t4c_lambda_0.5 | es05_log_return_diff | -0.00183 | -0.00265 | -0.00111 | 0.00050 | 0.01000 |
+| U10 | 5 | t4c_lambda_1 | mean_log_return_diff | -0.00573 | -0.00626 | -0.00526 | 0.00050 | 0.01000 |
+| U10 | 5 | t4c_lambda_1 | loss_share_pct_diff | 3.41275 | 2.38249 | 4.57180 | 0.00050 | 0.01000 |
+| U10 | 5 | t4c_lambda_1 | es05_log_return_diff | -0.00497 | -0.00692 | -0.00331 | 0.00050 | 0.01000 |
+| U10 | 5 | t4c_lambda_2 | mean_log_return_diff | -0.01469 | -0.01598 | -0.01345 | 0.00050 | 0.01000 |
+| U10 | 5 | t4c_lambda_2 | loss_share_pct_diff | 8.43529 | 6.43915 | 10.49581 | 0.00050 | 0.01000 |
+| U10 | 5 | t4c_lambda_2 | es05_log_return_diff | -0.00882 | -0.01150 | -0.00628 | 0.00050 | 0.01000 |
+| U10 | 20 | t4a_return_per_vol | mean_log_return_diff | -0.00430 | -0.00523 | -0.00345 | 0.00050 | 0.01000 |
+| U10 | 20 | t4a_return_per_vol | loss_share_pct_diff | 0.65062 | 0.19519 | 1.30124 | 0.02499 | 0.07996 |
+| U10 | 20 | t4a_return_per_vol | es05_log_return_diff | -0.01128 | -0.01749 | -0.00508 | 0.00100 | 0.01000 |
+| U10 | 20 | t4c_lambda_0.25 | mean_log_return_diff | -0.00088 | -0.00111 | -0.00068 | 0.00050 | 0.01000 |
+| U10 | 20 | t4c_lambda_0.25 | loss_share_pct_diff | 0.32531 | 0.00000 | 0.71568 | 0.07996 | 0.07996 |
+| U10 | 20 | t4c_lambda_0.25 | es05_log_return_diff | -0.00110 | -0.00207 | -0.00020 | 0.02099 | 0.02499 |
+| U10 | 20 | t4c_lambda_0.5 | mean_log_return_diff | -0.00305 | -0.00366 | -0.00249 | 0.00050 | 0.01000 |
+| U10 | 20 | t4c_lambda_0.5 | loss_share_pct_diff | 0.91087 | 0.32531 | 1.62655 | 0.01199 | 0.05997 |
+| U10 | 20 | t4c_lambda_0.5 | es05_log_return_diff | -0.00409 | -0.00710 | -0.00140 | 0.00500 | 0.02499 |
+| U10 | 20 | t4c_lambda_1 | mean_log_return_diff | -0.01082 | -0.01272 | -0.00909 | 0.00050 | 0.01000 |
+| U10 | 20 | t4c_lambda_1 | loss_share_pct_diff | 2.34223 | 1.23617 | 3.64346 | 0.00050 | 0.01000 |
+| U10 | 20 | t4c_lambda_1 | es05_log_return_diff | -0.01102 | -0.01819 | -0.00488 | 0.00150 | 0.01049 |
+| U10 | 20 | t4c_lambda_2 | mean_log_return_diff | -0.02786 | -0.03238 | -0.02377 | 0.00050 | 0.01000 |
+| U10 | 20 | t4c_lambda_2 | loss_share_pct_diff | 7.02668 | 4.29408 | 10.14964 | 0.00050 | 0.01000 |
+| U10 | 20 | t4c_lambda_2 | es05_log_return_diff | -0.02099 | -0.03411 | -0.00970 | 0.00200 | 0.01199 |
+| U7 | 5 | t4a_return_per_vol | mean_log_return_diff | -0.00284 | -0.00330 | -0.00240 | 0.00050 | 0.01000 |
+| U7 | 5 | t4a_return_per_vol | loss_share_pct_diff | 1.48196 | 0.83763 | 2.19072 | 0.00050 | 0.01000 |
+| U7 | 5 | t4a_return_per_vol | es05_log_return_diff | -0.00946 | -0.01263 | -0.00638 | 0.00050 | 0.01000 |
+| U7 | 5 | t4c_lambda_0.25 | mean_log_return_diff | -0.00056 | -0.00066 | -0.00047 | 0.00050 | 0.01000 |
+| U7 | 5 | t4c_lambda_0.25 | loss_share_pct_diff | 0.57990 | 0.19330 | 1.09536 | 0.00650 | 0.03898 |
+| U7 | 5 | t4c_lambda_0.25 | es05_log_return_diff | -0.00065 | -0.00111 | -0.00019 | 0.00600 | 0.02499 |
+| U7 | 5 | t4c_lambda_0.5 | mean_log_return_diff | -0.00202 | -0.00229 | -0.00177 | 0.00050 | 0.01000 |
+| U7 | 5 | t4c_lambda_0.5 | loss_share_pct_diff | 1.80412 | 1.09536 | 2.64175 | 0.00050 | 0.01000 |
+| U7 | 5 | t4c_lambda_0.5 | es05_log_return_diff | -0.00211 | -0.00319 | -0.00114 | 0.00050 | 0.01000 |
+| U7 | 5 | t4c_lambda_1 | mean_log_return_diff | -0.00616 | -0.00680 | -0.00552 | 0.00050 | 0.01000 |
+| U7 | 5 | t4c_lambda_1 | loss_share_pct_diff | 4.83247 | 3.54381 | 6.18718 | 0.00050 | 0.01000 |
+| U7 | 5 | t4c_lambda_1 | es05_log_return_diff | -0.00457 | -0.00643 | -0.00304 | 0.00050 | 0.01000 |
+| U7 | 5 | t4c_lambda_2 | mean_log_return_diff | -0.01481 | -0.01644 | -0.01337 | 0.00050 | 0.01000 |
+| U7 | 5 | t4c_lambda_2 | loss_share_pct_diff | 10.37371 | 8.37629 | 12.62887 | 0.00050 | 0.01000 |
+| U7 | 5 | t4c_lambda_2 | es05_log_return_diff | -0.00805 | -0.01056 | -0.00544 | 0.00050 | 0.01000 |
+| U7 | 20 | t4a_return_per_vol | mean_log_return_diff | -0.00609 | -0.00750 | -0.00472 | 0.00050 | 0.01000 |
+| U7 | 20 | t4a_return_per_vol | loss_share_pct_diff | 1.30208 | 0.45573 | 2.47396 | 0.01999 | 0.07996 |
+| U7 | 20 | t4a_return_per_vol | es05_log_return_diff | -0.02596 | -0.03562 | -0.01453 | 0.00050 | 0.01000 |
+| U7 | 20 | t4c_lambda_0.25 | mean_log_return_diff | -0.00107 | -0.00131 | -0.00086 | 0.00050 | 0.01000 |
+| U7 | 20 | t4c_lambda_0.25 | loss_share_pct_diff | 0.58594 | 0.26042 | 1.04167 | 0.00550 | 0.03848 |
+| U7 | 20 | t4c_lambda_0.25 | es05_log_return_diff | -0.00132 | -0.00231 | -0.00049 | 0.00550 | 0.02499 |
+| U7 | 20 | t4c_lambda_0.5 | mean_log_return_diff | -0.00350 | -0.00419 | -0.00287 | 0.00050 | 0.01000 |
+| U7 | 20 | t4c_lambda_0.5 | loss_share_pct_diff | 1.75781 | 0.97656 | 2.60417 | 0.00100 | 0.01099 |
+| U7 | 20 | t4c_lambda_0.5 | es05_log_return_diff | -0.00414 | -0.00635 | -0.00218 | 0.00050 | 0.01000 |
+| U7 | 20 | t4c_lambda_1 | mean_log_return_diff | -0.01148 | -0.01429 | -0.00921 | 0.00050 | 0.01000 |
+| U7 | 20 | t4c_lambda_1 | loss_share_pct_diff | 3.71094 | 2.01823 | 5.66569 | 0.00100 | 0.01099 |
+| U7 | 20 | t4c_lambda_1 | es05_log_return_diff | -0.01081 | -0.01668 | -0.00448 | 0.00050 | 0.01000 |
+| U7 | 20 | t4c_lambda_2 | mean_log_return_diff | -0.02910 | -0.03509 | -0.02380 | 0.00050 | 0.01000 |
+| U7 | 20 | t4c_lambda_2 | loss_share_pct_diff | 6.77083 | 4.49056 | 9.44173 | 0.00050 | 0.01000 |
+| U7 | 20 | t4c_lambda_2 | es05_log_return_diff | -0.01497 | -0.02250 | -0.00684 | 0.00050 | 0.01000 |
 
 Positive mean-return difference is better. Positive ES5 difference means a less severe lower tail. Negative loss-share difference means fewer negative selected baskets. Confidence intervals and adjusted p-values, not raw point estimates, govern the decision. The overlay gate's absence of a significant expectancy decline is not a formal non-inferiority/equivalence test.
 
