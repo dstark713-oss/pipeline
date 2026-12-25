@@ -46,7 +46,7 @@ Keep Alpha, State, Risk and Dependence distinct. Record permissions nominate / c
 - T4: risk-adjusted individual-instrument outcome, not portfolio Sharpe.
 - Stage II Oracle uses realized future outcomes. It may select a target representation for the declared objective by paired hindsight inference (expectancy/risk geometry on identical samples); it cannot establish forecastability. No OOS is required inside the Oracle. OOS later tests whether a model predicts the frozen target.
 - T4b Gaussian ES from the same EWMA sigma as T4a is a constant positive rescaling and adds no independent ranking information.
-- Final Stage II target decision: run `python -m scripts.global_macro_research.selector.oracle --finalize-stage-ii` once from the saved row panel. It performs paired moving-block inference, Holm correction and writes the final recommendation into the docs report. Do not restart audits or demand OOS for this Oracle decision.
+- Final Stage II target decision: run `python -m scripts.global_macro_research.selector.oracle --finalize-stage-ii` once from the saved row panel. It performs paired moving-block inference and Holm correction. T2 remains the primary ranking target because its realized top tercile is a hindsight ceiling; T4 may be retained only as a risk overlay if ES improves significantly in all robustness cells without significant expectancy deterioration. Do not restart audits or demand OOS for this Oracle decision.
 - Current Stage II targets are gross, not net PnL.
 
 ## Artifact and repository rules
