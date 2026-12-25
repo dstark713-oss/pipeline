@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "gp-2026-12-26-live-session",
+  "as_of": "2026-12-25",
+  "llm_json_created_at": "2026-12-26T03:04:00+05:00",
+  "reasoning_summary": "PM reasoning for the 2026-12-26 timed experimental session. Latest available market and Quant data are through 2026-12-25. RS/Ridge are healthy relative selectors, not return forecasts. The causal regime assessment remains mixed/early transition: restrictive monetary conditions and sticky inflation expectations, weaker oil-export receipts and fiscal sensitivity are adverse; improving business/investment activity and a possible future easing path are constructive. No defensible scenario probabilities are assigned. The three worlds are kept separate: (1) empirical OHLCV reference with no added drift; (2) adverse sensitivity with a modest negative common equity drift overlay and wider gaps/intraday moves; (3) constructive sensitivity with a modest positive common equity drift overlay and narrower moves. The drift overlays are explicit PM stress assumptions, not statistical estimates, not derived from Quant scores, and not forecasts. Historical block bootstrap still retains its own sample drift. Shared source-session sampling preserves observed cross-asset co-movement. This prototype does not infer a macro state, calibrate probabilities, or optimize weights. Current owner-approved portfolio is SBER 3.5%, TATN 2.5%, SBMM 94%. 10% and 20% equal-weight Quant-union portfolios are diagnostics only.",
+  "quant_union": [
+    "CNRU",
+    "FESH",
+    "LKOH",
+    "SIBN",
+    "FLOT",
+    "TATN",
+    "DOMRF",
+    "HYDR",
+    "POSI",
+    "SBER",
+    "ROSN",
+    "NVTK",
+    "OZON",
+    "GAZP"
+  ],
+  "paths_per_world": 10000,
+  "horizon": 240,
+  "checkpoints": [
+    5,
+    20,
+    60,
+    120,
+    240
+  ],
+  "lookback_sessions": 288,
+  "seed": 20261226,
+  "chunk_size": 256,
+  "cash_model": {
+    "instrument": "SBMM",
+    "annual_yield_net": 0.13,
+    "yield_basis": "Temporary PM assumption for timing prototype; not verified current fund yield or a fixed forward guarantee. In a production version it must respond to the policy-rate path and fund lag/fees.",
+    "infrastructure_loss_probability": null,
+    "infrastructure_stress": "Deterministic tail stress only: SBMM principal and accrued value set to zero from day 1; no probability assigned."
+  },
+  "worlds": [
+    {
+      "name": "mixed_empirical_reference",
+      "description": "Mixed-regime reference. Resample observed joint OHLCV feature vectors without additional directional drift or scale change. Inherits historical sample drift and is not a forecast.",
+      "probability": null,
+      "average_block_length": 10,
+      "seed_offset": 0,
+      "default_asset_adjustment": {
+        "daily_log_drift": 0,
+        "gap_scale": 1,
+        "intraday_scale": 1,
+        "wick_scale": 1,
+        "volume_scale": 1
+      }
+    },
+    {
+      "name": "adverse_regime_sensitivity",
+      "description": "Adverse sensitivity, not a forecast: sticky inflation/restrictive financing and weaker export/fiscal conditions are represented by a common equity drift overlay of -0.00035 log points per session (about -8.1% over 240 sessions before sampled OHLCV returns), with overnight gaps and intraday moves widened 25% and wicks 15%.",
+      "probability": null,
+      "average_block_length": 10,
+      "seed_offset": 100000,
+      "default_asset_adjustment": {
+        "daily_log_drift": -0.00035,
+        "gap_scale": 1.25,
+        "intraday_scale": 1.25,
+        "wick_scale": 1.15,
+        "volume_scale": 1
+      }
+    },
+    {
+      "name": "constructive_transition_sensitivity",
+      "description": "Constructive sensitivity, not a forecast: improving activity and a possible easing in financing conditions are represented by a common equity drift overlay of +0.00025 log points per session (about +6.2% over 240 sessions before sampled OHLCV returns), with gaps/intraday moves compressed 10% and wicks 10%.",
+      "probability": null,
+      "average_block_length": 10,
+      "seed_offset": 200000,
+      "default_asset_adjustment": {
+        "daily_log_drift": 0.00025,
+        "gap_scale": 0.9,
+        "intraday_scale": 0.9,
+        "wick_scale": 0.9,
+        "volume_scale": 1
+      }
+    }
+  ],
+  "allocations": [
+    {
+      "name": "current_owner_approved",
+      "weights": {
+        "SBER": 0.035,
+        "TATN": 0.025,
+        "SBMM": 0.94
+      }
+    },
+    {
+      "name": "diagnostic_equal_quant_10pct_equity",
+      "weights": {
+        "CNRU": 0.007142857142857143,
+        "DOMRF": 0.007142857142857143,
+        "FESH": 0.007142857142857143,
+        "FLOT": 0.007142857142857143,
+        "GAZP": 0.007142857142857143,
+        "HYDR": 0.007142857142857143,
+        "LKOH": 0.007142857142857143,
+        "NVTK": 0.007142857142857143,
+        "OZON": 0.007142857142857143,
+        "POSI": 0.007142857142857143,
+        "ROSN": 0.007142857142857143,
+        "SBER": 0.007142857142857143,
+        "SIBN": 0.007142857142857143,
+        "TATN": 0.007142857142857143,
+        "SBMM": 0.9
+      }
+    },
+    {
+      "name": "diagnostic_equal_quant_20pct_equity",
+      "weights": {
+        "CNRU": 0.014285714285714285,
+        "DOMRF": 0.014285714285714285,
+        "FESH": 0.014285714285714285,
+        "FLOT": 0.014285714285714285,
+        "GAZP": 0.014285714285714285,
+        "HYDR": 0.014285714285714285,
+        "LKOH": 0.014285714285714285,
+        "NVTK": 0.014285714285714285,
+        "OZON": 0.014285714285714285,
+        "POSI": 0.014285714285714285,
+        "ROSN": 0.014285714285714285,
+        "SBER": 0.014285714285714285,
+        "SIBN": 0.014285714285714285,
+        "TATN": 0.014285714285714285,
+        "SBMM": 0.8
+      }
+    }
+  ]
+}
