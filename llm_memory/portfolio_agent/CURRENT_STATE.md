@@ -29,26 +29,17 @@ Focused review covers:
 | 21.12 | −0.05% | +0.04% | −1.86% | −1.89% |
 | 22.12 | +0.14% | +0.03% | +1.74% | +1.02% |
 | 23.12 | +0.12% | +0.04% | +1.19% | +1.49% |
-| 24.12 | 0.00% | +0.03% | −0.16% | −0.33% |\n| 25.12 | +0.14% | +0.11% | +1.55% | MISSING |
+| 24.12 | 0.00% | +0.03% | −0.16% | −0.33% |
+| 25.12 | +0.14% | +0.11% | +1.55% | MISSING |
 
-For the nine matched owner-return observations (excluding 18.12):
-- Portfolio compounded: +0.3303%.
-- SBMM: +0.2703%.
-- SBMX: +0.8109%.
-- MCFTR: +0.1404%.
-- Portfolio minus MCFTR compounded: +0.1896 pp.
-- Sharpe: portfolio 8.42; SBMM 103.52; MCFTR 0.30.
-- Mechanical annualization of portfolio's eight observations: 10.94%.
-
-These are descriptive calculations on eight non-contiguous observations, not a reliable CAGR, certified MDD or evidence of PM/Quant skill. SBMM's extreme short-window Sharpe is a low-volatility/sample artefact, not a risk-free return estimate. Missing 18.12 remains unresolved; do not interpolate.
-
-### MCFTR verification and tail state
-- 23.12 close 6,443.70 (+1.49%).
-- 24.12 close 6,422.15 (−0.33%).
-- Finam's MOEX-linked quote and Finmarket daily reports show a 52-week high of 7,772.47; 24.12 drawdown from this high = −17.37%. Investing.com's 52-week metadata instead shows 7,283.10, conflicting with those MOEX-linked sources and the wider daily series. Use 7,772.47 provisionally, but retain a source-conflict flag until the MOEX ISS archive is independently reconciled.
-- 15% threshold = 6,606.60. 03.12 close 6,649.67; 04.12 close 6,550.11. Tail episode crossed the threshold on 04.12 and remains active at 24.12.
-- On the MOEX-linked series this activates the MCFTR left-tail classification and the portfolio's <35% tail-MDD objective; classification is provisional because of the vendor high-water-mark discrepancy. It does not mean portfolio MDD is −17.37%.
-- MCFTR values are publicly available. Do not mark the index unavailable again. Use direct MCFTR when published; SBMX is only an explicitly labelled approximation fallback. SBMX tracks MCFTR but has its own costs/tracking difference and daily returns are not identical.
+For nine matched owner-return observations (excluding 18.12):
+- Portfolio compounded: +0.4707%.
+- SBMM: +0.3806%.
+- SBMX: +2.3735%.
+- Portfolio minus SBMM compounded: +0.0901 pp; portfolio minus SBMX: −1.9027 pp.
+- Sharpe (rf=0, sample standard deviation, √252): portfolio 10.39; SBMM 25.91; SBMX 3.44.
+- MCFTR remains matched only through 24.12: eight observations, compounded +0.1404%, Sharpe 0.30. Do not compare it as a matched nine-session series.
+- These are descriptive statistics on nine non-contiguous observations, not a reliable CAGR, certified MDD or evidence of PM/Quant skill. SBMM's extreme short-window Sharpe is a low-volatility/sample artefact. Missing 18.12 remains unresolved; do not interpolate.
 
 ## 2.1 Owner-reported daily input — 2026-12-25
 
@@ -60,17 +51,18 @@ These are descriptive calculations on eight non-contiguous observations, not a r
 - Sample Sharpe under the fixed convention (rf=0, sample standard deviation, √252): portfolio **10.39**, SBMM **25.91**, SBMX **3.44**. These remain descriptive statistics on nine non-contiguous observations, not evidence of skill or target compliance. Do not annualize as a sustainable CAGR or infer MDD from this sample.
 - MCFTR return for 25.12 was not independently verified at this cut-off; do not substitute SBMX or price-index IMOEX as exact MCFTR.
 
-## 3. Current Quant snapshot — 24.12.2026
+## 3. Current Quant snapshot — 25.12.2026
 
-**Freshness status on 25.12:** this selector snapshot does not cover the 25.12 MOEX session and is therefore not valid as the latest full-cycle Quant gate. The source refresh documentation says the refresher cutoff is the machine calendar yesterday; running it on 25.12 would stop at 24.12. Refresh plus RS/Ridge rerun is requested for 26.12, when the refresher can include 25.12. Until then, the portfolio cycle is bounded and no final allocation change is authorized or recommended from this stale selector state.
-RS 240/60 and Ridge Target B/H20 HEALTHY. PIT TOP50 has 50 valid series, 49 complete model candidates. Ridge `ridge-b-h20-544fe5ddeaf5`, 151,052 training rows; last matured label 23.12. Historical OOS monitor HEALTHY, 2,434 paired dates, latest OOS bar 11.11 (43 calendar days stale). Ridge absolute lift negative over 63/126 and positive over 252; Ridge-minus-RS relative lift positive across windows. Not fresh absolute-return validation.
+**Fresh current signal:** RS 240/60 and Ridge Target B/H20 report generated 2026-12-25 18:49:34 UTC; source data through 2026-12-25. PIT TOP50: 50 securities, 50 valid adjusted-close series; 49 complete model candidates. Overall status **HEALTHY**. This supersedes the stale 24.12 snapshot for the current selector gate.
 
-- RS TOP10: CNRU, SIBN, LKOH, TATN, FLOT, HYDR, POSI, DOMRF, HEAD, SBER.
-- Ridge TOP10: TATN, LKOH, SBER, ROSN, SIBN, NVTK, OZON, GAZP, CNRU, DOMRF.
-- LKOH is RS #3 / Ridge #2; SBER RS #10 / Ridge #3; TATN RS #4 / Ridge #1.
-- YDEX is outside both selectors. Selector exit blocks ADD but is not, by itself, a SELL instruction.
-- FLOT is RS-only #5 and is not a PM-originated investment idea.
-- Ranks are relative selectors, not return forecasts, probabilities, weights or standalone BUY instructions.
+- Ridge model: `ridge-b-h20-f79c6ec71bf5`; 151,101 training rows; training period 2005-12-21 to 2026-12-04; last matured label 2026-12-24; alpha 1000; 10 features.
+- RS TOP10: CNRU #1, FESH #2, LKOH #3, SIBN #4, FLOT #5, TATN #6, DOMRF #7, HYDR #8, POSI #9, SBER #10.
+- Ridge TOP10: TATN #1, LKOH #2, SBER #3, ROSN #4, SIBN #5, NVTK #6, OZON #7, CNRU #8, GAZP #9, DOMRF #10.
+- Current union (14): CNRU, FESH, LKOH, SIBN, FLOT, TATN, DOMRF, HYDR, POSI, SBER, ROSN, NVTK, OZON, GAZP.
+- HEAD has exited the union; FESH is a new RS entrant. Do not carry over the 24.12 universe.
+- Current RS and Ridge signal checks: HEALTHY. Historical OOS monitor: HEALTHY with 2,434 paired dates; latest historical OOS bar 2026-11-11 (44 calendar days old). Trailing Ridge absolute lift remains negative at 63/126 and positive at 252; Ridge-minus-RS remains positive across windows. This is stale historical validation, not current absolute-return evidence. final_lockbox was previously inspected and is not untouched independent confirmation.
+- Ranks/scores are relative selectors, not expected returns, probabilities, weights or standalone BUY signals.
+- Quant report source: `docs/tools/rs_ru_stocks/latest.md`, signal/data date 2026-12-25. The machine JSON is intentionally local-only and not in GitHub; its absence from GitHub is not a data-quality failure.
 
 ## 4. Focused valuation and counterfactuals
 **Valuation date:** 24.12.2026. Prices are 24.12 close/quote snapshot. Scenario assumptions are PM estimates, not consensus forecasts; no scenario probabilities assigned. All values in RUB/share unless stated otherwise.
