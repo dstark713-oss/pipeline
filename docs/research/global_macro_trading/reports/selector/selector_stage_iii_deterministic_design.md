@@ -58,29 +58,49 @@ Each must specify:
 
 All proposals use the same Stage I admitted/conditional/quarantine source register and the same point-in-time information boundary. A source's inclusion in a proposal does not promote its Stage I admission status.
 
-## 4. Comparison protocol
+## 4. Comparison protocol and statistical significance
 
-Dual Momentum is the mandatory baseline. Every deterministic proposal must be compared against it on:
-- identical decision dates, eligible instruments and horizons;
-- identical point-in-time feature availability and missingness rules;
-- the frozen T2 target;
-- identical evaluation code and metric definitions;
-- common-sample paired comparisons.
+Dual Momentum is the mandatory Selector baseline. Compare every proposal on identical decision dates, common instrument cross-sections, horizons and T2 labels. H20 is primary; H5 is secondary. U10 is primary; U7 is strict robustness sensitivity.
 
-Primary horizon: H20. Secondary robustness horizon: H5.
+This is a statistical ranking/selection evaluation. **Do not use Sharpe, CAGR, MDD, portfolio volatility or other portfolio-performance metrics to promote a Selector.** Sizing is evaluated separately and cannot affect Selector ranking quality.
 
-The evaluation must cover:
-- T2 ranking quality, including rank-sensitive metrics and top-k selection regret;
-- selected-group realized outcome and cross-sectional spread, clearly distinguished from predictive metrics;
-- coverage, abstention and no-selection frequency;
-- stability across chronological periods and market regimes;
-- concentration and sensitivity to individual instruments;
-- risk/downside diagnostics, without turning T4 into the target or default overlay;
-- incremental value over Dual Momentum, with dependence-aware inference and multiplicity correction across the tested proposal family.
+### 4.1 Primary confirmatory endpoint
 
-A proposal does not “beat” the baseline merely by winning one cherry-picked metric. The comparison report must show the full metric profile and uncertainty. Any claimed improvement must be statistically defensible, practically material and stable. If no proposal clears the predeclared gate, Dual Momentum remains the benchmark and no deterministic architecture is promoted.
+For each date, calculate Spearman Rank IC between the candidate's full cross-sectional ordering and realized T2 ordinal outcome (tercile order). The primary effect is the paired date-level difference:
 
-The historical dataset has already been extensively explored. Existing VAL/WF procedures must be respected; no historical segment may be relabelled as untouched independent test data.
+`Delta RankIC_t = RankIC_candidate,t - RankIC_DM,t`
+
+Report mean paired effect, confidence interval and multiplicity-adjusted p-value. H20 is the only primary horizon.
+
+### 4.2 Secondary selection endpoints
+
+- Top-tercile precision among selected instruments.
+- Top-tercile enrichment relative to the 1/3 unconditional reference rate.
+- Mean realized T2 ordinal class among selected instruments.
+- Difference in T2 class distribution between selected and non-selected instruments.
+- Top-1 / Top-3 hit rate and regret for rank-producing candidates.
+- For variable-size candidates, matched-coverage comparison against the baseline at the same per-date selection count.
+
+Always report selection count and coverage beside conditional metrics. A higher hit rate obtained solely by selecting fewer instruments is not evidence of improvement unless the comparison is matched on coverage.
+
+### 4.3 Paired inference and multiplicity
+
+- Treat decision dates as the inference unit; instrument rows are not independent observations.
+- Preserve overlapping target windows with paired moving-block bootstrap, using block lengths aligned to H20/H5 horizon overlap. Do not use IID row bootstrap or random row splits.
+- Candidate and baseline must use the same date/instrument intersections. Variable-coverage candidates receive both native-coverage and matched-coverage results.
+- Freeze the complete family of candidates, component ablations, horizons and confirmatory endpoints before running comparisons.
+- Apply Holm family-wise correction to confirmatory tests. Use two-sided family-wise adjusted alpha 0.05. Report paired effect sizes and confidence intervals alongside adjusted p-values.
+- Secondary and exploratory metrics cannot silently replace a failed primary endpoint.
+
+### 4.4 Owner architecture attribution
+
+For the VaR → H3-A → RS composition, evaluate the complete rule and predeclared VaR-only, H3-A-only and RS-only ablations. The test is whether the composition adds statistically significant T2 ranking/selection information over Dual Momentum and over its individual components, not whether its component modules were individually successful in earlier research.
+
+### 4.5 Evidence and interpretation constraints
+
+Use only saved research outputs and source contracts. Reuse the existing H3-A OOS class/probability and H3-B/C4 EWMA-derived VaR outputs; do not refit, retune or substitute them. The owner U7 3+4 split is a new robustness sensitivity; it is not retroactively attributed to H1's U10 RS20 evidence. Oracle hindsight outcomes are never decision inputs.
+
+A proposal is not promoted by an isolated unadjusted p-value or a single secondary metric. If the primary confirmatory comparison does not pass, retain Dual Momentum as the baseline.
 
 ## 5. Separate sizing baseline
 
