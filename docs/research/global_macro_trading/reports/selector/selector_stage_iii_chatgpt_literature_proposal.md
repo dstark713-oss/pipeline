@@ -155,9 +155,7 @@ L2-L4 are ablations/challengers, not an instruction to keep every layer. The fin
 - Timmermann, A. (2006). Forecast combinations. In *Handbook of Economic Forecasting*, Vol. 1, 135–196. https://doi.org/10.1016/S1574-0706(05)01004-9
 - Stock, J. H., & Watson, M. W. (2004). Combination forecasts of output growth in a seven-country data set. *Journal of Forecasting*, 23(6), 405–430. https://doi.org/10.1002/for.928
 - Giacomini, R., & White, H. (2006). Tests of conditional predictive ability. *Econometrica*, 74(6), 1545–1578. https://doi.org/10.1111/j.1468-0262.2006.00718.x
-- Elliott, G. (2005). Robust inference in the presence of serial correlation. *Review of Economic Studies*, 72(1), 1–26. https://doi.org/10.1111/j.1468-2354.2005.00361.x
 - El-Yaniv, R., & Wiener, Y. (2010). On the foundations of noise-free selective classification. *Journal of Machine Learning Research*, 11, 1605–1641. https://www.jmlr.org/papers/v11/el-yaniv10a.html
-- Geifman, Y., & El-Yaniv, R. (2017). Selective classification for deep neural networks. *NeurIPS*. https://arxiv.org/abs/1705.08500
 
 ## 10. Limits and implementation boundary
 
