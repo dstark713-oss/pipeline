@@ -686,6 +686,15 @@ def finalize_stage_ii_target_decision(
     inference = pd.DataFrame(inference_rows)
     if summary.empty or inference.empty:
         raise RuntimeError("No common H3-B-covered dates with at least three instruments.")
+    if not set(inference["candidate"].dropna()).issubset(set(score_cols)):
+        raise RuntimeError(
+            "Paired inference candidate labels are corrupted; expected T4 score identifiers."
+        )
+    expected_rows = len(combinations) * len(score_cols) * 3
+    if len(inference) != expected_rows:
+        raise RuntimeError(
+            f"Incomplete paired inference: expected {expected_rows} rows, got {len(inference)}."
+        )
     # Holm correction is applied separately to each endpoint across the full
     # U10/U7 × H5/H20 × T4 candidate family.
     inference["p_holm"] = inference.groupby("metric", group_keys=False)["p_value"].apply(_holm_adjust)
