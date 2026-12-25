@@ -1,6 +1,6 @@
 # Selector Stage II — Oracle and Target Design
 
-**Status:** Stage II implementation and initial full Oracle run completed; matched-sample rebuild now also regenerates T3 distribution and decomposed coverage diagnostics from the saved row panel. Owner-side execution/review pending. The initial un-matched report is superseded.  
+**Status:** Full Oracle, matched-sample rebuild and descriptive refresh completed. Final paired target-decision runner is implemented; one owner-side run from the saved row-level panel remains. Initial un-matched report is superseded.  
 **Parent plan:** `selector_concept_e_integrated.md` (approved 2026-12-24).  
 **Stage I:** accepted by the project owner on 2026-12-25.  
 **Scope:** define the hindsight Oracle, target candidates, comparison metrics, theoretical rationale, and limits before implementation.
@@ -16,7 +16,7 @@ Stage II asks two distinct questions:
 
 The Oracle is a hindsight diagnostic. It is not a forecast, trading rule, investable strategy, or evidence that the same selection can be predicted from information available at the decision date.
 
-Predictability is a separate question. It can only be evaluated later through chronological walk-forward forecasts using strictly point-in-time features. Oracle performance must never be reported as model performance.
+Predictability is a separate question. It can only be evaluated later through chronological walk-forward forecasts using strictly point-in-time features. Oracle performance must never be reported as model performance. However, **OOS is not required to compare hindsight target definitions inside this Oracle**: paired inference can compare their ex-post expectancy/risk geometry on identical observations. OOS is required later to test whether a model can predict the frozen target.
 
 ## 2. Canonical data contract
 
@@ -285,3 +285,38 @@ The output includes separate T1/T2 diagnostics and a T3 descriptive distribution
 Moving-block lengths and non-overlapping origin spacing use the upper-tail observed calendar duration of each target horizon, rather than assuming H5/H20 equal calendar days. These remain diagnostics; they do not establish forecastability.
 
 Tests are in `scripts/global_macro_research/tests/test_selector_oracle.py`. The implementation and tests must be run against the user's local SQLite and H3-B artifacts before any empirical conclusions are recorded.
+
+
+## 10. Final paired target decision
+
+The final Stage II pass is implemented as a single command:
+
+```bash
+python -m scripts.global_macro_research.selector.oracle --finalize-stage-ii
+```
+
+It reads only `data/gm_dataset/selector_oracle/oracle_target_panel.csv`; no SQLite reload, H3-B recomputation, full Oracle rebuild, or OOS model fit occurs.
+
+### Common-sample comparison
+
+- Common eligibility: valid canonical price target AND matched H3-B expanding EWMA forecast.
+- Separate cells: U10/U7 × H5/H20.
+- Reference: T2 realized-return top tercile on the exact common cross-section, with average-rank tie handling.
+- Candidates: T4a and T4c(lambda = 0.25, 0.5, 1, 2), each selecting an equal-weight top tercile by its risk-transformed score.
+- Per-date outcomes: mean gross log return of the selected basket, negative-basket frequency, 5% lower-tail expected shortfall, downside deviation and worst date.
+- Inference: paired circular moving-block bootstrap on the date-level basket outcomes. Candidate-minus-T2 differences are reported with 95% intervals and p-values. Holm correction is applied across the complete T4 candidate family spanning all four robustness cells, separately for each endpoint.
+
+### Frozen decision rule
+
+A T4 score replaces T2 only if both (a) mean gross log return and (b) 5% lower-tail expected shortfall improve significantly after Holm correction in **every** U10/U7 × H5/H20 cell. If no T4 candidate clears the complete gate, T2 remains the primary target and T4 remains a separate risk-aware scoring/constraint layer. T3 remains a continuous return-magnitude auxiliary target; T1 remains a direction auxiliary label. T4b is excluded because it duplicates T4a's ranking.
+
+This deliberately favors a stable target definition over selecting a lambda from one favorable cell. The T2 reference is itself hindsight and is not an achievable strategy. The comparison closes target-definition choice at the Oracle level; it does not prove that any model can forecast T2/T3/T1 or that a strategy is profitable after costs.
+
+Machine outputs:
+- `data/gm_dataset/selector_oracle/oracle_target_decision_summary.csv`
+- `data/gm_dataset/selector_oracle/oracle_target_paired_inference.csv`
+
+Human-readable interpretation is appended to:
+- `docs/research/global_macro_trading/reports/selector/selector_stage_ii_oracle_report.md`
+
+The command is idempotent: rerunning it replaces the generated `## 9. Final target decision` section rather than duplicating it.
