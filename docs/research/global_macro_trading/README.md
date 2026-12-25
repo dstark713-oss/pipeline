@@ -12,7 +12,7 @@
 - **H6 → C9:** последовательность закрыта; C9.4 confirmatory OOS 8/8 KILLED, без post-hoc rescue.
 - **Selector Concept E:** утверждённый нормативный план, синтез четырёх независимых концептов A–D.
 - **Selector Stage I:** source audit/type admission принят.
-- **Selector Stage II:** Oracle выполнен; matched-sample rebuild и T3/coverage refresh завершены. Финальный paired target-decision runner реализован. Остался один owner-run `--finalize-stage-ii`: он рассчитает expectancy/downside/ES и Holm-adjusted paired inference на общих выборках и зафиксирует решение T2 vs T4 в отчёте. OOS внутри hindsight Oracle не требуется.
+- **Selector Stage II:** Oracle выполнен; matched-sample rebuild и T3/coverage refresh завершены. Финальный paired target-decision runner реализован. Остался один owner-run `--finalize-stage-ii`: он рассчитает expectancy/downside/ES и Holm-adjusted paired inference на общих выборках, подтвердит T2 как основной ranking target и проверит, проходит ли T4 отдельный risk-overlay gate. OOS внутри hindsight Oracle не требуется.
 - **Stage III Deterministic Selector:** не начат; не переходить к реализации до закрытия target-interpretation gate.
 
 ## Каноническая навигация
