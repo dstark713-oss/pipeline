@@ -109,7 +109,7 @@ For nine common observations (14–17 and 21–25 Dec; 18.12 omitted because own
 
 ## 5. Compilation and proposed action
 - SBER: HOLD 3.5%, no ADD; prior corrected ER/DDM reused.
-- TATN: HOLD 2.5%, no ADD; prior FCFE reused.
+- TATN: 4.5% proposed target pending owner acceptance; a limited +2.0pp first tranche is recommended after audit, subject to the existing FCFE valuation and Quant eligibility.
 - YDEX: 0.0%; owner-approved reduction from 2.0% remains in force.
 - DOMRF: Quant-selected and structurally distinct from SBER, but no BUY/ADD until payout-consistent multi-stage ER/DDM replaces the one-stage g=4% model.
 - SIBN/ROSN: low headline multiples do not translate into a robust cash-flow margin of safety under normalized FCFF scenarios.
@@ -250,25 +250,25 @@ All prices use the 24.12 close where available. Models are independent PM screen
 ### PM allocation recommendation — pending owner acceptance
 | Instrument | Recommended weight |
 |---|---:|
-| SBER | 6.0% |
-| TATN | 4.0% |
+| SBER | 3.5% |
+| TATN | 4.5% |
 | DOMRF | 0.0% |
 | YDEX | 0.0% |
-| SBMM | 90.0% |
+| SBMM | 92.0% |
 | Derivatives | 0.0% |
 
 Rationale:
-- Move equity exposure from 6% to 10% as a first transition tranche. This is not a claim that the positive regime is confirmed; it recognizes the deep drawdown and the improving short-term MCFTR/RGBI impulse without waiting for a key-rate cut to 10%.
-- SBER and TATN are both current Quant-union names and existing holdings. TATN is Ridge #1 / RS #6; SBER is Ridge #3 / RS #10. The proposed weights remain moderate and avoid adding a new issuer before its valuation is repaired.
+- Move equity exposure from 6% to 8% as a first transition tranche. This is not a claim that the positive regime is confirmed; it recognizes the deep drawdown and the improving short-term MCFTR/RGBI impulse without waiting for a key-rate cut to 10%.
+- TATN is a current Quant-union incumbent (Ridge #1 / RS #6) with an existing FCFE valuation; increase it by 2.0pp to 4.5% as a limited first tranche. Keep SBER at 3.5% until its payout-consistent multi-stage valuation is rebuilt; its current Quant ranks (Ridge #3 / RS #10) do not by themselves resolve the valuation inconsistency.
 - Do not add DOMRF yet. Its distinct housing/developer-finance exposure is recognized, but the payout-inconsistent one-stage valuation must be rebuilt. No new position until the multi-stage ER/DDM is complete.
 - Do not add LKOH/SIBN/ROSN/NVTK/GAZP merely to diversify tickers; current Quant eligibility and valuation/portfolio-fit gates still apply.
-- Indicative Bear-price scenario using the existing valuation ranges: SBER 6% × approximately −39.3%, TATN 4% × approximately −34.0% implies roughly −3.7% NAV before correlations, reserve losses and path effects. This is a scenario shock, NOT portfolio MDD and NOT proof of compliance.
+- Indicative Bear-price scenario using the existing valuation ranges: SBER 3.5% × approximately −39.3%, TATN 4.5% × approximately −34.0% implies roughly −2.9% NAV before correlations, reserve losses and path effects. This is a scenario shock, NOT portfolio MDD and NOT proof of compliance.
 - This is a PM recommendation, not an owner-approved allocation and not a broker execution claim. Current operational state remains 3.5/2.5/0/94 until explicit owner acceptance.
 
 ### Transition checkpoints — provisional PM monitoring, not a backtested automatic rule
-- **Current first tranche:** 10% equity as above, based on deep MCFTR drawdown and the short-term turn already observed.
-- **Next step toward 14%:** require the equity rebound to hold (no renewed local low; higher low / sustained positive 1–2 week impulse), RGBI's 20-session decline to stop worsening, and market breadth to broaden beyond a narrow handful of names. A positive 20-session RGBI return is confirmation, not a prerequisite for the first tranche.
-- **Next step toward 18%:** require sustained RGBI/OFZ improvement, broader market participation and improving earnings/netback/fiscal evidence. Do not wait for the policy rate to fall below 10%; do not use one rate cut as sufficient confirmation.
+- **Current first tranche:** 8% equity as above, based on deep MCFTR drawdown and the short-term turn already observed.
+- **Next step toward 10–12%:** require the equity rebound to hold (no renewed local low; higher low / sustained positive 1–2 week impulse), RGBI's 20-session decline to stop worsening, and market breadth to broaden beyond a narrow handful of names. A positive 20-session RGBI return is confirmation, not a prerequisite for the first tranche.
+- **Next step toward 14–16%:** require sustained RGBI/OFZ improvement, broader market participation and improving earnings/netback/fiscal evidence. Do not wait for the policy rate to fall below 10%; do not use one rate cut as sufficient confirmation.
 - **De-risking:** as MCFTR drawdown narrows toward <10% and broad participation/positive regime become established, reassess and begin trimming toward strategic risk rather than adding late. Valuation approaching Base/Bull is an additional trim trigger.
 - These checkpoints are qualitative PM controls pending historical validation. They do not alter Quant signals, create automatic trades or supersede the 25% ordinary / 35% left-tail portfolio MDD limits.
 
@@ -277,3 +277,14 @@ Rationale:
 - Reconcile daily owner portfolio/benchmark inputs for 18.12 and obtain actual daily weights through the return window before claiming exposure/selection attribution.
 - Track RGBI 5d/20d/1m/3m, OFZ YTM/duration, MCFTR trend/breadth, CNY/RUB, inflation expectations, fiscal/oil-export revenue and issuer earnings each full cycle.
 - Full portfolio tail-MDD still requires the owner's daily portfolio return history from the relevant HWM episode; current nine-session fragment is not sufficient.
+
+
+### Public source register for 2026-12-26 audit
+- RGBI daily history: https://ru.investing.com/indices/russian-government-bond-rgbi-historical-data ; https://fire.bothub.ru/ru/ticker/bonds/rgbi/history ; https://cbonds.ru/indexes/RGBI/
+- CBR key-rate decision and inflation commentary: https://www.cbr.ru/eng/press/keypr
+- CBR December macro survey: https://www.cbr.ru/eng/statistics/ddkp/mo_br/
+- KSE December 2026 Russian oil-export chartbook: https://institute.kse.ua/wp-content/uploads/2026/12/chartbook_eng_december_2026.pdf
+- Reuters oil/gas revenue outlook: https://www.reuters.com/business/energy/russias-oil-gas-revenue-seen-six-year-low-despite-price-surge-2026-12-23/
+- SBMM price history: https://tradealmanac.com/ru/markets/ru/funds/sbmm/history
+- SBER dividend policy: https://www.sberbank.com/investor-relations/dividends
+- DOMRF 50% payout policy and management comments: https://www.rbc.ru/quote/29/10/2026/6ae362149a79472ffb7f99d0 ; https://www.ratings.ru/about/news/Dom.rf-SR-news-241226/
