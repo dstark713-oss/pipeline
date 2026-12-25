@@ -148,3 +148,27 @@ Common baseline addendum:
 The prompt itself remains the record of the initial blind brief. The baseline contract is supplied as a common addendum to Qwen and the owner before their proposals are frozen. It contains no ChatGPT proposal details.
 
 The two ChatGPT proposals remain distinct and independently frozen. Neither changes Stage I source admission or authorizes implementation.
+
+
+## 10. Stage III — four proposals frozen and cross-reviewed (2026-12-25)
+
+All four first-version deterministic Selector proposals are now recorded:
+- [ChatGPT reasoning](../../docs/research/global_macro_trading/reports/selector/selector_stage_iii_chatgpt_reasoning_proposal.md)
+- [ChatGPT literature](../../docs/research/global_macro_trading/reports/selector/selector_stage_iii_chatgpt_literature_proposal.md)
+- [Qwen](../../docs/research/global_macro_trading/reports/selector/selector_stage_iii_qwen_proposal.md)
+- [Owner](../../docs/research/global_macro_trading/reports/selector/selector_stage_iii_owner_proposal.md)
+
+Comparative review: [Stage III four-proposal comparison](../../docs/research/global_macro_trading/reports/selector/selector_stage_iii_comparative_review.md).
+
+Recovered source facts:
+- H1 pooled RS20 was calculated independently on the full U10 cross-section; it was not prefiltered by EWMA VaR. It passed the registered H20 confirmatory gate; H5 failed; RS60 was descriptive.
+- H3-A is the existing pooled L2 Logistic Regression predicting whether future H-horizon realized variance exceeds past H-horizon realized variance. It emits OOS probabilities; it is not a price-direction classifier.
+- C4 EWMA-Gaussian VaR reuses H3-B EWMA(0.94) and remains an architectural risk candidate, not proven Selector Alpha.
+- The owner's new VaR → H3-A → RS sequence is a new composition hypothesis, not a previously tested experiment.
+
+Cross-review conclusion:
+- Qwen is the cleanest one-change H20 challenger: RS20 ordering with MOM60 gate.
+- Both ChatGPT proposals initially collapse to H1 RS20 ordering because only one broad comparable global Alpha source is currently available; their distinction is governance/evaluation architecture.
+- Owner proposal is the most novel and highest-complexity conditional architecture; bucket/tie, U7 middle, RS cutoff/universe and missing-output rules remain pre-implementation gates.
+
+No proposal is promoted. No code, tests or empirical run is authorized until the remaining specification gaps are closed. Do not repeat Stage I/II or data audits.

@@ -3574,3 +3574,12 @@ The owner delegated final specification of the Dual Momentum arithmetic and the 
 This return-floor formulation selects a defined point on the Markowitz efficient frontier without inventing a risk-aversion coefficient. It is a research comparator, not a live allocation rule.
 
 Created `reports/selector/selector_stage_iii_baseline_contract.md`; linked it from the Stage III design brief, Concept E, Global Macro README and CURRENT_STATE. No code, tests, empirical runs or source-admission changes. All four initial Selector proposals must still be frozen before implementation. The frozen baseline contract is a common addendum to Qwen and the owner; it does not disclose either ChatGPT proposal.
+
+
+## 2026-12-25 — Stage III: Qwen and owner proposals frozen; four-way cross-review
+
+The owner submitted the Qwen R1 challenger and owner-authored conditional Selector design. Both were recorded as first-version submissions without rewriting their core logic. The owner architecture composes three existing research results: C4 EWMA-Gaussian VaR (reusing H3-B EWMA(0.94)), H3-A pooled OOS volatility-state Logistic Regression, and H1 pooled RS20. H1 RS20 was calculated independently on the full U10 cross-section; no prior EWMA prefilter was used. The composition EWMA VaR buckets → H3-A state → RS check is a new hypothesis.
+
+Created proposal records for Qwen and the owner, plus a four-way comparative review. Main findings: Qwen is the cleanest one-change H20 challenger (RS20 ordering with MOM60 gate); both ChatGPT proposals initially produce the same global H1 RS20 ordering because there is only one broad comparable Alpha source; the owner proposal is the most novel and complex, with unresolved VaR ties/buckets, U7 middle instrument, RS cutoff/universe and missing-output behavior. C4 EWMA-Gaussian remains an architectural risk candidate, not proven selector Alpha. H3-A predicts future realized variance above/below past realized variance, not price direction.
+
+All four initial proposals are recorded and cross-reviewed at design level. No winner is promoted, no Stage I admission changes, no implementation, tests or empirical runs are authorized. Remaining pre-implementation closure gates are listed in reports/selector/selector_stage_iii_comparative_review.md.

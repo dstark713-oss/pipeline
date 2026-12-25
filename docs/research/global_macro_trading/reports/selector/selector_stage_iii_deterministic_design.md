@@ -127,3 +127,17 @@ The first two independently authored submissions are recorded separately:
 The blind [Qwen independent-proposal prompt](../../prompts/selector_stage_iii_qwen_independent_prompt.md) is prepared separately. It contains the common task, benchmark and evidence contract, but none of the other proposals. The owner proposal is intentionally pending and must be submitted last, before cross-review.
 
 These documents are proposal artifacts only. They do not authorize implementation, modify Stage I source admission, freeze the Dual Momentum arithmetic, or settle Markowitz sizing.
+
+
+## 9. Four proposals recorded and cross-reviewed (2026-12-25)
+
+The four first versions and their design-level comparative review are committed:
+- [ChatGPT reasoning](selector_stage_iii_chatgpt_reasoning_proposal.md)
+- [ChatGPT literature](selector_stage_iii_chatgpt_literature_proposal.md)
+- [Qwen](selector_stage_iii_qwen_proposal.md)
+- [Owner](selector_stage_iii_owner_proposal.md)
+- [Comparative review](selector_stage_iii_comparative_review.md)
+
+Recovered source mapping: H1 pooled RS20 was tested independently on full U10; H3-A is the existing pooled OOS volatility-state Logistic Regression; C4 EWMA-Gaussian VaR reuses H3-B EWMA(0.94). The owner’s VaR → H3-A → RS composition is new and has not been empirically tested.
+
+Cross-review is complete at design level. Qwen is the smallest controlled H20 challenger; the two ChatGPT proposals initially collapse to the same H1 RS20 global order; the owner proposal is the most novel and needs additional deterministic interface rules. No winner or source promotion is declared. Implementation remains blocked by the specific closure gates in the comparative review.
