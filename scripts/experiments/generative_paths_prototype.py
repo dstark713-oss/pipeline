@@ -624,7 +624,8 @@ def main() -> int:
         "timing": {
             "ohlcv_load_seconds": data_meta["load_seconds"],
             "simulation_seconds": round(simulation_seconds, 3),
-            "total_seconds": None,
+            # Set before the first render; the first report must never format None.
+            "total_seconds": round(time.perf_counter() - total_started, 3),
         },
     }
 
