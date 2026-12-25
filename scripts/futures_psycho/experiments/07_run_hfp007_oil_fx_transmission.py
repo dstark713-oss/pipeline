@@ -216,14 +216,10 @@ def build_panel(series: dict[str, pd.DataFrame]) -> pd.DataFrame:
     idx_dates = series["IMOEX"]["date"].reset_index(drop=True)
     idx_close = series["IMOEX"]["close"].reset_index(drop=True)
     idx_segment = series["IMOEX"]["segment"].reset_index(drop=True)
-    lookup = pd.DataFrame({
-        "date": idx_dates,
-        "imoex_close": idx_close,
-        "imoex_segment": idx_segment,
-    })
-    lookup = lookup.drop_duplicates("date").reset_index(drop=True)
+    lookup = pd.DataFrame({"date": idx_dates}).drop_duplicates("date").reset_index(drop=True)
     lookup["imoex_pos"] = np.arange(len(lookup))
-    panel = panel.merge(lookup[["date", "imoex_pos"]], on="date", how="inner", validate="one_to_one")
+    position_map = dict(zip(lookup["date"], lookup["imoex_pos"]))
+    panel["imoex_pos"] = panel["date"].map(position_map)
     for h in HORIZONS:
         end_close = idx_close.shift(-h)
         end_segment = idx_segment.shift(-h)
@@ -349,22 +345,24 @@ def build_events(panel: pd.DataFrame, oos_start: pd.Timestamp) -> pd.DataFrame:
 
 
 def evaluate(panel: pd.DataFrame) -> dict:
-    panel = panel.dropna(subset=["brent_z5", "fx_z5", "imoex_z5", "interaction"]).copy()
-    panel = panel.sort_values("date").reset_index(drop=True)
-    if len(panel) < 600:
-        raise ValueError(f"Too few synchronized feature observations: {len(panel)}.")
+    full_panel = panel.sort_values("date").reset_index(drop=True).copy()
+    feature_panel = full_panel.dropna(
+        subset=["brent_z5", "fx_z5", "imoex_z5", "interaction"]
+    ).copy().reset_index(drop=True)
+    if len(feature_panel) < 600:
+        raise ValueError(f"Too few synchronized feature observations: {len(feature_panel)}.")
 
-    split = int(len(panel) * (1.0 - OOS_FRACTION))
-    if split <= MIN_TRAIN + max(HORIZONS) or split >= len(panel) - max(HORIZONS):
+    split = int(len(feature_panel) * (1.0 - OOS_FRACTION))
+    if split <= MIN_TRAIN + max(HORIZONS) or split >= len(feature_panel) - max(HORIZONS):
         raise ValueError("Chronological train/OOS split leaves insufficient observations.")
-    oos_start = pd.Timestamp(panel.iloc[split]["date"])
+    oos_start = pd.Timestamp(feature_panel.iloc[split]["date"])
     rng = np.random.default_rng(SEED)
     details, raw_p = {}, []
 
     for h in HORIZONS:
         # Purge all training rows whose target extends into the OOS period.
-        train = panel.iloc[: max(0, split - h)].copy()
-        test = panel.iloc[split:].copy()
+        train = feature_panel.iloc[: max(0, split - h)].copy()
+        test = feature_panel.iloc[split:].copy()
         model = fit_predict(train, test, h)
         if model["status"] != "OK":
             details[f"H{h}"] = model
@@ -386,7 +384,7 @@ def evaluate(panel: pd.DataFrame) -> dict:
         }
         raw_p.extend([None, None, loss_stat["p"]])
 
-    events = build_events(panel, oos_start)
+    events = build_events(full_panel, oos_start)
     for h in HORIZONS:
         d = details[f"H{h}"]
         if d["status"] != "OK":
@@ -397,10 +395,10 @@ def evaluate(panel: pd.DataFrame) -> dict:
         net = gross - PRIMARY_COST_BPS / 10000.0
         # Benchmark is the unconditional IMOEX return over every OOS entry
         # date eligible for the same horizon, with the same assumed round-trip cost.
-        all_entry_positions = panel.loc[
-            panel["date"].ge(oos_start), "imoex_pos"
+        all_entry_positions = full_panel.loc[
+            full_panel["date"].ge(oos_start), "imoex_pos"
         ].drop_duplicates().astype(int).to_numpy()
-        close_by_pos = panel[["imoex_pos", "imoex_close"]].drop_duplicates("imoex_pos").set_index("imoex_pos")["imoex_close"]
+        close_by_pos = full_panel[["imoex_pos", "imoex_close"]].drop_duplicates("imoex_pos").set_index("imoex_pos")["imoex_close"]
         benchmark_values = [
             float(close_by_pos.loc[p + h] / close_by_pos.loc[p] - 1.0)
             for p in all_entry_positions
