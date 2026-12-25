@@ -134,18 +134,12 @@ Markowitz applies after a Selector produces its eligible set. It cannot repair w
 
 Selector comparison is a statistical ranking/selection test, not a portfolio-performance contest. Do not use Sharpe, CAGR, MDD, portfolio volatility, or other strategy-level performance metrics to decide whether a Selector passes.
 
-**Primary endpoint (H20):**
-- Per decision date, calculate Spearman Rank IC between the Selector's full cross-sectional ordering and the realized T2 ordinal outcome (tercile order).
-- Compare each candidate with the mandatory Dual Momentum baseline on the same dates and common instrument cross-section.
-- Primary effect: paired date-level difference in Rank IC, candidate minus baseline.
-- Report the mean effect, confidence interval and multiplicity-adjusted p-value.
+**Two predeclared evaluation tracks (H20 primary in both):**
 
-**Secondary selection endpoints:**
-- Top-tercile precision: fraction of selected instruments whose realized T2 class is the top tercile.
-- Top-tercile enrichment over the unconditional 1/3 reference rate.
-- Mean realized T2 ordinal class among selected instruments.
-- Selected-set versus non-selected-set T2 class difference.
-- For rank-producing candidates, Top-1 and Top-3 hit rate / regret; for variable-size selectors, compare against the baseline at matched per-date selection count (coverage).
+1. **Ranking track** for candidates that emit a full ordering (Dual Momentum, Qwen and the rank-first ChatGPT variants): per-date Spearman Rank IC between the emitted cross-sectional order and realized T2 ordinal outcome. The effect is the paired date-level difference versus Dual Momentum.
+2. **Selection track** for every candidate, and especially the owner's variable-size selector: mean realized T2 ordinal class among selected instruments and top-tercile precision. Compare candidate and baseline at matched per-date selection count wherever possible; also report native coverage and abstention. Top-tercile enrichment is measured against the unconditional 1/3 reference rate.
+
+Additional diagnostics are selected-set versus non-selected-set T2 class difference and, for rank-producing candidates, Top-1 / Top-3 hit rate and regret.
 - Report selection count and coverage alongside every conditional metric. A higher conditional hit rate caused only by selecting fewer instruments is not an improvement at unmatched coverage.
 
 H5 is secondary robustness, not a second primary endpoint. U10 is primary; U7 is strict sensitivity. The owner U7 3+4 split is a new sensitivity specification, not a previously tested H1 result.
