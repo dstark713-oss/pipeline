@@ -288,3 +288,76 @@ Rationale:
 - SBMM price history: https://tradealmanac.com/ru/markets/ru/funds/sbmm/history
 - SBER dividend policy: https://www.sberbank.com/investor-relations/dividends
 - DOMRF 50% payout policy and management comments: https://www.rbc.ru/quote/29/10/2026/6ae362149a79472ffb7f99d0 ; https://www.ratings.ru/about/news/Dom.rf-SR-news-241226/
+
+
+## 14. Mandatory next-session scenario review — rerun of 2026-12-25 under regime-only reasoning
+
+**Decision timestamp / evidence cut-off:** 2026-12-25 close and the public/issuer evidence already recorded in this file.  
+**Next eligible session:** the 26–27 December weekend sessions are additional MOEX trading sessions; as of this review, the next upcoming session is 27.12.2026. 28.12 is the next standard weekday session. Official calendar: https://www.moex.com/n105719 and https://fs.moex.com/f/24057/dec26-jan27-rus-eng-kalendar-rus.pdf.  
+**Method constraint:** no price momentum, technical patterns, moving averages, breadth acceleration or trader folklore are used as regime triggers.
+
+### 14.1 Current regime and signal separation
+
+- **Regime:** mixed / early transition, not confirmed positive and not uniformly negative.
+- **Restrictive monetary conditions:** key rate 14% after the 18.12 CBR decision; current inflation and inflation expectations remain sticky. CBR December survey moved the 2027 average key-rate expectation to 13.5% from 12.8%, and CPI expectation to 6.1% from 5.8%.
+- **Domestic activity:** business sentiment improved versus Q3 lows and investment activity was recovering, while consumer demand had slowed versus H1. This is a real positive counterweight, not proof that the cost of capital has normalized.
+- **External/fiscal channel:** November oil-export earnings were estimated down 22% m/m to USD16.7bn; the stronger ruble eases imported inflation but reduces ruble translation of exporter receipts. The oil/gas budget-revenue outlook remains weak. This matters directly to TATN and to sovereign/fiscal risk.
+- **Long-cycle valuation context:** MCFTR is approximately 21.27% below its 25.02.2025 all-time high. This is a valuation/cycle context only. No recent market return, rebound, RGBI price change or breadth acceleration is used to trigger risk deployment.
+- **Quant signal:** the 25.12 RS/Ridge report is fresh and HEALTHY. TATN is Ridge #1 / RS #6; SBER is Ridge #3 / RS #10. The selector gate is present. It selects securities; it does not determine aggregate portfolio exposure.
+- **Evidence limitation:** current OFZ yield-curve levels/real yields and a fresh whole-portfolio covariance/stress matrix are not established in this pass. RGBI price-index direction is deliberately excluded as a substitute for yield/term-premium evidence.
+
+### 14.2 Fundamental scenario anchors for current holdings
+
+Existing valuation cases, using the last recorded reference prices (SBER RUB275; TATN RUB556):
+
+| Holding | Bear value | Base value | Bull value | Bear repricing | Base repricing |
+|---|---:|---:|---:|---:|---:|
+| SBER | 167 | 298 | 556 | -39.3% | +8.4% |
+| TATN | 367 | 604 | 944 | -34.0% | +8.6% |
+
+At the owner-approved weights (SBER 3.5%, TATN 2.5%), the direct contribution of those valuation repricings is approximately:
+- Bear: **-2.22% NAV**;
+- Base: **+0.51% NAV**;
+- Bull: **+5.32% NAV**.
+
+These are valuation-convergence sensitivities for the two equity holdings, not next-session return forecasts, not total-portfolio scenarios and not empirical MDD. They exclude dividends, reserve losses, correlations, gaps, taxes, costs and path effects. The asymmetry is not attractive enough to justify an automatic ADD on the selector signal alone.
+
+### 14.3 Next-session scenarios, triggers and actions
+
+**Scenario A — continuity / mixed regime (default).**  
+Conditions: no material new CBR/inflation/fiscal/energy/issuer disclosure changes the 25.12 evidence; restrictive rates and sticky inflation remain, activity is better than Q3 but export/fiscal cash flow remains pressured.  
+Trigger: absence of a material new causal fact. Do not use the session's equity price direction as a substitute.  
+Action: **HOLD the owner-approved allocation**: SBER 3.5%, TATN 2.5%, YDEX 0%, SBMM 94%, derivatives 0%. No ADD, no new name, no futures overlay. This is not a 16% cap; it is a no-add decision because valuation asymmetry and the mixed macro regime do not yet justify additional risk.
+
+**Scenario B — fundamental easing / improved risk-bearing capacity.**  
+Trigger: new hard evidence that changes the cost-of-capital or cash-flow regime, such as a credible downward revision in inflation/expectations accompanied by lower market real yields/OFZ funding costs; or materially improved oil/export receipts and netbacks without offsetting fiscal extraction; or issuer disclosures that improve sustainable free cash flow, leverage or payout capacity. A single favorable headline or equity-market rebound is insufficient.  
+Action: reopen the exposure decision in the same PM cycle. Use only currently Quant-selected securities and require an updated valuation with a genuine margin of safety. TATN and SBER remain selected, but their existing Base values are only about 8–9% above the reference prices while Bear values imply roughly 34–39% downside; therefore the current models do **not** yet authorize an automatic ADD. If the new evidence materially changes sustainable cash flow or discount rates, refresh the affected model and calculate the incremental portfolio stress loss before sizing. Long MIX futures remain unavailable for deployment until the regime case, contract economics, margin and whole-portfolio gap stress are explicitly reconciled.
+
+**Scenario C — renewed monetary/fiscal/issuer deterioration.**  
+Trigger: evidence of renewed inflation/expectations pressure or a more restrictive CBR reaction; a material rise in real/nominal OFZ funding costs; further deterioration in oil-export receipts/netbacks or a material increase in fiscal extraction; or issuer evidence of worsening credit quality, capital, leverage or cash conversion.  
+Action: freeze all ADDs and new risk. Reassess the affected incumbent by causal channel: TATN first for oil netback/tax/fiscal deterioration; SBER for credit costs, asset quality, capital and payout deterioration. REDUCE only if the new evidence invalidates the valuation/thesis or breaches the whole-portfolio scenario-loss budget; do not mechanically sell on one market session or one unconfirmed data point. No futures leverage.
+
+**Scenario D — discontinuous tail / market-access shock.**  
+Trigger: material sanctions or payment/settlement restrictions, export/logistics interruption, exchange/clearing disruption, sovereign funding event, or a gap in liquidity/margin access that changes the ability to exit or maintain positions.  
+Action: no new leverage; remove/avoid derivative exposure first if margin or settlement integrity is impaired; reprice issuer-specific cash flows and tradability; reduce the positions whose access/cash-flow assumptions are directly broken. Treat SBMM as a financial instrument with its own liquidity/market/settlement risks, not as a risk-free asset. Escalate to a full risk review.
+
+### 14.4 Risk loading: no arbitrary 16% ceiling
+
+The prior proposed 8% equity allocation (SBER 3.5%, TATN 4.5%) is **withdrawn**. Its incremental rationale relied partly on the short-term MCFTR/RGBI rebound, which is not an allowed trigger under the owner's regime-only instruction. The prior 10–12% and 14–16% ladder is also withdrawn; those levels were not derived from scenario-loss capacity.
+
+There is no fixed 16% maximum equity allocation. As a sensitivity only, if the current SBER/TATN mix and its Bear valuation repricing (-37.07% per unit of equity sleeve) were scaled proportionally, the direct Bear valuation loss would be approximately:
+- 6% equity sleeve: -2.22% NAV;
+- 16% equity sleeve: -5.93% NAV;
+- 32% equity sleeve: -11.86% NAV;
+- 48% equity sleeve: -17.79% NAV.
+
+This arithmetic demonstrates that 16% is not a natural risk ceiling. It does **not** authorize 32% or 48%: the scaling assumes unchanged SBER/TATN composition and Bear-value repricing, and omits reserve losses, covariance, other assets, path effects, gap risk and any futures margin/forced-liquidation effect. The approved 25% ordinary / 35% left-tail MDD limits remain whole-portfolio path constraints, not direct equity-weight formulas. A defensible higher exposure requires the missing whole-portfolio stress inputs and a favorable scenario/valuation case.
+
+### 14.5 PM decision for the next session
+
+- **Decision:** HOLD; no ADD / BUY / REDUCE / SELL; no derivatives.
+- **Operational allocation remains:** SBER 3.5%, TATN 2.5%, YDEX 0%, SBMM 94%, derivatives 0%. This is the last owner-approved allocation; no trade is claimed.
+- **Why:** the Quant selector is active, but the regime remains mixed and current Bear/Base valuation asymmetry does not support increasing the two incumbent positions. This is not a wait for a distant key-rate target and not a mechanical risk cap.
+- **Immediate reopeners:** a new CBR/inflation/real-yield/fiscal/oil-netback/issuer disclosure meeting Scenario B or C; or a market-access event under Scenario D. If none occurs, retain the default action.
+- **Not established:** empirical portfolio MDD from the 2025 HWM, complete portfolio covariance/stress, and reserve stress. No claim of MDD compliance or optimality is made.
+
