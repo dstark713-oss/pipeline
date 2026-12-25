@@ -735,8 +735,9 @@ def finalize_stage_ii_target_decision(
             f"**Primary target: T2. Retained risk overlay: {overlay}.** Its 5% "
             "lower-tail expected shortfall improves significantly in every "
             "U10/U7 × H5/H20 cell after Holm correction, while no cell shows a "
-            "statistically significant expectancy deterioration. This is an "
-            "auxiliary risk transformation, not a replacement for T2."
+            "statistically significant expectancy deterioration. Absence of a "
+            "significant decline is not a formal non-inferiority/equivalence result. "
+            "This is an auxiliary risk transformation, not a replacement for T2."
         )
     else:
         overlay = "NONE"
@@ -787,7 +788,7 @@ def finalize_stage_ii_target_decision(
         "",
         _markdown_table(inference_view, list(inference_view.columns)),
         "",
-        "Positive mean-return difference is better. Positive ES5 difference means a less severe lower tail. Negative loss-share difference means fewer negative selected baskets. Confidence intervals and adjusted p-values, not raw point estimates, govern the decision.",
+        "Positive mean-return difference is better. Positive ES5 difference means a less severe lower tail. Negative loss-share difference means fewer negative selected baskets. Confidence intervals and adjusted p-values, not raw point estimates, govern the decision. The overlay gate's absence of a significant expectancy decline is not a formal non-inferiority/equivalence test.",
         "",
         "### Final target roles",
         "",
