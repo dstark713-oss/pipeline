@@ -367,3 +367,26 @@ Cumulative conclusion is restricted to this exact inventory-shock specification 
 - Full TEST + SIGNAL runner is intentionally not implemented until the owner runs and reviews the smoke-test report. If exact series, schemas or coverage are inadequate, revise the data design or mark INSUFFICIENT/BLOCKED before full implementation.
 - Proposed confirmatory family after preflight: net event return vs cash, excess vs cost-matched unconditional LONG IMOEX, and excess vs cost-matched left-tail-only baseline; one H5 horizon, 20 bps primary round-trip cost, 10/20/30/50 bps sensitivity, five-session cooldown, 10,000 circular moving-block bootstrap reps, block length 5, Holm FWER 5%, minimum 30 OOS trigger events and 30 observations per comparison sample.
 - Status: **OWNER_APPROVED / SPEC_REGISTERED / PREFLIGHT_IMPLEMENTED / AWAITING_OWNER_RUN**. No full experiment has run; no result, signal or trade is supported.
+
+
+## H-FP-008 — Left-Tail Exit Probability: preflight PASS and full runner implemented (2026-12-25)
+
+- Owner pushed `docs/futures_psycho/HFP008_DATA_ACCESS_CHECK.md`; reviewed report SHA `0e355610bf096862aca40cc5602c29ed9e8ea42d`.
+- Preflight PASS. Global Macro processed version is `2026-12-14-mox-working-saturday-v5`; IMOEX 7,262 usable rows (1997-09-22 to 2026-12-01), RGBI 5,916 (2002-12-30 to 2026-12-01), exact-date overlap 5,898. Stock adjusted histories: SBER 3,920; GAZP 3,167; LKOH 5,874; ROSN 3,167; NVTK 3,920 rows before board/date dedup; stock history through 2026-12-25.
+- Full runner implemented: `scripts/futures_psycho/experiments/09_run_hfp008_left_tail_exit_probability.py`.
+- The runner reads the two existing SQLite sources read-only, checks the processed-data version and schema, computes causal A/B/C/D features, runs the single H5 OOS test and three frozen comparisons, reports stock diagnostics, writes human Markdown and local ignored JSON only. No downloads or database writes.
+- Feature definitions: trailing 240-observation simple IMOEX return <= -15%; adjacent non-overlapping negative 5-observation IMOEX returns with recent decline less negative; IMOEX 5-observation return <0 and RGBI price-index 5-observation return >0; RV5 <= Q30 of prior 240 valid RV5 observations, current excluded.
+- Signal at T close; entry T+1 IMOEX close; exit T+6 close. OOS final 30% of synchronized feature-ready dates. Trigger and both baselines use independent five-session cooldown and identical entry/exit/continuity rules.
+- Primary round-trip cost 20 bps; sensitivities 10/20/30/50. Inference: 10,000 circular moving-block bootstrap reps, block length 5; Holm FWER 5% over three primary comparisons. Minimum 30 OOS events and 30 observations in each benchmark. Failure of sample minimum => INSUFFICIENT.
+- Comparisons: net trigger vs cash; net trigger excess vs cost-matched unconditional LONG IMOEX; net trigger excess vs cost-matched left-tail-only IMOEX (A true).
+- Five stocks are diagnostics only; no equal-weight basket or index contribution attribution. Stock continuity uses approved TQBR/EQBR market calendar, TQBR priority, EQBR fallback, no forward-fill.
+- Current proxy state is blocked when IMOEX/RGBI latest dates are unsynchronized or >7 calendar days stale. No result can be represented as executable MIX futures PnL or a trade signal.
+- Report: `docs/futures_psycho/HFP008_LEFT_TAIL_EXIT_PROBABILITY_REPORT.md`.
+- Local ignored machine output: `data/futures_psycho/hfp008_left_tail_exit_probability_results.json`; never commit.
+- Owner-run command:
+  ```powershell
+  git pull origin main
+  python scripts/futures_psycho/experiments/09_run_hfp008_left_tail_exit_probability.py
+  ```
+  Push only the Markdown report after review; never add the machine JSON.
+- Status: **OWNER_APPROVED / PREFLIGHT_PASS / FULL_RUNNER_IMPLEMENTED / AWAITING_OWNER_RUN**. No experiment result, surviving hypothesis, proxy signal or trade exists yet.
