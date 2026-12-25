@@ -64,7 +64,7 @@ No previous experiment tested the sequence **EWMA VaR buckets → H3-A LogReg st
 | H5 stance | Secondary RS20 architecture | Secondary evaluation | Baseline unchanged | Same-horizon mapping not fully frozen |
 | Variable holdings / abstain | Explicit abstention | Selective abstention | Baseline MOM subset / no candidate | Variable count, including zero |
 | Complexity | Low | Medium framework; low initial score complexity | Very low | Highest |
-| Main unresolved issue | Admission/sidecar permissions | No second comparable Alpha source; promotion operationalization | Conflicting promotion criteria and redundancy threshold | VaR ties, U7 middle, RS cutoff/universe, missingness |
+| Main distinction / remaining issue | Same H1 RS20 global order; typed evidence-role framing | Same initial order; evaluation/governance framing, ensemble dormant | Single controlled H20 RS60 → RS20 challenger; no branch ambiguity | New conditional composition; group split now explicit; empirical interaction remains untested |
 
 ## 4. Critical assessment
 
@@ -72,7 +72,7 @@ No previous experiment tested the sequence **EWMA VaR buckets → H3-A LogReg st
 
 **Strengths:** clean Alpha/State/Risk/Dependence separation; no numeric mixing of unlike estimands; low degrees of freedom; explicit abstention.
 
-**Weaknesses:** its ranking output is effectively H1 RS20, not a new ranking mechanism unless eligibility/constraints change the selected set. H3-A does not condition selection. C4 VaR and H3-B are dependent views; any hard constraint needs a separately frozen threshold and utility test. Source permissions must be reconciled with the canonical Stage I admission register.
+**Weaknesses:** its ranking output is effectively H1 RS20, not a new ranking mechanism unless eligibility/constraints change the selected set. H3-A does not condition selection. C4 VaR and H3-B are dependent views; any hard constraint needs a separately frozen threshold and statistical test. Its permission map does not itself change Stage I status; the canonical register remains authoritative. No separate permission audit is a blocker absent a concrete conflict.
 
 **Assessment:** strongest low-complexity control architecture; likely an H1-RS20 reference with audit metadata rather than a distinct new selector.
 
@@ -88,7 +88,7 @@ No previous experiment tested the sequence **EWMA VaR buckets → H3-A LogReg st
 
 **Strengths:** one-variable H20 change (RS60 → RS20) with MOM60 unchanged; directly anchored in H1 evidence; H5 remains untouched; easiest to implement, attribute and falsify.
 
-**Weaknesses:** RS20 ordering + MOM60 eligibility is a hybrid lookback, which is coherent because the roles differ but must be stated explicitly. Submitted promotion logic is inconsistent: one part treats rank-IC and top-tercile hit-rate as co-primary, another appears to promote on rank-IC alone. High Spearman correlation does not establish top-k equivalence. Optional annotation availability must not be confused with mandatory decision-path provenance. Rates/FX authority must not expand by implication.
+**Weaknesses:** RS20 ordering + MOM60 eligibility is a hybrid lookback, which is coherent because the roles differ and is explicit in the proposal. The saved proposal does not contain a contradictory promotion rule or a high-Spearman cutoff; those concerns are withdrawn. Top-k outcomes will be measured under the common comparison framework. Optional annotation availability must not be confused with mandatory decision-path provenance. Rates/FX authority must not expand by implication.
 
 **Assessment:** best first challenger for a clean test of H1 RS20 against the frozen RS60 baseline; highest attribution clarity and lowest implementation risk.
 
