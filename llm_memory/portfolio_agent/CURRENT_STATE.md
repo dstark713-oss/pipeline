@@ -1,6 +1,6 @@
 # Portfolio Agent — current compiled state
 
-**Cut-off:** owner-reported daily returns through 2026-12-25; Quant/valuation evidence through 2026-12-24; independent Qwen audit review 2026-12-25.  
+**Cut-off:** owner-reported daily returns and RS/Ridge signal/data through 2026-12-25; prior completed intrinsic valuations through 2026-12-24; PM full-cycle refresh 2026-12-25.  
 **Method:** SCIENCE-v1.0 frozen. No Quant/Research code or methodology changes.  
 **Owner-approved working allocation as of 2026-12-25:** SBER 3.5%, TATN 2.5%, YDEX 0.0%, SBMM 94.0%; derivatives 0%. YDEX proceeds are assigned fully to SBMM. This records the approved portfolio allocation in the agent state; it does not claim that a broker order was placed.
 
@@ -29,9 +29,9 @@ Focused review covers:
 | 21.12 | −0.05% | +0.04% | −1.86% | −1.89% |
 | 22.12 | +0.14% | +0.03% | +1.74% | +1.02% |
 | 23.12 | +0.12% | +0.04% | +1.19% | +1.49% |
-| 24.12 | 0.00% | +0.03% | −0.16% | −0.33% |
+| 24.12 | 0.00% | +0.03% | −0.16% | −0.33% |\n| 25.12 | +0.14% | +0.11% | +1.55% | MISSING |
 
-For the eight matched owner-return observations (excluding 18.12):
+For the nine matched owner-return observations (excluding 18.12):
 - Portfolio compounded: +0.3303%.
 - SBMM: +0.2703%.
 - SBMX: +0.8109%.
@@ -145,3 +145,57 @@ The 30% CAGR objective remains demanding and not demonstrated by current evidenc
 - LKOH LTM cross-check: Aton corporate-bond book, 19.10.2026.
 - SBER 9M IFRS and capital: [issuer results](https://www.sberbank.com/investor-relations/groupresults/msfo/msfo_2026_results_of_work_q3).
 - TATN H1 financials: [H1 2026 financial data](https://frontier.eninvs.com/region/ru/article/tatn-q22026?lang=en); [H1 FCF report](https://www.finmarket.ru/database/news/6714465?fid=7319&fs=W).
+
+## 7. Full PM cycle — 2026-12-25, refreshed Quant
+
+### Quant-to-PM coverage and disposition
+All 14 current selected names received narrative review. No automatic valuation was run for every selector.
+
+| Ticker | RS / Ridge | Current evidence and PM disposition | Valuation scope |
+|---|---:|---|---|
+| CNRU | 1 / 8 | 9M revenue +16.2% in Q3 to RUB4.7bn; adjusted EBITDA +26% to RUB1.4bn, margin 30.3%. Strong growth/operating leverage; housing transaction cycle and monetization/advertising competition remain key risks. Continue as candidate. | Candidate assessment required; primary DCF/SOTP needs reconciled segment cash flow, capex, working capital and current diluted share count/price. |
+| FESH | 2 / — | New RS entrant. FESCO exposure to port, rail and container logistics can benefit from trade-flow rerouting, but concentration in corridors, capex, sanctions, fleet/rolling-stock and state influence dominate. No sufficiently reconciled latest IFRS cash flow/debt/segment data found in this pass. | Not estimable; obtain latest group IFRS, net debt/lease, capex and share count before valuation. |
+| LKOH | 3 / 2 | Strong Quant agreement; H1 2026 reviewed statements and prior FCFF DCF remain available. Export/asset-control and sanctions uncertainty persist; latest news does not invalidate prior model assumptions enough to refresh. | MODELLED / REUSE prior 24.12 valuation; Base ~RUB5,522 vs prior price ~RUB5,244; no ADD, factor overlap with TATN remains unmeasured. |
+| SIBN | 4 / 5 | 9M revenue RUB3.078tn (+13.9%), attributable net income RUB495.3bn (+2.1x), adjusted EBITDA RUB1.266tn; capex RUB641bn, net debt ~RUB1.283tn. Strong reported rebound, but capex and debt rose; profit rebound is not a normalized cycle. | Candidate assessment required. Indicative annualized P/E ~3.5x using 9M attributable profit and market cap ~RUB2.296tn; this is only a rough screen. Primary FCFF needs normalized export netback, production, tax, capex and debt bridge. |
+| FLOT | 5 / — | 9M group revenue USD1.575bn vs USD0.941bn; group business materially differs from parent RAS accounts. Sanctions, fleet access/insurance, freight-rate normalization and state stake sale (~7.8% minus one share proposed) create operating and supply overhang. | Candidate screen only; shipping DCF not estimable without vessel-level fleet mix, utilization/TCE, opex, maintenance capex and debt schedule. Not a PM-originated thesis. |
+| TATN | 6 / 1 | Strongest Ridge rank and top-six RS. 2026 H1 IFRS profit RUB165.5bn vs RUB54.2bn; 9M interim dividend recommendation RUB64.32 total, including H1 RUB32.88. Commodity/tax/netback cyclicality and high payout sustainability remain. | MODELLED / REUSE existing FCFE DCF; no material trigger established. HOLD 2.5%, no ADD. |
+| DOMRF | 7 / 10 | 11M net profit RUB107.1bn (+36%), ROE 23.6%, NIM 4.1%; 9M net interest income +31%, provisions +10%, mortgage securitization assets RUB2.3tn. Growth strong, but credit/housing cycle, mortgage-book and funding sensitivity are central. | Candidate for bank-style Excess Return/DDM. Need current price, diluted shares, book/tangible equity, capital ratios and dividend/capital policy before completing. |
+| HYDR | 8 / — | 9M IFRS net profit RUB78.6bn (2.6x), revenue RUB602.6bn (+18.2%), EBITDA RUB206bn; financial debt RUB965.6bn (+19%). Government authorization for transactions with controlled-company shares may facilitate restructuring, but does not itself create value. | Not selected for valuation yet; regulated tariff/subsidy, capex and debt funding dominate; revisit if corporate actions or Quant rank strengthen. |
+| POSI | 9 / — | 9M shipments RUB18.3bn (+54%), expenses −4%, net debt/EBITDA 0.76x vs 2.56x year ago; guidance shipments RUB40–45bn. Strong execution and deleveraging, but shipments are not recognized revenue/cash and seasonality/receivables matter. | Not selected for valuation yet; revisit on full-year revenue recognition, cash conversion and updated guidance. |
+| SBER | 10 / 3 | 11M RAS profit RUB1.837tn (+17.1%), ROE 22.9%; November net profit +12.2%. Core Tier 1 ratio 9.9% before unaudited profit effect; capital quality and credit cost need monitoring. | MODELLED / REUSE prior reconciled ER/DDM; HOLD 3.5%, no ADD. |
+| ROSN | — / 4 | 9M revenue RUB6.724tn (+6.9%), EBITDA RUB2.264tn (+38%), attributable profit RUB473bn (+70.8%), adjusted FCF RUB733bn (+24%), capex RUB1.276tn (+14.1%), net debt/EBITDA 1.5x. Strong operating cash generation, but capex intensity and oil price/export constraints remain. | Candidate assessment required; primary FCFF requires normalized netback, capex and working-capital cycle plus current net-debt bridge. |
+| NVTK | — / 6 | 9M hydrocarbon production +3.3%, but gas sales incl. LNG −1.1% to 55.2 bcm. Arctic LNG logistics, shipping/insurance and sanctions constrain monetization; growth in production alone is not distributable cash. | Not selected for valuation yet; require LNG project cash flows, shipping/logistics access and capex funding detail. |
+| OZON | — / 7 | 9M revenue RUB1.056tn (+53%), adjusted EBITDA RUB199.7bn (+76%), GMV RUB4.007tn (+38%), net profit RUB18.3bn vs loss. But 3Q included RUB30.1bn reserves for attacks on 11 logistics sites; Fintech credit risk rose, risk cost 14.3%, NIM after provisions 6.9%. | Candidate assessment required; SOTP/segment cash flow needed. Separate marketplace cash conversion from Fintech customer funds, credit capital and infrastructure capex. |
+| GAZP | — / 9 | 9M revenue RUB7.878tn (+9.9%), EBITDA RUB2.926tn (+34.2%), attributable profit RUB1.11tn (−0.6%); capex reduced 21%, but 2026 plan raised to RUB2.833tn. Export volumes to China and pipeline expansion are supportive, but capital intensity and weak conversion to shareholder earnings remain. | Not selected for valuation yet; revisit if FCF/debt trajectory or export cash monetization changes. |
+
+### Incumbent and portfolio compilation
+- SBER 3.5%: HOLD; prior ER/DDM retained, no ADD.
+- TATN 2.5%: HOLD; prior FCFE retained, no ADD. Dividend announcement is not an independent buy catalyst.
+- YDEX 0%: retain owner-approved exit; no selector return and prior cash-conversion concerns remain.
+- SBMM 94%: reserve position; not treated as an investment thesis or permanent no-action default.
+- LKOH: best cross-selector incumbent alternative, but prior Base upside is thin and energy concentration with TATN remains unquantified.
+- Fresh shortlist for subsequent full valuation work: DOMRF (bank residual income/DDM), SIBN (normalized energy FCFF), ROSN (normalized FCFF), OZON (SOTP), CNRU (platform cash-flow model). This is a research queue, not a simultaneous buy list. FESH stays under watch pending full financial inputs.
+- No new BUY/ADD. No REDUCE beyond the already owner-approved YDEX 0% state. Working allocation unchanged: SBER 3.5%, TATN 2.5%, SBMM 94%, derivatives 0%.
+
+### Risk and market context
+- The 25.12 daily return (+0.14%) exceeded SBMM (+0.11%) by 0.03 pp and lagged SBMX (+1.55%) by 1.41 pp. Nine non-contiguous observations compound to portfolio +0.4707%, SBMM +0.3806%, SBMX +2.3735%; 18.12 remains missing and 25.12 MCFTR return was not supplied/verified. No certified CAGR/MDD or skill inference.
+- 25.12 Aton market review described the prior session's IMOEX as −0.69%, with broad weakness in oil/gas and banks and stronger TATN; the 25.12 price feed showed a rebound in several large names. This is short-term volatility, not evidence of a regime reversal.
+- MCFTR left-tail flag remains provisional from prior HWM/source discrepancy; portfolio MDD remains unverified. Equity sleeve is 6% and reserve 94%, but the 6% sleeve is not automatically low risk because correlated energy/bank shocks and gaps are not modelled.
+- No fresh covariance/stress matrix was available. TATN/LKOH/SIBN/ROSN/NVTK/GAZP exposures should not be treated as diversified merely because tickers differ.
+
+### Tool decision log
+| Tool | Existing result / cutoff | State | Reason |
+|---|---|---|---|
+| RS 240/60 + Ridge B/H20 | `docs/tools/rs_ru_stocks/latest.md`, signal/data 25.12, HEALTHY | REUSE | Covers latest eligible session; 50 valid PIT series, 49 candidates. |
+| Dataset refresher | Inputs already reflected in 25.12 report | NOT NEEDED | No additional refresh required for this pass; do not duplicate run. |
+| Global Macro | No single live hypothesis-specific question identified | NOT NEEDED | Broad run-all is not a valid entrypoint; no C4.4 OOS run authorized. |
+| Valuation models | SBER/TATN/LKOH prior completed models | REUSE | No material invalidation trigger; do not rebuild. |
+| New candidate valuations | Shortlist identified above | DEFER | Need focused issuer data/price/share-count inputs; next work is scoped, not a blanket 14-name valuation. |
+
+### Self-audit
+- Current selector data date verified at 25.12; stale 24.12 universe replaced.
+- All 14 current Quant-union names covered, including new FESH and excluding exited HEAD.
+- Incumbents reviewed; prior valuations reused rather than recalculated without triggers.
+- Selective valuation queue defined; no unsupported point estimates manufactured.
+- No allocation change; HOLD on current incumbents is evidence-bounded, not a substitute for missing Quant.
+- Remaining gaps: 18.12 owner returns; direct MCFTR return series and reconciled HWM; current share/price/capital data for valuation shortlist; empirical portfolio MDD and factor stress.
