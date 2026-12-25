@@ -3464,3 +3464,25 @@ Oracle использует реализованные будущие outcomes �
 - Не объявлять тесты/CI подтверждёнными без соответствующего свидетельства. По конвенции владельца отсутствие сообщения FAILED означает, что syntax check прошёл; не поднимать этот вопрос повторно и не требовать дублирующих логов.
 - Общий data audit, broad EDA и построение decision panel не повторять без подтверждённого отсутствия предыдущей проверки либо конкретного материального дефекта.
 - Контекст Research Agent должен восстанавливаться чтением README → CONTEXT → CURRENT_STATE → Concept E → Global Macro README → последних релевантных записей JOURNAL, а не формальным сообщением «контекст обновлён».
+
+
+## 2026-12-25 — Selector Stage II final paired target decision implemented
+
+The prior checkpoint incorrectly suggested that choosing among hindsight target definitions required chronological OOS predictions. That is a category error. The Oracle is explicitly ex-post: it can compare target transformations' realized expectancy and downside geometry through paired inference on identical observations. OOS is not required inside the Oracle. OOS is a later test of whether a model can predict the target after that definition is frozen.
+
+Implemented a one-command finalizer in `scripts/global_macro_research/selector/oracle.py`:
+```bash
+python -m scripts.global_macro_research.selector.oracle --finalize-stage-ii
+```
+
+The finalizer reads the existing `data/gm_dataset/selector_oracle/oracle_target_panel.csv`; it does not reload SQLite, recompute H3-B, rebuild the full Oracle or run model OOS. It compares T4a/T4c against a T2 realized top-tercile hindsight reference on the same H3-B-covered instruments and dates, separately for U10/U7 and H5/H20. It reports per-date equal-weight basket expectancy, negative-basket frequency, 5% lower-tail expected shortfall, downside deviation and worst date. Candidate-minus-T2 differences use paired circular moving-block bootstrap; Holm correction spans the full candidate family across all robustness cells, separately by endpoint.
+
+Frozen decision rule: T4 can replace T2 only if both mean gross return and 5% lower-tail ES improve significantly after Holm correction in every U10/U7 × H5/H20 cell. Otherwise T2 remains primary; T3 is the continuous return-magnitude auxiliary target, T1 the direction auxiliary label, and T4 a separate risk-aware scoring/constraint layer. T4b remains excluded as a duplicate of T4a.
+
+Machine outputs:
+- `data/gm_dataset/selector_oracle/oracle_target_decision_summary.csv`
+- `data/gm_dataset/selector_oracle/oracle_target_paired_inference.csv`
+
+The final human-readable decision is appended idempotently under `## 9. Final target decision` in `docs/research/global_macro_trading/reports/selector/selector_stage_ii_oracle_report.md`.
+
+**Status:** implementation and focused tests are committed; owner must pull and execute the single finalizer command once. No target winner or test execution is claimed until the generated report is returned/reviewed. This closes the design loop without another data audit or OOS detour.
