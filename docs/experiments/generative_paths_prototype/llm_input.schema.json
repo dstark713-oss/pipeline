@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "generative_paths_llm_input.schema.json",
+  "title": "Generative Paths Prototype LLM Input",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "as_of",
+    "paths_per_world",
+    "horizon",
+    "checkpoints",
+    "lookback_sessions",
+    "seed",
+    "worlds",
+    "allocations",
+    "cash_model"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "experiment_id": {
+      "type": "string"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "llm_json_created_at": {
+      "type": "string"
+    },
+    "reasoning_summary": {
+      "type": "string"
+    },
+    "quant_union": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9]+$"
+      },
+      "uniqueItems": true
+    },
+    "paths_per_world": {
+      "type": "integer",
+      "minimum": 100
+    },
+    "horizon": {
+      "const": 240
+    },
+    "checkpoints": {
+      "const": [
+        5,
+        20,
+        60,
+        120,
+        240
+      ]
+    },
+    "lookback_sessions": {
+      "type": "integer",
+      "minimum": 252
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "chunk_size": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "cash_model": {
+      "type": "object",
+      "required": [
+        "instrument",
+        "annual_yield_net"
+      ],
+      "properties": {
+        "instrument": {
+          "const": "SBMM"
+        },
+        "annual_yield_net": {
+          "type": "number",
+          "exclusiveMinimum": -1
+        },
+        "yield_basis": {
+          "type": "string"
+        },
+        "infrastructure_loss_probability": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "infrastructure_stress": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "worlds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "average_block_length",
+          "default_asset_adjustment"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "probability": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "average_block_length": {
+            "type": "number",
+            "exclusiveMinimum": 1
+          },
+          "seed_offset": {
+            "type": "integer"
+          },
+          "cash_yield_annual_net": {
+            "type": "number",
+            "exclusiveMinimum": -1
+          },
+          "default_asset_adjustment": {
+            "$ref": "#/$defs/adjustment"
+          },
+          "asset_adjustments": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/adjustment"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "allocations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "weights"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "weights": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "adjustment": {
+      "type": "object",
+      "properties": {
+        "daily_log_drift": {
+          "type": "number"
+        },
+        "gap_scale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "intraday_scale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wick_scale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "volume_scale": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}
