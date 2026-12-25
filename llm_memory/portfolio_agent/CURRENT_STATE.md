@@ -1,6 +1,6 @@
 # Portfolio Agent — current compiled state
 
-**Cut-off:** 2026-12-24 close; independent Qwen audit review 2026-12-25.  
+**Cut-off:** owner-reported daily returns through 2026-12-25; Quant/valuation evidence through 2026-12-24; independent Qwen audit review 2026-12-25.  
 **Method:** SCIENCE-v1.0 frozen. No Quant/Research code or methodology changes.  
 **Owner-approved working allocation as of 2026-12-25:** SBER 3.5%, TATN 2.5%, YDEX 0.0%, SBMM 94.0%; derivatives 0%. YDEX proceeds are assigned fully to SBMM. This records the approved portfolio allocation in the agent state; it does not claim that a broker order was placed.
 
@@ -50,7 +50,19 @@ These are descriptive calculations on eight non-contiguous observations, not a r
 - On the MOEX-linked series this activates the MCFTR left-tail classification and the portfolio's <35% tail-MDD objective; classification is provisional because of the vendor high-water-mark discrepancy. It does not mean portfolio MDD is −17.37%.
 - MCFTR values are publicly available. Do not mark the index unavailable again. Use direct MCFTR when published; SBMX is only an explicitly labelled approximation fallback. SBMX tracks MCFTR but has its own costs/tracking difference and daily returns are not identical.
 
+## 2.1 Owner-reported daily input — 2026-12-25
+
+- Portfolio: **+0.14%**
+- SBMM: **+0.11%**
+- SBMX: **+1.55%**
+- Daily spread: portfolio +0.03 pp vs SBMM; portfolio −1.41 pp vs SBMX.
+- Nine matched owner-return observations (14–17 and 21–25 Dec; 18.12 remains missing): portfolio compounded **+0.4707%**, SBMM **+0.3806%**, SBMX **+2.3735%**. Compounded relative result: portfolio +0.0901 pp vs SBMM and −1.9027 pp vs SBMX.
+- Sample Sharpe under the fixed convention (rf=0, sample standard deviation, √252): portfolio **10.39**, SBMM **25.91**, SBMX **3.44**. These remain descriptive statistics on nine non-contiguous observations, not evidence of skill or target compliance. Do not annualize as a sustainable CAGR or infer MDD from this sample.
+- MCFTR return for 25.12 was not independently verified at this cut-off; do not substitute SBMX or price-index IMOEX as exact MCFTR.
+
 ## 3. Current Quant snapshot — 24.12.2026
+
+**Freshness status on 25.12:** this selector snapshot does not cover the 25.12 MOEX session and is therefore not valid as the latest full-cycle Quant gate. The source refresh documentation says the refresher cutoff is the machine calendar yesterday; running it on 25.12 would stop at 24.12. Refresh plus RS/Ridge rerun is requested for 26.12, when the refresher can include 25.12. Until then, the portfolio cycle is bounded and no final allocation change is authorized or recommended from this stale selector state.
 RS 240/60 and Ridge Target B/H20 HEALTHY. PIT TOP50 has 50 valid series, 49 complete model candidates. Ridge `ridge-b-h20-544fe5ddeaf5`, 151,052 training rows; last matured label 23.12. Historical OOS monitor HEALTHY, 2,434 paired dates, latest OOS bar 11.11 (43 calendar days stale). Ridge absolute lift negative over 63/126 and positive over 252; Ridge-minus-RS relative lift positive across windows. Not fresh absolute-return validation.
 
 - RS TOP10: CNRU, SIBN, LKOH, TATN, FLOT, HYDR, POSI, DOMRF, HEAD, SBER.
