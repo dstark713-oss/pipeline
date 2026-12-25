@@ -190,6 +190,18 @@ def load_stocks() -> tuple[dict[str, pd.DataFrame], dict]:
                 ORDER BY tradedate,secid,boardid""",
             conn, params=(*TICKERS, *BOARDS)
         )
+        calendar_raw = pd.read_sql_query(
+            f"""SELECT DISTINCT tradedate FROM adjusted_daily_bars
+                WHERE UPPER(boardid) IN ({marks_b}) ORDER BY tradedate""",
+            conn, params=BOARDS
+        )
+
+    calendar_dates = pd.DatetimeIndex(
+        pd.to_datetime(calendar_raw["tradedate"], errors="coerce").dropna().unique()
+    ).sort_values()
+    calendar_positions = {pd.Timestamp(d): i for i, d in enumerate(calendar_dates)}
+    if len(calendar_positions) < 500:
+        raise ValueError("Adjusted MOEX database has too few approved-board market-calendar dates.")
 
     raw["ticker"] = raw["secid"].astype(str).str.upper()
     raw["board"] = raw["boardid"].astype(str).str.upper()
@@ -211,14 +223,19 @@ def load_stocks() -> tuple[dict[str, pd.DataFrame], dict]:
         if d.empty:
             raise ValueError(f"No approved-board adjusted prices for {ticker}.")
         d = d.sort_values("date").reset_index(drop=True)
-        # Match the established stock panel's continuity convention:
-        # only adjacent sessions on the approved MOEX stock-market calendar
-        # can form one-observation returns. Reconstruct calendar from all
-        # available approved-board rows for the five requested securities.
-        # A >4 calendar-day interruption starts a new segment; known holidays
-        # remain ordinary gaps between observed sessions.
-        gap = d["date"].diff().dt.days
-        d["segment"] = gap.gt(4).cumsum().astype(int)
+        # Match the established stock-panel calendar rule exactly:
+        # a ticker return is continuous only when its prior usable close is
+        # on the immediately preceding approved-board MOEX market session.
+        positions = d["date"].map(calendar_positions)
+        if positions.isna().any():
+            raise ValueError(f"{ticker} contains dates absent from the approved-board market calendar.")
+        segments, segment_id, previous_position = [], 0, None
+        for position in positions.astype(int):
+            if previous_position is not None and position != previous_position + 1:
+                segment_id += 1
+            segments.append(segment_id)
+            previous_position = position
+        d["segment"] = segments
         output[ticker] = add_features(d, ticker)
         meta[ticker] = {
             "usable_rows_after_board_dedup": int(len(d)),
@@ -491,7 +508,8 @@ def current_signal(panel: pd.DataFrame, verdict: str, series: dict[str, pd.DataF
     latest_source = max(source_dates)
     all_same = len(set(latest_dates.values())) == 1
     trigger = bool(latest_common["trigger"])
-    if not all_same or pd.Timestamp(latest_common["date"]) != latest_source:
+    age_days = (datetime.now(timezone.utc).date() - latest_source.date()).days
+    if not all_same or pd.Timestamp(latest_common["date"]) != latest_source or age_days > 7:
         state = "NO_SIGNAL_STALE_OR_UNSYNCHRONIZED_INPUTS"
     elif verdict != "SURVIVED":
         state = "NO_SIGNAL_HYPOTHESIS_NOT_SURVIVED"
@@ -502,6 +520,7 @@ def current_signal(panel: pd.DataFrame, verdict: str, series: dict[str, pd.DataF
     return {
         "latest_source_dates": latest_dates,
         "latest_common_feature_date": pd.Timestamp(latest_common["date"]).date().isoformat(),
+        "latest_data_age_calendar_days": age_days,
         "trigger_conditions_all_true": trigger,
         "hypothesis_status": verdict,
         "state": state,
