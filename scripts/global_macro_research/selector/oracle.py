@@ -492,6 +492,303 @@ def _t3_distribution(panel: pd.DataFrame) -> pd.DataFrame:
         })
     return pd.DataFrame(rows)
 
+
+def _paired_target_bootstrap(
+    baseline: np.ndarray,
+    candidate: np.ndarray,
+    block_length: int,
+    repetitions: int,
+    seed: int,
+) -> list[dict]:
+    """Paired circular moving-block inference for return, loss rate and lower-tail ES."""
+    left = np.asarray(baseline, dtype=float)
+    right = np.asarray(candidate, dtype=float)
+    mask = np.isfinite(left) & np.isfinite(right)
+    left, right = left[mask], right[mask]
+    if len(left) < 2:
+        return []
+    block_length = max(1, min(int(block_length), len(left)))
+    rng = np.random.default_rng(seed)
+    n_blocks = int(math.ceil(len(left) / block_length))
+    offsets = np.arange(block_length, dtype=np.int64)
+    reps = np.empty((repetitions, 3), dtype=float)
+
+    def metrics(x: np.ndarray) -> tuple[float, float, float]:
+        q05 = float(np.quantile(x, 0.05))
+        es05 = float(x[x <= q05].mean())
+        return float(x.mean()), float(100 * np.mean(x < 0)), es05
+
+    observed_left = metrics(left)
+    observed_right = metrics(right)
+    observed = np.asarray(observed_right) - np.asarray(observed_left)
+    chunk_size = 128
+    for first in range(0, repetitions, chunk_size):
+        last = min(first + chunk_size, repetitions)
+        starts = rng.integers(0, len(left), size=(last - first, n_blocks))
+        idx = (starts[:, :, None] + offsets) % len(left)
+        idx = idx.reshape(last - first, -1)[:, :len(left)]
+        for j, sample_idx in enumerate(idx, start=first):
+            reps[j] = np.asarray(metrics(right[sample_idx])) - np.asarray(metrics(left[sample_idx]))
+
+    names = ("mean_log_return_diff", "loss_share_pct_diff", "es05_log_return_diff")
+    rows = []
+    for col, name in enumerate(names):
+        boot = reps[:, col]
+        low, high = np.quantile(boot, [0.025, 0.975])
+        centered = boot - observed[col]
+        p_value = min(1.0, 2 * min(
+            float(np.mean(centered <= -abs(observed[col]))),
+            float(np.mean(centered >= abs(observed[col]))),
+        ))
+        rows.append({
+            "metric": name,
+            "baseline": observed_left[col],
+            "candidate": observed_right[col],
+            "difference_candidate_minus_t2": float(observed[col]),
+            "ci_low": float(low),
+            "ci_high": float(high),
+            "p_value": p_value,
+            "n_dates": int(len(left)),
+            "block_length_dates": int(block_length),
+            "bootstrap_repetitions": int(repetitions),
+        })
+    return rows
+
+
+def _holm_adjust(values: pd.Series) -> pd.Series:
+    p = pd.to_numeric(values, errors="coerce")
+    out = pd.Series(np.nan, index=p.index, dtype=float)
+    valid = p.dropna().sort_values()
+    m = len(valid)
+    running = 0.0
+    for rank, (idx, value) in enumerate(valid.items()):
+        adjusted = min(1.0, (m - rank) * float(value))
+        running = max(running, adjusted)
+        out.loc[idx] = running
+    return out
+
+
+def finalize_stage_ii_target_decision(
+    output_dir: Path = DEFAULT_OUT,
+    report_path: Path = DEFAULT_REPORT,
+    bootstrap_repetitions: int = BOOTSTRAP_REPETITIONS,
+) -> tuple[Path, pd.DataFrame, pd.DataFrame]:
+    """One-command final Stage II comparison using only the saved Oracle panel."""
+    panel_path = output_dir / "oracle_target_panel.csv"
+    if not panel_path.exists():
+        raise FileNotFoundError(
+            f"Saved Oracle panel not found: {panel_path}. The full Oracle has already "
+            "to have been run once; this finalizer will not reload SQLite or H3-B."
+        )
+    print("[Oracle] Final Stage II: loading saved row-level panel...", flush=True)
+    panel = pd.read_csv(panel_path, parse_dates=["decision_date"])
+    required = {
+        "universe", "instrument_id", "horizon_observations", "decision_date",
+        "valid_target", "r_log", "sigma_hat", "t4a_return_per_vol",
+        "target_interval_calendar_days", *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID],
+    }
+    missing = sorted(required - set(panel.columns))
+    if missing:
+        raise RuntimeError(f"Saved Oracle panel lacks final-decision fields: {missing}")
+
+    score_cols = ["t4a_return_per_vol", *[f"t4c_lambda_{x:g}" for x in LAMBDA_GRID]]
+    summary_rows: list[dict] = []
+    inference_rows: list[dict] = []
+    group_keys = ["universe", "horizon_observations", "decision_date"]
+    combinations = list(panel.groupby(["universe", "horizon_observations"], sort=True))
+    for combo_index, ((universe, horizon), source) in enumerate(combinations, start=1):
+        daily: dict[str, list[tuple[pd.Timestamp, float]]] = {"T2_REALIZED_TOP_TERCILE": []}
+        daily.update({score: [] for score in score_cols})
+        eligible_counts = []
+        for date, raw in source.groupby("decision_date", sort=True):
+            group = raw.loc[
+                raw["valid_target"].astype(bool)
+                & raw["sigma_hat"].notna()
+                & raw["r_log"].notna()
+            ].copy()
+            if len(group) < 3:
+                continue
+            eligible_counts.append(len(group))
+            # T2 is the hindsight top-tercile reference on this exact common
+            # H3-B-covered cross-section. Ties remain together.
+            ranks = group["r_log"].rank(method="average", pct=True)
+            t2 = group.loc[ranks.ge(2 / 3), "r_log"]
+            if t2.empty:
+                t2 = group.nlargest(max(1, math.ceil(len(group) / 3)), "r_log")["r_log"]
+            daily["T2_REALIZED_TOP_TERCILE"].append((date, float(t2.mean())))
+            k = max(1, math.ceil(len(group) / 3))
+            for score in score_cols:
+                selected = group.nlargest(k, score)["r_log"]
+                daily[score].append((date, float(selected.mean())))
+
+        baseline_pairs = daily["T2_REALIZED_TOP_TERCILE"]
+        if not baseline_pairs:
+            continue
+        baseline_dates = [x[0] for x in baseline_pairs]
+        baseline_values = np.asarray([x[1] for x in baseline_pairs], dtype=float)
+        block_length = _calendar_overlap_days(source, int(horizon))
+
+        def summarize(values: np.ndarray) -> dict:
+            q05 = float(np.quantile(values, 0.05))
+            return {
+                "mean_log_return": float(values.mean()),
+                "median_log_return": float(np.median(values)),
+                "std_log_return": float(values.std(ddof=1)) if len(values) > 1 else np.nan,
+                "loss_share_pct": float(100 * np.mean(values < 0)),
+                "p05_log_return": q05,
+                "es05_log_return": float(values[values <= q05].mean()),
+                "downside_deviation": float(np.sqrt(np.mean(np.minimum(values, 0) ** 2))),
+                "worst_date_log_return": float(values.min()),
+            }
+
+        base_summary = summarize(baseline_values)
+        summary_rows.append({
+            "universe": universe, "horizon": int(horizon),
+            "method": "T2_REALIZED_TOP_TERCILE",
+            "n_dates": len(baseline_values),
+            "mean_eligible_instruments": float(np.mean(eligible_counts)),
+            **base_summary,
+        })
+        for score_index, score in enumerate(score_cols, start=1):
+            pairs = daily[score]
+            by_date = {date: value for date, value in pairs}
+            common_dates = [date for date in baseline_dates if date in by_date]
+            if len(common_dates) != len(baseline_dates):
+                raise RuntimeError(
+                    f"Unexpected missing common dates for {universe} H{horizon} {score}"
+                )
+            candidate_values = np.asarray([by_date[date] for date in common_dates], dtype=float)
+            candidate_summary = summarize(candidate_values)
+            summary_rows.append({
+                "universe": universe, "horizon": int(horizon), "method": score,
+                "n_dates": len(candidate_values),
+                "mean_eligible_instruments": float(np.mean(eligible_counts)),
+                **candidate_summary,
+            })
+            paired = _paired_target_bootstrap(
+                baseline_values, candidate_values, block_length,
+                bootstrap_repetitions,
+                SEED + combo_index * 100 + score_index * 10,
+            )
+            for row in paired:
+                inference_rows.append({
+                    "universe": universe, "horizon": int(horizon),
+                    "candidate": score, **row,
+                })
+        print(
+            f"[Oracle] Final paired comparison {combo_index}/{len(combinations)}: "
+            f"{universe} H{horizon}, {len(baseline_values):,} common dates",
+            flush=True,
+        )
+
+    summary = pd.DataFrame(summary_rows)
+    inference = pd.DataFrame(inference_rows)
+    if summary.empty or inference.empty:
+        raise RuntimeError("No common H3-B-covered dates with at least three instruments.")
+    # Holm correction is applied separately to each endpoint across the full
+    # U10/U7 × H5/H20 × T4 candidate family.
+    inference["p_holm"] = inference.groupby("metric", group_keys=False)["p_value"].apply(_holm_adjust)
+    summary.to_csv(output_dir / "oracle_target_decision_summary.csv", index=False)
+    inference.to_csv(output_dir / "oracle_target_paired_inference.csv", index=False)
+
+    significant = inference.loc[
+        inference["metric"].isin(["mean_log_return_diff", "es05_log_return_diff"])
+        & inference["p_holm"].lt(0.05)
+    ]
+    qualified = []
+    for candidate in score_cols:
+        subset = significant.loc[significant["candidate"].eq(candidate)]
+        cells = {(r.universe, int(r.horizon), r.metric, r.difference_candidate_minus_t2)
+                 for r in subset.itertuples()}
+        # A T4 score replaces T2 only if both expectancy and lower-tail ES
+        # improve significantly in every robustness cell after Holm correction.
+        expected = {
+            (u, h, metric)
+            for u in ("U10", "U7") for h in HORIZONS
+            for metric in ("mean_log_return_diff", "es05_log_return_diff")
+        }
+        observed = {(u, h, metric) for u, h, metric, _ in cells}
+        if observed == expected and all(
+            diff > 0 for u, h, metric, diff in cells
+        ):
+            qualified.append(candidate)
+
+    if qualified:
+        means = summary.loc[summary["method"].isin(qualified)].groupby("method")[
+            "mean_log_return"
+        ].mean()
+        winner = str(means.idxmax())
+        decision = (
+            f"**Primary target decision: {winner}.** It improves both gross expectancy "
+            "and 5% lower-tail expected shortfall versus the T2 hindsight top-tercile "
+            "reference in every U10/U7 × H5/H20 cell after Holm correction."
+        )
+    else:
+        winner = "T2"
+        decision = (
+            "**Primary target decision: T2, cross-sectional ranking/tercile target.** "
+            "No T4 risk-transformed score clears the predeclared requirement of "
+            "statistically significant improvement in both gross expectancy and 5% "
+            "lower-tail expected shortfall in all four robustness cells. T3 remains "
+            "the continuous return-magnitude auxiliary target; T1 remains a direction "
+            "auxiliary label. T4 remains a separate risk-aware scoring/constraint layer, "
+            "not the primary learning target."
+        )
+
+    report_path = _validate_report_path(report_path)
+    existing = report_path.read_text(encoding="utf-8") if report_path.exists() else ""
+    marker = "## 9. Final target decision"
+    if marker in existing:
+        existing = existing.split(marker, 1)[0].rstrip()
+    summary_view = summary[[
+        "universe", "horizon", "method", "n_dates", "mean_log_return",
+        "loss_share_pct", "p05_log_return", "es05_log_return",
+        "downside_deviation", "worst_date_log_return",
+    ]]
+    inference_view = inference[[
+        "universe", "horizon", "candidate", "metric",
+        "difference_candidate_minus_t2", "ci_low", "ci_high", "p_value", "p_holm",
+    ]]
+    section = [
+        marker, "",
+        "This is the final Stage II hindsight comparison. It reads only the saved row-level Oracle panel; it does not reload SQLite, recompute H3-B, fit a model, or run OOS forecasting.",
+        "",
+        decision, "",
+        "### Decision rule",
+        "",
+        "- All T2/T4 comparisons use the same H3-B-covered instruments on the same dates, separately for U10/U7 and H5/H20.",
+        "- Each method selects an equal-weight top tercile. T2 is the realized-return top-tercile hindsight reference; T4a/T4c rank the same cross-section by their risk-transformed scores.",
+        "- The paired endpoints are mean gross log return, share of negative date-level basket returns, and 5% lower-tail expected shortfall. Inference uses circular moving-block bootstrap over paired dates; Holm correction spans every T4 candidate across all four robustness cells, separately by endpoint.",
+        "- A T4 score can replace T2 only if both mean return and 5% ES improve significantly (Holm-adjusted p < 0.05) in every U10/U7 × H5/H20 cell. Otherwise T2 remains primary and T4 is retained only as a separate risk layer.",
+        "",
+        "### Common-sample portfolio diagnostics",
+        "",
+        _markdown_table(summary_view, list(summary_view.columns)),
+        "",
+        "Returns are decimal log-return units. These are date-level hindsight selection diagnostics, not realized strategy PnL: all candidate labels use future outcomes, target windows overlap, and execution costs are absent.",
+        "",
+        "### Paired differences versus T2",
+        "",
+        _markdown_table(inference_view, list(inference_view.columns)),
+        "",
+        "Positive mean-return difference is better. Positive ES5 difference means a less severe lower tail. Negative loss-share difference means fewer negative selected baskets. Confidence intervals and adjusted p-values, not raw point estimates, govern the decision.",
+        "",
+        "### Final target roles",
+        "",
+        "- **T2 primary:** cross-sectional relative-ranking target, aligned with the Selector's choice problem.",
+        "- **T3 auxiliary:** continuous log-return magnitude target; useful as a joint regression head or diagnostic, not a substitute for ranking.",
+        "- **T1 auxiliary:** direction label; useful only as a separate probabilistic head, with exact-zero handling.",
+        "- **T4 separate risk layer:** risk-aware score/constraint. It does not replace the primary target unless the predeclared paired gate is cleared.",
+        "- **T4b excluded:** Gaussian ES from the same EWMA sigma is a constant rescaling of T4a.",
+        "",
+        "This closes target-definition selection at the Oracle level only. It does not establish predictive skill. Forecastability of the frozen T2 target and any auxiliary heads is a later, separate model-evaluation question.",
+        "",
+    ]
+    report_path.write_text(existing + "\n\n" + "\n".join(section), encoding="utf-8")
+    print(f"[Oracle] Final target decision: {winner}; report: {report_path}", flush=True)
+    return report_path, summary, inference
+
+
 def _display_source_path(value: str) -> str:
     normalized = str(value).replace("\\", "/")
     marker = "data/gm_dataset/"
@@ -1115,6 +1412,8 @@ def main() -> None:
                         help="Build Markdown report from existing Oracle CSV outputs.")
     parser.add_argument("--rebuild-matched", action="store_true",
                         help="Rebuild matched-sample diagnostics from the saved row-level panel, without rerunning data preparation.")
+    parser.add_argument("--finalize-stage-ii", action="store_true",
+                        help="One-command final target comparison/report from the saved row-level Oracle panel.")
     parser.add_argument("--refresh-descriptive", action="store_true",
                         help="Fast path: rebuild only T3 distribution and decomposed coverage from the saved panel, preserving existing matched inference.")
     parser.add_argument("--elapsed-seconds", type=float, default=None,
@@ -1122,6 +1421,11 @@ def main() -> None:
     parser.add_argument("--panel-rows", type=int, default=None,
                         help="Original combined U10+U7 panel row count for a report-only run.")
     args = parser.parse_args()
+    if args.finalize_stage_ii:
+        finalize_stage_ii_target_decision(
+            args.output_dir, args.report_path, args.bootstrap_repetitions,
+        )
+        return
     if args.refresh_descriptive:
         report_path = refresh_descriptive_diagnostics(
             args.output_dir, report_path=args.report_path,
