@@ -403,3 +403,6 @@ Corrected on `main`:
 - The frozen historical database and processor default cutoff are intentionally untouched.
 
 The previous H-FP-008 report's two-event INSUFFICIENT result belongs to the old frozen snapshot through 2026-12-01. It is not the final rerun on refreshed data. After pulling, owner must run `python scripts/futures_psycho/dataset/refresh_working_dataset.py`, then rerun the H-FP-008 TEST + SIGNAL runner and push only its Markdown report. Machine JSON remains local/ignored.
+
+
+Additional hardening: the runner also blocks if either actual latest usable IMOEX/RGBI observation is more than seven calendar days old. The generated human report now prints the working database path, processor generation timestamp, sample cutoff, and latest usable date for each index series. This distinguishes a fresh processing run from genuinely fresh source observations.
