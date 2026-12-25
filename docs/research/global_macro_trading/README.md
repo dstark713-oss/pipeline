@@ -13,7 +13,7 @@
 - **Selector Concept E:** утверждённый нормативный план, синтез четырёх независимых концептов A–D.
 - **Selector Stage I:** source audit/type admission принят.
 - **Selector Stage II:** Oracle, matched-sample rebuild, T3/coverage refresh and final paired comparison выполнены. Common-sample summary показывает T2 выше всех T4 по expectancy и ES5 во всех U10/U7 × H5/H20 cells; T4 risk overlay не поддержан. Исправлен дефект маркировки T4-кандидатов в paired-inference таблице; требуется один повторный `--finalize-stage-ii` из сохранённой панели для корректного отчёта. OOS внутри hindsight Oracle не требуется.
-- **Stage III Deterministic Selector:** дизайн одобрен; две независимые ChatGPT proposal-версии подготовлены, blind prompt для Qwen опубликован. Owner proposal ожидается последним. Реализация не начата; точная арифметика Dual Momentum должна быть заморожена до кодирования.
+- **Stage III Deterministic Selector:** две независимые ChatGPT proposal-версии подготовлены; blind prompt для Qwen опубликован; owner proposal ожидается последним. Dual Momentum arithmetic и отдельный Markowitz sizing baseline заморожены в [Stage III Baseline Contract](reports/selector/selector_stage_iii_baseline_contract.md). Реализация не начата до заморозки всех четырёх предложений.
 
 ## Каноническая навигация
 
@@ -27,6 +27,8 @@
 - [Selector Concept E](reports/selector/selector_concept_e_integrated.md) — нормативный план.
 - [Stage II Oracle design](reports/selector/selector_stage_ii_oracle_design.md) — targets, методология и границы Oracle.
 - [Stage II Oracle report](reports/selector/selector_stage_ii_oracle_report.md) — текущие результаты.
+- [Stage III deterministic design](reports/selector/selector_stage_iii_deterministic_design.md) — независимые предложения и comparison protocol.
+- [Stage III baseline contract](reports/selector/selector_stage_iii_baseline_contract.md) — точная Dual Momentum арифметика и Markowitz sizing formula.
 - [Survived hypotheses](survived_hipos.md) — retained findings.
 
 ## Universe and data contract
