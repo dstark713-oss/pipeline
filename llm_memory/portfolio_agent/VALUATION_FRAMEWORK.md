@@ -174,3 +174,16 @@ This is a scoped review implementing the clarified coverage standard in section 
 - Reconciled SBER Excess Return and DDM assumptions; YDEX staged consolidated FCFE-like cash-conversion proxy remains CROSS-CHECK ONLY and primary SOTP NOT ESTIMABLE pending segment capex, working-capital and Financial Services capital separation; LKOH FCFF DCF uses H1 2026 reviewed statements, explicit NCI/lease/net-cash bridge and normalized scenarios.
 - MCFTR 24.12 close and high-water-mark data verified from public sources; tail episode active.
 - Owner approved the YDEX 2.0% reduction to 0% and transfer of the full 2.0% allocation to SBMM on 25.12. The accepted working allocation is SBER 3.5%, TATN 2.5%, YDEX 0%, SBMM 94%, derivatives 0%. This is not a claim that a broker order was placed.
+
+
+## 9. Financial-institution growth and payout consistency — audit amendment 2026-12-26
+For Excess Return / Residual Income and DDM models, explicitly reconcile:
+- ROE, retention, payout policy and sustainable book-value growth (g approximately equals ROE times retention) in any steady-state assumption;
+- declared/target payout policy versus actual capital constraints and management discretion;
+- terminal growth versus a defensible long-run nominal economic growth anchor and the institution's ability to sustain ROE above cost of equity.
+
+A one-stage model is not acceptable when its implied payout contradicts the stated dividend policy, or when the payout-consistent growth rate is not defensible as a perpetual rate. Do not “repair” this by selecting an arbitrary lower g. Use a multi-stage model with explicit near-term payout/ROE and a fade toward sustainable terminal ROE, payout and growth. Show sensitivities.
+
+For example, if ROE is 20% and the target payout is 50%, the near-term sustainable book growth implied by retained earnings is approximately 10%, not 4%. That does not prove 10% is a valid perpetual terminal growth rate; it signals the need for a multi-stage model if long-run nominal growth is lower.
+
+Capital adequacy ratios across institutions are not directly comparable merely by dividing each ratio by its regulatory minimum. Explain differences in numerator, denominator, regulatory regime, buffers and business model before using relative buffer as a ranking argument.
