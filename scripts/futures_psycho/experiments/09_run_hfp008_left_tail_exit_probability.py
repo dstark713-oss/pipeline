@@ -301,10 +301,10 @@ def make_candidates(
         ])
     candidates = pd.DataFrame(rows).sort_values("entry_pos").reset_index(drop=True)
     accepted, last_entry = [], None
-    for row in candidates.itertuples(index=False):
+    for candidate_idx, row in enumerate(candidates.itertuples(index=False)):
         if last_entry is not None and row.entry_pos <= last_entry + COOLDOWN:
             continue
-        accepted.append(row.Index)
+        accepted.append(candidate_idx)
         last_entry = int(row.entry_pos)
     return candidates.loc[accepted].reset_index(drop=True)
 
