@@ -10,7 +10,7 @@ Compact historical record. The current live state and latest full valuation matr
 - 2026-12-24: simplified live pseudo-RL Reward contract clarified; see Governance and CURRENT_STATE. SCIENCE-v1.0 frozen.
 
 ## 2. Performance-history pointer
-The canonical exact daily return table is in CURRENT_STATE.md. Eight owner-reported sessions are recovered (14–17 and 21–24 Dec); 18.12 is missing. Do not duplicate the table here, interpolate the gap, or treat old max-benchmark Reward values as the current live pseudo-RL Reward.
+The canonical exact daily return table is in CURRENT_STATE.md. Nine common owner/benchmark observations are available (14–17 and 21–25 Dec); the 18.12 owner portfolio/SBMM/SBMX returns are missing, while MCFTR is available. Do not interpolate the gap or treat old max-benchmark Reward values as the current live pseudo-RL Reward.
 
 ## 3. Durable process corrections
 - Reward under the live pseudo-RL contract is not a benchmark hurdle. SBMM/SBMX are reference/diagnostic series; do not reuse the older max-benchmark Reward formula after the 24.12 update.
@@ -116,5 +116,5 @@ Earlier drafts used 5/5/2.5/87.5 and 12.5–15% equity sleeves. These are histor
 - MDD limits are portfolio path constraints, not maximum equity weights calculated from total-wipeout arithmetic. A single Bear-price scenario is not empirical MDD.
 - SBMM +0.10–0.12% returns recur on Fridays in the public price series; the 25.12 print is not a unique anomaly. Do not annualize sparse, non-contiguous observations into a stable yield.
 - TATN is Ridge #1 and RS #6, not universal TOP1. Sharpe remains a metric but does not choose between reserve and equity.
-- Current PM recommendation after this audit is 10% equity (SBER 6%, TATN 4%), SBMM 90%, DOMRF/YDEX/derivatives 0%, pending owner acceptance. This is a first transition tranche, not a confirmed positive-regime allocation. No trade is implied.
+- Current PM recommendation after this audit is 8% equity (SBER 3.5%, TATN 4.5%), SBMM 92%, DOMRF/YDEX/derivatives 0%, pending owner acceptance. Only TATN receives a +2.0pp first tranche; SBER stays unchanged pending payout-consistent multi-stage valuation. This is a first transition tranche, not a confirmed positive-regime allocation. No trade is implied.
 - Durable lesson: use public leading indicators, show level/direction/acceleration, explain what would trigger staged risk deployment before a fully positive macro regime, and define the later de-risking state. Do not confuse “within risk limits” with “optimal allocation”; do not confuse “not at the risk ceiling” with proof that more risk is warranted.
