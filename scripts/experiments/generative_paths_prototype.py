@@ -568,8 +568,8 @@ def render_report(payload: dict[str, Any]) -> str:
         "",
         "## Method and limitations",
         "",
-        "- One 240-session path is evaluated at 5/20/60/120/240 days; horizons are not generated separately.
-- Portfolio weights are buy-and-hold from the start of the path; no periodic rebalancing is applied.",
+        "- One 240-session path is evaluated at 5/20/60/120/240 days; horizons are not generated separately.",
+        "- Portfolio weights are buy-and-hold from the start of the path; no periodic rebalancing is applied.",
         "- All Quant-union instruments share the same sampled source-session indices within each world.",
         "- The LLM JSON controls world definitions, block length, per-instrument drift/scale adjustments, cash yield and portfolio candidates.",
         "- OHLCV bootstrap is empirical and conditional on the supplied transformations; it is not a validated forecast.",
