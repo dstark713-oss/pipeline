@@ -12,21 +12,20 @@
 - Stage 1 source research: complete. Selector Stage I source audit accepted on 2026-12-25.
 - Stage 2 hypothesis sequence H6 → C9: complete. C9.4 confirmatory OOS 8/8 KILLED.
 - Selector Concept E: approved synthesis of A (typed experts), B (scientific synthesis), C (Qwen), D (owner). No concept gets priority by authorship.
-- Selector Stage II Oracle: full historical run, matched-sample rebuild and T3/coverage refresh completed. A final paired target-decision pass is now implemented in `oracle.py`; it reads the saved row-level panel only and writes paired inference plus the final interpretation into the docs report. Owner run of this one-command finalizer is the only remaining Stage II action.
-- Stage III Deterministic Selector has not started. Do not design or implement it until the corrected paired report is regenerated and reviewed.
+- Selector Stage II Oracle: full historical run, matched-sample rebuild, T3/coverage refresh and final paired target comparison have been completed and reviewed. T2 is the primary ranking target; no tested T4 overlay is promoted. The owner-side report-label closeout is non-blocking and must not be used to hold Stage III design.
 
 ## 2. Current task and explicit exclusions
 
-**Current task:** pull the candidate-label fix and rerun `--finalize-stage-ii` once from the saved panel; verify named T4 paired rows and close the Stage II target gate. The substantive decision is T2 primary; no T4 risk overlay is supported by the current common-sample summary.
+**Current task:** develop and independently freeze the Stage III deterministic Selector proposals before cross-review. The mandatory Dual Momentum baseline arithmetic remains a prerequisite to implementation, not a reason to block proposal drafting.
 
 Do not:
-- run another data audit;
-- add an instrument × year cross-tab. This would turn the current work back into a coverage/data-audit task and does not answer target selection;
-- fix elapsed-time metadata. Owner explicitly said the timer is irrelevant;
-- repeat SQLite loading, H3-B calculation, full Oracle, matched date metrics or coverage audits; the finalizer reuses the saved row-level panel;
+- run another data audit or add an instrument × year cross-tab;
+- repeat SQLite loading, H3-B calculation, full Oracle, matched date metrics or coverage audits;
+- fix elapsed-time metadata;
+- implement candidates before the baseline contract and proposals are frozen;
 - repeatedly ask the user to restate decisions or reopen test status.
 
-The current report has marginal coverage by instrument and by year, not a joint instrument × year table. This is a known boundary, not an open task.
+The owner-side Stage II report-label closeout is non-blocking.
 
 ## 3. Stage II source files and execution
 
@@ -118,3 +117,21 @@ The pending Stage II report-label finalizer is an owner-side formal closeout on 
 - Ignore timer metadata; owner said it is irrelevant.
 - `KNOWLEDGE.md` is a separate Russian-equity track and remains untouched.
 - Keep this checkpoint operational; preserve full experiment history in JOURNAL and source reports.
+
+
+## 8. Stage III independent proposal checkpoint — 2026-12-25
+
+The first two proposal artifacts are committed on `main`:
+- `docs/research/global_macro_trading/reports/selector/selector_stage_iii_chatgpt_reasoning_proposal.md`
+- `docs/research/global_macro_trading/reports/selector/selector_stage_iii_chatgpt_literature_proposal.md`
+
+A blind Qwen prompt is committed separately:
+- `docs/research/global_macro_trading/prompts/selector_stage_iii_qwen_independent_prompt.md`
+
+The prompt includes the shared target, benchmark, PIT/data contract and source inventory, but does not expose either ChatGPT proposal or the owner's forthcoming proposal. The owner will submit their proposal last. No cross-review or merging before all four first versions are frozen.
+
+The two ChatGPT proposals are distinct:
+- Reasoning-based: rank-first, typed evidence gates, Alpha nomination with State/Risk/Dependence sidecars and explicit abstention.
+- Literature-based: conservative comparable-forecast rank aggregation, shrinkage logic, conditional predictive-ability testing and coverage-aware selective decisions.
+
+Neither proposal changes Stage I source admission or authorizes implementation. Exact Dual Momentum RS/MOM arithmetic remains unresolved and must be frozen before coding. Markowitz sizing remains separate; its exact owner-selected formula is still unrecovered.
