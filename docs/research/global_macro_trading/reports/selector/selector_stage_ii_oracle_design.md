@@ -308,7 +308,7 @@ It reads only `data/gm_dataset/selector_oracle/oracle_target_panel.csv`; no SQLi
 
 ### Frozen decision rule
 
-T2 remains the primary ranking target because its realized top tercile is a hindsight ceiling, not an achievable model. A T4 score is retained as a risk overlay only if 5% lower-tail ES improves significantly after Holm correction in **every** U10/U7 × H5/H20 cell and no cell shows a statistically significant expectancy deterioration. Otherwise no T4 score is promoted as the default overlay. T3 remains a continuous return-magnitude auxiliary target; T1 remains a direction auxiliary label. T4b is excluded because it duplicates T4a's ranking.
+T2 remains the primary ranking target because its realized top tercile is a hindsight ceiling, not an achievable model. A T4 score is retained as a risk overlay only if 5% lower-tail ES improves significantly after Holm correction in **every** U10/U7 × H5/H20 cell and no cell shows a statistically significant expectancy deterioration. Otherwise no T4 score is promoted as the default overlay. Lack of a significant expectancy decline is only a screening condition, not a formal non-inferiority/equivalence result. T3 remains a continuous return-magnitude auxiliary target; T1 remains a direction auxiliary label. T4b is excluded because it duplicates T4a's ranking.
 
 This deliberately favors a stable target definition over selecting a lambda from one favorable cell. The T2 reference is itself hindsight and is not an achievable strategy. The comparison closes target-definition choice at the Oracle level; it does not prove that any model can forecast T2/T3/T1 or that a strategy is profitable after costs.
 
