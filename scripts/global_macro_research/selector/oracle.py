@@ -674,7 +674,7 @@ def finalize_stage_ii_target_decision(
             for row in paired:
                 inference_rows.append({
                     "universe": universe, "horizon": int(horizon),
-                    "candidate": score, **row,
+                    **row, "candidate": score,
                 })
         print(
             f"[Oracle] Final paired comparison {combo_index}/{len(combinations)}: "
