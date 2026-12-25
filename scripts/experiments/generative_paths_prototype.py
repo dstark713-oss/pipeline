@@ -295,9 +295,14 @@ def world_adjustments(world: dict[str, Any], tickers: list[str]) -> dict[str, di
         "wick_scale": 1.0,
         "volume_scale": 1.0,
     }
+    global_adjustment = {k: float(v) for k, v in world.get("default_asset_adjustment", {}).items()}
     supplied = world.get("asset_adjustments", {})
     return {
-        ticker: {**defaults, **{k: float(v) for k, v in supplied.get(ticker, {}).items()}}
+        ticker: {
+            **defaults,
+            **global_adjustment,
+            **{k: float(v) for k, v in supplied.get(ticker, {}).items()},
+        }
         for ticker in tickers
     }
 
@@ -336,6 +341,8 @@ def simulate_world(
         for name in allocation_arrays
     }
     allocation_mdd = {name: np.empty_like(value) for name, value in allocation_nav.items()}
+    allocation_stress_nav = {name: np.empty_like(value) for name, value in allocation_nav.items()}
+    allocation_stress_mdd = {name: np.empty_like(value) for name, value in allocation_nav.items()}
     asset_returns = np.empty((n_paths, n_assets, len(checkpoints)), dtype=np.float32)
 
     chunk_size = int(config.get("chunk_size", 256))
@@ -383,11 +390,16 @@ def simulate_world(
 
         for name, weights in allocation_arrays.items():
             cash_weight = cash_weights[name]
-            nav = np.einsum("bta,a->bt", close_path, weights) + cash_weight * cash_curve[None, :]
+            equity_nav = np.einsum("bta,a->bt", close_path, weights)
+            nav = equity_nav + cash_weight * cash_curve[None, :]
             mdd = running_mdd(nav)
+            stress_nav = equity_nav  # SBMM is zeroed from day 1 in this separate deterministic stress.
+            stress_mdd = running_mdd(stress_nav)
             for k, horizon_day in enumerate(checkpoints):
                 allocation_nav[name][done:done + batch, k] = nav[:, horizon_day - 1]
                 allocation_mdd[name][done:done + batch, k] = mdd[:, horizon_day - 1]
+                allocation_stress_nav[name][done:done + batch, k] = stress_nav[:, horizon_day - 1]
+                allocation_stress_mdd[name][done:done + batch, k] = stress_mdd[:, horizon_day - 1]
 
         done += batch
 
@@ -407,6 +419,13 @@ def simulate_world(
                 str(h): {
                     "return": distribution(allocation_nav[name][:, j].astype(np.float64) - 1.0),
                     "maximum_drawdown": distribution(allocation_mdd[name][:, j].astype(np.float64)),
+                }
+                for j, h in enumerate(checkpoints)
+            },
+            "sbmm_zeroing_stress": {
+                str(h): {
+                    "return": distribution(allocation_stress_nav[name][:, j].astype(np.float64) - 1.0),
+                    "maximum_drawdown": distribution(allocation_stress_mdd[name][:, j].astype(np.float64)),
                 }
                 for j, h in enumerate(checkpoints)
             },
@@ -501,6 +520,19 @@ def render_report(payload: dict[str, Any]) -> str:
                 lines.append(
                     f"| {name} | {horizon}D | {ret['mean']:.2%} | {ret['median']:.2%} "
                     f"| {ret['p05']:.2%} | {ret['p95']:.2%} | {mdd['median']:.2%} | {mdd['p05']:.2%} |"
+                )
+        lines += [
+            "",
+            "### SBMM zeroing stress by allocation",
+            "",
+            "| Allocation | Horizon | Mean return after zeroing | P05 | P95 |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for name, portfolio in world["portfolios"].items():
+            for horizon, metric in portfolio["sbmm_zeroing_stress"].items():
+                ret = metric["return"]
+                lines.append(
+                    f"| {name} | {horizon}D | {ret['mean']:.2%} | {ret['p05']:.2%} | {ret['p95']:.2%} |"
                 )
         lines += [
             "",
