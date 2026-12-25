@@ -14,7 +14,7 @@ The four submissions are genuinely different in decision architecture, but are n
 - **Qwen:** clean minimal challenger. At H20, replace RS60 ordering with H1-confirmed RS20 while preserving MOM60 eligibility. H5 is unchanged.
 - **Owner:** conditional multi-stage architecture. EWMA-Gaussian VaR buckets route instruments through the existing H3-A volatility classifier, with H1 pooled RS20 resolving selected branches.
 
-No winner can be selected from design arguments. Existing component evidence supports testing the links, not assuming the combined decision rule works. No need to reopen Stage I, Stage II or the data foundation.
+No winner can be selected from design arguments. Existing component evidence supports testing the links, not assuming the combined decision rule works. The owner branch/group rules are clarified below; the next useful comparison is statistical significance on T2, not another dataset audit.
 
 ## 2. What existing research established
 
@@ -96,18 +96,17 @@ No previous experiment tested the sequence **EWMA VaR buckets → H3-A LogReg st
 
 **Strengths:** genuinely new architecture, not a parameter tweak; composes risk, volatility-state probability and relative strength; uses the existing classifier's correct target rather than price direction; permits variable holdings and no-trade; supports component ablations.
 
-**Weaknesses / gaps:**
-1. VaR cutoff ties, overlap prevention and insufficient-valid-name behavior are unspecified.
-2. U7 with N=3 leaves one of seven names outside TOP3/BOTTOM3; treatment is unspecified.
-3. H1 RS20 was tested on U10. Re-ranking within U7 is a new hypothesis; intersecting U10 ranks with U7 candidates is a different specification.
-4. RS TOP_N/BOTTOM_N and tie behavior are unspecified. H1 Top5 evidence does not automatically validate Top3.
-5. H5/H20 should use matching horizon VaR and H3-A outputs unless another mapping is explicitly approved.
-6. Missing/stale VaR or H3-A output behavior is unspecified; no silent fallback.
-7. C4 EWMA-Gaussian is an architectural candidate, not an empirically promoted tail-risk model. Its usefulness as a ranking variable must be tested.
-8. Variable holdings require coverage and matched-coverage evaluation.
-9. LogReg is statistical, but inference can be deterministic if model version, OOS forecast row, threshold and PIT contract are frozen. Call it deterministic at inference, not non-statistical.
+**Clarified branch and group rules:**
+- Sort EWMA-Gaussian VaR by positive forecast loss magnitude, ascending from lowest risk to highest risk.
+- U10 partitions exhaustively into TOP5/BOTTOM5.
+- U7 partitions exhaustively into TOP3/BOTTOM4. The fourth-through-seventh names are BOTTOM4; there is no unassigned middle name.
+- RS checks use the same universe-specific split: U10 TOP5/BOTTOM5; U7 TOP3/BOTTOM4. TOP selects, BOTTOM rejects.
+- H5 decisions use saved H5 VaR and H3-A outputs; H20 decisions use saved H20 outputs.
+- The existing H3-A OOS class at threshold 0.5 is used as supplied.
 
-**Assessment:** highest research upside and highest specification/attribution risk. Preserve as a distinct challenger; do not reduce it to the Qwen lookback change.
+**Remaining methodological qualification:** H1 RS20's confirmatory evidence is U10/H20. U7-only RS re-ranking is a robustness sensitivity, not a result already established by H1. C4 EWMA-Gaussian remains an architectural candidate rather than a proven tail-risk advantage. The owner's full conditional composition remains untested and must be compared with component ablations and the mandatory baseline.
+
+**Assessment:** highest research upside and complexity, but the branch logic and group boundaries are now sufficiently specified for a testable design. Do not reopen data audits or invent further interface gates without a demonstrated defect.
 
 ## 5. Cross-proposal findings
 
@@ -131,42 +130,49 @@ H1 pooled RS20 was tested on U10. U7 removes three vendor-continuous commodity s
 
 Markowitz applies after a Selector produces its eligible set. It cannot repair weak ranking or prove Selector quality. Compare ranking before sizing, then compare sizing separately on the same selected sets and cost assumptions.
 
-## 6. Common implementation/evaluation requirements
+## 6. Statistical evaluation framework
 
+Selector comparison is a statistical ranking/selection test, not a portfolio-performance contest. Do not use Sharpe, CAGR, MDD, portfolio volatility, or other strategy-level performance metrics to decide whether a Selector passes.
+
+**Primary endpoint (H20):**
+- Per decision date, calculate Spearman Rank IC between the Selector's full cross-sectional ordering and the realized T2 ordinal outcome (tercile order).
+- Compare each candidate with the mandatory Dual Momentum baseline on the same dates and common instrument cross-section.
+- Primary effect: paired date-level difference in Rank IC, candidate minus baseline.
+- Report the mean effect, confidence interval and multiplicity-adjusted p-value.
+
+**Secondary selection endpoints:**
+- Top-tercile precision: fraction of selected instruments whose realized T2 class is the top tercile.
+- Top-tercile enrichment over the unconditional 1/3 reference rate.
+- Mean realized T2 ordinal class among selected instruments.
+- Selected-set versus non-selected-set T2 class difference.
+- For rank-producing candidates, Top-1 and Top-3 hit rate / regret; for variable-size selectors, compare against the baseline at matched per-date selection count (coverage).
+- Report selection count and coverage alongside every conditional metric. A higher conditional hit rate caused only by selecting fewer instruments is not an improvement at unmatched coverage.
+
+H5 is secondary robustness, not a second primary endpoint. U10 is primary; U7 is strict sensitivity. The owner U7 3+4 split is a new sensitivity specification, not a previously tested H1 result.
+
+**Inference:**
+- Use paired date-level inference; instrument rows are not independent observations.
+- Preserve overlapping H20/H5 target windows with a moving-block bootstrap whose block length is aligned to the relevant horizon. Do not use IID row bootstrap or random row splits.
+- Use the same date/instrument intersections for candidate and baseline. For variable-coverage candidates, report both native-coverage results and matched-coverage comparisons.
+- Predeclare the full family of candidates, ablations, horizons and primary/secondary endpoints. Apply Holm family-wise correction to confirmatory comparisons; label all remaining analyses exploratory.
+- Use two-sided tests at family-wise adjusted alpha 0.05. Statistical evidence is assessed from the paired effect and its confidence interval, not from an isolated unadjusted p-value.
+- For the owner architecture, include VaR-only, H3-A-only and RS-only ablations so any significant gain can be attributed to the composition rather than assumed from the components.
+
+**Common evidence constraints:**
 - Use only saved research outputs and source contracts; no new external predictor/data source.
-- Apply the common 00:05 UTC PIT boundary, freshness and continuity rules.
+- Apply the common 00:05 UTC PIT boundary and the saved module outputs. Do not refit, retune or silently substitute H3-A, H3-B or C4.
 - T2 is primary; H20 primary and H5 secondary.
-- U10 is primary; U7 is strict robustness with explicit universe definition.
-- Use identical date/instrument intersections and missingness accounting.
-- Report Rank IC/rank loss, T2 tercile metrics, top-1/top-3 regret, selected-group outcomes, coverage, abstention, temporal stability, concentration and dependence-aware paired uncertainty.
-- Compare selective proposals at matched coverage and show coverage beside conditional metrics.
-- Correct multiplicity across the complete predeclared candidate family.
-- Do not use Oracle hindsight outcomes as decision inputs.
-- Keep ranking and Markowitz sizing separate.
-- Reuse exact H3-A OOS probabilities and C4/H3-B EWMA-derived VaR outputs; do not refit, retune or silently substitute.
-- Preserve the vendor-continuous caveat for Brent, Gold and Copper.
+- U10 primary; U7 strict robustness with explicit 3+4 partitions.
+- Never use Oracle hindsight outcomes as decision inputs.
+- Keep ranking and Markowitz sizing separate. Sizing is not part of Selector significance testing.
 
-## 7. Pre-implementation closure gates
+## 7. Remaining design status
 
-**Qwen**
-1. Reconcile the co-primary promotion rule.
-2. Define what the high Spearman threshold is intended to establish; add top-k membership/regret diagnostics.
-3. Separate required provenance from optional annotation availability.
+**Qwen:** the frozen proposal is a narrow H20 ordering challenger (RS60 → RS20, MOM60 unchanged); H5 is unchanged. No additional branch-logic clarification is required. Its result will be judged under the common statistical framework above.
 
-**Owner**
-1. Freeze VaR sign/ranking, ties, bucket cutoffs and fewer-than-2N behavior.
-2. Decide treatment of the U7 middle instrument.
-3. Freeze RS TOP/BOTTOM N and tie handling.
-4. Freeze U7 RS universe semantics.
-5. Freeze missing/stale VaR and H3-A output behavior.
-6. Confirm same-horizon mapping and class-threshold equality behavior.
-7. Freeze output contract and selection-coverage reporting.
+**Owner:** VaR and RS partitions are now explicit: U10 5+5, U7 3+4; both use ascending positive loss magnitude / descending risk order, with TOP selecting and BOTTOM rejecting in the RS-check path. H5/H20 use their matching saved module outputs. The composition is ready for implementation design once the common output contract and statistical test family are carried into the implementation plan.
 
-**ChatGPT reasoning/literature**
-1. Reconcile source permissions with Stage I register.
-2. Specify whether local rates/FX is in scope; it cannot affect global ordering.
-3. Keep the literature ensemble dormant until a second comparable admitted global Alpha source exists.
-4. Make conditional/selective evaluation metrics fixed before testing; do not tune thresholds on the full sample.
+**ChatGPT reasoning/literature:** both proposals initially reduce to the same global H1 pooled RS20 order. Their source-role descriptions are proposal-level interpretations, not Stage I admission changes. The canonical Stage I status remains authoritative; no separate source-admission exercise is required unless a concrete proposed decision-path use contradicts that register. Rates/FX remains restricted to RGBI/CNY-RUB. The literature ensemble remains dormant until a second comparable admitted global Alpha source exists.
 
 ## 8. Recommendation
 
