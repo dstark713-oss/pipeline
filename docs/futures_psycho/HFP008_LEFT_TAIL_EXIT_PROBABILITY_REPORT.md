@@ -1,6 +1,6 @@
 # H-FP-008 — Left-Tail Exit Probability
 
-- Generated UTC: 2026-12-25T18:30:02.759478+00:00
+- Generated UTC: 2026-12-25T18:34:46.543346+00:00
 - Verdict: **INSUFFICIENT**
 
 ## Decision
@@ -14,7 +14,7 @@ H-FP-008 INSUFFICIENT; no signal or trade.
 - D: RV5 = sqrt(sum of five daily squared log returns); RV5 <= Q30 of prior 240 valid RV5 observations, current excluded, linear quantile.
 - Entry: next usable IMOEX close T+1; exit: IMOEX close T+6; one H5 holding period.
 - Diagnostic stocks: SBER, GAZP, LKOH, ROSN, NVTK separately; not a basket and not signal inputs.
-- Chronological OOS: final 30% of synchronized feature-ready dates.
+- Chronological OOS: final 10 calendar years, from 2016-09-18 through 2026-09-18; earlier feature-ready dates are pre-OOS history.
 - Five-session cooldown; primary round-trip cost 20 bps; sensitivities (10.0, 20.0, 30.0, 50.0).
 - Inference: 10,000 circular moving-block bootstrap replications, block length 5; Holm FWER 5% over three primary comparisons.
 - Baselines: net event return vs cash, cost-matched unconditional LONG IMOEX, and cost-matched left-tail-only IMOEX (A true).
@@ -30,19 +30,19 @@ H-FP-008 INSUFFICIENT; no signal or trade.
 
 ## OOS samples
 
-- OOS start: 2022-06-06
+- OOS start: 2016-09-18
 - Feature-ready dates: 3383
 - Trigger events after cooldown: 2
-- Left-tail baseline after cooldown: 56
-- Unconditional baseline after cooldown: 170
+- Left-tail baseline after cooldown: 65
+- Unconditional baseline after cooldown: 408
 
 ## Primary results
 
 | Comparison | N event | N benchmark | Mean difference / net mean | One-sided L95 | Raw p | Holm p | Status |
 |---|---:|---:|---:|---:|---:|---:|---|
 | Net event vs cash | 2 | — | -0.007716 | NA | NA | 1.000000 | INSUFFICIENT_SAMPLE |
-| Net event excess vs unconditional LONG | 2 | 170 | -0.006517 | NA | NA | 1.000000 | INSUFFICIENT_SAMPLE |
-| Net event excess vs left-tail baseline | 2 | 56 | -0.011480 | NA | NA | 1.000000 | INSUFFICIENT_SAMPLE |
+| Net event excess vs unconditional LONG | 2 | 408 | -0.006351 | NA | NA | 1.000000 | INSUFFICIENT_SAMPLE |
+| Net event excess vs left-tail baseline | 2 | 65 | -0.010196 | NA | NA | 1.000000 | INSUFFICIENT_SAMPLE |
 
 ### Net mean cost sensitivity
 
