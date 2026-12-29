@@ -43,6 +43,7 @@ def prepare_oos_signals(
     features: pd.DataFrame,
     panel: pd.DataFrame,
     calendar: pd.DatetimeIndex,
+    top_n: int = TOP_N,
 ) -> tuple[dict[pd.Timestamp, dict[str, float]], dict[pd.Timestamp, dict[str, float]],
            dict[pd.Timestamp, dict[str, float]], dict]:
     """Build Ridge, matched frozen-RS and broad PIT signals without using target_value."""
@@ -54,6 +55,8 @@ def prepare_oos_signals(
     _require_columns(features, {"formation_date", "secid", "reference_rs_240_60_rank"}, "Stage 2 features")
     _require_columns(panel, {"tradedate", "secid"}, "PIT panel")
 
+    if top_n <= 0 or top_n > PANEL_N:
+        raise ValueError(f"top_n must be between 1 and {PANEL_N}.")
     pred = predictions.copy()
     pred["formation_date"] = pd.to_datetime(pred["formation_date"], errors="coerce")
     if pred["formation_date"].isna().any() or pred["secid"].isna().any():
@@ -116,10 +119,10 @@ def prepare_oos_signals(
     broad_signals: dict[pd.Timestamp, dict[str, float]] = {}
     for date, group in matched.groupby("formation_date", sort=True):
         date = pd.Timestamp(date)
-        ridge_signals[date] = _top_weights(group, "prediction")
-        rs_signals[date] = _top_weights(group, "reference_rs_240_60_rank")
+        ridge_signals[date] = _top_weights(group, "prediction", top_n=top_n)
+        rs_signals[date] = _top_weights(group, "reference_rs_240_60_rank", top_n=top_n)
         cohort = pit_groups.get(date)
-        if cohort is None or len(cohort) < TOP_N or len(cohort) > PANEL_N:
+        if cohort is None or len(cohort) < top_n or len(cohort) > PANEL_N:
             actual = 0 if cohort is None else len(cohort)
             raise ValueError(
                 f"Expected 10-{PANEL_N} PIT members on {date.date()}, got {actual}."
@@ -151,7 +154,8 @@ def prepare_oos_signals(
         "prediction_date_start": str(min(ridge_signals).date()),
         "prediction_date_end": str(max(ridge_signals).date()),
         "final_lockbox_included": False,
-        "selection": "Top 10 predicted future percentile; deterministic SECID tie-break",
+        "selection": f"Top {top_n} predicted future percentile; deterministic SECID tie-break",
+        "top_n": int(top_n),
         "target_value_used_for_selection": False,
     }
     return ridge_signals, rs_signals, broad_signals, metadata
@@ -283,14 +287,17 @@ def simulate_portfolio(
     cost_bps_per_side: float,
     strategy: str,
     marking_context: tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame] | None = None,
+    vintage_fraction: float = 1.0,
 ) -> pd.DataFrame:
-    """Buy-and-hold 20-session vintages with next-open execution and locked exits."""
+    """Buy-and-hold vintages; vintage_fraction scales each normal 1/H allocation."""
     if len(open_prices.index) != len(calendar):
         raise ValueError("Open-price and calendar lengths must match.")
     if not calendar.is_monotonic_increasing or calendar.has_duplicates:
         raise ValueError("Source calendar must be strictly increasing and unique.")
     if cost_bps_per_side < 0:
         raise ValueError("Transaction cost cannot be negative.")
+    if not np.isfinite(vintage_fraction) or not 0.0 <= vintage_fraction <= 1.0:
+        raise ValueError("vintage_fraction must be finite and between 0 and 1.")
     entries, _ = build_vintage_events(calendar, signals)
     if marking_context is None:
         marked, stale, terminal = mark_open_prices(open_prices)
@@ -406,7 +413,10 @@ def simulate_portfolio(
                 else:
                     missing_entry_weight += float(weight)
 
-        requested_capital = pretrade_nav / HOLD_SESSIONS if new_signal_date is not None else 0.0
+        requested_capital = (
+            pretrade_nav / HOLD_SESSIONS * vintage_fraction
+            if new_signal_date is not None else 0.0
+        )
         sell_notional_by_name = sell_qty_by_name * np.where(raw_valid[i], raw_values[i], 0.0)
 
         def cash_after_candidate(capital: float) -> tuple[float, np.ndarray, np.ndarray, float]:

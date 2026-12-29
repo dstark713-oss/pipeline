@@ -1,1 +1,0 @@
-"""Reusable volatility research components."""
