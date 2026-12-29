@@ -28,6 +28,16 @@ The one-click signal tool produces separate RS TOP10 and Ridge TOP10 lists for t
 
 The tool reads the existing PIT TOP50 panel and adjusted SQLite database. It does not refresh source data, set portfolio weights, submit orders, or determine position sizing.
 
+## Dataset refresh
+
+The MOEX data-maintenance pipeline is retained as shared infrastructure required by the RS/Ridge workflow. Run the user-facing wrapper from the repository root:
+
+~~~powershell
+python scripts/tools/00_refresh_ds.py
+~~~
+
+The wrapper invokes scripts/dataset/fresh/refresh_pipeline.py. The pipeline incrementally downloads daily MOEX candles, preserves the append-only raw database, rebuilds adjusted prices and the PIT TOP50 panel, and writes local run summaries under data/interim/fresh/. Detailed inputs, outputs, safety properties and known limitations are documented in docs/tools/00_refresh_ds.md and scripts/dataset/README.md.
+
 ## Ridge research and portfolio tests
 
 The reproducible research code is under scripts/experiments/stock_picking/. It contains the Russian-equity Target B / H20 Ridge pipeline and its supporting baselines, temporal validation, inference, and portfolio-path evaluation.

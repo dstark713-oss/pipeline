@@ -88,3 +88,30 @@ Exposure fraction умножает стандартную долю капита�
 Добавлены параметризованный портфельный симулятор, runner и синтетические unit tests. На момент записи код и тесты добавлены в репозиторий, но локальное выполнение unit tests и исторического эксперимента на пользовательских данных ещё не подтверждено. До получения локального результата эмпирические выводы по восьми конфигурациям отсутствуют.
 
 Отчёт после локального запуска: models/results/stock_picking/RIDGE_TOPN_EXPOSURE_SENSITIVITY_REPORT.md.
+
+
+## 2026-12-30 — Восстановлена инфраструктура обновления датасета
+
+При очистке репозитория ошибочно были удалены общие скрипты обслуживания MOEX-датасета, необходимые действующим RS и Ridge. Это нарушало воспроизводимый операционный цикл: актуализацию raw daily bars, сборку adjusted database и пересборку PIT TOP50 panel.
+
+Восстановлены из родительского коммита без изменения содержимого:
+- scripts/dataset/01_build_historical_universe.py
+- scripts/dataset/02_download_daily_bars_sqlite.py
+- scripts/dataset/03_audit_raw_database.py
+- scripts/dataset/03_check_download_integrity.py
+- scripts/dataset/04_build_adjusted_dataset.py
+- scripts/dataset/04_inspect_download_jobs.py
+- scripts/dataset/05_build_top50_panel.py
+- scripts/dataset/06_repair_incomplete_bars.py
+- scripts/dataset/fresh/refresh_pipeline.py
+- scripts/dataset/tests/test_incomplete_bar_repair.py
+- scripts/tools/00_refresh_ds.py
+- docs/tools/00_refresh_ds.md
+- scripts/dataset/README.md
+
+Обновлён корневой README: dataset refresh явно признан общей инфраструктурой RS/Ridge, а не посторонним исследовательским направлением.
+
+Команда обновления:
+`python scripts/tools/00_refresh_ds.py`
+
+Сами локальные базы и parquet-артефакты не хранятся в Git и не затрагивались. Восстановление вернуло код обновления, а не пользовательские данные. История Git сохранена.
