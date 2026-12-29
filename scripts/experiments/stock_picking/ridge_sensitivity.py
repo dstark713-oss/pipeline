@@ -116,6 +116,7 @@ def run_ridge_sensitivity(
 
     metadata.update({
         "experiment": "Ridge TOP5 vs TOP10 x exposure fraction",
+        "top_n": list(TOP_N_VALUES),
         "top_n_values": list(TOP_N_VALUES),
         "exposure_values": list(EXPOSURE_VALUES),
         "variant_count": int(len(metrics_frame)),
