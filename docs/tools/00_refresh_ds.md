@@ -12,15 +12,15 @@ This is a dataset maintenance process. It is not the future instrument-state scr
 
 The current implementation is:
 
-`scripts/dataset/fresh/refresh_pipeline.py`
-
-There is not yet a separate `scripts/tools/00_refresh_ds.py` launcher. The name `00_refresh_ds` is the documentation/tool label, not a claim that a wrapper file already exists.
+`scripts/dataset/fresh/refresh_pipeline.py`, invoked through the thin user-facing launcher `scripts/tools/00_refresh_ds.py`.
 
 Run from the repository root:
 
 ```powershell
-python scripts/dataset/fresh/refresh_pipeline.py
+python scripts/tools/00_refresh_ds.py
 ```
+
+The launcher forwards any command-line arguments to the refresh pipeline.
 
 ## Inputs
 
